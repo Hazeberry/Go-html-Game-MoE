@@ -10,11 +10,8 @@ name: Tests
 # grundlos rot oder wäre so weit gelockert, dass es nichts mehr fängt. Die
 # Tests hier prüfen stattdessen Invarianten: finit, beschränkt, kein Absturz.
 #
-# Drei Jobs, weil sie verschieden teuer sind. `node` braucht nichts außer Node —
-# das ist die Rückmeldung, auf die man wartet. `browser` installiert erst
-# Chromium und `gnugo` erst GNU Go (und braucht über drei Minuten); beide laufen
-# deshalb getrennt, damit ein Fehler im schnellen Teil nicht hinter einer
-# Installation wartet.
+# Die drei Testgruppen können parallel laufen. Für die Node-Suiten reicht Node.js.
+# Die Browser-Suiten brauchen zusätzlich Chromium, die GNU-Go-Suiten GNU Go.
 #
 # Die Liste der Suiten lebt NUR in tests/run.js. Jeder Job ruft den Runner mit
 # einem Schalter auf (--ohne-browser --ohne-gnugo / --nur-browser / --nur-gnugo)
