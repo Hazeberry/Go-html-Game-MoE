@@ -63,6 +63,7 @@
                        wird der gespeicherte Suchbaum verworfen, sonst
                        trüge ein wiederverwendeter Knoten N/W aus der
                        alten Skala in die neue hinein.
+     --k3-praefix <Datei>  Technischer Einzelstart nach 100 Archivzügen (JSON, docs/k3-zug100.md)
      --seed <n>        Zufalls-Seed (reproduzierbar)
      --json <pfad>     Rohdaten als JSON (alle Instrumente unten)
      --roh <pfad>      Zugweiser Rohdump als JSON Lines, eine Zeile je
@@ -788,6 +789,7 @@ function parseArgs(argv) {
     const k = argv[i], v = argv[i + 1];
     switch (k) {
       case '--html': a.html = v; i++; break;
+      case '--k3-praefix': a.k3Praefix = v; i++; break;
       case '--games': a.games = parseInt(v, 10); i++; break;
       case '--paired': a.paired = parseInt(v, 10); i++; break;
       case '--opening': a.opening = parseInt(v, 10); i++; break;
@@ -1056,7 +1058,7 @@ const driver = `
        liefern muessen, unabhaengig vom Wert. Semantik wie im Spiel: nur bei
        einem Steinzug setzen, beim Pass stehen lassen (index.html:1750). */
     let lastIdx = startState ? (startState.lastMove ?? null) : null;
-    let passes = 0, resignedBy = null, resignInfo = null, anomalies = 0;
+    let passes = startState?.passes ?? 0, resignedBy = null, resignInfo = null, anomalies = 0;
     /* FIX: Modul-Zustand PRO FARBE führen. _mctsSavedRoot, _hopelessStreak
        und _allDeadStreak sind Modul-Variablen der Engine. Im Browser lebt
        der Worker nur für EINE Farbe; hier ziehen beide Farben im selben
@@ -1212,6 +1214,9 @@ const driver = `
         const m = SIMS_RE.exec(res.info);
         if (m) { s.sims += +m[1]; s.q.push(+m[2]); zugSims = +m[1]; zugQ = +m[2]; }
       }
+      if (AB.k3Praefix && !(res.type === 'stone' && zugSims === cfg.mctsFixedSims
+          || res.type === 'pass' && zugSims === null))
+        throw new Error('K3: Simulationszahl oder Entscheidungsart abweichend');
       /* VOR dem Anwenden des Zuges: alle Groessen in §5.2 beziehen sich auf
          die Stellung, in der die KI entschieden hat. Nur geschlagen gehoert
          zum Zug selbst und wird unten nachgetragen. */
@@ -1814,6 +1819,40 @@ const driver = `
                                     params_hash: _rohHash}, satz)) + '\\n');
   };
 
+  if (AB.k3Praefix) {
+    const p = AB.k3Praefix;
+    if (!Array.isArray(p.zuege) || p.zuege.length !== 100) throw new Error('K3: 100 Züge erwartet');
+    const board = createBoard(), caps = {1: 0, 2: 0}, ko = {point: null};
+    const hist = new Set([computeZobrist(board)]);
+    let passes = 0, lastMove = null;
+    for (const [n, i] of p.zuege.entries()) {
+      const color = n % 2 + 1;
+      endspielNetzMerke(color, i, n);
+      if (i === -1) {
+        ko.point = null;
+        if (++passes === 2) throw new Error('K3: bereits beendet');
+        continue;
+      }
+      if (!Number.isInteger(i) || i < 0 || i >= BOARD_SIZE || board[i] || i === ko.point)
+        throw new Error('K3: ungültiger Präfixzug');
+      const vorher = hist.size;
+      applyMove(board, color, xOf(i), yOf(i), ko, hist, caps);
+      if (hist.size !== vorher + 1
+          || countLiberties(board, i, 1) === 0) throw new Error('K3: Superko oder Selbstmord');
+      lastMove = i;
+      passes = 0;
+    }
+    if (_brettHash(board) !== p.brett) throw new Error('K3: falsches Startbrett');
+    const r = playGame(AB.A, AB.B, {board, caps, hist, ko: ko.point, mc: 100, lastMove, passes});
+    if (r.anomalies || r.resignedBy) throw new Error('K3: anomale Fortsetzung');
+    require('fs').writeFileSync(AB.json, JSON.stringify({
+      seed: p.seed, nr: p.nr, armSchwarz: p.armSchwarz, brett: p.brett,
+      folgeSeed: AB.seed, sims: AB.A.plain.mctsFixedSims, komi: AB.komi,
+      schwarz: r.score.b, weiss: r.score.w, zuege: r.moves, zuglimit: AB.maxMoves
+    }));
+    return;
+  }
+
   if (AB.paired > 0) {
     /* ═══ Paar-Modus ═══ */
     console.log('Modus: ' + AB.paired + ' Paare · Eröffnung ' + AB.opening
@@ -1948,6 +1987,17 @@ const AB_CONFIG = {
   fortsetzen: args.fortsetzen,
   net: args.net, netGames: args.netGames, netTrain: args.netTrain
 };
+
+if (args.k3Praefix) {
+  const soll = 'mctsFixedSims=' + args.A.plain.mctsFixedSims + ',resignEnabled=0';
+  if (!args.json || args.roh || args.paired || args.fortsetzen || args.net || args.netTrain
+      || !Number.isInteger(args.seed) || args.A.spec !== soll || args.B.spec !== soll
+      || !Number.isInteger(args.A.plain.mctsFixedSims) || args.A.plain.mctsFixedSims < 1
+      || args.games !== 1 || args.komi !== 7.5 || !Number.isInteger(args.maxMoves)
+      || args.maxMoves <= 100 || args.maxMoves > 600)
+    throw new Error('K3: eine Fortsetzung, feste gleiche positive Budgets, Komi 7,5 und JSON erforderlich');
+  AB_CONFIG.k3Praefix = JSON.parse(fs.readFileSync(args.k3Praefix, 'utf8'));
+}
 
 if (args.netTrain && args.paired > 0) {
   console.error('--nettrain und --paired schließen sich aus: das Netz änderte sich '

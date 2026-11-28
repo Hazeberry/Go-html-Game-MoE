@@ -1,0 +1,68 @@
+# Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+name: K3 – Stellung nach Zug 100
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency:
+  group: k3-zug100
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      blocks: ${{ steps.plan.outputs.blocks }}
+    steps:
+      - id: plan
+        run: echo "blocks=$(seq 0 122 | jq -sc .)" >> "$GITHUB_OUTPUT"
+  spielen:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: true
+      max-parallel: 20
+      matrix:
+        block: ${{ fromJSON(needs.plan.outputs.blocks) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Zehn Fortsetzungen mit identischen Spielern
+        run: |
+          git show 98aa1ad586c9de23f64ca76c26af1d7b199b7b3a:index.html > "$RUNNER_TEMP/engine.html"
+          node auswertung/k3-zug100.js lauf daten ${{ matrix.block }} "$RUNNER_TEMP/engine.html"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: k3-zug100-${{ matrix.block }}
+          path: daten/*.json
+          if-no-files-found: error
+          overwrite: true
+  bericht:
+    needs: spielen
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: k3-zug100-*
+          path: daten
+          merge-multiple: true
+      - run: node auswertung/k3-zug100.js bericht daten | tee bericht.json >> "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - uses: actions/upload-artifact@v7
+        with:
+          name: eroeffnung-auswertung
+          path: |
+            bericht.json
+            daten/*.json
+          if-no-files-found: error
+          overwrite: true
