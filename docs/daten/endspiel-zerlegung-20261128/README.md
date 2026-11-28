@@ -21,13 +21,14 @@ beschreibend und begründet kein Urteil (keine Mehrfachtests).
 ([`../skalierung-heute/aufbaupruefung-20261127/`](../skalierung-heute/aufbaupruefung-20261127/)). Der Workflow hat vor
 der Rechnung die `SHA256SUMS` beider Ordner geprüft (alle Dateien OK).
 
-**Herkunft von `bericht.md`:** aus dem Job-Log (Job 141055982660, Schritt „Zerlegung“) übernommen, Zeitstempel am
-Zeilenanfang entfernt. Ich habe den Text aus der Log-Ausgabe übertragen und nicht aus dem Artefakt, das sich aus der
-Sitzung nicht herunterladen lässt; deshalb ist die Datei nicht bytegleich mit dem Artefakt bestätigt. Artefakt
-`endspiel-zerlegung` (ID 15273377516, Digest des Archivs
-`b3b1150e0d1fe379933bf5da9fabbcdec5b1e1fbd2546bfddd89bedf48adbf56`, 1284 Bytes); GitHub löscht es bei diesem Workflow
-nach 30 Tagen. Der Lauf ist wiederholbar: Die Rechnung ist deterministisch, und `endspiel-zerlegung.yml` auf einem
-Stand mit unverändertem `auswertung/endspiel-zerlegung.js` und unveränderten Datenordnern liefert denselben Bericht.
+**Herkunft von `bericht.md`:** die Datei `endspiel-zerlegung.md` aus dem Artefakt `endspiel-zerlegung` des Laufs
+(ID 15273377516, 2235 Bytes), byteweise kopiert. Das Artefakt ist nicht aus der Sitzung heraus ladbar; Hazeberry hat es
+heruntergeladen und hochgeladen. Das Archiv hat dieselbe SHA-256 wie die im Job-Log (Job 141055982660) gemeldete,
+`b3b1150e0d1fe379933bf5da9fabbcdec5b1e1fbd2546bfddd89bedf48adbf56` (1284 Bytes), ist also das Artefakt des Laufs.
+Eine erste Abschrift aus dem Job-Log, die vor diesem Abgleich im PR stand, wich nur in einer abschließenden Leerzeile
+ab; sie ist ersetzt. GitHub löscht das Artefakt bei diesem Workflow nach 30 Tagen. Der Lauf ist wiederholbar: Die
+Rechnung ist deterministisch, und `endspiel-zerlegung.yml` auf einem Stand mit unverändertem
+`auswertung/endspiel-zerlegung.js` und unveränderten Datenordnern liefert denselben Bericht.
 
 **Nachrechnen** (in Actions): `endspiel-zerlegung.yml` auf `main`; der Stand des Laufs war
 `477ecf77e7f25846c17002c0ae9ecac9b5b9d294`.

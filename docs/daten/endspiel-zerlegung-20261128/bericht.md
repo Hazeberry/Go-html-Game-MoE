@@ -32,3 +32,4 @@ Punkte aus Sicht von B, GNU Go `estimate_score` (chinesische Regeln, Komi 7,5). 
 
 - Gemessen wird gegen GNU Gos Schätzung, die vor Zug 300 grob ist; die Streuung der Abschnitte D1 und D2 enthält diesen Fehler. Er wirkt auf beide Arme gleich, weil jeder Arm in 615 von 1230 Partien Schwarz spielt.
 - Die Zerlegung zeigt, in welchem Abschnitt sich der Endstand zu Ungunsten von B verschiebt. Sie zeigt nicht, warum, und nicht, ob B oder A in diesem Abschnitt anders spielt als bei gleicher Stellung. Das wäre Stufe 2 mit neuen Partien.
+
