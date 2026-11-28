@@ -2,9 +2,9 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # Endspiel-Hypothese bei B: Vorabfestlegung
 
-**Stand: 28.11.2026. Status: festgelegt, Stufe 1 noch nicht nach Armen gerechnet.** Dieses Doc enthält Vorgaben für
-Werkzeug und Läufe. Hazeberry liest es vor dem Merge. Jede Stufe braucht ein eigenes Go; der Merge dieses Docs ist
-keins.
+**Stand: 28.11.2026. Status: festgelegt; Stufe 1 gerechnet, gültig, Ergebnis in §8 (ab Zug 301 kein Punktverlust von B
+nachgewiesen); Stufe 2 nicht festgelegt und nicht gerechnet.** Dieses Doc enthält Vorgaben für Werkzeug und Läufe.
+Hazeberry liest es vor dem Merge. Jede Stufe braucht ein eigenes Go; der Merge dieses Docs ist keins.
 
 ## 1. Anlass und Hypothese
 
@@ -139,3 +139,48 @@ wenn die Streuung der Fortsetzung der von K3 entspricht.
 Das Werkzeug (`auswertung/endspiel-zerlegung.js`) und seine Tests (`tests/endspiel-zerlegung.js`, erfundene
 Datensätze mit bekannter Wirkung, dazu die Prüfung der echten Dateien auf Gültigkeit ohne Zerlegung) kommen mit
 diesem Doc. Auf den echten Daten wird die Zerlegung erst nach dem Merge gerechnet, im Lauf in Actions.
+
+## 8. Ergebnis von Stufe 1 (Nachtrag, 28.11.2026)
+
+Gerechnet nach Hazeberrys Go in Actions
+([Lauf 46169983985](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/46169983985), `main` bei `477ecf7`, 16
+Sekunden, keine Partie), mit den Regeln aus §3 und ohne Änderung am Werkzeug nach der Festlegung. Der Lauf war
+**gültig**: 1230 Partien, Prüfsummen beider Datenordner in Ordnung. Rohdaten und Bericht im Wortlaut:
+[`daten/endspiel-zerlegung-20261128/`](daten/endspiel-zerlegung-20261128/).
+
+**Urteil (nur D3, Abschnitt ab Zug 301):** Ein Punktverlust von B ab Zug 301 gegenüber A ist **nicht nachgewiesen**.
+Mittel +0,06 Punkte, 95 % [−0,53; +0,66], Vorzeichentest p = 0,87 (300 Partien zu Ungunsten, 295 zu Gunsten, 631 ohne
+Veränderung; n = 1226). Das Intervall schließt einen Verlust von mehr als rund 0,5 Punkten je Partie in diesem
+Abschnitt aus. H ist damit für die Züge ab 301 nicht gestützt (§5, zweiter Punkt).
+
+Beschreibend, ohne Urteil, in Punkten aus Sicht von B (Mittel, 95 % t):
+
+| Abschnitt | n | Mittel | 95 % (t) | zu Ungunsten / zu Gunsten / ohne |
+|---|---:|---:|---|---|
+| Lage nach Zug 100 | 1230 | −2,08 | [−3,83; −0,33] | 660 / 568 / 2 |
+| Veränderung 101–200 | 1230 | +0,90 | [−1,40; +3,19] | 606 / 624 / 0 |
+| Veränderung 201–300 | 1226 | −1,43 | [−3,38; +0,51] | 619 / 606 / 1 |
+| **Veränderung ab Zug 301 (primär)** | 1226 | **+0,06** | **[−0,53; +0,66]** | 300 / 295 / 631 |
+| Endstand (Summe) | 1230 | −2,51 | [−4,49; −0,53] | 653 / 577 / 0 |
+
+**Lesart nach §5:**
+
+- Die Summe stimmt mit dem K3-Befund überein (B 577 : 653). Das ist eine Gegenprobe der Zerlegung, kein neuer Befund.
+- Der Abschnitt mit der größten Verschiebung zu Ungunsten von B ist beschreibend die **Lage nach Zug 100** (−2,08). Er
+  ist der einzige Abschnitt, dessen Intervall die Null nicht einschließt. Er hatte kein Urteil (§3: keine
+  Mehrfachtests), und sein Intervall ist nicht für mehrere Abschnitte korrigiert. Die Schätzung nach Zug 100 ist grob
+  (SD der Abweichung zum Endstand 38,6 Punkte, §2) und hängt stark von der Farbe ab (B als Schwarz −15,00, als Weiß
+  +10,84); der Farbanteil hebt sich über die 615 + 615 Partien auf, ist aber kein Grund, aus dem Wert eine Aussage über
+  die ersten 100 Züge abzuleiten.
+- Die Veränderungen in 101–200 und 201–300 sind mit ihren Intervallen vereinbar mit null.
+- Der Befund aus der Aufbauprüfung (B passt häufiger, q von B ab Zug 301 niedriger) hat im Abschnitt ab Zug 301 keine
+  Entsprechung in gemessenen Punkten. Warum B in K3 zurückliegt, bleibt offen; Stufe 1 zeigt nur, dass es nicht in den
+  Zügen ab 301 liegt, soweit GNU Gos Schätzung das erfasst.
+- In 631 von 1226 Partien (51,5 %) ändert sich nach Zug 300 nichts mehr am Endstand. Das war vorab bekannt (§2:
+  54,7 %, dort an der Abweichung zum Endstand gemessen) und begrenzt, wie viel D3 überhaupt verschieben kann.
+
+**Entscheidung:** keine automatische Folgefreigabe (§5). Ob eine Stufe 2 für einen früheren Abschnitt lohnt, ist eine
+neue Entscheidung mit Kosten, für die es eine eigene Festlegung und ein eigenes Go braucht. §6 nennt rund 13
+Rechenstunden bei Start nach Zug 300 und rund 30 bei Start nach Zug 200; für einen Start nach Zug 100 ist nichts
+berechnet, und weil die Zeit mit der Zahl der gespielten Züge wächst, ist mehr zu erwarten (Schluss, nicht gemessen).
+Am Spiel ändert dieses Ergebnis nichts.
