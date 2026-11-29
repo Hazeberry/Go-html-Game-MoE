@@ -48,7 +48,17 @@ test('Alle 123 synthetischen Blöcke erforderlich, keine still übergangene Part
   const r = aufruf();
   assert.equal(r.status, 0, r.stderr);
   assert.equal(JSON.parse(r.stdout).gleich, 123);
-  fs.writeFileSync(path.join(tmp, 'block-122.json'), '[]');
+  const block = path.join(tmp, 'block-122.json');
+  const spiele = JSON.parse(fs.readFileSync(block));
+  fs.unlinkSync(block);
+  for (let i = 0; i < 5; i++) {
+    fs.writeFileSync(path.join(tmp, 'block-122-paar-' + (i + 1) + '.json'),
+      JSON.stringify(spiele.slice(2 * i, 2 * i + 2)));
+  }
+  assert.equal(aufruf().stdout, r.stdout);
+  fs.unlinkSync(path.join(tmp, 'block-122-paar-3.json'));
+  assert.equal(aufruf().status, 1);
+  fs.writeFileSync(block, '[]');
   assert.equal(aufruf().status, 1);
 });
 laufeTests('K3 – gleiche Fortsetzung nach Zug 100').then(ok => {

@@ -1,30 +1,35 @@
 # Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 name: K3 – Stellung nach Zug 100
-on: workflow_dispatch
+run-name: K3 Zug 100 · ${{ inputs.auftrag }}
+on:
+  workflow_dispatch:
+    inputs:
+      auftrag:
+        description: 'Block/Paar (0/1 bis 122/5) oder bericht'
+        required: true
+        type: string
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: k3-zug100
   cancel-in-progress: false
 jobs:
-  plan:
-    runs-on: ubuntu-24.04
-    outputs:
-      blocks: ${{ steps.plan.outputs.blocks }}
-    steps:
-      - id: plan
-        run: echo "blocks=$(seq 0 122 | jq -sc .)" >> "$GITHUB_OUTPUT"
   spielen:
-    needs: plan
+    if: inputs.auftrag != 'bericht'
     runs-on: ubuntu-24.04
-    timeout-minutes: 180
-    strategy:
-      fail-fast: true
-      max-parallel: 20
-      matrix:
-        block: ${{ fromJSON(needs.plan.outputs.blocks) }}
+    timeout-minutes: 40
     steps:
+      - name: Block und Paar prüfen
+        env:
+          AUFTRAG: ${{ inputs.auftrag }}
+        run: |
+          [[ "$AUFTRAG" =~ ^(0|[1-9][0-9]{0,2})/([1-5])$ ]]
+          block=${BASH_REMATCH[1]} paar=${BASH_REMATCH[2]}
+          (( block <= 122 ))
+          echo "BLOCK=$block" >> "$GITHUB_ENV"
+          echo "PAAR=$paar" >> "$GITHUB_ENV"
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
@@ -32,18 +37,19 @@ jobs:
         with:
           node-version: '22'
           package-manager-cache: false
-      - name: Zehn Fortsetzungen mit identischen Spielern
+      - name: Zwei Fortsetzungen mit identischen Spielern
         run: |
           git show 98aa1ad586c9de23f64ca76c26af1d7b199b7b3a:index.html > "$RUNNER_TEMP/engine.html"
-          node auswertung/k3-zug100.js lauf daten ${{ matrix.block }} "$RUNNER_TEMP/engine.html"
+          node auswertung/k3-zug100.js lauf daten "$BLOCK" "$RUNNER_TEMP/engine.html" "$PAAR"
       - uses: actions/upload-artifact@v7
         with:
-          name: k3-zug100-${{ matrix.block }}
+          name: k3-zug100-${{ env.BLOCK }}-paar-${{ env.PAAR }}
           path: daten/*.json
           if-no-files-found: error
           overwrite: true
   bericht:
-    needs: spielen
+    if: inputs.auftrag == 'bericht'
+    timeout-minutes: 25
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -51,11 +57,26 @@ jobs:
         with:
           node-version: '22'
           package-manager-cache: false
-      - uses: actions/download-artifact@v7
-        with:
-          pattern: k3-zug100-*
-          path: daten
-          merge-multiple: true
+      - name: Ergebnisse dieses Branches einsammeln
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p daten
+          gh api --paginate --method GET \
+            "repos/$GITHUB_REPOSITORY/actions/workflows/k3-zug100.yml/runs" \
+            -f branch="$GITHUB_REF_NAME" -f event=workflow_dispatch -F per_page=100 \
+            --jq '.workflow_runs[] | select(.status == "completed") | .id' > "$RUNNER_TEMP/runs"
+          while read -r lauf; do
+            gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$lauf/artifacts?per_page=100" \
+              --jq '.artifacts[] | select(.expired == false and (.name | test("^k3-zug100-[0-9]+(-paar-[1-5])?$"))) | [.id,.name] | @tsv' > "$RUNNER_TEMP/artefakte"
+            while read -r id name; do
+              datei="block-${name#k3-zug100-}.json"
+              [[ -f "daten/$datei" ]] && continue
+              gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/block.zip"
+              unzip -p "$RUNNER_TEMP/block.zip" "$datei" > "daten/$datei"
+            done < "$RUNNER_TEMP/artefakte"
+          done < "$RUNNER_TEMP/runs"
       - run: node auswertung/k3-zug100.js bericht daten | tee bericht.json >> "$GITHUB_STEP_SUMMARY"
         shell: bash
       - uses: actions/upload-artifact@v7
