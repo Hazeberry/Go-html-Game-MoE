@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       auftrag:
-        description: 'Block/Paar (0/1 bis 122/5) oder bericht'
+        description: 'Block/Paar (0/1 bis 122/5), 90min oder bericht'
         required: true
         type: string
 permissions:
@@ -19,9 +19,13 @@ jobs:
   spielen:
     if: inputs.auftrag != 'bericht'
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: ${{ inputs.auftrag == '90min' && 90 || 40 }}
     steps:
+      - name: Zeit für die Ergebnissicherung reservieren
+        if: inputs.auftrag == '90min'
+        run: echo "ENDE=$(( $(date +%s) + 85 * 60 ))" >> "$GITHUB_ENV"
       - name: Block und Paar prüfen
+        if: inputs.auftrag != '90min'
         env:
           AUFTRAG: ${{ inputs.auftrag }}
         run: |
@@ -37,11 +41,36 @@ jobs:
         with:
           node-version: '22'
           package-manager-cache: false
+      - run: git show 98aa1ad586c9de23f64ca76c26af1d7b199b7b3a:index.html > "$RUNNER_TEMP/engine.html"
       - name: Zwei Fortsetzungen mit identischen Spielern
+        if: inputs.auftrag != '90min'
         run: |
-          git show 98aa1ad586c9de23f64ca76c26af1d7b199b7b3a:index.html > "$RUNNER_TEMP/engine.html"
           node auswertung/k3-zug100.js lauf daten "$BLOCK" "$RUNNER_TEMP/engine.html" "$PAAR"
+      - name: Farbpaare aus neun verschiedenen Seedblöcken
+        if: inputs.auftrag == '90min'
+        shell: bash
+        run: |
+          # Feste Auswahl vor der Messung, ein Paar pro Block.
+          for block in 7 21 35 49 63 77 91 105 119; do
+            rest=$(( ENDE - $(date +%s) ))
+            (( rest > 0 )) || break
+            status=0
+            timeout --kill-after=10s "${rest}s" node auswertung/k3-zug100.js lauf daten "$block" "$RUNNER_TEMP/engine.html" 1 || status=$?
+            if (( status == 124 )); then break; fi
+            if (( status != 0 )); then exit "$status"; fi
+          done
+          shopt -s nullglob
+          paare=(daten/block-*-paar-1.json)
+          echo "Vollständige Farbpaare: ${#paare[@]} von 9. Teildaten für den Gesamtbericht." >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
+        if: always() && inputs.auftrag == '90min'
+        with:
+          name: k3-zug100-serie-90min
+          path: daten/block-*-paar-1.json
+          if-no-files-found: error
+          overwrite: true
+      - uses: actions/upload-artifact@v7
+        if: inputs.auftrag != '90min'
         with:
           name: k3-zug100-${{ env.BLOCK }}-paar-${{ env.PAAR }}
           path: daten/*.json
@@ -69,8 +98,18 @@ jobs:
             --jq '.workflow_runs[] | select(.status == "completed") | .id' > "$RUNNER_TEMP/runs"
           while read -r lauf; do
             gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$lauf/artifacts?per_page=100" \
-              --jq '.artifacts[] | select(.expired == false and (.name | test("^k3-zug100-[0-9]+(-paar-[1-5])?$"))) | [.id,.name] | @tsv' > "$RUNNER_TEMP/artefakte"
+              --jq '.artifacts[] | select(.expired == false and (.name | test("^k3-zug100-([0-9]+(-paar-[1-5])?|serie-90min)$"))) | [.id,.name] | @tsv' > "$RUNNER_TEMP/artefakte"
             while read -r id name; do
+              if [[ "$name" == k3-zug100-serie-90min ]]; then
+                gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/serie.zip"
+                for block in 7 21 35 49 63 77 91 105 119; do
+                  datei="block-$block-paar-1.json"
+                  if [[ ! -f "daten/$datei" ]] && unzip -Z1 "$RUNNER_TEMP/serie.zip" | grep -Fx "$datei" >/dev/null; then
+                    unzip -p "$RUNNER_TEMP/serie.zip" "$datei" > "daten/$datei"
+                  fi
+                done
+                continue
+              fi
               datei="block-${name#k3-zug100-}.json"
               [[ -f "daten/$datei" ]] && continue
               gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/block.zip"

@@ -79,7 +79,9 @@ function main() {
         wert(p, r);
         return r;
       });
-      fs.writeFileSync(path.join(ordner, datei + '.json'), JSON.stringify(spiele) + '\n');
+      const ziel = path.join(ordner, datei + '.json');
+      fs.writeFileSync(ziel + '.tmp', JSON.stringify(spiele) + '\n');
+      fs.renameSync(ziel + '.tmp', ziel);
     } finally { fs.rmSync(tmp, {recursive: true, force: true}); }
   } else if (modus === 'bericht') {
     const mittel = [];
