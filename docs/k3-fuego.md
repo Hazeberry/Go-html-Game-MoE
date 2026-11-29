@@ -18,3 +18,9 @@ node auswertung/k3-fuego.js messen "$FUEGO" 41 81 > fuego-2.jsonl
 node auswertung/k3-fuego.js messen "$FUEGO" 82 122 > fuego-3.jsonl
 node auswertung/k3-fuego.js bericht "$FORTSETZUNGEN" fuego-{1,2,3}.jsonl
 ```
+
+## Nachtrag vom 29.11.2026
+
+Fuego bewertete alle 1230 Stellungen bei Zug 100. Alle Brettprüfsummen stimmten mit dem Archiv überein. Über die 123 farbausgeglichenen Blöcke lag B im Mittel bei −0,89 Punkten (95-%-Intervall [−1,92; +0,13], p = 0,088). Die gepaarte Differenz zwischen Fuegos Bewertung und dem Endstand der Fortsetzung betrug −1,35 Punkte [−3,30; +0,60] (p = 0,17). Ein systematischer Unterschied bleibt offen.
+
+[Einzelwerte und Bericht in #405](https://github.com/Hazeberry/Go-html-Game-MoE/pull/405) · [Gemeinsame Einordnung mit GNU Go und den Fortsetzungen](k3-zug100.md#nachtrag-zu-den-1230-stellungen-bei-zug-100)
