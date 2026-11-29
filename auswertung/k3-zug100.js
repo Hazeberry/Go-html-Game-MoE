@@ -61,27 +61,38 @@ function auswerten(blockmittel) {
     punkte: mittel.mittel, punkte95: [mittel.lo, mittel.hi], urteil};
 }
 function main() {
-  const [modus, ordner, block, html] = process.argv.slice(2);
+  const [modus, ordner, block, html, paar] = process.argv.slice(2);
   const alle = praefixe();
   if (modus === 'lauf') {
     const b = Number(block);
     pruefe(Number.isInteger(b) && b >= 0 && b < BLOECKE, 'Blocknummer');
     pruefe(hash(fs.readFileSync(html)) === ENGINE, 'Falsche Engine-Datei');
+    const teil = paar === undefined ? null : Number(paar);
+    pruefe(teil === null || /^[1-5]$/.test(paar), 'Paarnummer');
+    const start = b * 10 + (teil === null ? 0 : 2 * (teil - 1));
+    const datei = teil === null ? 'block-' + b : 'block-' + b + '-paar-' + teil;
     fs.mkdirSync(ordner, {recursive: true});
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'k3-zug100-'));
     try {
-      const spiele = alle.slice(b * 10, b * 10 + 10).map(p => {
+      const spiele = alle.slice(start, start + (teil === null ? 10 : 2)).map(p => {
         const r = fortsetzung(p, html, tmp, SIMS, 600);
         wert(p, r);
         return r;
       });
-      fs.writeFileSync(path.join(ordner, 'block-' + b + '.json'), JSON.stringify(spiele) + '\n');
+      fs.writeFileSync(path.join(ordner, datei + '.json'), JSON.stringify(spiele) + '\n');
     } finally { fs.rmSync(tmp, {recursive: true, force: true}); }
   } else if (modus === 'bericht') {
     const mittel = [];
     let amLimit = 0;
     for (let b = 0; b < BLOECKE; b++) {
-      const spiele = JSON.parse(fs.readFileSync(path.join(ordner, 'block-' + b + '.json')));
+      const basis = path.join(ordner, 'block-' + b);
+      const spiele = fs.existsSync(basis + '.json')
+        ? JSON.parse(fs.readFileSync(basis + '.json'))
+        : Array.from({length: 5}, (_, i) => {
+          const paar = JSON.parse(fs.readFileSync(basis + '-paar-' + (i + 1) + '.json'));
+          pruefe(Array.isArray(paar) && paar.length === 2, 'Unvollständiges Paar');
+          return paar;
+        }).flat();
       pruefe(Array.isArray(spiele) && spiele.length === 10, 'Unvollständiger Block ' + b);
       let summe = 0;
       spiele.forEach((r, j) => {
@@ -91,7 +102,7 @@ function main() {
       mittel.push(summe / 10);
     }
     console.log(JSON.stringify({gueltig: true, partien: alle.length, amLimit, ...auswerten(mittel)}, null, 2));
-  } else throw new Error('lauf ORDNER BLOCK HTML oder bericht ORDNER');
+  } else throw new Error('lauf ORDNER BLOCK HTML [PAAR] oder bericht ORDNER');
 }
 if (require.main === module) {
   try { main(); } catch (e) { console.error('KEIN URTEIL: ' + e.message); process.exitCode = 1; }
