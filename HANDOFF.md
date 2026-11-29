@@ -3,6 +3,10 @@
 Stand 12.11.2026, `main` dieses Repos bei `a229458` (Merge von #297; davor `0887732`, `12ec527`, `35e3581`). Ergänzt am 15. und 16.11.2026 (Diagonalprüfung, §2 und §4). **Zweck:** zeigen, was wo steht, damit nichts doppelt geschrieben oder gepflegt wird. Diese Datei enthält **keine Regeln**
 (die stehen in `CLAUDE.md`) und **keine Ergebnisse** (die stehen in den jeweils genannten Docs). Sie erteilt kein Go.
 
+## Offene Untersuchung zu K3 (29.11.2026)
+
+Der A-gegen-B-Versuch ab Zug 100 steht als **separate Untersuchung** aus. Er soll klären, ob B aus derselben Stellung gegen A beim Weiterspielen zurückfällt. Dafür sind Farbtausch, Endpunkt, Umfang und Runnerbudget vor einem eigenen Messlauf festzulegen. Die bisherige Auswertung zur Stellung bei Zug 100 steht im [K3-Nachtrag](docs/k3-zug100.md).
+
 ## 1. Zwei Repos, ein Ursprung
 
 - `Hazeberry/codex` ist laut der dortigen `HANDOFF.md` ein Import dieses Repos mit Historie (übernommen aus Commit `818ba2a54763a9977b802f48b74b9f41aaee868b`, dort PR #1).
