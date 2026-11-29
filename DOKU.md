@@ -27,6 +27,8 @@ nichts zu installieren.
 
 ## Stand: was funktioniert, was offen ist
 
+**K3-Nachtrag vom 29.11.2026.** GNU Go und Fuego bewerteten die Stellungen von B bei Zug 100 im Mittel mit −2,08 bzw. −0,89 Punkten. Beim Ausspielen mit gleichem Suchbudget lag B bei +0,46 Punkten (95-%-Intervall [−1,62; +2,53]). Ob B im direkten Spiel gegen A ab Zug 100 zurückfällt, bleibt eine separate Untersuchung. [K3-Gesamtauswertung](docs/k3-zug100.md#nachtrag-zu-den-1230-stellungen-bei-zug-100) · [Fuego-Nachtrag](docs/k3-fuego.md#nachtrag-vom-29112026)
+
 **Dokumentationsstand: 25.11.2026.** Die Übersicht unten fasst die Ergebnisse
 bis 25.11. zusammen. Was nach dem 31.10. dazukam, steht vor allem unter
 „Bereits untersucht“, „Bedienung, Zählung, Passregel und Laufzeit“ und „Was
