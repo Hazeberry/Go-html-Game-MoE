@@ -7,6 +7,21 @@ Stand 12.11.2026, `main` dieses Repos bei `a229458` (Merge von #297; davor `0887
 
 Der A-gegen-B-Versuch ab Zug 100 steht als **separate Untersuchung** aus. Er soll klären, ob B aus derselben Stellung gegen A beim Weiterspielen zurückfällt. Dafür sind Farbtausch, Endpunkt, Umfang und Runnerbudget vor einem eigenen Messlauf festzulegen. Die bisherige Auswertung zur Stellung bei Zug 100 steht im [K3-Nachtrag](docs/k3-zug100.md).
 
+## Prüfbefunde an `main` bei `685357d` (30.11.2026)
+
+Hazeberry hat sechs Fehler in Spiellogik, Bedienung und Messrahmen gefunden. Stand der Nachprüfung durch Claude (leichte Prüfung lokal, keine Messung): **1 reproduziert, 2 bis 6 am Code bestätigt, 2, 4 und 5 zusätzlich mit einem Test, der am alten Code rot ist.** Keine dieser Korrekturen hat ein Go für einen Messlauf. Die Befunde stehen hier nur als Übersicht; Regeln und Vorabfestlegungen stehen in `CLAUDE.md` und in den Docs.
+
+| # | Stufe | Befund | Prüfung | Korrektur |
+|---|---|---|---|---|
+| 1 | P1 | Superko verbietet einen legalen sechsten Zug. B16, Q5, E18, M5, N19, S7 auf leerem Brett ohne Schlag: `computeZobrist` ergibt nach S7 den Hash 0 wie das leere Brett, Browser und GTP-Adapter lehnen S7 ab. Ursache nicht Zufall: Die Schlüssel kommen aus einem xorshift mit vorzeichenbehaftetem Shift (`s ^= s >> 17`), sind damit lineare Bilder eines 32-Bit-Zustands und haben kurze XOR-Beziehungen. | reproduziert (Hash 0 nach dem sechsten Stein) | **Gruppe 2**, ändert die Engine-Blöcke; eigene Festlegung und Go |
+| 2 | P1 | `--fortsetzen` kann verschiedene A/B-Konfigurationen in einen Rohdump mischen: `params_hash` nimmt nur die Parameter bei Zug 0 (`cfgAt(cfg, 0)`). `musterGewicht@80=0` und `@80=200` ergaben dieselbe Kennung. | Code gelesen; mit dem alten Harness dieselbe Kennung für ohne Umschaltzug, `@3=0` und `@5=200` | **Gruppe 1**: Die Kennung enthält die Umschaltzüge beider Arme, aber nur wenn es welche gibt, damit sie ohne Umschaltzug Zeichen für Zeichen die frühere bleibt; `--fortsetzen` lehnt den Wechsel ab (Test) |
+| 3 | P2 | Nach einem Pass bekommt das Endspiel-Netz einen falschen Gegnerzug: `state.lastMove` bleibt beim Pass auf dem eigenen letzten Stein, die Netzeingabe markiert ihn als Zug des Gegners (Trainingsdaten: nach Pass leer). Dieselbe Semantik gilt im Harness (index.html:1750) und in `gtp-ki.js` (`last` bleibt beim Pass). | Code gelesen; nicht in Chromium nachgespielt | **Gruppe 2**, ändert Züge nach einem Pass; Pass im Aufruf ausdrücklich übergeben |
+| 4 | P2 | Der A/B-Harness zählt einen Gleichstand als Sieg für Weiß (`score.b > score.w ? 1 : 2`), auch bei `winner0` und damit in der Komi-0-Kontrolle jedes Laufs mit Standardkomi. | mit dem alten Harness reproduziert (Komi 0, zwei Züge: B 1 : W 1,0 als Sieg für Weiß) | **Gruppe 1**: Gleichstand ist ein eigenes Ergebnis (`gleich`, Siegerfarbe `G`, eigener Zähler, kein Reward im Netztraining); bei Komi 7,5 ändert sich nur die Komi-0-Kontrolle |
+| 5 | P2 | Ein Farbwechsel während der KI-Rechnung lässt „Rückgängig“ gesperrt: Im Zweig `currentPlayer !== aiColor` von `applyAIResult` fehlte `updateUndoButton()`. | im Browser-Test am alten `index.html` rot | **Gruppe 1**: Der Aufruf steht jetzt dort |
+| 6 | P2 | Ein abgelehnter GTP-Befehl `set_free_handicap D4 I4` verändert das Brett: Die Schleife setzt D4, bevor I4 den Fehler wirft. | am alten Adapter rot (Test) | **Gruppe 1**: Die ganze Liste wird geprüft (Koordinate, `pass`, besetzt, doppelt), danach gesetzt |
+
+Gruppe 1 (2, 4, 5, 6) lässt die Engine-Blöcke unverändert (`shared-go-logic 54dfef2d…`, `worker-ai 3523535b…`, `policy-net 14cb39a1…`); geprüft vor und nach der Änderung. Tests: `tests/korrektur-gruppe1.js`, `tests/browser-undo-farbwechsel.js`. Gruppe 2 (1, 3) braucht eine Vorabfestlegung mit Go: Beide ändern die Engine-Blöcke, und damit die Prüfsummen, an denen mehrere Messwerkzeuge den Messstand erkennen; der Messcommit `98aa1ad` auf `claude/skalierung-stand` bleibt davon unberührt. Offen: wie oft ein falscher Superko-Treffer (Befund 1) in archivierten Partien einen legalen Zug verboten hätte (Rechnung auf Archivdaten, nur auf Hazeberrys Wort).
+
 ## 1. Zwei Repos, ein Ursprung
 
 - `Hazeberry/codex` ist laut der dortigen `HANDOFF.md` ein Import dieses Repos mit Historie (übernommen aus Commit `818ba2a54763a9977b802f48b74b9f41aaee868b`, dort PR #1).

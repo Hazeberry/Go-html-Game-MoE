@@ -5929,7 +5929,10 @@ function applyAIResult(result, reqId, netInp, netPriors, netHidden) {
      fallbackToMainThread macht es an derselben Stelle bereits richtig. */
   if (!result || reqId !== state.aiRequestId) return;
   if (state.gameOver || state.currentPlayer !== state.aiColor) {
-    state.aiThinking = false; updateAIStatus(); return;
+    /* Auch „Rückgängig“ neu setzen: Wer die KI-Farbe während der Rechnung
+       wechselt, ist danach selbst am Zug; die Schaltfläche stand wegen
+       aiThinking auf gesperrt und blieb es, obwohl ein Undo-Eintrag da ist. */
+    state.aiThinking = false; updateAIStatus(); updateUndoButton(); return;
   }
   if (result.type === 'stone') {
     const r = placeStone(result.x, result.y);
