@@ -9,7 +9,27 @@ Der A-gegen-B-Versuch ab Zug 100 steht als **separate Untersuchung** aus. Er sol
 
 ## Prüfbefunde an `main` bei `685357d` (30.11.2026)
 
-Hazeberry hat sechs Fehler in Spiellogik, Bedienung und Messrahmen gefunden. Stand der Nachprüfung durch Claude (leichte Prüfung lokal, keine Messung): **1 reproduziert, 2 bis 6 am Code bestätigt, 2, 4 und 5 zusätzlich mit einem Test, der am alten Code rot ist.** Keine dieser Korrekturen hat ein Go für einen Messlauf. Die Befunde stehen hier nur als Übersicht; Regeln und Vorabfestlegungen stehen in `CLAUDE.md` und in den Docs.
+### Die sechs Befunde (Wortlaut von Hazeberry)
+
+Auf `main` bei Commit `685357d` hat Hazeberry sechs Fehler in Spiellogik, Bedienung und Messrahmen gefunden. Die Fundstellen im Wortlaut sind die Stichwörter hinter den Befunden (im Original verlinkt).
+
+1. **[P1] Superko verbietet einen legalen sechsten Zug.** Auf leerem Brett, beginnend mit Schwarz, lässt sich das mit B16, Q5, E18, M5, N19, S7 nachspielen. Es wird kein Stein geschlagen. Trotzdem lehnen Browser und GTP-Adapter S7 ab, weil die Stellung mit sechs Steinen denselben Hash 0 wie das leere Brett hat. Bei einem Hash-Treffer muss die tatsächliche Brettbelegung über das Zugverbot entscheiden. *Fundstellen: Hashberechnung; Superko-Prüfung.*
+
+2. **[P1] `--fortsetzen` kann unterschiedliche A/B-Konfigurationen im selben Rohdump mischen.** `params_hash` berücksichtigt nur die Parameter bei Zug 0. Im Trockenlauf akzeptierte der Harness beim Fortsetzen einen Wechsel von `musterGewicht@80=0` auf `musterGewicht@80=200`. Beide Einträge erhielten dieselbe Kennung. Die Kennung muss auch die späteren Umschaltzüge und Werte beider Arme enthalten. *Fundstellen: Hashbildung; Prüfung beim Fortsetzen.*
+
+3. **[P2] Nach einem Pass bekommt das Endspiel-Netz einen falschen Gegnerzug.** In einer Chromium-Teststellung spielte Schwarz R5, Weiß passte. Bei Zugstand 80 markierte die Netzeingabe für Schwarz den eigenen Stein auf R5 als letzten weißen Zug. In den Trainingsdaten bleibt diese Eingabe nach einem Pass leer. Der KI-Aufruf sollte den Pass ausdrücklich übergeben. *Fundstellen: KI-Anfrage; Trainingsdaten.*
+
+4. **[P2] Der A/B-Harness zählt Gleichstände als Siege für Weiß.** Bei Komi 0 verbuchte er einen Endstand von 0:0 als weißen Sieg. Derselbe Vergleich verfälscht auch die separat ausgewiesene Komi-0-Kontrolle eines Laufs mit Standardkomi. Ein Gleichstand braucht ein eigenes Ergebnis in der Auswertung. *Fundstelle: Siegerermittlung.*
+
+5. **[P2] Ein Farbwechsel während der KI-Rechnung lässt „Rückgängig“ gesperrt.** Wer die KI von Weiß auf Schwarz umstellt, während sie über ihren weißen Zug nachdenkt, ist danach selbst am Zug. Nach Ende der Rechnung blieb die Schaltfläche trotz vorhandenem Undo-Eintrag deaktiviert. Das war in Chromium auf „Leicht“ und „Schwer“ reproduzierbar. *Fundstellen: Farbwechsel; Verarbeitung der Antwort.*
+
+6. **[P2] Ein abgelehnter GTP-Vorgabebefehl verändert das Brett.** `set_free_handicap D4 I4` meldet wegen I4 einen Fehler. Anschließend führt `list_stones black` trotzdem D4 auf. Der Adapter muss die gesamte Koordinatenliste prüfen, bevor er den ersten Stein setzt. *Fundstelle: GTP-Adapter.*
+
+Zum Stand der Prüfung laut Hazeberry: Lokal bestanden alle 19 vorhandenen Tests für Regeln, Schlusszählung und Zählvorschau. Die GitHub-CI für denselben Commit war für Node, Chromium und GNU Go grün. Die vorhandenen Tests haben diese sechs Fehler also nicht gefunden.
+
+### Nachprüfung und Korrektur durch Claude
+
+Stand der Nachprüfung (leichte Prüfung lokal, keine Messung): **1 reproduziert, 2 bis 6 am Code bestätigt, 2, 4, 5 und 6 zusätzlich mit einem Test, der am alten Code rot ist.** Keine dieser Korrekturen hat ein Go für einen Messlauf. Regeln und Vorabfestlegungen stehen in `CLAUDE.md` und in den Docs.
 
 | # | Stufe | Befund | Prüfung | Korrektur |
 |---|---|---|---|---|
