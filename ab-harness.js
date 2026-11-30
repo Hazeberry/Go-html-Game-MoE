@@ -979,9 +979,17 @@ const driver = `
   function _paramsHash() {
     const eff = cfg => Object.assign({}, PARAMS_DEFAULT,
       {aiTimeBudget: AB.budget, adaptiveBudgetEnabled: 0}, cfgAt(cfg, 0));
-    return _sha(_kanonisch({A: eff(AB.A), B: eff(AB.B),
+    const kennung = {A: eff(AB.A), B: eff(AB.B),
       budget: AB.budget, maxMoves: AB.maxMoves, komi: AB.komi,
-      modus: AB.paired > 0 ? 'paired' : 'standard', opening: AB.opening}));
+      modus: AB.paired > 0 ? 'paired' : 'standard', opening: AB.opening};
+    /* Umschaltzüge (key@abZug=wert) gehören zur Konfiguration: cfgAt(cfg, 0)
+       sieht nur die ab Zug 0, ein Wechsel ab Zug 80 ließe die Kennung gleich,
+       und --fortsetzen mischte zwei Konfigurationen in einen Rohdump. Der
+       Eintrag steht nur da, wo es Umschaltzüge gibt: ohne sie bleibt die
+       Kennung Zeichen für Zeichen die der älteren Läufe. */
+    if (Object.keys(AB.A.steps).length || Object.keys(AB.B.steps).length)
+      kennung.steps = {A: AB.A.steps, B: AB.B.steps};
+    return _sha(_kanonisch(kennung));
   }
   function _brettHash(board) {
     return _sha(Buffer.from(board.buffer, board.byteOffset, BOARD_SIZE));
@@ -1367,8 +1375,10 @@ const driver = `
     let winner, winner0;
     if (resignedBy) { winner = resignedBy === 1 ? 2 : 1; winner0 = winner; }
     else {
-      winner  = score.b  > score.w  ? 1 : 2;
-      winner0 = score0.b > score0.w ? 1 : 2;
+      /* 0 = Gleichstand (bei Komi 0 oder ganzzahligem Komi möglich): kein Sieger,
+         und er darf nicht als Sieg für Weiß gebucht werden. */
+      winner  = score.b  === score.w  ? 0 : (score.b  > score.w  ? 1 : 2);
+      winner0 = score0.b === score0.w ? 0 : (score0.b > score0.w ? 1 : 2);
     }
     /* REINFORCE, beide Farben, danach Gewichte sichern. save() schreibt in
        die localStorage-Schale, von dort in die Datei — genau das Format,
@@ -1376,7 +1386,7 @@ const driver = `
     if (AB.netTrain) {
       for (const c of [1, 2]) {
         policyNet._gameBuffer = netBuf[c];
-        policyNet.trainGame(winner === c ? 1 : -1);
+        if (winner !== 0) policyNet.trainGame(winner === c ? 1 : -1);   /* Gleichstand: kein Reward */
       }
       policyNet._gameBuffer = [];
       require('fs').writeFileSync(AB.netTrain, localStorage.getItem('go_pnet') || '');
@@ -1435,18 +1445,19 @@ const driver = `
 
   /* Ein Spiel in die Buchhaltung übernehmen.
      aColor = Farbe, die Konfig A in dieser Partie spielt (1=S, 2=W). */
+  const siegerKurz = w => w === 0 ? 'G' : (w === 1 ? 'S' : 'W');
   function bookGame(agg, r, aColor) {
     const bColor = aColor === 1 ? 2 : 1;
     const aWon = r.winner === aColor;
     const aWon0 = r.winner0 === aColor;
-    (aWon ? agg.A : agg.B).wins++;
-    (aWon0 ? agg.A : agg.B).wins0++;
+    if (r.winner === 0) agg.gleich++; else (aWon ? agg.A : agg.B).wins++;
+    if (r.winner0 === 0) agg.gleich0++; else (aWon0 ? agg.A : agg.B).wins0++;
     if (r.resignedBy) {
       (aWon ? agg.A : agg.B).resignWins++;
       const structural = r.resignInfo && r.resignInfo.indexOf('todgeboren') >= 0;
       agg.resigns[r.resignedBy][structural ? 'struktur' : 'q']++;
     }
-    agg.farbSiege[r.winner]++;
+    if (r.winner !== 0) agg.farbSiege[r.winner]++;
     for (const col of [1, 2]) {
       const p = r.passSt[col];
       if (p.first !== null) agg.passFirst[col].push(p.first);
@@ -1530,6 +1541,7 @@ const driver = `
       A: {wins: 0, wins0: 0, moves: 0, sims: 0, timeMs: 0, resignWins: 0},
       B: {wins: 0, wins0: 0, moves: 0, sims: 0, timeMs: 0, resignWins: 0},
       farbSiege: {1: 0, 2: 0},
+      gleich: 0, gleich0: 0,
       resigns: {1: {q: 0, struktur: 0}, 2: {q: 0, struktur: 0}},
       passFirst: {1: [], 2: []}, passTotal: {1: 0, 2: 0}, passBenson: {1: 0, 2: 0},
       q50: {1: [], 2: []}, q75: {1: [], 2: []},
@@ -1562,7 +1574,9 @@ const driver = `
     const line = '─'.repeat(72);
     console.log('\\n' + line);
     console.log('SIEGRATE (Komi ' + AB.komi + ')   A ' + agg.A.wins + ' : ' + agg.B.wins + ' B'
-      + '    Komi-0-Wertung: A ' + agg.A.wins0 + ' : ' + agg.B.wins0 + ' B');
+      + '    Komi-0-Wertung: A ' + agg.A.wins0 + ' : ' + agg.B.wins0 + ' B'
+      + (agg.gleich || agg.gleich0
+        ? '    Gleichstand: ' + agg.gleich + ' (Komi ' + AB.komi + ') · ' + agg.gleich0 + ' (Komi 0)' : ''));
     console.log('FARBE   Schwarz ' + agg.farbSiege[1] + ' : ' + agg.farbSiege[2] + ' Weiß'
       + '    Aufgaben S/W: Q ' + agg.resigns[1].q + '/' + agg.resigns[2].q
       + ' · strukturell ' + agg.resigns[1].struktur + '/' + agg.resigns[2].struktur);
@@ -1874,7 +1888,8 @@ const driver = `
       const w2 = bookGame(agg, g2, aCol1 === 1 ? 2 : 1);
       const aWins = (w1.aWon ? 1 : 0) + (w2.aWon ? 1 : 0);
       let typ;
-      if (aWins === 2) { typ = 'A:A'; diskordantA++; }
+      if (g1.winner === 0 || g2.winner === 0) typ = 'Gleichstand';
+      else if (aWins === 2) { typ = 'A:A'; diskordantA++; }
       else if (aWins === 0) { typ = 'B:B'; diskordantB++; }
       else if (g1.winner === g2.winner) {
         typ = g1.winner === 1 ? 'S-Sweep' : 'W-Sweep';
@@ -1882,9 +1897,9 @@ const driver = `
       } else typ = 'geteilt (je Farbe 1)';
       raw.paare.push({paar: p + 1, typ,
         dauerMin: Math.round(mins * 100) / 100,
-        g1: {sieger: g1.winner === 1 ? 'S' : 'W', zuege: g1.moves,
+        g1: {sieger: siegerKurz(g1.winner), zuege: g1.moves,
              stand: g1.score.b + ' : ' + g1.score.w.toFixed(1)},
-        g2: {sieger: g2.winner === 1 ? 'S' : 'W', zuege: g2.moves,
+        g2: {sieger: siegerKurz(g2.winner), zuege: g2.moves,
              stand: g2.score.b + ' : ' + g2.score.w.toFixed(1)}});
       schreibeJson(false);
       console.log('Paar ' + (p + 1) + '/' + AB.paired + ': ' + typ
@@ -1931,8 +1946,9 @@ const driver = `
       const w = bookGame(agg, r, aColor);
       raw.partien.push({
         partie: g + 1, aIst: aColor === 1 ? 'Schwarz' : 'Weiß',
-        sieger: w.aWon ? 'A' : 'B', siegerKomi0: w.aWon0 ? 'A' : 'B',
-        siegerFarbe: r.winner === 1 ? 'S' : 'W',
+        sieger: r.winner === 0 ? 'gleich' : (w.aWon ? 'A' : 'B'),
+        siegerKomi0: r.winner0 === 0 ? 'gleich' : (w.aWon0 ? 'A' : 'B'),
+        siegerFarbe: siegerKurz(r.winner),
         aufgabe: r.resignedBy ? (r.resignedBy === 1 ? 'S' : 'W') : null,
         aufgabeGrund: r.resignInfo,
         zuege: r.moves, stand: 'B ' + r.score.b + ' : W ' + r.score.w.toFixed(1),
@@ -1953,7 +1969,7 @@ const driver = `
         nr: g + 1,
         armSchwarz: aIsBlack ? 'A' : 'B', armWeiss: aIsBlack ? 'B' : 'A',
         final_board_hash: r.brettHash,
-        sieger: r.winner === 1 ? 'S' : 'W',
+        sieger: siegerKurz(r.winner),
         zuege: r.moves,
         gefangene: r.gefangene,
         aufgabe: r.resignedBy ? (r.resignedBy === 1 ? 'S' : 'W') : null,
@@ -1961,7 +1977,7 @@ const driver = `
         zufall: AB.seed !== null ? {haupt: zufallHaupt.zustand(), netz: zufallNetz.zustand()} : null
       });
       console.log('Partie ' + (g + 1) + '/' + AB.games + ': A=' + (aIsBlack ? 'Schwarz' : 'Weiß')
-        + ' → ' + (w.aWon ? 'A' : 'B') + ' (' + (r.winner === 1 ? 'S' : 'W') + ')'
+        + ' → ' + (r.winner === 0 ? 'Gleichstand' : (w.aWon ? 'A' : 'B')) + ' (' + siegerKurz(r.winner) + ')'
         + (r.resignedBy ? ' Aufgabe' : ' ' + r.score.b + ' : ' + r.score.w.toFixed(1))
         + ' · ' + r.moves + ' Züge · ' + mins.toFixed(1) + ' min');
     }

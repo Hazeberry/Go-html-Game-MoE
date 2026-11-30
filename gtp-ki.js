@@ -142,7 +142,19 @@ function antworte(zeile) {
       Math.random = mulberry32(+rest[0]); return '';
     }
     case 'play': { const pi = vonGtp(rest[1]), pf = farbeVon(rest[0]); pruefeRegeln(pi, pf); setze(pi, pf); return ''; }
-    case 'set_free_handicap': for (const s of rest) { board[vonGtp(s)] = 1; } vorgabe = rest.length; hist.add(E.computeZobrist(board)); return '';
+    case 'set_free_handicap': {
+      /* Erst die ganze Liste pruefen, dann setzen: ein Fehler mitten in der
+         Liste darf kein Brett zurueckgelassen haben, das nur zur Haelfte
+         gesetzt ist (Meldung "?" und trotzdem Steine). */
+      const punkte = rest.map(vonGtp);
+      for (const [n, i] of punkte.entries()) {
+        if (i < 0) throw new Error('Vorgabe: pass ist kein Punkt');
+        if (board[i]) throw new Error('Feld besetzt: ' + zuGtp(i));
+        if (punkte.indexOf(i) !== n) throw new Error('Punkt doppelt: ' + zuGtp(i));
+      }
+      for (const i of punkte) board[i] = 1;
+      vorgabe = rest.length; hist.add(E.computeZobrist(board)); return '';
+    }
     case 'list_stones': { const f = farbeVon(rest[0]); const z = []; for (let i = 0; i < E.BOARD_SIZE; i++) if (board[i] === f) z.push(zuGtp(i)); return z.join(' '); }
     case 'genmove': {
       const f = farbeVon(rest[0]);

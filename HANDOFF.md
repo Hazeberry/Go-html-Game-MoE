@@ -7,6 +7,41 @@ Stand 12.11.2026, `main` dieses Repos bei `a229458` (Merge von #297; davor `0887
 
 Der A-gegen-B-Versuch ab Zug 100 steht als **separate Untersuchung** aus. Er soll klären, ob B aus derselben Stellung gegen A beim Weiterspielen zurückfällt. Dafür sind Farbtausch, Endpunkt, Umfang und Runnerbudget vor einem eigenen Messlauf festzulegen. Die bisherige Auswertung zur Stellung bei Zug 100 steht im [K3-Nachtrag](docs/k3-zug100.md).
 
+## Prüfbefunde an `main` bei `685357d` (30.11.2026)
+
+### Die sechs Befunde (Wortlaut von Hazeberry)
+
+Auf `main` bei Commit `685357d` hat Hazeberry sechs Fehler in Spiellogik, Bedienung und Messrahmen gefunden. Die Fundstellen im Wortlaut sind die Stichwörter hinter den Befunden (im Original verlinkt).
+
+1. **[P1] Superko verbietet einen legalen sechsten Zug.** Auf leerem Brett, beginnend mit Schwarz, lässt sich das mit B16, Q5, E18, M5, N19, S7 nachspielen. Es wird kein Stein geschlagen. Trotzdem lehnen Browser und GTP-Adapter S7 ab, weil die Stellung mit sechs Steinen denselben Hash 0 wie das leere Brett hat. Bei einem Hash-Treffer muss die tatsächliche Brettbelegung über das Zugverbot entscheiden. *Fundstellen: Hashberechnung; Superko-Prüfung.*
+
+2. **[P1] `--fortsetzen` kann unterschiedliche A/B-Konfigurationen im selben Rohdump mischen.** `params_hash` berücksichtigt nur die Parameter bei Zug 0. Im Trockenlauf akzeptierte der Harness beim Fortsetzen einen Wechsel von `musterGewicht@80=0` auf `musterGewicht@80=200`. Beide Einträge erhielten dieselbe Kennung. Die Kennung muss auch die späteren Umschaltzüge und Werte beider Arme enthalten. *Fundstellen: Hashbildung; Prüfung beim Fortsetzen.*
+
+3. **[P2] Nach einem Pass bekommt das Endspiel-Netz einen falschen Gegnerzug.** In einer Chromium-Teststellung spielte Schwarz R5, Weiß passte. Bei Zugstand 80 markierte die Netzeingabe für Schwarz den eigenen Stein auf R5 als letzten weißen Zug. In den Trainingsdaten bleibt diese Eingabe nach einem Pass leer. Der KI-Aufruf sollte den Pass ausdrücklich übergeben. *Fundstellen: KI-Anfrage; Trainingsdaten.*
+
+4. **[P2] Der A/B-Harness zählt Gleichstände als Siege für Weiß.** Bei Komi 0 verbuchte er einen Endstand von 0:0 als weißen Sieg. Derselbe Vergleich verfälscht auch die separat ausgewiesene Komi-0-Kontrolle eines Laufs mit Standardkomi. Ein Gleichstand braucht ein eigenes Ergebnis in der Auswertung. *Fundstelle: Siegerermittlung.*
+
+5. **[P2] Ein Farbwechsel während der KI-Rechnung lässt „Rückgängig“ gesperrt.** Wer die KI von Weiß auf Schwarz umstellt, während sie über ihren weißen Zug nachdenkt, ist danach selbst am Zug. Nach Ende der Rechnung blieb die Schaltfläche trotz vorhandenem Undo-Eintrag deaktiviert. Das war in Chromium auf „Leicht“ und „Schwer“ reproduzierbar. *Fundstellen: Farbwechsel; Verarbeitung der Antwort.*
+
+6. **[P2] Ein abgelehnter GTP-Vorgabebefehl verändert das Brett.** `set_free_handicap D4 I4` meldet wegen I4 einen Fehler. Anschließend führt `list_stones black` trotzdem D4 auf. Der Adapter muss die gesamte Koordinatenliste prüfen, bevor er den ersten Stein setzt. *Fundstelle: GTP-Adapter.*
+
+Zum Stand der Prüfung laut Hazeberry: Lokal bestanden alle 19 vorhandenen Tests für Regeln, Schlusszählung und Zählvorschau. Die GitHub-CI für denselben Commit war für Node, Chromium und GNU Go grün. Die vorhandenen Tests haben diese sechs Fehler also nicht gefunden.
+
+### Nachprüfung und Korrektur durch Claude
+
+Stand der Nachprüfung (leichte Prüfung lokal, keine Messung): **1 reproduziert, 2 bis 6 am Code bestätigt, 2, 4, 5 und 6 zusätzlich mit einem Test, der am alten Code rot ist.** Keine dieser Korrekturen hat ein Go für einen Messlauf. Regeln und Vorabfestlegungen stehen in `CLAUDE.md` und in den Docs.
+
+| # | Stufe | Befund | Prüfung | Korrektur |
+|---|---|---|---|---|
+| 1 | P1 | Superko verbietet einen legalen sechsten Zug. B16, Q5, E18, M5, N19, S7 auf leerem Brett ohne Schlag: `computeZobrist` ergibt nach S7 den Hash 0 wie das leere Brett, Browser und GTP-Adapter lehnen S7 ab. Ursache nicht Zufall: Die Schlüssel kommen aus einem xorshift mit vorzeichenbehaftetem Shift (`s ^= s >> 17`), sind damit lineare Bilder eines 32-Bit-Zustands und haben kurze XOR-Beziehungen. | reproduziert (Hash 0 nach dem sechsten Stein) | **Gruppe 2**, ändert die Engine-Blöcke; eigene Festlegung und Go |
+| 2 | P1 | `--fortsetzen` kann verschiedene A/B-Konfigurationen in einen Rohdump mischen: `params_hash` nimmt nur die Parameter bei Zug 0 (`cfgAt(cfg, 0)`). `musterGewicht@80=0` und `@80=200` ergaben dieselbe Kennung. | Code gelesen; mit dem alten Harness dieselbe Kennung für ohne Umschaltzug, `@3=0` und `@5=200` | **Gruppe 1**: Die Kennung enthält die Umschaltzüge beider Arme, aber nur wenn es welche gibt, damit sie ohne Umschaltzug Zeichen für Zeichen die frühere bleibt; `--fortsetzen` lehnt den Wechsel ab (Test) |
+| 3 | P2 | Nach einem Pass bekommt das Endspiel-Netz einen falschen Gegnerzug: `state.lastMove` bleibt beim Pass auf dem eigenen letzten Stein, die Netzeingabe markiert ihn als Zug des Gegners (Trainingsdaten: nach Pass leer). Dieselbe Semantik gilt im Harness (index.html:1750) und in `gtp-ki.js` (`last` bleibt beim Pass). | Code gelesen; nicht in Chromium nachgespielt | **Gruppe 2**, ändert Züge nach einem Pass; Pass im Aufruf ausdrücklich übergeben |
+| 4 | P2 | Der A/B-Harness zählt einen Gleichstand als Sieg für Weiß (`score.b > score.w ? 1 : 2`), auch bei `winner0` und damit in der Komi-0-Kontrolle jedes Laufs mit Standardkomi. | mit dem alten Harness reproduziert (Komi 0, zwei Züge: B 1 : W 1,0 als Sieg für Weiß) | **Gruppe 1**: Gleichstand ist ein eigenes Ergebnis (`gleich`, Siegerfarbe `G`, eigener Zähler, kein Reward im Netztraining); bei Komi 7,5 ändert sich nur die Komi-0-Kontrolle |
+| 5 | P2 | Ein Farbwechsel während der KI-Rechnung lässt „Rückgängig“ gesperrt: Im Zweig `currentPlayer !== aiColor` von `applyAIResult` fehlte `updateUndoButton()`. | im Browser-Test am alten `index.html` rot | **Gruppe 1**: Der Aufruf steht jetzt dort |
+| 6 | P2 | Ein abgelehnter GTP-Befehl `set_free_handicap D4 I4` verändert das Brett: Die Schleife setzt D4, bevor I4 den Fehler wirft. | am alten Adapter rot (Test) | **Gruppe 1**: Die ganze Liste wird geprüft (Koordinate, `pass`, besetzt, doppelt), danach gesetzt |
+
+Gruppe 1 (2, 4, 5, 6) lässt die Engine-Blöcke unverändert (`shared-go-logic 54dfef2d…`, `worker-ai 3523535b…`, `policy-net 14cb39a1…`); geprüft vor und nach der Änderung. Tests: `tests/korrektur-gruppe1.js`, `tests/browser-undo-farbwechsel.js`. Gruppe 2 (1, 3) braucht eine Vorabfestlegung mit Go: Beide ändern die Engine-Blöcke, und damit die Prüfsummen, an denen mehrere Messwerkzeuge den Messstand erkennen; der Messcommit `98aa1ad` auf `claude/skalierung-stand` bleibt davon unberührt. Offen: wie oft ein falscher Superko-Treffer (Befund 1) in archivierten Partien einen legalen Zug verboten hätte (Rechnung auf Archivdaten, nur auf Hazeberrys Wort).
+
 ## 1. Zwei Repos, ein Ursprung
 
 - `Hazeberry/codex` ist laut der dortigen `HANDOFF.md` ein Import dieses Repos mit Historie (übernommen aus Commit `818ba2a54763a9977b802f48b74b9f41aaee868b`, dort PR #1).
