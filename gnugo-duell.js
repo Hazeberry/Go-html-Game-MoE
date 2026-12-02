@@ -121,11 +121,14 @@ const opt = {partien: 10, seed: 1, stufe: 10, ki: {}, kiStufen: {}, roh: null, g
              maxZuege: 400, von: 1, vorgabe: 0, schaetzung: [], gnugoAufgabe: 1, orakel: 0,
              orakelZug: null, orakelZugStufe: 10, kandidatenOrakel: null, kandidatenAb: 80,
              gegner: 'gnugo', fuego: path.join(__dirname, 'fuego-bin', 'fuego'), fuegoSpiele: 1000,
-             gegnerHtml: null, gegnerKi: ''};
+             gegnerHtml: null, gegnerKi: '', netzProtokoll: false};
 for (let i = 0; i < a.length; i++) {
   const v = a[i + 1];
   switch (a[i]) {
     case '--partien': opt.partien = +v; i++; break;
+    /* Messmittel (docs/netz-zugkontext-messung-vorabfestlegung.md §8): je Partie das Protokoll der Netzaufrufe
+       (endspielNetzProtokoll) als netzProtokoll in den Datensatz; ohne die Option bleibt der Datensatz wie bisher. */
+    case '--netz-protokoll': opt.netzProtokoll = true; break;
     case '--seed': opt.seed = +v; i++; break;
     case '--stufe': opt.stufe = +v; i++; break;
     case '--roh': opt.roh = v; i++; break;
@@ -197,8 +200,10 @@ globalThis.document = {getElementById: () => null};
   + 'neuePartie(){_mctsSavedRoot=null;_hopelessStreak=0;_allDeadStreak=0;_lastMsPerSim=null;},'
   + 'baumVerwerfen(){_mctsSavedRoot=null;},'
   + 'kandidatenProtokoll:typeof leseKandidatenOrakel==="function"?leseKandidatenOrakel:null,'
+  + 'netzProtokoll:typeof endspielNetzProtokoll==="function"?endspielNetzProtokoll:null,'
   + 'wurzel:typeof leseWurzelWaechter==="function"?leseWurzelWaechter:null};');
 const E = globalThis.__D;
+if (opt.netzProtokoll && !E.netzProtokoll) { console.error('--netz-protokoll: diese index.html kennt endspielNetzProtokoll nicht'); process.exit(2); }
 const {urteilAusGtp} = require('./auswertung/lebensurteil.js');
 const DEFAULT = JSON.parse(JSON.stringify(E.PARAMS));
 const N = E.BOARD_SIZE;
@@ -396,6 +401,7 @@ async function partieSpielen(nr) {
   }
   Math.random = mulberry32(seed);
   E.neuePartie(); E.setzeKrisenDauer(null);
+  if (opt.netzProtokoll) E.netzProtokoll(true);
   if (E.wurzel) E.wurzel(true);
   const board = new Uint8Array(N), caps = {1: 0, 2: 0};
   /* Superko-Geschichte über die Belegung, mit älterer index.html über den Hash (korrektur-gruppe2 §2). */
@@ -555,6 +561,7 @@ async function partieSpielen(nr) {
             ...(oz && opt.orakelZug ? {orakelZug: {ab: opt.orakelZug.ab, anteil: opt.orakelZug.anteil, stufe: opt.orakelZugStufe, ...orakelZug, neustarts: oz.neustarts()}} : {}),
             ...(oz && opt.kandidatenOrakel ? {kandidatenOrakel: {arm: opt.kandidatenOrakel, ab: opt.kandidatenAb, stufe: opt.orakelZugStufe, ...kandStat, neustarts: oz.neustarts(), partieMs: Date.now() - kandT0, ereignisse: kandProt}} : {}),
             wurzel: E.wurzel ? E.wurzel(true) : undefined,
+            ...(opt.netzProtokoll ? {netzProtokoll: E.netzProtokoll(false)} : {}),
             zuege};
   } finally { g.ende(); if (fu) fu.ende(); if (o) o.ende(); if (oz) oz.ende(); E.setzeLebensurteil(null); }
 }
