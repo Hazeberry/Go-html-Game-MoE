@@ -283,17 +283,26 @@ Orakel `kandidatenOrakel` verlangen.
 Nachgespielt wurden archivierte Zugfolgen mit der `index.html` von `3697b2a`; je Stellung wurden die legalen Steinzüge
 mit Stellungsgeschichte und mit reiner Hash-Menge verglichen. Keine Suchpartien.
 
-| Archiv | Stellungen | fälschlich ausgeschlossene legale Kandidaten | Anteil | 95 %-Intervall (Clopper-Pearson) |
-|---|---|---|---|---|
-| K3-Präfixe, Züge 1–100, 1.230 Partien | 123.000 | 0 | 0 | [0; 3,0·10⁻⁵] |
-| Endspiel-Muster-Prüfarchiv, 230 von 240 Partien | 54.604 | 2 | 3,7·10⁻⁵ | [4,4·10⁻⁶; 1,3·10⁻⁴] |
+| Archiv | Stellungen | betroffene Stellungen | unabhängige Einheit | betroffen | 95 %-Intervall je Einheit (Clopper-Pearson) |
+|---|---|---|---|---|---|
+| K3-Präfixe, Züge 1–100, 1.230 Partien | 123.000 | 0 | 123 Seedblöcke | 0 | [0 %; 3,0 %] |
+| Endspiel-Muster-Prüfarchiv, 230 von 240 Partien | 54.604 | 2 | 230 Partien | 2 | [0,11 %; 3,1 %] |
+
+Die Stellungszahlen sind direkt gezählt und nur beschreibend. Ein Intervall je Stellung wäre nicht begründet:
+Aufeinanderfolgende Stellungen einer Partie unterscheiden sich um einen Stein, teilen die ganze Vorgeschichte, und ob
+ein Hash-Treffer ohne Wiederholung entsteht, hängt an genau dieser Geschichte. Sie sind keine unabhängigen
+Beobachtungen. Intervalle stehen deshalb nur auf der Ebene, für die Unabhängigkeit angenommen wird: im
+Endspiel-Archiv die Partie (eigener Seed je Partie), bei K3 der Seedblock wie in `docs/k3-zug100.md` (die zehn Partien
+eines Blocks teilen den Seed; je Präfix gerechnet wäre die Obergrenze 0,30 %, gilt aber nur, wenn die Präfixe eines
+Blocks unabhängig sind). Auch die Unabhängigkeit der Partien ist eine Annahme, keine geprüfte Eigenschaft. Die zehn
+ausgeschlossenen Partien fehlen im Nenner; ob sie Kollisionen enthalten hätten, ist unbekannt.
 
 Die zwei Treffer: Weiß O9 in Partie 6 bei Zug 145 (gespielt: K19) und Weiß J11 in Partie 98 bei Zug 197 (gespielt: L9).
 Eine unabhängige Brettrekonstruktion in Python bestätigt je denselben Hash bei verschiedener Belegung. Zehn Partien sind
 ausgeschlossen, weil sie eine echte positionale Wiederholung enthalten (alle auf A14, Zug 179 bis 187; ebenfalls
 unabhängig bestätigt); sie fallen ganz heraus, auch mit ihren Zügen davor. Die Rechnung zeigt, wie oft sich die Liste
 legaler Züge in diesen Daten geändert hätte; ob die Suche einen der beiden Züge gewählt hätte, ist offen. Die
-Kontrolle B16 … S7 wird in beiden Läufen gefunden. Die Intervalle hat Claude aus den gemeldeten Zahlen gerechnet;
+Kontrolle B16 … S7 wird in beiden Läufen gefunden. Die Intervalle hat Claude aus den gemeldeten Zahlen gerechnet (zuerst je Stellung, das war ohne Begründung der Unabhängigkeit falsch; Hinweis von Hazeberry, korrigiert);
 die Skripte sind gelesen, nicht erneut ausgeführt. Dass alle zehn Wiederholungen auf A14 liegen, deutet darauf hin,
 dass der Erzeuger dieser Partien nur einfaches Ko kennt (Hypothese, nicht geprüft).
 
