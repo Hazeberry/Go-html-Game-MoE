@@ -29,13 +29,21 @@ Vorgabe? Die Messung soll auch zeigen, wie oft sich die beiden Einstellungen üb
 | 1 (neu) | Gegnerzug aus der Zugfolge, Pass = leer | eigener Zug davor aus der Zugfolge, Pass = leer |
 
 In Partien, in denen die Engine alle eigenen Züge selbst spielt (so in `gnugo-duell.js` und im Harness ab dem leeren
-Brett), folgt daraus: **Die Eingabe unterscheidet sich genau dann, wenn der Gegner unmittelbar vorher gepasst hat und
-der Zug mindestens 80 ist.** Dann steht bei 0 der eigene letzte Stein in Ebene 11, bei 1 ist sie leer. Ebene 12 ist
-in beiden gleich. Vorher sind die Partien beider Einstellungen bei gleichem Seed Zug für Zug gleich.
+Brett), folgt daraus: **Eine Gelegenheit für einen Eingabeunterschied gibt es nur, wenn der Gegner unmittelbar vorher
+gepasst hat und der Zug mindestens 80 ist.** Dann stünde bei 0 der eigene letzte Stein in Ebene 11, bei 1 bliebe sie
+leer. Ebene 12 ist in beiden gleich. Vor der ersten Gelegenheit sind die Partien beider Einstellungen bei gleichem Seed
+Zug für Zug gleich.
+
+**Gelegenheit ist nicht Unterschied** (Hinweis von Hazeberry, am Code bestätigt): Das Netz rechnet erst in
+`_getAIMoveKern`, nachdem die Passentscheidungen gefallen sind. Passt die KI vorher, etwa weil ihr bester Zug unter
+der Passschwelle liegt (`passMinMc*`) oder weil der Augenschutz keinen Zug übrig lässt, wird das Netz gar nicht
+aufgerufen, und beide Einstellungen geben dieselbe Antwort. Ein **tatsächlicher Eingabeunterschied** liegt nur vor,
+wenn `endspielNetzWurzel` an einer Gelegenheit wirklich rechnet. Das lässt sich nicht aus der Zugfolge ablesen; die
+Engine muss es protokollieren (§8 Schritt 2).
 
 Daraus folgt die erwartete Größenordnung als **Hypothese**: Der Gegner passt meist erst am Ende, und die Engine passt
 dann oft auch. Viele Paare werden ganz gleich sein, Unterschiede eher im Abräumen am Schluss. Eine kleine Wirkung und
-wenige verschiedene Paare sind wahrscheinlich. Wie wenige, rechnet Schritt 1 (§3) vor dem Lauf aus.
+wenige verschiedene Paare sind wahrscheinlich. Schritt 1 (§3) schätzt die Zahl der Gelegenheiten vor dem Lauf.
 
 Im Browser kommt ein zweiter Fall dazu (der eigene Vorzug stammt nicht von der Engine, etwa nach einem Farbwechsel);
 diese Messung misst ihn nicht.
@@ -45,12 +53,15 @@ diese Messung misst ihn nicht.
 Auf den Partien von Arm D aus `docs/daten/muster-ohne-vorgabe/lauf1/` (`g-D.jsonl.gz`, `f-D.jsonl.gz`, je 480, Seed
 226, ohne Vorgabe, 120 Simulationen): je Partie, ob es einen Zug ab 80 gibt, an dem die KI am Zug ist und der Gegner
 unmittelbar vorher gepasst hat, und ab welchem Zug zuerst. Gezählt werden Partien und Stellen, je Gegner. Keine
-Suchpartien, nur das Lesen der Zugfolgen. Die Engine war damals eine andere (vor #409); die Rechnung schätzt die
-Häufigkeit, sie ersetzt keine Messung.
+Suchpartien, nur das Lesen der Zugfolgen.
 
-**Folge:** Die Zahl wird mit der Auflösung aus §6 berichtet. Liegt der Anteil der Partien mit mindestens einer solchen
-Stelle gegen beide Gegner unter 10 % (unter 48 von 480), schlage ich vor, den Messlauf nicht zu starten, weil dann
-höchstens einige Dutzend Paare überhaupt verschieden sein können. Die Entscheidung trifft Hazeberry.
+Das sind **Gelegenheiten**, keine tatsächlichen Eingabeunterschiede (§2), und es sind andere Partien: Seed 226 statt
+241, die Engine vor #409. Die Zahl ist deshalb nur eine **Schätzung für die Planung**, keine Obergrenze für den Lauf.
+Eine feste Obergrenze gilt nur innerhalb derselben Partien; für den Lauf liefert sie dessen eigenes Protokoll (§6).
+
+**Folge:** Die Zahl wird mit der Auflösung aus §6 berichtet. Liegt der Anteil der Partien mit mindestens einer
+Gelegenheit gegen beide Gegner unter 10 % (unter 48 von 480), schlage ich vor, den Messlauf nicht zu starten, weil dann
+vermutlich nur wenige Paare überhaupt verschieden sein werden. Die Entscheidung trifft Hazeberry.
 
 ## 4. Arme und Bedingungen (Schritt 3)
 
@@ -66,7 +77,7 @@ Wie in `docs/muster-ohne-vorgabe.md` §3, mit eigenem Seed:
 - **Gegner g:** GNU Go Stufe 1, 16 Teile zu 30; **Gegner f:** Fuego (SVN r2038) mit 100 Spielen je Zug, GNU Go spielt
   mit und zählt, 8 Teile zu 60;
 - **Seed 241**, noch nie benutzt. Gleicher Seed heißt je Partienummer derselbe Zufall der KI; gegen denselben Gegner
-  sind die Partien von D und Z0 bis zur ersten Stelle aus §2 Zug für Zug gleich.
+  sind die Partien von D und Z0 bis zum ersten tatsächlichen Eingabeunterschied (§2) Zug für Zug gleich.
 - **Selbstspiel, beschreibend:** Z0 gegen D mit `ab-harness.js`, beide 120 Simulationen, ohne Aufgabe, bis 600 Züge,
   Farben im Wechsel, 360 Partien in 12 Teilen zu 30, Seeds 20262801 + k − 1.
 - Engine: die `index.html` des Commits, auf dem der Lauf startet; der Workflow schreibt ihn und die Prüfsummen der
@@ -95,28 +106,36 @@ Intervall und exakter Vorzeichentest der von 0 verschiedenen Differenzen); dasse
 Selbstspiel: Siegrate von Z0 gegen D mit Clopper-Pearson (95 %).
 
 **Protokoll der ersten Unterschiede** je Paar und Gegner:
-- *Eingabe:* der erste Zug ab 80, an dem die KI am Zug ist und der Gegner unmittelbar vorher gepasst hat (aus der
-  Zugfolge von D; bis dahin sind beide Partien gleich, §2);
+- *Gelegenheit:* der erste Zug ab 80, an dem die KI am Zug ist und der Gegner unmittelbar vorher gepasst hat (aus der
+  Zugfolge);
+- *Eingabe:* der erste Zug, an dem das Netz tatsächlich rechnet und die beiden Varianten der Ebenen 11 und 12
+  verschieden sind (aus dem Protokoll der Engine, §8 Schritt 2);
 - *Zug:* der erste Zug, an dem sich die Zugfolgen von D und Z0 unterscheiden;
-- Anteil der Paare mit verschiedener Eingabe, mit verschiedenem Zug und mit verschiedenem Ergebnis.
+- Anteil der Paare mit Gelegenheit, mit tatsächlichem Eingabeunterschied, mit verschiedenem Zug und mit verschiedenem
+  Ergebnis; dazu die Zahl der Gelegenheiten, an denen das Netz nicht rechnete, und warum (Pass vor dem Netz).
 
 ## 6. Auflösung, vorab gerechnet
 
 Die Kraft hängt nur an der Zahl der diskordanten Paare n_d = d₁ + d₀. Der zweiseitige exakte Test zu α = 0,025 braucht
 bei n_d = 20 mindestens 16 zu 4, bei n_d = 40 mindestens 28 zu 12, bei n_d = 80 mindestens 51 zu 29 (das sind
 Anteile von 80 %, 70 % und 64 % für einen Arm; exakt gerechnet, p = 0,012, 0,017 und 0,018). Wie groß n_d wird, ist unbekannt; nach §2 erwarte ich es klein
-(Hypothese). Schritt 1 gibt eine Obergrenze: Kein Paar ohne Stelle aus §2 kann diskordant sein. Der Bericht nennt die
-Grenzen gerechnet, nicht geschätzt.
+(Hypothese). Schritt 1 schätzt nur die Gelegenheiten in anderen Partien (§3). Eine feste Obergrenze gibt erst der
+Lauf selbst: Ein Paar ohne tatsächlichen Eingabeunterschied kann nicht diskordant sein (Probe, §7). Der Bericht nennt
+diese Zahl und die Schwellen aus diesem Abschnitt gerechnet, nicht geschätzt.
 
 ## 7. Gültigkeit
 
 Nur zwei Zustände. **Ungültig** (Bericht „KEIN URTEIL“ mit Grund, Lauf rot), wenn:
 
 1. ein Teil fehlt, doppelt ist, einen anderen Seed, ein anderes `--ki` oder einen anderen Commit trägt;
-2. **Probe:** in einem Paar sich die Zugfolgen von D und Z0 vor der ersten Stelle aus §2 unterscheiden, oder ein Paar
-   ohne solche Stelle nicht Zug für Zug und im Endstand gleich ist. Das hieße, dass sich die Arme anders unterscheiden
+2. **Probe:** in einem Paar sich die Zugfolgen von D und Z0 vor dem ersten tatsächlichen Eingabeunterschied
+   unterscheiden; ein Paar ohne tatsächlichen Eingabeunterschied nicht Zug für Zug und im Endstand gleich ist; oder die
+   Protokolle beider Arme sich vor dem ersten verschiedenen Zug unterscheiden (Aufrufe des Netzes und ihr Vermerk
+   „Varianten gleich/verschieden“ müssen bis dahin übereinstimmen). Das hieße, dass sich die Arme anders unterscheiden
    als in §2 hergeleitet, oder dass der Lauf nicht reproduzierbar ist;
-3. mehr als 5 % der Paare eines Gegners abgebrochen sind oder am Zuglimit enden (sie fallen samt Partner heraus; bis
+3. ein tatsächlicher Eingabeunterschied an einer Stelle protokolliert ist, die keine Gelegenheit aus §2 ist (die
+   Herleitung wäre falsch);
+4. mehr als 5 % der Paare eines Gegners abgebrochen sind oder am Zuglimit enden (sie fallen samt Partner heraus; bis
    5 % nennt der Bericht die Zahl).
 
 Sonst gültig. Kein Teil wird nachgespielt, um ein Ergebnis zu ändern; ein technischer Abbruch darf einmal identisch
@@ -131,10 +150,16 @@ seit `e40d82e`). Eine Abweichung macht die Messung nicht ungültig; der Nachtrag
 1. **Archivrechnung (§3)**, nach eigenem Go, lokal oder in Actions; Ergebnis als Nachtrag hier.
 2. **Umsetzung**, nach eigenem Go, eigener PR: `auswertung/komponenten/arme-z.sh` (D, Z0), Workflow
    `netz-zugkontext.yml` nach dem Muster von `muster-ohne-vorgabe.yml` (Seed 241, Kontrolle, Selbstspiel),
-   Auswertung nach §5 bis §7 (McNemar, Clopper-Pearson, Probe, erste Unterschiede). Tests: eine Attrappe, an der die
-   Probe aus §7 Punkt 2 grün und bei einem früheren Unterschied rot ist; ein kurzer Test, dass D und Z0 gegen eine
-   GTP-Attrappe bis zur ersten Gegnerpass-Stelle ab 80 gleich spielen und dort die Ebene 11 verschieden ist; die
-   Tests der Gültigkeitsregeln. Prüfsummen der Engine-Blöcke ändern sich nicht (kein Engine-Code).
+   Auswertung nach §5 bis §7 (McNemar, Clopper-Pearson, Probe, erste Unterschiede).
+   **Protokoll in der Engine** (Messmittel, ändert keinen Zug): `endspielNetzWurzel` vermerkt bei jedem Aufruf, der
+   wirklich rechnet, die Zugzahl und ob die beiden Varianten der Ebenen 11 und 12 (aus `extra.zugKontext` und auf dem
+   alten Weg) verschieden sind, unabhängig davon, welche Variante der Schalter wählt. Eine Lesefunktion gibt das
+   Protokoll heraus; `gnugo-duell.js` und `ab-harness.js` schreiben es je Partie in die Rohdaten. Das ändert den Block
+   `worker-ai` und damit seine Prüfsumme; gemessen wird auf dem Commit der Umsetzung.
+   Tests: Mit und ohne Protokoll bitgleiche Züge und Netzeingaben (feste Simulationen, fester Seed); im R5-Fall (Weiß
+   passt nach Schwarz R5, Zug ≥ 80) vermerkt das Protokoll „verschieden“, ohne Pass „gleich“; passt die KI vor dem Netz,
+   gibt es keinen Eintrag. Eine Attrappe, an der die Probe aus §7 Punkt 2 und 3 grün und bei einem früheren Unterschied
+   rot ist; die Tests der übrigen Gültigkeitsregeln.
 3. **Messlauf**, nach eigenem Go, in GitHub Actions. Dauer, als Annahme hochgerechnet aus `muster-ohne-vorgabe`
    (41 Runner-Stunden für vier Arme gegen zwei Gegner und dreimal Selbstspiel): **rund 20 Runner-Stunden, bei bis zu
    20 Jobs gleichzeitig rund anderthalb Stunden**. Nicht gemessen.
