@@ -6471,7 +6471,9 @@ function triggerAIMove() {
     setTimeout(() => {
       if (reqId !== state.aiRequestId) return;
       if (state.gameOver || state.currentPlayer !== state.aiColor) {
-        state.aiThinking = false; updateAIStatus(); return;
+        /* Befund 5 auf Leicht/Mittel (docs/korrektur-gruppe3-vorabfestlegung.md §2): nach einem
+           Farbwechsel während der Rechnung ist der Mensch am Zug; „Rückgängig“ wieder freigeben. */
+        state.aiThinking = false; updateAIStatus(); updateUndoButton(); return;
       }
       /* Diagnose auch auf Leicht/Mittel: bisher hingen Zeitmessung und
          Reproduktions-Snapshot am Hard-Zweig, dadurch waren in Bug-Reports
