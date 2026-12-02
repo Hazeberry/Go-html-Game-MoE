@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # Korrektur Gruppe 2: Superko-Prüfung und Zugmerkmale nach einem Pass (Vorabfestlegung)
 
-**Stand: 02.12.2026. Status: Entwurf, nichts umgesetzt.** Dieses Doc enthält Vorgaben für Code, Tests und
+**Stand: 02.12.2026, nach Hazeberrys Durchsicht ergänzt (§2 Punkt 4, §4, §5 Punkt 3). Status: Entwurf, nichts umgesetzt.** Dieses Doc enthält Vorgaben für Code, Tests und
 Workflows. Hazeberry liest es vor dem Merge. Der Merge ist kein Go für die Umsetzung; die Umsetzung braucht ein
 eigenes Go und kommt als eigener PR. Es ist kein Messlauf vorgesehen.
 
@@ -90,10 +90,21 @@ auf dem Brett stand. Der Hash bleibt der schnelle Vorfilter.
    an allen Prüfstellen aus 1.4. Bekommt sie eine gewöhnliche Menge von Hashes, verhält sie sich wie bisher (nur
    Hash). So bleiben alte Aufrufer und Auswertungsskripte unverändert lauffähig.
 3. **Hauptthread:** `state` führt zur `hashListe` die Bretter parallel (auch beim Rückgängigmachen).
-   **Worker:** Die Anfrage bekommt zu `histHashes` die Bretter als ein gepacktes `Uint8Array` (übertragbar), der
-   Worker baut daraus die Struktur. **`gtp-ki.js`, `ab-harness.js`, `gnugo-duell.js`** führen die Bretter ebenso.
+   **`gtp-ki.js`, `ab-harness.js`, `gnugo-duell.js`** führen die Bretter ebenso.
+4. **Die Geschichte muss unversehrt bis `getLegalMoves` gelangen.** Heute baut der Worker-Einstieg
+   (`new Set(d.histHashes)`, index.html:6043) eine reine Hash-Menge, und `_getAIMoveKern` baut daraus noch einmal
+   eine (`new Set(histHashes)`, index.html:5270). Beide Stellen würden die Bretter und die Zuordnung mehrerer Bretter
+   zum selben Hash verwerfen. Vorgabe:
+   - Die Anfrage an den Worker trägt zu `histHashes` die Bretter als ein gepacktes `Uint8Array`, Reihenfolge wie
+     `histHashes`. Der Worker-Einstieg baut daraus die Struktur aus Punkt 1.
+   - `getAIMove` und `_getAIMoveKern` reichen eine übergebene Struktur unverändert weiter und bauen nur aus einem
+     Array oder einer gewöhnlichen Menge eine Hash-Menge (bisheriges Verhalten für alte Aufrufer). Dasselbe gilt für
+     jede weitere Stelle zwischen Einstieg und `getLegalMoves`, die die Umsetzung findet.
+   - **Kein Transfer des Puffers**, nur Kopie per `postMessage` (strukturierte Kopie): Der Browser schickt beim
+     Wechsel vom `data:`- zum `blob:`-Worker dieselbe Anfrage noch einmal (`letzteAnfrage`, index.html:6176, 6303).
+     Ein übertragener Puffer wäre dann leer. Die Kopie kostet bei 600 Zügen rund 220 KB je Anfrage.
    Die 11 Auswertungsskripte bleiben bei der Hash-Menge; die Umsetzung listet sie in `HANDOFF.md`.
-4. **Die Schlüsseltabelle bleibt unverändert.** Mit dem exakten Vergleich ist sie für die Regel nicht mehr
+5. **Die Schlüsseltabelle bleibt unverändert.** Mit dem exakten Vergleich ist sie für die Regel nicht mehr
    maßgeblich; ihr Wechsel würde nur alle Hash-Werte ändern (Zählvorschau-Cache, Diagnosen) ohne Gewinn an
    Richtigkeit.
 
@@ -132,9 +143,16 @@ Spielverhalten; mit dem Schalter bleibt der alte Stand für Vergleiche und älte
 Neue Testdatei(en) in `ALLE` und `tests/README.md`; was Chromium braucht, als `browser-*.js`.
 
 **Befund 1**
-- B16, Q5, E18, M5, N19, S7 auf leerem Brett: S7 ist legal in `getLegalMoves`, in `placeStone`, im Worker
-  (Browser-Test), in `gtp-ki.js` (`play b S7`) und im Harness-Pfad; der Hash ist dabei weiter 0 (die Tabelle ist
-  unverändert).
+- B16, Q5, E18, M5, N19, S7 auf leerem Brett, Schwarz beginnt, **S7 ist der sechste Zug und damit von Weiß**:
+  S7 ist legal in `getLegalMoves`, in `placeStone`, im Worker (Browser-Test), in `gtp-ki.js` (`play w S7` nach
+  `play b B16`, `play w Q5`, `play b E18`, `play w M5`, `play b N19`) und im Harness-Pfad; der Hash ist dabei
+  weiter 0 (die Tabelle ist unverändert). Gegenprobe am unveränderten Adapter (Hazeberry): `play b S7` wird schon
+  heute angenommen, `play w S7` falsch abgelehnt. Nur der Test mit Weiß weist die Korrektur nach.
+- Die Brettgeschichte erreicht `getLegalMoves` in der Suche: Ein Aufruf von `getAIMove` mit Struktur in einer
+  Stellung, in der S7 nur wegen der Kollision verboten wäre, führt S7 unter den legalen Kandidaten der Wurzel; mit
+  reiner Hash-Menge fehlt S7 (alter Weg).
+- Wechsel `data:` → `blob:` im Browser (erzwungener Fehlschlag des `data:`-Workers): Die zweite Anfrage trägt
+  dieselben Bretter, und die Antwort behandelt S7 wie ohne Wechsel.
 - Eine echte positionale Wiederholung (vorhandener Fall aus `tests/regeln.js` bzw. `gnugo-superko.js`) bleibt
   verboten, an denselben Stellen.
 - Bitgleichheit außerhalb von Kollisionen: An Stellungen aus archivierten Partien ist die Liste legaler Züge mit
@@ -160,12 +178,18 @@ Die Korrektur ändert die Engine-Blöcke. Damit kein Test still wegfällt oder r
    Die Engine-Datei kommt aus Git (`git show <Messcommit>:index.html`); die CI-Jobs bekommen dafür die nötige
    Historie (`fetch-depth: 0` oder gezieltes Holen des Commits). Fehlt das Objekt lokal, überspringt der Test mit
    Grund; mit `REQUIRE_GIT_ENGINE=1` (in CI gesetzt) ist das ein Fehlschlag.
-3. **Workflows:** Die Eval-Workflows bekommen wie `skalierung-bericht.yml` einen Eingang für den Engine-Commit
+3. **Die Engine jedes Teillaufs wird geprüft, nicht nur die Datei.** Eine festgelegte `index.html` bestätigt nur
+   den Stand dieser Datei. Hazeberry hat in gültigen Testdaten beider Eval-Berichtswerkzeuge den `konfig.commit`
+   eines Teillaufs ausgetauscht; beide nahmen den gemischten Satz an (am Code: sie hashen nur die per `--html`
+   übergebene Datei). Vorgabe: Jeder Teillauf trägt den festgelegten Commit oder denselben belegten Satz an
+   Engine-Blockprüfsummen; sonst **KEIN URTEIL** mit Grund. Test: gültiger Satz mit einem Teillauf eines anderen
+   Commits ergibt KEIN URTEIL, bei beiden Werkzeugen; der unveränderte gültige Satz bleibt gültig.
+4. **Workflows:** Die Eval-Workflows bekommen wie `skalierung-bericht.yml` einen Eingang für den Engine-Commit
    (Standard: der gemessene). `k3-*` bleiben bei `98aa1ad`.
-4. **Regressionstests auf dem neuen Stand** sind die aus §4 (R5-Fall, Superko-Folge).
-5. **codex:** nicht Teil dieses Repos. Die Hinweise aus 1.3 gehen als Notiz in `HANDOFF.md`.
+5. **Regressionstests auf dem neuen Stand** sind die aus §4 (R5-Fall, Superko-Folge).
+6. **codex:** nicht Teil dieses Repos. Die Hinweise aus 1.3 gehen als Notiz in `HANDOFF.md`.
 
-Diese Umstellung (Punkte 2 und 3) kommt **vor** den Korrekturen, als eigener Commit im selben PR oder als eigener
+Diese Umstellung (Punkte 2 bis 4) kommt **vor** den Korrekturen, als eigener Commit im selben PR oder als eigener
 PR, und muss am unveränderten Stand grün sein. Danach zeigt die CI für die Korrekturen nur deren Wirkung.
 
 ## 6. Offen, nicht Teil dieser Korrektur
