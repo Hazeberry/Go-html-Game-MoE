@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # Korrektur Gruppe 2: Superko-Prüfung und Zugmerkmale nach einem Pass (Vorabfestlegung)
 
-**Stand: 02.12.2026, nach Hazeberrys Durchsicht ergänzt (§2 Punkt 4, §4, §5 Punkt 3). Status: Entwurf, nichts umgesetzt.** Dieses Doc enthält Vorgaben für Code, Tests und
+**Stand: 02.12.2026, nach Hazeberrys Durchsicht ergänzt (§2 Punkt 4, §4, §5 Punkt 3), Entscheidungen zu §2 und §3 eingetragen. Status: festgelegt, nichts umgesetzt.** Dieses Doc enthält Vorgaben für Code, Tests und
 Workflows. Hazeberry liest es vor dem Merge. Der Merge ist kein Go für die Umsetzung; die Umsetzung braucht ein
 eigenes Go und kommt als eigener PR. Es ist kein Messlauf vorgesehen.
 
@@ -110,8 +110,9 @@ auf dem Brett stand. Der Hash bleibt der schnelle Vorfilter.
 
 **Kein Schalter.** Begründung: Die Entscheidungen ändern sich genau dann, wenn ein Hash-Treffer keine echte
 Wiederholung ist; dort war das alte Verhalten ein Regelfehler. In allen anderen Stellungen ist die Liste legaler
-Züge gleich (Test §4). Ein Schalter mit Standard „aus“ ließe den Regelfehler im Spiel. **Entscheidung bei
-Hazeberry:** Soll es trotzdem einen Schalter geben (dann mit Standard „an“ und „aus“ bitgleich)?
+Züge gleich (Test §4). Ein Schalter mit Standard „aus“ ließe den Regelfehler im Spiel.
+**Entschieden (Hazeberry, 02.12.2026): fest an, ohne Schalter.** Bei einem Hash-Treffer entscheidet immer der
+Brettvergleich; das behebt einen Regelfehler.
 
 **Engine-Blöcke:** `shared-go-logic` (Hilfsfunktion, `getLegalMoves`) und `worker-ai` (Anfrage) ändern sich, das
 Hauptskript ebenfalls. Folgen und Behandlung in §5.
@@ -134,7 +135,10 @@ Lehrdaten-Exporter, auch nach einem Pass und auch wenn ein Vorzug nicht von der 
 **Schalter `netzZugKontext`**, Standard **1 (an)**: bei 1 gilt `zugKontext`, bei 0 das alte Verhalten, bitgleich
 (Test). Begründung: Die Korrektur ändert KI-Züge nach einem Pass ab Zug 81 (Endspiel-Netz aktiv), also tatsächlich
 Spielverhalten; mit dem Schalter bleibt der alte Stand für Vergleiche und ältere Messungen reproduzierbar.
-**Entscheidung bei Hazeberry:** Standard an (wie hier) oder aus mit einer Messung vorher?
+**Entschieden (Hazeberry, 02.12.2026): Standard 1, mit Schalter.** Eingeschaltet wird nach bestandenen
+Regressionstests (§4); der R5-Test zeigt, dass die Korrektur die Eingabe an die Lehrdaten angleicht. 0 bleibt für
+gezielte A/B-Vergleiche verfügbar. Die Wirkung auf die Spielstärke ist offen (§6); dieser Satz kommt bei der
+Umsetzung auch in die `DOKU.md`.
 
 **Engine-Blöcke:** `worker-ai` (Netzeingabe, `PARAMS`) und Hauptskript (Anfrage) ändern sich.
 
