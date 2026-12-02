@@ -19,12 +19,13 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const {spawnSync} = require('child_process');
-const {test, pruefe, pruefeGleich, pruefeNah, laufeTests} = require('./rahmen');
+const {test, pruefe, pruefeGleich, pruefeNah, laufeTests, MESSSTAND, engineDatei, engineOderSkip} = require('./rahmen');
 const W = require('../auswertung/arbeitspunkt.js');
 const {BLOCKSUMMEN} = require('../auswertung/skalierung-bericht.js');
 const {blocksummen} = require('../auswertung/eval-streuung-bericht.js');
 
-const HTML = path.join(__dirname, '..', 'index.html');
+/* Festgelegte Engine-Datei des Messstands (98aa1ad), nicht die des Arbeitsstands (tests/rahmen.js). */
+const HTML = engineDatei(MESSSTAND.skalierung) || path.join(__dirname, '..', 'index.html');
 const SKRIPT = path.join(__dirname, '..', 'auswertung', 'arbeitspunkt.js');
 const SEIT = '2026-11-26T08:00:00Z';
 const ERSTELLT = '2026-11-26T10:00:00Z';
@@ -167,10 +168,11 @@ test('Bericht: KEIN URTEIL nennt Gründe, GÜLTIG nennt den Arbeitspunkt', () =>
 });
 
 test('Ende zu Ende über die Befehlszeile', () => {
+  { const e = engineOderSkip(MESSSTAND.skalierung); if (e.skip) return e; }
   const ist = blocksummen(HTML);
-  if (!Object.entries(BLOCKSUMMEN).every(([b, s]) => ist[b] === s)) return {skip: 'Engine-Blöcke nicht mehr wie in §6 der Skalierungsfestlegung'};
+  pruefe(Object.entries(BLOCKSUMMEN).every(([b, s]) => ist[b] === s), 'die festgelegte Engine-Datei trägt die Blöcke aus §6');
   const {ladeKI} = require('./rahmen');
-  const defaults = ladeKI({mitNetz: false}).PARAMS_DEFAULT;
+  const defaults = ladeKI({htmlPfad: HTML, mitNetz: false}).PARAMS_DEFAULT;
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'arbeitspunkt-'));
   const b = bericht(); b.reproduktion.params = {...defaults};
   const datei = path.join(dir, 'bericht.json'), liste = path.join(dir, 'liste.json');

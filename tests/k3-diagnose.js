@@ -22,11 +22,9 @@ const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const {spawnSync} = require('child_process');
-const {test, pruefe, pruefeGleich, laufeTests, STANDARD_HTML} = require('./rahmen');
+const {test, pruefe, pruefeGleich, laufeTests, STANDARD_HTML, MESSSTAND, engineDatei, engineOderSkip} = require('./rahmen');
 const D = require('../auswertung/k3-diagnose.js');
 const U = require('../auswertung/k3-uebergabe.js');
-const {BLOCKSUMMEN} = require('../auswertung/skalierung-bericht.js');
-const {blocksummen} = require('../auswertung/eval-streuung-bericht.js');
 
 const COMMIT = '98aa1ad586c9de23f64ca76c26af1d7b199b7b3a';
 const SKRIPT = path.join(__dirname, '..', 'auswertung', 'k3-diagnose.js');
@@ -246,7 +244,7 @@ function befehlszeile({gnugo, aendere, zuege = 310} = {}) {
   const d = fs.mkdtempSync(path.join(tmpdir(), 'cli-'));
   const teile = U.K3.seeds.map((s, i) => teil(s, i, zuege));
   if (aendere) aendere(teile);
-  const args = ['--commit', COMMIT, '--html', STANDARD_HTML, '--pruefsummen', path.join(d, 'p.tsv'),
+  const args = ['--commit', COMMIT, '--html', engineDatei(MESSSTAND.skalierung) || STANDARD_HTML, '--pruefsummen', path.join(d, 'p.tsv'),
                 '--gnugo', gnugo, '--parallel', '4', '--csv', path.join(d, 'einzeln.csv')];
   const z = [];
   for (const t of teile) {
@@ -261,13 +259,9 @@ function befehlszeile({gnugo, aendere, zuege = 310} = {}) {
   res.csvPfad = path.join(d, 'einzeln.csv');
   return res;
 }
-const engineWieFestgelegt = () => {
-  const ist = blocksummen(STANDARD_HTML);
-  return Object.entries(BLOCKSUMMEN).every(([b, s]) => ist[b] === s);
-};
 
 test('Ende zu Ende: 123 Teilläufe, nachgebautes GNU Go → Ausgang 0 mit allen Teilen', () => {
-  if (!engineWieFestgelegt()) return {skip: 'Engine-Blöcke nicht mehr wie in §6 der Skalierungsfestlegung'};
+  { const e = engineOderSkip(MESSSTAND.skalierung); if (e.skip) return e; }
   process.env.FAKE_WERTE = '100:B+1.0,200:B+2.0,300:B+3.0';
   const r = befehlszeile({gnugo: fakeGnugo()});
   pruefeGleich(r.status, 0, `Ausgang; ${r.stdout.slice(0, 300)} ${r.stderr.slice(0, 200)}`);
@@ -281,14 +275,14 @@ test('Ende zu Ende: 123 Teilläufe, nachgebautes GNU Go → Ausgang 0 mit allen 
 });
 
 test('Ende zu Ende: Befund aus Teil 1c → KEIN URTEIL (Ausgang 1)', () => {
-  if (!engineWieFestgelegt()) return {skip: 'Engine-Blöcke nicht mehr wie in §6 der Skalierungsfestlegung'};
+  { const e = engineOderSkip(MESSSTAND.skalierung); if (e.skip) return e; }
   const r = befehlszeile({gnugo: fakeGnugo(), zuege: 30, aendere: t => { t[0].roh[0].ereignisse[0].sims = 2599; }});
   pruefeGleich(r.status, 1, 'Ausgang');
   pruefe(r.stdout.includes('KEIN URTEIL') && r.stdout.includes('Befunde'), 'Grund genannt');
 });
 
 test('Ende zu Ende: GNU Go fehlt → KEIN URTEIL; Bedienfehler → Ausgang 2', () => {
-  if (!engineWieFestgelegt()) return {skip: 'Engine-Blöcke nicht mehr wie in §6 der Skalierungsfestlegung'};
+  { const e = engineOderSkip(MESSSTAND.skalierung); if (e.skip) return e; }
   const r = befehlszeile({gnugo: path.join(tmpdir(), 'gibt-es-nicht'), zuege: 30});
   pruefeGleich(r.status, 1, 'Ausgang ohne GNU Go');
   pruefe(r.stdout.includes('GNU Go startet nicht'), 'Grund');

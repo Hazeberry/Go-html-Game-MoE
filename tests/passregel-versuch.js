@@ -104,7 +104,8 @@ test('Wertung zählt: Area gegen Territory (Partie vom 31.10.), mit Gefangenen',
 });
 
 test('Verdrahtung: Hauptthread, Worker-Nachricht und Rückfall reichen gegnerPasste, Wertung und Komi weiter', () => {
-  pruefe(/function passExtra\(\)\s*\{\s*return \{gegnerPasste: state\.consecutivePasses >= 1, wertung: state\.scoringMode, komi: KOMI\};/.test(html), 'passExtra');
+  /* Seit Korrektur Gruppe 2 (Befund 3) trägt passExtra zusätzlich den Zugkontext für das Endspiel-Netz. */
+  pruefe(/function passExtra\(\)\s*\{\s*return \{gegnerPasste: state\.consecutivePasses >= 1, wertung: state\.scoringMode, komi: KOMI,\s*zugKontext: zugKontext\(\)\};/.test(html), 'passExtra');
   /* 4 → 6 durch BR-1 (docs/passregel-wege-nachtrag-vorabfestlegung.md §3):
      Die beiden Reproduktions-Schnappschuesse tragen jetzt ebenfalls
      extra: passExtra(). Die Zahl bleibt eine Zahl und keine Mindestgrenze,
@@ -198,8 +199,10 @@ test('T-PW5: mit Schalter 0 spielt gnugo-duell.js dieselben Partien wie vorher (
   try {
     const attrappe = path.join(ordner2, 'gnugo');
     fs.writeFileSync(attrappe, `#!/bin/sh\nexec "${process.execPath}" "${path.join(__dirname, 'gtp-attrappe.js')}" "$@"\n`, {mode: 0o755});
-    /* Der Stand vor der Korrektur: dieselbe Datei ohne die vier extra-Felder. */
-    const alt = wurzelDuell.replace(/\{\.\.\.extra, gegnerPasste: paesse >= 1, wertung: 'flaeche', komi: KOMI\}/, 'extra');
+    /* Der Stand vor der Korrektur: dieselbe Datei ohne die extra-Felder. Seit Korrektur Gruppe 2 steht dort
+       auch zugKontext; bei 30 Zügen ist das Endspiel-Netz (ab Zug 80) nicht aktiv, der Vergleich bleibt also
+       ein Nachweis allein für die Passregel-Verdrahtung. */
+    const alt = wurzelDuell.replace(/\{\.\.\.extra, gegnerPasste: paesse >= 1, wertung: 'flaeche', komi: KOMI, zugKontext: zk\}/, 'extra');
     pruefe(alt !== wurzelDuell, 'der alte Stand liess sich herstellen');
     const altDatei = path.join(wurzel, '.tmp-duell-alt.js');
     fs.writeFileSync(altDatei, alt);

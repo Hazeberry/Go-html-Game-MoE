@@ -36,6 +36,10 @@ on:
         description: 'evalStreuung im Arm V0'
         required: false
         default: '0'
+      commit:
+        description: 'Volle SHA des Messstands; jeder Teillauf muss sie in konfig.commit tragen'
+        required: false
+        default: '6b1332d8954735a4ec5db925abe8f3b378e5c25d'
 
 concurrency:
   group: eval-streuung-vielfalt
@@ -51,7 +55,11 @@ jobs:
     timeout-minutes: 30
 
     steps:
+      # Volle Historie: die Engine-Datei des Messstands kommt aus `git show <Commit>:index.html`
+      # (docs/korrektur-gruppe2-vorabfestlegung.md §5).
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v7
         with:
@@ -65,6 +73,7 @@ jobs:
           IN_PARTIEN: ${{ inputs.partien_je_block }}
           IN_STREUUNG_EINS: ${{ inputs.streuung_eins }}
           IN_STREUUNG_NULL: ${{ inputs.streuung_null }}
+          IN_COMMIT: ${{ inputs.commit }}
         run: |
           set -euo pipefail
           ZAHLLISTE='^[0-9]+(,[0-9]+)*$'
@@ -74,6 +83,8 @@ jobs:
             || { echo "::error::seeds muss Zahlen mit Komma sein: '$IN_SEEDS'"; exit 2; }
           printf '%s' "$IN_PARTIEN" | grep -Eq '^[0-9]+$' \
             || { echo "::error::partien_je_block muss eine Zahl sein: '$IN_PARTIEN'"; exit 2; }
+          printf '%s' "$IN_COMMIT" | grep -Eq '^[0-9a-f]{40}$' \
+            || { echo "::error::commit muss die volle SHA des Messstands sein: '$IN_COMMIT'"; exit 2; }
           printf '%s' "$IN_STREUUNG_EINS" | grep -Eq '^[0-9]+(\.[0-9]+)?$' \
             || { echo "::error::streuung_eins muss eine nicht-negative Zahl sein: '$IN_STREUUNG_EINS'"; exit 2; }
           printf '%s' "$IN_STREUUNG_NULL" | grep -Eq '^[0-9]+(\.[0-9]+)?$' \
@@ -84,6 +95,7 @@ jobs:
             echo "PARTIEN=$IN_PARTIEN"
             echo "STREUUNG_EINS=$IN_STREUUNG_EINS"
             echo "STREUUNG_NULL=$IN_STREUUNG_NULL"
+            echo "COMMIT=$IN_COMMIT"
           } >> "$GITHUB_ENV"
 
       - name: Artefakte der Teilläufe holen
@@ -105,8 +117,12 @@ jobs:
         run: |
           set -euo pipefail
           IFS=',' read -ra IDS <<< "$LAEUFE"
+          # Engine-Datei des festgelegten Commits; jeder Teillauf muss ihn in konfig.commit tragen
+          # (Korrektur Gruppe 2, §5 Punkt 3). Die Datei allein bestätigt nur sich selbst.
+          git show "$COMMIT:index.html" > "$RUNNER_TEMP/engine.html"
           ARGS=(--partien-je-block "$PARTIEN" --seeds "$SEEDS"
-                --streuung-v1 "$STREUUNG_EINS" --streuung-v0 "$STREUUNG_NULL" --markdown)
+                --streuung-v1 "$STREUUNG_EINS" --streuung-v0 "$STREUUNG_NULL" --markdown
+                --commit "$COMMIT" --html "$RUNNER_TEMP/engine.html")
           # Je Lauf genau eine Dreiergruppe aus JSON, Rohdump und Log. Fehlt eine Datei oder gibt
           # es sie doppelt, bricht der Schritt ab: ein stilles Weglassen waere ein halber Bericht,
           # der wie ein ganzer aussieht.

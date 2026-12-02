@@ -26,10 +26,9 @@ const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const {spawnSync, execFileSync} = require('child_process');
-const {test, pruefe, pruefeGleich, laufeTests, STANDARD_HTML} = require('./rahmen');
+const {test, pruefe, pruefeGleich, laufeTests, STANDARD_HTML, MESSSTAND, engineDatei, engineOderSkip} = require('./rahmen');
 const W = require('../auswertung/k3-uebergabe.js');
 const {BLOCKSUMMEN} = require('../auswertung/skalierung-bericht.js');
-const {blocksummen} = require('../auswertung/eval-streuung-bericht.js');
 
 const COMMIT = '98aa1ad586c9de23f64ca76c26af1d7b199b7b3a';
 const HASH = 'ab'.repeat(32);
@@ -258,10 +257,11 @@ test('Bedienfehler: ohne --teil, ohne volle SHA, unbekannte Option; Ausgang 2', 
 });
 
 /* Schreibt einen Satz als Dateien und ruft das Skript auf. Der gültige Fall braucht ein
-   index.html mit den Blöcken aus §6; das heutige ist es, solange die Engine unverändert ist. */
+   index.html mit den Blöcken aus §6: die festgelegte Engine-Datei des Messstands 98aa1ad
+   (tests/rahmen.js, MESSSTAND), nicht die des Arbeitsstands. */
 function befehlszeile(aendere) {
   const s = satz(aendere), d = fs.mkdtempSync(path.join(tmpdir(), 'cli-'));
-  const args = ['--commit', COMMIT, '--html', STANDARD_HTML, '--pruefsummen', path.join(d, 'p.tsv')];
+  const args = ['--commit', COMMIT, '--html', engineDatei(MESSSTAND.skalierung) || STANDARD_HTML, '--pruefsummen', path.join(d, 'p.tsv')];
   const zeilen = [];
   for (const t of s.teile) {
     const j = path.join(d, `ab-${t.laufId}.json`), r = path.join(d, `roh-${t.laufId}.jsonl`);
@@ -273,13 +273,9 @@ function befehlszeile(aendere) {
   fs.writeFileSync(path.join(d, 'p.tsv'), zeilen.join('\n') + '\n');
   return spawnSync(process.execPath, [SKRIPT, ...args], {encoding: 'utf8'});
 }
-const engineWieFestgelegt = () => {
-  const ist = blocksummen(STANDARD_HTML);
-  return Object.entries(BLOCKSUMMEN).every(([b, s]) => ist[b] === s);
-};
 
 test('Ende zu Ende: richtiger Satz → Ausgang 0, Bericht mit Tabelle', () => {
-  if (!engineWieFestgelegt()) return {skip: 'Engine-Blöcke nicht mehr wie in §6 der Skalierungsfestlegung'};
+  { const e = engineOderSkip(MESSSTAND.skalierung); if (e.skip) return e; }
   const r = befehlszeile();
   pruefeGleich(r.status, 0, `Ausgang; stderr: ${r.stderr.slice(0, 200)}`);
   pruefe(r.stdout.includes('Kein Aufbaufehler gefunden'), 'Urteilszeile');
@@ -287,7 +283,7 @@ test('Ende zu Ende: richtiger Satz → Ausgang 0, Bericht mit Tabelle', () => {
 });
 
 test('Ende zu Ende: ein falscher Wert → Ausgang 3 mit Ort', () => {
-  if (!engineWieFestgelegt()) return {skip: 'Engine-Blöcke nicht mehr wie in §6 der Skalierungsfestlegung'};
+  { const e = engineOderSkip(MESSSTAND.skalierung); if (e.skip) return e; }
   const r = befehlszeile(s => { s.teile[0].roh[0].ereignisse[0].sims = 2400;
     s.teile[0].daten.partien[0].simsA = Math.round((13 * 2600 + 2400) / 15); });
   pruefeGleich(r.status, 3, 'Ausgang');
