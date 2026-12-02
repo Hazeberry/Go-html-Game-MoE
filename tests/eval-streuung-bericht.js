@@ -21,8 +21,21 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const {test, pruefe, pruefeGleich, pruefeNah, laufeTests} = require('./rahmen');
+const {test, pruefe, pruefeGleich, pruefeNah, laufeTests, MESSSTAND, engineOderSkip} = require('./rahmen');
 const W = require('../auswertung/eval-streuung-bericht.js');
+
+/* Geprüft wird an der Engine-Datei des Messstands (S1: c756763), nicht an der index.html des
+   Arbeitsstands (docs/korrektur-gruppe2-vorabfestlegung.md §5). Fehlt sie, überspringt die Datei mit
+   Grund; mit REQUIRE_GIT_ENGINE=1 ist das ein Fehlschlag. */
+const COMMIT = MESSSTAND.evalStreuung;
+const ANDERER_COMMIT = 'e8bb35100000000000000000000000000000beef';
+const E = engineOderSkip(COMMIT);
+if (E.skip) {
+  test('Engine-Datei des Messstands', () => E);
+  laufeTests('Bericht der Rauschterm-Messung (eval-streuung-bericht.js)').then(ok => process.exit(ok ? 0 : 1));
+  return;
+}
+const ENGINE = E.datei;
 
 const SPEC_A = 'mctsFixedSims=120,resignEnabled=0,evalStreuung=1';
 const SPEC_B = 'mctsFixedSims=120,resignEnabled=0,evalStreuung=0';
@@ -52,7 +65,8 @@ function teil(nr, seed, n, bSiege, opt = {}) {
   const json = {
     partien,
     konfig: {A: opt.specA || SPEC_A, B: opt.specB || SPEC_B, komi: 7.5, seed,
-             modus: 'standard', dauerMin: 60, abgeschlossen: opt.abgeschlossen !== false}
+             modus: 'standard', dauerMin: 60, abgeschlossen: opt.abgeschlossen !== false,
+             commit: opt.commit === undefined ? COMMIT : opt.commit}
   };
   const d = tmpdir();
   const jsonPfad = path.join(d, `t${nr}.json`);
@@ -81,7 +95,8 @@ function argumente(teile, opt = {}) {
     streuungA: opt.streuungA === undefined ? 1 : opt.streuungA,
     streuungB: opt.streuungB === undefined ? 0 : opt.streuungB,
     engineVergleich: opt.engineVergleich === undefined ? '45286526826' : opt.engineVergleich,
-    markdown: false, html: opt.html || 'index.html'
+    commit: opt.commit === undefined ? COMMIT : opt.commit,
+    markdown: false, html: opt.html || ENGINE
   };
 }
 /* Derselbe Weg wie im Skript: lesen, prüfen, rechnen. */
@@ -194,19 +209,33 @@ test('Regel 3: Rohdump und Teil müssen gleich viele Partien haben', () => {
 test('Regel 4: ein geänderter Engine-Block kippt den Lauf', () => {
   const d = tmpdir();
   const gefaelscht = path.join(d, 'index-geaendert.html');
-  const h = fs.readFileSync('index.html', 'utf8');
+  const h = fs.readFileSync(ENGINE, 'utf8');
   /* Eine einzige Ziffer im Engine-Block aendern: der Block ist dann nicht mehr der
      dokumentierte Stand, und genau das soll Regel 4 bemerken. */
   const vorher = 'evalStreuung:    1.00,';
-  pruefe(h.includes(vorher), 'Anker in index.html gefunden');
+  pruefe(h.includes(vorher), 'Anker in der Engine-Datei gefunden');
   fs.writeFileSync(gefaelscht, h.replace(vorher, 'evalStreuung:    1.01,'));
   const {gruende} = lauf(sauber(200), {html: gefaelscht});
   pruefe(gruende.some(g => g.startsWith('Regel 4') && g.includes('worker-ai')),
     'Regel 4 nennt worker-ai: ' + gruende.join(' | '));
-  /* Und das echte index.html muss die dokumentierten Summen tragen */
-  const ist = W.blocksummen('index.html');
+  /* Und die Engine-Datei des Messstands muss die dokumentierten Summen tragen */
+  const ist = W.blocksummen(ENGINE);
   for (const [block, soll] of Object.entries(W.BLOCKSUMMEN))
     pruefeGleich(ist[block], soll, 'Blocksumme ' + block);
+});
+
+test('Regel 4: ein Teillauf auf einem anderen Commit ergibt KEIN URTEIL, auch bei richtiger Engine-Datei', () => {
+  /* Hazeberrys Gegenprobe (Korrektur Gruppe 2, §5 Punkt 3): gültige Daten, ein konfig.commit ausgetauscht. */
+  const gemischt = SEEDS.map((s, i) => teil(i + 1, s, 90, 50, i === 2 ? {commit: ANDERER_COMMIT} : {}));
+  const {gruende} = lauf(gemischt);
+  pruefe(gruende.some(g => g.startsWith('Regel 4') && g.includes('t3.json') && g.includes('e8bb35100000')),
+    'Regel 4 nennt den Teil mit anderem Commit: ' + gruende.join(' | '));
+  const ohne = lauf(SEEDS.map((s, i) => teil(i + 1, s, 90, 50, i === 0 ? {commit: null} : {})));
+  pruefe(ohne.gruende.some(g => g.startsWith('Regel 4') && g.includes('unbekanntem Commit')), 'Teil ohne Commit kippt');
+  pruefe(lauf(sauber(200), {commit: null}).gruende.some(g => g.startsWith('Regel 4') && g.includes('--commit')),
+    'ohne --commit KEIN URTEIL');
+  pruefe(lauf(sauber(200), {commit: 'c756763'}).gruende.some(g => g.includes('volle SHA')), 'kurze SHA reicht nicht');
+  pruefeGleich(lauf(sauber(200)).gruende.length, 0, 'der unveränderte Satz bleibt gültig');
 });
 
 test('Regel 5: Anomalien über 2 Prozent kippen den Lauf, darunter nicht', () => {

@@ -162,5 +162,37 @@ async function laufeTests(titel) {
   return kaputt === 0;
 }
 
-module.exports = {ladeKI, schneide, STANDARD_HTML,
+/* Festgelegte Engine-Dateien der Messstände (docs/korrektur-gruppe2-vorabfestlegung.md §5). Die Berichtstests
+   prüfen die Werkzeuge an der index.html des Commits, auf dem gemessen wurde, nicht an der des Arbeitsstands:
+   sonst würde jede Änderung der Engine-Blöcke diese Tests rot werden oder übersprungen. Die Datei kommt aus Git
+   (`git show <Commit>:index.html`), einmal je Prozess. Fehlt das Objekt (flacher Klon), meldet engineDatei null;
+   der Test überspringt dann mit Grund, mit REQUIRE_GIT_ENGINE=1 (in CI gesetzt) ist es ein Fehlschlag. */
+const MESSSTAND = {
+  skalierung:   '98aa1ad586c9de23f64ca76c26af1d7b199b7b3a',   /* Skalierung heute, K3 (skalierung-heute-vorabfestlegung.md §6) */
+  evalStreuung: 'c75676396bc1841ad452cdf3840e71b2a057afd0',   /* Rauschterm S1/S2 (eval-streuung-vorabfestlegung.md) */
+  vielfalt:     '6b1332d8954735a4ec5db925abe8f3b378e5c25d'    /* Vielfalt (eval-streuung-vielfalt-vorabfestlegung.md) */
+};
+const _engineDateien = new Map();
+function engineDatei(commit) {
+  if (_engineDateien.has(commit)) return _engineDateien.get(commit);
+  const {spawnSync} = require('child_process');
+  const r = spawnSync('git', ['show', commit + ':index.html'], {cwd: path.join(__dirname, '..'), maxBuffer: 64 << 20});
+  let datei = null;
+  if (r.status === 0 && r.stdout && r.stdout.length) {
+    const os = require('os');
+    datei = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'engine-')), 'index-' + commit.slice(0, 12) + '.html');
+    fs.writeFileSync(datei, r.stdout);
+  }
+  _engineDateien.set(commit, datei);
+  return datei;
+}
+/* Für Tests: die Engine-Datei oder ein Grund zum Überspringen ({skip}); mit REQUIRE_GIT_ENGINE=1 ein Fehler. */
+function engineOderSkip(commit) {
+  const datei = engineDatei(commit);
+  if (braucht('GIT_ENGINE', datei !== null, `Commit ${commit.slice(0, 12)} fehlt im Git-Objektspeicher (flacher Klon?)`))
+    return {datei};
+  return {skip: `Engine-Datei von ${commit.slice(0, 12)} nicht verfügbar (Git-Objekt fehlt, flacher Klon)`};
+}
+
+module.exports = {ladeKI, schneide, STANDARD_HTML, MESSSTAND, engineDatei, engineOderSkip,
                  test, pruefe, pruefeGleich, pruefeNah, pruefeFinit, laufeTests, braucht, meldeUebersprungen, istSkip};

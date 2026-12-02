@@ -24,19 +24,15 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const {spawnSync} = require('child_process');
-const {test, pruefe, pruefeGleich, pruefeNah, laufeTests} = require('./rahmen');
+const {test, pruefe, pruefeGleich, pruefeNah, laufeTests, MESSSTAND, engineDatei, engineOderSkip} = require('./rahmen');
 const W = require('../auswertung/skalierung-bericht.js');
 const {vorzeichenP} = require('../auswertung/messung-zusatz.js');
 const {clopperPearson} = require('../auswertung/kandidaten-orakel/haupt-bericht.js');
-const {blocksummen} = require('../auswertung/eval-streuung-bericht.js');
 
 const COMMIT = 'c0ffee'.padEnd(40, '0');
-const HTML = path.join(__dirname, '..', 'index.html');
+/* Festgelegte Engine-Datei des Messstands (98aa1ad), nicht die des Arbeitsstands (tests/rahmen.js). */
+const HTML = engineDatei(MESSSTAND.skalierung) || path.join(__dirname, '..', 'index.html');
 const SKRIPT = path.join(__dirname, '..', 'auswertung', 'skalierung-bericht.js');
-const engineWieFestgelegt = () => {
-  const ist = blocksummen(HTML);
-  return Object.entries(W.BLOCKSUMMEN).every(([b, s]) => ist[b] === s);
-};
 
 let TMP;
 const tmpdir = () => TMP || (TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'skalierung-')));
@@ -312,7 +308,7 @@ function schreibeTeile(t, dir) {
 }
 
 test('Ende zu Ende: gültiger Lauf über die Befehlszeile', () => {
-  if (!engineWieFestgelegt()) return {skip: 'Engine-Blöcke nicht mehr wie in §6 der Skalierungsfestlegung'};   /* Regel 4 lässt sich nur am Stand aus §6 positiv prüfen */
+  { const e = engineOderSkip(MESSSTAND.skalierung); if (e.skip) return e; }   /* Regel 4 lässt sich nur am Stand aus §6 positiv prüfen */
   const dir = fs.mkdtempSync(path.join(tmpdir(), 'gut-'));
   const args = schreibeTeile(stufe1(50, 47, {min1: 0.69, min2: 1.37}), dir);
   const r = spawnSync(process.execPath, [SKRIPT, '--stufe', '1', '--commit', COMMIT, '--html', HTML, '--markdown', '--n', '2700', ...args], {encoding: 'utf8'});
