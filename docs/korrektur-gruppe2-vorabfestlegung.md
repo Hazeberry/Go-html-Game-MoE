@@ -1,0 +1,189 @@
+<!-- Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE) -->
+<!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
+# Korrektur Gruppe 2: Superko-Prüfung und Zugmerkmale nach einem Pass (Vorabfestlegung)
+
+**Stand: 02.12.2026. Status: Entwurf, nichts umgesetzt.** Dieses Doc enthält Vorgaben für Code, Tests und
+Workflows. Hazeberry liest es vor dem Merge. Der Merge ist kein Go für die Umsetzung; die Umsetzung braucht ein
+eigenes Go und kommt als eigener PR. Es ist kein Messlauf vorgesehen.
+
+Grundlage sind die Befunde 1 und 3 aus Hazeberrys Prüfung von `main` bei `685357d` (Wortlaut in `HANDOFF.md`,
+„Prüfbefunde an `main` bei `685357d`“). Gruppe 1 (Befunde 2, 4, 5, 6) ist mit #407 behoben.
+
+## 1. Was vor dieser Festlegung geprüft ist
+
+Die drei Prüfungen in 1.1 bis 1.3 hat Hazeberry durchgeführt (nach #407, an `898422d` und an `Hazeberry/codex`
+`d465996`); die Zahlen stehen hier so, wie sie gemeldet wurden. 1.4 hat Claude am Code nachgesehen.
+
+### 1.1 Befund 3 in Chromium bestätigt
+
+Schwarz setzt R5 als Zug 79, Weiß passt als Zug 80. Der echte Chromium-Worker erhält zugleich `gegnerPasste: true`
+und `lastMove: 282` (R5). Die Eingabe des Endspiel-Netzes:
+
+| Eingabeebene | Chromium-Worker | Lehrdaten-Exporter |
+|---|---|---|
+| 11 · Letzter Gegnerzug | R5 | leer |
+| 12 · Eigener Zug davor | leer | R5 |
+| 13 · Ko-Punkt | leer | leer |
+
+Gleich auf `codex` `d465996` und auf `898422d`, geprüft mit künstlich gesetztem Zugzähler und mit 78 legalen
+Vorzügen. **Beide Zugmerkmale weichen ab**, nicht nur Ebene 11.
+
+### 1.2 Befund 1: Ausmaß der Hash-Schwäche
+
+Beide Repos verwenden dieselbe Zobrist-Tabelle. Geprüft wurden alle 722 verwendeten Farb-Punkt-Schlüssel, 260.281
+Paare und 62.467.440 Tripel; gleiche Paar-XORs erfassen alle Viererbeziehungen, gleiche Paar- und Tripel-XORs alle
+Fünferbeziehungen. **Für jede Länge von eins bis fünf gab es keine Beziehung.** Die Schlüssel haben über XOR den
+**Rang 30**, obwohl der Hash 53 Bit umfasst. Die bekannte Folge B16, Q5, E18, M5, N19, S7 hat damit die
+kürzestmögliche Länge für eine Kollision mit dem leeren Brett; in Chromium lehnten beide Stände S7 mit „Superko
+verboten“ ab.
+
+Ursache (Claude, am Code): Die Schlüssel kommen aus einem xorshift mit vorzeichenbehaftetem Shift
+(`s ^= s >> 17`, index.html:186). Alle Schlüssel sind lineare Bilder eines 32-Bit-Zustands; daher der Rang unter 32.
+
+**Folgerung für den Weg (Rechnung von Claude, keine Messung):** Auch eine ideale Tabelle mit vollem Rang 53 hätte
+unter 722 Schlüsseln im Mittel rund C(722, 7) / 2⁵³ ≈ 2 Beziehungen der Länge 7 und viele längere. Ein besserer
+Generator senkt also nur die Häufigkeit. Ob eine Stellung wirklich schon vorkam, entscheidet allein der Vergleich
+der Brettbelegung. Das ist Hazeberrys Vorschlag, und diese Festlegung folgt ihm (§2).
+
+### 1.3 Was an den Engine-Prüfsummen hängt
+
+Hazeberry hat in einer Kopie von `898422d` `shared-go-logic` und `worker-ai` einzeln per Kommentar verändert.
+Beide Varianten ergaben dieselben Folgen:
+
+| Tests in diesem Repo | je geänderter Block |
+|---|---|
+| `arbeitspunkt.js`, `skalierung-bericht.js` | je 1 CLI-Test übersprungen |
+| `k3-uebergabe.js`, `k3-diagnose.js` | 2 bzw. 3 CLI-Tests übersprungen |
+| `eval-streuung-bericht.js`, `eval-streuung-vielfalt.js` | **8 bzw. 7 Tests fehlgeschlagen** (am Originalstand grün) |
+
+Die sieben übersprungenen Tests erscheinen mit Grund in der CI-Zusammenfassung. Die beiden Eval-Workflows prüfen
+über ihre Berichtswerkzeuge die `index.html` des ausgecheckten Stands; `skalierung-bericht.yml` lädt die Engine aus
+dem übergebenen Commit; `k3-uebergabe.yml` und `k3-diagnose.yml` nehmen standardmäßig `98aa1ad`, `k3-zug100.yml`
+lädt ihn fest. In `Hazeberry/codex` hängen die Q-Messung und die ältere Bughunt-Reproduktion an der SHA-256 der
+ganzen `index.html` (dort zu behandeln, nicht hier).
+
+### 1.4 Ergänzungen am Code (Claude)
+
+- **Superko-Prüfstellen** in `index.html`: `getLegalMoves` (Zeile 3082, in Worker und Hauptthread), `placeStone`
+  (5738), `findAnyLegalMove` (6460, 6472). Außerhalb: `gtp-ki.js` (`pruefeRegeln`), `ab-harness.js` und
+  `gnugo-duell.js` (führen die Geschichte und reichen sie an `getAIMove`), dazu 11 Auswertungsskripte unter `auswertung/`, die Partien
+  nachspielen.
+- **Der Hash wird nirgends gespeichert**, nur im Speicher geführt (`localStorage` hält nur Netzgewichte und
+  Dashboard). Er dient sonst nur als Teil des Cache-Schlüssels der Zählvorschau (`vorschauSchluessel`).
+- **Ebene 12 kommt aus dem Gedächtnis des Workers**, nicht aus der Partie: `vorletzt = _enEigen[aiColor].idx`, nur
+  wenn `_enEigen[aiColor].mc === mc - 2` (index.html:5192). Hat die Engine den eigenen Vorzug nicht selbst
+  gemerkt, bleibt die Ebene leer. Das passt zu 1.1; warum sie dort leer blieb, klärt die Umsetzung (§3.3).
+- **Ebene 11 kommt aus `_lastMoveIdx`**, das auch den Lokalitätsterm und `openContactResponse` steuert (Zeilen
+  3125 ff., 3985 ff., 4015 ff.).
+
+## 2. Befund 1: Superko entscheidet über die Brettbelegung
+
+**Ziel:** Ein Zug ist wegen positionaler Wiederholung nur verboten, wenn die entstehende Brettbelegung schon einmal
+auf dem Brett stand. Der Hash bleibt der schnelle Vorfilter.
+
+**Weg:**
+
+1. Die Geschichte führt neben den Hashes die Bretter: je Hash die Liste der Bretter (361 Byte je Stellung, bei 600
+   Zügen rund 220 KB). Eine kleine Struktur mit `has(hash)` (wie bisher), `size` und
+   `enthaelt(brett, hash)` (exakter Vergleich nur bei Hash-Treffer).
+2. Eine Hilfsfunktion `_wiederholt(geschichte, brett)` ersetzt die Abfrage `historyHashes.has(computeZobrist(…))`
+   an allen Prüfstellen aus 1.4. Bekommt sie eine gewöhnliche Menge von Hashes, verhält sie sich wie bisher (nur
+   Hash). So bleiben alte Aufrufer und Auswertungsskripte unverändert lauffähig.
+3. **Hauptthread:** `state` führt zur `hashListe` die Bretter parallel (auch beim Rückgängigmachen).
+   **Worker:** Die Anfrage bekommt zu `histHashes` die Bretter als ein gepacktes `Uint8Array` (übertragbar), der
+   Worker baut daraus die Struktur. **`gtp-ki.js`, `ab-harness.js`, `gnugo-duell.js`** führen die Bretter ebenso.
+   Die 11 Auswertungsskripte bleiben bei der Hash-Menge; die Umsetzung listet sie in `HANDOFF.md`.
+4. **Die Schlüsseltabelle bleibt unverändert.** Mit dem exakten Vergleich ist sie für die Regel nicht mehr
+   maßgeblich; ihr Wechsel würde nur alle Hash-Werte ändern (Zählvorschau-Cache, Diagnosen) ohne Gewinn an
+   Richtigkeit.
+
+**Kein Schalter.** Begründung: Die Entscheidungen ändern sich genau dann, wenn ein Hash-Treffer keine echte
+Wiederholung ist; dort war das alte Verhalten ein Regelfehler. In allen anderen Stellungen ist die Liste legaler
+Züge gleich (Test §4). Ein Schalter mit Standard „aus“ ließe den Regelfehler im Spiel. **Entscheidung bei
+Hazeberry:** Soll es trotzdem einen Schalter geben (dann mit Standard „an“ und „aus“ bitgleich)?
+
+**Engine-Blöcke:** `shared-go-logic` (Hilfsfunktion, `getLegalMoves`) und `worker-ai` (Anfrage) ändern sich, das
+Hauptskript ebenfalls. Folgen und Behandlung in §5.
+
+## 3. Befund 3: Zugmerkmale nach einem Pass wie in den Lehrdaten
+
+**Ziel:** Die Ebenen 11 (letzter Gegnerzug) und 12 (eigener Zug davor) des Endspiel-Netzes entsprechen dem
+Lehrdaten-Exporter, auch nach einem Pass und auch wenn ein Vorzug nicht von der Engine selbst kam.
+
+**Weg:**
+
+1. Der Aufrufer übergibt beide Merkmale ausdrücklich aus der Partie, in `extra`:
+   `zugKontext: {gegnerzug: Punkt oder -1, eigenerVorzug: Punkt oder -1}`. Ein Pass ist -1.
+   Hauptthread, `gtp-ki.js`, `ab-harness.js` und `gnugo-duell.js` bestimmen sie aus ihrer Zugfolge.
+2. `endspielNetzWurzel` nimmt Ebene 11 und 12 aus `zugKontext`, wenn vorhanden, sonst wie bisher.
+3. `lastMove` bleibt, was es ist: der letzte gesetzte Stein. Brettanzeige und Lokalitätsterm sehen weiter R5.
+   **Der Lokalitätsterm ist nicht Teil dieser Korrektur** (offene Frage §6), damit nur eine Wirkung auf einmal
+   wechselt.
+
+**Schalter `netzZugKontext`**, Standard **1 (an)**: bei 1 gilt `zugKontext`, bei 0 das alte Verhalten, bitgleich
+(Test). Begründung: Die Korrektur ändert KI-Züge nach einem Pass ab Zug 81 (Endspiel-Netz aktiv), also tatsächlich
+Spielverhalten; mit dem Schalter bleibt der alte Stand für Vergleiche und ältere Messungen reproduzierbar.
+**Entscheidung bei Hazeberry:** Standard an (wie hier) oder aus mit einer Messung vorher?
+
+**Engine-Blöcke:** `worker-ai` (Netzeingabe, `PARAMS`) und Hauptskript (Anfrage) ändern sich.
+
+## 4. Tests (Vorgaben für die Umsetzung)
+
+Neue Testdatei(en) in `ALLE` und `tests/README.md`; was Chromium braucht, als `browser-*.js`.
+
+**Befund 1**
+- B16, Q5, E18, M5, N19, S7 auf leerem Brett: S7 ist legal in `getLegalMoves`, in `placeStone`, im Worker
+  (Browser-Test), in `gtp-ki.js` (`play b S7`) und im Harness-Pfad; der Hash ist dabei weiter 0 (die Tabelle ist
+  unverändert).
+- Eine echte positionale Wiederholung (vorhandener Fall aus `tests/regeln.js` bzw. `gnugo-superko.js`) bleibt
+  verboten, an denselben Stellen.
+- Bitgleichheit außerhalb von Kollisionen: An Stellungen aus archivierten Partien ist die Liste legaler Züge mit
+  Brettgeschichte gleich der mit reiner Hash-Menge.
+- Rückgängig im Browser: Nach Undo ist die Brettgeschichte so lang wie die Hash-Liste.
+
+**Befund 3**
+- R5-Fall aus 1.1 (Zug 79 R5, Zug 80 Pass): Ebene 11 leer, Ebene 12 R5, Ebene 13 leer, gleich dem
+  Lehrdaten-Exporter; im Browser-Worker und im Harness.
+- Ein Fall ohne Pass: Ebenen gleich dem Exporter, und bei Vorzügen der Engine gleich dem bisherigen Verhalten.
+- Ein Fall mit menschlichem eigenen Vorzug: Ebene 12 gesetzt.
+- `netzZugKontext = 0`: Netzeingabe und gewählter Zug bitgleich zum alten Stand (feste Simulationen, fester Seed).
+
+## 5. Folgen für Tests und Workflows mit Engine-Prüfsummen
+
+Die Korrektur ändert die Engine-Blöcke. Damit kein Test still wegfällt oder rot wird:
+
+1. **Historische Sollwerte bleiben**, wie Hazeberry vorschlägt: Die Prüfsummen in den Messwerkzeugen beschreiben den
+   gemessenen Stand und werden nicht auf den neuen Stand umgeschrieben.
+2. **Die Berichtstests laufen mit der festgelegten Engine-Datei** ihres Messstands statt mit der `index.html` des
+   Arbeitsstands: `eval-streuung-bericht.js`, `eval-streuung-vielfalt.js` (heute rot nach Änderung) und die sieben
+   übersprungenen CLI-Tests in `arbeitspunkt.js`, `skalierung-bericht.js`, `k3-uebergabe.js`, `k3-diagnose.js`.
+   Die Engine-Datei kommt aus Git (`git show <Messcommit>:index.html`); die CI-Jobs bekommen dafür die nötige
+   Historie (`fetch-depth: 0` oder gezieltes Holen des Commits). Fehlt das Objekt lokal, überspringt der Test mit
+   Grund; mit `REQUIRE_GIT_ENGINE=1` (in CI gesetzt) ist das ein Fehlschlag.
+3. **Workflows:** Die Eval-Workflows bekommen wie `skalierung-bericht.yml` einen Eingang für den Engine-Commit
+   (Standard: der gemessene). `k3-*` bleiben bei `98aa1ad`.
+4. **Regressionstests auf dem neuen Stand** sind die aus §4 (R5-Fall, Superko-Folge).
+5. **codex:** nicht Teil dieses Repos. Die Hinweise aus 1.3 gehen als Notiz in `HANDOFF.md`.
+
+Diese Umstellung (Punkte 2 und 3) kommt **vor** den Korrekturen, als eigener Commit im selben PR oder als eigener
+PR, und muss am unveränderten Stand grün sein. Danach zeigt die CI für die Korrekturen nur deren Wirkung.
+
+## 6. Offen, nicht Teil dieser Korrektur
+
+- **Lokalitätsterm nach einem Pass:** Er misst den Abstand zum „letzten Gegnerzug“ (`_lastMoveIdx`); nach einem
+  Pass ist das der eigene Stein. Ob er dann aus sein soll, ist eine eigene Frage mit eigener Wirkung auf die Züge.
+- **Ob die Abweichung der Netzeingabe Stärke gekostet hat:** nicht gemessen. Eine Messung wäre eine eigene
+  Vorabfestlegung mit Go (Actions).
+- **Wie oft Befund 1 in archivierten Partien einen legalen Zug verboten hätte:** Rechnung auf Archivdaten, nur auf
+  Hazeberrys Wort.
+
+## 7. Ablauf
+
+| Schritt | Was | Go |
+|---|---|---|
+| 1 | Dieses Doc als PR, Hazeberry liest | Merge auf Hazeberrys Wort |
+| 2 | Umsetzung §5 (Tests auf festgelegte Engine-Datei), grün am alten Stand | Go für die Umsetzung |
+| 3 | Umsetzung §2 und §3 mit den Tests aus §4, PR, grüne CI | dasselbe Go; Merge auf Hazeberrys Wort |
+| 4 | `HANDOFF.md`: Befunde 1 und 3 als behoben, mit Commit | im PR von Schritt 3 |
+
+Kein Schritt startet einen Messlauf in Actions.
