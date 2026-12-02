@@ -172,3 +172,35 @@ seit `e40d82e`). Eine Abweichung macht die Messung nicht ungültig; der Nachtrag
   Messung nicht.
 - Der Lokalitätsterm nach einem Pass (Distanzanker der Musterwertung) bleibt in beiden Armen gleich und ist eine eigene
   Frage.
+
+---
+
+## Nachtrag 1: Archivrechnung (Schritt 1, 02.12.2026)
+
+Nach Hazeberrys Go („Go für die Archivrechnung“), lokal, nur Lesen der Zugfolgen:
+[`auswertung/netz-zugkontext/gelegenheiten.js`](../auswertung/netz-zugkontext/gelegenheiten.js) auf Arm D von
+`muster-ohne-vorgabe` Lauf 1 (Seed 226, ohne Vorgabe, Engine vor #409). Test:
+`tests/netz-zugkontext-gelegenheiten.js`. Rohwerte mit SHA-256 der Eingaben:
+[`daten/netz-zugkontext/archiv-gelegenheiten.json`](daten/netz-zugkontext/archiv-gelegenheiten.json).
+
+| Gegner | Partien mit Gelegenheit | mit mehr als einer | Gelegenheiten | je Partie (Median / höchstens) | erste Gelegenheit (frühestens / Median / spätestens) | KI antwortete mit Pass | Gegner passte auch zwei Züge davor |
+|---|---|---|---:|---|---|---:|---:|
+| GNU Go | 471 von 480 (98,1 %) | 456 | 10 259 | 18 / 91 | Zug 130 / 244 / 354 | 64 | 8 408 (82 %) |
+| Fuego | 452 von 480 (94,2 %) | 444 | 13 432 | 26,5 / 134 | Zug 205 / 283,5 / 393 | 253 | 10 581 (79 %) |
+
+**Was das heißt (gemessen):** Gelegenheiten sind keine Ausnahme, sondern die Regel. In fast jeder Partie passt der
+Gegner irgendwann, und die KI spielt danach meist weiter (in 99 % der Gelegenheiten mit einem Stein), während der
+Gegner wiederholt passt (rund 80 % der Gelegenheiten liegen in einer solchen Folge).
+
+**Korrektur meiner Erwartung:** §2 erwartete wenige Gelegenheiten („Der Gegner passt meist erst am Ende, und die Engine
+passt dann oft auch“). Das trifft für diese Daten nicht zu. Die 10-%-Schwelle aus §3 ist weit überschritten; nach §3
+schlage ich deshalb nicht vor, auf den Lauf zu verzichten.
+
+**Was offen bleibt (Hypothesen, nicht gemessen):**
+- Ob das Netz an diesen Stellen rechnete, steht nicht im Archiv. Eine Antwort mit Stein spricht dafür, dass die
+  Passentscheidung nicht vorher griff; ob jeder Stein über `endspielNetzWurzel` lief, zeigt erst das Protokoll der
+  Umsetzung (§8 Schritt 2).
+- Die meisten Gelegenheiten liegen in einer Phase, in der der Gegner die Partie offenbar für beendet hält. Ob ein
+  anderer Zug dort den Endstand oder gar das Ergebnis ändert, ist offen. Die Zahl der Paare mit tatsächlichem
+  Eingabeunterschied dürfte im Lauf hoch sein; die Zahl der diskordanten Paare lässt sich daraus nicht ableiten.
+- Es sind andere Partien (Seed 226, ältere Engine): eine Schätzung für die Planung, keine Grenze für den Lauf (§3).
