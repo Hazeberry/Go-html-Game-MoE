@@ -1912,13 +1912,19 @@ test('T-BR5: Nachstellung aus dem exportierten Bericht mit Brettgeschichte; alte
     const zug = z => ({typ: z.type, x: z.x ?? null, y: z.y ?? null, info: z.info || null});
     brSaat();
     const bezug = getAIMove(Uint8Array.from(brett), 2, echt, {...rep.captures}, mc, 'hard', 1, rep.koPoint, rep.lastMove, rep.extra);
-    const ausBericht = brRuf(rep, rep.extra);
+    /* Die Geschichte, die brRuf tatsächlich an getAIMove übergibt, abgreifen: Eine Prüfung nur an
+       brGeschichte bliebe grün, wenn brRuf selbst wieder eine Hash-Menge baute (Hinweis von Hazeberry). */
+    const echtesGetAIMove = getAIMove, uebergeben = [];
+    getAIMove = function (...a) { uebergeben.push(a[2]); return echtesGetAIMove.apply(this, a); };
+    let ausBericht, ausAlt;
     const alt = {...rep}; delete alt.histBretter;          /* Bericht von vor #409 */
-    const ausAlt = brRuf(alt, alt.extra);
+    try { ausBericht = brRuf(rep, rep.extra); ausAlt = brRuf(alt, alt.extra); }
+    finally { getAIMove = echtesGetAIMove; }
     Math.random = echtesRandom;
     return {hatBretter: typeof rep.histBretter, istGeschichte: brGeschichte(rep) instanceof Stellungsgeschichte,
             altIstMenge: brGeschichte(alt) instanceof Set,
             listeEcht: liste(echt), listeBericht: liste(brGeschichte(rep)), listeAlt: liste(brGeschichte(alt)), s7,
+            aufrufe: uebergeben.length, listeUebergeben: liste(uebergeben[0]), listeUebergebenAlt: liste(uebergeben[1]),
             bezug: zug(bezug), ausBericht: zug(ausBericht), ausAlt: zug(ausAlt)};
   });
   await ctx.close();
@@ -1927,11 +1933,15 @@ test('T-BR5: Nachstellung aus dem exportierten Bericht mit Brettgeschichte; alte
   pruefe(r.istGeschichte, 'brGeschichte baut daraus eine Stellungsgeschichte');
   pruefeGleich(r.listeBericht, r.listeEcht, 'legale Züge aus dem Bericht gleich denen der echten Geschichte');
   pruefe(hat(r.listeBericht, r.s7), 'S7 legal aus dem Bericht');
+  pruefeGleich(r.aufrufe, 2, 'Vorbedingung: brRuf hat getAIMove zweimal gerufen');
+  pruefeGleich(r.listeUebergeben, r.listeEcht, 'die an getAIMove übergebene Geschichte ergibt die Zugliste der echten Geschichte');
+  pruefe(hat(r.listeUebergeben, r.s7), 'S7 legal mit der Geschichte, die brRuf an getAIMove übergibt');
   /* In dieser Stellung wählt die Suche S7 nicht; der gleiche Zug ist hier Kontrolle, kein Nachweis.
      Den Unterschied zum alten Weg zeigen die Zuglisten. */
   pruefeGleich(JSON.stringify(r.ausBericht), JSON.stringify(r.bezug), 'die Nachstellung liefert denselben Zug wie der Aufruf mit der echten Geschichte');
   pruefe(r.altIstMenge, 'ein alter Bericht ohne histBretter ergibt wie bisher eine Hash-Menge');
   pruefe(!hat(r.listeAlt, r.s7), 'dort fehlt S7 (alter Weg, Befund 1)');
+  pruefe(!hat(r.listeUebergebenAlt, r.s7), 'auch in der an getAIMove übergebenen Hash-Menge');
   pruefe(r.ausAlt.typ === 'stone' || r.ausAlt.typ === 'pass', `und die Nachstellung läuft durch (${r.ausAlt.typ})`);
   pruefeGleich(fehler.length, 0, `keine Seitenfehler ${fehler[0] || ''}`);
 });

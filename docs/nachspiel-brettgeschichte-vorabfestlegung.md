@@ -30,8 +30,13 @@ Hauptthread), `buildBugReport()`, `JSON.parse`, dann:
   Stellung wählt die Suche S7 nicht, der Zug ist auch auf dem alten Weg derselbe; das ist Kontrolle, kein Nachweis.
   Den Unterschied zeigen die Zuglisten.
 - Derselbe Bericht ohne `histBretter` ergibt eine Hash-Menge; dort fehlt S7 (alter Weg), und die Nachstellung läuft durch.
+- Die Geschichte, die `brRuf` tatsächlich an `getAIMove` übergibt, wird abgegriffen (`getAIMove` für die Dauer der zwei
+  Aufrufe umhüllt): Mit ihr ist die Zugliste gleich der echten, S7 eingeschlossen; beim alten Bericht fehlt S7 auch dort.
 
 ## 4. Umsetzung (Nachtrag, 02.12.2026)
 
-Wie §2 und §3. Gegenprobe: Liefert `brGeschichte` wie vorher immer die Hash-Menge, ist T-BR5 rot. Lokal grün:
+Wie §2 und §3. Gegenproben: Liefert `brGeschichte` immer die Hash-Menge, ist T-BR5 rot. Ruft `brRuf` selbst wieder
+`new Set(histHashes)` auf, war T-BR5 in der ersten Fassung trotzdem grün (Hazeberrys Gegenprobe in Chromium: alle neun
+Prüfungen bestanden), weil die Liste nur an `brGeschichte` geprüft wurde und die Suche in beiden Fällen denselben Zug
+wählt. Seit der Prüfung der an `getAIMove` übergebenen Geschichte ist T-BR5 dabei rot. Lokal grün:
 `tests/browser-ui.js` (64 Fälle) und die Browser-Gruppe.
