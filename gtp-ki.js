@@ -73,12 +73,15 @@ function mulberry32(seed) {
 
 const SPALTEN = 'ABCDEFGHJKLMNOPQRST';
 const zuGtp = i => SPALTEN[i % 19] + (19 - Math.floor(i / 19));
+/* Streng nach GTP: ein Buchstabe A–T ohne I, dann die Zeile 1–19 ohne führende Null. Vorher las
+   +t.slice(1) auch 4.5, 04, 4e0 oder 0x4 als Zahl; Q4.5 ergab einen gebrochenen Index, den ein
+   Uint8Array beim Schreiben still übergeht (docs/korrektur-gruppe3-vorabfestlegung.md §3). */
 function vonGtp(s) {
   const t = String(s || '').trim().toUpperCase();
   if (t === 'PASS') return -1;
-  const x = SPALTEN.indexOf(t[0]), r = +t.slice(1);
-  if (x < 0 || !(r >= 1 && r <= 19) || t.length < 2) throw new Error('Koordinate unlesbar: ' + s);
-  return (19 - r) * 19 + x;
+  const m = /^([A-HJ-T])([1-9]|1[0-9])$/.exec(t);
+  if (!m) throw new Error('Koordinate unlesbar: ' + s);
+  return (19 - +m[2]) * 19 + SPALTEN.indexOf(m[1]);
 }
 const farbeVon = s => { const t = String(s || '').toLowerCase(); if (t === 'b' || t === 'black') return 1; if (t === 'w' || t === 'white') return 2; throw new Error('Farbe unlesbar: ' + s); };
 
@@ -189,8 +192,9 @@ function antworte(zeile) {
       const f = farbeVon(rest[0]);
       Object.assign(E.PARAMS, DEFAULT, {adaptiveBudgetEnabled: 0}, 'vorgabeSteine' in DEFAULT ? {vorgabeSteine: vorgabe} : {}, opt.ki);
       const kontext = zugKontextFuer(f);
-      /* Nur für Tests: die Zugmerkmale, die genmove an die Engine gibt (tests/korrektur-gruppe2.js). */
-      if (process.env.GTP_KI_DIAG === '1') process.stderr.write('zugKontext ' + JSON.stringify(kontext) + '\n');
+      /* Nur für Tests: die Zugmerkmale und die Zahl der Vorgabesteine, die genmove an die Engine gibt
+         (tests/korrektur-gruppe2.js, tests/korrektur-gruppe1.js). */
+      if (process.env.GTP_KI_DIAG === '1') process.stderr.write('zugKontext ' + JSON.stringify(kontext) + '\nvorgabe ' + vorgabe + '\n');
       const r = E.getAIMove(board, f, E.Geschichte ? hist : Array.from(hist), {...caps}, mc, 'hard', 1, ko, last,
         {gegnerPasste: letzterPass === 3 - f, wertung: 'flaeche', komi, zugKontext: kontext});
       if (r.type === 'resign') return 'resign';

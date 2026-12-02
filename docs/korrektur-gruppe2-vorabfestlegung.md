@@ -279,6 +279,24 @@ Orakel `kandidatenOrakel` verlangen.
   Adapter vor der Korrektur ergab {Q5, R5} und {R5, -1}. Hauptthread, Harness und `gnugo-duell.js` spielen streng
   abwechselnd und sind nicht betroffen.
 
+**Archivrechnung zu Befund 1 (Nachtrag, Hazeberry, 02.12.2026; Daten, Skripte und Berichte als ZIP in #410):**
+Nachgespielt wurden archivierte Zugfolgen mit der `index.html` von `3697b2a`; je Stellung wurden die legalen Steinzüge
+mit Stellungsgeschichte und mit reiner Hash-Menge verglichen. Keine Suchpartien.
+
+| Archiv | Stellungen | fälschlich ausgeschlossene legale Kandidaten | Anteil | 95 %-Intervall (Clopper-Pearson) |
+|---|---|---|---|---|
+| K3-Präfixe, Züge 1–100, 1.230 Partien | 123.000 | 0 | 0 | [0; 3,0·10⁻⁵] |
+| Endspiel-Muster-Prüfarchiv, 230 von 240 Partien | 54.604 | 2 | 3,7·10⁻⁵ | [4,4·10⁻⁶; 1,3·10⁻⁴] |
+
+Die zwei Treffer: Weiß O9 in Partie 6 bei Zug 145 (gespielt: K19) und Weiß J11 in Partie 98 bei Zug 197 (gespielt: L9).
+Eine unabhängige Brettrekonstruktion in Python bestätigt je denselben Hash bei verschiedener Belegung. Zehn Partien sind
+ausgeschlossen, weil sie eine echte positionale Wiederholung enthalten (alle auf A14, Zug 179 bis 187; ebenfalls
+unabhängig bestätigt); sie fallen ganz heraus, auch mit ihren Zügen davor. Die Rechnung zeigt, wie oft sich die Liste
+legaler Züge in diesen Daten geändert hätte; ob die Suche einen der beiden Züge gewählt hätte, ist offen. Die
+Kontrolle B16 … S7 wird in beiden Läufen gefunden. Die Intervalle hat Claude aus den gemeldeten Zahlen gerechnet;
+die Skripte sind gelesen, nicht erneut ausgeführt. Dass alle zehn Wiederholungen auf A14 liegen, deutet darauf hin,
+dass der Erzeuger dieser Partien nur einfaches Ko kennt (Hypothese, nicht geprüft).
+
 **Abweichung von §4:** Der R5-Fall ist im Prozess (ganze Netzeingabe gegen den Exporter) und im Browser (Kontext in
 `passExtra` und in der Worker-Anfrage) geprüft, nicht als eigener Harness-Test; der Harness-Weg ist dieselbe
 Engine-Funktion mit einem `zugKontext` aus seiner Zugfolge. Die Prüfung „S7 im Harness-Pfad“ läuft über
