@@ -13,6 +13,8 @@
         Züge mit Stellungsgeschichte gleich der mit Hash-Menge.
      5. Gepackte Bretter: Hin und zurück, zwei Bretter mit demselben Hash bleiben zwei Stellungen.
      6. gtp-ki.js: `play w S7` nach den fünf Vorzügen wird angenommen (am alten Adapter abgelehnt).
+     6a. Text der Brettgeschichte für den Fehlerbericht (bretterAlsText / bretterAusText): hin und
+        zurück exakt, und eine daraus gebaute Stellungsgeschichte lässt S7 zu (Review zu #409).
 
    Befund 3, Ebene 11 und 12 des Endspiel-Netzes nach einem Pass wie in den Lehrdaten
      7. Echte Stellungen ab Zug 80, Gegner hat gepasst: Mit zugKontext ist die ganze Netzeingabe gleich
@@ -21,6 +23,8 @@
      8. Ohne Pass: gleich dem Exporter mit letzt und vorletzt aus der Zugfolge.
      9. netzZugKontext = 0: Netzeingabe und gewählter Zug bitgleich zum Aufruf ohne zugKontext; dort
         steht wie bisher der eigene Stein in Ebene 11 und Ebene 12 ist leer (Hazeberrys Befund).
+    10. gtp-ki.js mit frei gewählten Farben: Die Zugmerkmale beziehen sich auf die Farbe von genmove
+        (play b R5, play b Q5, genmove w: Ebene 11 Q5, Ebene 12 leer; am alten Adapter R5 in Ebene 12).
 
    Aufruf:  node tests/korrektur-gruppe2.js [pfad/zur/index.html] */
 'use strict';
@@ -139,6 +143,28 @@ test('gtp-ki.js: play w S7 nach den fünf Vorzügen wird angenommen', () => {
   pruefeGleich(a[6], '= S7 M5 Q5', 'Weiß hat S7, M5, Q5');
 });
 
+test('Brettgeschichte als Text (Fehlerbericht): hin und zurück exakt, S7 bleibt legal', () => {
+  const b = new Uint8Array(361), bretter = [Uint8Array.from(b)], hashes = [K.computeZobrist(b)];
+  for (const [n, m] of [...FOLGE, 'S7'].entries()) { b[punkt(m)] = n % 2 ? 2 : 1; bretter.push(Uint8Array.from(b)); hashes.push(K.computeZobrist(b)); }
+  /* ein Schlag dazu, damit auch ein Punkt wieder leer wird */
+  const mitSchlag = Uint8Array.from(b); mitSchlag[punkt('S7')] = 0; mitSchlag[punkt('T7')] = 1;
+  bretter.push(mitSchlag); hashes.push(K.computeZobrist(mitSchlag));
+  const text = K.bretterAlsText(bretter);
+  pruefe(/^B1;[012]{361}(;[0-9=,]*)+$/.test(text), 'Format B1, erstes Brett ganz, danach Änderungen');
+  pruefe(text.length < 500, `kurz (${text.length} Zeichen für ${bretter.length} Stellungen)`);
+  const zurueck = K.bretterAusText(text);
+  pruefeGleich(zurueck.length, bretter.length, 'gleich viele Bretter');
+  pruefe(zurueck.every((x, k) => gleichesB(x, bretter[k])), 'jedes Brett exakt');
+  pruefeGleich(K.bretterAusText(K.bretterAlsText([])).length, 0, 'leere Geschichte');
+  /* Die Nachstellung aus dem Text: vor S7 (sechs Stellungen) ist S7 legal, aus den Hashes allein nicht. */
+  const g = K.Stellungsgeschichte.aus(hashes.slice(0, 6), K.bretterAlsText(bretter.slice(0, 6)));
+  pruefe(K.getLegalMoves(bretter[5], 2, g, null).some(m => m.idx === punkt('S7')), 'S7 legal aus dem Text');
+  pruefe(!K.getLegalMoves(bretter[5], 2, new Set(hashes.slice(0, 6)), null).some(m => m.idx === punkt('S7')), 'aus den Hashes allein nicht (alter Bericht)');
+  let fehler = null; try { K.bretterAusText('B2;0'); } catch (e) { fehler = e.message; }
+  pruefe(fehler && /Format/.test(fehler), 'ein unbekanntes Format wird abgelehnt');
+});
+function gleichesB(a, b) { for (let i = 0; i < 361; i++) if (a[i] !== b[i]) return false; return true; }
+
 /* ───── Befund 3 ───── */
 const PARTIE = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(wurzel, 'docs', 'daten', 'muster-endspiel-pruef.jsonl.gz'))).toString('utf8').split('\n')[0]);
 const STELLUNGEN = LD.stellungen(K, PARTIE, 80, true).filter((_, i) => i % 7 === 0).filter(s => s.vorletzt >= 0).slice(0, 5);
@@ -186,6 +212,25 @@ test('netzZugKontext = 0: Netzeingabe und Zug bitgleich zum alten Weg (Ebene 11 
     pruefeGleich(ebene(aus.puffer, 11).join(), String(s.vorletzt), `Zug ${s.k}: Ebene 11 eigener Stein (alter Weg)`);
     pruefeGleich(ebene(aus.puffer, 12).length, 0, `Zug ${s.k}: Ebene 12 leer (alter Weg)`);
   }
+});
+
+test('gtp-ki.js: Zugmerkmale relativ zur Farbe von genmove, auch bei frei gewählten Farben', () => {
+  const lauf = befehle => {
+    const p = spawnSync(process.execPath, [path.join(wurzel, 'gtp-ki.js'), '--html', HTML, '--ki', 'mctsFixedSims=2,resignEnabled=0'],
+      {input: [...befehle, 'quit'].join('\n') + '\n', encoding: 'utf8', timeout: 120000, env: {...process.env, GTP_KI_DIAG: '1'}});
+    const z = /zugKontext (\{.*\})/.exec(p.stderr || '');
+    return z ? JSON.parse(z[1]) : {fehlt: p.stderr};
+  };
+  const R5 = punkt('R5'), Q5 = punkt('Q5');
+  const faelle = [
+    [['play b R5', 'play b Q5', 'genmove w'], {gegnerzug: Q5, eigenerVorzug: -1}, 'zweimal Schwarz, dann Weiß (Review)'],
+    [['play b R5', 'genmove b'], {gegnerzug: -1, eigenerVorzug: R5}, 'Schwarz zweimal: wie ein Pass von Weiß'],
+    [['play b R5', 'play w pass', 'genmove b'], {gegnerzug: -1, eigenerVorzug: R5}, 'R5-Fall mit echtem Pass'],
+    [['play b R5', 'play w Q5', 'genmove b'], {gegnerzug: Q5, eigenerVorzug: R5}, 'abwechselnd: letzter Zug und Zug davor'],
+    [['genmove w'], {gegnerzug: -1, eigenerVorzug: -1}, 'leere Partie'],
+  ];
+  for (const [befehle, soll, name] of faelle)
+    pruefeGleich(JSON.stringify(lauf(befehle)), JSON.stringify(soll), name);
 });
 
 test('netzZugKontext ist ein Parameter mit Standard 1', () => {

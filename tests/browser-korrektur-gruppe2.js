@@ -11,6 +11,9 @@
         Aus der Anfrage entsteht dieselbe Stellungsgeschichte wie im Hauptthread.
      3. Befund 3 (R5): Schwarz setzt R5, Weiß passt. passExtra().zugKontext ist {gegnerzug: -1,
         eigenerVorzug: R5}, lastMove bleibt R5, und die Worker-Anfrage für Schwarz trägt den Kontext.
+     4. Fehlerbericht (Review zu #409): Nach den fünf Vorzügen rechnet die KI für Weiß im Worker. Aus
+        reproduktion des exportierten Berichts (histHashes, histBretter) entsteht dieselbe Liste legaler
+        Züge wie aus der echten Worker-Anfrage, mit S7; aus den Hashes allein (alter Bericht) fehlt S7.
 
    Aufruf:  node tests/browser-korrektur-gruppe2.js [pfad/zur/index.html] */
 'use strict';
@@ -134,6 +137,38 @@ test('Befund 3 (R5): nach Weiß-Pass trägt die Anfrage für Schwarz den Zugkont
   pruefeGleich(r.lastMove, 282, 'lastMove bleibt R5 (Anzeige, Lokalitätsterm)');
   pruefeGleich(JSON.stringify(r.anfrage), JSON.stringify({gegnerzug: -1, eigenerVorzug: 282}), 'die Worker-Anfrage trägt den Kontext');
   pruefeGleich(r.param, 1, 'netzZugKontext steht auf 1');
+  pruefeGleich(fehler.length, 0, `keine Seitenfehler ${fehler[0] || ''}`);
+  await ctx.close();
+});
+
+test('Fehlerbericht: aus dem Export dieselben legalen Züge wie aus der Worker-Anfrage, S7 eingeschlossen', async () => {
+  if (!(await vorbereiten())) return 'skip';
+  const {ctx, s, fehler} = await seite();
+  await s.evaluate(VORZUEGE);
+  const r = await s.evaluate(async () => {
+    PARAMS.mctsFixedSims = 30;
+    state.aiEnabled = true; state.aiColor = 2; state.aiDifficulty = 'hard';
+    triggerAIMove();
+    const a = state.aiWorkerCtx && state.aiWorkerCtx.letzteAnfrage;
+    await new Promise(res => { const iv = setInterval(() => { if (!state.aiThinking) { clearInterval(iv); res(); } }, 20); });
+    const rep = JSON.parse(buildBugReport()).reproduktion;
+    const brett = Uint8Array.from(rep.board), farbe = rep.aiColor, s7 = __p('S7');
+    const liste = g => getLegalMoves(brett, farbe, g, rep.koPoint).map(m => m.idx).sort((x, y) => x - y).join();
+    const ausAnfrage = liste(Stellungsgeschichte.aus(a.histHashes, a.histBretter));
+    const ausBericht = liste(Stellungsgeschichte.aus(rep.histHashes, rep.histBretter));
+    const nurHashes = liste(new Set(rep.histHashes));
+    const hatS7 = l => l.split(',').includes(String(s7.y * 19 + s7.x));
+    return {typ: typeof rep.histBretter, hashes: rep.histHashes.length, gleich: ausAnfrage === ausBericht,
+            s7Anfrage: hatS7(ausAnfrage), s7Bericht: hatS7(ausBericht), s7Hashes: hatS7(nurHashes),
+            gleichBrett: rep.board.join() === Array.from(a.board).join()};
+  });
+  pruefeGleich(r.typ, 'string', 'histBretter steht als Text im Bericht');
+  pruefeGleich(r.hashes, 6, 'sechs Hashes in Zugfolge');
+  pruefe(r.gleichBrett, 'der Bericht trägt das Brett der Anfrage');
+  pruefe(r.s7Anfrage, 'S7 legal aus der echten Worker-Anfrage');
+  pruefe(r.gleich, 'legale Züge aus dem Bericht gleich denen aus der Anfrage');
+  pruefe(r.s7Bericht, 'S7 legal aus dem exportierten Bericht');
+  pruefe(!r.s7Hashes, 'aus den Hashes allein wäre S7 Superko (alter Bericht)');
   pruefeGleich(fehler.length, 0, `keine Seitenfehler ${fehler[0] || ''}`);
   await ctx.close();
 });

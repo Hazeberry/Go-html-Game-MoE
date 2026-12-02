@@ -259,6 +259,26 @@ Orakel `kandidatenOrakel` verlangen.
   vor der Korrektur.
 - Engine-Blöcke ändern sich (`shared-go-logic`, `worker-ai`); deshalb §5.
 
+**Nach der Durchsicht von #409 (Hazeberry, zwei Randfälle, beide am PR-Stand reproduziert):**
+- *Fehlerbericht verlor die Brettgeschichte.* `reproduktion` (🐞) trug nur `Array.from(state.boardHistory)`, also die
+  Hash-Menge; aus dem Bericht nachgestellt war Weiß S7 wieder Superko, obwohl die echte Worker-Anfrage ihn zuließ.
+  Jetzt trägt `reproduktion` wie die Anfrage `histHashes` in Zugfolge (`hashListe`, eine Kollision bleibt zwei Einträge)
+  und dazu `histBretter` als Text: Format `B1`, das erste Brett ganz (361 Ziffern), danach je Stellung nur die
+  geänderten Punkte (`bretterAlsText` / `bretterAusText` in `shared-go-logic`). Ganze Bretter als Zahlen wären bei 600
+  Zügen über 200 KB JSON gewesen, gegen den Bericht von rund 8 KB (BR-1). Nachstellen mit
+  `Stellungsgeschichte.aus(histHashes, histBretter)`, das den Text direkt nimmt. Test: Browser, legale Züge aus dem
+  exportierten Bericht gleich denen aus der Worker-Anfrage, S7 eingeschlossen; im Prozess hin und zurück exakt. Die
+  Auswertungsskripte, die `reproduktion` lesen, nutzen `histBretter` noch nicht (wie die elf Skripte oben).
+- *GTP ordnete die Zugmerkmale bei frei gewählten Farben falsch zu.* `gtp-ki.js` merkte nur Punkte; nach `play b R5`,
+  `play b Q5`, `genmove w` stand Schwarz R5 als eigener Vorzug von Weiß in Ebene 12, nach `play b R5`, `genmove b` der
+  eigene Stein R5 als Gegnerzug in Ebene 11. Jetzt merkt der Adapter die letzten zwei Aktionen mit Farbe und liest sie
+  relativ zur Farbe von `genmove`: von hinten erst der Gegner, dann die eigene Farbe; eine fehlende Aktion einer Farbe
+  zählt wie ein Pass (-1). Bei abwechselnder Folge ist das wie bisher {letzter Zug, Zug davor}. Ergebnis der Fälle:
+  `b R5, b Q5, genmove w` → {Q5, -1}; `b R5, genmove b` → {-1, R5} wie mit echtem Weiß-Pass; `b R5, w Q5, genmove b`
+  → {Q5, R5}. Test über `GTP_KI_DIAG=1` (Ausgabe des übergebenen Kontexts auf stderr, nur für Tests); Gegenprobe am
+  Adapter vor der Korrektur ergab {Q5, R5} und {R5, -1}. Hauptthread, Harness und `gnugo-duell.js` spielen streng
+  abwechselnd und sind nicht betroffen.
+
 **Abweichung von §4:** Der R5-Fall ist im Prozess (ganze Netzeingabe gegen den Exporter) und im Browser (Kontext in
 `passExtra` und in der Worker-Anfrage) geprüft, nicht als eigener Harness-Test; der Harness-Weg ist dieselbe
 Engine-Funktion mit einem `zugKontext` aus seiner Zugfolge. Die Prüfung „S7 im Harness-Pfad“ läuft über

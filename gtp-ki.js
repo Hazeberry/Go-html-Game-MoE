@@ -88,20 +88,36 @@ const neueGeschichte = b => E.Geschichte ? new E.Geschichte().add(E.computeZobri
 const merke = (h, b) => (E.Geschichte ? h.add(E.computeZobrist(b), b) : h.add(E.computeZobrist(b)));
 const wiederholt = (h, b) => (E.wiederholt ? E.wiederholt(h, b) : h.has(E.computeZobrist(b)));
 
-let board, caps, hist, ko, last, mc, vorgabe, letzterPass, komi, zk;
+let board, caps, hist, ko, last, mc, vorgabe, letzterPass, komi, verlauf;
 function neu() {
   board = new Uint8Array(E.BOARD_SIZE); caps = {1: 0, 2: 0}; hist = neueGeschichte(board);
-  /* Letzter Zug und Zug davor, ein Pass ist -1: Ebene 11 und 12 des Endspiel-Netzes wie in den
-     Lehrdaten (Befund 3, korrektur-gruppe2 §3). last bleibt der letzte gesetzte Stein. */
-  zk = {gegnerzug: -1, eigenerVorzug: -1};
+  /* Die letzten zwei Aktionen mit Farbe, ein Pass ist -1: daraus Ebene 11 und 12 des
+     Endspiel-Netzes (Befund 3, korrektur-gruppe2 §3), siehe zugKontextFuer. last bleibt der
+     letzte gesetzte Stein. */
+  verlauf = [];
   ko = null; last = null; mc = 0; vorgabe = 0; letzterPass = null; komi = 7.5; E.neuePartie();
 }
 neu();
 Math.random = mulberry32(1);
 
 /* Einen Zug anwenden wie gnugo-duell.js: schlagen, Ko-Punkt, Superko-Historie */
+/* Zugmerkmale relativ zur angefragten Farbe f. Die Lehrdaten kennen nur abwechselnde Züge:
+   Ebene 11 ist der Zug des Gegners unmittelbar davor, Ebene 12 der eigene Zug vor diesem. GTP
+   erlaubt beliebige Farbfolgen (play b R5, play b Q5, genmove w); eine fehlende Aktion einer
+   Farbe zählt wie ein Pass. Von hinten gelesen erwartet die Folge erst den Gegner, dann f; passt
+   die Farbe der jüngsten noch nicht verbrauchten Aktion nicht, bleibt die Ebene leer (-1) und die
+   Aktion wird für die nächste Erwartung aufgehoben. Bei abwechselnder Folge ist das genau
+   {letzter Zug, Zug davor}. */
+function zugKontextFuer(f) {
+  let k = verlauf.length - 1;
+  const nimm = farbe => (k >= 0 && verlauf[k].f === farbe) ? verlauf[k--].i : -1;
+  const gegnerzug = nimm(3 - f);
+  return {gegnerzug, eigenerVorzug: nimm(f)};
+}
+function merkeAktion(i, f) { verlauf.push({i, f}); if (verlauf.length > 2) verlauf.shift(); }
+
 function setze(i, f) {
-  if (i < 0) { ko = null; letzterPass = f; mc++; zk = {gegnerzug: -1, eigenerVorzug: zk.gegnerzug}; return; }
+  if (i < 0) { ko = null; letzterPass = f; mc++; merkeAktion(-1, f); return; }
   if (board[i]) throw new Error('Feld besetzt: ' + zuGtp(i));
   board[i] = f;
   const cap = E.removeDeadGroups(board, 3 - f, i);
@@ -109,7 +125,7 @@ function setze(i, f) {
   if (cap === 1) { const ff = E.floodFill(board, i); if (ff.group.length === 1 && ff.liberties.length === 1) ko = ff.liberties[0]; }
   caps[f] += cap; last = i; letzterPass = null; mc++;
   merke(hist, board);
-  zk = {gegnerzug: i, eigenerVorzug: zk.gegnerzug};
+  merkeAktion(i, f);
 }
 
 /* GTP-1: Eingangsvalidierung fuer play. Nur hier, nicht in setze -- die Zuege
@@ -172,8 +188,11 @@ function antworte(zeile) {
     case 'genmove': {
       const f = farbeVon(rest[0]);
       Object.assign(E.PARAMS, DEFAULT, {adaptiveBudgetEnabled: 0}, 'vorgabeSteine' in DEFAULT ? {vorgabeSteine: vorgabe} : {}, opt.ki);
+      const kontext = zugKontextFuer(f);
+      /* Nur für Tests: die Zugmerkmale, die genmove an die Engine gibt (tests/korrektur-gruppe2.js). */
+      if (process.env.GTP_KI_DIAG === '1') process.stderr.write('zugKontext ' + JSON.stringify(kontext) + '\n');
       const r = E.getAIMove(board, f, E.Geschichte ? hist : Array.from(hist), {...caps}, mc, 'hard', 1, ko, last,
-        {gegnerPasste: letzterPass === 3 - f, wertung: 'flaeche', komi, zugKontext: zk});
+        {gegnerPasste: letzterPass === 3 - f, wertung: 'flaeche', komi, zugKontext: kontext});
       if (r.type === 'resign') return 'resign';
       const i = r.type === 'stone' ? r.y * 19 + r.x : -1;
       setze(i, f);
