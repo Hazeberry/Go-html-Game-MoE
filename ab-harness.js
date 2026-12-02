@@ -790,6 +790,9 @@ function parseArgs(argv) {
     switch (k) {
       case '--html': a.html = v; i++; break;
       case '--k3-praefix': a.k3Praefix = v; i++; break;
+      /* Messmittel (docs/netz-zugkontext-messung-vorabfestlegung.md §8): Protokoll der Netzaufrufe je Partie
+         in --json (partien[].netzProtokoll); ohne die Option bleibt die Ausgabe wie bisher. */
+      case '--netz-protokoll': a.netzProtokoll = true; break;
       case '--games': a.games = parseInt(v, 10); i++; break;
       case '--paired': a.paired = parseInt(v, 10); i++; break;
       case '--opening': a.opening = parseInt(v, 10); i++; break;
@@ -1086,6 +1089,7 @@ const driver = `
     let zk = (startState && startState.zugKontext) ? {...startState.zugKontext} : {gegnerzug: -1, eigenerVorzug: -1};
     const zkWeiter = i => { zk = {gegnerzug: i, eigenerVorzug: zk.gegnerzug}; };
     let passes = startState?.passes ?? 0, resignedBy = null, resignInfo = null, anomalies = 0;
+    if (AB.netzProtokoll) endspielNetzProtokoll(true);
     /* FIX: Modul-Zustand PRO FARBE führen. _mctsSavedRoot, _hopelessStreak
        und _allDeadStreak sind Modul-Variablen der Engine. Im Browser lebt
        der Worker nur für EINE Farbe; hier ziehen beide Farben im selben
@@ -1419,7 +1423,8 @@ const driver = `
             q75: {1: qAt(st[1].q, .75), 2: qAt(st[2].q, .75)},
             verlust, rand, zeit, ereignisse,
             gefangene: {S: caps[1], W: caps[2]},
-            brettHash: AB.roh ? _brettHash(board) : null};
+            brettHash: AB.roh ? _brettHash(board) : null,
+            ...(AB.netzProtokoll ? {netzProtokoll: endspielNetzProtokoll(false)} : {})};
   }
 
   /* Neutrale Eröffnung für gepaarte Partien: Default-Parameter,
@@ -1986,7 +1991,9 @@ const driver = `
         simsA: r.st[aColor].moves ? Math.round(r.st[aColor].sims / r.st[aColor].moves) : 0,
         simsB: r.st[aColor === 1 ? 2 : 1].moves
           ? Math.round(r.st[aColor === 1 ? 2 : 1].sims / r.st[aColor === 1 ? 2 : 1].moves) : 0,
-        dauerMin: Math.round(mins * 100) / 100
+        dauerMin: Math.round(mins * 100) / 100,
+        /* f als S/W; die Farbe des Arms steht in aIst */
+        ...(r.netzProtokoll ? {netzProtokoll: r.netzProtokoll.map(e => ({...e, f: e.f === 1 ? 'S' : 'W'}))} : {})
       });
       schreibeJson(false);
       schreibeRoh({
@@ -2025,7 +2032,8 @@ const AB_CONFIG = {
   openingBudget: args.obudget, budget: args.budget, maxMoves: args.maxMoves,
   komi: args.komi, seed: args.seed, json: args.json, roh: args.roh,
   fortsetzen: args.fortsetzen,
-  net: args.net, netGames: args.netGames, netTrain: args.netTrain
+  net: args.net, netGames: args.netGames, netTrain: args.netTrain,
+  netzProtokoll: !!args.netzProtokoll
 };
 
 if (args.k3Praefix) {

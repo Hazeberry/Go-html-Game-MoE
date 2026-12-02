@@ -5154,6 +5154,13 @@ let _enNetz = null;
 const _enEigen = {1: {idx: -1, mc: -1}, 2: {idx: -1, mc: -1}};
 /* Zugmerkmale aus der Partie (extra.zugKontext), nur während getAIMove gesetzt (Befund 3). */
 let _zugKontext = null;
+/* Messmittel (docs/netz-zugkontext-messung-vorabfestlegung.md §8 Schritt 2): Protokoll der Netzaufrufe, die wirklich
+   rechnen, mit dem Vermerk, ob die beiden Varianten der Ebenen 11 und 12 (aus extra.zugKontext und auf dem alten Weg)
+   verschieden sind, unabhängig davon, welche der Schalter netzZugKontext wählt. null = aus (Standard, auch im Browser);
+   es ändert keinen Zug. _zkDiag ist extra.zugKontext ohne Rücksicht auf den Schalter, nur für dieses Protokoll. */
+let _zkDiag = null, _enProtokoll = null;
+/* endspielNetzProtokoll(true) startet ein leeres Protokoll, (false) schaltet es ab; zurück kommt das bisherige. */
+function endspielNetzProtokoll(an) { const p = _enProtokoll; _enProtokoll = an ? [] : null; return p; }
 const _zkPunkt = v => (Number.isInteger(v) && v >= 0 && v < BOARD_SIZE) ? v : -1;
 function endspielNetzMerke(farbe, idx, mc) { _enEigen[farbe] = {idx, mc}; }
 
@@ -5292,6 +5299,12 @@ function endspielNetzWurzel(board, aiColor, mc, scored, koPoint) {
   const zk = _zugKontext, e = _enEigen[aiColor];
   const letzt = zk ? _zkPunkt(zk.gegnerzug) : _lastMoveIdx;
   const vorletzt = zk ? _zkPunkt(zk.eigenerVorzug) : (e.mc === mc - 2 ? e.idx : -1);
+  if (_enProtokoll) {
+    const altL = _lastMoveIdx, altV = e.mc === mc - 2 ? e.idx : -1, d = _zkDiag;
+    const neuL = d ? _zkPunkt(d.gegnerzug) : altL, neuV = d ? _zkPunkt(d.eigenerVorzug) : altV;
+    /* f Farbe, v 1 = Varianten verschieden, zk 0 = kein zugKontext übergeben (dann nicht vergleichbar) */
+    _enProtokoll.push({mc, f: aiColor, v: (altL !== neuL || altV !== neuV) ? 1 : 0, zk: d ? 1 : 0});
+  }
   _enEbenen(board, aiColor, letzt, vorletzt, koPoint, mc, _enPuffer);
   const p = endspielNetzWahrscheinlichkeiten(_enPuffer);
   const K = PARAMS.mctsRootChildren, top = PARAMS.endspielNetzTop;
@@ -5355,6 +5368,7 @@ function getAIMove(board, aiColor, histHashes, captures, mc, diff, reqId, koPoin
   _kandProt = null;
   _kandOrakel = (diff === 'hard' && extra && extra.kandidatenOrakel) ? extra.kandidatenOrakel : null;   /* Messmittel, docs/kandidaten-orakel.md */
   _zugKontext = (PARAMS.netzZugKontext >= 1 && extra && extra.zugKontext) ? extra.zugKontext : null;   /* Befund 3 */
+  _zkDiag = (extra && extra.zugKontext) || null;                                                         /* Messmittel */
   if (vp && vp.pass) {
     r = {type: 'pass', requestId: reqId,
          info: `Pass — Gegner hat gepasst, Vorsprung ${vp.mit.toFixed(1)}/${vp.nur.toFixed(1)} (Versuchsregel)`};
@@ -5364,6 +5378,7 @@ function getAIMove(board, aiColor, histHashes, captures, mc, diff, reqId, koPoin
   if (vp) r.versuch = vp;
   _kandOrakel = null;
   _zugKontext = null;
+  _zkDiag = null;
   _zeit.tEnde = Date.now();
   endspielNetzMerke(aiColor, r && r.type === 'stone' ? r.y * 19 + r.x : -1, mc);
   return r;

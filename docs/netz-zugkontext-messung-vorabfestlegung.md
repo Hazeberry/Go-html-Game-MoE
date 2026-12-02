@@ -204,3 +204,34 @@ schlage ich deshalb nicht vor, auf den Lauf zu verzichten.
   anderer Zug dort den Endstand oder gar das Ergebnis ändert, ist offen. Die Zahl der Paare mit tatsächlichem
   Eingabeunterschied dürfte im Lauf hoch sein; die Zahl der diskordanten Paare lässt sich daraus nicht ableiten.
 - Es sind andere Partien (Seed 226, ältere Engine): eine Schätzung für die Planung, keine Grenze für den Lauf (§3).
+
+---
+
+## Nachtrag 2: Umsetzung (Schritt 2, 02.12.2026)
+
+Nach Hazeberrys Go („Go für die Umsetzung der netzZugKontext-Messung“). Kein Messlauf.
+
+- **Protokoll in der Engine** (`index.html`, Block `worker-ai`): `endspielNetzProtokoll(an)` startet (`true`) oder beendet
+  (`false`) das Protokoll und gibt das bisherige zurück; Standard aus, auch im Browser. `endspielNetzWurzel` vermerkt bei
+  jedem Aufruf, der wirklich rechnet, `{mc, f, v, zk}`: Zug, Farbe, `v` 1 wenn die beiden Varianten der Ebenen 11 und 12
+  verschieden sind, `zk` 0 wenn kein `zugKontext` übergeben wurde. `getAIMove` hält dafür `extra.zugKontext` unabhängig
+  vom Schalter (`_zkDiag`). Der Block `worker-ai` ändert seine Prüfsumme (`2ef1faf4…`); `shared-go-logic` und `policy-net`
+  bleiben. Gemessen wird auf dem Commit, auf dem der Lauf startet.
+- **Duell und Harness:** `gnugo-duell.js --netz-protokoll` schreibt `netzProtokoll` je Partie in den Datensatz,
+  `ab-harness.js --netz-protokoll` in `partien[]` von `--json`. Ohne die Option bleiben die Ausgaben wie bisher (Test).
+  `selbstspiel-spielen.sh` reicht `HARNESS_ZUSATZ` an den Harness weiter (leer = wie bisher).
+- **Arme:** `auswertung/komponenten/arme-z.sh` (D, Z0).
+- **Workflow** `netz-zugkontext.yml`, nur manuell, ohne Eingaben: wie §4 und §7, jeder Teil legt mit
+  `auswertung/netz-zugkontext/meta.js` Commit und Engine-Blöcke ab. Der Bericht läuft im Job `ergebnis`; die Ergebnisse
+  kommen auf den Branch `ergebnisse/netz-zugkontext-lauf<N>`, und bei KEIN URTEIL wird der Job danach rot.
+- **Bericht** `auswertung/netz-zugkontext/bericht.js` nach §5 bis §7, mit `--commit` des Laufs; Statistik aus
+  `auswertung/kandidaten-orakel/haupt-bericht.js` (t, Clopper-Pearson) und ein exakter Binomialtest (McNemar,
+  Vorzeichentest). Exit 0 gültig, 1 KEIN URTEIL, 2 Aufruffehler.
+- **Tests** `tests/netz-zugkontext.js`: Protokoll an/aus bitgleich (Züge und Netzeingaben, Schalter 0 und 1, mit und
+  ohne Gegnerpass); R5-Fall „verschieden“ bei 0 wie 1, ohne Pass „gleich“, ohne Kontext `zk` 0, unter Zug 80 und bei
+  Pass vor dem Netz (Weiß mit zwei Augen auf vollem Brett) kein Eintrag; Duell gegen die GTP-Attrappe, die ab ihrem
+  42. Zug passt (`ATTRAPPE_PASS_AB`, neu in `tests/gtp-attrappe.js`): D und Z0 gleich bis zum ersten Eingabeunterschied
+  (Zug 83), der an einer Gelegenheit liegt; Harness ebenso; Bericht an Attrappen der Rohdaten mit allen Gründen für
+  KEIN URTEIL aus §7 und dem Urteil nach §5 (16 zu 4: p = 0,0118, „1 ist stärker“ gegen GNU Go; 10 zu 10: keine
+  Wirkung nachgewiesen).
+- **Dauer** des Laufs weiter als Annahme rund 20 Runner-Stunden (§8); das Protokoll kostet je Netzaufruf einen Vergleich.
