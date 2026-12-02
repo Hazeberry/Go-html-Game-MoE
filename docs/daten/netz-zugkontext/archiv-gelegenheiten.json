@@ -1,0 +1,39 @@
+{
+  "ab": 80,
+  "quellen": {
+    "g": {
+      "partien": 480,
+      "mitGelegenheit": 471,
+      "anteil": 0.98125,
+      "mehrAlsEine": 456,
+      "gelegenheiten": 10259,
+      "antwortPass": 64,
+      "antwortStein": 10195,
+      "inFolge": 8408,
+      "jePartieMedian": 18,
+      "jePartieMax": 91,
+      "ersteMin": 130,
+      "ersteMedian": 244,
+      "ersteMax": 354,
+      "datei": "docs/daten/muster-ohne-vorgabe/lauf1/g-D.jsonl.gz",
+      "sha256": "07513291511199d98b2574496c9ace176321cc5ff928b69545dcad8b4b19157b"
+    },
+    "f": {
+      "partien": 480,
+      "mitGelegenheit": 452,
+      "anteil": 0.9416666666666667,
+      "mehrAlsEine": 444,
+      "gelegenheiten": 13432,
+      "antwortPass": 253,
+      "antwortStein": 13179,
+      "inFolge": 10581,
+      "jePartieMedian": 26.5,
+      "jePartieMax": 134,
+      "ersteMin": 205,
+      "ersteMedian": 283.5,
+      "ersteMax": 393,
+      "datei": "docs/daten/muster-ohne-vorgabe/lauf1/f-D.jsonl.gz",
+      "sha256": "aa988bd338b792b805c8998439e2c204e60541a6557f1b1dad1b63ba214d44df"
+    }
+  }
+}
