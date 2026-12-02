@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # Korrektur Gruppe 2: Superko-Prüfung und Zugmerkmale nach einem Pass (Vorabfestlegung)
 
-**Stand: 02.12.2026, nach Hazeberrys Durchsicht ergänzt (§2 Punkt 4, §4, §5 Punkt 3), Entscheidungen zu §2 und §3 eingetragen. Status: festgelegt, nichts umgesetzt.** Dieses Doc enthält Vorgaben für Code, Tests und
+**Stand: 02.12.2026, nach Hazeberrys Durchsicht ergänzt (§2 Punkt 4, §4, §5 Punkt 3), Entscheidungen zu §2 und §3 eingetragen. Status: umgesetzt (§8), Wirkung von `netzZugKontext` auf die Spielstärke offen.** Dieses Doc enthält Vorgaben für Code, Tests und
 Workflows. Hazeberry liest es vor dem Merge. Der Merge ist kein Go für die Umsetzung; die Umsetzung braucht ein
 eigenes Go und kommt als eigener PR. Es ist kein Messlauf vorgesehen.
 
@@ -215,3 +215,52 @@ PR, und muss am unveränderten Stand grün sein. Danach zeigt die CI für die Ko
 | 4 | `HANDOFF.md`: Befunde 1 und 3 als behoben, mit Commit | im PR von Schritt 3 |
 
 Kein Schritt startet einen Messlauf in Actions.
+
+## 8. Umsetzung (Nachtrag, 02.12.2026)
+
+Umgesetzt nach Hazeberrys Go, in zwei Commits im selben PR. Kein Messlauf.
+
+**§5 zuerst, am unveränderten Engine-Stand grün:**
+- `tests/rahmen.js`: `MESSSTAND` (`98aa1ad`, `c756763`, `6b1332d`) und `engineDatei` / `engineOderSkip` holen die
+  `index.html` des Messstands aus Git. Ohne das Git-Objekt überspringt der Test mit Grund, mit `REQUIRE_GIT_ENGINE=1`
+  (im Node-Job der CI gesetzt, dort `fetch-depth: 0`) ist es ein Fehlschlag.
+- Die sieben CLI-Tests in `arbeitspunkt.js`, `skalierung-bericht.js`, `k3-uebergabe.js` und `k3-diagnose.js`
+  prüfen an `98aa1ad` und überspringen nicht mehr.
+- `eval-streuung-bericht.js` und `eval-streuung-vielfalt.js`: `--commit` (volle SHA) ist Pflicht, jeder Teillauf
+  muss ihn in `konfig.commit` tragen, sonst KEIN URTEIL. Die neuen Testfälle (ein Teillauf mit anderem Commit, ein
+  Teillauf ohne Commit, kein `--commit`, kurze SHA) sind am alten Werkzeug rot. Den Fall „derselbe belegte Satz an
+  Engine-Blockprüfsummen im Teillauf“ gibt es nicht, weil der Harness keine Blockprüfsummen in die Teilläufe
+  schreibt; geprüft wird deshalb der Commit. Die Eval-Workflows bekommen den Eingang `commit` (S1 und S2 liefen auf
+  verschiedenen Commits, `c756763` und `e8bb351`; Vielfalt mit Standard `6b1332d`) und holen die Engine-Datei per
+  `git show`.
+
+**§2, Befund 1:** `Stellungsgeschichte`, `_wiederholt`, `packeBretter` in `shared-go-logic`; `getLegalMoves` fragt
+`_wiederholt`; `_getAIMoveKern` reicht eine Struktur unverändert weiter. Hauptthread mit `brettListe` und
+`stellungen` (Zug, Rückgängig, Neustart, Notzug, KI im Hauptthread); Worker-Anfrage mit Hashes in Zugfolge und
+gepackten Brettern, ohne Transfer. `gtp-ki.js`, `gnugo-duell.js` und `ab-harness.js` führen die Bretter mit, wenn die
+geladene `index.html` sie kennt, sonst wie bisher die Hash-Menge (so laufen ältere Stände, etwa `98aa1ad` in
+`k3-zug100`, unverändert). Die Suche selbst (MCTS, Rollouts) prüft Superko nicht (`_emptyHashes`); die Geschichte
+wirkt an der Wurzel (`_getAIMoveKern`, auch für die Gegnerzüge dort).
+
+**§3, Befund 3:** Parameter `netzZugKontext` (Standard 1). `getAIMove` übernimmt `extra.zugKontext` nur bei 1;
+`endspielNetzWurzel` nimmt dann Ebene 11 und 12 daraus. Hauptthread: `passExtra()` trägt `zugKontext()` aus
+`sgfMoves` (Pässe sind darin, Rückgängig kürzt mit). `gtp-ki.js`, `gnugo-duell.js` und `ab-harness.js` (auch
+Paareröffnung und K3-Präfix) führen den Kontext aus ihrer Zugfolge. Der Harness gab bisher gar kein `extra` an
+`getAIMove`; ein `extra` nur mit `zugKontext` ändert nichts anderes, weil die Passregel `gegnerPasste` und das
+Orakel `kandidatenOrakel` verlangen.
+
+**Prüfung:**
+- `tests/korrektur-gruppe2.js` (10 Fälle) und `tests/browser-korrektur-gruppe2.js` (3 Fälle): an der alten
+  `index.html` alle rot außer dem Fall, der das alte Verhalten beschreibt (`netzZugKontext = 0` bitgleich zum Weg ohne
+  Kontext).
+- Befund 3: Die ganze Netzeingabe (28 Ebenen) ist an echten Stellungen ab Zug 80 gleich der von
+  `auswertung/lerner-merkmale.js`, mit und ohne Gegnerpass.
+- Harness ohne Kollision: Rohdump eines Referenzlaufs (zwei Partien, acht Züge, fester Seed) bytegleich zum Stand
+  vor der Korrektur.
+- Engine-Blöcke ändern sich (`shared-go-logic`, `worker-ai`); deshalb §5.
+
+**Abweichung von §4:** Der R5-Fall ist im Prozess (ganze Netzeingabe gegen den Exporter) und im Browser (Kontext in
+`passExtra` und in der Worker-Anfrage) geprüft, nicht als eigener Harness-Test; der Harness-Weg ist dieselbe
+Engine-Funktion mit einem `zugKontext` aus seiner Zugfolge. Die Prüfung „S7 im Harness-Pfad“ läuft über
+`getLegalMoves` und `getAIMove` mit Stellungsgeschichte, nicht über eine Harness-Partie, weil sich S7 in einer
+gespielten Partie nicht erzwingen lässt.

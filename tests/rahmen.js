@@ -60,7 +60,8 @@ function ladeKI({htmlPfad = STANDARD_HTML, mitNetz = true, speicher = null} = {}
                  '_bnDead', '_bnAlive', 'floodFill', 'computeZobrist', 'getCrisisWeight', 'evalOpening', 'evalMidgame', 'evalEndgame', 'evalTsumego', 'leseWurzelWaechter', 'quickEval',
                  '_mctsKidsOrakel', '_kandSoftmax', '_kandAnheben', '_kandMax', 'leseKandidatenOrakel',
                  'musterWert', 'musterSchluessel', 'MUSTER_TABELLE', 'setzeLebensurteil', 'lsNach', 'lsOhneTote', 'countLiberties', 'toteSteineAmEnde', '_diagIsTrueEye', 'zaehlVorschau', 'passNachGegnerpassPruefung',
-                 'PARAMS', 'PARAMS_DEFAULT', 'BOARD_SIZE', 'NEIGHBORS', 'idx', 'xOf', 'yOf'];
+                 'PARAMS', 'PARAMS_DEFAULT', 'BOARD_SIZE', 'NEIGHBORS', 'idx', 'xOf', 'yOf',
+                 'Stellungsgeschichte', '_wiederholt', 'packeBretter', 'gleichesBrett', '_enPuffer'];
   quelle += `
     ;globalThis.__test = {};
     for (const _n of ${JSON.stringify(namen)}) {

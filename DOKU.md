@@ -230,6 +230,15 @@ Netz, Muster und Schiedsrichter alle auf GNU Go zurückgehen, kann mitwirken
   sich die Bilanz nach dem ersten Gegnerpass um 14 Punkte.
   [Endspiel-Abräumen §§6–13](docs/endspiel-abraeumen.md).
   Der Versuchsschalter `passNachGegnerpass` ist gebaut, **Standard 0**.
+- **Superko über die Brettbelegung** (seit Dezember 2026): Bei einem Hash-Treffer
+  entscheidet der Vergleich der Bretter, nicht der Hash. Vorher lehnte das Spiel
+  z. B. nach B16, Q5, E18, M5, N19 den legalen Zug S7 ab, weil die Zobrist-Schlüssel
+  nur Rang 30 haben. [Korrektur Gruppe 2 §2](docs/korrektur-gruppe2-vorabfestlegung.md).
+- **Endspiel-Netz nach einem Pass:** Die Eingabe „letzter Gegnerzug“ und „eigener Zug
+  davor“ kommt aus der Zugfolge wie in den Lehrdaten (`netzZugKontext`, **Standard 1**;
+  0 = altes Verhalten für A/B-Vergleiche). Vorher stand nach einem Gegnerpass der
+  eigene Stein als Gegnerzug in der Eingabe. **Die Wirkung auf die Spielstärke ist
+  offen**, gemessen ist sie nicht. [Korrektur Gruppe 2 §3](docs/korrektur-gruppe2-vorabfestlegung.md).
   [Passregel-Versuch §§3–5](docs/passregel-versuch.md).
 - **Passregel-Vergleich gelaufen (06.–08.11.), der Schalter bleibt aus.** An
   563 Archivstellungen nach einem Gegnerpass wurde „sofort passen“ gegen

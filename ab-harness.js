@@ -886,6 +886,20 @@ const policyNetSrc = extractScript(html, 'policy-net');
 /* ── Driver: läuft im selben eval-Scope wie die KI ───────────── */
 const driver = `
 ;(function abMain(AB) {
+  /* Superko-Geschichte: mit der Engine dieses Repos über die Brettbelegung
+     (docs/korrektur-gruppe2-vorabfestlegung.md §2, Befund 1), mit einer älteren
+     index.html wie bisher als Hash-Menge (z. B. k3-zug100 an 98aa1ad). Ohne
+     Kollision entscheiden beide gleich. */
+  const _hatGeschichte = typeof Stellungsgeschichte === 'function';
+  function _neueGeschichte(b) {
+    return _hatGeschichte ? new Stellungsgeschichte().add(computeZobrist(b), b) : new Set([computeZobrist(b)]);
+  }
+  function _merke(h, b) {
+    if (typeof h.enthaelt === 'function') h.add(computeZobrist(b), b); else h.add(computeZobrist(b));
+  }
+  const _kopieGeschichte = h => (h && typeof h.kopie === 'function') ? h.kopie() : new Set(h);
+  const _anKi = h => (h && typeof h.enthaelt === 'function') ? h : Array.from(h);
+
   /* Einen Stein anwenden (Legalität hat getAIMove geprüft). Pflegt
      Gefangene, Ko-Punkt und Superko-Historie wie placeStone(). */
   function applyMove(board, color, x, y, ko, hist, caps) {
@@ -898,7 +912,7 @@ const driver = `
       const ff = floodFill(board, i);
       ko.point = (ff.group.length === 1 && ff.liberties.length === 1) ? ff.liberties[0] : null;
     } else ko.point = null;
-    hist.add(computeZobrist(board));
+    _merke(hist, board);
     return cap;
   }
 
@@ -1055,7 +1069,7 @@ const driver = `
   function playGame(cfgBlack, cfgWhite, startState) {
     const board = startState ? cloneBoard(startState.board) : createBoard();
     const caps = startState ? {1: startState.caps[1], 2: startState.caps[2]} : {1: 0, 2: 0};
-    const hist = startState ? new Set(startState.hist) : new Set([computeZobrist(board)]);
+    const hist = startState ? _kopieGeschichte(startState.hist) : _neueGeschichte(board);
     const ko = {point: startState ? startState.ko : null};
     let mc = startState ? startState.mc : 0;
     /* FIX: lastMove wurde nie uebergeben — der Harness rief getAIMove mit
@@ -1066,6 +1080,11 @@ const driver = `
        liefern muessen, unabhaengig vom Wert. Semantik wie im Spiel: nur bei
        einem Steinzug setzen, beim Pass stehen lassen (index.html:1750). */
     let lastIdx = startState ? (startState.lastMove ?? null) : null;
+    /* Letzter Zug und Zug davor aus der Zugfolge, ein Pass ist -1 (Befund 3, korrektur-gruppe2 §3):
+       so belegen die Lehrdaten Ebene 11 und 12 des Endspiel-Netzes. Wirkt nur mit netzZugKontext 1
+       und nur mit einer index.html, die zugKontext kennt; sonst bleibt alles wie bisher. */
+    let zk = (startState && startState.zugKontext) ? {...startState.zugKontext} : {gegnerzug: -1, eigenerVorzug: -1};
+    const zkWeiter = i => { zk = {gegnerzug: i, eigenerVorzug: zk.gegnerzug}; };
     let passes = startState?.passes ?? 0, resignedBy = null, resignInfo = null, anomalies = 0;
     /* FIX: Modul-Zustand PRO FARBE führen. _mctsSavedRoot, _hopelessStreak
        und _allDeadStreak sind Modul-Variablen der Engine. Im Browser lebt
@@ -1171,8 +1190,8 @@ const driver = `
 
       const t0 = Date.now();
       netFrisch = false;
-      const res = getAIMove(board, color, Array.from(hist), {...caps},
-                            mc, 'hard', 1, ko.point, lastIdx);
+      const res = getAIMove(board, color, _anKi(hist), {...caps},
+                            mc, 'hard', 1, ko.point, lastIdx, {zugKontext: zk});
       const dt = Date.now() - t0;
       if (netFrisch && policyNet._netBlend > 0) netGeblendet++;
       /* Zugzeiten sammeln. Bei einem Test ueber die VERTEILUNG der Rechenzeit
@@ -1233,7 +1252,7 @@ const driver = `
 
       if (res.type === 'resign') { resignedBy = color; resignInfo = res.info || null; break; }
       if (res.type === 'pass') {
-        passes++; ko.point = null;
+        passes++; ko.point = null; zkWeiter(-1);
         const p = passSt[color];
         p.total++; if (p.first === null) p.first = mc;
         if (res.info && res.info.indexOf('todgeboren') >= 0) p.benson++;
@@ -1241,7 +1260,7 @@ const driver = `
       } else {
         const i = idx(res.x, res.y);
         if (res.x === undefined || board[i] !== 0) {
-          anomalies++; passes++; ko.point = null; mc++; continue;
+          anomalies++; passes++; ko.point = null; zkWeiter(-1); mc++; continue;
         }
         /* Dasselbe Tupel, das applyAIResult im Spiel puffert. */
         if (AB.netTrain && netFrisch && policyNet._netPriors)
@@ -1256,6 +1275,7 @@ const driver = `
           if (geschlagen >= 5) v.ab5++;
         }
         lastIdx = idx(res.x, res.y);
+        zkWeiter(lastIdx);
         passes = 0; mc++;
       }
       if (SNAP.indexOf(mc) >= 0 && !area['M' + mc]) {
@@ -1407,23 +1427,26 @@ const driver = `
   function makeOpening(plies) {
     const board = createBoard();
     const caps = {1: 0, 2: 0};
-    const hist = new Set([computeZobrist(board)]);
+    const hist = _neueGeschichte(board);
     const ko = {point: null};
     let mc = 0, passes = 0, lastIdx = null;
+    let zk = {gegnerzug: -1, eigenerVorzug: -1};
+    const zkWeiter = i => { zk = {gegnerzug: i, eigenerVorzug: zk.gegnerzug}; };
     while (mc < plies && passes < 2) {
       const color = (mc % 2 === 0) ? 1 : 2;
       Object.assign(PARAMS, PARAMS_DEFAULT,
         {aiTimeBudget: AB.openingBudget, adaptiveBudgetEnabled: 0});
-      const res = getAIMove(board, color, Array.from(hist), {...caps},
-                            mc, 'hard', 1, ko.point, lastIdx);
-      if (res.type !== 'stone') { passes++; ko.point = null; mc++; continue; }
+      const res = getAIMove(board, color, _anKi(hist), {...caps},
+                            mc, 'hard', 1, ko.point, lastIdx, {zugKontext: zk});
+      if (res.type !== 'stone') { passes++; ko.point = null; zkWeiter(-1); mc++; continue; }
       const i = idx(res.x, res.y);
-      if (board[i] !== 0) { passes++; ko.point = null; mc++; continue; }
+      if (board[i] !== 0) { passes++; ko.point = null; zkWeiter(-1); mc++; continue; }
       applyMove(board, color, res.x, res.y, ko, hist, caps);
       lastIdx = i;
+      zkWeiter(i);
       passes = 0; mc++;
     }
-    return {board, caps, hist: Array.from(hist), ko: ko.point, mc, lastMove: lastIdx};
+    return {board, caps, hist, ko: ko.point, mc, lastMove: lastIdx, zugKontext: zk};
   }
 
   const label = (name, cfg) => {
@@ -1837,7 +1860,7 @@ const driver = `
     const p = AB.k3Praefix;
     if (!Array.isArray(p.zuege) || p.zuege.length !== 100) throw new Error('K3: 100 Züge erwartet');
     const board = createBoard(), caps = {1: 0, 2: 0}, ko = {point: null};
-    const hist = new Set([computeZobrist(board)]);
+    const hist = _neueGeschichte(board);
     let passes = 0, lastMove = null;
     for (const [n, i] of p.zuege.entries()) {
       const color = n % 2 + 1;
@@ -1857,7 +1880,8 @@ const driver = `
       passes = 0;
     }
     if (_brettHash(board) !== p.brett) throw new Error('K3: falsches Startbrett');
-    const r = playGame(AB.A, AB.B, {board, caps, hist, ko: ko.point, mc: 100, lastMove, passes});
+    const zugKontext = {gegnerzug: p.zuege[99], eigenerVorzug: p.zuege[98]};   /* Pass ist -1 */
+    const r = playGame(AB.A, AB.B, {board, caps, hist, ko: ko.point, mc: 100, lastMove, passes, zugKontext});
     if (r.anomalies || r.resignedBy) throw new Error('K3: anomale Fortsetzung');
     require('fs').writeFileSync(AB.json, JSON.stringify({
       seed: p.seed, nr: p.nr, armSchwarz: p.armSchwarz, brett: p.brett,
@@ -1877,7 +1901,7 @@ const driver = `
       const opening = makeOpening(AB.opening);
       const start = {board: opening.board, caps: opening.caps,
                      hist: opening.hist, ko: opening.ko, mc: opening.mc,
-                     lastMove: opening.lastMove};
+                     lastMove: opening.lastMove, zugKontext: opening.zugKontext};
       const aBlackFirst = p % 2 === 0;
       const t0 = Date.now();
       const g1 = playGame(aBlackFirst ? AB.A : AB.B, aBlackFirst ? AB.B : AB.A, start);

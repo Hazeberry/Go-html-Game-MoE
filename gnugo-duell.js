@@ -191,6 +191,8 @@ globalThis.localStorage = {getItem: () => null, setItem() {}, removeItem() {}};
 globalThis.document = {getElementById: () => null};
 (0, eval)(ex('shared-go-logic') + '\n' + ex('worker-ai')
   + ';globalThis.__D={PARAMS,getAIMove,computeZobrist,removeDeadGroups,floodFill,'
+  /* Superko über die Belegung (korrektur-gruppe2 §2); ältere index.html kennen sie nicht. */
+  + 'Geschichte:typeof Stellungsgeschichte==="function"?Stellungsgeschichte:null,'
   + 'bensonClassify,_bnDead,BOARD_SIZE,NEIGHBORS,setzeKrisenDauer,setzeLebensurteil,'
   + 'neuePartie(){_mctsSavedRoot=null;_hopelessStreak=0;_allDeadStreak=0;_lastMsPerSim=null;},'
   + 'baumVerwerfen(){_mctsSavedRoot=null;},'
@@ -396,8 +398,12 @@ async function partieSpielen(nr) {
   E.neuePartie(); E.setzeKrisenDauer(null);
   if (E.wurzel) E.wurzel(true);
   const board = new Uint8Array(N), caps = {1: 0, 2: 0};
-  const hist = new Set([E.computeZobrist(board)]);
+  /* Superko-Geschichte über die Belegung, mit älterer index.html über den Hash (korrektur-gruppe2 §2). */
+  const hist = E.Geschichte ? new E.Geschichte().add(E.computeZobrist(board), board) : new Set([E.computeZobrist(board)]);
+  const merke = () => (E.Geschichte ? hist.add(E.computeZobrist(board), board) : hist.add(E.computeZobrist(board)));
   let ko = null, last = null, mc = 0, paesse = 0, aufgabe = null;
+  /* Letzter Zug und Zug davor, ein Pass ist -1 (Befund 3, korrektur-gruppe2 §3). */
+  let zk = {gegnerzug: -1, eigenerVorzug: -1};
   let stufenSig = null, phasenwechsel = 0;
   const zuege = [], sims = [], schaetzung = {};
   const mitspielen = async (farbe, i) => {
@@ -414,7 +420,7 @@ async function partieSpielen(nr) {
     if (oz) { await oz.frage(befehl); oz.merke(befehl); }
     if (fu) await fu.frage('set_free_handicap ' + vorgabeSteine.join(' '));
     for (const v of vorgabeSteine) board[vonGtp(v)] = 1;
-    hist.add(E.computeZobrist(board));
+    merke();
   }
   const zuerst = opt.vorgabe >= 2 ? 2 : 1;
   try {
@@ -454,8 +460,8 @@ async function partieSpielen(nr) {
            unangetastet, damit der if-(extra)-Zweig des Kandidaten-Orakels unten
            weiter nur bei Orakel greift. Wertung flaeche: GNU Go laeuft mit
            --chinese-rules. */
-        const r = E.getAIMove(board, f, Array.from(hist), {...caps}, mc, 'hard', 1, ko, last,
-          {...extra, gegnerPasste: paesse >= 1, wertung: 'flaeche', komi: KOMI});
+        const r = E.getAIMove(board, f, E.Geschichte ? hist : Array.from(hist), {...caps}, mc, 'hard', 1, ko, last,
+          {...extra, gegnerPasste: paesse >= 1, wertung: 'flaeche', komi: KOMI, zugKontext: zk});
         if (r.type === 'resign') { aufgabe = f; break; }
         i = r.type === 'stone' ? r.y * 19 + r.x : -1;
         const m = /MCTS (\d+) Sims/.exec(r.info || ''); if (m) sims.push(+m[1]);
@@ -493,12 +499,13 @@ async function partieSpielen(nr) {
         else g.merke(`play ${farbe} ${i < 0 ? 'pass' : zuGtp(i)}`);
         await mitspielen(farbe, i);
       }
+      zk = {gegnerzug: i < 0 ? -1 : i, eigenerVorzug: zk.gegnerzug};
       if (i < 0) { paesse++; ko = null; zuege.push('pass'); }
       else {
         if (board[i]) throw new Error(`Zug ${mc + 1} auf besetztes Feld ${zuGtp(i)}`);
         const s = setze(board, i, f);
         caps[f] += s.cap; ko = s.ko; last = i; paesse = 0;
-        hist.add(E.computeZobrist(board));
+        merke();
         zuege.push(zuGtp(i));
       }
       mc++;
