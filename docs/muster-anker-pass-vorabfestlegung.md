@@ -59,7 +59,12 @@ Schalter 0 nichts (Rohdump eines Referenzlaufs bytegleich).
 ## 4. Stufe 1: statischer Vergleich auf den Passstellungen von Lauf 1 (eigenes Go)
 
 **Daten:** Arm D von `docs/daten/netz-zugkontext/lauf1/` (Seed 241, ohne Vorgabe, 120 Simulationen, je 480 Partien gegen
-GNU Go und Fuego; abgebrochene Partien entfallen). `index.html` ist seit `17ef4a5` bytegleich (Hazeberry); gerechnet wird
+GNU Go und Fuego).
+
+**Nenner** (Hinweis von Hazeberry): Es zählen die Partien mit gespeicherter Zugfolge. Gegen GNU Go sind das **479**:
+Partie 391 brach ab (Absturz von GNU Go) und hat keine Zugfolge. Gegen Fuego **480**: Partie 18 endete am Zuglimit von
+600 Zügen; sie **zählt mit allen bis dahin gespeicherten Stellungen**, denn jede ist eine tatsächliche Entscheidung der KI
+(anders als in der Spielmessung, wo am Zuglimit der Endstand fehlt). Der Bericht nennt Nenner und ausgenommene Partien. `index.html` ist seit `17ef4a5` bytegleich (Hazeberry); gerechnet wird
 mit der `index.html` der Umsetzung, die bei Schalter 0 bitgleich ist.
 
 **Stellungen:** jede Stellung, in der der Gegner tatsächlich gepasst hat und danach die KI entscheidet, **ab Zug 1, nicht
@@ -83,10 +88,11 @@ Menge der Wurzelkandidaten, Score des besten Kandidaten und ob die Passprüfung 
 (Pass statt Stein, Stein statt Pass oder ein anderer Steinzug) zwischen Schalter 0 und 1. Eine Partie mit vielen
 aufeinanderfolgenden Gegnerpässen zählt einmal. Dazu Clopper-Pearson (95 %). Beschreibend, ohne Schwelle: Zahl der
 Stellungen, Anteil geänderter Entscheidungen je Stellung, getrennt nach Art (Pass→Stein, Stein→Pass, anderer Stein),
-Rang- und Kandidatenänderungen, Trefferquote von Schalter 0 gegen den archivierten Zug.
+Rang- und Kandidatenänderungen, Trefferquote von Schalter 0 gegen den archivierten Zug, und wie oft die Musterwertung
+gar nicht lief (die KI passte vorher, etwa weil der Augenschutz keinen Zug übrig ließ).
 
 **Schwelle für Stufe 2, vor der Rechnung festgelegt:** Liegt der Endpunkt **gegen mindestens einen Gegner bei 10 % oder
-mehr** (48 von 480 Partien), schlage ich die Spielmessung (§5) vor; darunter schlage ich vor, nicht zu messen. Entscheiden
+mehr** (gegen GNU Go 48 von 479, gegen Fuego 48 von 480 Partien; aufgerundet), schlage ich die Spielmessung (§5) vor; darunter schlage ich vor, nicht zu messen. Entscheiden
 wird Hazeberry. Die Schwelle ist ein Tor, keine Aussage über die Kraft: Bei `netzZugKontext` änderte sich in über 90 % der
 Paare ein Zug, das Ergebnis aber nur in 3 und 22 (Nachtrag 4 dort).
 
@@ -105,8 +111,18 @@ Ungültig heißt KEIN URTEIL mit Grund.
 
 Aufbau wie die netzZugKontext-Messung (`docs/netz-zugkontext-messung-vorabfestlegung.md` §4 bis §7): Arme D (Schalter 0)
 und A1 (`musterAnkerPass=1`) gegen GNU Go Stufe 1 und Fuego (100 Spiele) ohne Vorgabe, Komi 7,5, gleicher Seed je
-Partienummer, gepaarte Siegbilanz mit exaktem McNemar (α 0,025 je Gegner), Endstand beschreibend, Probe: gleiche
-Zugfolgen bis zur ersten Stellung mit Gegnerpass. Seed, Umfang und Protokoll legt ein Nachtrag vor dem Lauf fest.
+Partienummer, gepaarte Siegbilanz mit exaktem McNemar (α 0,025 je Gegner), Endstand beschreibend. Seed, Umfang und
+Einzelheiten legt ein Nachtrag vor dem Lauf fest.
+
+**Probe (Hinweis von Hazeberry):** Die Zugfolgen von D und A1 müssen übereinstimmen bis zur **ersten tatsächlich
+geänderten Musterwertung**, nicht nur bis zum ersten Gegnerpass. Ein Gegnerpass allein ist zu früh als Grenze: Die KI kann
+vorher passen (Passprüfung, Augenschutz ohne verbleibenden Zug), dann läuft die Musterwertung gar nicht. Dafür bekommt die
+Engine ein Protokoll wie `endspielNetzProtokoll` (Messmittel, ändert keinen Zug): je Wurzel, an der die Musterwertung
+wirklich rechnet und `musterGewicht` wirkt, die Zugzahl und ob die beiden Anker (mit und ohne `gegnerPasste`) verschieden
+sind (`gegnerPasste` und `_lastMoveIdx` ≥ 0), unabhängig vom Schalter. Ungültig, wenn sich die Zugfolgen vor dem ersten
+Eintrag „verschieden“ unterscheiden, ein Paar ohne solchen Eintrag nicht ganz gleich ist, die Protokolle beider Arme vor
+dem ersten verschiedenen Zug auseinandergehen oder ein Eintrag „verschieden“ ohne echten Gegnerpass steht. Stufe 1
+erfasst mit demselben Protokoll, an wie vielen Passstellungen die Musterwertung lief.
 
 ## 6. Ablauf
 
