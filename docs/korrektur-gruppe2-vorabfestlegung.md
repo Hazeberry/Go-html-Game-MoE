@@ -306,6 +306,15 @@ Kontrolle B16 … S7 wird in beiden Läufen gefunden. Die Intervalle hat Claude 
 die Skripte sind gelesen, nicht erneut ausgeführt. Dass alle zehn Wiederholungen auf A14 liegen, deutet darauf hin,
 dass der Erzeuger dieser Partien nur einfaches Ko kennt (Hypothese, nicht geprüft).
 
+**Geltungsbereich und CI-Nachweis:** Die elf in `HANDOFF.md` aufgeführten Auswertungsskripte spielen Partien für
+vergleichbare Ergebnisse weiterhin ausschließlich mit der Hash-Menge nach. Die Korrektur aus Befund 1 greift dort
+daher nicht. Die Archivrechnung oben beziffert die Abweichung im geprüften Bestand. In beiden betroffenen
+Endspielstellungen wurde ein anderer Zug gespielt.
+
+Im CI-Lauf zu #410 waren die Testjobs für Node, GNU Go und Browser erfolgreich. Die Browser-Regressionstests zu
+Befund 1 liefen im Hauptthread und im Worker. Die Archivzahlen stammen aus der separaten Archivrechnung zu #410.
+[CI-Lauf zu #410](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/47185100108)
+
 **Abweichung von §4:** Der R5-Fall ist im Prozess (ganze Netzeingabe gegen den Exporter) und im Browser (Kontext in
 `passExtra` und in der Worker-Anfrage) geprüft, nicht als eigener Harness-Test; der Harness-Weg ist dieselbe
 Engine-Funktion mit einem `zugKontext` aus seiner Zugfolge. Die Prüfung „S7 im Harness-Pfad“ läuft über
