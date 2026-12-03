@@ -5,7 +5,7 @@ Stand 12.11.2026, `main` dieses Repos bei `a229458` (Merge von #297; davor `0887
 
 ## Offene Untersuchung zu K3 (29.11.2026)
 
-Der A-gegen-B-Versuch ab Zug 100 steht als **separate Untersuchung** aus. Er soll klären, ob B aus derselben Stellung gegen A beim Weiterspielen zurückfällt. Dafür sind Farbtausch, Endpunkt, Umfang und Runnerbudget vor einem eigenen Messlauf festzulegen. Die bisherige Auswertung zur Stellung bei Zug 100 steht im [K3-Nachtrag](docs/k3-zug100.md).
+Der A-gegen-B-Versuch ab Zug 100 steht als **separate Untersuchung** aus. Er soll klären, ob B aus derselben Stellung gegen A beim Weiterspielen zurückfällt. Dafür sind Farbtausch, Endpunkt, Umfang und Runnerbudget vor einem eigenen Messlauf festzulegen. Die bisherige Auswertung zur Stellung bei Zug 100 steht im [K3-Nachtrag](docs/k3-zug100.md). Entwurf der Vorabfestlegung (03.12.2026, ohne Go für Umsetzung oder Lauf): [`docs/k3-a-gegen-b-vorabfestlegung.md`](docs/k3-a-gegen-b-vorabfestlegung.md).
 
 ## Prüfbefunde an `main` bei `685357d` (30.11.2026)
 
