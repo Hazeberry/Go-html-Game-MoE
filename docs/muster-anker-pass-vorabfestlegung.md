@@ -177,3 +177,30 @@ gegen Fuego, entsprechend den Dateien in `stand/`.
 - Der Test prüft an synthetischen Partien, dass 24 Teile und ein einzelner Lauf dieselben Summen ergeben.
 - Ergebnisse landen auf dem Branch `ergebnisse/muster-anker-stufe1-lauf<N>` unter
   `docs/daten/muster-anker-pass/stufe1-lauf<N>/`.
+
+## Nachtrag: Stufe 1, Lauf 1 ungültig (03.12.2026)
+
+Lauf 1 des Workflows ([Run 47119934372](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/47119934372),
+Commit `8c21d8cf`) ergab **KEIN URTEIL**. Die Daten liegen auf dem Branch `ergebnisse/muster-anker-stufe1-lauf1`.
+Vier Teile brachen beim Nachspielen ab:
+
+| Teil | Partie | Zug | gespielt von |
+|---|---|---|---|
+| f-301 | Fuego 301 | 296 (O3) | Gegner |
+| f-361 | Fuego 407 | 240 (H1) | Gegner |
+| f-421 | Fuego 425 | 218 (M16) | Gegner |
+| g-181 | GNU Go 186 | 331 (T17) | Gegner |
+
+Jeder dieser Gegnerzüge stellt eine frühere Brettstellung wieder her, 3, 5, 3 und 11 Züge zurück. In Lauf 1 der
+netzZugKontext-Messung hat `gnugo-duell.js` Gegnerzüge nur auf ein besetztes Feld geprüft und übernommen. Das
+Nachspielen in `auswertung/muster-anker-pass.js` prüfte dagegen für beide Farben auf Superko über die Belegung. Es war
+damit strenger als die Partie und lehnte gespielte Züge ab. Der Fehler liegt im Werkzeug, die Rohdaten sind in
+Ordnung. Ob die Gegner nach ihren eigenen Ko-Regeln korrekt spielten, ist nicht geprüft und für Stufe 1 ohne
+Belang, denn Stufe 1 stellt die Stellungen so nach, wie die KI sie sah.
+
+Korrektur: `passStellungen` prüft wie das Duell. Ein besetztes Feld ist immer ein Fehler. Ko, Selbstmord und
+Superko gelten nur für Züge der KI. Ein Test spielt die vier Partien aus dem Rohdatenarchiv nach. Mit dem alten
+Werkzeug scheitert er an Partie 301, mit dem neuen bestehen alle vier. Weitere Partien hinter dem jeweils ersten
+Abbruch eines Teils wurden in Lauf 1 nicht erreicht; ob sie sich nachspielen lassen, zeigt erst der nächste Lauf.
+Nenner, Schwelle und Endpunkt bleiben unverändert. Der nächste Lauf ist Lauf 2 auf neuem Commit und braucht ein
+eigenes Go.
