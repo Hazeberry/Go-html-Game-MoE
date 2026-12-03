@@ -65,6 +65,8 @@ function partie(arm, nr, {gewonnen = false, endstand = -5, abweichungAb = null, 
   return {nr, seed: seed * 100000 + nr, ki: B.KI[arm], wirFarbe: wir, beginnt: 'S', vorgabe: 0, komi: 7.5, gewonnen, endstand,
           zuegeAnzahl: 100, musterAnkerProtokoll: prot, zuege};
 }
+/* Partie am Zuglimit, wie gnugo-duell.js sie schreibt: 600 Züge, gewonnen null */
+const amLimit = r => { while (r.zuege.length < 600) r.zuege.push(`Q${r.zuege.length}`); r.zuegeAnzahl = 600; r.gewonnen = null; };
 const fuego = r => ({...r, gegner: {name: 'fuego', spiele: 100, schiedsrichterStufe: 1}});
 /* d1 Paare, in denen A1 gewinnt und D verliert, d0 umgekehrt, gegen GNU Go; sonst gleiche Partien. */
 function lauf(name, {d1 = 0, d0 = 0, aendern = () => {}} = {}) {
@@ -134,7 +136,13 @@ test('Bericht, ungültig: Teile, Nummern, Probe, Gegnerpass, Protokoll, Ausfall,
     ['prot', {aendern: (o, arm, z) => { if (o === 'g' && arm === 'A1' && z[0].nr === 1) z[4].musterAnkerProtokoll[3].v = 1; }}, null, /Regel 2: GNU Go Partie 5: Musterprotokolle/],
     ['ohne-pass', {aendern: (o, arm, z) => { if (o === 'g' && z[0].nr === 1) z[1].musterAnkerProtokoll[5].v = 1; }}, null, /Regel 2: GNU Go Partie 2 Arm D: „verschieden“ bei Zug 10 ohne echten Gegnerpass/],
     ['ohne-protokoll', {aendern: (o, arm, z) => { if (o === 'g' && arm === 'A1' && z[0].nr === 31) delete z[0].musterAnkerProtokoll; }}, null, /kein Musterprotokoll/],
-    ['limit', {aendern: (o, arm, z) => { if (o === 'g' && arm === 'D') for (const r of z) if (r.nr <= 25) r.zuegeAnzahl = 600; }}, null, /Regel 3: GNU Go: 25 von 480/],
+    ['limit', {aendern: (o, arm, z) => { if (o === 'g') for (const r of z) if (r.nr <= 25) amLimit(r); }}, null, /Regel 3: GNU Go: 25 von 480/],
+    /* Hinweis von Hazeberry: fehlendes gewonnen in Arm D bei zwei gleichen Gewinnpartien zählte als Sieg für A1 */
+    ['gewonnen', {d1: 0, aendern: (o, arm, z) => { if (o === 'g' && z[0].nr === 1) { for (const r of z.slice(0, 2)) { r.gewonnen = true; r.endstand = 4; } if (arm === 'D') delete z[1].gewonnen; } }}, null, /Regel 1: GNU Go Arm D Partie 2: gewonnen undefined passt nicht zu Endstand 4/],
+    ['gewonnen-falsch', {aendern: (o, arm, z) => { if (o === 'f' && arm === 'A1' && z[0].nr === 1) z[0].gewonnen = true; }}, null, /Regel 1: Fuego Arm A1 Partie 1: gewonnen true passt nicht zu Endstand -5/],
+    ['endstand-fehlt', {aendern: (o, arm, z) => { if (o === 'g' && z[0].nr === 61) delete z[0].endstand; }}, null, /Regel 1: GNU Go Arm D Partie 61: kein Endstand/],
+    ['zuegeanzahl', {aendern: (o, arm, z) => { if (o === 'g' && arm === 'A1' && z[0].nr === 91) z[0].zuegeAnzahl = 600; }}, null, /Regel 1: GNU Go Arm A1 Partie 91: zuegeAnzahl 600 passt nicht zur Zugfolge \(100\)/],
+    ['aufgabe', {aendern: (o, arm, z) => { if (o === 'g' && arm === 'D' && z[0].nr === 121) z[0].aufgabe = 'W'; }}, null, /Regel 1: GNU Go Arm D Partie 121: Aufgabe W/],
   ];
   for (const [name, opt, kaputt, muster] of faelle) {
     const d = lauf('u-' + name, opt); if (kaputt) kaputt(d);
@@ -142,7 +150,8 @@ test('Bericht, ungültig: Teile, Nummern, Probe, Gegnerpass, Protokoll, Ausfall,
     pruefe(!e.gueltig && e.gruende.some(g => muster.test(g)), `${name}: ${e.gruende[0] || 'gültig'}`);
     pruefe(e.urteil === null, `${name}: kein Urteil`);
   }
-  pruefe(bericht(lauf('limit24', {aendern: (o, arm, z) => { if (o === 'g' && arm === 'D') for (const r of z) if (r.nr <= 24) r.zuegeAnzahl = 600; }})).gueltig, '24 Paare am Zuglimit: gültig');
+  const l24 = bericht(lauf('limit24', {aendern: (o, arm, z) => { if (o === 'g') for (const r of z) if (r.nr <= 24) amLimit(r); }}));
+  pruefe(l24.gueltig && l24.je.g.ausgefallen === 24 && l24.je.g.paare === 456, '24 Paare am Zuglimit: gültig, ' + (l24.gruende[0] || ''));
   const selbst = (name, aendern) => { const d = lauf(name); const f = path.join(d, 'm2-A1-5.json'); const j = JSON.parse(fs.readFileSync(f, 'utf8')); aendern(j); fs.writeFileSync(f, JSON.stringify(j)); return bericht(d); };
   for (const [name, aendern, muster] of [
     ['s-seed', j => { j.konfig.seed = 20262801; }, /Regel 1: Selbstspiel Teil 5: Seed 20262801 statt 20262905/],

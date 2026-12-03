@@ -370,6 +370,11 @@ Umsetzung (#420).
   - Die Regeln 1 bis 3 der Gültigkeit sind dort im Kopf genannt.
   - Neu gegenüber `netz-zugkontext/bericht.js`: Partienummern je Teil, Kennung je Teil mit Teilname, Vorgabe, Komi und
     Gegner je Partie.
+  - Ergebnisfelder (Hinweis von Hazeberry): Unter dem Zuglimit muss `gewonnen` gleich `endstand > 0` sein, am Zuglimit
+    `null`. `zuegeAnzahl` muss zur Zugfolge passen, ein Endstand muss vorhanden sein, und eine Aufgabe ist
+    ausgeschlossen. Sonst greift Regel 1. Vorher hätte ein fehlendes `gewonnen` in nur einem Arm als Niederlage
+    gezählt und das Paar diskordant gemacht. Ein fehlender Endstand oder ein falsches `zuegeAnzahl` hätte ein Paar
+    still als ausgefallen gezählt.
   - Die Probe arbeitet mit Einträgen `mc/f/v` des Musterprotokolls. „Verschieden“ ist nur nach einem echten
     Gegnerpass zulässig, ab Zug 1.
 - **`tests/muster-anker-stufe2.js`:**

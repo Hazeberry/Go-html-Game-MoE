@@ -12,7 +12,7 @@
 
    Gültigkeit, nur zwei Zustände; ungültig heißt KEIN URTEIL und Exit 1:
      1. Teile vollständig, je Teil genau die erwarteten Partienummern, Seed, --ki und Commit wie festgelegt,
-        Musterprotokoll vorhanden;
+        Musterprotokoll vorhanden, Zugzahl, Endstand und gewonnen vorhanden und stimmig;
      2. Probe: Zugfolgen von D und A1 gleich bis zur ersten Musterwertung mit verschiedenen Ankern („verschieden“),
         Paare ohne solchen Eintrag ganz gleich, Musterprotokolle beider Arme bis zum ersten verschiedenen Zug gleich,
         kein „verschieden“ ohne echten Gegnerpass unmittelbar vorher;
@@ -79,6 +79,14 @@ function bewerte(ordner, commit, archivPfad) {
           gruende.push(`Regel 1: ${GEGNER[o].name} Arm ${a} Partie ${r.nr}: falscher Gegner`);
         if (!Array.isArray(r.musterAnkerProtokoll)) gruende.push(`Regel 1: ${GEGNER[o].name} Arm ${a} Partie ${r.nr}: kein Musterprotokoll`);
         if (!Array.isArray(r.zuege)) gruende.push(`Regel 1: ${GEGNER[o].name} Arm ${a} Partie ${r.nr}: keine Zugfolge`);
+        else if (r.zuegeAnzahl !== r.zuege.length) gruende.push(`Regel 1: ${GEGNER[o].name} Arm ${a} Partie ${r.nr}: zuegeAnzahl ${r.zuegeAnzahl} passt nicht zur Zugfolge (${r.zuege.length})`);
+        /* Ergebnisfelder (Hinweis von Hazeberry): Ohne Aufgabe und mit Komi 7,5 gilt unter dem Zuglimit
+           gewonnen === (endstand > 0); am Zuglimit ist gewonnen null (gnugo-duell.js). Ein fehlendes oder
+           widersprüchliches Feld darf weder als Niederlage zählen noch das Paar still ausfallen lassen. */
+        if (!Number.isFinite(r.endstand)) gruende.push(`Regel 1: ${GEGNER[o].name} Arm ${a} Partie ${r.nr}: kein Endstand`);
+        else if (r.aufgabe != null) gruende.push(`Regel 1: ${GEGNER[o].name} Arm ${a} Partie ${r.nr}: Aufgabe ${r.aufgabe}, obwohl beide Seiten nicht aufgeben`);
+        else if (r.zuegeAnzahl < MAX_ZUEGE ? r.gewonnen !== (r.endstand > 0) : r.gewonnen !== null)
+          gruende.push(`Regel 1: ${GEGNER[o].name} Arm ${a} Partie ${r.nr}: gewonnen ${JSON.stringify(r.gewonnen)} passt nicht zu Endstand ${r.endstand} und ${r.zuegeAnzahl} Zügen`);
       }
     }
     const fehlt = []; for (let nr = 1; nr <= N; nr++) if (!m.has(nr)) fehlt.push(nr);
