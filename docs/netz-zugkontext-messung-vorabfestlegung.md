@@ -235,3 +235,42 @@ Nach Hazeberrys Go („Go für die Umsetzung der netzZugKontext-Messung“). Kei
   KEIN URTEIL aus §7 und dem Urteil nach §5 (16 zu 4: p = 0,0118, „1 ist stärker“ gegen GNU Go; 10 zu 10: keine
   Wirkung nachgewiesen).
 - **Dauer** des Laufs weiter als Annahme rund 20 Runner-Stunden (§8); das Protokoll kostet je Netzaufruf einen Vergleich.
+
+---
+
+## Nachtrag 3: Lauf 1 und zwei Fehler im Bericht (03.12.2026)
+
+**Lauf 1** (Workflow-Lauf 46991186704, main `17ef4a5`, gestartet nach Hazeberrys Go am 02.12.2026, 23:04 UTC, fertig
+00:20 UTC): alle 62 Spiel-, Selbstspiel- und Kontrolljobs grün, der Bericht sagt **KEIN URTEIL**, der Job `ergebnis`
+wurde danach rot. Rohdaten und Bericht auf dem Branch `ergebnisse/netz-zugkontext-lauf1`.
+
+**Grund: ein Fehler in `bericht.js`, nicht in den Daten.** Partie 391 gegen GNU Go brach in beiden Armen ab, weil GNU Go
+bei derselben Anfrage abstürzte (`genmove B → GNU Go beendet (code null, signal SIGSEGV)`). `gnugo-duell.js` schreibt
+dann nur `{nr, stufe, ki, abgebrochen}`. Nach §7 Regel 4 fällt ein solches Paar samt Partner heraus und ist bis 5 %
+zulässig (hier 1 von 480). Der Bericht prüfte aber auch bei abgebrochenen Datensätzen Seed, Farbe und Protokoll und
+wertete den Abbruch deshalb als Verstoß gegen Regel 1; die Spalte „ausgefallen“ zeigte gegen GNU Go 0 statt 1. Die
+Tests hatten nur Paare am Zuglimit, keinen abgebrochenen Datensatz.
+
+**Zweiter Fehler (Hinweis von Hazeberry):** Für das Selbstspiel prüfte der Bericht weder Seed noch Arme noch Commit,
+obwohl Regel 1 für jeden Teil gilt; für die Kontrolle ebenso wenig Seed und Arm.
+
+**Korrektur** (`bericht.js`, Tests in `tests/netz-zugkontext.js`, beide am alten Bericht rot):
+- Ein abgebrochener Datensatz zählt unter Regel 4 als ausgefallen, samt Partner; geprüft werden nur Nummer und `--ki`.
+  Der Bericht nennt jeden Abbruch mit Grund.
+- Selbstspiel je Teil: `konfig.seed` = 20262801 + Teil − 1, `A` und `B` wie festgelegt (als Menge der Angaben), Komi 7,5,
+  Modus `standard`, `commit` des Laufs, `abgeschlossen`, Partien genau 1 bis 30. Kontrolle: Partien 1 bis 20, je Seed
+  226·100000 + Nummer und `--ki` von Z0; fehlt die Datei, Regel 1.
+
+**Zwei weitere Fehler (Hinweise von Hazeberry, im selben PR behoben):**
+- *Fehlende Zugfolgen fielen still heraus.* Ein regulärer Datensatz ohne `zuege` wurde in der Paarprüfung übergangen,
+  ohne Grund: Nach dem Entfernen von `zuege` aus 25 Datensätzen meldete der Bericht 455 von 480 Paaren, null Ausfälle
+  und „gültig“. Jetzt ist ein Datensatz ohne Zugfolge ein Verstoß gegen Regel 1, und jedes vorhandene Paar muss
+  ausgewertet oder ausgefallen sein; sonst nennt der Bericht die nicht geprüften Paare unter Regel 1.
+- *Ein Abbruch in der Kontrolle ließ den Bericht abstürzen* (Vergleich mit dem Archiv ohne Zugfolge). Jetzt zählt eine
+  abgebrochene oder unlesbare Kontrollpartie als nicht gleich, mit Grund im Bericht; die Kontrolle bleibt beschreibend.
+
+**Offen gelegt:** Der Bericht von Lauf 1 zeigt unter „nur zur Fehlersuche“ bereits Zahlen; ich habe sie gesehen. Die
+Korrektur hängt nicht von ihnen ab, sie setzt die vorab festgelegten Regeln 1 und 4 um. Für die Seed-Prüfung habe ich
+die Kennung der zwölf Selbstspiel-Teile von Lauf 1 angesehen (Seeds 20262801 bis 20262812, abgeschlossen, je 30
+Partien). Den korrigierten Bericht auf die Rohdaten von Lauf 1 anzuwenden ist eine Rechnung auf Archivdaten und
+geschieht nur auf Hazeberrys Wort; das Ergebnis kommt dann als Nachtrag 4 hierher.
