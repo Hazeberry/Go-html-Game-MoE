@@ -178,4 +178,76 @@ test('Stufe 1: CLI übernimmt beide Nenner und lehnt doppelte Partien und falsch
   pruefe(/KEIN URTEIL[\s\S]*Gefangene/.test(fehler.stdout), 'ungültiger Lauf mit Grund');
 });
 
+/* Workflow muster-anker-stufe1.yml: Teilläufe und Zusammenführung */
+function teststand(name) {
+  const stand = path.join(ordner, name);
+  fs.mkdirSync(stand);
+  for (const [g, {je}] of Object.entries(GEGNER)) for (let von = 1; von <= N; von += je) {
+    const zeilen = Array.from({length: je}, (_, i) => {
+      const nr = von + i, wirFarbe = nr % 2 ? 'W' : 'S';
+      if (g === 'g' && nr === 391) return {nr, stufe: 1, ki: KI.D, abgebrochen: 'Testabbruch'};
+      /* zwei Partien je Gegner mit Gegnerpässen (KI Schwarz: Passstellungen bei Zug 2 und 4), sonst ein Zug */
+      const zuege = (nr === 2 || nr === 64) ? ['R5', 'pass', 'Q5', 'pass', 'pass'] : ['D4'];
+      return {...partie(zuege, wirFarbe), nr, ki: KI.D, seed: SEED * 100000 + nr, beginnt: 'S', stufe: 1,
+        vorgabe: 0, komi: 7.5, ...(g === 'f' ? {gegner: {name: 'fuego', spiele: 100}} : {})};
+    });
+    fs.writeFileSync(path.join(stand, `${g}-D-${von}.jsonl`), zeilen.map(z => JSON.stringify(z)).join('\n') + '\n');
+  }
+  return stand;
+}
+const COMMIT = 'c'.repeat(40);
+const lauf = args => spawnSync(process.execPath, [path.join(root, 'auswertung/muster-anker-pass.js'), ...args], {encoding: 'utf8', timeout: 600000});
+
+test('Stufe 1 aufgeteilt: 24 Teile zusammengeführt ergeben dasselbe wie ein Lauf', () => {
+  const stand = teststand('stand-teile'), ganz = path.join(ordner, 'ganz'), teile = path.join(ordner, 'teile'), zus = path.join(ordner, 'zus');
+  pruefeGleich(lauf([stand, '--aus', ganz]).status, 0, 'ein Lauf: Exit 0');
+  for (const t of require('../auswertung/muster-anker-pass').TEILE) {
+    const r = lauf([stand, '--teil', t, '--commit', COMMIT, '--aus', teile]);
+    if (r.status !== 0) { pruefeGleich(r.status, 0, `Teil ${t}: ${r.stdout}${r.stderr}`); return; }
+  }
+  pruefeGleich(fs.readdirSync(teile).length, 24, '24 Teil-Dateien');
+  const z = lauf(['--zusammen', teile, '--commit', COMMIT, '--aus', zus]);
+  pruefeGleich(z.status, 0, 'Zusammenführung: Exit 0');
+  const a = JSON.parse(fs.readFileSync(path.join(ganz, 'ergebnis.json'))), b = JSON.parse(fs.readFileSync(path.join(zus, 'ergebnis.json')));
+  identisch(b.gegner, a.gegner, 'gleiche Summen und Stellungen je Gegner');
+  identisch([b.gueltig, b.schwelleErreicht, b.commit], [true, a.schwelleErreicht, COMMIT], 'gültig, gleiches Tor, Commit');
+  pruefeGleich(b.gegner.g.summe.stellungen, 4, 'vier Passstellungen gegen GNU Go (zwei Partien)');
+  pruefe(/Commit `c{40}`/.test(fs.readFileSync(path.join(zus, 'bericht.md'), 'utf8')), 'Bericht nennt den Commit');
+
+  /* KEIN URTEIL: fehlender Teil, anderer Commit, ungültiger Teil, andere Engine-Blöcke */
+  const kaputt = (name, aendern, muster) => {
+    const d = path.join(ordner, name); fs.cpSync(teile, d, {recursive: true}); aendern(d);
+    const r = lauf(['--zusammen', d, '--commit', COMMIT, '--aus', path.join(ordner, name + '-aus')]);
+    pruefe(r.status === 1 && /KEIN URTEIL/.test(r.stdout) && muster.test(r.stdout), `${name}: ${r.stdout.split('\n').slice(-3).join(' ')}`);
+  };
+  const setze = (d, t, f) => { const p = path.join(d, `teil-${t}.json`); const j = JSON.parse(fs.readFileSync(p)); f(j); fs.writeFileSync(p, JSON.stringify(j)); };
+  kaputt('z-fehlt', d => fs.unlinkSync(path.join(d, 'teil-f-421.json')), /1 fehlen \(f-421\)/);
+  kaputt('z-commit', d => setze(d, 'g-31', j => { j.commit = 'd'.repeat(40); }), /Teil g-31 trägt einen anderen Commit/);
+  kaputt('z-ungueltig', d => setze(d, 'g-61', j => { j.gueltig = false; j.grund = 'Gefangene stimmen nicht'; delete j.ergebnis; }), /Teil g-61: Gefangene/);
+  /* Gegenprobe Hazeberry: zweite Kopie von Partie 1 ersetzt Partie 2, Nenner bleibt 479 */
+  kaputt('z-kopie', d => setze(d, 'g-1', j => { const i = j.ergebnis.partien.findIndex(p => p.nr === 2);
+    j.ergebnis.partien[i] = JSON.parse(JSON.stringify(j.ergebnis.partien.find(p => p.nr === 1))); }),
+    /Teil g-1: Partien 1 bis 30 fehlen oder sind doppelt/);
+  kaputt('z-abbruch', d => setze(d, 'g-391', j => { const a = j.ergebnis.abbrueche.pop();
+    j.ergebnis.partien.push({nr: a.nr, stellungen: []}); }), /Teil g-391: Abbrüche weichen vom Archiv ab/);
+  kaputt('z-name', d => setze(d, 'f-61', j => { j.ergebnis.von = 121; }), /Teil f-61: Name und Inhalt/);
+  kaputt('z-bloecke', d => setze(d, 'f-1', j => { j.bloecke['worker-ai'] = 'x'; }), /verschiedenen Engine-Blöcken/);
+
+  /* Aufruffehler */
+  pruefeGleich(lauf([stand, '--teil', 'g-2', '--commit', COMMIT, '--aus', teile]).status, 2, 'unbekannter Teil: Exit 2');
+  pruefeGleich(lauf([stand, '--teil', 'g-1', '--aus', teile]).status, 2, 'Teil ohne Commit: Exit 2');
+  pruefeGleich(lauf(['--zusammen', teile, '--commit', 'kurz', '--aus', zus]).status, 2, 'kurzer Commit: Exit 2');
+});
+
+test('Workflow muster-anker-stufe1.yml: alle Teile, Rohdaten über SHA-256, Commit des Laufs', () => {
+  const w = fs.readFileSync(path.join(root, '.github/workflows/muster-anker-stufe1.yml'), 'utf8');
+  const matrix = (/teil: \[([^\]]+)\]/.exec(w) || [])[1] || '';
+  identisch(matrix.split(',').map(x => x.trim()).filter(Boolean), require('../auswertung/muster-anker-pass').TEILE, 'Matrix = alle 24 Teile');
+  const roh = path.join(root, 'docs/daten/netz-zugkontext/lauf1/rohdaten.tar.gz');
+  const sha = (/ROHDATEN_SHA256: ([0-9a-f]{64})/.exec(w) || [])[1];
+  pruefeGleich(sha, crypto.createHash('sha256').update(fs.readFileSync(roh)).digest('hex'), 'SHA-256 der Rohdaten im Workflow stimmt');
+  pruefe(/--teil "\$TEIL" --commit "\$GITHUB_SHA"/.test(w) && /--zusammen teile --commit "\$GITHUB_SHA"/.test(w), 'beide Schritte mit dem Commit des Laufs');
+  pruefe(/\|\| status=\$\?/.test(w) && /workflow_dispatch:/.test(w) && !/ubuntu-latest/.test(w), 'Exit abgefangen, nur manuell, Runner gepinnt');
+});
+
 laufeTests('Musteranker nach Gegnerpass').then(ok => process.exit(ok ? 0 : 1));
