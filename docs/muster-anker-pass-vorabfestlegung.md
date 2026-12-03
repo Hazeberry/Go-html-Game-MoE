@@ -137,3 +137,22 @@ erfasst mit demselben Protokoll, an wie vielen Passstellungen die Musterwertung 
 - Die Stellungen stammen aus Partien von Schalter 0; wie die Partien mit Schalter 1 weiterliefen, sagt erst Stufe 2.
 - Ob der Distanzschlüssel nach einem Pass in den Lehrdaten selbst sinnvoll ist (`l:keiner` hat dort einen eigenen Wert),
   prüft diese Festlegung nicht; sie gleicht nur das Spiel an das Training an.
+
+## Nachtrag zur Umsetzung (03.12.2026)
+
+Der Schalter liest `gegnerPasste` für die Dauer von `getAIMove`. Der Harness gibt das Merkmal auch an der Grenze einer
+Paareröffnung weiter und erhält bei Schalter 0 die bisherige `params_hash`-Kennung. `gnugo-duell.js --muster-anker-protokoll`
+schreibt je Partie die Musteraufrufe mit Zugnummer, Farbe und Ankerunterschied.
+
+Für Stufe 1 liest `auswertung/muster-anker-pass.js` die Arm-D-Teile aus dem im Rohdatenarchiv enthaltenen Ordner
+`stand/`. Jeder Zugvergleich verwendet den Seed `Partienummer × 1000 + mc`, gegen Fuego mit einem Zusatz von
+1.000.000. Die Rangliste und die Passschwelle werden unmittelbar vor dem Pass-Check erfasst. Die Wurzelmenge besteht
+aus den tatsächlich an die MCTS-Wurzel übernommenen Zügen. Passt die KI vor dem Aufbau der Wurzel, ist diese Menge leer.
+Die dabei verwendete Score-Schwelle wird nach der Musterwertung geprüft.
+
+```sh
+node auswertung/muster-anker-pass.js stand --aus ergebnisse
+```
+
+Das Werkzeug schreibt `ergebnis.json` und `bericht.md`. Die Tests verwenden synthetische Partien. Die Archivrechnung
+steht aus.
