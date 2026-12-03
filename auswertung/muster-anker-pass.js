@@ -1,24 +1,33 @@
 // Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 /* Stufe 1 aus docs/muster-anker-pass-vorabfestlegung.md.
-   Aufruf nach Freigabe: node auswertung/muster-anker-pass.js <entpacktes stand/> --aus <verzeichnis> */
+   Aufruf nach Freigabe:
+     node auswertung/muster-anker-pass.js <entpacktes stand/> --aus <verzeichnis>               (alles in einem Lauf)
+   In GitHub Actions aufgeteilt (Workflow muster-anker-stufe1.yml):
+     node auswertung/muster-anker-pass.js <stand/> --teil <g|f>-<von> --commit <sha> --aus <dir>  (ein Teil, teil-<g>-<von>.json)
+     node auswertung/muster-anker-pass.js --zusammen <dir> --commit <sha> --aus <dir>             (alle Teile, Bericht)
+   Die Wiederholungsprobe nimmt je Teil jede zehnte Stellung; so rechnen beide Wege dieselben Stellungen doppelt. */
 'use strict';
 const fs = require('fs'), path = require('path');
 const {ladeKI} = require('../tests/rahmen');
 const {cpIntervall, leseJsonl, mulberry32, vonGtp} = require('./endspiel/passregel-lib');
 const {SEED, N, GEGNER, KI} = require('./netz-zugkontext/bericht');
+const {bloecke} = require('./netz-zugkontext/meta');
+
+const vonListe = g => Array.from({length: GEGNER[g].teile}, (_, k) => 1 + k * GEGNER[g].je);
+const TEILE = Object.keys(GEGNER).flatMap(g => vonListe(g).map(von => `${g}-${von}`));
+
+function leseTeil(ordner, gegner, von) {
+  const {je} = GEGNER[gegner], datei = `${gegner}-D-${von}.jsonl`;
+  const zeilen = leseJsonl(path.join(ordner, datei));
+  const nummern = zeilen.map(p => p.nr).sort((a, b) => a - b);
+  if (nummern.length !== je || nummern.some((nr, i) => nr !== von + i))
+    throw new Error(`${datei}: Partien ${von} bis ${von + je - 1} fehlen oder sind doppelt/falsch zugeordnet`);
+  return zeilen.sort((a, b) => a.nr - b.nr);
+}
 
 function lesePartien(ordner, gegner) {
-  const {teile, je} = GEGNER[gegner], partien = [];
-  for (let teil = 0; teil < teile; teil++) {
-    const von = 1 + teil * je, datei = `${gegner}-D-${von}.jsonl`;
-    const zeilen = leseJsonl(path.join(ordner, datei));
-    const nummern = zeilen.map(p => p.nr).sort((a, b) => a - b);
-    if (nummern.length !== je || nummern.some((nr, i) => nr !== von + i))
-      throw new Error(`${datei}: Partien ${von} bis ${von + je - 1} fehlen oder sind doppelt/falsch zugeordnet`);
-    partien.push(...zeilen);
-  }
-  return partien.sort((a, b) => a.nr - b.nr);
+  return vonListe(gegner).flatMap(von => leseTeil(ordner, gegner, von)).sort((a, b) => a.nr - b.nr);
 }
 
 function pruefeArmD(p, gegner) {
@@ -139,28 +148,41 @@ function zusammenfassen(partien, abbrueche) {
   };
 }
 
-function auswerten(E, ordner) {
-  const daten = Object.fromEntries(Object.keys(GEGNER).map(g => [g, lesePartien(ordner, g)]));
-  for (const [g, partien] of Object.entries(daten)) for (const p of partien) {
+/* Ein Teil (eine Datei <g>-D-<von>.jsonl): prüfen, nachspielen, vergleichen. Wirft bei jedem Verstoß gegen §4. */
+function teilAuswerten(E, ordner, g, von) {
+  const partien = leseTeil(ordner, g, von);
+  for (const p of partien) {
     try { pruefeArmD(p, g); } catch (e) { throw new Error(`${GEGNER[g].name}, Partie ${p.nr}: ${e.message}`); }
   }
   Object.assign(E.PARAMS, KI.D, {adaptiveBudgetEnabled: 0, vorgabeSteine: 0});
+  const ausgewertet = [], abbrueche = [];
+  let stellung = 0;
+  for (const p of partien) {
+    if (p.abgebrochen) { abbrueche.push({nr: p.nr, grund: p.abgebrochen}); continue; }
+    const stellungen = [];
+    try {
+      passStellungen(E, p, s => {
+        const seed = p.nr * 1000 + s.mc + (g === 'f' ? 1000000 : 0);
+        try { stellungen.push(vergleiche(E, s, seed, ++stellung % 10 === 0)); }
+        catch (e) { throw new Error(`Zug ${s.mc}: ${e.message}`); }
+      });
+    } catch (e) { throw new Error(`${GEGNER[g].name}, Partie ${p.nr}: ${e.message}`); }
+    ausgewertet.push({nr: p.nr, stellungen});
+  }
+  return {gegner: g, von, partien: ausgewertet, abbrueche};
+}
+
+/* Alle Teile zusammenführen: jeder Teil genau einmal, Nenner, Schwelle. */
+function ausTeilen(teile) {
+  const namen = teile.map(t => `${t.gegner}-${t.von}`);
+  const fehlt = TEILE.filter(n => !namen.includes(n)), doppelt = namen.filter((n, i) => namen.indexOf(n) !== i);
+  const fremd = namen.filter(n => !TEILE.includes(n));
+  if (fehlt.length || doppelt.length || fremd.length)
+    throw new Error(`Teile: ${fehlt.length} fehlen (${fehlt.join(', ')}), doppelt ${doppelt.join(', ') || '–'}, fremd ${fremd.join(', ') || '–'}`);
   const gegner = {};
-  for (const [g, partien] of Object.entries(daten)) {
-    const ausgewertet = [], abbrueche = [];
-    let stellung = 0;
-    for (const p of partien) {
-      if (p.abgebrochen) { abbrueche.push({nr: p.nr, grund: p.abgebrochen}); continue; }
-      const stellungen = [];
-      try {
-        passStellungen(E, p, s => {
-          const seed = p.nr * 1000 + s.mc + (g === 'f' ? 1000000 : 0);
-          try { stellungen.push(vergleiche(E, s, seed, ++stellung % 10 === 0)); }
-          catch (e) { throw new Error(`Zug ${s.mc}: ${e.message}`); }
-        });
-      } catch (e) { throw new Error(`${GEGNER[g].name}, Partie ${p.nr}: ${e.message}`); }
-      ausgewertet.push({nr: p.nr, stellungen});
-    }
+  for (const g of Object.keys(GEGNER)) {
+    const eigene = teile.filter(t => t.gegner === g).sort((a, b) => a.von - b.von);
+    const ausgewertet = eigene.flatMap(t => t.partien), abbrueche = eigene.flatMap(t => t.abbrueche);
     const summe = zusammenfassen(ausgewertet, abbrueche);
     if (summe.nenner !== N - (g === 'g' ? 1 : 0)) throw new Error(`falscher Nenner für ${GEGNER[g].name}`);
     gegner[g] = {summe, partien: ausgewertet};
@@ -169,10 +191,29 @@ function auswerten(E, ordner) {
   return {gueltig: true, schwelleErreicht, gegner};
 }
 
+function auswerten(E, ordner) {
+  return ausTeilen(TEILE.map(n => { const [g, von] = n.split('-'); return teilAuswerten(E, ordner, g, +von); }));
+}
+
+/* Teil-Ergebnisse aus <ordner>/teil-*.json zusammenführen; jeder Teil gültig, mit dem verlangten Commit und denselben
+   Engine-Blöcken. */
+function zusammen(ordner, commit) {
+  const dateien = fs.readdirSync(ordner).filter(d => /^teil-[gf]-\d+\.json$/.test(d)).sort();
+  const teile = dateien.map(d => JSON.parse(fs.readFileSync(path.join(ordner, d), 'utf8')));
+  const schlecht = teile.filter(t => !t.gueltig);
+  if (schlecht.length) throw new Error(schlecht.map(t => `Teil ${t.teil}: ${t.grund}`).join('; '));
+  const andererCommit = teile.filter(t => t.commit !== commit);
+  if (andererCommit.length) throw new Error(`Teil ${andererCommit.map(t => t.teil).join(', ')} trägt einen anderen Commit als ${commit}`);
+  const b = new Set(teile.map(t => JSON.stringify(t.bloecke)));
+  if (b.size > 1) throw new Error('Teile mit verschiedenen Engine-Blöcken');
+  const e = ausTeilen(teile.map(t => t.ergebnis));
+  return {...e, commit, bloecke: teile.length ? teile[0].bloecke : null};
+}
+
 function bericht(e) {
   if (!e.gueltig) return `# Musteranker nach Gegnerpass\n\n## KEIN URTEIL\n\n${e.grund}\n`;
   const prozent = (k, n) => n ? (100 * k / n).toFixed(1).replace('.', ',') + ' %' : '–';
-  const zeilen = ['# Musteranker nach Gegnerpass · Stufe 1', '', 'Gültig.',
+  const zeilen = ['# Musteranker nach Gegnerpass · Stufe 1', '', 'Gültig.' + (e.commit ? ` Commit \`${e.commit}\`.` : ''),
     '', '| Gegner | Partien mit Änderung | Anteil (95 %-Intervall) | Geänderte Entscheidungen | Pass → Stein | Stein → Pass | Anderer Stein | Alter Bester rangiert tiefer | MCTS-Wurzelmenge geändert | Ohne Musterwertung (D) | Treffer gegen Archiv (D) |',
     '|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|'];
   for (const [g, {summe: s}] of Object.entries(e.gegner)) {
@@ -187,13 +228,34 @@ function bericht(e) {
 }
 
 if (require.main === module) {
-  const [ordner, flag, aus, ...rest] = process.argv.slice(2);
-  if (!ordner || flag !== '--aus' || !aus || rest.length) {
-    console.error('Aufruf: node auswertung/muster-anker-pass.js <entpacktes stand/> --aus <verzeichnis>');
-    process.exit(2);
+  const a = process.argv.slice(2), opt = {};
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] === '--aus' || a[i] === '--teil' || a[i] === '--commit' || a[i] === '--zusammen') opt[a[i].slice(2)] = a[++i];
+    else if (!opt.stand) opt.stand = a[i];
+    else opt.fehler = a[i];
   }
+  const nutzung = () => {
+    console.error('Aufruf: node auswertung/muster-anker-pass.js <stand/> --aus <dir>\n'
+      + '        node auswertung/muster-anker-pass.js <stand/> --teil <g|f>-<von> --commit <sha> --aus <dir>\n'
+      + '        node auswertung/muster-anker-pass.js --zusammen <dir> --commit <sha> --aus <dir>');
+    process.exit(2);
+  };
+  if (opt.fehler || !opt.aus || (opt.zusammen ? opt.stand || opt.teil : !opt.stand)) nutzung();
+  if ((opt.teil || opt.zusammen) && !/^[0-9a-f]{40}$/.test(opt.commit || '')) nutzung();
+  if (opt.teil && !TEILE.includes(opt.teil)) { console.error(`--teil: unbekannt ${opt.teil} (${TEILE.join(', ')})`); process.exit(2); }
+  fs.mkdirSync(opt.aus, {recursive: true});
+  if (opt.teil) {
+    const [g, von] = opt.teil.split('-');
+    const teil = {teil: opt.teil, commit: opt.commit, bloecke: bloecke(fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'))};
+    try { Object.assign(teil, {gueltig: true, ergebnis: teilAuswerten(ladeKI({mitNetz: false}), opt.stand, g, +von)}); }
+    catch (fehler) { Object.assign(teil, {gueltig: false, grund: fehler.message}); }
+    fs.writeFileSync(path.join(opt.aus, `teil-${opt.teil}.json`), JSON.stringify(teil) + '\n');
+    console.log(teil.gueltig ? `Teil ${opt.teil}: ${teil.ergebnis.partien.length} Partien` : `Teil ${opt.teil}: KEIN URTEIL, ${teil.grund}`);
+    process.exit(teil.gueltig ? 0 : 1);
+  }
+  const aus = opt.aus;
   let e;
-  try { e = auswerten(ladeKI({mitNetz: false}), ordner); }
+  try { e = opt.zusammen ? zusammen(opt.zusammen, opt.commit) : auswerten(ladeKI({mitNetz: false}), opt.stand); }
   catch (fehler) { e = {gueltig: false, grund: fehler.message}; }
   fs.mkdirSync(aus, {recursive: true});
   fs.writeFileSync(path.join(aus, 'ergebnis.json'), JSON.stringify(e) + '\n');
@@ -203,4 +265,4 @@ if (require.main === module) {
   process.exitCode = e.gueltig ? 0 : 1;
 }
 
-module.exports = {lesePartien, passStellungen, befrage, vergleiche, zusammenfassen};
+module.exports = {lesePartien, passStellungen, befrage, vergleiche, zusammenfassen, teilAuswerten, ausTeilen, zusammen, TEILE};

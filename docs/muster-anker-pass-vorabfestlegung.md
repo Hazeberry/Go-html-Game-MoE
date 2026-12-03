@@ -156,3 +156,21 @@ node auswertung/muster-anker-pass.js stand --aus ergebnisse
 
 Das Werkzeug schreibt `ergebnis.json` und `bericht.md`. Die Tests verwenden synthetische Partien. Die Archivrechnung
 steht aus.
+
+## Nachtrag zum Workflow (03.12.2026)
+
+Stufe 1 läuft in GitHub Actions über `.github/workflows/muster-anker-stufe1.yml`, nur manuell und nur nach eigenem Go.
+Ein lokaler Zeitversuch ergab etwa 0,5 s je Zugvergleich. Daraus folgt eine Planschätzung von 3–5 Stunden für einen einzigen
+Job. Deshalb wird der Lauf in 24 Teile aufgeteilt: 16 Teile mit je 30 Partien gegen GNU Go und 8 Teile mit je 60 Partien
+gegen Fuego, entsprechend den Dateien in `stand/`.
+
+- Die Rohdaten sind über ihren SHA-256 gebunden (`8fea7271…cb498a`, wie in Nachtrag 4 der netzZugKontext-Messung). Stimmt
+  er nicht, bricht jeder Teil ab, und die Zusammenführung urteilt nicht.
+- Jeder Teil schreibt `teil-<g>-<von>.json` mit Commit, Engine-Blöcken (`meta.js`) und Ergebnis oder Grund.
+- `--zusammen` verlangt jeden der 24 Teile genau einmal, alle gültig, mit demselben Commit und denselben Engine-Blöcken.
+  Sonst ergibt sich KEIN URTEIL mit Grund, und der Lauf wird rot. Nenner und Schwelle (§4) bleiben unverändert.
+- Die Wiederholung jeder zehnten Stellung (§4) wird je Teil gezählt, nicht mehr über den ganzen Lauf. Eine andere
+  Teilung wählt deshalb andere wiederholte Stellungen. Die Prüfung bleibt gleich streng, nur ihre Stichprobe verschiebt sich.
+- Der Test prüft an synthetischen Partien, dass 24 Teile und ein einzelner Lauf dieselben Summen ergeben.
+- Ergebnisse landen auf dem Branch `ergebnisse/muster-anker-stufe1-lauf<N>` unter
+  `docs/daten/muster-anker-pass/stufe1-lauf<N>/`.

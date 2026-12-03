@@ -1,0 +1,134 @@
+# Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+name: Musteranker Stufe 1
+
+# Manueller Lauf aus docs/muster-anker-pass-vorabfestlegung.md §4: statischer Vergleich musterAnkerPass 0 gegen 1 auf
+# allen Passstellungen von Arm D aus Lauf 1 der netzZugKontext-Messung (docs/daten/netz-zugkontext/lauf1/). Keine
+# Partien, nur Stellungen aus dem Archiv.
+#
+# Ablauf:
+#   teile      je Gegner und Teil ein Job (GNU Go 16, Fuego 8), auswertung/muster-anker-pass.js --teil
+#   ergebnis   alle Teile zusammenführen (--zusammen, Commit dieses Laufs), Bericht, Branch
+#              ergebnisse/muster-anker-stufe1-lauf<N>; bei KEIN URTEIL wird der Job nach dem Sichern rot.
+#
+# Die Rohdaten sind über ihren SHA-256 gebunden (Nachtrag 4 der netzZugKontext-Messung).
+
+# Keine Eingaben: Daten und Bedingungen stehen in der Vorabfestlegung.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: muster-anker-stufe1
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  ROHDATEN: docs/daten/netz-zugkontext/lauf1/rohdaten.tar.gz
+  ROHDATEN_SHA256: 8fea727169e623464c2310e327d13c0091157d4ec5f5a7c43a338d4160cb498a
+
+# Ubuntu 24.04 wie alle Messungen.
+jobs:
+  teile:
+    name: Teil ${{ matrix.teil }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: [g-1, g-31, g-61, g-91, g-121, g-151, g-181, g-211, g-241, g-271, g-301, g-331, g-361, g-391, g-421, g-451,
+               f-1, f-61, f-121, f-181, f-241, f-301, f-361, f-421]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Rohdaten prüfen und entpacken
+        run: |
+          set -euo pipefail
+          echo "$ROHDATEN_SHA256  $ROHDATEN" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/lauf1"
+          tar -xzf "$ROHDATEN" -C "$RUNNER_TEMP/lauf1"
+
+      - name: Teil rechnen
+        env:
+          TEIL: ${{ matrix.teil }}
+        run: |
+          status=0
+          node auswertung/muster-anker-pass.js "$RUNNER_TEMP/lauf1/stand" --teil "$TEIL" --commit "$GITHUB_SHA" --aus teile || status=$?
+          # Das Teil-Ergebnis wird auch bei KEIN URTEIL gesichert; die Zusammenführung nennt den Grund.
+          echo "Teil $TEIL: Exit $status"
+
+      - name: Teil sichern
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: teil-${{ matrix.teil }}
+          path: teile/
+          if-no-files-found: warn
+          retention-days: 90
+
+  ergebnis:
+    name: Bericht und Ergebnisbranch
+    needs: [teile]
+    # Auch wenn ein Teil scheitert: Die Zusammenführung nennt, was fehlt, und urteilt dann nicht (KEIN URTEIL).
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # Nur dieser Job schreibt ins Repo, und nur auf einen neuen Branch.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: teil-*
+          path: teile
+          merge-multiple: true
+
+      - name: Bericht
+        id: bericht
+        run: |
+          status=0
+          mkdir -p teile ergebnisse
+          node auswertung/muster-anker-pass.js --zusammen teile --commit "$GITHUB_SHA" --aus ergebnisse || status=$?
+          tar -czf ergebnisse/teile.tar.gz teile
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+
+      - name: Ergebnisbranch
+        env:
+          LAUF: ${{ github.run_number }}
+          LAUF_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          zweig="ergebnisse/muster-anker-stufe1-lauf${LAUF}"
+          ziel="docs/daten/muster-anker-pass/stufe1-lauf${LAUF}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$zweig"
+          mkdir -p "$ziel"
+          cp -r ergebnisse/. "$ziel/"
+          git add "$ziel"
+          git commit -q -m "Musteranker Stufe 1: Ergebnisse von Lauf ${LAUF}" \
+                     -m "Workflow-Lauf ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${LAUF_ID}"
+          git push origin "$zweig"
+          echo "Ergebnisse auf Branch \`$zweig\` unter \`$ziel\`" >> "$GITHUB_STEP_SUMMARY"
+          [ -f ergebnisse/bericht.md ] && cat ergebnisse/bericht.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Gültigkeit
+        env:
+          STATUS: ${{ steps.bericht.outputs.status }}
+        run: |
+          if [ "$STATUS" != 0 ]; then echo "::error::KEIN URTEIL (Exit $STATUS, Grund in bericht.md)"; exit 1; fi
