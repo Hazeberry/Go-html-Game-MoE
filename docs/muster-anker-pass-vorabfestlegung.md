@@ -204,3 +204,149 @@ Werkzeug scheitert er an Partie 301, mit dem neuen bestehen alle vier. Weitere P
 Abbruch eines Teils wurden in Lauf 1 nicht erreicht; ob sie sich nachspielen lassen, zeigt erst der nächste Lauf.
 Nenner, Schwelle und Endpunkt bleiben unverändert. Der nächste Lauf ist Lauf 2 auf neuem Commit und braucht ein
 eigenes Go.
+
+## Nachtrag: Ergebnis von Stufe 1, Lauf 2 (03.12.2026)
+
+Lauf 2 ([Run 47126092312](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/47126092312), Commit `cb6b8daa`,
+nach Hazeberrys Go, 14:23 bis 14:37 UTC) ist **gültig**. Alle 24 Teile und die Zusammenführung liefen grün. Die Daten
+liegen unter `docs/daten/muster-anker-pass/stufe1-lauf2/` (`bericht.md`, `ergebnis.json`, `teile.tar.gz`), die des
+ungültigen Laufs 1 unter `stufe1-lauf1/`.
+
+**Endpunkt:** Partien mit mindestens einer geänderten Entscheidung zwischen Schalter 0 und 1.
+
+| Gegner | Partien | Anteil [95 % Clopper-Pearson] |
+|---|---:|---|
+| GNU Go | 428/479 | 89,4 % [86,2; 92,0] |
+| Fuego | 437/480 | 91,0 % [88,1; 93,4] |
+
+GNU-Go-Partie 391 ist ausgenommen, weil sie in Lauf 1 der netzZugKontext-Messung durch einen Absturz von GNU Go abbrach.
+**Die Schwelle von 10 % ist gegen beide Gegner erreicht.** Nach §4 schlage ich deshalb die Spielmessung vor; das ist
+Stufe 2, festgelegt im folgenden Nachtrag.
+
+**Beschreibend, je Passstellung:**
+
+| | GNU Go | Fuego |
+|---|---:|---:|
+| Passstellungen | 8148 | 13238 |
+| geänderte Entscheidungen | 2912 (35,7 %) | 3130 (23,6 %) |
+| davon Pass → Stein | 33 | 157 |
+| davon Stein → Pass | 65 | 177 |
+| davon anderer Stein | 2814 | 2796 |
+| bisher bester Kandidat unter Schalter 1 nicht mehr auf Rang 1 | 1882 | 2355 |
+| MCTS-Wurzelmenge geändert | 6413 | 6700 |
+| Musterwertung lief nicht (Schalter 0) | 2 | 2 |
+| Schalter 0 trifft den archivierten Zug | 5778 (70,9 %) | 10723 (81,0 %) |
+
+Stellungen innerhalb einer Partie hängen voneinander ab, deshalb gibt es auf Stellungsebene keine Intervalle.
+Schalter 0 trifft den archivierten Zug nicht immer, weil jede Stellung frisch gerechnet wird: mit eigenem Seed und
+ohne den wiederverwendeten Suchbaum (§4, Rekonstruktion). Das schwächt den gepaarten Vergleich nicht ab, denn beide
+Varianten rechnen auf demselben Zustand mit demselben Seed. Die Kontrolle mit und ohne `gegnerPasste` bei Schalter 0
+und die Wiederholung jeder zehnten Stellung blieben ohne Befund, sonst wäre der Lauf ungültig.
+
+**Einordnung:** Der Schalter ändert in rund 90 % der Partien mindestens eine Entscheidung nach einem Gegnerpass. Meist
+wählt er einen anderen Stein, selten wechselt er zwischen Pass und Stein. Ob das die Partien besser oder schlechter
+macht, sagt Stufe 1 nicht (§7). Bei `netzZugKontext` änderte sich in über 90 % der Paare ein Zug, das Ergebnis aber nur
+in 3 und 22 Paaren. **Hypothese, nicht gemessen:** Der große Ankerabstand (594,8 bei `musterGewicht` 200, §1)
+verschiebt die Musterwertung nach einem Pass so stark, dass sich meist schon die Wurzelmenge ändert.
+
+## Nachtrag: Festlegung von Stufe 2 (03.12.2026)
+
+Dieser Nachtrag füllt §5 aus. Aufbau, Endpunkt und Gültigkeit folgen der netzZugKontext-Messung
+(`docs/netz-zugkontext-messung-vorabfestlegung.md` §4 bis §7), soweit hier nichts anderes steht.
+
+### Arme und Bedingungen
+
+| Arm | `--ki` | Partien je Gegner |
+|---|---|---:|
+| **D** | – (`musterAnkerPass` 0, Default) | 480 |
+| **A1** | `musterAnkerPass=1` | 480 |
+
+- Ohne Vorgabe, Komi 7,5, Farben wechseln je Partie (gerade Nummer: KI Schwarz). 120 Simulationen, Aufgabe der KI aus,
+  der Gegner gibt nicht auf, bis 600 Züge. GNU Go Stufe 1 zählt am Ende nach Fläche.
+- **Gegner g:** GNU Go Stufe 1, 16 Teile zu 30 Partien.
+- **Gegner f:** Fuego (SVN r2038) mit 100 Spielen je Zug, 8 Teile zu 60 Partien. GNU Go spielt mit und zählt.
+- **Seed 242.** Laut Suche in Workflows, Skripten und Docs ist er bisher nicht benutzt. Gleicher Seed heißt: je
+  Partienummer derselbe Zufall der KI.
+- Beide Arme schreiben das Musterprotokoll (`--muster-anker-protokoll`, Messmittel, ändert keinen Zug; Test
+  „Duell“ in `tests/muster-anker-pass.js`).
+- **Selbstspiel, beschreibend:** A1 gegen D mit `ab-harness.js`, beide 120 Simulationen, ohne Aufgabe, bis 600 Züge,
+  Farben im Wechsel, 360 Partien in 12 Teilen zu 30, Seeds 20262901 + k − 1.
+- **Engine:** die `index.html` des Commits, auf dem der Lauf startet. Commit und Prüfsummen der Engine-Blöcke stehen in
+  jedem Teilergebnis, und der Bericht verlangt sie mit `--commit`.
+
+### Endpunkt und Entscheidung, vorab festgelegt
+
+**Hauptwert: die gepaarte Siegbilanz je Gegner**, gepaart nach Partienummer.
+
+- d₁: A1 gewinnt, D verliert. d₀: D gewinnt, A1 verliert.
+- Test: exakter McNemar, also der zweiseitige Binomialtest von d₁ gegen d₀ mit p = ½.
+- **α = 0,025 je Gegner** (Bonferroni für zwei Gegner).
+- Dazu Clopper-Pearson (97,5 %) für d₁ / (d₁ + d₀) und die Zahl der konkordanten Paare.
+
+| Ergebnis | Folge |
+|---|---|
+| A1 gegen beide Gegner signifikant besser | „Schalter 1 ist stärker“ belegt; ich schlage vor, den Default auf 1 zu setzen (eigene Festlegung, Hazeberry entscheidet) |
+| A1 gegen einen Gegner signifikant besser, gegen den anderen nicht signifikant schlechter | belegt gegen diesen Gegner; Vorschlag wie oben, mit dieser Einschränkung |
+| D gegen mindestens einen Gegner signifikant besser | Befund „Schalter 1 kostet Spielstärke“; der Default bleibt 0 |
+| sonst | „keine Wirkung nachgewiesen“; das Intervall nennt, welche Anteile ausgeschlossen sind. Kein „wirkungslos“ |
+
+Die Messung ändert den Default nicht selbst.
+
+**Nebenwerte, beschreibend:**
+- Endstand A1 − D nach GNU Gos Zählung je Gegner: Mittel, SD, 97,5-%-t-Intervall und exakter Vorzeichentest der von 0
+  verschiedenen Differenzen. Dasselbe je Farbe der KI.
+- Siege beider Arme.
+- Selbstspiel: Siegrate von A1 gegen D mit Clopper-Pearson (95 %).
+
+**Protokoll der ersten Unterschiede**, je Paar:
+- erster echter Gegnerpass vor einem Zug der KI (aus der Zugfolge);
+- erste Musterwertung mit verschiedenen Ankern (Eintrag „verschieden“ im Musterprotokoll);
+- erster verschiedener Zug;
+- Anteil der Paare mit Gegnerpass, mit „verschieden“, mit verschiedenem Zug und mit verschiedenem Ergebnis.
+
+### Auflösung
+
+Wie dort §6: Die Kraft hängt nur an n_d = d₁ + d₀. Der zweiseitige exakte Test zu α = 0,025 braucht bei n_d = 20
+mindestens 16 zu 4, bei n_d = 40 mindestens 28 zu 12 und bei n_d = 80 mindestens 51 zu 29. Stufe 1 lässt ein größeres
+n_d erwarten als bei `netzZugKontext` (Hypothese). Eine Vorhersage mache ich nicht, denn auch dort änderte sich in über
+90 % der Paare ein Zug.
+
+### Gültigkeit
+
+Es gibt nur zwei Zustände. **Ungültig** heißt Bericht „KEIN URTEIL“ mit Grund, und der Lauf wird rot. Ungültig ist der
+Lauf, wenn:
+
+1. ein Teil fehlt, doppelt ist, nicht genau die erwarteten Partienummern enthält oder einen anderen Seed, ein anderes
+   `--ki` oder einen anderen Commit trägt;
+2. die **Probe** (§5) scheitert. Das ist der Fall, wenn
+   - sich die Zugfolgen von D und A1 vor dem ersten Eintrag „verschieden“ unterscheiden,
+   - ein Paar ohne solchen Eintrag nicht Zug für Zug und im Endstand gleich ist,
+   - die Musterprotokolle beider Arme vor dem ersten verschiedenen Zug auseinandergehen, oder
+   - ein Eintrag „verschieden“ an einer Stelle steht, an der der Gegner nicht unmittelbar vorher gepasst hat;
+3. mehr als 5 % der Paare eines Gegners abgebrochen sind oder am Zuglimit enden. Solche Paare fallen samt Partner
+   heraus; bis 5 % nennt der Bericht ihre Zahl.
+
+Kein Teil wird nachgespielt, um ein Ergebnis zu ändern. Ein technischer Abbruch darf einmal identisch wiederholt werden.
+
+**Kontrolle, beschreibend:** D gegen GNU Go mit Seed 241, Partien 1 bis 20, verglichen mit Arm D aus Lauf 1 der
+netzZugKontext-Messung. Erwartet ist Zug für Zug Gleichheit, weil `index.html` bei Schalter 0 seitdem bitgleich ist
+(Umsetzung, Test „Schalter 0 ist bitgleich“). Eine Abweichung macht den Lauf nicht ungültig; der Nachtrag nennt sie.
+
+### Ablauf und Dauer
+
+1. **Umsetzung**, eigenes Go, eigener PR. Dazu gehören:
+   - ein Arm-Skript für D und A1;
+   - der Workflow `muster-anker-stufe2.yml` mit Seed 242, Kontrolle und Selbstspiel;
+   - die Auswertung nach diesem Nachtrag, angelehnt an `auswertung/netz-zugkontext/bericht.js`, mit Probe aus dem
+     Musterprotokoll und Prüfung der Partienummern je Teil;
+   - Tests, darunter eine Attrappe, an der die Probe grün und bei einem früheren Unterschied rot ist.
+2. **Messlauf**, eigenes Go, in GitHub Actions. Dauer als Annahme: Lauf 1 der netzZugKontext-Messung hatte denselben
+   Aufbau und brauchte rund 1¼ Stunden (23:04 bis 00:20 UTC, 62 Jobs). Für Stufe 2 erwarte ich Ähnliches; gemessen ist
+   das nicht.
+3. **Auswertung** als Nachtrag hier, Rohdaten unter `docs/daten/muster-anker-pass/stufe2-lauf<N>/`.
+
+### Grenzen
+
+- Gemessen wird nur gegen GNU Go Stufe 1 und schwaches Fuego bei 120 Simulationen. Ob sich ein Ergebnis auf Menschen
+  oder mehr Suche überträgt, ist offen.
+- Stellungen nach einem Gegnerpass sind meist Endspiel. Eine Wirkung zeigt sich, wenn überhaupt, vor allem dort.
