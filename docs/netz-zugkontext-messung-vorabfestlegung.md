@@ -261,6 +261,14 @@ obwohl Regel 1 für jeden Teil gilt; für die Kontrolle ebenso wenig Seed und Ar
   Modus `standard`, `commit` des Laufs, `abgeschlossen`, Partien genau 1 bis 30. Kontrolle: Partien 1 bis 20, je Seed
   226·100000 + Nummer und `--ki` von Z0; fehlt die Datei, Regel 1.
 
+**Zwei weitere Fehler (Hinweise von Hazeberry, im selben PR behoben):**
+- *Fehlende Zugfolgen fielen still heraus.* Ein regulärer Datensatz ohne `zuege` wurde in der Paarprüfung übergangen,
+  ohne Grund: Nach dem Entfernen von `zuege` aus 25 Datensätzen meldete der Bericht 455 von 480 Paaren, null Ausfälle
+  und „gültig“. Jetzt ist ein Datensatz ohne Zugfolge ein Verstoß gegen Regel 1, und jedes vorhandene Paar muss
+  ausgewertet oder ausgefallen sein; sonst nennt der Bericht die nicht geprüften Paare unter Regel 1.
+- *Ein Abbruch in der Kontrolle ließ den Bericht abstürzen* (Vergleich mit dem Archiv ohne Zugfolge). Jetzt zählt eine
+  abgebrochene oder unlesbare Kontrollpartie als nicht gleich, mit Grund im Bericht; die Kontrolle bleibt beschreibend.
+
 **Offen gelegt:** Der Bericht von Lauf 1 zeigt unter „nur zur Fehlersuche“ bereits Zahlen; ich habe sie gesehen. Die
 Korrektur hängt nicht von ihnen ab, sie setzt die vorab festgelegten Regeln 1 und 4 um. Für die Seed-Prüfung habe ich
 die Kennung der zwölf Selbstspiel-Teile von Lauf 1 angesehen (Seeds 20262801 bis 20262812, abgeschlossen, je 30

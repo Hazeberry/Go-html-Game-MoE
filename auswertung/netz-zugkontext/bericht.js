@@ -89,6 +89,7 @@ function bewerte(ordner, commit, archivPfad) {
       if (!gleichKi(r.ki, KI[a])) gruende.push(`Regel 1: ${GEGNER[o].name} Arm ${a} Partie ${r.nr}: --ki ${JSON.stringify(r.ki)} statt ${JSON.stringify(KI[a])}`);
       if (r.wirFarbe !== (r.nr % 2 === 0 ? 'S' : 'W')) gruende.push(`Regel 1: ${GEGNER[o].name} Arm ${a} Partie ${r.nr}: Farbe passt nicht zur Nummer`);
       if (!Array.isArray(r.netzProtokoll)) gruende.push(`Regel 1: ${GEGNER[o].name} Arm ${a} Partie ${r.nr}: kein Netzprotokoll`);
+      if (!Array.isArray(r.zuege)) gruende.push(`Regel 1: ${GEGNER[o].name} Arm ${a} Partie ${r.nr}: keine Zugfolge`);
       else if (r.netzProtokoll.some(e => e.zk !== 1)) gruende.push(`Regel 1: ${GEGNER[o].name} Arm ${a} Partie ${r.nr}: Netzprotokoll ohne zugKontext`);
     }
     const fehlt = []; for (let nr = 1; nr <= N; nr++) if (!m.has(nr)) fehlt.push(nr);
@@ -116,14 +117,15 @@ function bewerte(ordner, commit, archivPfad) {
   const je = {};
   for (const o of Object.keys(GEGNER)) {
     const D = daten[o + 'D'], Z = daten[o + 'Z0'];
-    const e = {paare: 0, ausgefallen: 0, abgebrochen: 0, d1: 0, d0: 0, beideGewonnen: 0, beideVerloren: 0, diffs: [], diffsS: [], diffsW: [],
+    const e = {paare: 0, ausgefallen: 0, abgebrochen: 0, ungeprueft: 0, d1: 0, d0: 0, beideGewonnen: 0, beideVerloren: 0, diffs: [], diffsS: [], diffsW: [],
                siegeD: 0, siegeZ0: 0, mitGelegenheit: 0, mitEingabe: 0, mitZug: 0, mitEndstand: 0, mitErgebnis: 0,
                gelegenheiten: 0, gelegenheitenOhneNetz: 0, ersteEingabe: [], ersterZug: []};
     for (let nr = 1; nr <= N; nr++) {
       const a = D.get(nr), b = Z.get(nr);
       if (!a || !b) continue;                                     /* fehlt: Regel 1 */
       if (a.abgebrochen || b.abgebrochen) { e.ausgefallen++; e.abgebrochen++; continue; }   /* Regel 4, samt Partner */
-      if (!Array.isArray(a.zuege) || !Array.isArray(b.zuege) || !Array.isArray(a.netzProtokoll) || !Array.isArray(b.netzProtokoll)) continue;
+      /* Unvollständiger Datensatz: schon unter Regel 1 gemeldet; hier nicht still übergehen, sondern als nicht geprüft zählen */
+      if (!Array.isArray(a.zuege) || !Array.isArray(b.zuege) || !Array.isArray(a.netzProtokoll) || !Array.isArray(b.netzProtokoll)) { e.ungeprueft++; continue; }
       const kz = ersterZug(a, b);
       const eD = a.netzProtokoll.find(x => x.v === 1), eZ = b.netzProtokoll.find(x => x.v === 1);
       /* Probe (Regel 2) */
@@ -159,6 +161,10 @@ function bewerte(ordner, commit, archivPfad) {
       e.diffs.push(d); (a.wirFarbe === 'S' ? e.diffsS : e.diffsW).push(d);
     }
     if (e.ausgefallen > AUSFALL_MAX * N) gruende.push(`Regel 4: ${GEGNER[o].name}: ${e.ausgefallen} von ${N} Paaren abgebrochen oder am Zuglimit (höchstens ${Math.floor(AUSFALL_MAX * N)})`);
+    /* Jedes Paar ist ausgewertet, ausgefallen oder fehlt (Regel 1); nichts fällt still heraus. */
+    const vorhanden = Array.from({length: N}, (_, i) => i + 1).filter(nr => D.get(nr) && Z.get(nr)).length;
+    if (e.paare + e.ausgefallen + e.ungeprueft !== vorhanden || e.ungeprueft > 0)
+      gruende.push(`Regel 1: ${GEGNER[o].name}: ${e.ungeprueft} Paare ohne Zugfolge oder Protokoll nicht geprüft (${e.paare} ausgewertet, ${e.ausgefallen} ausgefallen, ${vorhanden} vorhanden)`);
     e.abbrueche = [];
     for (let nr = 1; nr <= N; nr++) for (const [arm, m] of [['D', D], ['Z0', Z]]) { const r = m.get(nr); if (r && r.abgebrochen) e.abbrueche.push({nr, arm, grund: String(r.abgebrochen).slice(0, 120)}); }
     const nd = e.d1 + e.d0;
@@ -221,11 +227,14 @@ function bewerte(ordner, commit, archivPfad) {
       const am = new Map(arch.map(r => [r.nr, r]));
       const vergleich = k.filter(r => r.nr >= 1 && r.nr <= 20).map(r => {
         const x = am.get(r.nr);
-        return {nr: r.nr, gleich: !!x && JSON.stringify(x.zuege) === JSON.stringify(r.zuege) && x.endstand === r.endstand,
-                ersterZug: x ? ersterZug(x, r) : null};
+        /* Abbruch oder fehlende Zugfolge (in der Kontrolle oder im Archiv): nicht gleich, ohne ersten Zug */
+        const lesbar = !!x && !r.abgebrochen && Array.isArray(r.zuege) && Array.isArray(x.zuege);
+        return {nr: r.nr, gleich: lesbar && JSON.stringify(x.zuege) === JSON.stringify(r.zuege) && x.endstand === r.endstand,
+                ersterZug: lesbar ? ersterZug(x, r) : null,
+                grund: !x ? 'nicht im Archiv' : r.abgebrochen ? 'abgebrochen: ' + String(r.abgebrochen).slice(0, 80) : !lesbar ? 'ohne Zugfolge' : null};
       });
       kontrolle = {partien: vergleich.length, gleich: vergleich.filter(v => v.gleich).length,
-                   abweichend: vergleich.filter(v => !v.gleich).map(v => ({nr: v.nr, ersterZug: v.ersterZug}))};
+                   abweichend: vergleich.filter(v => !v.gleich).map(v => ({nr: v.nr, ersterZug: v.ersterZug, grund: v.grund}))};
     } else kontrolle = {fehlt: !k ? 'kontrolle-g.jsonl' : 'Archiv'};
   }
 
@@ -279,7 +288,7 @@ function bericht(e) {
   L.push('', '## Kontrolle (beschreibend)', '');
   const k = e.kontrolle;
   L.push(k.fehlt ? `Fehlt: ${k.fehlt}.` : `Z0 gegen GNU Go, Seed ${SEED_KONTROLLE}, Partien 1 bis 20, gegen Arm D von muster-ohne-vorgabe Lauf 1: ${k.gleich} von ${k.partien} Zug für Zug und im Endstand gleich.`
-    + (k.abweichend && k.abweichend.length ? ' Abweichend: ' + k.abweichend.map(v => `Nr. ${v.nr} ab Zug ${v.ersterZug}`).join(', ') + '.' : ''));
+    + (k.abweichend && k.abweichend.length ? ' Abweichend: ' + k.abweichend.map(v => v.grund ? `Nr. ${v.nr} (${v.grund})` : `Nr. ${v.nr} ab Zug ${v.ersterZug}`).join(', ') + '.' : ''));
   return L.join('\n') + '\n';
 }
 

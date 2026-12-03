@@ -274,6 +274,29 @@ test('Abgebrochene Partie (Absturz von GNU Go): fällt samt Partner heraus, Lauf
   pruefe(!e.gueltig && e.gruende.some(g => /Regel 4: GNU Go: 25 von 480/.test(g)), '25 Abbrüche: Regel 4');
 });
 
+test('Fehlende Zugfolgen fallen nicht still heraus; Abbruch in der Kontrolle bricht den Bericht nicht (Hinweise von Hazeberry)', () => {
+  /* 25 reguläre Datensätze ohne zuege: vorher 455 Paare, 0 Ausfälle und trotzdem gültig */
+  let e = B.bewerte(lauf('ohne-zuege', {aendern: (o, arm, z) => { if (o === 'g' && arm === 'D') for (const r of z) if (r.nr <= 25) delete r.zuege; }}), COMMIT, null);
+  pruefe(!e.gueltig, 'ungültig');
+  pruefe(e.gruende.some(g => /Regel 1: GNU Go Arm D Partie 1: keine Zugfolge/.test(g)), 'je Partie gemeldet');
+  pruefe(e.gruende.some(g => /Regel 1: GNU Go: 25 Paare ohne Zugfolge oder Protokoll nicht geprüft/.test(g)), 'und als nicht geprüfte Paare');
+  e = B.bewerte(lauf('ohne-zuege1', {aendern: (o, arm, z) => { if (o === 'f' && arm === 'Z0' && z[0].nr === 1) delete z[0].zuege; }}), COMMIT, null);
+  pruefe(!e.gueltig && e.gruende.some(g => /Fuego Arm Z0 Partie 1: keine Zugfolge/.test(g)), 'auch ein einzelner Datensatz');
+  /* Kontrolle mit abgebrochener Partie und Archiv: kein Absturz, die Abweichung wird mit Grund genannt */
+  const d = lauf('kontrolle-abbruch'), fk = path.join(d, 'kontrolle-g.jsonl');
+  const zeilen = fs.readFileSync(fk, 'utf8').trim().split('\n').map(z => JSON.parse(z));
+  const archiv = path.join(ordner, 'archiv-kontrolle.jsonl');
+  fs.writeFileSync(archiv, zeilen.map(z => JSON.stringify(z)).join('\n') + '\n');
+  zeilen[6] = {nr: 7, stufe: 1, ki: B.KI.Z0, abgebrochen: 'GNU Go: genmove B → ? GNU Go beendet (code null, signal SIGSEGV) '};
+  fs.writeFileSync(fk, zeilen.map(z => JSON.stringify(z)).join('\n') + '\n');
+  let fehler = null;
+  try { e = B.bewerte(d, COMMIT, archiv); } catch (x) { fehler = x.message; }
+  pruefeGleich(fehler, null, 'kein Absturz');
+  pruefe(e.gueltig, 'die Kontrolle ist beschreibend: gültig');
+  pruefeGleich(`${e.kontrolle.gleich}/${e.kontrolle.partien}`, '19/20', '19 von 20 gleich');
+  pruefe(/Nr\. 7 \(abgebrochen/.test(B.bericht(e)), 'der Bericht nennt den Abbruch');
+});
+
 test('Exakter Binomialtest, Workflow und Arme wie festgelegt', () => {
   pruefe(Math.abs(B.binomZweiseitig(16, 20) - 0.011818) < 1e-5, '16 von 20');
   pruefe(Math.abs(B.binomZweiseitig(28, 40) - 0.016595) < 1e-5, '28 von 40');
