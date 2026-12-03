@@ -353,3 +353,29 @@ nicht ungültig; der Nachtrag nennt sie. (Präzisiert auf Hinweis von Hazeberry.
 - Gemessen wird nur gegen GNU Go Stufe 1 und schwaches Fuego bei 120 Simulationen. Ob sich ein Ergebnis auf Menschen
   oder mehr Suche überträgt, ist offen.
 - Stellungen nach einem Gegnerpass sind meist Endspiel. Eine Wirkung zeigt sich, wenn überhaupt, vor allem dort.
+
+## Nachtrag: Umsetzung von Stufe 2 (03.12.2026)
+
+Nach Hazeberrys Go umgesetzt. Die Engine ist unverändert; `musterAnkerPass` und das Musterprotokoll stammen aus der
+Umsetzung (#420).
+
+- **`auswertung/komponenten/arme-ma.sh`:** Arme D (Default) und A1 (`musterAnkerPass=1`).
+- **`.github/workflows/muster-anker-stufe2.yml`:** startet nur manuell und ist nach `netz-zugkontext.yml` aufgebaut.
+  - Seed 242, Selbstspiel mit Seeds ab 20262901, Kontrolle D mit Seed 241, Partien 1 bis 20.
+  - Das Duell schreibt das Musterprotokoll (`--muster-anker-protokoll`).
+  - Das Archiv der Kontrolle (Rohdaten von Lauf 1 der netzZugKontext-Messung) ist über seinen SHA-256 gebunden.
+  - Ergebnisse landen auf `ergebnisse/muster-anker-stufe2-lauf<N>` unter `docs/daten/muster-anker-pass/stufe2-lauf<N>/`.
+- **`auswertung/muster-anker-stufe2.js`:** Bericht nach dem Nachtrag „Festlegung von Stufe 2“.
+  - d₁ zählt Paare, in denen A1 gewinnt und D verliert; der Endstand wird als A1 − D gerechnet.
+  - Die Regeln 1 bis 3 der Gültigkeit sind dort im Kopf genannt.
+  - Neu gegenüber `netz-zugkontext/bericht.js`: Partienummern je Teil, Kennung je Teil mit Teilname, Vorgabe, Komi und
+    Gegner je Partie.
+  - Die Probe arbeitet mit Einträgen `mc/f/v` des Musterprotokolls. „Verschieden“ ist nur nach einem echten
+    Gegnerpass zulässig, ab Zug 1.
+- **`tests/muster-anker-stufe2.js`:**
+  - Duell gegen die GTP-Attrappe.
+  - Bericht an Attrappen: Urteil für A1, ohne Wirkung und für D sowie jede Ungültigkeitsregel einzeln, darunter die
+    Gegenprobe aus Stufe 1.
+  - Workflow und Arme.
+
+Der Messlauf braucht ein eigenes Go.
