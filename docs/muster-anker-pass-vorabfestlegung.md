@@ -329,8 +329,11 @@ Lauf, wenn:
 Kein Teil wird nachgespielt, um ein Ergebnis zu ändern. Ein technischer Abbruch darf einmal identisch wiederholt werden.
 
 **Kontrolle, beschreibend:** D gegen GNU Go mit Seed 241, Partien 1 bis 20, verglichen mit Arm D aus Lauf 1 der
-netzZugKontext-Messung. Erwartet ist Zug für Zug Gleichheit, weil `index.html` bei Schalter 0 seitdem bitgleich ist
-(Umsetzung, Test „Schalter 0 ist bitgleich“). Eine Abweichung macht den Lauf nicht ungültig; der Nachtrag nennt sie.
+netzZugKontext-Messung. Bei Schalter 0 erwarte ich für diese 20 Partien dieselben Zugfolgen wie im früheren Arm D.
+`index.html` hat sich seitdem geändert (#420). Bitgleich ist nur belegt, was die Regressionstests vergleichen: die
+Ausgabe ihrer Referenzfälle („Schalter 0 ist bitgleich“, „Harness-Rohdump mit Schalter 0 bleibt … bytegleich“ in
+`tests/muster-anker-pass.js`). Die Kontrolle prüft die Erwartung an echten Partien. Eine Abweichung macht den Lauf
+nicht ungültig; der Nachtrag nennt sie. (Präzisiert auf Hinweis von Hazeberry.)
 
 ### Ablauf und Dauer
 
