@@ -269,6 +269,12 @@ obwohl Regel 1 für jeden Teil gilt; für die Kontrolle ebenso wenig Seed und Ar
 - *Ein Abbruch in der Kontrolle ließ den Bericht abstürzen* (Vergleich mit dem Archiv ohne Zugfolge). Jetzt zählt eine
   abgebrochene oder unlesbare Kontrollpartie als nicht gleich, mit Grund im Bericht; die Kontrolle bleibt beschreibend.
 
+**Regression aus #416 (Hinweis von Hazeberry, eigener PR):** Beim Einfügen der Prüfung auf `zuege` stand die neue
+Zeile zwischen `if` und `else if` der Protokollprüfung. Fehlte das Netzprotokoll bei vorhandener Zugfolge, rief der
+Bericht `.some()` auf `undefined` und brach ab. Die Reihenfolge ist korrigiert; ein Test mit Zugfolge ohne Protokoll
+(und ohne beides) verlangt Regel 1 ohne Absturz und ist am Stand von #416 rot. Lauf 1 betrifft das nicht: Partie 391
+läuft über den Abbruchpfad.
+
 **Offen gelegt:** Der Bericht von Lauf 1 zeigt unter „nur zur Fehlersuche“ bereits Zahlen; ich habe sie gesehen. Die
 Korrektur hängt nicht von ihnen ab, sie setzt die vorab festgelegten Regeln 1 und 4 um. Für die Seed-Prüfung habe ich
 die Kennung der zwölf Selbstspiel-Teile von Lauf 1 angesehen (Seeds 20262801 bis 20262812, abgeschlossen, je 30

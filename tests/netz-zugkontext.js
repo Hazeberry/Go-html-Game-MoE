@@ -280,6 +280,17 @@ test('Fehlende Zugfolgen fallen nicht still heraus; Abbruch in der Kontrolle bri
   pruefe(!e.gueltig, 'ungültig');
   pruefe(e.gruende.some(g => /Regel 1: GNU Go Arm D Partie 1: keine Zugfolge/.test(g)), 'je Partie gemeldet');
   pruefe(e.gruende.some(g => /Regel 1: GNU Go: 25 Paare ohne Zugfolge oder Protokoll nicht geprüft/.test(g)), 'und als nicht geprüfte Paare');
+  /* Zugfolge da, Netzprotokoll fehlt (nach #416 rief der Bericht dort .some() auf undefined; Hinweis von Hazeberry) */
+  for (const [name, aendern] of [
+    ['ohne-protokoll', (o, arm, z) => { if (o === 'g' && arm === 'Z0' && z[0].nr === 31) delete z[0].netzProtokoll; }],
+    ['ohne-beides', (o, arm, z) => { if (o === 'f' && arm === 'D' && z[0].nr === 61) { delete z[0].netzProtokoll; delete z[0].zuege; } }],
+  ]) {
+    let x = null, f = null;
+    try { x = B.bewerte(lauf(name, {aendern}), COMMIT, null); } catch (err) { f = err.message; }
+    pruefeGleich(f, null, `${name}: kein Absturz`);
+    pruefe(x && !x.gueltig && x.gruende.some(g => /kein Netzprotokoll/.test(g)), `${name}: Regel 1 kein Netzprotokoll`);
+    pruefe(x && x.gruende.some(g => /nicht geprüft/.test(g)), `${name}: das Paar gilt als nicht geprüft`);
+  }
   e = B.bewerte(lauf('ohne-zuege1', {aendern: (o, arm, z) => { if (o === 'f' && arm === 'Z0' && z[0].nr === 1) delete z[0].zuege; }}), COMMIT, null);
   pruefe(!e.gueltig && e.gruende.some(g => /Fuego Arm Z0 Partie 1: keine Zugfolge/.test(g)), 'auch ein einzelner Datensatz');
   /* Kontrolle mit abgebrochener Partie und Archiv: kein Absturz, die Abweichung wird mit Grund genannt */
