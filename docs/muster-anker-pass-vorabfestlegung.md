@@ -169,6 +169,9 @@ gegen Fuego, entsprechend den Dateien in `stand/`.
 - Jeder Teil schreibt `teil-<g>-<von>.json` mit Commit, Engine-Blöcken (`meta.js`) und Ergebnis oder Grund.
 - `--zusammen` verlangt jeden der 24 Teile genau einmal, alle gültig, mit demselben Commit und denselben Engine-Blöcken.
   Sonst ergibt sich KEIN URTEIL mit Grund, und der Lauf wird rot. Nenner und Schwelle (§4) bleiben unverändert.
+- Die Zusammenführung prüft je Teil die Partienummern: Jede Partie des Teils muss genau einmal vorkommen. Abgebrochen
+  darf nur GNU-Go-Partie 391 sein. Name und Inhalt der Datei müssen übereinstimmen. Der Nenner allein reicht nicht
+  (Gegenprobe Hazeberry): Eine zweite Kopie von Partie 1 an Stelle von Partie 2 ließ ihn bei 479 und galt als gültig.
 - Die Wiederholung jeder zehnten Stellung (§4) wird je Teil gezählt, nicht mehr über den ganzen Lauf. Eine andere
   Teilung wählt deshalb andere wiederholte Stellungen. Die Prüfung bleibt gleich streng, nur ihre Stichprobe verschiebt sich.
 - Der Test prüft an synthetischen Partien, dass 24 Teile und ein einzelner Lauf dieselben Summen ergeben.

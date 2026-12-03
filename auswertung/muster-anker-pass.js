@@ -179,6 +179,17 @@ function ausTeilen(teile) {
   const fremd = namen.filter(n => !TEILE.includes(n));
   if (fehlt.length || doppelt.length || fremd.length)
     throw new Error(`Teile: ${fehlt.length} fehlen (${fehlt.join(', ')}), doppelt ${doppelt.join(', ') || '–'}, fremd ${fremd.join(', ') || '–'}`);
+  /* Je Teil genau die erwarteten Partienummern, jede einmal; abgebrochen nur GNU-Go-Partie 391 (§4). Der Nenner allein
+     erkennt eine doppelte Partie an Stelle einer fehlenden nicht. */
+  for (const t of teile) {
+    const {je} = GEGNER[t.gegner], name = `${t.gegner}-${t.von}`;
+    const nummern = [...(t.partien || []).map(p => p.nr), ...(t.abbrueche || []).map(a => a.nr)].sort((x, y) => x - y);
+    if (nummern.length !== je || nummern.some((nr, i) => nr !== t.von + i))
+      throw new Error(`Teil ${name}: Partien ${t.von} bis ${t.von + je - 1} fehlen oder sind doppelt/falsch zugeordnet`);
+    const erwartet = t.gegner === 'g' && t.von <= 391 && 391 < t.von + je ? [391] : [];
+    if (JSON.stringify((t.abbrueche || []).map(a => a.nr)) !== JSON.stringify(erwartet))
+      throw new Error(`Teil ${name}: Abbrüche weichen vom Archiv ab`);
+  }
   const gegner = {};
   for (const g of Object.keys(GEGNER)) {
     const eigene = teile.filter(t => t.gegner === g).sort((a, b) => a.von - b.von);
@@ -206,6 +217,8 @@ function zusammen(ordner, commit) {
   if (andererCommit.length) throw new Error(`Teil ${andererCommit.map(t => t.teil).join(', ')} trägt einen anderen Commit als ${commit}`);
   const b = new Set(teile.map(t => JSON.stringify(t.bloecke)));
   if (b.size > 1) throw new Error('Teile mit verschiedenen Engine-Blöcken');
+  const falsch = teile.filter(t => t.ergebnis && `teil-${t.teil}.json` !== `teil-${t.ergebnis.gegner}-${t.ergebnis.von}.json`);
+  if (falsch.length) throw new Error(`Teil ${falsch.map(t => t.teil).join(', ')}: Name und Inhalt passen nicht zusammen`);
   const e = ausTeilen(teile.map(t => t.ergebnis));
   return {...e, commit, bloecke: teile.length ? teile[0].bloecke : null};
 }

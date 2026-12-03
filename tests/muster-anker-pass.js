@@ -224,6 +224,13 @@ test('Stufe 1 aufgeteilt: 24 Teile zusammengeführt ergeben dasselbe wie ein Lau
   kaputt('z-fehlt', d => fs.unlinkSync(path.join(d, 'teil-f-421.json')), /1 fehlen \(f-421\)/);
   kaputt('z-commit', d => setze(d, 'g-31', j => { j.commit = 'd'.repeat(40); }), /Teil g-31 trägt einen anderen Commit/);
   kaputt('z-ungueltig', d => setze(d, 'g-61', j => { j.gueltig = false; j.grund = 'Gefangene stimmen nicht'; delete j.ergebnis; }), /Teil g-61: Gefangene/);
+  /* Gegenprobe Hazeberry: zweite Kopie von Partie 1 ersetzt Partie 2, Nenner bleibt 479 */
+  kaputt('z-kopie', d => setze(d, 'g-1', j => { const i = j.ergebnis.partien.findIndex(p => p.nr === 2);
+    j.ergebnis.partien[i] = JSON.parse(JSON.stringify(j.ergebnis.partien.find(p => p.nr === 1))); }),
+    /Teil g-1: Partien 1 bis 30 fehlen oder sind doppelt/);
+  kaputt('z-abbruch', d => setze(d, 'g-391', j => { const a = j.ergebnis.abbrueche.pop();
+    j.ergebnis.partien.push({nr: a.nr, stellungen: []}); }), /Teil g-391: Abbrüche weichen vom Archiv ab/);
+  kaputt('z-name', d => setze(d, 'f-61', j => { j.ergebnis.von = 121; }), /Teil f-61: Name und Inhalt/);
   kaputt('z-bloecke', d => setze(d, 'f-1', j => { j.bloecke['worker-ai'] = 'x'; }), /verschiedenen Engine-Blöcken/);
 
   /* Aufruffehler */
