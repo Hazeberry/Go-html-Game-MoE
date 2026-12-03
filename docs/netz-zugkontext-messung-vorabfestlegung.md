@@ -280,3 +280,44 @@ Korrektur hängt nicht von ihnen ab, sie setzt die vorab festgelegten Regeln 1 u
 die Kennung der zwölf Selbstspiel-Teile von Lauf 1 angesehen (Seeds 20262801 bis 20262812, abgeschlossen, je 30
 Partien). Den korrigierten Bericht auf die Rohdaten von Lauf 1 anzuwenden ist eine Rechnung auf Archivdaten und
 geschieht nur auf Hazeberrys Wort; das Ergebnis kommt dann als Nachtrag 4 hierher.
+
+---
+
+## Nachtrag 4: Auswertung von Lauf 1 mit dem korrigierten Bericht (03.12.2026)
+
+Nach Hazeberrys Go („Go für die Auswertung von Lauf 1“). Keine neuen Partien: `bericht.js` von main `8af76c7` (mit den
+Korrekturen aus #416 und #417) auf die Rohdaten von Lauf 1 (`rohdaten.tar.gz`, SHA-256 `8fea7271…`), mit
+`--commit 17ef4a5249d41e717bf0662d582e099d47d137cc` und dem Archiv `muster-ohne-vorgabe/lauf1/g-D.jsonl.gz`.
+Bericht und Zahlen: [`daten/netz-zugkontext/lauf1/bericht-korrigiert.md`](daten/netz-zugkontext/lauf1/bericht-korrigiert.md)
+und `ergebnis-korrigiert.json`; der ursprüngliche Bericht (KEIN URTEIL) bleibt daneben als `bericht.md`.
+
+**Gültig.** Alle Regeln aus §7 erfüllt. Ausgefallen ist je Gegner ein Paar: gegen GNU Go Partie 391 (Absturz von GNU Go
+in beiden Armen, Regel 4), gegen Fuego Partie 18 (Arm D am Zuglimit von 600 Zügen). Kontrolle: 20 von 20 Partien von Z0
+mit Seed 226 Zug für Zug und im Endstand gleich Arm D von `muster-ohne-vorgabe` Lauf 1.
+
+**Hauptwert, gepaarte Siegbilanz (exakter McNemar, α 0,025 je Gegner):**
+
+| Gegner | Paare | D gewinnt, Z0 verliert | Z0 gewinnt, D verliert | p | Anteil D unter den diskordanten (97,5 %) |
+|---|---:|---:|---:|---:|---|
+| GNU Go | 479 | 2 | 1 | 1,00 | 66,7 % [6,6 %; 99,6 %] |
+| Fuego | 479 | 8 | 14 | 0,29 | 36,4 % [15,2 %; 62,2 %] |
+
+**Urteil nach §5: keine Wirkung nachgewiesen.** Der Default bleibt 1 (er ist aus einem Regelgrund gesetzt, §1).
+„Keine Wirkung nachgewiesen“ heißt nicht „wirkungslos“: Mit 3 und 22 diskordanten Paaren ist die Auflösung gering;
+die Intervalle schließen weder einen deutlichen Vorteil noch einen deutlichen Nachteil von 1 aus.
+
+**Beschreibend, ohne Urteil:**
+- Endstand D − Z0: gegen GNU Go −0,50 Punkte [−1,66; +0,66], gegen Fuego −1,53 [−4,15; +1,09] (97,5 %, t). Größere
+  mittlere Unterschiede als diese Grenzen sind in diesen Bedingungen unwahrscheinlich.
+- Eingabe und Zug: In 468 (GNU Go) und 459 (Fuego) von 480 Paaren gab es einen tatsächlichen Eingabeunterschied, in 453
+  und 446 einen verschiedenen Zug, aber nur in 24 und 218 einen verschiedenen Endstand und in 3 und 22 ein verschiedenes
+  Ergebnis. Erster Eingabeunterschied im Median bei Zug 245 bzw. 281. An 46 von 8 148 bzw. 255 von 13 238 Gelegenheiten
+  rechnete das Netz nicht (die KI passte vorher, §2).
+- Selbstspiel Z0 gegen D: Z0 193, D 167 von 360, Siegrate Z0 53,6 % [48,3 %; 58,9 %] (95 %).
+
+**Einordnung (Hypothese, nicht gemessen):** Die Unterschiede fallen fast alle in eine Phase, in der der Gegner wiederholt
+passt (Nachtrag 1); dort ändert ein anderer Zug selten das Ergebnis. Dass die Punkte gegen Fuego und das Selbstspiel
+leicht in Richtung Z0 liegen, ist mit diesen Intervallen mit Zufall vereinbar und kein Befund.
+
+**Offen gelegt:** Die Zahlen sind dieselben, die der ursprüngliche Bericht „nur zur Fehlersuche“ zeigte (Nachtrag 3); die
+Korrekturen änderten nur, welche Paare als ausgefallen zählen und welche Teile geprüft werden.
