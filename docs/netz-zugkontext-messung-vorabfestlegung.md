@@ -321,3 +321,26 @@ leicht in Richtung Z0 liegen, ist mit diesen Intervallen mit Zufall vereinbar un
 
 **Offen gelegt:** Die Zahlen sind dieselben, die der ursprüngliche Bericht „nur zur Fehlersuche“ zeigte (Nachtrag 3); die
 Korrekturen änderten nur, welche Paare als ausgefallen zählen und welche Teile geprüft werden.
+
+## Nachtrag 5: Archivprüfung der Ergebnisfelder von Lauf 1 (03.12.2026)
+
+**Anlass:** Bei Stufe 2 der Musteranker-Messung fand Hazeberry, dass ein Bericht `gewonnen` ungeprüft liest: Ein
+fehlendes `gewonnen` in nur einem Arm zählt als Niederlage und macht das Paar diskordant
+(`docs/muster-anker-pass-vorabfestlegung.md`, Nachtrag „Umsetzung von Stufe 2“). `auswertung/netz-zugkontext/bericht.js`
+liest die Felder auf dieselbe Weise. Nach Hazeberrys Go habe ich deshalb die Rohdaten von Lauf 1 nachgeprüft (lokal,
+nur lesend, keine Messung).
+
+**Geprüft:** `docs/daten/netz-zugkontext/lauf1/rohdaten.tar.gz`, SHA-256 wie festgelegt `8fea7271…cb498a`. Für jede nicht
+abgebrochene Partie: Endstand vorhanden und endlich, keine Aufgabe, `zuegeAnzahl` gleich der Länge der Zugfolge, unter
+600 Zügen `gewonnen === (endstand > 0)`, am Zuglimit `gewonnen` null.
+
+| Arm | Partien | abgebrochen | am Zuglimit | stimmig |
+|---|---:|---:|---:|---:|
+| GNU Go, D | 480 | 1 (Nr. 391) | 0 | 479 |
+| GNU Go, Z0 | 480 | 1 (Nr. 391) | 0 | 479 |
+| Fuego, D | 480 | 0 | 1 (Nr. 18) | 480 |
+| Fuego, Z0 | 480 | 0 | 0 | 480 |
+
+**Ergebnis: keine Abweichung.** Die fehlende Prüfung hat Nachtrag 4 nicht beeinflusst; das Urteil „keine Wirkung
+nachgewiesen“ bleibt. `bericht.js` ist nicht geändert. Eine spätere Messung mit diesem Bericht sollte die Prüfung aus
+`auswertung/muster-anker-stufe2.js` übernehmen (eigene Festlegung).

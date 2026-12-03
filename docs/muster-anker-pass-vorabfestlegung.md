@@ -384,3 +384,54 @@ Umsetzung (#420).
   - Workflow und Arme.
 
 Der Messlauf braucht ein eigenes Go.
+
+## Nachtrag: Ergebnis von Stufe 2, Lauf 1 (03.12.2026)
+
+Nach Hazeberrys Go gelaufen: Workflow-Lauf
+[47159346984](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/47159346984), Commit `d0b5c3de` (Merge von
+#424), 17:10 bis 18:38 UTC, 63 Jobs, alle erfolgreich. Engine-Blöcke laut Bericht: `shared-go-logic 0cd18dcc…`,
+`worker-ai 99c9ebe7…`, `policy-net 14cb39a1…`. Rohdaten, Bericht und `ergebnis.json` unter
+[`docs/daten/muster-anker-pass/stufe2-lauf1/`](daten/muster-anker-pass/stufe2-lauf1/bericht.md), unverändert vom Branch
+`ergebnisse/muster-anker-stufe2-lauf1` (Commit `9458a7a0`); `rohdaten.tar.gz` hat den SHA-256 `965694b9…6ae57b0a`.
+
+**Gültigkeit: gültig.** Der Bericht nennt keinen Grund nach den Regeln 1 bis 3. Die Probe ist bestanden: Bis zum ersten
+Eintrag „verschieden“ sind die Zugfolgen beider Arme gleich, und jeder solche Eintrag steht unmittelbar nach einem
+Gegnerpass. Abgebrochen ist keine Partie. Ein Fuego-Paar fällt heraus (Partie 1: Arm A1 erreicht das Zuglimit von
+600 Zügen, `gewonnen` ist null, Endstand −65,5); das ist 1 von 480 und liegt unter der Grenze von 5 %.
+
+### Hauptwert (exakter McNemar, α 0,025 je Gegner)
+
+| Gegner | Paare | A1 gewinnt, D verliert | D gewinnt, A1 verliert | beide gewonnen | beide verloren | p | Anteil A1 unter den diskordanten (97,5 %) |
+|---|---:|---:|---:|---:|---:|---:|---|
+| GNU Go | 480 | 0 | 1 | 18 | 461 | 1,00 | 0,0 % [0,0 %; 98,8 %] |
+| Fuego | 479 | 14 | 10 | 41 | 414 | 0,54 | 58,3 % [34,0 %; 80,0 %] |
+
+**Urteil nach dem Nachtrag „Festlegung von Stufe 2“: keine Wirkung nachgewiesen.** Der Default bleibt 0. „Keine Wirkung
+nachgewiesen“ heißt nicht „wirkungslos“: Mit 1 und 24 diskordanten Paaren ist die Auflösung gering. Gegen GNU Go sagt
+das Intervall nichts über die Richtung; gegen Fuego schließt es Anteile unter 34 % und über 80 % aus.
+
+### Beschreibend, ohne Urteil
+
+- **Endstand A1 − D** (97,5 %, t): gegen GNU Go +0,05 Punkte [−0,87; +0,97], SD 9,0; gegen Fuego −0,03 [−2,86; +2,80],
+  SD 27,6. Vorzeichentest der von 0 verschiedenen Differenzen: 6 von 13 positiv (p 1,00) und 100 von 197 (p 0,89).
+  Je Farbe der KI: GNU Go Schwarz −0,34, Weiß +0,44; Fuego Schwarz +0,35, Weiß −0,41.
+- **Siege:** GNU Go D 19, A1 18; Fuego D 51, A1 55.
+- **Erste Unterschiede:** Einen Gegnerpass gab es in 473 (GNU Go) und 469 (Fuego) Paaren, in allen davon auch einen
+  Eintrag „verschieden“. Einen verschiedenen Zug gab es in 455 und 447 Paaren, einen verschiedenen Endstand nur in 13
+  und 197, ein verschiedenes Ergebnis in 1 und 24. Erster Gegnerpass im Median bei Zug 246 bzw. 281, erster
+  verschiedener Zug bei 253 bzw. 295. An 9 von 8 569 bzw. 6 von 12 915 Passstellen rechnete die KI keine
+  Musterwertung.
+- **Selbstspiel A1 gegen D:** 360 Partien, A1 176, D 184, kein Gleichstand; Siegrate A1 48,9 % [43,6 %; 54,2 %] (95 %).
+- **Kontrolle:** D gegen GNU Go, Seed 241, Partien 1 bis 20: 20 von 20 Zug für Zug und im Endstand gleich mit Arm D aus
+  Lauf 1 der netzZugKontext-Messung. Die Erwartung aus dem Nachtrag „Festlegung von Stufe 2“ hat sich an diesen
+  20 Partien bestätigt.
+
+### Einordnung (Hypothese, nicht gemessen)
+
+Der Schalter ändert in über 90 % der Paare einen Zug, wie Stufe 1 erwarten ließ. Die Züge fallen aber in eine Phase, in
+der der Gegner schon passt; gegen GNU Go ändert das fast nie den Endstand, gegen Fuego oft, aber ohne erkennbare
+Richtung. Das Bild gleicht der netzZugKontext-Messung (dort Nachtrag 4). Die Dauer lag mit knapp 1½ Stunden etwas über
+der Annahme von rund 1¼ Stunden.
+
+**Folge:** Nach der vorab festgelegten Tabelle kein Vorschlag, den Default zu ändern. Eine weitere Messung zum Schalter
+ist nicht geplant; sie bräuchte eine eigene Festlegung und ein eigenes Go.
