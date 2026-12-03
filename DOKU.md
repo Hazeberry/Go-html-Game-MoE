@@ -237,8 +237,11 @@ Netz, Muster und Schiedsrichter alle auf GNU Go zurückgehen, kann mitwirken
 - **Endspiel-Netz nach einem Pass:** Die Eingabe „letzter Gegnerzug“ und „eigener Zug
   davor“ kommt aus der Zugfolge wie in den Lehrdaten (`netzZugKontext`, **Standard 1**;
   0 = altes Verhalten für A/B-Vergleiche). Vorher stand nach einem Gegnerpass der
-  eigene Stein als Gegnerzug in der Eingabe. **Die Wirkung auf die Spielstärke ist
-  offen**, gemessen ist sie nicht. [Korrektur Gruppe 2 §3](docs/korrektur-gruppe2-vorabfestlegung.md).
+  eigene Stein als Gegnerzug in der Eingabe. **Wirkung auf die Spielstärke: keine
+  nachgewiesen** (Lauf 1, 03.12.2026: gepaarte Siegbilanz 1 gegen 0 gegen GNU Go 2:1,
+  gegen Fuego 8:14 diskordante Paare von je 479; geringe Auflösung, kein „wirkungslos“).
+  [Korrektur Gruppe 2 §3](docs/korrektur-gruppe2-vorabfestlegung.md),
+  [Messung, Nachtrag 4](docs/netz-zugkontext-messung-vorabfestlegung.md).
   [Passregel-Versuch §§3–5](docs/passregel-versuch.md).
 - **Passregel-Vergleich gelaufen (06.–08.11.), der Schalter bleibt aus.** An
   563 Archivstellungen nach einem Gegnerpass wurde „sofort passen“ gegen
