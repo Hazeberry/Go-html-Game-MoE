@@ -178,6 +178,25 @@ test('Stufe 1: CLI übernimmt beide Nenner und lehnt doppelte Partien und falsch
   pruefe(/KEIN URTEIL[\s\S]*Gefangene/.test(fehler.stdout), 'ungültiger Lauf mit Grund');
 });
 
+test('Stufe 1: Gegnerzug mit Stellungswiederholung wird wie im Duell übernommen, KI-Selbstmord nicht', () => {
+  /* Die vier Partien aus Lauf 1 von Stufe 1 (KEIN URTEIL): Der Gegner stellt eine frühere Stellung wieder her. */
+  const roh = path.join(ordner, 'lauf1');
+  fs.mkdirSync(roh);
+  const t = spawnSync('tar', ['-xzf', path.join(root, 'docs/daten/netz-zugkontext/lauf1/rohdaten.tar.gz'), '-C', roh]);
+  pruefeGleich(t.status, 0, 'Rohdaten entpackt');
+  for (const [g, von, nr] of [['f', 301, 301], ['f', 361, 407], ['f', 421, 425], ['g', 181, 186]]) {
+    const p = fs.readFileSync(path.join(roh, 'stand', `${g}-D-${von}.jsonl`), 'utf8').trim().split('\n')
+      .map(z => JSON.parse(z)).find(z => z.nr === nr);
+    let fehler = null, stellungen = 0;
+    try { passStellungen(E, p, () => { stellungen++; }); } catch (e) { fehler = e.message; }
+    pruefeGleich(fehler, null, `${GEGNER[g].name}, Partie ${nr} lässt sich nachspielen (${stellungen} Passstellungen)`);
+  }
+  /* Die KI (Weiß) setzt in A1 zwischen A2 und B1 Selbstmord: weiterhin ein Fehler */
+  let grund = '';
+  try { passStellungen(E, partie(['A2', 'pass', 'B1', 'A1'], 'W'), () => {}); } catch (e) { grund = e.message; }
+  pruefe(/Zug 3 der KI verletzt Selbstmord/.test(grund), `KI-Selbstmord abgelehnt: ${grund}`);
+});
+
 /* Workflow muster-anker-stufe1.yml: Teilläufe und Zusammenführung */
 function teststand(name) {
   const stand = path.join(ordner, name);

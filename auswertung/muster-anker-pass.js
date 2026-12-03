@@ -66,11 +66,15 @@ function passStellungen(E, p, besuche) {
       paesse++;
       ko = null;
     } else {
-      if (board[i] || i === ko) throw new Error(`Zug ${mc} auf besetztem Feld oder Ko-Punkt`);
+      /* Wie gnugo-duell.js in Lauf 1: Ein Gegnerzug wird nur auf ein besetztes Feld geprüft und sonst übernommen,
+         auch wenn er eine frühere Stellung wiederholt (Fuego 301/407/425, GNU Go 186). Ko, Selbstmord und Superko
+         gelten nur für die Züge der KI, die sie selbst einhält. */
+      const ki = farbe === kiFarbe;
+      if (board[i] || (ki && i === ko)) throw new Error(`Zug ${mc} auf besetztem Feld oder Ko-Punkt`);
       board[i] = farbe;
       const cap = E.removeDeadGroups(board, 3 - farbe, i);
       const {group, liberties} = E.floodFill(board, i);
-      if (!liberties.length || hist.enthaelt(board)) throw new Error(`Zug ${mc} verletzt Selbstmord oder Superko`);
+      if (ki && (!liberties.length || hist.enthaelt(board))) throw new Error(`Zug ${mc} der KI verletzt Selbstmord oder Superko`);
       hist.add(E.computeZobrist(board), board);
       caps[farbe] += cap;
       ko = cap === 1 && group.length === 1 && liberties.length === 1 ? liberties[0] : null;
