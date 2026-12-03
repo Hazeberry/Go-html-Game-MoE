@@ -89,8 +89,8 @@ function bewerte(ordner, commit, archivPfad) {
       if (!gleichKi(r.ki, KI[a])) gruende.push(`Regel 1: ${GEGNER[o].name} Arm ${a} Partie ${r.nr}: --ki ${JSON.stringify(r.ki)} statt ${JSON.stringify(KI[a])}`);
       if (r.wirFarbe !== (r.nr % 2 === 0 ? 'S' : 'W')) gruende.push(`Regel 1: ${GEGNER[o].name} Arm ${a} Partie ${r.nr}: Farbe passt nicht zur Nummer`);
       if (!Array.isArray(r.netzProtokoll)) gruende.push(`Regel 1: ${GEGNER[o].name} Arm ${a} Partie ${r.nr}: kein Netzprotokoll`);
-      if (!Array.isArray(r.zuege)) gruende.push(`Regel 1: ${GEGNER[o].name} Arm ${a} Partie ${r.nr}: keine Zugfolge`);
       else if (r.netzProtokoll.some(e => e.zk !== 1)) gruende.push(`Regel 1: ${GEGNER[o].name} Arm ${a} Partie ${r.nr}: Netzprotokoll ohne zugKontext`);
+      if (!Array.isArray(r.zuege)) gruende.push(`Regel 1: ${GEGNER[o].name} Arm ${a} Partie ${r.nr}: keine Zugfolge`);
     }
     const fehlt = []; for (let nr = 1; nr <= N; nr++) if (!m.has(nr)) fehlt.push(nr);
     if (fehlt.length) gruende.push(`Regel 1: ${GEGNER[o].name} Arm ${a}: ${fehlt.length} von ${N} Partien fehlen`);
