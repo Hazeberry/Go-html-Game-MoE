@@ -1,0 +1,123 @@
+<!-- Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE) -->
+<!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
+# Distanzanker der Musterwertung nach einem Gegnerpass (Vorabfestlegung)
+
+**Stand: 03.12.2026, vor jeder Umsetzung und jeder Rechnung. Status: festgelegt, nicht umgesetzt.** Dieses Doc enthält
+Vorgaben für Code, Tests und eine Archivrechnung. Hazeberry liest es vor dem Merge. Der Merge ist kein Go für die
+Umsetzung, die Archivrechnung (Stufe 1) oder eine Spielmessung (Stufe 2); jede braucht ein eigenes Go. Was danach kommt,
+steht als Nachtrag darunter; §1 bis §7 werden danach nicht mehr geändert.
+
+## 1. Befund (Hazeberry, am Code bestätigt)
+
+- **Training:** `auswertung/muster.js` bildet den Distanzschlüssel `l:` zum unmittelbar vorherigen Zug (`letzt`, Zeile 145:
+  `vor = letzt; letzt = i`). Ein Pass ist −1, die Distanz damit 99, der Schlüssel `l:keiner`. Hazeberry hat am ursprünglichen
+  Trainingscode bestätigt, dass dieselbe Tabelle heute eingebettet ist.
+- **Spiel:** `musterWert` (index.html, `const d = _lastMoveIdx < 0 ? 99 : …`) misst zu `_lastMoveIdx`, also zu `lastMove`.
+  Das ist nach einem Gegnerpass der letzte gesetzte Stein, der eigene. Nach Schwarz R5, Weiß passt, bewertet die Tabelle
+  Schwarz' nächsten Zug relativ zu R5.
+- **Größe:** Eingebettet sind `l:1` 2,492, `l:keiner` 0,318, `l:weit` −0,482. Mit `musterGewicht` 200 (ohne Vorgabe Faktor 1)
+  bevorzugt der Anker einen benachbarten Kandidaten gegenüber einem weit entfernten um 200 × 2,974 = **594,8** im
+  Kandidatenscore; mit `l:keiner` wären beide gleich (0,318).
+- **Auch die Passentscheidung:** Der Musterwert steckt in `scored` an der Wurzel; die Passprüfung danach liest
+  `best = scored[0].score`. Der Anker kann also Rang, Kandidatenauswahl und Pass oder Stein ändern.
+- `localityBonus` steht auf 0 und bleibt außen vor. `openContactResponse` verlangt einen gegnerischen Stein am Anker und ist
+  nach einem Gegnerpass ohnehin nicht betroffen.
+- Die Musterwertung ist ab Zug 0 aktiv (`musterAb` 0), ohne Vorgabe mit Faktor 1 (`musterOhneVorgabe`,
+  `musterWeissOhneVorgabe`).
+
+## 2. Ein echter Gegnerpass, eindeutig gekennzeichnet
+
+`zugKontext.gegnerzug === -1` reicht nicht: Es steht auch für einen fehlenden Gegnerzug (Partiebeginn, GTP-Folgen wie
+`play b R5`, `genmove b`, die `gtp-ki.js` wie einen Pass behandelt). Maßgeblich ist deshalb das **ausdrückliche Merkmal
+`extra.gegnerPasste === true`**. Es gibt es schon:
+
+| Aufrufer | gesetzt aus | Stand |
+|---|---|---|
+| Browser (`passExtra`) | `state.consecutivePasses >= 1` | vorhanden |
+| `gtp-ki.js` | `letzterPass === 3 - f` (Pass der anderen Farbe ausdrücklich gespielt) | vorhanden |
+| `gnugo-duell.js` | `paesse >= 1` (Zähler aufeinanderfolgender Pässe, beim Stein 0) | vorhanden |
+| `ab-harness.js` | — | **fehlt; wird ergänzt**: `gegnerPasste: passes >= 1` in allen drei Aufrufen (Partie, Paareröffnung, K3-Präfix) |
+
+Im Harness bleibt die Sperre gegen `passNachGegnerpass=1`: Er liefert weiter weder `wertung` noch `komi`.
+
+## 3. Schalter `musterAnkerPass` (Standard 0)
+
+- **0:** wie heute, bitgleich (Test).
+- **1:** Ist `extra.gegnerPasste === true`, nimmt `musterWert` keinen Anker (`l:keiner`). Sonst wie bisher `_lastMoveIdx`.
+- Die Musterwertung liest das Merkmal **unabhängig von `netzZugKontext`**; `getAIMove` merkt es sich wie `_zkDiag` für die
+  Dauer des Aufrufs. `lastMove`, Anzeige, Endspiel-Netz und alle anderen Terme bleiben unverändert.
+- Engine-Block `worker-ai` ändert sich (Prüfsumme). Der Standard bleibt 0, bis eine Messung (Stufe 2) und Hazeberry anders
+  entscheiden.
+
+**Tests (Umsetzung):** Schalter 0 bitgleich (Kandidatenscores, Zug, Netzeingabe) mit und ohne `gegnerPasste`. Schalter 1:
+R5-Fall (Schwarz R5, Weiß passt) gibt für alle Kandidaten `l:keiner`, der Score von Q5 sinkt um 200 × (2,492 − 0,318);
+ohne Pass, am Partiebeginn (`gegnerzug` −1, kein `gegnerPasste`) und bei der GTP-Folge `play b R5`, `genmove b` bleibt der
+Anker wie bisher; mit `netzZugKontext` 0 und 1 gleich. Harness: `gegnerPasste` steht im Aufruf genau nach einem Pass der
+anderen Farbe (Partie, Paareröffnung, K3-Präfix), ein `extra` nur mit `zugKontext` und `gegnerPasste` ändert bei
+Schalter 0 nichts (Rohdump eines Referenzlaufs bytegleich).
+
+## 4. Stufe 1: statischer Vergleich auf den Passstellungen von Lauf 1 (eigenes Go)
+
+**Daten:** Arm D von `docs/daten/netz-zugkontext/lauf1/` (Seed 241, ohne Vorgabe, 120 Simulationen, je 480 Partien gegen
+GNU Go und Fuego; abgebrochene Partien entfallen). `index.html` ist seit `17ef4a5` bytegleich (Hazeberry); gerechnet wird
+mit der `index.html` der Umsetzung, die bei Schalter 0 bitgleich ist.
+
+**Stellungen:** jede Stellung, in der der Gegner tatsächlich gepasst hat und danach die KI entscheidet, **ab Zug 1, nicht
+erst ab 80** (die Musterwertung wirkt ab Zug 0), **auch wenn D dort selbst passte** (dann endete die Partie). Bestimmt aus
+der Zugfolge: Zug `mc` von der KI-Farbe, `zuege[mc − 1] === 'pass'`. Die bisherige Liste aus Nachtrag 1 der
+netzZugKontext-Messung (ab 80, nur Gelegenheiten) wird dafür nicht verwendet.
+
+**Rekonstruktion:** Brett, Gefangene, Ko-Punkt, Stellungsgeschichte (Brettbelegung), Zugzahl, `lastMove` (letzter
+gesetzter Stein), `zugKontext`, `gegnerPasste: true`, `wertung` und Komi wie im Duell, das Gedächtnis des Endspiel-Netzes
+(eigener Vorzug, `endspielNetzMerke`). Parameter wie Arm D (`mctsFixedSims=120,resignEnabled=0`, `vorgabeSteine` 0).
+**Beide Varianten je Stellung mit demselben rekonstruierten Zustand und demselben Seed** (aus Gegner, Partienummer und
+Zug abgeleitet, fest). Was über Züge hinweg lebt und sich nicht rekonstruieren lässt (wiederverwendeter Suchbaum,
+Krisen- und Aussichtslos-Zähler), beginnt in beiden Varianten frisch. Deshalb ist der **Bezug Schalter 0 auf dem
+rekonstruierten Zustand**, nicht der archivierte Zug; wie oft Schalter 0 den archivierten Zug trifft, wird nur
+beschrieben.
+
+**Je Stellung erfasst:** Entscheidung (Pass oder Stein, welcher), Rang des bisher besten Kandidaten unter Schalter 1,
+Menge der Wurzelkandidaten, Score des besten Kandidaten und ob die Passprüfung griff.
+
+**Endpunkt, vorab festgelegt:** je Gegner der **Anteil der Partien mit mindestens einer geänderten KI-Entscheidung**
+(Pass statt Stein, Stein statt Pass oder ein anderer Steinzug) zwischen Schalter 0 und 1. Eine Partie mit vielen
+aufeinanderfolgenden Gegnerpässen zählt einmal. Dazu Clopper-Pearson (95 %). Beschreibend, ohne Schwelle: Zahl der
+Stellungen, Anteil geänderter Entscheidungen je Stellung, getrennt nach Art (Pass→Stein, Stein→Pass, anderer Stein),
+Rang- und Kandidatenänderungen, Trefferquote von Schalter 0 gegen den archivierten Zug.
+
+**Schwelle für Stufe 2, vor der Rechnung festgelegt:** Liegt der Endpunkt **gegen mindestens einen Gegner bei 10 % oder
+mehr** (48 von 480 Partien), schlage ich die Spielmessung (§5) vor; darunter schlage ich vor, nicht zu messen. Entscheiden
+wird Hazeberry. Die Schwelle ist ein Tor, keine Aussage über die Kraft: Bei `netzZugKontext` änderte sich in über 90 % der
+Paare ein Zug, das Ergebnis aber nur in 3 und 22 (Nachtrag 4 dort).
+
+**Gültigkeit (zwei Zustände):** ungültig, wenn
+1. eine Zugfolge sich mit den Regeln der Engine nicht nachspielen lässt oder die Gefangenen am Ende nicht dem Datensatz
+   entsprechen;
+2. eine Partie fehlt oder doppelt ist (abgebrochene Partien sind ausgenommen und werden genannt);
+3. die Kontrolle scheitert: Schalter 0 muss in jeder Stellung mit und ohne `gegnerPasste` dieselbe Entscheidung treffen
+   (das Merkmal darf bei 0 nichts ändern);
+4. eine Variante in einer Stellung zweimal mit demselben Seed verschieden entscheidet (Stichprobe: jede zehnte Stellung
+   doppelt gerechnet).
+
+Ungültig heißt KEIN URTEIL mit Grund.
+
+## 5. Stufe 2: Spielmessung (nur nach Stufe 1 und eigenem Go)
+
+Aufbau wie die netzZugKontext-Messung (`docs/netz-zugkontext-messung-vorabfestlegung.md` §4 bis §7): Arme D (Schalter 0)
+und A1 (`musterAnkerPass=1`) gegen GNU Go Stufe 1 und Fuego (100 Spiele) ohne Vorgabe, Komi 7,5, gleicher Seed je
+Partienummer, gepaarte Siegbilanz mit exaktem McNemar (α 0,025 je Gegner), Endstand beschreibend, Probe: gleiche
+Zugfolgen bis zur ersten Stellung mit Gegnerpass. Seed, Umfang und Protokoll legt ein Nachtrag vor dem Lauf fest.
+
+## 6. Ablauf
+
+1. Diese Festlegung, PR, Merge auf Hazeberrys Wort.
+2. Umsetzung (§2, §3, Werkzeug für §4) mit Tests, eigenes Go, eigener PR.
+3. Stufe 1 (§4), eigenes Go; Ergebnis als Nachtrag.
+4. Stufe 2 (§5) nur bei erreichter Schwelle und eigenem Go.
+
+## 7. Grenzen
+
+- Stufe 1 ist statisch: Sie zeigt, wie oft sich eine Entscheidung ändert, nicht, ob die Partie anders ausgeht.
+- Die Stellungen stammen aus Partien von Schalter 0; wie die Partien mit Schalter 1 weiterliefen, sagt erst Stufe 2.
+- Ob der Distanzschlüssel nach einem Pass in den Lehrdaten selbst sinnvoll ist (`l:keiner` hat dort einen eigenen Wert),
+  prüft diese Festlegung nicht; sie gleicht nur das Spiel an das Training an.
