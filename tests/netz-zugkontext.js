@@ -165,10 +165,14 @@ function lauf(name, {d1 = 0, d0 = 0, aendern = () => {}} = {}) {
   }
   for (let t = 1; t <= 12; t++) {
     const partien = Array.from({length: 30}, (_, i) => ({partie: i + 1, sieger: i % 2 ? 'A' : 'B', netzProtokoll: []}));
-    fs.writeFileSync(path.join(d, `m2-Z0-${t}.json`), JSON.stringify({partien}));
+    /* wie ab-harness.js: B mit sortierten Schlüsseln */
+    const konfig = {A: 'mctsFixedSims=120,resignEnabled=0', B: 'mctsFixedSims=120,netzZugKontext=0,resignEnabled=0', komi: 7.5,
+                    seed: B.SEED_M2 + t - 1, modus: 'standard', commit: COMMIT, abgeschlossen: true};
+    fs.writeFileSync(path.join(d, `m2-Z0-${t}.json`), JSON.stringify({partien, konfig}));
     fs.writeFileSync(path.join(d, `meta-m2-Z0-${t}.json`), JSON.stringify({teil: `m2-Z0-${t}`, commit: COMMIT, bloecke: BLOECKE}));
   }
-  fs.writeFileSync(path.join(d, 'kontrolle-g.jsonl'), '');
+  const kontrolle = Array.from({length: 20}, (_, i) => ({...partie('Z0', i + 1), seed: 226 * 100000 + i + 1}));
+  fs.writeFileSync(path.join(d, 'kontrolle-g.jsonl'), kontrolle.map(z => JSON.stringify(z)).join('\n') + '\n');
   fs.writeFileSync(path.join(d, 'meta-kontrolle-g.json'), JSON.stringify({teil: 'kontrolle-g', commit: COMMIT, bloecke: BLOECKE}));
   return d;
 }
@@ -228,11 +232,46 @@ test('Bericht, ungültig: fehlender Teil, falscher Commit, Probe, Unterschied oh
   /* 24 Paare sind noch erlaubt */
   e = B.bewerte(lauf('u-limit24', {aendern: (o, arm, z) => { if (o === 'g' && arm === 'D') for (const r of z) if (r.nr <= 24) r.zuegeAnzahl = 600; }}), COMMIT, null);
   pruefe(e.gueltig, '24 Paare am Zuglimit: gültig, ' + (e.gruende[0] || ''));
+  /* Selbstspiel und Kontrolle unter Regel 1 (Hinweis von Hazeberry: Seed-Prüfung im Selbstspiel fehlte) */
+  const selbst = (name, aendern) => { const d = lauf(name); const f = path.join(d, 'm2-Z0-5.json'); const j = JSON.parse(fs.readFileSync(f, 'utf8')); aendern(j); fs.writeFileSync(f, JSON.stringify(j)); return B.bewerte(d, COMMIT, null); };
+  for (const [name, aendern, muster] of [
+    ['s-seed', j => { j.konfig.seed = 20262801; }, /Regel 1: Selbstspiel Teil 5: Seed 20262801 statt 20262805/],
+    ['s-arm', j => { j.konfig.B = 'mctsFixedSims=120,resignEnabled=0'; }, /Regel 1: Selbstspiel Teil 5: B /],
+    ['s-commit', j => { j.konfig.commit = 'c'.repeat(40); }, /Regel 1: Selbstspiel Teil 5 trägt Commit/],
+    ['s-offen', j => { j.konfig.abgeschlossen = false; }, /Regel 1: Selbstspiel Teil 5: nicht abgeschlossen/],
+    ['s-partien', j => { j.partien.pop(); }, /Regel 1: Selbstspiel Teil 5: Partien nicht genau/],
+  ]) { const x = selbst(name, aendern); pruefe(!x.gueltig && x.gruende.some(g => muster.test(g)), `${name}: ${x.gruende[0] || 'gültig'}`); }
+  const dk = lauf('k-seed'), fk = path.join(dk, 'kontrolle-g.jsonl');
+  fs.writeFileSync(fk, fs.readFileSync(fk, 'utf8').replace('"seed":22600003', '"seed":24100003'));
+  e = B.bewerte(dk, COMMIT, null);
+  pruefe(!e.gueltig && e.gruende.some(g => /Regel 1: Kontrolle Partie 3: Seed 24100003 statt 22600003/.test(g)), 'Kontrolle: falscher Seed');
+  const dk2 = lauf('k-fehlt'); fs.unlinkSync(path.join(dk2, 'kontrolle-g.jsonl'));
+  e = B.bewerte(dk2, COMMIT, null);
+  pruefe(!e.gueltig && e.gruende.some(g => /Teil kontrolle-g fehlt/.test(g)), 'Kontrolle fehlt');
   const s = spawnSync(process.execPath, [path.join(wurzel, 'auswertung/netz-zugkontext/bericht.js'), path.join(ordner, 'u-fehlt'), '--commit', COMMIT], {encoding: 'utf8'});
   pruefeGleich(s.status, 1, 'Exit 1 bei KEIN URTEIL');
   pruefe(/## KEIN URTEIL/.test(s.stdout), 'Bericht sagt KEIN URTEIL');
   const ohne = spawnSync(process.execPath, [path.join(wurzel, 'auswertung/netz-zugkontext/bericht.js'), path.join(ordner, 'gueltig')], {encoding: 'utf8'});
   pruefeGleich(ohne.status, 2, 'ohne --commit: Aufruffehler');
+});
+
+test('Abgebrochene Partie (Absturz von GNU Go): fällt samt Partner heraus, Lauf gültig (Regel 4, Lauf 1)', () => {
+  /* So schreibt gnugo-duell.js eine abgebrochene Partie; in Lauf 1 traf es Partie 391 gegen GNU Go in beiden Armen. */
+  const ab = arm => ({nr: 391, stufe: 1, ki: B.KI[arm], abgebrochen: 'GNU Go: genmove B → ? GNU Go beendet (code null, signal SIGSEGV) '});
+  let e = B.bewerte(lauf('abbruch', {aendern: (o, arm, z) => { if (o === 'g' && z[0].nr === 391) z[0] = ab(arm); }}), COMMIT, null);
+  pruefe(e.gueltig, 'gültig: ' + (e.gruende[0] || ''));
+  pruefeGleich(`${e.je.g.ausgefallen}/${e.je.g.abgebrochen}/${e.je.g.paare}`, '1/1/479', 'ein Paar ausgefallen, 479 ausgewertet');
+  pruefeGleich(e.je.g.abbrueche.length, 2, 'beide Abbrüche genannt');
+  pruefe(/Abgebrochen gegen GNU Go/.test(B.bericht(e)), 'der Bericht nennt sie');
+  /* nur ein Arm abgebrochen: Partner fällt mit heraus */
+  e = B.bewerte(lauf('abbruch1', {aendern: (o, arm, z) => { if (o === 'f' && arm === 'Z0' && z[0].nr === 61) z[0] = {...ab(arm), nr: 61}; }}), COMMIT, null);
+  pruefe(e.gueltig && e.je.f.ausgefallen === 1 && e.je.f.paare === 479, 'ein Arm abgebrochen: Paar fällt heraus');
+  /* abgebrochen mit falschem Arm bleibt Regel 1 */
+  e = B.bewerte(lauf('abbruch-arm', {aendern: (o, arm, z) => { if (o === 'g' && arm === 'D' && z[0].nr === 391) z[0] = ab('Z0'); }}), COMMIT, null);
+  pruefe(!e.gueltig && e.gruende.some(g => /Regel 1: GNU Go Arm D Partie 391: --ki/.test(g)), 'abgebrochen mit fremdem --ki: Regel 1');
+  /* 25 Abbrüche: mehr als 5 % */
+  e = B.bewerte(lauf('abbruch25', {aendern: (o, arm, z) => { if (o === 'g' && arm === 'D') z.forEach((r, i) => { if (r.nr <= 25) z[i] = {...ab(arm), nr: r.nr}; }); }}), COMMIT, null);
+  pruefe(!e.gueltig && e.gruende.some(g => /Regel 4: GNU Go: 25 von 480/.test(g)), '25 Abbrüche: Regel 4');
 });
 
 test('Exakter Binomialtest, Workflow und Arme wie festgelegt', () => {
