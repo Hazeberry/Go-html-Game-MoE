@@ -9,6 +9,10 @@
      2. Nach dem Farbwechsel und dem Eintreffen der (nun nicht mehr passenden) Antwort ist
         aiThinking aus, „Rückgängig“ frei und kein Stein von der Antwort gesetzt.
      3. Kontrolle: eine passende Antwort setzt ihren Stein und gibt „Rückgängig“ ebenfalls frei.
+        Tests 1 und 3 rufen applyAIResult direkt auf; sie erreichen damit nur den Weg von Schwer.
+     4. Leicht und Mittel über den echten Weg (Gruppe 3, docs/korrektur-gruppe3-vorabfestlegung.md §2):
+        triggerAIMove, Farbwechsel per Klick, der 50-ms-Timer kehrt vor der Rechnung zurück. Danach ist
+        aiThinking aus, „Rückgängig“ frei, kein Stein gesetzt. Am Stand vor Gruppe 3 blieb der Knopf gesperrt.
 
    Aufruf:  node tests/browser-undo-farbwechsel.js [pfad/zur/index.html] */
 'use strict';
@@ -88,6 +92,33 @@ test('Kontrolle: eine passende Antwort setzt den Stein und gibt „Rückgängig�
   pruefeGleich(fehler.length, 0, `keine Seitenfehler ${fehler[0] || ''}`);
   await ctx.close();
 });
+
+for (const stufe of ['easy', 'medium']) {
+  test(`Farbwechsel während der KI-Rechnung auf ${stufe === 'easy' ? 'Leicht' : 'Mittel'}: echter Timer-Weg, „Rückgängig“ wird frei (Gruppe 3)`, async () => {
+    if (!(await vorbereiten())) return 'skip';
+    const {ctx, s, fehler} = await seite();
+    const r = await s.evaluate(async st => {
+      state.aiEnabled = true; state.aiColor = 2; state.aiDifficulty = st;
+      placeStone(3, 15);                                   /* Mensch Schwarz D4; legt den Undo-Eintrag an */
+      if (!state.aiThinking) triggerAIMove();              /* KI (Weiß) beginnt zu rechnen */
+      const vor = {denkt: state.aiThinking, gesperrt: document.getElementById('btn-undo').disabled, steine: state.board.filter(Boolean).length};
+      document.querySelector('.color-btn[data-color="1"]').click();   /* KI wird Schwarz, man ist selbst Weiß am Zug */
+      await new Promise(res => setTimeout(res, 300));      /* der 50-ms-Timer ist abgelaufen */
+      return {vor, aiColor: state.aiColor, amZug: state.currentPlayer, denkt: state.aiThinking, undo: state.undoStack.length,
+              gesperrt: document.getElementById('btn-undo').disabled, steine: state.board.filter(Boolean).length};
+    }, stufe);
+    pruefeGleich(r.vor.denkt, true, 'die KI rechnet');
+    pruefeGleich(r.vor.gesperrt, true, 'währenddessen ist Rückgängig gesperrt');
+    pruefeGleich(r.aiColor, 1, 'KI ist jetzt Schwarz');
+    pruefeGleich(r.amZug, 2, 'der Mensch (Weiß) ist am Zug');
+    pruefeGleich(r.denkt, false, 'aiThinking ist aus');
+    pruefeGleich(r.steine, r.vor.steine, 'kein Stein von der abgebrochenen Rechnung');
+    pruefeGleich(r.undo, 1, 'der Undo-Eintrag ist da');
+    pruefeGleich(r.gesperrt, false, 'Rückgängig ist wieder frei');
+    pruefeGleich(fehler.length, 0, `keine Seitenfehler ${fehler[0] || ''}`);
+    await ctx.close();
+  });
+}
 
 laufeTests('Rückgängig nach Farbwechsel im Browser').then(async ok => {
   if (browser) await browser.close();

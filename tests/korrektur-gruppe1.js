@@ -10,6 +10,9 @@
         Züge ergeben B 1 : W 1,0. Bei Komi 7,5 ändert sich am Sieger nichts, nur die
         Komi-0-Kontrolle weist den Gleichstand aus.
      6. set_free_handicap prüft die ganze Liste, bevor es einen Stein setzt.
+     6a. Koordinaten streng nach GTP (Gruppe 3, docs/korrektur-gruppe3-vorabfestlegung.md §3): Q4.5, Q04,
+        Q4e0, Q0x4, Q0, Q20, I5 sind unlesbar; set_free_handicap D4 Q4.5 setzt keinen Stein und zählt
+        keine Vorgabe.
 
    Aufruf:  node tests/korrektur-gruppe1.js [pfad/zur/index.html] */
 'use strict';
@@ -47,6 +50,24 @@ test('set_free_handicap: doppelter Punkt, pass und besetztes Feld werden vor dem
   pruefeGleich(a[6], '= Q16 D4', 'K10 wurde wegen des Fehlers nicht gesetzt');
 });
 
+test('Koordinaten streng nach GTP: gebrochene Zeilen, führende Nullen und Zahlschreibweisen sind unlesbar (Gruppe 3)', () => {
+  const p = spawnSync(process.execPath, [path.join(wurzel, 'gtp-ki.js'), '--html', HTML, '--ki', 'mctsFixedSims=2,resignEnabled=0'],
+    {input: ['set_free_handicap D4 Q4.5', 'list_stones black', 'genmove w', 'quit'].join('\n') + '\n',
+     encoding: 'utf8', timeout: 120000, env: {...process.env, GTP_KI_DIAG: '1'}});
+  const a = p.stdout.split('\n\n').filter(Boolean).map(x => x.trim());
+  pruefeGleich(a[0], '? Koordinate unlesbar: Q4.5', 'set_free_handicap D4 Q4.5 abgelehnt');
+  pruefeGleich(a[1], '=', 'kein Stein gesetzt (vorher stand D4 da)');
+  pruefeGleich((/vorgabe (\d+)/.exec(p.stderr || '') || [])[1], '0', 'keine Vorgabe gezählt (vorher 2)');
+  const falsch = ['Q4.5', 'Q04', 'Q4e0', 'Q0x4', 'Q0', 'Q20', 'I5', 'Q', '4Q', 'Q 4'];
+  const b = gtp([...falsch.map(k => 'play b ' + k), 'list_stones black']);
+  falsch.forEach((k, n) => pruefeGleich(b[n], '? Koordinate unlesbar: ' + k.split(' ')[0], `play b ${k} abgelehnt`));
+  pruefeGleich(b[falsch.length], '=', 'kein Stein gesetzt');
+  const c = gtp(['play b q4', 'play w T19', 'play b A1', 'play w J10', 'play b pass', 'list_stones black', 'list_stones white']);
+  pruefe(c.slice(0, 5).every(x => x === '='), 'gültige Koordinaten und pass angenommen: ' + c.slice(0, 5).join(' | '));
+  pruefeGleich(c[5], '= Q4 A1', 'Schwarz Q4 (klein geschrieben) und A1');
+  pruefeGleich(c[6], '= T19 J10', 'Weiß T19 und J10');
+});
+
 /* ───── Harness-Läufe ───── */
 let zaehler = 0;
 function harness(args) {
@@ -70,7 +91,8 @@ function kanonisch(o) {
 }
 function alteKennung(komi, maxMoves, a, b) {
   const K = ladeKI({htmlPfad: HTML, mitNetz: false});
-  const eff = plain => Object.assign({}, K.PARAMS_DEFAULT, {aiTimeBudget: 250, adaptiveBudgetEnabled: 0}, plain);
+  const {musterAnkerPass, ...alterDefault} = K.PARAMS_DEFAULT;
+  const eff = plain => Object.assign({}, alterDefault, {aiTimeBudget: 250, adaptiveBudgetEnabled: 0}, plain);
   return crypto.createHash('sha256').update(kanonisch({A: eff(a), B: eff(b), budget: 250, maxMoves, komi,
     modus: 'standard', opening: 20})).digest('hex');
 }

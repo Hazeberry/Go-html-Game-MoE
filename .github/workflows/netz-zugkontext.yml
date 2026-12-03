@@ -1,0 +1,288 @@
+# Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+name: netzZugKontext
+
+# Manueller Lauf aus docs/netz-zugkontext-messung-vorabfestlegung.md: Arm D (netzZugKontext 1, Default) und
+# Z0 (netzZugKontext=0) gegen GNU Go Stufe 1 und gegen Fuego mit 100 Spielen, ohne Vorgabe (Farben wechseln je
+# Partie, Komi 7,5), je 480 Partien, Seed 241, mit Protokoll der Netzaufrufe; dazu 360 Partien Selbstspiel Z0
+# gegen D ohne Aufgabe und die Kontrolle Z0 gegen GNU Go mit Seed 226, Partien 1 bis 20.
+#
+# Ablauf:
+#   fuego-bauen   Fuego einmal bauen (SVN r2038, C++14), für alle Fuego-Jobs
+#   gnugo         D, Z0 gegen GNU Go × 16 Teile zu 30 Partien
+#   fuego         D, Z0 gegen Fuego × 8 Teile zu 60 Partien
+#   selbstspiel   Z0 gegen D × 12 Teile zu 30 Partien, ohne Aufgabe
+#   kontrolle-g   Z0 gegen GNU Go, Seed 226, Partien 1 bis 20 (beschreibend)
+#   ergebnis      Bericht (§5 bis §7), Rohdaten, Branch ergebnisse/netz-zugkontext-lauf<N>;
+#                 ist der Lauf ungültig (KEIN URTEIL), wird der Job nach dem Sichern rot.
+#
+# Jeder Teil legt neben seinen Partien eine Kennung ab (meta.js: Commit und Engine-Blöcke); der Bericht verlangt
+# für jeden Teil den Commit dieses Laufs.
+
+# Keine Eingaben: Seeds und Bedingungen stehen in der Vorabfestlegung.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: netz-zugkontext
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  SEED: '241'
+  SEED_KONTROLLE: '226'
+  SEED_M2: '20262801'
+  ARME: auswertung/komponenten/arme-z.sh
+  VORGABE: '0'
+  DUELL_ZUSATZ: '--netz-protokoll'
+
+# Ubuntu 24.04 wie alle Messungen (Fuego baut auf neueren nicht).
+jobs:
+  fuego-bauen:
+    name: Fuego bauen
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Werkzeuge installieren
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq build-essential autoconf automake libtool subversion libboost-all-dev
+
+      - name: Bauen
+        run: bash auswertung/fuego/bauen.sh svn gnu++14 fuego-bin
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: fuego-bin
+          path: fuego-bin/
+          retention-days: 7
+
+  gnugo:
+    name: GNU Go, ${{ matrix.arm }}, Partien ab ${{ matrix.von }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [D, Z0]
+        von: [1, 31, 61, 91, 121, 151, 181, 211, 241, 271, 301, 331, 361, 391, 421, 451]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: GNU Go installieren
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gnugo
+
+      - name: 30 Partien spielen
+        env:
+          ARM: ${{ matrix.arm }}
+          VON: ${{ matrix.von }}
+        run: |
+          set -euo pipefail
+          mkdir -p stand
+          node auswertung/netz-zugkontext/meta.js "g-$ARM-$VON" "$GITHUB_SHA" > "stand/meta-g-$ARM-$VON.json"
+          bash auswertung/komponenten/spielen.sh g "$ARM" "$VON" 30 "$SEED" "stand/g-$ARM-$VON.jsonl"
+
+      - name: Partien sichern
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: stand-g-${{ matrix.arm }}-${{ matrix.von }}
+          path: stand/
+          if-no-files-found: warn
+          retention-days: 90
+
+  fuego:
+    name: Fuego, ${{ matrix.arm }}, Partien ab ${{ matrix.von }}
+    needs: fuego-bauen
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [D, Z0]
+        von: [1, 61, 121, 181, 241, 301, 361, 421]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: GNU Go und Bibliotheken installieren
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gnugo libboost-all-dev
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: fuego-bin
+          path: fuego-bin
+
+      - name: 60 Partien spielen
+        env:
+          ARM: ${{ matrix.arm }}
+          VON: ${{ matrix.von }}
+        run: |
+          set -euo pipefail
+          chmod +x fuego-bin/fuego
+          mkdir -p stand
+          node auswertung/netz-zugkontext/meta.js "f-$ARM-$VON" "$GITHUB_SHA" > "stand/meta-f-$ARM-$VON.json"
+          bash auswertung/komponenten/spielen.sh f "$ARM" "$VON" 60 "$SEED" "stand/f-$ARM-$VON.jsonl"
+
+      - name: Partien sichern
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: stand-f-${{ matrix.arm }}-${{ matrix.von }}
+          path: stand/
+          if-no-files-found: warn
+          retention-days: 90
+
+  selbstspiel:
+    name: Selbstspiel Z0 gegen D, Teil ${{ matrix.teil }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      # beide Seiten ohne Aufgabe, bis 600 Züge, ohne Vorgabe; A ist D, B ist Z0
+      - name: 30 Partien spielen
+        env:
+          TEIL: ${{ matrix.teil }}
+          ARME_DATEI: auswertung/komponenten/arme-z.sh
+          OHNE_AUFGABE: '1'
+          HARNESS_ZUSATZ: '--netz-protokoll'
+        run: |
+          set -euo pipefail
+          mkdir -p stand
+          node auswertung/netz-zugkontext/meta.js "m2-Z0-$TEIL" "$GITHUB_SHA" > "stand/meta-m2-Z0-$TEIL.json"
+          bash auswertung/dagger/selbstspiel-spielen.sh Z0 "$TEIL" "$SEED_M2" "stand/m2-Z0-$TEIL.json"
+
+      - name: Partien sichern
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: stand-m2-Z0-${{ matrix.teil }}
+          path: stand/
+          if-no-files-found: warn
+          retention-days: 90
+
+  kontrolle-g:
+    name: Kontrolle GNU Go (Z0, Seed 226, Partien 1 bis 20 wie Arm D von „Muster ohne Vorgabe“)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: GNU Go installieren
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gnugo
+
+      - name: 20 Partien nachspielen
+        run: |
+          set -euo pipefail
+          mkdir -p stand
+          node auswertung/netz-zugkontext/meta.js kontrolle-g "$GITHUB_SHA" > stand/meta-kontrolle-g.json
+          bash auswertung/komponenten/spielen.sh g Z0 1 20 "$SEED_KONTROLLE" stand/kontrolle-g.jsonl
+
+      - name: Partien sichern
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: stand-kontrolle-g
+          path: stand/
+          if-no-files-found: warn
+          retention-days: 90
+
+  ergebnis:
+    name: Bericht und Ergebnisbranch
+    needs: [gnugo, fuego, selbstspiel, kontrolle-g]
+    # Auch wenn ein Teil scheitert: Der Bericht nennt, was fehlt, und urteilt dann nicht (KEIN URTEIL).
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # Nur dieser Job schreibt ins Repo, und nur auf einen neuen Branch.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: stand-*
+          path: stand
+          merge-multiple: true
+
+      - name: Bericht
+        id: bericht
+        run: |
+          status=0
+          node auswertung/netz-zugkontext/bericht.js stand --commit "$GITHUB_SHA" \
+            --archiv docs/daten/muster-ohne-vorgabe/lauf1/g-D.jsonl.gz --aus ergebnisse || status=$?
+          mkdir -p ergebnisse
+          tar -czf ergebnisse/rohdaten.tar.gz stand
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+
+      - name: Ergebnisbranch
+        env:
+          LAUF: ${{ github.run_number }}
+          LAUF_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          zweig="ergebnisse/netz-zugkontext-lauf${LAUF}"
+          ziel="docs/daten/netz-zugkontext/lauf${LAUF}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$zweig"
+          mkdir -p "$ziel"
+          cp -r ergebnisse/. "$ziel/"
+          git add "$ziel"
+          git commit -q -m "netzZugKontext: Ergebnisse von Lauf ${LAUF}" \
+                     -m "Workflow-Lauf ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${LAUF_ID}"
+          git push origin "$zweig"
+          echo "Ergebnisse auf Branch \`$zweig\` unter \`$ziel\`" >> "$GITHUB_STEP_SUMMARY"
+          [ -f ergebnisse/bericht.md ] && cat ergebnisse/bericht.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Gültigkeit
+        env:
+          STATUS: ${{ steps.bericht.outputs.status }}
+        run: |
+          if [ "$STATUS" != 0 ]; then echo "::error::KEIN URTEIL (Bericht Exit $STATUS, Gründe in bericht.md)"; exit 1; fi

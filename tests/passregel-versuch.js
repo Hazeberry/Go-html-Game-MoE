@@ -242,6 +242,7 @@ const BESTAND = {
   /* gibt extra an getAIMove weiter */
   'gnugo-duell.js':                               'versorgt',
   'gtp-ki.js':                                    'versorgt',
+  'auswertung/muster-anker-pass.js':              'versorgt',
   /* ruft passNachGegnerpassPruefung selbst mit extra auf, ohne getAIMove */
   'auswertung/endspiel/passregel-stellungen.js':  'versorgt-direkt',
   'auswertung/endspiel/passregel-vorsprung.js':   'versorgt-direkt',
@@ -304,7 +305,7 @@ test('T-PR1: der Bestand der Engine-Aufrufer ist geschlossen, jede Klasse haelt 
   pruefe(verschwunden.length === 0, verschwunden.length
     ? `verzeichnete Datei ruft die Engine nicht mehr an: ${verschwunden.join(', ')} -- BESTAND kuerzen`
     : 'keine verzeichnete Datei ist verschwunden');
-  pruefeGleich(ruft.length, 22, 'heute sind es 22 Dateien (§1.4)');
+  pruefeGleich(ruft.length, 23, '23 Engine-Aufrufer einschließlich Musteranker-Auswertung');
 
   /* 2. Geschlossene Welt der Schalterstellen: auch eine Datei, die den
         Schalter anfasst, ohne die Engine zu rufen, soll auffallen. */
@@ -334,8 +335,8 @@ test('T-PR1: der Bestand der Engine-Aufrufer ist geschlossen, jede Klasse haelt 
              `${rel}: nennt den Schalter nicht (feste Literale, §1.4)`);
   }
   pruefeGleich(JSON.stringify(gezaehlt), JSON.stringify(
-    {versorgt: 2, 'versorgt-direkt': 2, waechter: 5, 'feste-literale': 13}),
-    'die vier Klassen sind 2 + 2 + 5 + 13 (§1.4)');
+    {versorgt: 3, 'versorgt-direkt': 2, waechter: 5, 'feste-literale': 13}),
+    'die vier Klassen sind 3 + 2 + 5 + 13');
 });
 
 laufeTests('Versuchsregel Pass nach Gegnerpass').then(ok => process.exit(ok ? 0 : 1));

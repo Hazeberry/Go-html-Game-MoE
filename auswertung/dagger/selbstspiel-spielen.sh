@@ -28,5 +28,9 @@ mkdir -p "$(dirname "$aus")"
 rm -f "$aus"
 zusatz=""; zuege=400
 if [ "${OHNE_AUFGABE:-0}" = "1" ]; then zusatz=",resignEnabled=0"; zuege=600; fi
+# HARNESS_ZUSATZ: weitere Optionen für ab-harness.js, durch Leerzeichen getrennt (leer = keine;
+# docs/netz-zugkontext-messung-vorabfestlegung.md: --netz-protokoll)
+# shellcheck disable=SC2206
+harness_zusatz=(${HARNESS_ZUSATZ:-})
 node "$here/../../ab-harness.js" --html "$here/../../index.html" --games 30 --seed "$((basis + teil - 1))" \
-  --maxmoves "$zuege" --A "mctsFixedSims=120$zusatz" --B "mctsFixedSims=120,${ARM_KI[$arm]}$zusatz" --json "$aus"
+  --maxmoves "$zuege" --A "mctsFixedSims=120$zusatz" --B "mctsFixedSims=120,${ARM_KI[$arm]}$zusatz" --json "$aus" "${harness_zusatz[@]}"

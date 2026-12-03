@@ -14,7 +14,8 @@
    Protokoll: Mit der Umgebungsvariable ATTRAPPE_LOG schreibt sie jeden
    Befehl in die Datei <ATTRAPPE_LOG>.fuego (wenn mit --srand gestartet) oder
    <ATTRAPPE_LOG>.gnugo, je Zeile `<Start-Nr> <Befehl>`.
-   ATTRAPPE_SCHLECHT=N lässt den N-ten genmove einen besetzten Punkt nennen. */
+   ATTRAPPE_SCHLECHT=N lässt den N-ten genmove einen besetzten Punkt nennen.
+   ATTRAPPE_PASS_AB=N lässt jeden genmove ab dem N-ten passen (tests/netz-zugkontext.js: Gelegenheiten nach Gegnerpass). */
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -33,6 +34,7 @@ let seed = +(argv[argv.indexOf(flag) + 1] || 1);
 const logDatei = process.env.ATTRAPPE_LOG ? `${process.env.ATTRAPPE_LOG}.${istFuego ? 'fuego' : 'gnugo'}` : null;
 const startNr = process.pid;
 const schlecht = +(process.env.ATTRAPPE_SCHLECHT || 0);
+const passAb = +(process.env.ATTRAPPE_PASS_AB || 0);
 
 const SPALTEN = 'ABCDEFGHJKLMNOPQRST';
 const zuGtp = i => SPALTEN[i % 19] + (19 - Math.floor(i / 19));
@@ -107,6 +109,7 @@ rl.on('line', zeile => {
         const besetzt = board.findIndex(x => x);
         return antwort(true, zuGtp(besetzt));
       }
+      if (passAb && genmoves >= passAb) return antwort(true, 'pass');
       const i = waehle(farbe(a[0]));
       return antwort(true, i < 0 ? 'pass' : zuGtp(i));
     }

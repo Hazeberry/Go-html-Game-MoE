@@ -790,6 +790,9 @@ function parseArgs(argv) {
     switch (k) {
       case '--html': a.html = v; i++; break;
       case '--k3-praefix': a.k3Praefix = v; i++; break;
+      /* Messmittel (docs/netz-zugkontext-messung-vorabfestlegung.md §8): Protokoll der Netzaufrufe je Partie
+         in --json (partien[].netzProtokoll); ohne die Option bleibt die Ausgabe wie bisher. */
+      case '--netz-protokoll': a.netzProtokoll = true; break;
       case '--games': a.games = parseInt(v, 10); i++; break;
       case '--paired': a.paired = parseInt(v, 10); i++; break;
       case '--opening': a.opening = parseInt(v, 10); i++; break;
@@ -991,8 +994,13 @@ const driver = `
      Spiel beeinflussen. Der Seed steht bewusst NICHT darin: derselbe
      Parametersatz soll ueber Seeds hinweg denselben Hash tragen. */
   function _paramsHash() {
-    const eff = cfg => Object.assign({}, PARAMS_DEFAULT,
-      {aiTimeBudget: AB.budget, adaptiveBudgetEnabled: 0}, cfgAt(cfg, 0));
+    const eff = cfg => {
+      const params = Object.assign({}, PARAMS_DEFAULT,
+        {aiTimeBudget: AB.budget, adaptiveBudgetEnabled: 0}, cfgAt(cfg, 0));
+      /* Aus entspricht dem Verhalten alter Rohdumps samt Kennung. */
+      if (params.musterAnkerPass === 0) delete params.musterAnkerPass;
+      return params;
+    };
     const kennung = {A: eff(AB.A), B: eff(AB.B),
       budget: AB.budget, maxMoves: AB.maxMoves, komi: AB.komi,
       modus: AB.paired > 0 ? 'paired' : 'standard', opening: AB.opening};
@@ -1086,6 +1094,7 @@ const driver = `
     let zk = (startState && startState.zugKontext) ? {...startState.zugKontext} : {gegnerzug: -1, eigenerVorzug: -1};
     const zkWeiter = i => { zk = {gegnerzug: i, eigenerVorzug: zk.gegnerzug}; };
     let passes = startState?.passes ?? 0, resignedBy = null, resignInfo = null, anomalies = 0;
+    if (AB.netzProtokoll) endspielNetzProtokoll(true);
     /* FIX: Modul-Zustand PRO FARBE führen. _mctsSavedRoot, _hopelessStreak
        und _allDeadStreak sind Modul-Variablen der Engine. Im Browser lebt
        der Worker nur für EINE Farbe; hier ziehen beide Farben im selben
@@ -1190,8 +1199,9 @@ const driver = `
 
       const t0 = Date.now();
       netFrisch = false;
+      const gegnerPasste = passes >= 1 || (startState?.gegnerPasste === true && mc === startState.mc);
       const res = getAIMove(board, color, _anKi(hist), {...caps},
-                            mc, 'hard', 1, ko.point, lastIdx, {zugKontext: zk});
+                            mc, 'hard', 1, ko.point, lastIdx, {zugKontext: zk, gegnerPasste});
       const dt = Date.now() - t0;
       if (netFrisch && policyNet._netBlend > 0) netGeblendet++;
       /* Zugzeiten sammeln. Bei einem Test ueber die VERTEILUNG der Rechenzeit
@@ -1419,7 +1429,8 @@ const driver = `
             q75: {1: qAt(st[1].q, .75), 2: qAt(st[2].q, .75)},
             verlust, rand, zeit, ereignisse,
             gefangene: {S: caps[1], W: caps[2]},
-            brettHash: AB.roh ? _brettHash(board) : null};
+            brettHash: AB.roh ? _brettHash(board) : null,
+            ...(AB.netzProtokoll ? {netzProtokoll: endspielNetzProtokoll(false)} : {})};
   }
 
   /* Neutrale Eröffnung für gepaarte Partien: Default-Parameter,
@@ -1437,7 +1448,7 @@ const driver = `
       Object.assign(PARAMS, PARAMS_DEFAULT,
         {aiTimeBudget: AB.openingBudget, adaptiveBudgetEnabled: 0});
       const res = getAIMove(board, color, _anKi(hist), {...caps},
-                            mc, 'hard', 1, ko.point, lastIdx, {zugKontext: zk});
+                            mc, 'hard', 1, ko.point, lastIdx, {zugKontext: zk, gegnerPasste: passes >= 1});
       if (res.type !== 'stone') { passes++; ko.point = null; zkWeiter(-1); mc++; continue; }
       const i = idx(res.x, res.y);
       if (board[i] !== 0) { passes++; ko.point = null; zkWeiter(-1); mc++; continue; }
@@ -1446,7 +1457,7 @@ const driver = `
       zkWeiter(i);
       passes = 0; mc++;
     }
-    return {board, caps, hist, ko: ko.point, mc, lastMove: lastIdx, zugKontext: zk};
+    return {board, caps, hist, ko: ko.point, mc, lastMove: lastIdx, zugKontext: zk, gegnerPasste: passes >= 1};
   }
 
   const label = (name, cfg) => {
@@ -1899,13 +1910,10 @@ const driver = `
     let konKordantS = 0, konKordantW = 0, diskordantA = 0, diskordantB = 0;
     for (let p = 0; p < AB.paired; p++) {
       const opening = makeOpening(AB.opening);
-      const start = {board: opening.board, caps: opening.caps,
-                     hist: opening.hist, ko: opening.ko, mc: opening.mc,
-                     lastMove: opening.lastMove, zugKontext: opening.zugKontext};
       const aBlackFirst = p % 2 === 0;
       const t0 = Date.now();
-      const g1 = playGame(aBlackFirst ? AB.A : AB.B, aBlackFirst ? AB.B : AB.A, start);
-      const g2 = playGame(aBlackFirst ? AB.B : AB.A, aBlackFirst ? AB.A : AB.B, start);
+      const g1 = playGame(aBlackFirst ? AB.A : AB.B, aBlackFirst ? AB.B : AB.A, opening);
+      const g2 = playGame(aBlackFirst ? AB.B : AB.A, aBlackFirst ? AB.A : AB.B, opening);
       const mins = (Date.now() - t0) / 60000;
       const aCol1 = aBlackFirst ? 1 : 2;
       const w1 = bookGame(agg, g1, aCol1);
@@ -1986,7 +1994,9 @@ const driver = `
         simsA: r.st[aColor].moves ? Math.round(r.st[aColor].sims / r.st[aColor].moves) : 0,
         simsB: r.st[aColor === 1 ? 2 : 1].moves
           ? Math.round(r.st[aColor === 1 ? 2 : 1].sims / r.st[aColor === 1 ? 2 : 1].moves) : 0,
-        dauerMin: Math.round(mins * 100) / 100
+        dauerMin: Math.round(mins * 100) / 100,
+        /* f als S/W; die Farbe des Arms steht in aIst */
+        ...(r.netzProtokoll ? {netzProtokoll: r.netzProtokoll.map(e => ({...e, f: e.f === 1 ? 'S' : 'W'}))} : {})
       });
       schreibeJson(false);
       schreibeRoh({
@@ -2025,7 +2035,8 @@ const AB_CONFIG = {
   openingBudget: args.obudget, budget: args.budget, maxMoves: args.maxMoves,
   komi: args.komi, seed: args.seed, json: args.json, roh: args.roh,
   fortsetzen: args.fortsetzen,
-  net: args.net, netGames: args.netGames, netTrain: args.netTrain
+  net: args.net, netGames: args.netGames, netTrain: args.netTrain,
+  netzProtokoll: !!args.netzProtokoll
 };
 
 if (args.k3Praefix) {

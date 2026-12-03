@@ -61,13 +61,21 @@ function ladeKI({htmlPfad = STANDARD_HTML, mitNetz = true, speicher = null} = {}
                  '_mctsKidsOrakel', '_kandSoftmax', '_kandAnheben', '_kandMax', 'leseKandidatenOrakel',
                  'musterWert', 'musterSchluessel', 'MUSTER_TABELLE', 'setzeLebensurteil', 'lsNach', 'lsOhneTote', 'countLiberties', 'toteSteineAmEnde', '_diagIsTrueEye', 'zaehlVorschau', 'passNachGegnerpassPruefung',
                  'PARAMS', 'PARAMS_DEFAULT', 'BOARD_SIZE', 'NEIGHBORS', 'idx', 'xOf', 'yOf',
-                 'Stellungsgeschichte', '_wiederholt', 'packeBretter', 'bretterAlsText', 'bretterAusText', 'gleichesBrett', '_enPuffer'];
+                 'Stellungsgeschichte', '_wiederholt', 'packeBretter', 'endspielNetzProtokoll', 'endspielNetzMerke',
+                 'musterAnkerProtokoll', 'bretterAlsText', 'bretterAusText', 'gleichesBrett', '_enPuffer'];
   quelle += `
     ;globalThis.__test = {};
     for (const _n of ${JSON.stringify(namen)}) {
       try { globalThis.__test[_n === '_mctsKids' ? 'mctsKids' : _n] = eval(_n); }
       catch (e) { globalThis.__test[_n === '_mctsKids' ? 'mctsKids' : _n] = undefined; }
-    }`;
+    }
+    globalThis.__test.neueSuchpartie = () => {
+      _mctsSavedRoot = null;
+      _hopelessStreak = 0;
+      _allDeadStreak = 0;
+      _lastMsPerSim = null;
+      setzeKrisenDauer(null);
+    };`;
   (0, eval)(quelle);
 
   const api = globalThis.__test;
