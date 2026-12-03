@@ -53,10 +53,10 @@ nichts darüber, **warum** die doppelte Suche schlechter oder nicht schlechter s
   28122459. Laut Suche in Workflows, Skripten und Docs ist dieser Bereich unbenutzt; die Fortsetzung mit gleichem
   Budget belegte 28110001 bis 28111230.
 
-Warum zwei Fortsetzungen statt einer: Mit beiden Rollen je Stellung fällt der Wert der Stellung aus der Differenz
-heraus, und die doppelte Suche spielt in jeder Stellung einmal jede Farbe. Eine Variante mit nur t = 0, gepaart gegen
-die vorhandene Fortsetzung mit gleichem Budget, wäre halb so teuer, misst aber nur den Schritt 2600 → 5200 auf einer
-Seite und hat bei gleicher Streuung je Partie etwa die vierfache Varianz je Stellung (§10, Punkt 1).
+Warum zwei Fortsetzungen statt einer: Beide Budgets spielen aus jeder Stellung einmal Schwarz und einmal Weiß. Damit
+gleicht jede Stellung Farbe und Stellungswert für sich aus, ohne Annahme über die Streuung. Eine Variante mit nur
+t = 0, gepaart gegen die vorhandene Fortsetzung mit gleichem Budget, wäre halb so teuer, misst aber nur den Schritt
+2600 → 5200 auf einer Seite. Wie viel Genauigkeit sie kostet, ist eine Modellrechnung (§10, Punkt 1).
 
 ## 3. Messwert
 
@@ -73,21 +73,26 @@ geprüfte Eigenschaft.
 
 ## 4. Endpunkt und Entscheidung, vorab festgelegt
 
-**Primär (Vorschlag, §10 Punkt 2):** exakter zweiseitiger Vorzeichentest der 123 Blockmittel gegen gleich häufige
-positive und negative Vorzeichen, **α = 0,05**. Nullblöcke fallen heraus und werden genannt. Dazu Clopper-Pearson
-(95 %) für den Anteil negativer unter den nichtneutralen Blöcken und ein beschreibendes 95-%-t-Intervall für das
-Mittel der Blockmittel.
+**Primär (Vorschlag, §10 Punkt 2): das Mittel der 123 Blockmittel** mit zweiseitigem 95-%-t-Intervall (122
+Freiheitsgrade), gleichwertig dem zweiseitigen t-Test gegen 0 mit **α = 0,05**. Das beantwortet die Frage aus §1
+nach dem mittleren Punktunterschied. Vorausgesetzt sind unabhängige Blöcke (§3) und ein annähernd normal verteiltes
+Mittel; bei 123 Blöcken trägt dafür der zentrale Grenzwertsatz, geprüft ist es nicht.
 
 | Ergebnis | Urteil |
 |---|---|
-| p < 0,05, mehr negative Blöcke, Mittel < 0 | „Die doppelte Suche fällt ab Zug 100 gegen die einfache zurück (unter dieser Fortsetzung).“ |
-| p < 0,05, mehr positive Blöcke, Mittel > 0 | „Die doppelte Suche spielt ab Zug 100 besser als die einfache (unter dieser Fortsetzung).“ |
-| p < 0,05, Vorzeichen und Mittel gegenläufig | „Vorzeichen und Mittelwert ergeben kein einheitliches Urteil.“ |
-| sonst | „Ein Unterschied ab Zug 100 ist nicht nachgewiesen.“ Das Intervall nennt, welche mittleren Unterschiede ausgeschlossen sind. Kein „gleich stark“. |
+| Intervall ganz unter 0 | „Ab Zug 100 erzielte die Suche mit 5200 Simulationen im Mittel weniger Punkte als die mit 2600, um x Punkte je Partie [u; o] (unter dieser Fortsetzung).“ |
+| Intervall ganz über 0 | „Ab Zug 100 erzielte die Suche mit 5200 Simulationen im Mittel mehr Punkte als die mit 2600, um x Punkte je Partie [u; o] (unter dieser Fortsetzung).“ |
+| Intervall enthält 0 | „Ein mittlerer Punktunterschied ab Zug 100 ist nicht nachgewiesen.“ Das Intervall nennt, welche mittleren Unterschiede ausgeschlossen sind. Kein „gleich stark“. |
 
 Keine Zwischenauswertung, keine Umfangsanpassung anhand der Ergebnisse.
 
 **Beschreibend, ohne Urteil:**
+- **Vorzeichen der Blöcke:** exakter zweiseitiger Vorzeichentest der Blockmittel (Nullblöcke fallen heraus und werden
+  genannt), Clopper-Pearson (95 %) für den Anteil negativer unter den nichtneutralen Blöcken. Er sagt, wie häufig ein
+  Block im Saldo verliert, nicht wie viel. Bei p < 0,05 und negativer Mehrheit lautet der Satz: „In einer
+  signifikanten Mehrheit der nichtneutralen Seedblöcke erzielte die Suche mit 5200 Simulationen weniger Punkte“, bei
+  positiver Mehrheit entsprechend „mehr Punkte“. Mit 123 nichtneutralen Blöcken braucht das mindestens 73 gleiche
+  Vorzeichen (zweiseitig p = 0,0469). Der Satz ist kein Urteil über das Mittel.
 - **Siege:** Siegrate der doppelten Suche über alle 2460 Partien mit Clopper-Pearson (95 %), getrennt nach Farbe und
   nach t. Je Stellung die Paarbilanz: 5200 gewinnt beide, 2600 gewinnt beide, geteilt; dazu der exakte McNemar-Test
   der beiden diskordanten Zahlen, **nur beschreibend**, weil die Stellungen eines Blocks nicht als unabhängig gelten.
@@ -99,18 +104,22 @@ Keine Zwischenauswertung, keine Umfangsanpassung anhand der Ergebnisse.
 
 ## 5. Auflösung, vorab gerechnet
 
-Bei 123 nichtneutralen Blöcken braucht der Test mindestens 73 gleiche Vorzeichen. Unter unabhängigen Blöcken und
-einem wahren Anteil negativer Blöcke von 55 %, 60 %, 62,5 %, 65 % bzw. 70 % schlägt er mit 19 %, 60 %, 79 %, 92 % bzw.
-99,5 % an (exakte Binomialränder 0–50 und 73–123).
+**Modellrechnung, keine Messung.** Annahmen, jede ungeprüft:
+- Die Streuung je Partie ist in allen Budgetverteilungen gleich und so groß wie in der Fortsetzung mit gleichem
+  Budget. Deren 95-%-Intervall war 4,16 Punkte breit über 123 Blöcke; das ergibt eine Streuung der Blockmittel von
+  rund 11,6 Punkten bei zehn Partien je Block und rund σ ≈ 37 Punkte je Partie, sofern die Partien eines Blocks
+  unabhängig sind.
+- Die Endstände zweier Fortsetzungen derselben Stellung sind nicht negativ korreliert (ρ ≥ 0). Für den Punktwert
+  der Seite von B ist dann die Varianz von e = (x₀ − x₁) / 2 gleich σ²(1 − ρ) / 2 ≤ σ² / 2, die Streuung eines
+  Blockmittels höchstens σ / √20 ≈ 8,2 Punkte und der Standardfehler des Mittels über 123 Blöcke höchstens rund
+  0,74 Punkte.
 
-**Überschlag, Hypothese:** Die Fortsetzung mit gleichem Budget hatte ein 95-%-Intervall der Breite 4,16 Punkte über
-123 Blöcke, also eine Streuung der Blockmittel von rund 11,6 Punkten bei zehn Partien je Block, rund 37 Punkten je
-Partie. Ginge der ganze K3-Rückstand (46,9 % Siege) auf das Spiel nach Zug 100 zurück und wären die Punkte normal
-verteilt, entspräche das etwa δ ≈ −2,9 Punkten je Partie. Mit e als Mittel zweier Partien und zehn Stellungen je
-Block wäre die Streuung der Blockmittel höchstens rund 8,2 Punkte (der Stellungswert fällt heraus, die Rechnung
-unterstellt ihn aber nicht), der Anteil negativer Blöcke etwa 64 % und die Trefferquote rund 87 %. Jeder Schritt
-dieser Rechnung ist eine Annahme; sie begründet den Umfang, sagt aber kein Ergebnis voraus. Ein Effekt, der nur
-teilweise nach Zug 100 liegt, ist entsprechend schwerer zu finden.
+Unter diesen Annahmen erkennt der t-Test einen mittleren Unterschied von rund 2,1 Punkten je Partie mit 80 %
+Wahrscheinlichkeit. Ginge der ganze K3-Rückstand (46,9 % Siege) auf das Spiel nach Zug 100 zurück und wären die
+Punkte normal verteilt, entspräche das etwa δ ≈ −2,9 Punkten je Partie; das fände der Test mit rund 97 %. Die
+Rechnung begründet den Umfang, sagt aber kein Ergebnis voraus. Ein Effekt, der nur teilweise nach Zug 100 liegt,
+ist entsprechend schwerer zu finden. Ist ρ in Wahrheit größer, wird der Test genauer, ist die Streuung je Partie
+größer, ungenauer.
 
 Der Umfang ist durch die archivierten Stellungen festgelegt; mehr Stellungen gibt es nicht.
 
@@ -188,11 +197,18 @@ läge beim Dreifachen des längsten bisher beobachteten Jobs nach Umrechnung (14
 
 ## 10. Vor dem Merge zu entscheiden
 
-1. **Farbtausch (Vorschlag: zwei Fortsetzungen je Stellung, §2).** Alternative: nur t = 0, gepaart gegen die
-   vorhandene Fortsetzung mit gleichem Budget; 1230 Partien, rund 155 Jobstunden und 8 Stunden, aber etwa die vierfache
-   Varianz je Stellung, also deutlich schwächer als die halbe Kostenersparnis.
-2. **Endpunkt (Vorschlag: Punkte, Vorzeichentest der Blockmittel, §4).** Er schließt an `docs/k3-zug100.md` an und
-   nutzt mehr Information als die Siege. Das K3-Ergebnis selbst ist ein Siegesergebnis; die Siege stehen deshalb
-   beschreibend daneben. Alternative: Siege der doppelten Suche je Block als primärer Wert; dann gibt es deutlich mehr
-   Nullblöcke und weniger Trennschärfe.
+1. **Farbtausch (Vorschlag: zwei Fortsetzungen je Stellung, §2).** Begründung ohne Modell: Beide Budgets spielen aus
+   jeder Stellung einmal Schwarz und einmal Weiß. Alternative: nur t = 0, gepaart gegen die vorhandene Fortsetzung mit
+   gleichem Budget; 1230 Partien, rund 155 Jobstunden und 8 Stunden.
+   **Modellrechnung zur Genauigkeit:** Mit x als Punktwert der Seite von B schätzt der Vorschlag den Unterschied je
+   Stellung mit (x₀ − x₁) / 2, Varianz σ²(1 − ρ₁) / 2; die Alternative mit x₀ − x_alt, Varianz 2σ²(1 − ρ₂). Das
+   Verhältnis ist vier, **wenn** die Streuung je Partie in allen drei Budgetverteilungen gleich ist **und** die
+   Korrelation ρ zwischen zwei Fortsetzungen derselben Stellung in beiden Paarungen gleich ist. Die Alternative
+   paart zudem über verschiedene Seeds und Harness-Stände. Keine dieser Annahmen ist geprüft; der Faktor ist eine
+   Größenordnung, kein Messwert. Unter ihnen wäre der Vorschlag je Runnerstunde etwa doppelt so genau.
+2. **Endpunkt (Vorschlag: mittlere Punkte, t-Intervall über die Blockmittel, §4).** Er beantwortet die Frage aus §1
+   nach dem mittleren Unterschied. Der Vorzeichentest steht beschreibend daneben, mit dem Satz zur Mehrheit der
+   Blöcke. Alternativen: (a) Vorzeichentest primär, dann lautet die Frage in §1 „in wie vielen Blöcken“, und das
+   Urteil ist der Satz zur Mehrheit, nicht eines über das Mittel; (b) Siege primär; das K3-Ergebnis selbst ist ein
+   Siegesergebnis, Siege tragen aber weniger Information als Punkte.
 3. **Runnerbudget (§8):** rund 310 Jobstunden, rund 16 Stunden Wanduhrzeit, geschätzt.
