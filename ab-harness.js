@@ -994,8 +994,13 @@ const driver = `
      Spiel beeinflussen. Der Seed steht bewusst NICHT darin: derselbe
      Parametersatz soll ueber Seeds hinweg denselben Hash tragen. */
   function _paramsHash() {
-    const eff = cfg => Object.assign({}, PARAMS_DEFAULT,
-      {aiTimeBudget: AB.budget, adaptiveBudgetEnabled: 0}, cfgAt(cfg, 0));
+    const eff = cfg => {
+      const params = Object.assign({}, PARAMS_DEFAULT,
+        {aiTimeBudget: AB.budget, adaptiveBudgetEnabled: 0}, cfgAt(cfg, 0));
+      /* Aus entspricht dem Verhalten alter Rohdumps samt Kennung. */
+      if (params.musterAnkerPass === 0) delete params.musterAnkerPass;
+      return params;
+    };
     const kennung = {A: eff(AB.A), B: eff(AB.B),
       budget: AB.budget, maxMoves: AB.maxMoves, komi: AB.komi,
       modus: AB.paired > 0 ? 'paired' : 'standard', opening: AB.opening};
@@ -1194,8 +1199,9 @@ const driver = `
 
       const t0 = Date.now();
       netFrisch = false;
+      const gegnerPasste = passes >= 1 || (startState?.gegnerPasste === true && mc === startState.mc);
       const res = getAIMove(board, color, _anKi(hist), {...caps},
-                            mc, 'hard', 1, ko.point, lastIdx, {zugKontext: zk});
+                            mc, 'hard', 1, ko.point, lastIdx, {zugKontext: zk, gegnerPasste});
       const dt = Date.now() - t0;
       if (netFrisch && policyNet._netBlend > 0) netGeblendet++;
       /* Zugzeiten sammeln. Bei einem Test ueber die VERTEILUNG der Rechenzeit
@@ -1442,7 +1448,7 @@ const driver = `
       Object.assign(PARAMS, PARAMS_DEFAULT,
         {aiTimeBudget: AB.openingBudget, adaptiveBudgetEnabled: 0});
       const res = getAIMove(board, color, _anKi(hist), {...caps},
-                            mc, 'hard', 1, ko.point, lastIdx, {zugKontext: zk});
+                            mc, 'hard', 1, ko.point, lastIdx, {zugKontext: zk, gegnerPasste: passes >= 1});
       if (res.type !== 'stone') { passes++; ko.point = null; zkWeiter(-1); mc++; continue; }
       const i = idx(res.x, res.y);
       if (board[i] !== 0) { passes++; ko.point = null; zkWeiter(-1); mc++; continue; }
@@ -1451,7 +1457,7 @@ const driver = `
       zkWeiter(i);
       passes = 0; mc++;
     }
-    return {board, caps, hist, ko: ko.point, mc, lastMove: lastIdx, zugKontext: zk};
+    return {board, caps, hist, ko: ko.point, mc, lastMove: lastIdx, zugKontext: zk, gegnerPasste: passes >= 1};
   }
 
   const label = (name, cfg) => {
@@ -1904,13 +1910,10 @@ const driver = `
     let konKordantS = 0, konKordantW = 0, diskordantA = 0, diskordantB = 0;
     for (let p = 0; p < AB.paired; p++) {
       const opening = makeOpening(AB.opening);
-      const start = {board: opening.board, caps: opening.caps,
-                     hist: opening.hist, ko: opening.ko, mc: opening.mc,
-                     lastMove: opening.lastMove, zugKontext: opening.zugKontext};
       const aBlackFirst = p % 2 === 0;
       const t0 = Date.now();
-      const g1 = playGame(aBlackFirst ? AB.A : AB.B, aBlackFirst ? AB.B : AB.A, start);
-      const g2 = playGame(aBlackFirst ? AB.B : AB.A, aBlackFirst ? AB.A : AB.B, start);
+      const g1 = playGame(aBlackFirst ? AB.A : AB.B, aBlackFirst ? AB.B : AB.A, opening);
+      const g2 = playGame(aBlackFirst ? AB.B : AB.A, aBlackFirst ? AB.A : AB.B, opening);
       const mins = (Date.now() - t0) / 60000;
       const aCol1 = aBlackFirst ? 1 : 2;
       const w1 = bookGame(agg, g1, aCol1);
