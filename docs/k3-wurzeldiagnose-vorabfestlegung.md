@@ -297,3 +297,83 @@ budgetspezifische Schwäche gibt. Gemessen ist: Einzelne, über Zufallszustände
 bewertete Abweichungen von 5200 sind selten und bei Doppelniederlagen nicht häufiger als bei geteilten Siegen. Dass die
 −1,76 Punkte aus Lauf 4 eher aus vielen kleinen, einzeln unauffälligen Abweichungen entstehen, ist damit vereinbar,
 aber eine Hypothese (§9). Ob die Bewertung der Engpass ist, beantwortet die Diagnose nicht.
+
+## Nachtrag: Gegenrichtung der Fuego-Prüfung (04.12.2026; nachträglich, beschreibend)
+
+**Nicht vorab festgelegt.** Auf Hazeberrys Wunsch nach dem Ergebnis von Lauf 2 gerechnet, nur auf den vorhandenen Daten
+(`docs/daten/k3-wurzeldiagnose/lauf2/rohdaten.tar.gz`), ohne neuen Lauf; Skript
+`auswertung/k3-wurzeldiagnose-gegenrichtung.js`, die Zahlen prüft `tests/k3-wurzeldiagnose.js`. Zweck: erkennen, ob
+Fuego in einer Schicht überwiegend dieselbe Zugwahl bevorzugt oder ob sich deutliche Bewertungen in beide Richtungen
+verteilen.
+
+**Regel.** Die Schwelle aus §4 spiegelbildlich. Ein reproduzierter Fall zählt als **besser bewertet**, wenn die mittlere
+Differenz 5200er-Zug minus 2600er-Alternative aus Sicht der ziehenden Seite über +1,0 Punkten liegt und mindestens drei
+der vier gepaarten Seed-Differenzen positiv sind; als **schlechter bewertet** wie in §4 (unter −1,0, mindestens drei
+negativ); sonst **keine** der beiden Schwellen erreicht. Nenner für alle drei: reproduzierte Fälle mit vollständigem
+Fuego-Vergleich. Jeder reproduzierte Fall hatte einen vollständigen Vergleich.
+
+| Schicht | Nenner | besser bewertet | schlechter bewertet | keine Schwelle erreicht |
+|---|---:|---|---|---|
+| D (Doppelniederlagen) | 20 | 6 = 30,0 % [11,9; 54,3] | 4 = 20,0 % [5,7; 43,7] | 10 = 50,0 % [27,2; 72,8] |
+| G (geteilte Siege) | 28 | 18 = 64,3 % [44,1; 81,4] | 5 = 17,9 % [6,1; 36,9] | 5 = 17,9 % [6,1; 36,9] |
+| S (Doppelsiege) | 24 | 13 = 54,2 % [32,8; 74,4] | 8 = 33,3 % [15,6; 55,3] | 3 = 12,5 % [2,7; 32,4] |
+
+Intervalle 95 %, Clopper-Pearson; Fälle einer Partie sind nicht unabhängig. „Schlechter bewertet“ ist die Hauptgröße
+aus dem Ergebnis von Lauf 2.
+
+**Beobachtungen, ohne Anspruch.** Über alle Schichten bewertet Fuego den 5200er-Zug in 37 von 72 reproduzierten Fällen
+besser und in 17 schlechter; deutliche Bewertungen gibt es in beide Richtungen, in keiner Schicht überwiegt „schlechter“.
+In G und S bevorzugt Fuego überwiegend die Wahl von 5200. In D ist „besser“ mit 30 % am seltensten, und die Hälfte der
+Fälle erreicht keine Schwelle; die Intervalle sind breit und überlappen mit G und S, ein belastbarer Unterschied ist das
+nicht. Das spricht nicht für gehäufte, von Fuego klar schlechter bewertete Züge von 5200 bei Doppelniederlagen; ob das
+seltenere „besser“ in D etwas bedeutet, bleibt offen. Fuegos Gebietswert ist selbst eine Schätzung, seine Streuung je
+Stellung ist nicht gemessen.
+
+**„Keine Schwelle erreicht“ aufgeteilt (Archivrechnung auf Hazeberrys Wort, nachträglich).** Ein Fall ohne Richtung kann
+ein Mittel innerhalb ±1 Punkt haben oder ein Mittel außerhalb, dem die drei gleichgerichteten Seeds fehlen. Ein Mittel
+nahe null heißt zudem nicht, dass Fuego beide Züge bei jedem Seed ähnlich bewertet (+8, +8, −8, −8 ergibt ebenfalls
+null); deshalb stehen hier alle vier Differenzen (X − Y, Sicht der ziehenden Seite, auf zwei Stellen gerundet).
+
+| Schicht | Partie | Zug | Differenzen X − Y je Seed | Mittel | positiv | negativ | Art |
+|---|---:|---:|---|---:|---:|---:|---|
+| D | 7 | 284 | +0,11 −0,36 −0,21 +0,07 | −0,10 | 2 | 2 | Mittel innerhalb ±1 |
+| D | 11 | 266 | +0,11 −0,76 −0,16 −0,69 | −0,38 | 1 | 3 | Mittel innerhalb ±1 |
+| D | 12 | 135 | −2,21 +0,28 +0,33 −0,36 | −0,49 | 2 | 2 | Mittel innerhalb ±1 |
+| D | 12 | 319 | −0,06 −0,01 −0,03 −0,00 | −0,03 | 0 | 4 | Mittel innerhalb ±1 |
+| D | 14 | 311 | +0,27 +0,39 +0,30 +0,27 | +0,31 | 4 | 0 | Mittel innerhalb ±1 |
+| D | 15 | 332 | +0,00 +0,01 −0,01 +0,00 | +0,00 | 1 | 1 | Mittel innerhalb ±1 |
+| D | 17 | 318 | −0,93 −0,97 −0,92 −0,99 | −0,95 | 0 | 4 | Mittel innerhalb ±1 |
+| D | 18 | 304 | +0,00 +0,00 +0,00 +0,00 | +0,00 | 0 | 0 | Mittel innerhalb ±1 |
+| D | 19 | 371 | +0,00 +0,00 +0,00 +0,00 | +0,00 | 0 | 0 | Mittel innerhalb ±1 |
+| D | 21 | 117 | +1,30 −0,71 −0,50 +0,39 | +0,12 | 2 | 2 | Mittel innerhalb ±1 |
+| G | 28 | 156 | +0,04 +1,50 −0,98 −1,16 | −0,15 | 2 | 2 | Mittel innerhalb ±1 |
+| G | 43 | 350 | +0,00 +0,02 +0,03 +0,03 | +0,02 | 3 | 0 | Mittel innerhalb ±1 |
+| G | 46 | 402 | −0,07 +0,00 +0,02 −0,08 | −0,03 | 1 | 2 | Mittel innerhalb ±1 |
+| G | 47 | 123 | +0,80 +0,27 +0,59 −1,17 | +0,12 | 3 | 1 | Mittel innerhalb ±1 |
+| G | 47 | 273 | +0,15 +0,14 +1,13 −0,19 | +0,31 | 3 | 1 | Mittel innerhalb ±1 |
+| S | 59 | 101 | +0,50 −1,25 −1,37 +0,37 | −0,43 | 2 | 2 | Mittel innerhalb ±1 |
+| S | 64 | 281 | −0,15 −0,07 −0,07 −0,35 | −0,16 | 0 | 4 | Mittel innerhalb ±1 |
+| S | 71 | 301 | −0,03 +0,00 −0,00 −0,02 | −0,01 | 1 | 3 | Mittel innerhalb ±1 |
+Alle 18 Fälle ohne Richtung, auch alle 10 in D, haben ein Mittel innerhalb ±1; keiner liegt außerhalb mit uneinigen
+Seeds. In D sind auch die einzelnen Differenzen klein: 38 der 40 liegen innerhalb ±1, die größten sind −2,21 und +1,30.
+Fuego bewertet beide Züge an diesen Stellen also auch je Seed ähnlich. Die Differenzen wechseln in einigen Fällen das
+Vorzeichen (etwa Partie 12, Zug 135, und Partie 21, Zug 117, je zwei positiv und zwei negativ); ihr Betrag bleibt bei 38
+von 40 Seed-Vergleichen innerhalb eines Punkts. Große Ausschläge, die sich im Mittel aufheben, erklären das Muster hier
+kaum. Partie 12 trägt zwei der zehn Fälle. Das erklärt die Kategorie „keine Richtung“ in dieser Stichprobe, nicht den
+Rückstand aus Lauf 4.
+
+**Einordnung (Hazeberry, 04.12.2026).** Die 20 reproduzierten Fälle in D liefern wenig Unterstützung für die konkrete
+Erklärung, dass Fuego den 5200er-Zug bei Doppelniederlagen besonders häufig schlechter bewertet; selbst dort bewertet
+Fuego ihn häufiger besser als schlechter (6 zu 4). Am deutlichsten hebt sich D durch die Fälle ohne Richtung ab
+(10 von 20 gegenüber 5 von 28 und 3 von 24); das ist ein nachträglicher Hinweis, kein Befund: Die Intervalle aller drei
+Schichten überlappen (D und S etwa im Bereich 27,2 bis 32,4 %), aus der Überlappung einzelner Intervalle folgt ohnehin
+kein Urteil über einen Gruppenunterschied, und mehrere Fälle stammen aus derselben Partie. Die Aussage gilt nur für die
+ausgewählten Abzweigungen mit reproduziertem Budgeteffekt, und Fuego schätzt den Wert eines einzelnen Zugs. Die
+allgemeinere Hypothese eines Bewertungsengpasses bleibt offen. Der Rückstand von −1,76 Punkten je Partie
+[−2,95; −0,56] aus Lauf 4 steht auf eigener Datengrundlage; seine Ursache ist mit dieser Diagnose weiter offen.
+
+**Korrektur einer eigenen Aussage.** Im Nachtrag „Ergebnis Lauf 2“ steht, die nicht reproduzierten Abzweigungen
+„hängen am Zufallsstrom“. Das geht zu weit. Gemessen ist nur: Bei 76 von 96 Fällen in D (68 in G, 71 in S) wurde das
+festgelegte Reproduktionskriterium (6 von 8 und höchstens 2 von 8) verfehlt. Darunter kann auch ein schwächerer
+Budgeteffekt sein. Außerdem erfasst die Diagnose nur Stellen, an denen die beiden Budgets im ersten Durchgang
+verschiedene Züge wählten.
