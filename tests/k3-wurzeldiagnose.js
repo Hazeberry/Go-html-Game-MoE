@@ -410,6 +410,12 @@ test('Gegenrichtung (Nachtrag): spiegelbildliche Schwelle und die Zahlen von Lau
     assert.equal(erg[s].reproduziert, bericht.schichten[s].reproduziert);
   }
   assert.match(G.tabelle(erg), /\| D \(Doppelniederlagen\) \| 20 \| 6 = 30,0 % \[11,9; 54,3\]/);
+  /* „keine“ aufgeteilt: in allen Schichten liegt das Mittel innerhalb ±1 */
+  for (const s of W.SCHICHTEN) {
+    assert.equal(erg[s].keineFaelle.length, erg[s].keine);
+    assert.ok(erg[s].keineFaelle.every(k => k.art === 'Mittel innerhalb ±1' && k.differenzen.length === 4));
+  }
+  assert.match(G.keineTabelle(erg), /\| D \| 7 \| 284 \| \+0,11 −0,36 −0,21 \+0,07 \| −0,10 \| 2 \| 2 \| Mittel innerhalb ±1 \|/);
 });
 
 test('Workflow: Matrix über 72 Partien, Bindungen, Bericht an einen Lauf und seinen Commit', () => {

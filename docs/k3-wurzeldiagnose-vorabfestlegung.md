@@ -328,3 +328,49 @@ Fälle erreicht keine Schwelle; die Intervalle sind breit und überlappen mit G 
 nicht. Das spricht nicht für gehäufte, von Fuego klar schlechter bewertete Züge von 5200 bei Doppelniederlagen; ob das
 seltenere „besser“ in D etwas bedeutet, bleibt offen. Fuegos Gebietswert ist selbst eine Schätzung, seine Streuung je
 Stellung ist nicht gemessen.
+
+**„Keine Schwelle erreicht“ aufgeteilt (Archivrechnung auf Hazeberrys Wort, nachträglich).** Ein Fall ohne Richtung kann
+ein Mittel innerhalb ±1 Punkt haben oder ein Mittel außerhalb, dem die drei gleichgerichteten Seeds fehlen. Ein Mittel
+nahe null heißt zudem nicht, dass Fuego beide Züge bei jedem Seed ähnlich bewertet (+8, +8, −8, −8 ergibt ebenfalls
+null); deshalb stehen hier alle vier Differenzen (X − Y, Sicht der ziehenden Seite, auf zwei Stellen gerundet).
+
+| Schicht | Partie | Zug | Differenzen X − Y je Seed | Mittel | positiv | negativ | Art |
+|---|---:|---:|---|---:|---:|---:|---|
+| D | 7 | 284 | +0,11 −0,36 −0,21 +0,07 | −0,10 | 2 | 2 | Mittel innerhalb ±1 |
+| D | 11 | 266 | +0,11 −0,76 −0,16 −0,69 | −0,38 | 1 | 3 | Mittel innerhalb ±1 |
+| D | 12 | 135 | −2,21 +0,28 +0,33 −0,36 | −0,49 | 2 | 2 | Mittel innerhalb ±1 |
+| D | 12 | 319 | −0,06 −0,01 −0,03 −0,00 | −0,03 | 0 | 4 | Mittel innerhalb ±1 |
+| D | 14 | 311 | +0,27 +0,39 +0,30 +0,27 | +0,31 | 4 | 0 | Mittel innerhalb ±1 |
+| D | 15 | 332 | +0,00 +0,01 −0,01 +0,00 | +0,00 | 1 | 1 | Mittel innerhalb ±1 |
+| D | 17 | 318 | −0,93 −0,97 −0,92 −0,99 | −0,95 | 0 | 4 | Mittel innerhalb ±1 |
+| D | 18 | 304 | +0,00 +0,00 +0,00 +0,00 | +0,00 | 0 | 0 | Mittel innerhalb ±1 |
+| D | 19 | 371 | +0,00 +0,00 +0,00 +0,00 | +0,00 | 0 | 0 | Mittel innerhalb ±1 |
+| D | 21 | 117 | +1,30 −0,71 −0,50 +0,39 | +0,12 | 2 | 2 | Mittel innerhalb ±1 |
+| G | 28 | 156 | +0,04 +1,50 −0,98 −1,16 | −0,15 | 2 | 2 | Mittel innerhalb ±1 |
+| G | 43 | 350 | +0,00 +0,02 +0,03 +0,03 | +0,02 | 3 | 0 | Mittel innerhalb ±1 |
+| G | 46 | 402 | −0,07 +0,00 +0,02 −0,08 | −0,03 | 1 | 2 | Mittel innerhalb ±1 |
+| G | 47 | 123 | +0,80 +0,27 +0,59 −1,17 | +0,12 | 3 | 1 | Mittel innerhalb ±1 |
+| G | 47 | 273 | +0,15 +0,14 +1,13 −0,19 | +0,31 | 3 | 1 | Mittel innerhalb ±1 |
+| S | 59 | 101 | +0,50 −1,25 −1,37 +0,37 | −0,43 | 2 | 2 | Mittel innerhalb ±1 |
+| S | 64 | 281 | −0,15 −0,07 −0,07 −0,35 | −0,16 | 0 | 4 | Mittel innerhalb ±1 |
+| S | 71 | 301 | −0,03 +0,00 −0,00 −0,02 | −0,01 | 1 | 3 | Mittel innerhalb ±1 |
+Alle 18 Fälle ohne Richtung, auch alle 10 in D, haben ein Mittel innerhalb ±1; keiner liegt außerhalb mit uneinigen
+Seeds. In D sind auch die einzelnen Differenzen klein: 38 der 40 liegen innerhalb ±1, die größten sind −2,21 und +1,30.
+Fuego bewertet beide Züge an diesen Stellen also auch je Seed ähnlich, nicht gegenläufig. Partie 12 trägt zwei der zehn
+Fälle.
+
+**Einordnung (Hazeberry, 04.12.2026).** Die 20 reproduzierten Fälle in D liefern wenig Unterstützung für die konkrete
+Erklärung, dass Fuego den 5200er-Zug bei Doppelniederlagen besonders häufig schlechter bewertet; selbst dort bewertet
+Fuego ihn häufiger besser als schlechter (6 zu 4). Am deutlichsten hebt sich D durch die Fälle ohne Richtung ab
+(10 von 20 gegenüber 5 von 28 und 3 von 24); das ist ein nachträglicher Hinweis, kein Befund: Die Intervalle aller drei
+Schichten überlappen (D und S etwa im Bereich 27,2 bis 32,4 %), aus der Überlappung einzelner Intervalle folgt ohnehin
+kein Urteil über einen Gruppenunterschied, und mehrere Fälle stammen aus derselben Partie. Die Aussage gilt nur für die
+ausgewählten Abzweigungen mit reproduziertem Budgeteffekt, und Fuego schätzt den Wert eines einzelnen Zugs. Die
+allgemeinere Hypothese eines Bewertungsengpasses bleibt offen. Der Rückstand von −1,76 Punkten je Partie
+[−2,95; −0,56] aus Lauf 4 steht auf eigener Datengrundlage; seine Ursache ist mit dieser Diagnose weiter offen.
+
+**Korrektur einer eigenen Aussage.** Im Nachtrag „Ergebnis Lauf 2“ steht, die nicht reproduzierten Abzweigungen
+„hängen am Zufallsstrom“. Das geht zu weit. Gemessen ist nur: Bei 76 von 96 Fällen in D (68 in G, 71 in S) wurde das
+festgelegte Reproduktionskriterium (6 von 8 und höchstens 2 von 8) verfehlt. Darunter kann auch ein schwächerer
+Budgeteffekt sein. Außerdem erfasst die Diagnose nur Stellen, an denen die beiden Budgets im ersten Durchgang
+verschiedene Züge wählten.

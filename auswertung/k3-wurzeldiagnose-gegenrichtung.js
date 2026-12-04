@@ -43,7 +43,15 @@ function auswerten(datenOrdner, auswahl) {
         z.reproduziert++;
         if (!vollstaendig(fu)) { z.unvollstaendig++; continue; }
         z.nenner++;
-        z[richtung(fu.werte)]++;
+        const r = richtung(fu.werte);
+        z[r]++;
+        /* „keine“ aufgeteilt: Mittel innerhalb ±1 Punkt, oder außerhalb ohne drei gleichgerichtete Seeds */
+        if (r === 'keine') {
+          const d = fu.werte.map(w => w.xWert - w.yWert), m = d.reduce((x, y) => x + y, 0) / d.length;
+          (z.keineFaelle || (z.keineFaelle = [])).push({partie: e.partie, zug: fall.zug, differenzen: d, mittel: m,
+            positiv: d.filter(v => v > 0).length, negativ: d.filter(v => v < 0).length,
+            art: Math.abs(m) <= -W.FEST.fuegoSchwelle ? 'Mittel innerhalb ±1' : 'Mittel außerhalb, Seeds uneinig'});
+        }
       }
     }
     for (const k of ['besser', 'schlechter', 'keine'])
@@ -63,6 +71,17 @@ function tabelle(erg) {
       + zelle(erg[s], 'schlechter') + ' | ' + zelle(erg[s], 'keine') + ' |')].join('\n') + '\n';
 }
 
+/* Die Fälle ohne Richtung je Schicht: vier Differenzen, Mittel, Zahl positiver und negativer Werte */
+function keineTabelle(erg) {
+  const f = x => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(2).replace('.', ',');
+  const z = ['| Schicht | Partie | Zug | Differenzen X − Y je Seed | Mittel | positiv | negativ | Art |',
+    '|---|---:|---:|---|---:|---:|---:|---|'];
+  for (const s of W.SCHICHTEN) for (const k of erg[s].keineFaelle || [])
+    z.push('| ' + s + ' | ' + k.partie + ' | ' + k.zug + ' | ' + k.differenzen.map(f).join(' ') + ' | ' + f(k.mittel)
+      + ' | ' + k.positiv + ' | ' + k.negativ + ' | ' + k.art + ' |');
+  return z.join('\n') + '\n';
+}
+
 function ausRohdaten(tgz) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'k3-gegenrichtung-'));
   try {
@@ -73,6 +92,6 @@ function ausRohdaten(tgz) {
 
 if (require.main === module) {
   const erg = ausRohdaten(process.argv[2] || STANDARD);
-  process.stdout.write(tabelle(erg) + '\n' + JSON.stringify(erg, null, 1) + '\n');
+  process.stdout.write(tabelle(erg) + '\n' + keineTabelle(erg) + '\n' + JSON.stringify(erg, null, 1) + '\n');
 }
-module.exports = {richtung, auswerten, tabelle, ausRohdaten};
+module.exports = {richtung, auswerten, tabelle, keineTabelle, ausRohdaten};
