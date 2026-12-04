@@ -1,6 +1,6 @@
 <!-- Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE) -->
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
-# K3: Vergleichende Diagnose an der Suchwurzel (Vorabfestlegung)
+# K3: Wurzeldiagnose – vergleichende Diagnose an der Suchwurzel (Vorabfestlegung)
 
 **Stand: 04.12.2026, vor jeder Umsetzung und jedem Lauf. Status: Entwurf, nicht umgesetzt, nicht gelaufen.**
 Hazeberry hat am 04.12.2026 nach dem Ergebnis von K3 A gegen B eine kleine vergleichende Diagnose statt einer weiteren
@@ -49,7 +49,7 @@ Drei Schichten nach dem Ausgang in Lauf 4, aus Sicht von 5200:
 Die Schicht G ist die **Vergleichsgruppe**: Ohne sie schaute man nur auf Stellungen, die wegen ihres eindeutigen
 Endergebnisses ausgewählt sind. S ist die Gegenrichtung.
 
-**Ziehung, nicht von Hand:** Je Schicht werden die Stellungen nach `sha256("k3-diagnose|" + seed + "|" + nr)` (Hex,
+**Ziehung, nicht von Hand:** Je Schicht werden die Stellungen nach `sha256("k3-wurzeldiagnose|" + seed + "|" + nr)` (Hex,
 aufsteigend) sortiert, die ersten 12 genommen. `seed` und `nr` sind die Kennung der Archivstellung. Die Liste wird vor
 dem ersten Spiellauf aus `docs/daten/k3-a-gegen-b/lauf4/` erzeugt und mit dem Umsetzungs-PR eingecheckt.
 
@@ -72,7 +72,7 @@ hält Lauf 4 nicht fest), und Durchgang 2 muss Zug für Zug dieselbe Zugliste un
 Durchgang 1. Weicht eines davon ab, haben die Sonden den Zustand verändert (§6).
 
 **Auswahl der Fälle (Vorschlag: bis zu 4 je Partie).** Aus den Abzweigungen einer Partie werden die nach
-`sha256("k3-diagnose-fall|" + seed + "|" + nr + "|" + t + "|" + zug)` ersten vier genommen (alle, wenn es weniger sind).
+`sha256("k3-wurzeldiagnose-fall|" + seed + "|" + nr + "|" + t + "|" + zug)` ersten vier genommen (alle, wenn es weniger sind).
 
 **Durchgang 2 (Reproduktion).** Die Partie wird erneut nachgespielt. An jedem ausgewählten Fall wird der Zustand
 gesichert, und beide Budgets suchen aus **demselben Suchbaum** mit R = 8 (**Vorschlag**) festen Zufallszuständen
@@ -84,7 +84,13 @@ Je Suche werden protokolliert: gewählter Zug, ob er aus der Suche stammt oder a
 
 ## 4. Einstufung eines Falls
 
-X sei der Zug von 5200 in der Partie, Y der häufigste Zug von 2600 über die acht Zustände, der nicht X ist.
+X sei der Zug von 5200 in der Partie, Y der häufigste Zug von 2600 über die acht Zustände, der nicht X ist (Pass
+zählt als Zug).
+
+**Wahl von Y bei Gleichstand.** Haben mehrere Züge außer X bei 2600 dieselbe höchste Häufigkeit, entscheidet in dieser
+Reihenfolge: (a) die größere Summe der Wurzelbesuche N dieses Zugs über die acht Suchen mit 2600 (fehlt der Zug an einer
+Wurzel, zählt dort 0); (b) der kleinere Punktindex der Engine (`idx`, zeilenweise); Pass zuletzt. Genau dieser Zug geht
+an Fuego. Der Bericht nennt je Fall, ob die Regel gebraucht wurde.
 
 1. **Budgeteffekt reproduziert**, wenn 5200 in mindestens 6 der 8 Zustände X wählt **und** 2600 in höchstens 2 der 8.
    Sonst: „nicht reproduziert“ (die Abzweigung hängt am Zufall, nicht am Budget).
@@ -93,11 +99,14 @@ X sei der Zug von 5200 in der Partie, Y der häufigste Zug von 2600 über die ac
    (`final_score` mit 10 000 Simulationen, Summe von `uct_stat_territory` minus Komi), aus Sicht der Seite mit 5200,
    je mit 4 Seeds (**Vorschlag**), gepaart nach Seed. X gilt als schlechter bewertet, wenn das Mittel der vier
    Differenzen (X − Y) **unter −1,0 Punkten** liegt **und** mindestens 3 der 4 Differenzen negativ sind.
-3. **Einstufung** (nur wenn 1 und 2 zutreffen):
-   - **möglicher Bewertungsfehler**, wenn die eigene Suche mit 5200 X nach Q höher stellt als Y (die Engine hält X für
-     besser, Fuego für schlechter);
-   - **möglicher Auswahlfehler**, wenn Q(X) ≤ Q(Y) bei 5200 und X trotzdem gewählt wurde (Wahl über Besuche oder eine
-     spätere Stufe, nicht über den Wert).
+3. **Einstufung** (nur wenn 1 und 2 zutreffen). Q(X) und Q(Y) sind über die acht Suchen mit 5200 gepoolt:
+   Q = ΣW / ΣN des jeweiligen Wurzelkinds.
+   - **Ursache anhand von Q nicht einzuordnen**, wenn Q(X) oder Q(Y) fehlt (der Zug ist in keiner der acht Suchen ein
+     Wurzelkind mit N ≥ 1) **oder** X in mindestens 5 der 8 Suchen mit 5200 nicht aus der Suche stammt, sondern aus
+     einer späteren Stufe von `getAIMove` (Pass-Regel, Netz, Notzug). Q beschreibt die Wahl dann nicht. Budgeteffekt
+     und Fuegos schlechtere Bewertung stehen trotzdem fest; der Fall zählt in die Hauptgröße (§5).
+   - sonst **möglicher Bewertungsfehler**, wenn Q(X) > Q(Y) (die Engine hält X für besser, Fuego für schlechter);
+   - sonst **möglicher Auswahlfehler**, Q(X) ≤ Q(Y) und X trotzdem gewählt (Wahl über Besuche, nicht über den Wert).
 
    Trifft 1 zu, 2 aber nicht: „budgetbedingt, nicht als schlechter geprüft“. Trifft 1 nicht zu: „nicht reproduziert“.
 
@@ -109,16 +118,22 @@ Ein Zug wird **nur** unter diesen Bedingungen als möglicher Bewertungsfehler ei
 Je Schicht D, G, S, mit Clopper-Pearson-Intervallen (95 %):
 - Abzweigungen je Zug von 5200 (Anteil);
 - Anteil der Fälle mit reproduziertem Budgeteffekt;
-- Anteil der Fälle mit reproduziertem Effekt **und** schlechterer Bewertung durch Fuego, getrennt nach möglichem
-  Bewertungs- und Auswahlfehler (**Hauptgröße der Diagnose**);
+- Anteil der Fälle mit reproduziertem Effekt **und** schlechterer Bewertung durch Fuego (**Hauptgröße der Diagnose**),
+  aufgeteilt in möglichen Bewertungsfehler, möglichen Auswahlfehler und „Ursache anhand von Q nicht einzuordnen“;
 - dieselben Anteile je Partie (Fälle einer Partie sind nicht unabhängig): Zahl der Partien mit mindestens einem Fall;
 - Zugnummern der eingestuften Fälle (101–150, 151–200, 201–300, über 300) und Fuegos Punktdifferenz je Fall;
 - Partien in D ohne einen einzigen eingestuften Fall.
 
-**Lesart, vorab festgelegt.** Die Auffälligkeit gilt als **Hinweis auf eine budgetspezifische Schwäche**, wenn die
-Hauptgröße in D höher liegt als in G und in S, und als **kein Hinweis**, wenn sie in G gleich hoch oder höher liegt als in
-D. Bei 12 Stellungen je Schicht sind das Hinweise, keine Nachweise; überlappende Intervalle werden genannt. Kein
-Signifikanztest entscheidet.
+**Lesart, vorab festgelegt.** d, g, s seien die Hauptgröße in D, G, S. Die drei Aussagen schließen sich aus und decken
+jeden Ausgang ab:
+- **Hinweis auf eine budgetspezifische Schwäche**, wenn d > g und d > s;
+- **kein Hinweis**, wenn g ≥ d;
+- **gemischtes Muster**, wenn d > g und d ≤ s (Beispiel: D 20 %, G 10 %, S 25 %). Die Auffälligkeit ist dann bei
+  eindeutigem Ausgang häufiger als bei geteiltem, aber nicht spezifisch für die Niederlagen von 5200.
+
+Hat eine Schicht keinen einzigen Fall, ist ihre Hauptgröße nicht bestimmt; der Bericht nennt dann „Lesart nicht
+bestimmbar“ mit der Schicht. Bei 12 Stellungen je Schicht sind das Hinweise, keine Nachweise; überlappende Intervalle
+werden genannt. Kein Signifikanztest entscheidet.
 
 ## 6. Gültigkeit
 
@@ -139,11 +154,13 @@ Zwei Zustände: gültig, oder KEIN URTEIL mit Grund (der Bericht-Job wird rot). 
   angehängten Ausleseweg wie in `tests/rahmen.js`, nicht über eine Änderung des Engine-Codes.
 - Welche globalen Zustände die Engine zwischen Zügen trägt, wird vor dem Schreiben vollständig aufgelistet. Die
   Pflichtprobe aus §3 ist die Absicherung dafür, dass nichts fehlt.
-- `auswertung/k3-diagnose.js` mit `auswahl`, `lauf`, `fuego`, `bericht`; Tests in `tests/k3-diagnose.js` (Ziehung,
-  Einstufung an Attrappen, jede Ungültigkeitsregel, kurze echte Partie mit wenigen Sims inkl. Pflichtprobe, Workflow).
-- Workflow `.github/workflows/k3-diagnose.yml`, Muster wie `k3-a-gegen-b.yml`: Matrix über die 72 Partien,
+- Namen durchgängig `k3-wurzeldiagnose`: `k3-diagnose.yml`, `auswertung/k3-diagnose.js` und `tests/k3-diagnose.js`
+  gehören zur Aufbauprüfung der 123 K3-Artefakte und bleiben unverändert, damit jene Auswertung reproduzierbar bleibt.
+- `auswertung/k3-wurzeldiagnose.js` mit `auswahl`, `lauf`, `fuego`, `bericht`; Tests in `tests/k3-wurzeldiagnose.js` (Ziehung,
+  Einstufung an Attrappen einschließlich fehlendem Q und Gleichstand bei Y, Lesart einschließlich gemischtem Muster, jede Ungültigkeitsregel, kurze echte Partie mit wenigen Sims inkl. Pflichtprobe, Workflow).
+- Workflow `.github/workflows/k3-wurzeldiagnose.yml`, Muster wie `k3-a-gegen-b.yml`: Matrix über die 72 Partien,
   Fuego-Binärdatei aus dem Artefakt von Lauf 40671405713, `bericht` gebunden an die genannte Run-ID und ihren Commit,
-  Ergebnisse auf `ergebnisse/k3-diagnose-lauf<N>`.
+  Ergebnisse auf `ergebnisse/k3-wurzeldiagnose-lauf<N>`.
 
 ## 8. Ablauf und Dauer
 
@@ -181,3 +198,15 @@ Wanduhrzeit. Das ist eine Schätzung, kein Messwert.
 3. **Fuego-Prüfung (Vorschlag: 4 Seeds, Mittel unter −1,0 Punkten und mindestens 3 von 4 negativ).** Die Schwelle
    von 1,0 Punkten ist gesetzt, nicht aus Daten abgeleitet; die Streuung von Fuegos Messwert zwischen Seeds ist für
    einzelne Stellungen nicht gemessen. Alternative: zuerst eine kurze Probe zur Streuung (eigener Schritt mit Go).
+
+## Nachtrag: Korrekturen vor der Umsetzung (04.12.2026)
+
+Nach Hazeberrys Durchsicht, vor jeder Umsetzung und jedem Lauf:
+- §4: eigene Einstufung „Ursache anhand von Q nicht einzuordnen“, wenn Q(X) oder Q(Y) fehlt oder X überwiegend aus
+  einer späteren Stufe von `getAIMove` stammt; Q über die acht Suchen gepoolt; feste Regel für Y bei Gleichstand.
+- §5: dritte Lesart „gemischtes Muster“, damit jeder Ausgang vorab gedeutet ist; „Lesart nicht bestimmbar“ bei einer
+  Schicht ohne Fall.
+- §7 und Dateiname: durchgängig `k3-wurzeldiagnose`, weil `k3-diagnose.yml`, `auswertung/k3-diagnose.js` und
+  `tests/k3-diagnose.js` zur Aufbauprüfung gehören. Das Doc heißt jetzt `docs/k3-wurzeldiagnose-vorabfestlegung.md`;
+  die Hash-Präfixe der Ziehung lauten entsprechend. Die ursprünglichen Namen waren mein Fehler; ich hatte nicht
+  geprüft, ob sie belegt sind.
