@@ -64,6 +64,8 @@
                        trüge ein wiederverwendeter Knoten N/W aus der
                        alten Skala in die neue hinein.
      --k3-praefix <Datei>  Technischer Einzelstart nach 100 Archivzügen (JSON, docs/k3-zug100.md)
+     --k3-rollen       Mit --k3-praefix: verschiedene feste Budgets, --A für Schwarz,
+                       --B für Weiß (docs/k3-a-gegen-b-vorabfestlegung.md §7)
      --seed <n>        Zufalls-Seed (reproduzierbar)
      --json <pfad>     Rohdaten als JSON (alle Instrumente unten)
      --roh <pfad>      Zugweiser Rohdump als JSON Lines, eine Zeile je
@@ -790,6 +792,7 @@ function parseArgs(argv) {
     switch (k) {
       case '--html': a.html = v; i++; break;
       case '--k3-praefix': a.k3Praefix = v; i++; break;
+      case '--k3-rollen': a.k3Rollen = true; break;
       /* Messmittel (docs/netz-zugkontext-messung-vorabfestlegung.md §8): Protokoll der Netzaufrufe je Partie
          in --json (partien[].netzProtokoll); ohne die Option bleibt die Ausgabe wie bisher. */
       case '--netz-protokoll': a.netzProtokoll = true; break;
@@ -1894,7 +1897,12 @@ const driver = `
     const zugKontext = {gegnerzug: p.zuege[99], eigenerVorzug: p.zuege[98]};   /* Pass ist -1 */
     const r = playGame(AB.A, AB.B, {board, caps, hist, ko: ko.point, mc: 100, lastMove, passes, zugKontext});
     if (r.anomalies || r.resignedBy) throw new Error('K3: anomale Fortsetzung');
-    require('fs').writeFileSync(AB.json, JSON.stringify({
+    /* Ohne --k3-rollen bleibt die Ausgabe Byte für Byte wie bisher (docs/k3-a-gegen-b-vorabfestlegung.md §7). */
+    require('fs').writeFileSync(AB.json, JSON.stringify(AB.k3Rollen ? {
+      seed: p.seed, nr: p.nr, armSchwarz: p.armSchwarz, brett: p.brett,
+      folgeSeed: AB.seed, simsSchwarz: AB.A.plain.mctsFixedSims, simsWeiss: AB.B.plain.mctsFixedSims,
+      komi: AB.komi, schwarz: r.score.b, weiss: r.score.w, zuege: r.moves, zuglimit: AB.maxMoves
+    } : {
       seed: p.seed, nr: p.nr, armSchwarz: p.armSchwarz, brett: p.brett,
       folgeSeed: AB.seed, sims: AB.A.plain.mctsFixedSims, komi: AB.komi,
       schwarz: r.score.b, weiss: r.score.w, zuege: r.moves, zuglimit: AB.maxMoves
@@ -2039,15 +2047,21 @@ const AB_CONFIG = {
   netzProtokoll: !!args.netzProtokoll
 };
 
+if (args.k3Rollen && !args.k3Praefix)
+  throw new Error('K3: --k3-rollen nur mit --k3-praefix');
 if (args.k3Praefix) {
   const soll = 'mctsFixedSims=' + args.A.plain.mctsFixedSims + ',resignEnabled=0';
+  /* Mit --k3-rollen hat Weiß (--B) ein eigenes festes Budget; die Prüfung je Zug nimmt das Budget der ziehenden Farbe. */
+  const sollB = args.k3Rollen ? 'mctsFixedSims=' + args.B.plain.mctsFixedSims + ',resignEnabled=0' : soll;
   if (!args.json || args.roh || args.paired || args.fortsetzen || args.net || args.netTrain
-      || !Number.isInteger(args.seed) || args.A.spec !== soll || args.B.spec !== soll
+      || !Number.isInteger(args.seed) || args.A.spec !== soll || args.B.spec !== sollB
+      || !Number.isInteger(args.B.plain.mctsFixedSims) || args.B.plain.mctsFixedSims < 1
       || !Number.isInteger(args.A.plain.mctsFixedSims) || args.A.plain.mctsFixedSims < 1
       || args.games !== 1 || args.komi !== 7.5 || !Number.isInteger(args.maxMoves)
       || args.maxMoves <= 100 || args.maxMoves > 600)
     throw new Error('K3: eine Fortsetzung, feste gleiche positive Budgets, Komi 7,5 und JSON erforderlich');
   AB_CONFIG.k3Praefix = JSON.parse(fs.readFileSync(args.k3Praefix, 'utf8'));
+  AB_CONFIG.k3Rollen = !!args.k3Rollen;
 }
 
 if (args.netTrain && args.paired > 0) {

@@ -212,3 +212,40 @@ läge beim Dreifachen des längsten bisher beobachteten Jobs nach Umrechnung (14
    Urteil ist der Satz zur Mehrheit, nicht eines über das Mittel; (b) Siege primär; das K3-Ergebnis selbst ist ein
    Siegesergebnis, Siege tragen aber weniger Information als Punkte.
 3. **Runnerbudget (§8):** rund 310 Jobstunden, rund 16 Stunden Wanduhrzeit, geschätzt.
+
+## Nachtrag: Entscheidungen und Umsetzung (04.12.2026)
+
+**Entscheidungen (Hazeberry, 03.12.2026, mit dem Go für die Umsetzung): §10 wie vorgeschlagen.** Zwei Fortsetzungen je
+Stellung; primär das Mittel der Blockmittel mit 95-%-t-Intervall, der Vorzeichentest beschreibend; rund 310 Jobstunden
+als Schätzung angenommen. Der Messlauf braucht ein eigenes Go.
+
+Umgesetzt nach §7:
+
+- **`ab-harness.js`:** Schalter `--k3-rollen`, nur zusammen mit `--k3-praefix`. Dann gelten `--A` für Schwarz und `--B`
+  für Weiß mit je eigenem festen Budget; beide verlangen weiter `resignEnabled=0`. Die Prüfung je Zug nahm schon bisher
+  das Budget der ziehenden Farbe. Die JSON-Ausgabe nennt `simsSchwarz` und `simsWeiss` statt `sims`. Ohne den Schalter
+  ist die Ausgabe Byte für Byte die des Harness von `4ffbfa67` (Test an zwei Stellungen).
+- **`auswertung/k3-a-gegen-b.js`:** `lauf` (eine Gruppe: Stellungen 2g und 2g + 1, je t = 0 und t = 1), `kontrolle`
+  (Block 0, Paar 1 mit 2600 gegen 2600 über den unveränderten Weg von `auswertung/k3-zug100.js`) und `bericht`. Jede
+  Partie trägt Stellung, t, Engine-Prüfsumme, Harness-Commit und Dauer; Seeds, Rollen und Budgets prüft der Bericht
+  aus Stellung und t. Regel 2 (Prüfsummen, Startbrett, Anomalie, Aufgabe) und Regel 3 (Budget je Zug) greifen schon im
+  Spieljob: Er bricht ab, die Gruppe fehlt, und der Bericht urteilt nicht. Regel 5 zählt Stellungen mit mindestens einer
+  Partie am Zuglimit; 61 sind erlaubt, 62 nicht.
+- **`.github/workflows/k3-a-gegen-b.yml`:** Aufträge `teil-1` (Gruppen 0–204 und die Kontrolle), `teil-2` (205–409),
+  `teil-3` (410–614) und `bericht`. Spieljob mit Zeitgrenze 90 Minuten, Engine aus `git show 98aa1ad…:index.html`.
+  `bericht` nimmt die Run-IDs der drei Teil-Läufe entgegen (Eingabe `laeufe`) und verlangt vor dem Einsammeln je
+  genau einmal `teil-1`, `teil-2` und `teil-3` dieses Workflows, abgeschlossen und mit demselben Commit wie der
+  Bericht selbst; sonst bricht er ab. Nur die Artefakte dieser drei Läufe zählen, so kann eine ältere Gruppe keine
+  fehlende ersetzen und ein früherer Lauf keinen neuen durch ein Duplikat ungültig machen (Hinweis von Hazeberry
+  zu #428). Jede Datei wird mit der von GitHub gemeldeten Prüfsumme verglichen (Abbruch bei Abweichung), jede Partie
+  muss den Commit des Berichts tragen (`--commit`, sonst Regel 1), eine Gruppe in mehr als einem der drei Läufe gilt
+  als „doppelt“ (Regel 1). Der Bericht nennt die drei Läufe mit Wiederholungsversuch und Commit. Ergebnisse auf
+  `ergebnisse/k3-a-gegen-b-lauf<N>` unter `docs/daten/k3-a-gegen-b/lauf<N>/`.
+- **`tests/k3-a-gegen-b.js`** (in `ALLE` und `tests/README.md`): Byte-Gleichheit ohne Schalter; Budget je Farbe und
+  Abweisungen; Rollen und Seeds; kurzer echter Lauf an der Engine von `98aa1ad` mit 12 gegen 6 Simulationen,
+  reproduzierbar, vertauschte Zuordnung abgewiesen; Urteil über das Mittel und gegenläufiger Vorzeichentest; Bericht
+  an Attrappen mit Kontrolle und Anschluss; jede Ungültigkeitsregel einzeln; Workflow.
+
+Ablauf des Messlaufs nach Go: `teil-1`, `teil-2` und `teil-3` auf demselben Commit von `main` starten (sie laufen
+nebeneinander und teilen sich die 20 gleichzeitigen Jobs), nach ihrem Ende `bericht` auf demselben Commit mit ihren
+drei Run-IDs. Die drei IDs stehen dann im Nachtrag zum Ergebnis.
