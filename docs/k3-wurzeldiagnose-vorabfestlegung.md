@@ -356,8 +356,11 @@ null); deshalb stehen hier alle vier Differenzen (X − Y, Sicht der ziehenden S
 | S | 71 | 301 | −0,03 +0,00 −0,00 −0,02 | −0,01 | 1 | 3 | Mittel innerhalb ±1 |
 Alle 18 Fälle ohne Richtung, auch alle 10 in D, haben ein Mittel innerhalb ±1; keiner liegt außerhalb mit uneinigen
 Seeds. In D sind auch die einzelnen Differenzen klein: 38 der 40 liegen innerhalb ±1, die größten sind −2,21 und +1,30.
-Fuego bewertet beide Züge an diesen Stellen also auch je Seed ähnlich, nicht gegenläufig. Partie 12 trägt zwei der zehn
-Fälle.
+Fuego bewertet beide Züge an diesen Stellen also auch je Seed ähnlich. Die Differenzen wechseln in einigen Fällen das
+Vorzeichen (etwa Partie 12, Zug 135, und Partie 21, Zug 117, je zwei positiv und zwei negativ); ihr Betrag bleibt bei 38
+von 40 Seed-Vergleichen innerhalb eines Punkts. Große Ausschläge, die sich im Mittel aufheben, erklären das Muster hier
+kaum. Partie 12 trägt zwei der zehn Fälle. Das erklärt die Kategorie „keine Richtung“ in dieser Stichprobe, nicht den
+Rückstand aus Lauf 4.
 
 **Einordnung (Hazeberry, 04.12.2026).** Die 20 reproduzierten Fälle in D liefern wenig Unterstützung für die konkrete
 Erklärung, dass Fuego den 5200er-Zug bei Doppelniederlagen besonders häufig schlechter bewertet; selbst dort bewertet
