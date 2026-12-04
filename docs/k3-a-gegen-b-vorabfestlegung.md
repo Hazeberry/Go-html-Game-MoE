@@ -249,3 +249,52 @@ Umgesetzt nach §7:
 Ablauf des Messlaufs nach Go: `teil-1`, `teil-2` und `teil-3` auf demselben Commit von `main` starten (sie laufen
 nebeneinander und teilen sich die 20 gleichzeitigen Jobs), nach ihrem Ende `bericht` auf demselben Commit mit ihren
 drei Run-IDs. Die drei IDs stehen dann im Nachtrag zum Ergebnis.
+
+## Nachtrag: Ergebnis Lauf 4 (04.12.2026)
+
+**Läufe.** Hazeberry gab am 03.12.2026 das Go für den Messlauf, auf einem Messbranch (`claude/k3-a-gegen-b-messung`,
+Commit `f15348ca`, gleich `main` nach #428). Teil-Läufe 47237006524 (`teil-1`), 47237009677 (`teil-2`) und 47237012705
+(`teil-3`), je im ersten Versuch, von 00:32 bis 15:38 UTC; alle 615 Spieljobs und der Kontrolljob erfolgreich, nichts
+wiederholt. Bericht-Lauf 47367320339 (Lauf 4 des Workflows). Rohdaten, Einzelwerte und Bericht:
+[`docs/daten/k3-a-gegen-b/lauf4/`](daten/k3-a-gegen-b/lauf4/).
+
+**Gültig.** Keine Regel aus §6 griff: keine Partie fehlt oder ist doppelt, alle 2460 Partien tragen Engine und Commit
+des Berichts, keine Partie am Zuglimit.
+
+**Urteil (§4).** Ab Zug 100 erzielte die Suche mit 5200 Simulationen im Mittel weniger Punkte als die mit 2600, um
+1,76 Punkte je Partie [−2,95; −0,56] (unter dieser Fortsetzung).
+
+| Blöcke | Mittel (Sicht 5200) | 95-%-Intervall | SD der Blockmittel | t | p |
+|---:|---:|---|---:|---:|---:|
+| 123 | −1,76 | [−2,95; −0,56] | 6,69 | −2,91 | 0,0043 |
+
+**Beschreibend.**
+- Vorzeichen der Blöcke: 77 negativ, 45 positiv, 1 null; Vorzeichentest p = 0,0048. Der vorab festgelegte Satz trifft
+  zu: „In einer signifikanten Mehrheit der nichtneutralen Seedblöcke erzielte die Suche mit 5200 Simulationen weniger
+  Punkte.“
+- Siege von 5200: 1153 von 2460, 46,9 % [44,9 %; 48,9 %]; als Schwarz 37,0 %, als Weiß 56,7 %; t = 0 47,1 %, t = 1 46,7 %.
+- Je Stellung: 5200 gewinnt beide 221, 2600 gewinnt beide 298, geteilt 711; McNemar p = 0,0008 (nur beschreibend).
+- Punkte je Farbe (Sicht 5200): als Schwarz −8,54, als Weiß +5,03.
+- Im Mittel 372,1 Züge und 7,15 Minuten je Partie.
+- Anschluss an die Fortsetzung mit gleichem Budget (Seite von B, t = 0 gegen `docs/daten/k3-fortsetzung`): −2,13
+  [−4,67; +0,42]; andere Seeds und anderer Harness-Stand.
+- Kontrolle: Block 0, Paar 1 mit 2600 gegen 2600 und den alten Seeds, 2 von 2 Fortsetzungen gleich.
+
+**Korrektur der Darstellung.** Im erzeugten `bericht.md` von Lauf 4 steht „Anteil negativ 95 % [53,9 %; 71,7 %]“. Dort
+fehlt der Anteil; gemeint ist 77 von 122 nichtneutralen Blöcken = 63,1 % [53,9 %; 71,7 %] (95 %, Clopper-Pearson). Die
+Zahlen in `ergebnis.json` stimmen. Der Bericht von Lauf 4 bleibt unverändert; `auswertung/k3-a-gegen-b.js` schreibt die
+Zeile ab jetzt mit Anteil und Intervall (Test an `ergebnis.json` von Lauf 4).
+
+**Gegenproben von Hazeberry (nachträglich, nicht vorab festgelegt; von Hazeberry gerechnet, nicht im Repo
+reproduziert).** Lässt man reihum einen Seedblock weg, liegt das Mittel zwischen −1,90 und −1,64. Nach Rolle: 5200 auf
+der ursprünglichen B-Seite −1,67, auf der A-Seite −1,84. Zerlegt nach dem Ausgang je Stellung (Sicht 5200): beide
+verloren 298 Stellungen, Saldo −25,11 je Partie, Beitrag −6,08; beide gewonnen 221, +22,91, Beitrag +4,12; geteilt 711,
++0,36, Beitrag +0,21. Ein einzelner Block oder die ursprüngliche Rolle erklärt den Befund danach schlecht; der Beitrag
+kommt vor allem aus der Häufigkeit der Doppelniederlagen, weniger aus ihrer Höhe.
+
+**Was das Ergebnis sagt und was nicht.** Auf den archivierten K3-Stellungen erzielt 5200 nach einem Neustart ab
+Zug 101 im Mittel weniger Punkte als 2600; das passt in der Richtung zu K3 (577 von 1230, −21,5 Elo). Es zerlegt die
+−21,5 Elo nicht (§1, Grenze) und sagt nicht, an welchem Zug der Nachteil entsteht oder warum; ob die Bewertung der
+Engpass ist, bleibt Vermutung. Dieser Ursachenfrage geht die vergleichende Diagnose nach
+([`k3-wurzeldiagnose-vorabfestlegung.md`](k3-wurzeldiagnose-vorabfestlegung.md)); ihre Auswahl stützt sich auf die
+Rohdaten von Lauf 4.
