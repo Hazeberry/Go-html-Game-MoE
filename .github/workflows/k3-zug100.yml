@@ -6,30 +6,56 @@ on:
   workflow_dispatch:
     inputs:
       auftrag:
-        description: 'Block/Paar (0/1 bis 122/5) oder bericht'
+        description: 'Block/Paar (0/1 bis 122/5), teil-1 bis teil-3 oder bericht'
         required: true
         type: string
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: k3-zug100
+  group: k3-zug100-${{ startsWith(inputs.auftrag, 'teil-') && inputs.auftrag || 'einzeln' }}
   cancel-in-progress: false
 jobs:
-  spielen:
+  plan:
     if: inputs.auftrag != 'bericht'
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 5
+    outputs:
+      paare: ${{ steps.plan.outputs.paare }}
     steps:
-      - name: Block und Paar prüfen
+      - id: plan
         env:
           AUFTRAG: ${{ inputs.auftrag }}
         run: |
-          [[ "$AUFTRAG" =~ ^(0|[1-9][0-9]{0,2})/([1-5])$ ]]
-          block=${BASH_REMATCH[1]} paar=${BASH_REMATCH[2]}
-          (( block <= 122 ))
-          echo "BLOCK=$block" >> "$GITHUB_ENV"
-          echo "PAAR=$paar" >> "$GITHUB_ENV"
+          case "$AUFTRAG" in
+            teil-1) von=1; bis=204 ;;
+            teil-2) von=205; bis=409 ;;
+            teil-3) von=410; bis=614 ;;
+            *)
+              [[ "$AUFTRAG" =~ ^(0|[1-9][0-9]{0,2})/([1-5])$ ]]
+              block=${BASH_REMATCH[1]} paar=${BASH_REMATCH[2]}
+              (( block <= 122 ))
+              von=$(( block * 5 + paar - 1 ))
+              bis=$von
+              ;;
+          esac
+          echo "paare=$(seq "$von" "$bis" | jq -sc .)" >> "$GITHUB_OUTPUT"
+  spielen:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        paar: ${{ fromJSON(needs.plan.outputs.paare) }}
+    steps:
+      - name: Block und Paar bestimmen
+        env:
+          INDEX: ${{ matrix.paar }}
+        run: |
+          echo "BLOCK=$(( INDEX / 5 ))" >> "$GITHUB_ENV"
+          echo "PAAR=$(( INDEX % 5 + 1 ))" >> "$GITHUB_ENV"
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
