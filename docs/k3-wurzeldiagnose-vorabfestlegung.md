@@ -252,3 +252,48 @@ Umsetzung, wo §3 und §4 Einzelheiten offenlassen:
 Lokal gelaufen sind nur die Tests, darunter kurze echte Partien mit 12 und 6 Simulationen bis Zug 130: Durchgang 1 und 2
 ergeben dieselbe Partie wie ohne Sonde, die Kontrollsuchen gleichen der echten Suche. Mit 5200 und 2600 ist noch nichts
 gelaufen; die Dauer bleibt die Schätzung aus §8.
+
+## Nachtrag: Ergebnis Lauf 2 (04.12.2026)
+
+**Lauf.** Go von Hazeberry am 04.12.2026, auf dem Messbranch `claude/k3-wurzeldiagnose-messung` (Commit `5192a103`,
+gleich `main` nach #431). Spiellauf 47411806665 von 19:46 bis 21:24 UTC: 72 von 72 Jobs erfolgreich, nichts
+wiederholt, im Mittel 22,7 Minuten je Partie. Bericht-Lauf 47428546715 (Lauf 2 des Workflows) auf demselben Commit.
+Daten: [`docs/daten/k3-wurzeldiagnose/lauf2/`](daten/k3-wurzeldiagnose/lauf2/).
+
+**Gültig.** Keine Regel aus §6 griff. Alle 72 Partien ergaben in Durchgang 1 und 2 Endstand und Zugzahl von Lauf 4 und
+Zug für Zug dieselbe Zugliste; an allen 287 Fällen glich die Kontrollsuche der echten Suche in Zug und Wurzeldaten.
+
+**Lesart (§5): kein Hinweis.** Die Hauptgröße liegt bei geteilten Siegen (5,2 %) höher als bei Doppelniederlagen (4,2 %).
+
+| | D (beide verloren) | G (geteilt) | S (beide gewonnen) |
+|---|---|---|---|
+| Abzweigungen je Zug von 5200 | 402/3313 = 12,1 % [11,0; 13,3] | 345/3290 = 10,5 % [9,5; 11,6] | 391/3253 = 12,0 % [10,9; 13,2] |
+| Fälle | 96 | 96 | 95 |
+| Budgeteffekt reproduziert | 20 = 20,8 % [13,2; 30,3] | 28 = 29,2 % [20,3; 39,3] | 24 = 25,3 % [16,9; 35,2] |
+| **Hauptgröße** | **4 = 4,2 %** [1,1; 10,3] | **5 = 5,2 %** [1,7; 11,7] | **8 = 8,4 %** [3,7; 15,9] |
+| davon möglicher Bewertungsfehler | 4 | 4 | 5 |
+| davon möglicher Auswahlfehler | 0 | 1 | 3 |
+| davon Ursache anhand von Q nicht einzuordnen | 0 | 0 | 0 |
+| budgetbedingt, nicht als schlechter geprüft | 16 | 23 | 16 |
+| nicht reproduziert | 76 | 68 | 71 |
+| Partien mit mindestens einem Fall der Hauptgröße | 4 von 24 | 4 von 24 | 6 von 24 |
+
+Intervalle 95 %, Clopper-Pearson; Fälle einer Partie sind nicht unabhängig. 20 der 24 Partien in D haben keinen Fall der
+Hauptgröße. Die Fälle der Hauptgröße liegen zwischen Zug 108 und 254; Fuego bewertet X dort um 1,03 bis 9,02 Punkte
+schlechter als Y. Einzelfälle und Zugbereiche stehen in `bericht.md`.
+
+**Beobachtungen, ohne Anspruch.**
+- In 10 bis 12 % der Züge von 5200 hätte 2600 aus demselben Zustand anders gezogen. Rund drei Viertel dieser
+  Abzweigungen ließen sich über acht Zufallszustände nicht als Budgeteffekt reproduzieren; sie hängen am Zufallsstrom.
+- Reproduziert und von Fuego schlechter bewertet sind 17 von 287 Fällen, in allen drei Schichten ähnlich selten. Eine
+  Häufung einzelner budgetbedingter, schlechter bewerteter Züge bei den Doppelniederlagen zeigt die Diagnose nicht.
+- Die Trennung von Bewertungs- und Auswahlfehler steht auf schmalen Abständen: Q(X) und Q(Y) liegen bei den
+  eingestuften Fällen meist nur wenige Tausendstel auseinander (§9, Faustregel).
+- Wie oft Fuego bei reproduzierten Fällen umgekehrt X besser bewertet, ist nicht vorab festgelegt und nicht ausgewertet;
+  ohne diese Gegenrichtung fehlt ein Vergleichsmaß für die 17 Fälle.
+
+**Was das heißt und was nicht.** Bei 12 Stellungen je Schicht ist „kein Hinweis“ kein Nachweis, dass es keine
+budgetspezifische Schwäche gibt. Gemessen ist: Einzelne, über Zufallszustände stabile und von Fuego als schlechter
+bewertete Abweichungen von 5200 sind selten und bei Doppelniederlagen nicht häufiger als bei geteilten Siegen. Dass die
+−1,76 Punkte aus Lauf 4 eher aus vielen kleinen, einzeln unauffälligen Abweichungen entstehen, ist damit vereinbar,
+aber eine Hypothese (§9). Ob die Bewertung der Engpass ist, beantwortet die Diagnose nicht.
