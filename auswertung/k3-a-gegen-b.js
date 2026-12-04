@@ -194,8 +194,10 @@ function berichtMd(erg) {
       '## Beschreibend', '',
       '**Vorzeichen der Blöcke:** ' + erg.vorzeichen.neg + ' negativ, ' + erg.vorzeichen.pos + ' positiv, '
       + erg.vorzeichen.gleich + ' null; exakter Vorzeichentest p ' + fmt(erg.vorzeichen.p, 4)
-      + (erg.vorzeichen.anteilNegativ95 ? ', Anteil negativ 95 % [' + fmt(pz(erg.vorzeichen.anteilNegativ95[0]), 1) + ' %; '
-        + fmt(pz(erg.vorzeichen.anteilNegativ95[1]), 1) + ' %]' : '') + '.'
+      /* Anteil der negativen unter den nichtneutralen Blöcken, dahinter sein 95-%-Intervall (Clopper-Pearson) */
+      + (erg.vorzeichen.anteilNegativ95 ? ', Anteil negativ ' + fmt(pz(erg.vorzeichen.neg / (erg.vorzeichen.neg + erg.vorzeichen.pos)), 1)
+        + ' % [' + fmt(pz(erg.vorzeichen.anteilNegativ95[0]), 1) + ' %; '
+        + fmt(pz(erg.vorzeichen.anteilNegativ95[1]), 1) + ' %] (95 %)' : '') + '.'
       + (erg.vorzeichen.satz ? ' ' + erg.vorzeichen.satz : '') + ' Kein Urteil über das Mittel.', '',
       '| Siege von 5200 | Siege | Partien | Anteil (95 %) |', '|---|---:|---:|---|');
     for (const [name, s] of [['gesamt', erg.siege.gesamt], ['5200 Schwarz', erg.siege.hochSchwarz],

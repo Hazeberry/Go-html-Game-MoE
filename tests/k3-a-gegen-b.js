@@ -124,6 +124,13 @@ test('Urteil über das Mittel, Vorzeichentest nur beschreibend, auch gegenläufi
   assert.equal(h.vorzeichen.satz, null);
 });
 
+test('Bericht: Anteil negativ mit Punktwert und Intervall (an ergebnis.json von Lauf 4)', () => {
+  const erg = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/daten/k3-a-gegen-b/lauf4/ergebnis.json'), 'utf8'));
+  const md = AB.berichtMd(erg);
+  assert.match(md, /77 negativ, 45 positiv, 1 null; exakter Vorzeichentest p 0,0048, Anteil negativ 63,1 % \[53,9 %; 71,7 %\] \(95 %\)\./);
+  assert.doesNotMatch(md, /Anteil negativ 95 %/);
+});
+
 test('Bericht an Attrappen: gültig, Werte, Kontrolle und Anschluss', () => {
   const ordner = path.join(tmp, 'gueltig');
   schreibe(ordner, (i, t) => ganz(t === 0 ? -3 : -1));
