@@ -1,0 +1,125 @@
+{
+ "gueltig": true,
+ "gruende": [],
+ "stellungen": 1230,
+ "partien": 2460,
+ "commits": [
+  "f15348ca17a8eb90c69c4423da49e8e590b5a30a"
+ ],
+ "engine": "573c38831f42c3212dc094cbaaa180e9cb3de8e13787f451db5d0bfa4671c4e0",
+ "laeufe": [
+  {
+   "id": "47237006524",
+   "versuch": 1,
+   "titel": "K3 A gegen B · teil-1"
+  },
+  {
+   "id": "47237009677",
+   "versuch": 1,
+   "titel": "K3 A gegen B · teil-2"
+  },
+  {
+   "id": "47237012705",
+   "versuch": 1,
+   "titel": "K3 A gegen B · teil-3"
+  }
+ ],
+ "kontrolle": {
+  "partien": 2,
+  "gleich": 2,
+  "abweichend": []
+ },
+ "bloecke": 123,
+ "mittel": -1.7552845528455292,
+ "sd": 6.694351096162632,
+ "t": -2.9079812416215916,
+ "p": 0.00432299881013775,
+ "ci95": [
+  -2.950189471002853,
+  -0.5603796346882053
+ ],
+ "urteil": "Ab Zug 100 erzielte die Suche mit 5200 Simulationen im Mittel weniger Punkte als die mit 2600, um 1,76 Punkte je Partie [−2,95; −0,56] (unter dieser Fortsetzung).",
+ "vorzeichen": {
+  "pos": 45,
+  "neg": 77,
+  "gleich": 1,
+  "p": 0.004800874060089182,
+  "anteilNegativ95": [
+   0.5390754779031761,
+   0.7166922629019246
+  ],
+  "satz": "In einer signifikanten Mehrheit der nichtneutralen Seedblöcke erzielte die Suche mit 5200 Simulationen weniger Punkte."
+ },
+ "siege": {
+  "gesamt": {
+   "siege": 1153,
+   "partien": 2460,
+   "anteil": 0.4686991869918699,
+   "ci95": [
+    0.44882356893851494,
+    0.48864941698089204
+   ]
+  },
+  "hochSchwarz": {
+   "siege": 455,
+   "partien": 1230,
+   "anteil": 0.3699186991869919,
+   "ci95": [
+    0.34287013604788363,
+    0.39759085560683805
+   ]
+  },
+  "hochWeiss": {
+   "siege": 698,
+   "partien": 1230,
+   "anteil": 0.567479674796748,
+   "ci95": [
+    0.539252542446647,
+    0.5953834770616215
+   ]
+  },
+  "t0": {
+   "siege": 579,
+   "partien": 1230,
+   "anteil": 0.47073170731707314,
+   "ci95": [
+    0.4425290460026132,
+    0.49907458857818343
+   ]
+  },
+  "t1": {
+   "siege": 574,
+   "partien": 1230,
+   "anteil": 0.4666666666666667,
+   "ci95": [
+    0.43848796414648494,
+    0.4950050656474526
+   ]
+  },
+  "paare": {
+   "beide": 221,
+   "keine": 298,
+   "geteilt": 711,
+   "mcnemarP": 0.0008332776839344756
+  }
+ },
+ "punkteJeFarbe": {
+  "hochSchwarz": -8.54390243902439,
+  "hochWeiss": 5.033333333333333
+ },
+ "laenge": {
+  "mittel": 372.1451219512195,
+  "amLimitPartien": 0,
+  "amLimitStellungen": 0,
+  "dauerMinuten": 7.150960474254743
+ },
+ "anschluss": {
+  "bloecke": 123,
+  "mittel": -2.1268292682926835,
+  "ci95": [
+   -4.671462912753958,
+   0.4178043761685908
+  ],
+  "p": 0.10058255891161427
+ }
+}
