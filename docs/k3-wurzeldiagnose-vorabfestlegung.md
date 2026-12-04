@@ -210,3 +210,40 @@ Nach Hazeberrys Durchsicht, vor jeder Umsetzung und jedem Lauf:
   `tests/k3-diagnose.js` zur Aufbauprüfung gehören. Das Doc heißt jetzt `docs/k3-wurzeldiagnose-vorabfestlegung.md`;
   die Hash-Präfixe der Ziehung lauten entsprechend. Die ursprünglichen Namen waren mein Fehler; ich hatte nicht
   geprüft, ob sie belegt sind.
+
+## Nachtrag: Entscheidungen und Umsetzung (04.12.2026)
+
+Hazeberry hat am 04.12.2026 das Go für die Umsetzung gegeben, §10 wie vorgeschlagen: 12 Stellungen je Schicht, bis zu
+vier Fälle je Partie, R = 8 mit den Schwellen 6 von 8 und höchstens 2 von 8, Fuego mit 4 Seeds, Mittel unter −1,0 und
+mindestens 3 von 4 negativ. Das ist kein Go für den Lauf.
+
+Umsetzung, wo §3 und §4 Einzelheiten offenlassen:
+- **Auswahl:** `docs/daten/k3-wurzeldiagnose/auswahl.json`, erzeugt mit `node auswertung/k3-wurzeldiagnose.js auswahl` aus
+  den Rohdaten von Lauf 4 (`rohdaten.tar.gz` auf `ergebnisse/k3-a-gegen-b-lauf4`, Commit `a0631bfe…`, SHA-256
+  `2300763a…`). Die Schichten haben dort 298, 711 und 221 Stellungen wie im Bericht. Der Test erzeugt die Liste aus den
+  Rohdaten neu und verlangt Gleichheit.
+- **Sichern und Wiederherstellen** (`auswertung/k3-wurzeldiagnose-sonde.js`): alle 140 Top-Level-Bindungen der drei
+  Engine-Skripte von `98aa1ad` (58 `let`, 82 `const`), dazu `PARAMS`, die Felder von `policyNet` und beide Zufallsströme des
+  Harness. Die Liste ist fest; der Test leitet sie aus dem Quelltext neu ab und verlangt Gleichheit. Ein `let`, das auf
+  einen `const`-Puffer zeigt (etwa `_infMap`), bleibt ein Verweis.
+- **Wurzeldaten** ohne Änderung der Engine: Hüllen um `_mctsWurzelKinder` (liefert das Kinder-Array der Wurzel, das die
+  Suche fortschreibt) und `mctsPUCT` (Suchzug); sie rufen das Original und geben dessen Wert unverändert zurück. Die
+  Hüllen gibt es nur mit `--k3-sonde`; ohne den Schalter ist die Ausgabe des Harness Byte für Byte die von vorher (Test).
+- **Pflichtprobe, zusätzlich zu §3:** An jedem Fall sucht vor den 16 Suchen eine **Kontrollsuche** mit 5200 und dem
+  ursprünglichen Zufallszustand. Sie muss denselben Zug und dieselben Wurzeldaten (N, W je Kind) ergeben wie die echte
+  Suche danach; sonst KEIN URTEIL (§6.2). Damit ist das Wiederherstellen an jedem Fall direkt geprüft, nicht nur über den
+  Partieverlauf.
+- **Seeds:** Fallnummer = Partie · 4 + k (k = Rang des Falls in der Hash-Reihenfolge). Zufallszustand der Suche r:
+  29 000 000 + Fall · 8 + r (wie §3). Fuego-Seed j: 29 100 000 + Fall · 4 + j, für X und Y derselbe.
+- **Fuego** nur für Fälle mit einem Y (wählt 2600 in allen acht Zuständen X, gibt es keines; der Fall ist dann
+  „nicht reproduziert“). Fuegos Brett wird je Bewertung gegen das selbst nachgespielte Brett geprüft.
+- **„Nicht aus der Suche“** (§4.3) zählt die Suchen mit 5200, die X wählen und deren Zug nicht der Suchzug von `mctsPUCT`
+  ist; ein Pass stammt nie aus der Suche.
+- Workflow `.github/workflows/k3-wurzeldiagnose.yml`: `spielen` (72 Jobs, Zeitlimit 150 min), dann `bericht` mit der
+  Run-ID des Spiellaufs; der Bericht verlangt denselben Commit, sammelt nur die Artefakte dieses Laufs und prüft ihre
+  Prüfsummen. Fuego kommt aus dem Artefakt von Lauf 40671405713 (gültig bis 26.01.2027), Zip und Binärdatei über SHA-256
+  geprüft.
+
+Lokal gelaufen sind nur die Tests, darunter kurze echte Partien mit 12 und 6 Simulationen bis Zug 130: Durchgang 1 und 2
+ergeben dieselbe Partie wie ohne Sonde, die Kontrollsuchen gleichen der echten Suche. Mit 5200 und 2600 ist noch nichts
+gelaufen; die Dauer bleibt die Schätzung aus §8.

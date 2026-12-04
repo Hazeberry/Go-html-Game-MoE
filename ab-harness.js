@@ -66,6 +66,12 @@
      --k3-praefix <Datei>  Technischer Einzelstart nach 100 Archivzügen (JSON, docs/k3-zug100.md)
      --k3-rollen       Mit --k3-praefix: verschiedene feste Budgets, --A für Schwarz,
                        --B für Weiß (docs/k3-a-gegen-b-vorabfestlegung.md §7)
+     --k3-sonde <Datei>  Mit --k3-rollen: Wurzeldiagnose (docs/k3-wurzeldiagnose-vorabfestlegung.md §3).
+                       Ohne --k3-faelle Durchgang 1: vor jedem Zug des höheren Budgets eine
+                       Sonde mit dem niedrigeren aus identischem Zustand. Schreibt Zugliste,
+                       Endbrett und Sonden in die Datei. Nur mit der Engine von 98aa1ad.
+     --k3-faelle <zug:fall,...>  Durchgang 2 an diesen Zügen: Kontrollsuche, dann je acht
+                       Zufallszustände --k3-fall-seed0 + fall·8 + r mit beiden Budgets
      --seed <n>        Zufalls-Seed (reproduzierbar)
      --json <pfad>     Rohdaten als JSON (alle Instrumente unten)
      --roh <pfad>      Zugweiser Rohdump als JSON Lines, eine Zeile je
@@ -793,6 +799,9 @@ function parseArgs(argv) {
       case '--html': a.html = v; i++; break;
       case '--k3-praefix': a.k3Praefix = v; i++; break;
       case '--k3-rollen': a.k3Rollen = true; break;
+      case '--k3-sonde': a.k3Sonde = v; i++; break;
+      case '--k3-faelle': a.k3Faelle = v; i++; break;
+      case '--k3-fall-seed0': a.k3FallSeed0 = parseInt(v, 10); i++; break;
       /* Messmittel (docs/netz-zugkontext-messung-vorabfestlegung.md §8): Protokoll der Netzaufrufe je Partie
          in --json (partien[].netzProtokoll); ohne die Option bleibt die Ausgabe wie bisher. */
       case '--netz-protokoll': a.netzProtokoll = true; break;
@@ -1077,6 +1086,65 @@ const driver = `
     };
   }
 
+  /* ═══ K3-Wurzeldiagnose (docs/k3-wurzeldiagnose-vorabfestlegung.md §3) ═══════════════════════════════
+     Vor einem Zug des höheren Budgets wird der Engine-Zustand gesichert (__k3Sonde aus
+     auswertung/k3-wurzeldiagnose-sonde.js, dazu beide Zufallsströme). Jede Sonde startet aus genau
+     diesem Zustand; danach wird er neu hergestellt, und der echte Zug läuft wie ohne Sonde. Nur mit
+     --k3-sonde; sonst werden diese Funktionen nie gerufen. */
+  const _sondeLog = {zugliste: [], endbrett: null, sonden: [], faelle: []};
+  let _sondeOffen = null;
+  function _sondeSuche(S, z, sims, rng, board, color, hist, caps, mc, ko, lastIdx, zk, gegnerPasste) {
+    __k3Sonde.zurueck(S);
+    zufallHaupt.setze(rng); zufallNetz.setze(z.netz);
+    PARAMS.mctsFixedSims = sims;
+    __k3Sonde.vorSuche();
+    const r = getAIMove(cloneBoard(board), color, _anKi(_kopieGeschichte(hist)), {...caps},
+                        mc, 'hard', 1, ko.point, lastIdx, {zugKontext: {...zk}, gegnerPasste});
+    const w = __k3Sonde.nachSuche();
+    const m = r.info ? SIMS_RE.exec(r.info) : null;
+    const zugSims = m ? +m[1] : null;
+    if (!(r.type === 'stone' && zugSims === sims || r.type === 'pass' && zugSims === null))
+      throw new Error('K3-Sonde: Simulationszahl oder Entscheidungsart abweichend');
+    const zug = r.type === 'stone' ? idx(r.x, r.y) : -1;
+    return {zug, ausSuche: r.type === 'stone' && w.suchzug === zug, wurzel: w.wurzel};
+  }
+  function _sondeVorZug(board, color, hist, caps, mc, ko, lastIdx, zk, gegnerPasste) {
+    const K = AB.k3Sonde;
+    const fall = K.faelle === null ? null : K.faelle.find(f => f.zug === mc + 1);
+    if (K.faelle !== null && !fall) return;   /* Durchgang 2: nur an den Fällen */
+    const S = __k3Sonde.sichern();
+    const z = {haupt: zufallHaupt.zustand(), netz: zufallNetz.zustand()};
+    const such = (sims, rng) => _sondeSuche(S, z, sims, rng, board, color, hist, caps, mc, ko, lastIdx, zk, gegnerPasste);
+    if (K.faelle === null) {
+      const s = such(K.niedrig, z.haupt);
+      _sondeOffen = {art: 1, eintrag: {zug: mc + 1, sonde: s.zug, sondeAusSuche: s.ausSuche}};
+    } else {
+      const kontrolle = such(K.hoch, z.haupt);
+      const suchen = [];
+      for (let r = 0; r < 8; r++) {
+        const rng = (K.seed0 + fall.fall * 8 + r) >>> 0;
+        for (const sims of [K.hoch, K.niedrig]) suchen.push(Object.assign({r, sims}, such(sims, rng)));
+      }
+      _sondeOffen = {art: 2, eintrag: {zug: mc + 1, fall: fall.fall, kontrolle, suchen}};
+    }
+    /* Ausgangszustand für den echten Zug: neu aus dem Schnappschuss, Ströme zurück. */
+    __k3Sonde.zurueck(S);
+    zufallHaupt.setze(z.haupt); zufallNetz.setze(z.netz);
+    __k3Sonde.vorSuche();
+  }
+  function _sondeNachZug(res, mc) {
+    if (!_sondeOffen) return;
+    const w = __k3Sonde.nachSuche();
+    const e = _sondeOffen.eintrag;
+    e.x = res.type === 'pass' ? -1 : idx(res.x, res.y);
+    if (_sondeOffen.art === 1) _sondeLog.sonden.push(e);
+    else {
+      e.echt = {zug: e.x, ausSuche: res.type === 'stone' && w.suchzug === e.x, wurzel: w.wurzel};
+      _sondeLog.faelle.push(e);
+    }
+    _sondeOffen = null;
+  }
+
   function playGame(cfgBlack, cfgWhite, startState) {
     const board = startState ? cloneBoard(startState.board) : createBoard();
     const caps = startState ? {1: startState.caps[1], 2: startState.caps[2]} : {1: 0, 2: 0};
@@ -1200,11 +1268,15 @@ const driver = `
       leseAufgabeWaechter(true);
       leseTransferWaechter(true);
 
+      const sondeHier = AB.k3Sonde && cfg.mctsFixedSims === AB.k3Sonde.hoch;
+      if (sondeHier) _sondeVorZug(board, color, hist, caps, mc, ko, lastIdx, zk,
+        passes >= 1 || (startState?.gegnerPasste === true && mc === startState.mc));
       const t0 = Date.now();
       netFrisch = false;
       const gegnerPasste = passes >= 1 || (startState?.gegnerPasste === true && mc === startState.mc);
       const res = getAIMove(board, color, _anKi(hist), {...caps},
                             mc, 'hard', 1, ko.point, lastIdx, {zugKontext: zk, gegnerPasste});
+      if (sondeHier) _sondeNachZug(res, mc);
       const dt = Date.now() - t0;
       if (netFrisch && policyNet._netBlend > 0) netGeblendet++;
       /* Zugzeiten sammeln. Bei einem Test ueber die VERTEILUNG der Rechenzeit
@@ -1264,6 +1336,8 @@ const driver = `
       if (ereignis) { ereignis.zug = mc + 1; ereignisse.push(ereignis); }
 
       if (res.type === 'resign') { resignedBy = color; resignInfo = res.info || null; break; }
+      if (AB.k3Sonde) _sondeLog.zugliste.push(res.type === 'pass' ? -1
+        : (res.x === undefined ? null : idx(res.x, res.y)));
       if (res.type === 'pass') {
         passes++; ko.point = null; zkWeiter(-1);
         const p = passSt[color];
@@ -1305,6 +1379,7 @@ const driver = `
        wo die KI gebaut hat, nicht wie es ausgezaehlt wird.
        Referenz aus vier Partien gegen einen Menschen: KI 51.0 %, Mensch
        20.7 % — siehe den Randspiel-Abschnitt der README. */
+    if (AB.k3Sonde) _sondeLog.endbrett = _brettHash(board);
     const rand = {1: {steine: 0, linie12: 0}, 2: {steine: 0, linie12: 0}};
     for (let i = 0; i < BOARD_SIZE; i++) {
       const c = board[i]; if (!c) continue;
@@ -1907,6 +1982,17 @@ const driver = `
       folgeSeed: AB.seed, sims: AB.A.plain.mctsFixedSims, komi: AB.komi,
       schwarz: r.score.b, weiss: r.score.w, zuege: r.moves, zuglimit: AB.maxMoves
     }));
+    if (AB.k3Sonde) {
+      const K = AB.k3Sonde;
+      if (K.faelle && _sondeLog.faelle.length !== K.faelle.length) throw new Error('K3-Sonde: Fall nicht erreicht');
+      require('fs').writeFileSync(K.datei, JSON.stringify({
+        seed: p.seed, nr: p.nr, brett: p.brett, folgeSeed: AB.seed, hoch: K.hoch, niedrig: K.niedrig,
+        farbeHoch: AB.A.plain.mctsFixedSims === K.hoch ? 1 : 2, durchgang: K.faelle ? 2 : 1, seed0: K.seed0,
+        schwarz: r.score.b, weiss: r.score.w, zuege: r.moves,
+        zugliste: _sondeLog.zugliste, endbrett: _sondeLog.endbrett,
+        sonden: K.faelle ? undefined : _sondeLog.sonden, faelle: K.faelle ? _sondeLog.faelle : undefined
+      }));
+    }
     return;
   }
 
@@ -2064,6 +2150,32 @@ if (args.k3Praefix) {
   AB_CONFIG.k3Rollen = !!args.k3Rollen;
 }
 
+/* K3-Wurzeldiagnose (docs/k3-wurzeldiagnose-vorabfestlegung.md §3, §7). Ohne --k3-sonde ändert sich nichts. */
+let sondeQuelle = '';
+if (args.k3Sonde !== undefined || args.k3Faelle !== undefined || args.k3FallSeed0 !== undefined) {
+  const sonde = require('./auswertung/k3-wurzeldiagnose-sonde.js');
+  const hoch = Math.max(args.A.plain.mctsFixedSims, args.B.plain.mctsFixedSims);
+  const niedrig = Math.min(args.A.plain.mctsFixedSims, args.B.plain.mctsFixedSims);
+  if (!args.k3Sonde || !args.k3Rollen || hoch === niedrig)
+    throw new Error('K3-Sonde: --k3-sonde braucht --k3-rollen mit zwei verschiedenen Budgets');
+  const sha = require('crypto').createHash('sha256').update(fs.readFileSync(args.html)).digest('hex');
+  if (sha !== sonde.ENGINE_SHA) throw new Error('K3-Sonde: nur mit der Engine von 98aa1ad (SHA-256 ' + sha + ')');
+  let faelle = null;
+  if (args.k3Faelle !== undefined) {
+    if (!Number.isInteger(args.k3FallSeed0) || args.k3FallSeed0 < 0)
+      throw new Error('K3-Sonde: --k3-faelle braucht --k3-fall-seed0');
+    faelle = args.k3Faelle === '' ? [] : args.k3Faelle.split(',').map(t => {
+      const [z, f] = t.split(':').map(Number);
+      if (!Number.isInteger(z) || z < 101 || !Number.isInteger(f) || f < 0)
+        throw new Error('K3-Sonde: Fall ' + t);
+      return {zug: z, fall: f};
+    });
+    if (new Set(faelle.map(f => f.zug)).size !== faelle.length) throw new Error('K3-Sonde: Zug doppelt');
+  } else if (args.k3FallSeed0 !== undefined) throw new Error('K3-Sonde: --k3-fall-seed0 nur mit --k3-faelle');
+  AB_CONFIG.k3Sonde = {datei: args.k3Sonde, hoch, niedrig, faelle, seed0: faelle ? args.k3FallSeed0 : null};
+  sondeQuelle = sonde.sondeQuelle();
+}
+
 if (args.netTrain && args.paired > 0) {
   console.error('--nettrain und --paired schließen sich aus: das Netz änderte sich '
     + 'zwischen den Partien eines Paares, der A/B-Vergleich wäre hinfällig.');
@@ -2088,5 +2200,5 @@ const t0 = Date.now();
 /* eslint-disable-next-line no-eval */
 eval(sharedGoLogic + '\n' + workerAi
    + '\n__netzZufallAn();\n'  + policyNetSrc + '\n__netzZufallAus();\n'
-   + driver + '\n(' + JSON.stringify(AB_CONFIG) + ');');
+   + sondeQuelle + driver + '\n(' + JSON.stringify(AB_CONFIG) + ');');
 console.log(`\nGesamtlaufzeit: ${((Date.now() - t0) / 60000).toFixed(1)} min`);

@@ -1,0 +1,1179 @@
+{
+ "quelle": {
+  "commit": "a0631bfe49372e8f49cdeeb0f0730c136506fb0f",
+  "pfad": "docs/daten/k3-a-gegen-b/lauf4/rohdaten.tar.gz",
+  "sha256": "2300763a32253ea4e0b2af4b5c1345b861f4bfd7a7394bfb14a2049b392a7534",
+  "schichten": {
+   "D": 298,
+   "G": 711,
+   "S": 221
+  }
+ },
+ "fest": {
+  "jeSchicht": 12,
+  "faelleJePartie": 4,
+  "zustaende": 8,
+  "reproHoch": 6,
+  "reproNiedrigMax": 2,
+  "fuegoSeeds": 4,
+  "fuegoSchwelle": -1,
+  "fuegoMinNegativ": 3,
+  "fallSeed0": 29000000,
+  "fuegoSeed0": 29100000,
+  "nichtAusSucheMin": 5
+ },
+ "partien": [
+  {
+   "partie": 0,
+   "stellung": 731,
+   "seed": 11260074,
+   "nr": 2,
+   "t": 0,
+   "schicht": "D",
+   "folgeSeed": 28121462,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 167,
+    "weiss": 201.5,
+    "zuege": 378,
+    "v": -34.5
+   }
+  },
+  {
+   "partie": 1,
+   "stellung": 731,
+   "seed": 11260074,
+   "nr": 2,
+   "t": 1,
+   "schicht": "D",
+   "folgeSeed": 28121463,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 201,
+    "weiss": 167.5,
+    "zuege": 361,
+    "v": -33.5
+   }
+  },
+  {
+   "partie": 2,
+   "stellung": 864,
+   "seed": 11260087,
+   "nr": 5,
+   "t": 0,
+   "schicht": "D",
+   "folgeSeed": 28121728,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 198,
+    "weiss": 170.5,
+    "zuege": 412,
+    "v": -27.5
+   }
+  },
+  {
+   "partie": 3,
+   "stellung": 864,
+   "seed": 11260087,
+   "nr": 5,
+   "t": 1,
+   "schicht": "D",
+   "folgeSeed": 28121729,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 175,
+    "weiss": 193.5,
+    "zuege": 359,
+    "v": -18.5
+   }
+  },
+  {
+   "partie": 4,
+   "stellung": 1143,
+   "seed": 11260115,
+   "nr": 4,
+   "t": 0,
+   "schicht": "D",
+   "folgeSeed": 28122286,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 181,
+    "weiss": 187.5,
+    "zuege": 344,
+    "v": -6.5
+   }
+  },
+  {
+   "partie": 5,
+   "stellung": 1143,
+   "seed": 11260115,
+   "nr": 4,
+   "t": 1,
+   "schicht": "D",
+   "folgeSeed": 28122287,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 193,
+    "weiss": 175.5,
+    "zuege": 366,
+    "v": -17.5
+   }
+  },
+  {
+   "partie": 6,
+   "stellung": 69,
+   "seed": 11260007,
+   "nr": 10,
+   "t": 0,
+   "schicht": "D",
+   "folgeSeed": 28120138,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 172,
+    "weiss": 196.5,
+    "zuege": 357,
+    "v": -24.5
+   }
+  },
+  {
+   "partie": 7,
+   "stellung": 69,
+   "seed": 11260007,
+   "nr": 10,
+   "t": 1,
+   "schicht": "D",
+   "folgeSeed": 28120139,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 185,
+    "weiss": 183.5,
+    "zuege": 341,
+    "v": -1.5
+   }
+  },
+  {
+   "partie": 8,
+   "stellung": 30,
+   "seed": 11260004,
+   "nr": 1,
+   "t": 0,
+   "schicht": "D",
+   "folgeSeed": 28120060,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 192,
+    "weiss": 176.5,
+    "zuege": 395,
+    "v": -15.5
+   }
+  },
+  {
+   "partie": 9,
+   "stellung": 30,
+   "seed": 11260004,
+   "nr": 1,
+   "t": 1,
+   "schicht": "D",
+   "folgeSeed": 28120061,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 181,
+    "weiss": 187.5,
+    "zuege": 381,
+    "v": -6.5
+   }
+  },
+  {
+   "partie": 10,
+   "stellung": 649,
+   "seed": 11260065,
+   "nr": 10,
+   "t": 0,
+   "schicht": "D",
+   "folgeSeed": 28121298,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 170,
+    "weiss": 198.5,
+    "zuege": 370,
+    "v": -28.5
+   }
+  },
+  {
+   "partie": 11,
+   "stellung": 649,
+   "seed": 11260065,
+   "nr": 10,
+   "t": 1,
+   "schicht": "D",
+   "folgeSeed": 28121299,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 189,
+    "weiss": 179.5,
+    "zuege": 407,
+    "v": -9.5
+   }
+  },
+  {
+   "partie": 12,
+   "stellung": 859,
+   "seed": 11260086,
+   "nr": 10,
+   "t": 0,
+   "schicht": "D",
+   "folgeSeed": 28121718,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 151,
+    "weiss": 217.5,
+    "zuege": 420,
+    "v": -66.5
+   }
+  },
+  {
+   "partie": 13,
+   "stellung": 859,
+   "seed": 11260086,
+   "nr": 10,
+   "t": 1,
+   "schicht": "D",
+   "folgeSeed": 28121719,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 186,
+    "weiss": 182.5,
+    "zuege": 339,
+    "v": -3.5
+   }
+  },
+  {
+   "partie": 14,
+   "stellung": 1111,
+   "seed": 11260112,
+   "nr": 2,
+   "t": 0,
+   "schicht": "D",
+   "folgeSeed": 28122222,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 169,
+    "weiss": 197.5,
+    "zuege": 354,
+    "v": -28.5
+   }
+  },
+  {
+   "partie": 15,
+   "stellung": 1111,
+   "seed": 11260112,
+   "nr": 2,
+   "t": 1,
+   "schicht": "D",
+   "folgeSeed": 28122223,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 231,
+    "weiss": 137.5,
+    "zuege": 427,
+    "v": -93.5
+   }
+  },
+  {
+   "partie": 16,
+   "stellung": 1173,
+   "seed": 11260118,
+   "nr": 4,
+   "t": 0,
+   "schicht": "D",
+   "folgeSeed": 28122346,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 172,
+    "weiss": 196.5,
+    "zuege": 359,
+    "v": -24.5
+   }
+  },
+  {
+   "partie": 17,
+   "stellung": 1173,
+   "seed": 11260118,
+   "nr": 4,
+   "t": 1,
+   "schicht": "D",
+   "folgeSeed": 28122347,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 195,
+    "weiss": 173.5,
+    "zuege": 389,
+    "v": -21.5
+   }
+  },
+  {
+   "partie": 18,
+   "stellung": 652,
+   "seed": 11260066,
+   "nr": 3,
+   "t": 0,
+   "schicht": "D",
+   "folgeSeed": 28121304,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 188,
+    "weiss": 180.5,
+    "zuege": 311,
+    "v": -7.5
+   }
+  },
+  {
+   "partie": 19,
+   "stellung": 652,
+   "seed": 11260066,
+   "nr": 3,
+   "t": 1,
+   "schicht": "D",
+   "folgeSeed": 28121305,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 181,
+    "weiss": 187.5,
+    "zuege": 404,
+    "v": -6.5
+   }
+  },
+  {
+   "partie": 20,
+   "stellung": 4,
+   "seed": 11260001,
+   "nr": 5,
+   "t": 0,
+   "schicht": "D",
+   "folgeSeed": 28120008,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 196,
+    "weiss": 172.5,
+    "zuege": 413,
+    "v": -23.5
+   }
+  },
+  {
+   "partie": 21,
+   "stellung": 4,
+   "seed": 11260001,
+   "nr": 5,
+   "t": 1,
+   "schicht": "D",
+   "folgeSeed": 28120009,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 166,
+    "weiss": 202.5,
+    "zuege": 393,
+    "v": -36.5
+   }
+  },
+  {
+   "partie": 22,
+   "stellung": 352,
+   "seed": 11260036,
+   "nr": 3,
+   "t": 0,
+   "schicht": "D",
+   "folgeSeed": 28120704,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 212,
+    "weiss": 156.5,
+    "zuege": 350,
+    "v": -55.5
+   }
+  },
+  {
+   "partie": 23,
+   "stellung": 352,
+   "seed": 11260036,
+   "nr": 3,
+   "t": 1,
+   "schicht": "D",
+   "folgeSeed": 28120705,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 173,
+    "weiss": 195.5,
+    "zuege": 400,
+    "v": -22.5
+   }
+  },
+  {
+   "partie": 24,
+   "stellung": 598,
+   "seed": 11260060,
+   "nr": 9,
+   "t": 0,
+   "schicht": "G",
+   "folgeSeed": 28121196,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 183,
+    "weiss": 185.5,
+    "zuege": 398,
+    "v": 2.5
+   }
+  },
+  {
+   "partie": 25,
+   "stellung": 598,
+   "seed": 11260060,
+   "nr": 9,
+   "t": 1,
+   "schicht": "G",
+   "folgeSeed": 28121197,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 175,
+    "weiss": 193.5,
+    "zuege": 360,
+    "v": -18.5
+   }
+  },
+  {
+   "partie": 26,
+   "stellung": 206,
+   "seed": 11260021,
+   "nr": 7,
+   "t": 0,
+   "schicht": "G",
+   "folgeSeed": 28120412,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 173,
+    "weiss": 195.5,
+    "zuege": 366,
+    "v": 22.5
+   }
+  },
+  {
+   "partie": 27,
+   "stellung": 206,
+   "seed": 11260021,
+   "nr": 7,
+   "t": 1,
+   "schicht": "G",
+   "folgeSeed": 28120413,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 166,
+    "weiss": 202.5,
+    "zuege": 398,
+    "v": -36.5
+   }
+  },
+  {
+   "partie": 28,
+   "stellung": 1096,
+   "seed": 11260110,
+   "nr": 7,
+   "t": 0,
+   "schicht": "G",
+   "folgeSeed": 28122192,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 188,
+    "weiss": 178.5,
+    "zuege": 339,
+    "v": -9.5
+   }
+  },
+  {
+   "partie": 29,
+   "stellung": 1096,
+   "seed": 11260110,
+   "nr": 7,
+   "t": 1,
+   "schicht": "G",
+   "folgeSeed": 28122193,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 195,
+    "weiss": 173.5,
+    "zuege": 348,
+    "v": 21.5
+   }
+  },
+  {
+   "partie": 30,
+   "stellung": 1119,
+   "seed": 11260112,
+   "nr": 10,
+   "t": 0,
+   "schicht": "G",
+   "folgeSeed": 28122238,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 177,
+    "weiss": 191.5,
+    "zuege": 358,
+    "v": -14.5
+   }
+  },
+  {
+   "partie": 31,
+   "stellung": 1119,
+   "seed": 11260112,
+   "nr": 10,
+   "t": 1,
+   "schicht": "G",
+   "folgeSeed": 28122239,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 161,
+    "weiss": 207.5,
+    "zuege": 390,
+    "v": 46.5
+   }
+  },
+  {
+   "partie": 32,
+   "stellung": 74,
+   "seed": 11260008,
+   "nr": 5,
+   "t": 0,
+   "schicht": "G",
+   "folgeSeed": 28120148,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 192,
+    "weiss": 176.5,
+    "zuege": 353,
+    "v": -15.5
+   }
+  },
+  {
+   "partie": 33,
+   "stellung": 74,
+   "seed": 11260008,
+   "nr": 5,
+   "t": 1,
+   "schicht": "G",
+   "folgeSeed": 28120149,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 186,
+    "weiss": 182.5,
+    "zuege": 394,
+    "v": 3.5
+   }
+  },
+  {
+   "partie": 34,
+   "stellung": 367,
+   "seed": 11260037,
+   "nr": 8,
+   "t": 0,
+   "schicht": "G",
+   "folgeSeed": 28120734,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 167,
+    "weiss": 201.5,
+    "zuege": 354,
+    "v": -34.5
+   }
+  },
+  {
+   "partie": 35,
+   "stellung": 367,
+   "seed": 11260037,
+   "nr": 8,
+   "t": 1,
+   "schicht": "G",
+   "folgeSeed": 28120735,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 135,
+    "weiss": 233.5,
+    "zuege": 390,
+    "v": 98.5
+   }
+  },
+  {
+   "partie": 36,
+   "stellung": 167,
+   "seed": 11260017,
+   "nr": 8,
+   "t": 0,
+   "schicht": "G",
+   "folgeSeed": 28120334,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 175,
+    "weiss": 193.5,
+    "zuege": 356,
+    "v": -18.5
+   }
+  },
+  {
+   "partie": 37,
+   "stellung": 167,
+   "seed": 11260017,
+   "nr": 8,
+   "t": 1,
+   "schicht": "G",
+   "folgeSeed": 28120335,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 139,
+    "weiss": 229.5,
+    "zuege": 388,
+    "v": 90.5
+   }
+  },
+  {
+   "partie": 38,
+   "stellung": 609,
+   "seed": 11260061,
+   "nr": 10,
+   "t": 0,
+   "schicht": "G",
+   "folgeSeed": 28121218,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 167,
+    "weiss": 201.5,
+    "zuege": 360,
+    "v": -34.5
+   }
+  },
+  {
+   "partie": 39,
+   "stellung": 609,
+   "seed": 11260061,
+   "nr": 10,
+   "t": 1,
+   "schicht": "G",
+   "folgeSeed": 28121219,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 166,
+    "weiss": 202.5,
+    "zuege": 343,
+    "v": 36.5
+   }
+  },
+  {
+   "partie": 40,
+   "stellung": 188,
+   "seed": 11260019,
+   "nr": 9,
+   "t": 0,
+   "schicht": "G",
+   "folgeSeed": 28120376,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 169,
+    "weiss": 199.5,
+    "zuege": 403,
+    "v": 30.5
+   }
+  },
+  {
+   "partie": 41,
+   "stellung": 188,
+   "seed": 11260019,
+   "nr": 9,
+   "t": 1,
+   "schicht": "G",
+   "folgeSeed": 28120377,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 160,
+    "weiss": 208.5,
+    "zuege": 419,
+    "v": -48.5
+   }
+  },
+  {
+   "partie": 42,
+   "stellung": 41,
+   "seed": 11260005,
+   "nr": 2,
+   "t": 0,
+   "schicht": "G",
+   "folgeSeed": 28120082,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 175,
+    "weiss": 193.5,
+    "zuege": 338,
+    "v": -18.5
+   }
+  },
+  {
+   "partie": 43,
+   "stellung": 41,
+   "seed": 11260005,
+   "nr": 2,
+   "t": 1,
+   "schicht": "G",
+   "folgeSeed": 28120083,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 148,
+    "weiss": 220.5,
+    "zuege": 402,
+    "v": 72.5
+   }
+  },
+  {
+   "partie": 44,
+   "stellung": 679,
+   "seed": 11260068,
+   "nr": 10,
+   "t": 0,
+   "schicht": "G",
+   "folgeSeed": 28121358,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 189,
+    "weiss": 179.5,
+    "zuege": 372,
+    "v": 9.5
+   }
+  },
+  {
+   "partie": 45,
+   "stellung": 679,
+   "seed": 11260068,
+   "nr": 10,
+   "t": 1,
+   "schicht": "G",
+   "folgeSeed": 28121359,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 187,
+    "weiss": 181.5,
+    "zuege": 362,
+    "v": -5.5
+   }
+  },
+  {
+   "partie": 46,
+   "stellung": 784,
+   "seed": 11260079,
+   "nr": 5,
+   "t": 0,
+   "schicht": "G",
+   "folgeSeed": 28121568,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 200,
+    "weiss": 168.5,
+    "zuege": 428,
+    "v": -31.5
+   }
+  },
+  {
+   "partie": 47,
+   "stellung": 784,
+   "seed": 11260079,
+   "nr": 5,
+   "t": 1,
+   "schicht": "G",
+   "folgeSeed": 28121569,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 188,
+    "weiss": 180.5,
+    "zuege": 364,
+    "v": 7.5
+   }
+  },
+  {
+   "partie": 48,
+   "stellung": 634,
+   "seed": 11260064,
+   "nr": 5,
+   "t": 0,
+   "schicht": "S",
+   "folgeSeed": 28121268,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 125,
+    "weiss": 243.5,
+    "zuege": 412,
+    "v": 118.5
+   }
+  },
+  {
+   "partie": 49,
+   "stellung": 634,
+   "seed": 11260064,
+   "nr": 5,
+   "t": 1,
+   "schicht": "S",
+   "folgeSeed": 28121269,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 188,
+    "weiss": 180.5,
+    "zuege": 392,
+    "v": 7.5
+   }
+  },
+  {
+   "partie": 50,
+   "stellung": 479,
+   "seed": 11260048,
+   "nr": 10,
+   "t": 0,
+   "schicht": "S",
+   "folgeSeed": 28120958,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 204,
+    "weiss": 164.5,
+    "zuege": 425,
+    "v": 39.5
+   }
+  },
+  {
+   "partie": 51,
+   "stellung": 479,
+   "seed": 11260048,
+   "nr": 10,
+   "t": 1,
+   "schicht": "S",
+   "folgeSeed": 28120959,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 178,
+    "weiss": 188.5,
+    "zuege": 370,
+    "v": 10.5
+   }
+  },
+  {
+   "partie": 52,
+   "stellung": 787,
+   "seed": 11260079,
+   "nr": 8,
+   "t": 0,
+   "schicht": "S",
+   "folgeSeed": 28121574,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 187,
+    "weiss": 176.5,
+    "zuege": 340,
+    "v": 10.5
+   }
+  },
+  {
+   "partie": 53,
+   "stellung": 787,
+   "seed": 11260079,
+   "nr": 8,
+   "t": 1,
+   "schicht": "S",
+   "folgeSeed": 28121575,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 164,
+    "weiss": 204.5,
+    "zuege": 430,
+    "v": 40.5
+   }
+  },
+  {
+   "partie": 54,
+   "stellung": 32,
+   "seed": 11260004,
+   "nr": 3,
+   "t": 0,
+   "schicht": "S",
+   "folgeSeed": 28120064,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 167,
+    "weiss": 201.5,
+    "zuege": 370,
+    "v": 34.5
+   }
+  },
+  {
+   "partie": 55,
+   "stellung": 32,
+   "seed": 11260004,
+   "nr": 3,
+   "t": 1,
+   "schicht": "S",
+   "folgeSeed": 28120065,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 207,
+    "weiss": 161.5,
+    "zuege": 415,
+    "v": 45.5
+   }
+  },
+  {
+   "partie": 56,
+   "stellung": 1107,
+   "seed": 11260111,
+   "nr": 8,
+   "t": 0,
+   "schicht": "S",
+   "folgeSeed": 28122214,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 189,
+    "weiss": 179.5,
+    "zuege": 339,
+    "v": 9.5
+   }
+  },
+  {
+   "partie": 57,
+   "stellung": 1107,
+   "seed": 11260111,
+   "nr": 8,
+   "t": 1,
+   "schicht": "S",
+   "folgeSeed": 28122215,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 181,
+    "weiss": 186.5,
+    "zuege": 326,
+    "v": 5.5
+   }
+  },
+  {
+   "partie": 58,
+   "stellung": 802,
+   "seed": 11260081,
+   "nr": 3,
+   "t": 0,
+   "schicht": "S",
+   "folgeSeed": 28121604,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 183,
+    "weiss": 185.5,
+    "zuege": 349,
+    "v": 2.5
+   }
+  },
+  {
+   "partie": 59,
+   "stellung": 802,
+   "seed": 11260081,
+   "nr": 3,
+   "t": 1,
+   "schicht": "S",
+   "folgeSeed": 28121605,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 196,
+    "weiss": 172.5,
+    "zuege": 375,
+    "v": 23.5
+   }
+  },
+  {
+   "partie": 60,
+   "stellung": 833,
+   "seed": 11260084,
+   "nr": 4,
+   "t": 0,
+   "schicht": "S",
+   "folgeSeed": 28121666,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 187,
+    "weiss": 181.5,
+    "zuege": 380,
+    "v": 5.5
+   }
+  },
+  {
+   "partie": 61,
+   "stellung": 833,
+   "seed": 11260084,
+   "nr": 4,
+   "t": 1,
+   "schicht": "S",
+   "folgeSeed": 28121667,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 182,
+    "weiss": 186.5,
+    "zuege": 335,
+    "v": 4.5
+   }
+  },
+  {
+   "partie": 62,
+   "stellung": 631,
+   "seed": 11260064,
+   "nr": 2,
+   "t": 0,
+   "schicht": "S",
+   "folgeSeed": 28121262,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 207,
+    "weiss": 161.5,
+    "zuege": 390,
+    "v": 45.5
+   }
+  },
+  {
+   "partie": 63,
+   "stellung": 631,
+   "seed": 11260064,
+   "nr": 2,
+   "t": 1,
+   "schicht": "S",
+   "folgeSeed": 28121263,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 166,
+    "weiss": 195.5,
+    "zuege": 302,
+    "v": 29.5
+   }
+  },
+  {
+   "partie": 64,
+   "stellung": 291,
+   "seed": 11260030,
+   "nr": 2,
+   "t": 0,
+   "schicht": "S",
+   "folgeSeed": 28120582,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 201,
+    "weiss": 167.5,
+    "zuege": 380,
+    "v": 33.5
+   }
+  },
+  {
+   "partie": 65,
+   "stellung": 291,
+   "seed": 11260030,
+   "nr": 2,
+   "t": 1,
+   "schicht": "S",
+   "folgeSeed": 28120583,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 178,
+    "weiss": 190.5,
+    "zuege": 395,
+    "v": 12.5
+   }
+  },
+  {
+   "partie": 66,
+   "stellung": 740,
+   "seed": 11260075,
+   "nr": 1,
+   "t": 0,
+   "schicht": "S",
+   "folgeSeed": 28121480,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 178,
+    "weiss": 190.5,
+    "zuege": 362,
+    "v": 12.5
+   }
+  },
+  {
+   "partie": 67,
+   "stellung": 740,
+   "seed": 11260075,
+   "nr": 1,
+   "t": 1,
+   "schicht": "S",
+   "folgeSeed": 28121481,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 197,
+    "weiss": 171.5,
+    "zuege": 349,
+    "v": 25.5
+   }
+  },
+  {
+   "partie": 68,
+   "stellung": 1187,
+   "seed": 11260119,
+   "nr": 8,
+   "t": 0,
+   "schicht": "S",
+   "folgeSeed": 28122374,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 186,
+    "weiss": 182.5,
+    "zuege": 400,
+    "v": 3.5
+   }
+  },
+  {
+   "partie": 69,
+   "stellung": 1187,
+   "seed": 11260119,
+   "nr": 8,
+   "t": 1,
+   "schicht": "S",
+   "folgeSeed": 28122375,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 168,
+    "weiss": 200.5,
+    "zuege": 360,
+    "v": 32.5
+   }
+  },
+  {
+   "partie": 70,
+   "stellung": 798,
+   "seed": 11260080,
+   "nr": 9,
+   "t": 0,
+   "schicht": "S",
+   "folgeSeed": 28121596,
+   "hochSchwarz": false,
+   "lauf4": {
+    "schwarz": 182,
+    "weiss": 186.5,
+    "zuege": 344,
+    "v": 4.5
+   }
+  },
+  {
+   "partie": 71,
+   "stellung": 798,
+   "seed": 11260080,
+   "nr": 9,
+   "t": 1,
+   "schicht": "S",
+   "folgeSeed": 28121597,
+   "hochSchwarz": true,
+   "lauf4": {
+    "schwarz": 189,
+    "weiss": 179.5,
+    "zuege": 363,
+    "v": 9.5
+   }
+  }
+ ]
+}

@@ -1,0 +1,187 @@
+# Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+name: K3 – Wurzeldiagnose
+run-name: K3 Wurzeldiagnose · ${{ inputs.auftrag }}${{ inputs.auftrag == 'bericht' && format(' · {0}', inputs.lauf) || '' }}
+
+# Manueller Lauf aus docs/k3-wurzeldiagnose-vorabfestlegung.md: 72 Partien aus Lauf 4 von K3 A gegen B
+# (docs/daten/k3-wurzeldiagnose/auswahl.json), je Partie Durchgang 1 (Sonde mit 2600 an jedem Zug von 5200),
+# Auswahl der Fälle, Durchgang 2 (Kontrollsuche, acht Zufallszustände je Budget) und Fuego-Prüfung.
+# Engine von 98aa1ad und Fuego r2038 (C++14, Artefakt von Lauf 40671405713) sind über ihren SHA-256 gebunden.
+#
+# Aufträge (je einer pro Start):
+#   spielen  alle 72 Partien, je ein Job
+#   bericht  braucht die Run-ID des Spiellaufs (Eingabe lauf). Verlangt einen abgeschlossenen Lauf „spielen“ dieses
+#            Workflows mit demselben Commit wie der Bericht selbst; sammelt nur dessen Artefakte, prüft ihre
+#            Prüfsummen, schreibt Bericht und Einzelwerte auf ergebnisse/k3-wurzeldiagnose-lauf<N>; ist der Lauf
+#            ungültig (KEIN URTEIL), wird der Job nach dem Sichern rot.
+# Ein technischer Abbruch wird höchstens einmal identisch wiederholt (Re-run der fehlgeschlagenen Jobs im selben Lauf).
+on:
+  workflow_dispatch:
+    inputs:
+      auftrag:
+        description: 'spielen oder bericht'
+        required: true
+        type: choice
+        options: [spielen, bericht]
+      lauf:
+        description: 'Nur für bericht: Run-ID des Spiellaufs'
+        required: false
+        type: string
+        default: ''
+
+concurrency:
+  group: k3-wurzeldiagnose-${{ inputs.auftrag }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  ENGINE_COMMIT: 98aa1ad586c9de23f64ca76c26af1d7b199b7b3a
+  FUEGO_ARTEFAKT: '12808728260'
+  FUEGO_ZIP_DIGEST: sha256:4099ad82255e0d38802b04502aba4a59f74a5fcff23daca3a485191ae7be292a
+  FUEGO_SHA: 1f207cc6fe6a099b830d1788d25ead360018b266a5ceab0f1e32dfa69c38115e
+
+# Ubuntu 24.04 wie alle Messungen.
+jobs:
+  spielen:
+    if: inputs.auftrag == 'spielen'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        partie: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28,
+                 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55,
+                 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Bibliotheken für Fuego
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libboost-all-dev
+      - name: Fuego holen und prüfen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$FUEGO_ARTEFAKT/zip" > "$RUNNER_TEMP/fuego.zip"
+          ist="sha256:$(sha256sum "$RUNNER_TEMP/fuego.zip" | cut -d' ' -f1)"
+          [ "$ist" = "$FUEGO_ZIP_DIGEST" ] || { echo "::error::Fuego-Artefakt: $ist"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/fuego"
+          unzip -q "$RUNNER_TEMP/fuego.zip" -d "$RUNNER_TEMP/fuego"
+          echo "$FUEGO_SHA  $RUNNER_TEMP/fuego/fuego" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/fuego/fuego"
+      - name: Partie (Durchgang 1, Fälle, Durchgang 2, Fuego)
+        env:
+          PARTIE: ${{ matrix.partie }}
+        run: |
+          git show "$ENGINE_COMMIT:index.html" > "$RUNNER_TEMP/engine.html"
+          node auswertung/k3-wurzeldiagnose.js lauf daten "$PARTIE" "$RUNNER_TEMP/engine.html" "$RUNNER_TEMP/fuego/fuego"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: k3-wurzeldiagnose-partie-${{ matrix.partie }}
+          path: daten/partie-${{ matrix.partie }}.json
+          if-no-files-found: error
+          overwrite: true
+
+  bericht:
+    if: inputs.auftrag == 'bericht'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # Nur dieser Job schreibt ins Repo, und nur auf einen neuen Branch.
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Den Spiellauf prüfen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LAUF: ${{ inputs.lauf }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$LAUF" =~ ^[0-9]+$ ]]; then echo "::error::lauf muss eine Run-ID sein, war: '$LAUF'"; exit 1; fi
+          mkdir -p daten
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$LAUF" \
+            --jq '[.id, .run_attempt, .display_title, .head_sha, .path, .event, .status] | @tsv' > "$RUNNER_TEMP/info"
+          fehler=0
+          IFS=$'\t' read -r id versuch titel sha pfad ereignis status < "$RUNNER_TEMP/info"
+          [ "$pfad" = ".github/workflows/k3-wurzeldiagnose.yml" ] || { echo "::error::Lauf $id gehört zu $pfad"; fehler=1; }
+          [ "$ereignis" = "workflow_dispatch" ] || { echo "::error::Lauf $id: Ereignis $ereignis"; fehler=1; }
+          [ "$status" = "completed" ] || { echo "::error::Lauf $id ist nicht abgeschlossen ($status)"; fehler=1; }
+          [ "$sha" = "$GITHUB_SHA" ] || { echo "::error::Lauf $id lief auf $sha, der Bericht auf $GITHUB_SHA"; fehler=1; }
+          [[ "$titel" == *"· spielen" ]] || { echo "::error::Lauf $id ist kein Spiellauf ($titel)"; fehler=1; }
+          [ "$fehler" = 0 ] || exit 1
+          printf '%s\t%s\t%s\t%s\n' "$id" "$versuch" "$titel" "$sha" > daten/laeufe.tsv
+          cat daten/laeufe.tsv >> "$GITHUB_STEP_SUMMARY"
+      - name: Artefakte des Spiellaufs einsammeln und prüfen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LAUF: ${{ inputs.lauf }}
+        run: |
+          set -euo pipefail
+          : > daten/doppelt.txt
+          aseite=1
+          while :; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$LAUF/artifacts?per_page=100&page=$aseite" \
+              --jq '.artifacts[] | select(.expired == false and (.name | test("^k3-wurzeldiagnose-partie-[0-9]+$"))) | [.id, .name, .digest] | @tsv' \
+              > "$RUNNER_TEMP/artefakte"
+            [ -s "$RUNNER_TEMP/artefakte" ] || break
+            while IFS=$'\t' read -r id name digest; do
+              datei="${name#k3-wurzeldiagnose-}.json"
+              gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/a.zip"
+              ist="sha256:$(sha256sum "$RUNNER_TEMP/a.zip" | cut -d' ' -f1)"
+              if [ "$ist" != "$digest" ]; then echo "::error::Prüfsumme von $name ($id): $ist statt $digest"; exit 1; fi
+              if [ -f "daten/$datei" ]; then echo "$name" >> daten/doppelt.txt; continue; fi
+              unzip -p "$RUNNER_TEMP/a.zip" "$datei" > "daten/$datei"
+            done < "$RUNNER_TEMP/artefakte"
+            aseite=$((aseite + 1))
+          done
+          echo "$(ls daten/partie-*.json 2>/dev/null | wc -l) Partien eingesammelt" >> "$GITHUB_STEP_SUMMARY"
+      - name: Bericht
+        id: bericht
+        run: |
+          status=0
+          node auswertung/k3-wurzeldiagnose.js bericht daten --aus ergebnisse --commit "$GITHUB_SHA" || status=$?
+          mkdir -p ergebnisse
+          tar -czf ergebnisse/rohdaten.tar.gz daten
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+      - name: Ergebnisbranch
+        env:
+          LAUF: ${{ github.run_number }}
+          LAUF_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          zweig="ergebnisse/k3-wurzeldiagnose-lauf${LAUF}"
+          ziel="docs/daten/k3-wurzeldiagnose/lauf${LAUF}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$zweig"
+          mkdir -p "$ziel"
+          cp -r ergebnisse/. "$ziel/"
+          git add "$ziel"
+          git commit -q -m "K3-Wurzeldiagnose: Ergebnisse von Lauf ${LAUF}" \
+                     -m "Workflow-Lauf ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${LAUF_ID}"
+          git push origin "$zweig"
+          echo "Ergebnisse auf Branch \`$zweig\` unter \`$ziel\`" >> "$GITHUB_STEP_SUMMARY"
+          [ -f ergebnisse/bericht.md ] && cat ergebnisse/bericht.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Gültigkeit
+        env:
+          STATUS: ${{ steps.bericht.outputs.status }}
+        run: |
+          if [ "$STATUS" != 0 ]; then echo "::error::KEIN URTEIL (Bericht Exit $STATUS, Gründe in bericht.md)"; exit 1; fi
