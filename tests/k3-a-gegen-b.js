@@ -170,6 +170,14 @@ test('Jede Ungültigkeitsregel einzeln: KEIN URTEIL und Exit 1', () => {
   fall('Engine', () => { const d = lies(3); d[1].engine = 'x'; setze(3, d); }, /Engine/);
   fall('Endstand', () => { const d = lies(3); d[1].ergebnis.weiss = 180; setze(3, d); }, /Endstand/);
   fall('Zugzahl', () => { const d = lies(3); d[1].ergebnis.zuege = 601; setze(3, d); }, /Zugzahl/);
+  schreibe(ordner, () => 0.5);
+  assert.equal(AB.bericht(ordner, {commit: 'abc'}).gueltig, true);
+  {
+    const d = lies(5); d[3].commit = 'alt'; setze(5, d);
+    const erg = AB.bericht(ordner, {commit: 'abc'});
+    assert.equal(erg.gueltig, false);
+    assert.match(erg.gruende.join(), /Gruppe 5: Commit alt statt abc/);
+  }
   fall('doppelt', () => fs.writeFileSync(path.join(ordner, 'doppelt.txt'), 'k3-a-gegen-b-gruppe-9\n'), /gruppe-9 doppelt/);
   /* Zuglimit: 61 Stellungen erlaubt, 62 nicht */
   schreibe(ordner, () => 0.5, (i, t) => i < 61 && t === 1 ? 600 : 300);
@@ -198,6 +206,13 @@ test('Workflow: Teile decken die Gruppen 0 bis 614 genau einmal, Engine gebunden
   assert.match(wf, /doppelt\.txt/);
   assert.match(wf, /ergebnisse\/k3-a-gegen-b-lauf\$\{LAUF\}/);
   assert.match(wf, /node auswertung\/k3-a-gegen-b\.js kontrolle/);
+  /* Bericht an drei genannte Läufe gebunden (Hinweis von Hazeberry): je einmal teil-1 bis teil-3, derselbe Commit */
+  assert.match(wf, /laeufe:\n\s+description:/);
+  assert.match(wf, /\^\[0-9\]\+,\[0-9\]\+,\[0-9\]\+\$/);
+  assert.match(wf, /\[ "\$sha" = "\$GITHUB_SHA" \]/);
+  assert.match(wf, /\[ "\$teile" = "teil-1,teil-2,teil-3" \]/);
+  assert.match(wf, /--commit "\$GITHUB_SHA"/);
+  assert.doesNotMatch(wf, /actions\/workflows\/k3-a-gegen-b\.yml\/runs/);   /* kein Einsammeln aller Läufe des Branches */
 });
 
 laufeTests('K3 – A gegen B ab Zug 100').then(ok => {

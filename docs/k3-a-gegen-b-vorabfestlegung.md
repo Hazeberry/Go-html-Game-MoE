@@ -233,14 +233,19 @@ Umgesetzt nach §7:
   Partie am Zuglimit; 61 sind erlaubt, 62 nicht.
 - **`.github/workflows/k3-a-gegen-b.yml`:** Aufträge `teil-1` (Gruppen 0–204 und die Kontrolle), `teil-2` (205–409),
   `teil-3` (410–614) und `bericht`. Spieljob mit Zeitgrenze 90 Minuten, Engine aus `git show 98aa1ad…:index.html`.
-  `bericht` sammelt die Artefakte aller abgeschlossenen Teil-Läufe auf dem Branch, vergleicht jede Datei mit der von
-  GitHub gemeldeten Prüfsumme (Abbruch bei Abweichung), führt eine Gruppe aus mehr als einem Lauf als „doppelt“
-  (Regel 1) und nennt im Bericht alle Läufe mit Wiederholungsversuch. Ergebnisse auf
+  `bericht` nimmt die Run-IDs der drei Teil-Läufe entgegen (Eingabe `laeufe`) und verlangt vor dem Einsammeln je
+  genau einmal `teil-1`, `teil-2` und `teil-3` dieses Workflows, abgeschlossen und mit demselben Commit wie der
+  Bericht selbst; sonst bricht er ab. Nur die Artefakte dieser drei Läufe zählen, so kann eine ältere Gruppe keine
+  fehlende ersetzen und ein früherer Lauf keinen neuen durch ein Duplikat ungültig machen (Hinweis von Hazeberry
+  zu #428). Jede Datei wird mit der von GitHub gemeldeten Prüfsumme verglichen (Abbruch bei Abweichung), jede Partie
+  muss den Commit des Berichts tragen (`--commit`, sonst Regel 1), eine Gruppe in mehr als einem der drei Läufe gilt
+  als „doppelt“ (Regel 1). Der Bericht nennt die drei Läufe mit Wiederholungsversuch und Commit. Ergebnisse auf
   `ergebnisse/k3-a-gegen-b-lauf<N>` unter `docs/daten/k3-a-gegen-b/lauf<N>/`.
 - **`tests/k3-a-gegen-b.js`** (in `ALLE` und `tests/README.md`): Byte-Gleichheit ohne Schalter; Budget je Farbe und
   Abweisungen; Rollen und Seeds; kurzer echter Lauf an der Engine von `98aa1ad` mit 12 gegen 6 Simulationen,
   reproduzierbar, vertauschte Zuordnung abgewiesen; Urteil über das Mittel und gegenläufiger Vorzeichentest; Bericht
   an Attrappen mit Kontrolle und Anschluss; jede Ungültigkeitsregel einzeln; Workflow.
 
-Ablauf des Messlaufs nach Go: `teil-1`, `teil-2` und `teil-3` starten (sie laufen nebeneinander und teilen sich die
-20 gleichzeitigen Jobs), nach ihrem Ende `bericht`.
+Ablauf des Messlaufs nach Go: `teil-1`, `teil-2` und `teil-3` auf demselben Commit von `main` starten (sie laufen
+nebeneinander und teilen sich die 20 gleichzeitigen Jobs), nach ihrem Ende `bericht` auf demselben Commit mit ihren
+drei Run-IDs. Die drei IDs stehen dann im Nachtrag zum Ergebnis.

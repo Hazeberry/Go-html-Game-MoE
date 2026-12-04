@@ -7,7 +7,7 @@
 
    lauf ORDNER GRUPPE HTML      Gruppe 0…614: Stellungen 2·GRUPPE und 2·GRUPPE+1, je t = 0 und 1 (vier Partien)
    kontrolle ORDNER HTML        Block 0, Paar 1 mit 2600 gegen 2600 und den alten Seeds (Kontrolle §6)
-   bericht ORDNER [--aus DIR] [--kontrolle-alt DATEI] [--fortsetzung-alt DIR]
+   bericht ORDNER [--aus DIR] [--commit SHA] [--kontrolle-alt DATEI] [--fortsetzung-alt DIR]
                                 Gültigkeit §6, Endpunkt §4; schreibt bericht.md und ergebnis.json, Exit 1 bei KEIN URTEIL */
 const fs = require('node:fs');
 const os = require('node:os');
@@ -106,6 +106,8 @@ function bericht(ordner, opt = {}) {
         pruefe(d && d.stellung === i && d.t === t, 'Gruppe ' + g + ': Reihenfolge oder Zuordnung');
         pruefe(d.engine === K.ENGINE, 'Gruppe ' + g + ': falsche Engine-Datei');
         commits.add(String(d.commit));
+        /* Der Workflow bindet die drei Teil-Läufe an den Commit des Berichts; jede Partie muss ihn tragen */
+        pruefe(!opt.commit || d.commit === opt.commit, 'Gruppe ' + g + ': Commit ' + d.commit + ' statt ' + opt.commit);
         const v = wert(p, t, d.ergebnis);
         const w = werte[i] || (werte[i] = {v: [], zuege: [], dauer: [], hochSchwarz: []});
         w.v[t] = v; w.zuege[t] = d.ergebnis.zuege; w.dauer[t] = d.dauerMs;
@@ -255,6 +257,7 @@ function main() {
     for (let i = 0; i < rest.length; i += 2) {
       if (rest[i] === '--aus') opt.aus = rest[i + 1];
       else if (rest[i] === '--kontrolle-alt') opt.kontrolleAlt = rest[i + 1];
+      else if (rest[i] === '--commit') opt.commit = rest[i + 1];
       else if (rest[i] === '--fortsetzung-alt') opt.fortsetzungAlt = rest[i + 1];
       else throw new Error('Unbekannte Option ' + rest[i]);
     }
@@ -265,7 +268,7 @@ function main() {
     fs.writeFileSync(path.join(aus, 'bericht.md'), md);
     process.stdout.write(md);
     if (!erg.gueltig) process.exitCode = 1;
-  } else throw new Error('lauf ORDNER GRUPPE HTML · kontrolle ORDNER HTML · bericht ORDNER [--aus DIR] [--kontrolle-alt DATEI] [--fortsetzung-alt DIR]');
+  } else throw new Error('lauf ORDNER GRUPPE HTML · kontrolle ORDNER HTML · bericht ORDNER [--aus DIR] [--commit SHA] [--kontrolle-alt DATEI] [--fortsetzung-alt DIR]');
 }
 if (require.main === module) {
   try { main(); } catch (e) { console.error('KEIN URTEIL: ' + e.message); process.exitCode = 1; }
