@@ -389,6 +389,29 @@ test('Jede Ungültigkeitsregel (§6) führt zu KEIN URTEIL', () => {
   assert.ok(W.bericht(ordner, {commit: 'c0ffee'}).gruende.some(g => /partie-3 doppelt/.test(g)));
 });
 
+test('Gegenrichtung (Nachtrag): spiegelbildliche Schwelle und die Zahlen von Lauf 2', () => {
+  const G = require('../auswertung/k3-wurzeldiagnose-gegenrichtung');
+  const w = (...d) => d.map(v => ({xWert: v, yWert: 0}));
+  assert.equal(G.richtung(w(2, 2, 2, -1)), 'besser');
+  assert.equal(G.richtung(w(2, 2, -1, -1)), 'keine');      /* Mittel 0,5 */
+  assert.equal(G.richtung(w(5, 5, -1, -1)), 'keine');      /* nur 2 von 4 positiv */
+  assert.equal(G.richtung(w(1, 1, 1, 1)), 'keine');        /* Mittel genau 1,0 */
+  assert.equal(G.richtung(w(-2, -2, -2, 1)), 'schlechter');
+  assert.equal(G.richtung(w(-1, -1, -1, -1)), 'keine');    /* Mittel genau −1,0 */
+  const erg = G.ausRohdaten(path.join(ROOT, 'docs/daten/k3-wurzeldiagnose/lauf2/rohdaten.tar.gz'));
+  const kurz = s => [erg[s].nenner, erg[s].besser, erg[s].schlechter, erg[s].keine, erg[s].unvollstaendig];
+  assert.deepEqual(kurz('D'), [20, 6, 4, 10, 0]);
+  assert.deepEqual(kurz('G'), [28, 18, 5, 5, 0]);
+  assert.deepEqual(kurz('S'), [24, 13, 8, 3, 0]);
+  /* „schlechter“ ist die Hauptgröße des Berichts von Lauf 2 */
+  const bericht = require('../docs/daten/k3-wurzeldiagnose/lauf2/ergebnis.json');
+  for (const s of W.SCHICHTEN) {
+    assert.equal(erg[s].schlechter, bericht.schichten[s].haupt);
+    assert.equal(erg[s].reproduziert, bericht.schichten[s].reproduziert);
+  }
+  assert.match(G.tabelle(erg), /\| D \(Doppelniederlagen\) \| 20 \| 6 = 30,0 % \[11,9; 54,3\]/);
+});
+
 test('Workflow: Matrix über 72 Partien, Bindungen, Bericht an einen Lauf und seinen Commit', () => {
   const yml = fs.readFileSync(path.join(ROOT, '.github/workflows/k3-wurzeldiagnose.yml'), 'utf8');
   const matrix = /partie: \[([\s\S]*?)\]/.exec(yml)[1].split(',').map(s => Number(s.trim()));

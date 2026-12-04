@@ -297,3 +297,34 @@ budgetspezifische Schwäche gibt. Gemessen ist: Einzelne, über Zufallszustände
 bewertete Abweichungen von 5200 sind selten und bei Doppelniederlagen nicht häufiger als bei geteilten Siegen. Dass die
 −1,76 Punkte aus Lauf 4 eher aus vielen kleinen, einzeln unauffälligen Abweichungen entstehen, ist damit vereinbar,
 aber eine Hypothese (§9). Ob die Bewertung der Engpass ist, beantwortet die Diagnose nicht.
+
+## Nachtrag: Gegenrichtung der Fuego-Prüfung (04.12.2026; nachträglich, beschreibend)
+
+**Nicht vorab festgelegt.** Auf Hazeberrys Wunsch nach dem Ergebnis von Lauf 2 gerechnet, nur auf den vorhandenen Daten
+(`docs/daten/k3-wurzeldiagnose/lauf2/rohdaten.tar.gz`), ohne neuen Lauf; Skript
+`auswertung/k3-wurzeldiagnose-gegenrichtung.js`, die Zahlen prüft `tests/k3-wurzeldiagnose.js`. Zweck: erkennen, ob
+Fuego in einer Schicht überwiegend dieselbe Zugwahl bevorzugt oder ob sich deutliche Bewertungen in beide Richtungen
+verteilen.
+
+**Regel.** Die Schwelle aus §4 spiegelbildlich. Ein reproduzierter Fall zählt als **besser bewertet**, wenn die mittlere
+Differenz 5200er-Zug minus 2600er-Alternative aus Sicht der ziehenden Seite über +1,0 Punkten liegt und mindestens drei
+der vier gepaarten Seed-Differenzen positiv sind; als **schlechter bewertet** wie in §4 (unter −1,0, mindestens drei
+negativ); sonst **keine** der beiden Schwellen erreicht. Nenner für alle drei: reproduzierte Fälle mit vollständigem
+Fuego-Vergleich. Jeder reproduzierte Fall hatte einen vollständigen Vergleich.
+
+| Schicht | Nenner | besser bewertet | schlechter bewertet | keine Schwelle erreicht |
+|---|---:|---|---|---|
+| D (Doppelniederlagen) | 20 | 6 = 30,0 % [11,9; 54,3] | 4 = 20,0 % [5,7; 43,7] | 10 = 50,0 % [27,2; 72,8] |
+| G (geteilte Siege) | 28 | 18 = 64,3 % [44,1; 81,4] | 5 = 17,9 % [6,1; 36,9] | 5 = 17,9 % [6,1; 36,9] |
+| S (Doppelsiege) | 24 | 13 = 54,2 % [32,8; 74,4] | 8 = 33,3 % [15,6; 55,3] | 3 = 12,5 % [2,7; 32,4] |
+
+Intervalle 95 %, Clopper-Pearson; Fälle einer Partie sind nicht unabhängig. „Schlechter bewertet“ ist die Hauptgröße
+aus dem Ergebnis von Lauf 2.
+
+**Beobachtungen, ohne Anspruch.** Über alle Schichten bewertet Fuego den 5200er-Zug in 37 von 72 reproduzierten Fällen
+besser und in 17 schlechter; deutliche Bewertungen gibt es in beide Richtungen, in keiner Schicht überwiegt „schlechter“.
+In G und S bevorzugt Fuego überwiegend die Wahl von 5200. In D ist „besser“ mit 30 % am seltensten, und die Hälfte der
+Fälle erreicht keine Schwelle; die Intervalle sind breit und überlappen mit G und S, ein belastbarer Unterschied ist das
+nicht. Das spricht nicht für gehäufte, von Fuego klar schlechter bewertete Züge von 5200 bei Doppelniederlagen; ob das
+seltenere „besser“ in D etwas bedeutet, bleibt offen. Fuegos Gebietswert ist selbst eine Schätzung, seine Streuung je
+Stellung ist nicht gemessen.
