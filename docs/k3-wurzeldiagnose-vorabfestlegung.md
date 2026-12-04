@@ -237,6 +237,11 @@ Umsetzung, wo §3 und §4 Einzelheiten offenlassen:
   29 000 000 + Fall · 8 + r (wie §3). Fuego-Seed j: 29 100 000 + Fall · 4 + j, für X und Y derselbe.
 - **Fuego** nur für Fälle mit einem Y (wählt 2600 in allen acht Zuständen X, gibt es keines; der Fall ist dann
   „nicht reproduziert“). Fuegos Brett wird je Bewertung gegen das selbst nachgespielte Brett geprüft.
+- **Gültigkeit, nach Hazeberrys Durchsicht ergänzt (§6.1, §6.5):** Jeder Zug in Zugliste, Sonden, Wiederholungssuchen,
+  Kontroll- und echter Suche sowie jedes Wurzelkind muss ein Feld 0…360 oder −1 (Pass) sein, und zwar ein auf dem Brett
+  vor dem Zug spielbares (frei oder Pass); ebenso Y. Die Zugliste muss sich ab dem Präfix nachspielen lassen und das
+  gemeldete Endbrett ergeben. N der Wurzelkinder ist ganzzahlig ≥ 0, W endlich. Durchgang 2 muss `seed0` = 29 000 000
+  tragen, Durchgang 1 keinen. Sonst KEIN URTEIL.
 - **„Nicht aus der Suche“** (§4.3) zählt die Suchen mit 5200, die X wählen und deren Zug nicht der Suchzug von `mctsPUCT`
   ist; ein Pass stammt nie aus der Suche.
 - Workflow `.github/workflows/k3-wurzeldiagnose.yml`: `spielen` (72 Jobs, Zeitlimit 150 min), dann `bericht` mit der

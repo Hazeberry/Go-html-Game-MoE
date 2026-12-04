@@ -111,6 +111,9 @@ test('Echte Kurzläufe an 98aa1ad: Durchgang 1 und 2 lassen die Partie unveränd
   assert.equal(d1.durchgang, 1);
   assert.equal(d1.farbeHoch, 1);
   assert.equal(d1.zugliste.length, r.zuege - 100);
+  assert.equal(d1.seed0, null);
+  assert.equal(require('node:crypto').createHash('sha256').update(W.brettNach([...p.zuege, ...d1.zugliste])).digest('hex'),
+    d1.endbrett, 'eigenes Nachspielen der Zugliste ergibt nicht das Endbrett der Engine');
   assert.deepEqual(d1.sonden.map(x => x.zug), d1.zugliste.map((_, k) => 101 + k).filter(z => z % 2 === 1));
   assert.ok(d1.sonden.every(x => x.x === d1.zugliste[x.zug - 101]));
   const abz = d1.sonden.filter(x => x.sonde !== x.x);
@@ -124,6 +127,7 @@ test('Echte Kurzläufe an 98aa1ad: Durchgang 1 und 2 lassen die Partie unveränd
   assert.deepEqual(d2.zugliste, d1.zugliste);
   assert.equal(d2.endbrett, d1.endbrett);
   assert.equal(d2.faelle.length, 2);
+  assert.equal(d2.seed0, 29000000);
   for (const f of d2.faelle) {
     assert.equal(f.x, d1.zugliste[f.zug - 101]);
     assert.equal(f.kontrolle.zug, f.echt.zug);
@@ -264,34 +268,44 @@ test('Brett und Fuego: Schlagen, Pass, Befehlsfolge, Antworten einer Attrappe', 
   assert.ok(Math.abs(W.fuegoWert(starter, zuege, 3) - soll) < 1e-9);
 });
 
-/* Gültige Attrappe einer Partie zur Auswahl e: Durchgang 1 und 2 stimmig, zwei Fälle, Fuego je Fall */
+/* Gültige Attrappe einer Partie zur Auswahl e: Durchgang 1 und 2 stimmig, spielbare Züge ab dem Präfix (je das erste
+   freie Feld), Alternativzug Y ist das nächste freie Feld, Fuego je Fall */
+const _attrappen = new Map();
 function attrappe(e, commit) {
+  if (_attrappen.has(e.partie)) return Object.assign(JSON.parse(_attrappen.get(e.partie)), {commit});
   const p = alle[e.stellung], zuege = e.lauf4.zuege, farbe = e.hochSchwarz ? 1 : 2;
-  const zugliste = Array.from({length: zuege - 100}, (_, k) => k + 3);
+  const b = W.brettNach(p.zuege), zugliste = [], alt = [];
+  for (let k = 0; k < zuege - 100; k++) {
+    const frei = [...b.keys()].filter(i => b[i] === 0);
+    zugliste.push(frei[0]); alt.push(frei[1]);
+    W.setze(b, frei[0], (100 + k) % 2 + 1);
+  }
+  const endbrett = require('node:crypto').createHash('sha256').update(b).digest('hex');
   const ergebnis = {seed: p.seed, nr: p.nr, armSchwarz: p.armSchwarz, brett: p.brett, folgeSeed: e.folgeSeed,
     simsSchwarz: e.hochSchwarz ? 5200 : 2600, simsWeiss: e.hochSchwarz ? 2600 : 5200, komi: 7.5,
     schwarz: e.lauf4.schwarz, weiss: e.lauf4.weiss, zuege, zuglimit: 600};
   const kopf = {seed: p.seed, nr: p.nr, brett: p.brett, folgeSeed: e.folgeSeed, hoch: 5200, niedrig: 2600, farbeHoch: farbe,
-    schwarz: e.lauf4.schwarz, weiss: e.lauf4.weiss, zuege, zugliste, endbrett: 'ab'.repeat(32), ergebnis};
+    schwarz: e.lauf4.schwarz, weiss: e.lauf4.weiss, zuege, zugliste, endbrett, ergebnis};
   const sonden = [];
   for (let z = 101; z <= zuege; z++) if ((z % 2 === 1 ? 1 : 2) === farbe) {
     const x = zugliste[z - 101];
-    sonden.push({zug: z, x, sonde: sonden.length % 5 === 0 ? x + 1000 : x, sondeAusSuche: true});
+    sonden.push({zug: z, x, sonde: sonden.length % 5 === 0 ? alt[z - 101] : x, sondeAusSuche: true});
   }
   const {faelle} = W.faelle(e, sonden);
-  const wurzel = sims => sims === 5200 ? [[0, 10, 6]] : [];
   const d2faelle = faelle.map(f => {
-    const x = zugliste[f.zug - 101], suchen = [];
+    const x = zugliste[f.zug - 101], y = alt[f.zug - 101], suchen = [];
     for (let r = 0; r < 8; r++) for (const sims of [5200, 2600])
-      suchen.push({r, sims, zug: sims === 5200 ? x : x + 1000, ausSuche: true, wurzel: wurzel(sims)});
-    const echt = {zug: x, ausSuche: true, wurzel: [[x, 3, 1]]};
-    return {zug: f.zug, fall: f.fall, kontrolle: {...echt}, suchen, x, echt};
+      suchen.push({r, sims, zug: sims === 5200 ? x : y, ausSuche: true, wurzel: sims === 5200 ? [[x, 10, 6], [y, 5, 1]] : [[y, 4, 2]]});
+    const echt = {zug: x, ausSuche: true, wurzel: [[x, 3, 1], [y, 2, 0]]};
+    return {zug: f.zug, fall: f.fall, kontrolle: JSON.parse(JSON.stringify(echt)), suchen, x, echt};
   });
-  const fuegoWerte = d2faelle.map(f => ({fall: f.fall, zug: f.zug, x: f.x, y: f.x + 1000,
+  const fuegoWerte = d2faelle.map(f => ({fall: f.fall, zug: f.zug, x: f.x, y: alt[f.zug - 101],
     werte: Array.from({length: 4}, (_, j) => ({seed: W.FEST.fuegoSeed0 + f.fall * 4 + j, xWert: -2, yWert: 0}))}));
-  return {partie: e.partie, stellung: e.stellung, t: e.t, schicht: e.schicht, engine: K.ENGINE, fuego: W.FUEGO_SHA, commit,
-    dauerMs: 60000, d1: Object.assign({durchgang: 1, sonden}, kopf), d2: Object.assign({durchgang: 2, faelle: d2faelle}, kopf),
-    fuegoWerte};
+  const d = {partie: e.partie, stellung: e.stellung, t: e.t, schicht: e.schicht, engine: K.ENGINE, fuego: W.FUEGO_SHA, commit,
+    dauerMs: 60000, d1: Object.assign({durchgang: 1, seed0: null, sonden}, kopf),
+    d2: Object.assign({durchgang: 2, seed0: W.FEST.fallSeed0, faelle: d2faelle}, kopf), fuegoWerte};
+  _attrappen.set(e.partie, JSON.stringify(d));
+  return JSON.parse(_attrappen.get(e.partie));
 }
 function schreibeAlle(ordner, aendern = () => {}) {
   fs.rmSync(ordner, {recursive: true, force: true});
@@ -311,8 +325,9 @@ test('Bericht an Attrappen: gültig, Hauptgröße je Schicht, Lesart, Markdown',
   for (const s of W.SCHICHTEN) {
     assert.equal(erg.schichten[s].partien, 24);
     assert.ok(erg.schichten[s].faelle > 0);
-    assert.equal(erg.schichten[s].haupt, erg.schichten[s].faelle);   /* jede Attrappe: reproduziert, Fuego −2, Q(Y) fehlt */
-    assert.equal(erg.schichten[s].kategorien['Ursache anhand von Q nicht einzuordnen'], erg.schichten[s].faelle);
+    assert.equal(erg.schichten[s].haupt, erg.schichten[s].faelle);   /* jede Attrappe: reproduziert, Fuego −2, Q(X) 0,6 > Q(Y) 0,2 */
+    assert.equal(erg.schichten[s].kategorien['möglicher Bewertungsfehler'], erg.schichten[s].faelle);
+    assert.ok(erg.faelle.every(f => f.y >= 0 && f.y < 361));
   }
   assert.equal(erg.lesart.art, 'kein Hinweis');
   const md = W.berichtMd(erg);
@@ -336,11 +351,12 @@ test('Jede Ungültigkeitsregel (§6) führt zu KEIN URTEIL', () => {
   fall(d => { d.commit = 'anders'; }, /Commit anders statt c0ffee/);
   fall(d => { d.d1.schwarz += 1; d.d1.ergebnis.schwarz += 1; d.d1.weiss -= 1; d.d1.ergebnis.weiss -= 1; }, /Pflichtprobe d1/);
   fall(d => { d.d2.ergebnis.zuege -= 1; }, /Pflichtprobe d2|Endstand/);
-  fall(d => { d.d2.zugliste = [...d.d2.zugliste]; d.d2.zugliste[3] = 999; }, /Durchgang 2 weicht/);
+  fall(d => { d.d2.zugliste[3] = (d.d2.zugliste[3] + 1) % 361; }, /Durchgang 2 weicht/);
+  fall(d => { d.d2.zugliste[3] = 999; }, /d2: Zugliste/);
   fall(d => { d.d2.endbrett = 'cd'.repeat(32); }, /Durchgang 2 weicht/);
   fall(d => { d.d1.sonden.pop(); }, /Sonden unvollständig/);
   fall(d => { d.d2.faelle.pop(); }, /Fälle stimmen nicht/);
-  fall(d => { d.d2.faelle[0].kontrolle.wurzel = [[1, 2, 3]]; }, /Kontrollsuche weicht/);
+  fall(d => { d.d2.faelle[0].kontrolle.wurzel[1][1] = 7; }, /Kontrollsuche weicht/);
   fall(d => { d.d2.faelle[0].kontrolle.zug = -1; }, /Kontrollsuche weicht/);
   fall(d => { d.d2.faelle[0].suchen.pop(); }, /Suchen unvollständig/);
   fall(d => { d.d2.faelle[0].suchen[1].sims = 5200; }, /Suchen unvollständig/);
@@ -348,6 +364,26 @@ test('Jede Ungültigkeitsregel (§6) führt zu KEIN URTEIL', () => {
   fall(d => { d.fuegoWerte[0].werte[0].xWert = null; }, /Fuego unvollständig/);
   fall(d => { d.fuegoWerte[0].y = 5; }, /Fuego unvollständig/);
   fall(d => { d.fuegoWerte.push({fall: 9999, werte: []}); }, /Fuego-Wert ohne Fall/);
+  /* Unmögliche Züge: außerhalb von 0…360 und −1, oder auf einem besetzten Feld */
+  const plus1000 = d => {
+    for (const f of d.d2.faelle) for (const s of f.suchen) if (s.sims === 2600) { s.zug = f.x + 1000; s.wurzel = [[f.x + 1000, 4, 2]]; }
+    for (const v of d.fuegoWerte) v.y = v.x + 1000;
+  };
+  fall(plus1000, /nicht spielbar/);
+  fall(d => { d.d2.faelle[0].suchen[1].zug = 361; }, /nicht spielbar/);
+  fall(d => { d.d2.faelle[0].suchen[1].zug = d.d1.zugliste[0]; }, /nicht spielbar/);   /* besetzt */
+  fall(d => { d.d2.faelle[0].suchen[0].wurzel[1][0] = -2; }, /nicht spielbar/);
+  fall(d => { d.d2.faelle[0].suchen[0].wurzel[1][1] = 1.5; }, /nicht spielbar/);
+  fall(d => { d.d2.faelle[0].echt.wurzel[0][2] = null; d.d2.faelle[0].kontrolle.wurzel[0][2] = null; }, /nicht spielbar/);
+  fall(d => { d.d1.sonden[0].sonde = 400; }, /außerhalb des Bretts/);
+  fall(d => { d.d1.zugliste[5] = 361; d.d2.zugliste[5] = 361; }, /Zugliste/);
+  fall(d => { d.d1.zugliste[5] = d.d1.zugliste[4]; d.d2.zugliste[5] = d.d2.zugliste[4]; }, /nicht spielbar oder Endbrett/);
+  fall(d => { d.d1.endbrett = d.d2.endbrett = 'ab'.repeat(32); }, /Endbrett weicht ab/);
+  /* Startwert der acht Zufallszustände */
+  fall(d => { delete d.d2.seed0; }, /seed0 undefined statt 29000000/);
+  fall(d => { d.d2.seed0 = 29000001; }, /seed0 29000001 statt 29000000/);
+  fall(d => { d.d1.seed0 = 29000000; }, /d1: Durchgang oder seed0/);
+  fall(d => { d.d2.durchgang = 1; }, /d2: seed0|Durchgang/);
   schreibeAlle(ordner);
   fs.writeFileSync(path.join(ordner, 'doppelt.txt'), 'k3-wurzeldiagnose-partie-3\n');
   assert.ok(W.bericht(ordner, {commit: 'c0ffee'}).gruende.some(g => /partie-3 doppelt/.test(g)));

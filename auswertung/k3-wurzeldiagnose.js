@@ -270,6 +270,13 @@ function lauf(ordner, nr, html, fuego, commit) {
 }
 
 /* ── §6 Gültigkeit je Partie ───────────────────────────────────────────────────────────────── */
+/* Ein Zug auf dem 19×19-Brett: 0…360, oder −1 für Pass */
+const zugOk = m => m === -1 || (Number.isInteger(m) && m >= 0 && m < 361);
+/* Ein Zug, der auf dem Brett b gespielt werden kann: Pass oder ein freies Feld */
+const spielbar = (b, m) => m === -1 || (zugOk(m) && b[m] === 0);
+/* Wurzelkinder: [idx, N, W] mit spielbarem idx, N ganzzahlig ≥ 0, W endlich */
+const wurzelOk = (b, w) => w === null || (Array.isArray(w) && w.every(k => Array.isArray(k) && k.length === 3
+  && spielbar(b, k[0]) && Number.isInteger(k[1]) && k[1] >= 0 && Number.isFinite(k[2])));
 function pruefePartie(d, e, opt = {}) {
   const wo = 'Partie ' + e.partie + ': ';
   pruefe(d.partie === e.partie && d.stellung === e.stellung && d.t === e.t && d.schicht === e.schicht, wo + 'Zuordnung');
@@ -282,21 +289,36 @@ function pruefePartie(d, e, opt = {}) {
     AB.wert(praefixe()[e.stellung], e.t, s.ergebnis);
     pruefe(gleichesErgebnis(s, e.lauf4) && gleichesErgebnis(s.ergebnis, e.lauf4),
       wo + 'Pflichtprobe ' + n + ': Endstand oder Zugzahl weicht von Lauf 4 ab');
-    pruefe(Array.isArray(s.zugliste) && s.zugliste.length === s.zuege - 100 && /^[0-9a-f]{64}$/.test(s.endbrett), wo + n + ': Zugliste');
+    pruefe(Array.isArray(s.zugliste) && s.zugliste.length === s.zuege - 100 && s.zugliste.every(zugOk)
+      && /^[0-9a-f]{64}$/.test(s.endbrett), wo + n + ': Zugliste');
   }
+  /* Durchgang und Startwert der acht Zufallszustände (§3) */
+  pruefe(d.d1.durchgang === 1 && d.d1.seed0 === null, wo + 'd1: Durchgang oder seed0');
+  pruefe(d.d2.durchgang === 2 && d.d2.seed0 === FEST.fallSeed0,
+    wo + 'd2: seed0 ' + d.d2.seed0 + ' statt ' + FEST.fallSeed0);
+  /* Die Zugliste ist eine spielbare Folge ab dem Präfix und endet im gemeldeten Endbrett */
+  const p = praefixe()[e.stellung];
+  let endbrett;
+  try { endbrett = sha(brettNach([...p.zuege, ...d.d1.zugliste])); } catch (err) { endbrett = null; }
+  pruefe(endbrett === d.d1.endbrett, wo + 'Zugliste nicht spielbar oder Endbrett weicht ab');
   pruefe(JSON.stringify(d.d2.zugliste) === JSON.stringify(d.d1.zugliste) && d.d2.endbrett === d.d1.endbrett,
     wo + 'Pflichtprobe: Durchgang 2 weicht von Durchgang 1 ab');
   /* Sonden: an jedem Zug des hohen Budgets, x ist der gespielte Zug */
   const farbe = e.hochSchwarz ? 1 : 2, soll = [];
   for (let z = 101; z <= d.d1.zuege; z++) if ((z % 2 === 1 ? 1 : 2) === farbe) soll.push(z);
   pruefe(d.d1.sonden.length === soll.length && d.d1.sonden.every((s, k) => s.zug === soll[k]
-    && s.x === d.d1.zugliste[s.zug - 101] && Number.isInteger(s.sonde)), wo + 'Sonden unvollständig');
+    && s.x === d.d1.zugliste[s.zug - 101] && zugOk(s.sonde)), wo + 'Sonden unvollständig oder Zug außerhalb des Bretts');
   const {faelle: f} = faelle(e, d.d1.sonden);
   const ist = d.d2.faelle.map(x => x.zug + ':' + x.fall).sort(), sollF = f.map(x => x.zug + ':' + x.fall).sort();
   pruefe(JSON.stringify(ist) === JSON.stringify(sollF), wo + 'Fälle stimmen nicht mit Durchgang 1');
   for (const fall of d.d2.faelle) {
     const fw = wo + 'Fall ' + fall.fall + ': ';
     pruefe(fall.x === d.d1.zugliste[fall.zug - 101] && fall.echt && fall.echt.zug === fall.x, fw + 'gespielter Zug');
+    /* Brett vor dem Zug des Falls: jeder Zug der Suchen und jedes Wurzelkind muss dort spielbar sein */
+    const vor = brettNach(zuegeBis(p, d.d1.zugliste, fall.zug, -1).slice(0, -1));
+    pruefe(Array.isArray(fall.suchen) && fall.suchen.every(s => spielbar(vor, s.zug) && wurzelOk(vor, s.wurzel))
+      && wurzelOk(vor, fall.kontrolle.wurzel) && wurzelOk(vor, fall.echt.wurzel) && spielbar(vor, fall.kontrolle.zug),
+    fw + 'Zug oder Wurzelkind nicht spielbar (außerhalb des Bretts oder besetzt)');
     pruefe(fall.kontrolle.zug === fall.echt.zug && JSON.stringify(fall.kontrolle.wurzel) === JSON.stringify(fall.echt.wurzel),
       fw + 'Pflichtprobe: Kontrollsuche weicht von der echten Suche ab');
     pruefe(fall.suchen.length === 2 * FEST.zustaende && fall.suchen.every((s, k) => s.r === k >> 1
@@ -304,7 +326,7 @@ function pruefePartie(d, e, opt = {}) {
     const {y} = waehleY(fall.suchen, fall.x);
     const fu = (d.fuegoWerte || []).filter(v => v.fall === fall.fall);
     if (y === null) pruefe(fu.length === 0, fw + 'Fuego ohne Y');
-    else pruefe(fu.length === 1 && fu[0].y === y && fu[0].x === fall.x && fu[0].werte.length === FEST.fuegoSeeds
+    else pruefe(fu.length === 1 && fu[0].y === y && spielbar(vor, y) && fu[0].x === fall.x && fu[0].werte.length === FEST.fuegoSeeds
       && fu[0].werte.every((w, j) => w.seed === FEST.fuegoSeed0 + fall.fall * FEST.fuegoSeeds + j
         && Number.isFinite(w.xWert) && Number.isFinite(w.yWert)), fw + 'Fuego unvollständig');
   }
