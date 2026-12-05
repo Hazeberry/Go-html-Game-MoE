@@ -111,6 +111,10 @@ test('Jede Ungültigkeitsregel (§5) führt zu KEIN URTEIL', () => {
   fall(M => { M.partien[6].werte[1].brettOk = false; }, /Brett nach Zug 150/);
   fall(M => { M.partien[7].werte[0].schwarz = null; }, /Schätzung nach Zug 100 fehlt/);
   fall(M => { M.partien[8].werte.splice(1, 1); }, /Messpunkte/);
+  /* Gegenproben von Hazeberry: fremde zusätzliche Partie; zweites Endkennzeichen bei Zug 100 */
+  fall(M => { M.partien.push(Object.assign(JSON.parse(JSON.stringify(M.partien[0])), {partie: 999})); }, /Partie 999: nicht in der Auswahl/);
+  fall(M => { M.partien[9].werte[0].ende = true; }, /Partie 9: Endkennzeichen nicht eindeutig/);
+  fall(M => { M.partien[10].werte[M.partien[10].werte.length - 1].ende = false; }, /Partie 10: Endkennzeichen nicht eindeutig/);
 });
 
 test('Workflow: GNU Go, Bericht, Ergebnisbranch', () => {

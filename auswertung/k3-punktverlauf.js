@@ -131,6 +131,9 @@ function gueltigkeit(M) {
   if (M.aufruf !== AUFRUF.join(' ') || M.komi !== KOMI) g.push('Aufruf oder Komi weicht ab');
   if (M.rohdaten !== ROHDATEN_SHA) g.push('Rohdaten: falsche Prüfsumme');
   const A = JSON.parse(fs.readFileSync(AUSWAHL, 'utf8'));
+  /* Die gelieferten Partien müssen genau die 72 ausgewählten sein: keine fremde ID, keine zusätzliche */
+  const ids = new Set(A.partien.map(e => e.partie));
+  for (const p of M.partien || []) if (!p || !ids.has(p.partie)) g.push('Partie ' + (p && p.partie) + ': nicht in der Auswahl');
   for (const e of A.partien) {
     const ps = (M.partien || []).filter(p => p && p.partie === e.partie);
     const wo = 'Partie ' + e.partie + ': ';
@@ -141,6 +144,9 @@ function gueltigkeit(M) {
     if (p.abgelehnt) g.push(wo + 'GNU Go lehnt ' + p.abgelehnt.befehl + ' ab');
     const soll = [...MESSPUNKTE.filter(k => k <= p.zuege), ...(MESSPUNKTE.includes(p.zuege) ? [] : [p.zuege])];
     if (!Array.isArray(p.werte) || JSON.stringify(p.werte.map(w => w.zug)) !== JSON.stringify(soll)) { g.push(wo + 'Messpunkte'); continue; }
+    /* Genau ein Endkennzeichen, und zwar am letzten Messpunkt = letzter Zug der Partie */
+    if (!p.werte.every((w, i) => w.ende === (i === p.werte.length - 1)) || p.werte[p.werte.length - 1].zug !== p.zuege)
+      g.push(wo + 'Endkennzeichen nicht eindeutig am letzten Zug');
     for (const w of p.werte) {
       if (!w.brettOk) g.push(wo + 'Brett nach Zug ' + w.zug + ' weicht ab');
       if (!Number.isFinite(w.schwarz)) g.push(wo + 'Schätzung nach Zug ' + w.zug + ' fehlt');
