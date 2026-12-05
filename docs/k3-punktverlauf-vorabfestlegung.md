@@ -49,10 +49,21 @@ Schlussstellung. Wert w aus Sicht der Seite mit 5200 (Vorzeichen nach ihrer Farb
 - **Schluss:** GNU-Go-Schätzung der Schlussstellung und Harness-Endstand (Fläche, aus Lauf 4) getrennt, dazu ihre
   Differenz je Partie.
 
-**Formulierung, vorab festgelegt:** Liegt in einer Schicht das Intervall von w_k (bzw. Δ_k) ganz unter 0, lautet der
-Satz „In den ausgewählten Partien von [Schicht] sieht GNU Go ab Zug k im Mittel einen Rückstand der Seite mit 5200“ (bzw.
-„… seit Zug 100 eine Verschlechterung“), mit dem frühesten solchen k, ab dem das bis Zug 300 an jedem Messpunkt gilt.
-Sonst „… ist bis Zug k kein mittlerer Rückstand zu sehen“. Kein Vergleich der Schichten mit Test.
+**Formulierung, vorab festgelegt** (je Schicht, getrennt für w_k und für Δ_k; Messpunkte bis Zug 300):
+1. Für jeden Messpunkt k, an dem das Intervall ganz unter 0 liegt: „Bei Zug k sah GNU Go in den ausgewählten Partien
+   von [Schicht] im Mittel einen Rückstand der Seite mit 5200“ (für Δ_k: „… seit Zug 100 eine Verschlechterung“). Alle
+   solchen Messpunkte werden genannt, der früheste ausdrücklich als „erster Messpunkt mit erkennbarem Rückstand“.
+2. Liegt das Intervall von diesem ersten Messpunkt an bei jedem späteren bis Zug 300 ganz unter 0: „Der Rückstand ist ab
+   Zug k an jedem Messpunkt bis Zug 300 erkennbar.“ Sonst: „Das Kriterium für einen bis Zug 300 durchgängigen Rückstand
+   wurde verfehlt“, mit den Messpunkten, an denen das Intervall 0 enthält.
+3. Liegt an keinem Messpunkt ein Intervall ganz unter 0: „An keinem Messpunkt bis Zug 300 sah GNU Go im Mittel einen
+   Rückstand.“
+4. Wo zwischen zwei Messpunkten der Verlauf kippte, bleibt offen; genannt wird nur der erste gemessene Zeitpunkt.
+
+Beispiel: Intervall bei Zug 200 und 250 ganz unter 0, bei Zug 300 mit 0 → „Bei Zug 200 und 250 sah GNU Go im Mittel
+einen Rückstand. Das Kriterium für einen bis Zug 300 durchgängigen Rückstand wurde verfehlt (Zug 300).“ Die Schlussstellung
+wird getrennt berichtet (Schätzung und Endstand), nicht in diese Regel einbezogen. Kein Vergleich der Schichten mit
+Test.
 
 ## 5. Gültigkeit
 
