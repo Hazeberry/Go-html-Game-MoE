@@ -131,3 +131,18 @@ Hazeberry hat §9 entschieden:
 Nach Hazeberrys Durchsicht (05.12.2026) bestimmt §4.2 die durchgängige Serie rückwärts vom Messpunkt Zug 300 aus; eine
 Unterbrechung nach dem ersten Treffer verneint sie damit nicht mehr, und als Unterbrechung zählt auch ein Intervall ganz
 über 0.
+
+## Nachtrag: Umsetzung (05.12.2026)
+
+Go von Hazeberry für die Umsetzung am 05.12.2026; kein Go für die Rechnung.
+
+- **Bewerter, vor der Rechnung festgehalten:** `GNU Go 3.8` (Paket `gnugo` von Ubuntu 24.04), Aufruf
+  `/usr/games/gnugo --mode gtp --chinese-rules`, Standardstufe, `komi 7.5` per GTP; je Partie ein Prozess. Der Bericht
+  verlangt genau diese Version (Erstzeile von `--version`) und diesen Aufruf (§5.4).
+- **Daten:** `docs/daten/k3-wurzeldiagnose/lauf2/rohdaten.tar.gz`, SHA-256 `94cca59d…`; je Partie müssen Zugzahl und
+  Endstand denen von Lauf 4 in `auswahl.json` gleichen.
+- **Brettprüfung:** an jedem Messpunkt `list_stones black` und `list_stones white` gegen das selbst nachgespielte Brett.
+- `auswertung/k3-punktverlauf.js` (`messen`, `bericht`), Workflow `.github/workflows/k3-punktverlauf.yml` (ein Job,
+  Ergebnisse auf `ergebnisse/k3-punktverlauf-lauf<N>`), Tests `tests/k3-punktverlauf.js` (Attrappe) und
+  `tests/k3-punktverlauf-gnugo.js` (echtes GNU Go, eine Partie, nur Funktion).
+- Lokal gelaufen sind nur die Tests; die 72 Partien sind nicht ausgewertet.
