@@ -298,3 +298,33 @@ Zug 101 im Mittel weniger Punkte als 2600; das passt in der Richtung zu K3 (577 
 Engpass ist, bleibt Vermutung. Dieser Ursachenfrage geht die vergleichende Diagnose nach
 ([`k3-wurzeldiagnose-vorabfestlegung.md`](k3-wurzeldiagnose-vorabfestlegung.md)); ihre Auswahl stützt sich auf die
 Rohdaten von Lauf 4.
+
+## Nachtrag: Farbzerlegung (05.12.2026; nachträglich, beschreibend)
+
+**Nicht vorab festgelegt.** Auf Hazeberrys Wunsch gerechnet, nur auf vorhandenen Daten: Lauf 4
+(`docs/daten/k3-a-gegen-b/lauf4/rohdaten.tar.gz`) und die Fortsetzung mit gleichem Budget
+(`docs/daten/k3-fortsetzung/k3-fortsetzung.zip`, 2600 gegen 2600). Skript `auswertung/k3-farbzerlegung.js`, die Zahlen
+prüft `tests/k3-a-gegen-b.js`.
+
+**Frage.** In Lauf 4 holte 5200 als Schwarz −8,54 und als Weiß +5,03 Punkte. Wie viel davon ist der Farbnachteil, den
+Schwarz schon bei gleichem Budget hat, und wie viel die Wirkung von 5200?
+
+**Rechnung je Stellung.** s0 = Schwarz − Weiß in der Fortsetzung mit gleichem Budget; xS bzw. xW = Schwarz − Weiß in der
+Partie von Lauf 4, in der 5200 Schwarz bzw. Weiß spielt. Wirkung von 5200 als Schwarz: xS − s0; als Weiß: s0 − xW (beide
+aus Sicht von 5200). Ihr Mittel ist der Hauptwert von Lauf 4. Mittel je Seedblock, 95-%-t-Intervall über 123 Blöcke.
+
+| Größe (Mittel der 123 Blockmittel, Punkte je Partie) | Mittel | 95-%-Intervall |
+|---|---:|---|
+| Schwarz − Weiß bei 2600 gegen 2600 (Grundwert) | −5,99 | [−7,88; −4,10] |
+| Schwarz − Weiß, 5200 spielt Schwarz | −8,54 | [−10,45; −6,63] |
+| Schwarz − Weiß, 5200 spielt Weiß | −5,03 | [−6,70; −3,36] |
+| **Wirkung von 5200 als Schwarz** (Sicht 5200) | −2,55 | [−5,22; +0,11] |
+| **Wirkung von 5200 als Weiß** (Sicht 5200) | −0,96 | [−3,36; +1,45] |
+| Mittel beider (Hauptwert von Lauf 4) | −1,76 | [−2,95; −0,56] |
+| Unterschied als Schwarz minus als Weiß | −1,60 | [−6,07; +2,88] |
+**Lesart, ohne Anspruch.** Der große Abstand zwischen −8,54 und +5,03 ist überwiegend der Farbnachteil von Schwarz bei
+Komi 7,5: Schon bei 2600 gegen 2600 liegt Schwarz im Mittel 5,99 Punkte zurück. Abzüglich dessen ist die Wirkung von
+5200 als Schwarz −2,55 und als Weiß −0,96; in beiden Farben ist sie negativ, keines der beiden Intervalle schließt 0 aus,
+und der Unterschied zwischen den Farben (−1,60 [−6,07; +2,88]) ist nicht nachgewiesen. Ein Rückstand, der vor allem auf
+einer Farbe liegt, ist damit nicht gezeigt. Einschränkung: Die Fortsetzung mit gleichem Budget lief mit anderen Seeds
+und einem älteren Harness-Stand; s0 ist je Stellung eine einzelne Partie.

@@ -131,6 +131,26 @@ test('Bericht: Anteil negativ mit Punktwert und Intervall (an ergebnis.json von 
   assert.doesNotMatch(md, /Anteil negativ 95 %/);
 });
 
+test('Farbzerlegung (Nachtrag, nachträglich): Lauf 4 gegen die Fortsetzung mit gleichem Budget', () => {
+  const F = require('../auswertung/k3-farbzerlegung');
+  const z = F.aus();
+  const nah = (w, m, lo, hi) => {
+    assert.ok(Math.abs(w.mittel - m) < 0.005 && Math.abs(w.ci95[0] - lo) < 0.005 && Math.abs(w.ci95[1] - hi) < 0.005,
+      JSON.stringify(w));
+  };
+  nah(z.grundwertSchwarz, -5.99, -7.88, -4.10);
+  nah(z.wirkungAlsSchwarz, -2.55, -5.22, 0.11);
+  nah(z.wirkungAlsWeiss, -0.96, -3.36, 1.45);
+  /* Farbunterschied: gepaart innerhalb der Seedblöcke, nicht aus den beiden Einzelintervallen */
+  nah(z.unterschiedFarben, -1.60, -6.07, 2.88);
+  /* Das Mittel beider Wirkungen ist der Hauptwert von Lauf 4 */
+  const l4 = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/daten/k3-a-gegen-b/lauf4/ergebnis.json'), 'utf8'));
+  assert.ok(Math.abs(z.hauptwert.mittel - l4.mittel) < 1e-9);
+  assert.ok(Math.abs(z.schwarzMit5200.mittel - l4.punkteJeFarbe.hochSchwarz) < 1e-9);
+  assert.ok(Math.abs(-z.schwarzGegen5200.mittel - l4.punkteJeFarbe.hochWeiss) < 1e-9);
+  assert.match(F.tabelle(z), /\*\*Wirkung von 5200 als Schwarz\*\* \(Sicht 5200\) \| −2,55 \| \[−5,22; \+0,11\]/);
+});
+
 test('Bericht an Attrappen: gültig, Werte, Kontrolle und Anschluss', () => {
   const ordner = path.join(tmp, 'gueltig');
   schreibe(ordner, (i, t) => ganz(t === 0 ? -3 : -1));
