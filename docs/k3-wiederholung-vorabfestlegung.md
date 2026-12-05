@@ -142,3 +142,16 @@ oder schneller sein (etwa durch `netzZugKontext`); das ist nicht gemessen.
 2. **F2 (Vorschlag: zweiter Endpunkt mit eigenem Urteil).** Alternative: nur beschreibend.
 3. **Commit C (Vorschlag: Merge-Commit des Umsetzungs-PR).** Ändert sich die Engine zwischen Merge und Lauf, gilt C
    trotzdem; der Lauf misst C, nicht den späteren `main`.
+
+## Nachtrag: Entscheidungen vor dem Merge (05.12.2026)
+
+Hazeberry hat §10 entschieden:
+1. **Δ = 1,8 Punkte je Partie** als praktische Relevanzgrenze. Sie beantwortet, ob heute noch ein Rückstand in der
+   Größenordnung von Lauf 4 bestehen kann; kleinere Nachteile können für das Spiel weiterhin relevant sein. In §4.2 gilt
+   für alle Fälle dieselbe Regel: Liegt die Untergrenze des 95-%-Intervalls über −1,8, ist ein Rückstand von mindestens
+   1,8 Punkten auf diesem Konfidenzniveau ausgeschlossen.
+2. **F2 ist sekundärer Endpunkt mit eigenem Urteil.** Für die Aussage „Der Budgeteffekt hat sich verändert“ zählt allein
+   das Intervall der gepaarten Differenz zwischen heute und Lauf 4. F1 bleibt der primäre Endpunkt für den heutigen
+   Budgeteffekt.
+3. **Commit C ist der Merge-Commit des Umsetzungs-PR.** Commit und SHA-256 der Engine werden vor dem Start festgehalten;
+   alle drei Teil-Läufe und der Bericht verwenden denselben Stand.
