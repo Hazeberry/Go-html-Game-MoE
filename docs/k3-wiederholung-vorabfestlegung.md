@@ -56,10 +56,17 @@ Grenze **Δ = 1,8 Punkte je Partie (Vorschlag, §10.1)**. Aus demselben Interval
 | u > −Δ | „Ein Rückstand von Δ oder mehr ist ausgeschlossen.“ |
 | u ≤ −Δ | „Ein Rückstand von Δ oder mehr ist nicht ausgeschlossen.“ |
 
-Zusammen mit §4.1 ergeben sich vier Lesarten: Rückstand nachgewiesen und kleiner als Δ (o < 0, u > −Δ); Rückstand
-nachgewiesen, Δ nicht ausgeschlossen (o < 0, u ≤ −Δ); kein Rückstand nachgewiesen, praktisch relevanter ausgeschlossen
-(o ≥ 0, u > −Δ); offen (o ≥ 0, u ≤ −Δ). Nur die dritte erlaubt den Satz „ein praktisch relevanter Rückstand ist mit
-dem heutigen Stand nicht mehr vorhanden“. Ein Intervall, das 0 und −Δ enthält, lässt die Frage offen.
+Zusammen mit §4.1 ergeben sich vier Lesarten:
+
+| | u > −Δ | u ≤ −Δ |
+|---|---|---|
+| **o < 0** | 1: Rückstand nachgewiesen, ein Rückstand von Δ oder mehr ausgeschlossen | 2: Rückstand nachgewiesen, Δ nicht ausgeschlossen |
+| **o ≥ 0** | 3: kein Rückstand nachgewiesen, ein Rückstand von Δ oder mehr ausgeschlossen | 4: offen |
+
+Die Regel ist allein die Untergrenze: Liegt u über −Δ, ist ein Rückstand von Δ oder mehr auf dem 95-%-Niveau
+ausgeschlossen, in Fall 1 ebenso wie in Fall 3 (Beispiel Fall 1: [−1,4; −0,2] belegt einen kleinen Rückstand und
+schließt zugleich einen von 1,8 oder mehr aus). Ein Intervall, das 0 und −Δ enthält (Fall 4), lässt beides offen.
+F1 beschreibt den heutigen Stand; ob sich der Budgeteffekt gegenüber `98aa1ad` verändert hat, beantwortet nur F2.
 
 ### 4.3 F2: Veränderung gegenüber Lauf 4 (Vorschlag: zweiter Endpunkt mit eigenem Urteil, §10.2)
 
