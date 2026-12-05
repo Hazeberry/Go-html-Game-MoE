@@ -53,16 +53,23 @@ Schlussstellung. Wert w aus Sicht der Seite mit 5200 (Vorzeichen nach ihrer Farb
 1. Für jeden Messpunkt k, an dem das Intervall ganz unter 0 liegt: „Bei Zug k sah GNU Go in den ausgewählten Partien
    von [Schicht] im Mittel einen Rückstand der Seite mit 5200“ (für Δ_k: „… seit Zug 100 eine Verschlechterung“). Alle
    solchen Messpunkte werden genannt, der früheste ausdrücklich als „erster Messpunkt mit erkennbarem Rückstand“.
-2. Liegt das Intervall von diesem ersten Messpunkt an bei jedem späteren bis Zug 300 ganz unter 0: „Der Rückstand ist ab
-   Zug k an jedem Messpunkt bis Zug 300 erkennbar.“ Sonst: „Das Kriterium für einen bis Zug 300 durchgängigen Rückstand
-   wurde verfehlt“, mit den Messpunkten, an denen das Intervall 0 enthält.
-3. Liegt an keinem Messpunkt ein Intervall ganz unter 0: „An keinem Messpunkt bis Zug 300 sah GNU Go im Mittel einen
-   Rückstand.“
-4. Wo zwischen zwei Messpunkten der Verlauf kippte, bleibt offen; genannt wird nur der erste gemessene Zeitpunkt.
+2. **Durchgängige Serie, rückwärts bestimmt:** Vom Messpunkt Zug 300 aus rückwärts wird die lückenlose Folge von
+   Messpunkten gesucht, an denen das Intervall ganz unter 0 liegt. Als Unterbrechung zählt jedes Intervall, das 0
+   enthält oder ganz über 0 liegt. Beginnt diese Folge bei Zug k₂: „Ab Zug k₂ war der Rückstand an jedem verbleibenden
+   Messpunkt bis Zug 300 erkennbar.“ Liegt das Intervall bei Zug 300 nicht ganz unter 0: „Ein bis Zug 300 durchgängiger
+   Rückstand ist nicht erkennbar“, mit den Messpunkten der Unterbrechung. Erreicht in einer Schicht keine Stellung
+   Zug 300, endet die Serie am letzten Messpunkt mit Daten; das wird genannt.
+3. Erster Messpunkt (1) und Beginn der Serie (2) sind zwei getrennte Aussagen und stehen beide im Bericht, auch wenn sie
+   zusammenfallen.
+4. Liegt an keinem Messpunkt ein Intervall ganz unter 0: „An keinem Messpunkt bis Zug 300 sah GNU Go im Mittel einen
+   Rückstand.“ Messpunkte mit einem Intervall ganz über 0 werden als solche genannt.
+5. Wo zwischen zwei Messpunkten der Verlauf kippte, bleibt offen; genannt werden nur gemessene Zeitpunkte.
 
-Beispiel: Intervall bei Zug 200 und 250 ganz unter 0, bei Zug 300 mit 0 → „Bei Zug 200 und 250 sah GNU Go im Mittel
-einen Rückstand. Das Kriterium für einen bis Zug 300 durchgängigen Rückstand wurde verfehlt (Zug 300).“ Die Schlussstellung
-wird getrennt berichtet (Schätzung und Endstand), nicht in diese Regel einbezogen. Kein Vergleich der Schichten mit
+Beispiele: (a) Intervall bei Zug 150 unter 0, bei 200 mit 0, bei 250 und 300 unter 0 → „Erstmals war der Rückstand bei
+Zug 150 erkennbar. Ab Zug 250 war er an jedem verbleibenden Messpunkt bis Zug 300 erkennbar.“ (b) Intervall bei Zug 200
+und 250 unter 0, bei 300 mit 0 → „Erstmals war der Rückstand bei Zug 200 erkennbar; auch bei Zug 250. Ein bis Zug 300
+durchgängiger Rückstand ist nicht erkennbar (Unterbrechung bei Zug 300).“ Die Schlussstellung wird getrennt berichtet
+(Schätzung und Endstand), nicht in diese Regeln einbezogen. Kein Vergleich der Schichten mit
 Test.
 
 ## 5. Gültigkeit
@@ -120,3 +127,7 @@ Hazeberry hat §9 entschieden:
 3. **Kürzere Partien:** Eine Partie zählt bei Zug k, wenn sie mindestens k Züge hat. Je Schicht und Messpunkt stehen die
    Zahl der Partien und der Stellungen im Bericht. In die Schlusszeile gehen alle Partien mit ihrem tatsächlichen Ende ein;
    dort stehen GNU-Go-Schätzung und Harness-Endstand getrennt.
+
+Nach Hazeberrys Durchsicht (05.12.2026) bestimmt §4.2 die durchgängige Serie rückwärts vom Messpunkt Zug 300 aus; eine
+Unterbrechung nach dem ersten Treffer verneint sie damit nicht mehr, und als Unterbrechung zählt auch ein Intervall ganz
+über 0.
