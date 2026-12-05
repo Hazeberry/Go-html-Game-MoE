@@ -122,6 +122,14 @@ test('Workflow: Engine aus dem eigenen Commit, drei Teile ohne Kontrolle, Berich
   assert.match(yml, /ergebnisse\/k3-wiederholung-lauf\$\{LAUF\}/);
   assert.doesNotMatch(yml, /kontrolle|98aa1ad|k3-a-gegen-b\.js/);
   assert.match(yml, /runs-on: ubuntu-24\.04/);
+  /* Commit C: vor dem ersten Spieljob und im Bericht gegen den Merge-Commit des Umsetzungs-PR geprüft */
+  assert.match(yml, /UMSETZUNG_PR: '439'/);
+  assert.equal((yml.match(/\[ "\$GITHUB_SHA" = "\$c" \]/g) || []).length, 2);
+  assert.match(yml, /select\(\.merged == true\) \| \.merge_commit_sha/);
+  const plan = yml.slice(yml.indexOf('  plan:'), yml.indexOf('  spielen:'));
+  assert.ok(plan.indexOf('Läuft auf Commit C') < plan.indexOf('Gruppen des Teils'), 'Prüfung vor der Matrix');
+  assert.match(yml.slice(yml.indexOf('  spielen:')), /needs: plan/);
+  assert.equal((yml.match(/pull-requests: read/g) || []).length, 2);
 });
 
 laufeTests('K3 – Wiederholung auf dem heutigen Stand').then(ok => { fs.rmSync(tmp, {recursive: true, force: true}); process.exit(ok ? 0 : 1); });

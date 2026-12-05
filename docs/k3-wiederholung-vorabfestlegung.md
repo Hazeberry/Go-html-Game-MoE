@@ -165,6 +165,10 @@ Go von Hazeberry für die Umsetzung am 05.12.2026; kein Go für den Lauf.
   trägt diesen SHA-256, solange der PR die Engine nicht ändert (er ändert sie nicht). C wird nach dem Merge hier
   festgehalten, vor dem Lauf. Die Spieljobs lesen die Engine aus dem eigenen Commit (`git show $GITHUB_SHA:index.html`) und
   verweigern jede andere; der Bericht verlangt, dass die drei Teil-Läufe auf demselben Commit liefen wie er.
+- **Prüfung auf C vor dem Lauf** (nach Hazeberrys Durchsicht): Jeder Start prüft im ersten Job, vor der Matrix der
+  Spieljobs, dass er genau auf dem Merge-Commit von PR #439 läuft (`merge_commit_sha`, PR gemergt); der Bericht prüft
+  dasselbe. Ein späterer Commit mit gleicher `index.html`, aber geändertem `ab-harness.js`, wird so abgewiesen, bevor
+  Jobstunden anfallen.
 - **Harness:** `ab-harness.js` von C, Aufruf wie Lauf 4 (`--k3-praefix`, `--k3-rollen`).
 - **Wiederverwendung:** Rollen, Seeds, Wertprüfung, Gültigkeitsregeln und Bericht von F1 aus `auswertung/k3-a-gegen-b.js`;
   dort ist die erwartete Engine jetzt ein Parameter (`opt.engine`), ohne ihn unverändert `98aa1ad`.

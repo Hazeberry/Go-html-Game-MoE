@@ -38,9 +38,14 @@ concurrency:
 permissions:
   contents: read
   actions: read
+  pull-requests: read
 
 env:
   LAUF4: docs/daten/k3-a-gegen-b/lauf4/rohdaten.tar.gz
+  # Commit C ist der Merge-Commit dieses Umsetzungs-PR (docs/k3-wiederholung-vorabfestlegung.md §10.3). Jeder Start
+  # prüft vor dem ersten Spieljob, dass er genau auf C läuft; ein späterer Commit mit gleicher index.html, aber
+  # anderem Harness wird so abgewiesen.
+  UMSETZUNG_PR: '439'
 
 # Ubuntu 24.04 wie alle Messungen.
 jobs:
@@ -51,6 +56,15 @@ jobs:
     outputs:
       gruppen: ${{ steps.plan.outputs.gruppen }}
     steps:
+      - name: Läuft auf Commit C
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          c=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$UMSETZUNG_PR" --jq 'select(.merged == true) | .merge_commit_sha')
+          [ -n "$c" ] || { echo "::error::PR #$UMSETZUNG_PR ist nicht gemergt, Commit C steht nicht fest"; exit 1; }
+          [ "$GITHUB_SHA" = "$c" ] || { echo "::error::Lauf auf $GITHUB_SHA, Commit C ist $c"; exit 1; }
+          echo "Commit C: $c" >> "$GITHUB_STEP_SUMMARY"
       - name: Gruppen des Teils
         id: plan
         env:
@@ -102,6 +116,7 @@ jobs:
     permissions:
       contents: write
       actions: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v7
         with:
@@ -110,6 +125,14 @@ jobs:
         with:
           node-version: '22'
           package-manager-cache: false
+      - name: Läuft auf Commit C
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          c=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$UMSETZUNG_PR" --jq 'select(.merged == true) | .merge_commit_sha')
+          [ -n "$c" ] || { echo "::error::PR #$UMSETZUNG_PR ist nicht gemergt, Commit C steht nicht fest"; exit 1; }
+          [ "$GITHUB_SHA" = "$c" ] || { echo "::error::Bericht auf $GITHUB_SHA, Commit C ist $c"; exit 1; }
       - name: Die drei Teil-Läufe prüfen
         env:
           GH_TOKEN: ${{ github.token }}
