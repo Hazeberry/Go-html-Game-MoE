@@ -104,7 +104,7 @@ function bericht(ordner, opt = {}) {
       for (let k = 0; k < 4; k++) {
         const i = 2 * g + (k >> 1), t = k & 1, d = daten[k], p = alle[i];
         pruefe(d && d.stellung === i && d.t === t, 'Gruppe ' + g + ': Reihenfolge oder Zuordnung');
-        pruefe(d.engine === K.ENGINE, 'Gruppe ' + g + ': falsche Engine-Datei');
+        pruefe(d.engine === (opt.engine || K.ENGINE), 'Gruppe ' + g + ': falsche Engine-Datei');   /* opt.engine: k3-wiederholung */
         commits.add(String(d.commit));
         /* Der Workflow bindet die drei Teil-Läufe an den Commit des Berichts; jede Partie muss ihn tragen */
         pruefe(!opt.commit || d.commit === opt.commit, 'Gruppe ' + g + ': Commit ' + d.commit + ' statt ' + opt.commit);
@@ -126,7 +126,7 @@ function bericht(ordner, opt = {}) {
   if (amLimit > LIMIT_STELLUNGEN)
     gruende.push(amLimit + ' Stellungen mit einer Partie am Zuglimit, erlaubt sind höchstens ' + LIMIT_STELLUNGEN);
   const erg = {gueltig: gruende.length === 0, gruende, stellungen: STELLUNGEN, partien: 2 * STELLUNGEN,
-    commits: [...commits].sort(), engine: K.ENGINE, laeufe};
+    commits: [...commits].sort(), engine: opt.engine || K.ENGINE, laeufe};
 
   /* Kontrolle (beschreibend): heutiger Harness gegen die frühere Fortsetzung, Block 0, Paar 1 */
   const kDatei = path.join(ordner, 'kontrolle.json');

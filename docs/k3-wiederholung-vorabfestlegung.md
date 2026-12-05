@@ -155,3 +155,20 @@ Hazeberry hat §10 entschieden:
    Budgeteffekt.
 3. **Commit C ist der Merge-Commit des Umsetzungs-PR.** Commit und SHA-256 der Engine werden vor dem Start festgehalten;
    alle drei Teil-Läufe und der Bericht verwenden denselben Stand.
+
+## Nachtrag: Umsetzung (05.12.2026)
+
+Go von Hazeberry für die Umsetzung am 05.12.2026; kein Go für den Lauf.
+
+- **Engine:** gebunden über den SHA-256 der `index.html`, `05a04a9a4041b1eea307c3bd7af4322eba44e96b4d0197a901ed38470d505ede`
+  (Stand von `main` am 05.12.2026, `9816b703`). Commit C ist der Merge-Commit dieses Umsetzungs-PR; seine `index.html`
+  trägt diesen SHA-256, solange der PR die Engine nicht ändert (er ändert sie nicht). C wird nach dem Merge hier
+  festgehalten, vor dem Lauf. Die Spieljobs lesen die Engine aus dem eigenen Commit (`git show $GITHUB_SHA:index.html`) und
+  verweigern jede andere; der Bericht verlangt, dass die drei Teil-Läufe auf demselben Commit liefen wie er.
+- **Harness:** `ab-harness.js` von C, Aufruf wie Lauf 4 (`--k3-praefix`, `--k3-rollen`).
+- **Wiederverwendung:** Rollen, Seeds, Wertprüfung, Gültigkeitsregeln und Bericht von F1 aus `auswertung/k3-a-gegen-b.js`;
+  dort ist die erwartete Engine jetzt ein Parameter (`opt.engine`), ohne ihn unverändert `98aa1ad`.
+- `auswertung/k3-wiederholung.js` (`lauf`, `bericht` mit F1, Relevanz §4.2, F2 gegen die Rohdaten von Lauf 4, Vergleich),
+  Workflow `.github/workflows/k3-wiederholung.yml` (teil-1 bis teil-3, `bericht` mit drei Run-IDs, ohne Kontrolljob),
+  Tests `tests/k3-wiederholung.js`.
+- Lokal gelaufen sind nur die Tests; mit der heutigen Engine und 5200 gegen 2600 ist nichts gelaufen.
