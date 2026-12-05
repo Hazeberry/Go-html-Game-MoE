@@ -141,6 +141,8 @@ test('Farbzerlegung (Nachtrag, nachträglich): Lauf 4 gegen die Fortsetzung mit 
   nah(z.grundwertSchwarz, -5.99, -7.88, -4.10);
   nah(z.wirkungAlsSchwarz, -2.55, -5.22, 0.11);
   nah(z.wirkungAlsWeiss, -0.96, -3.36, 1.45);
+  /* Farbunterschied: gepaart innerhalb der Seedblöcke, nicht aus den beiden Einzelintervallen */
+  nah(z.unterschiedFarben, -1.60, -6.07, 2.88);
   /* Das Mittel beider Wirkungen ist der Hauptwert von Lauf 4 */
   const l4 = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/daten/k3-a-gegen-b/lauf4/ergebnis.json'), 'utf8'));
   assert.ok(Math.abs(z.hauptwert.mittel - l4.mittel) < 1e-9);
