@@ -1,0 +1,99 @@
+<!-- Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE) -->
+<!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
+# K3: Punktverlauf der 72 Partien aus Sicht eines Bewerters (Vorabfestlegung)
+
+**Stand: 05.12.2026, vor jeder Umsetzung und jeder Rechnung. Status: Entwurf, nicht umgesetzt, nicht gerechnet.**
+Hazeberry hat am 05.12.2026 um diese Festlegung gebeten und vorgegeben: ein vorab gewählter Hauptbewerter, Werte bei
+Zug 100, 150, 200, 250, 300 und am Ende aus Sicht von 5200, die Änderung seit Zug 100 je Partie, die Zahl der noch
+laufenden Partien je Schicht und Zeitpunkt, Bewerterschätzung und Harness-Endstand getrennt. Dieses Doc enthält
+Vorgaben für Code, Workflow und Auswertung; Hazeberry liest es vor dem Merge. Der Merge ist kein Go für die Umsetzung
+und keines für die Rechnung. Punkte mit **Vorschlag** sind vor dem Merge zu entscheiden (§9). Ergebnisse kommen als
+Nachtrag darunter.
+
+Beschreibend, kein Test, kein Urteil.
+
+## 1. Frage und Grenze
+
+**Frage:** Ab welchem Zug sieht ein externer Bewerter in den Partien der Wurzeldiagnose im Mittel einen Rückstand der
+Seite mit 5200, getrennt nach Doppelniederlagen (D), geteilten Siegen (G) und Doppelsiegen (S)?
+
+**Grenze, die wichtigste:** Die Schichten sind nach dem späteren Ergebnis gebildet. Ein Satz wie „Ab Zug 250 sieht
+GNU Go in den ausgewählten Partien von D im Mittel einen Rückstand“ ist eine mögliche Antwort. Der Satz „Ab Zug 250
+verursacht das höhere Budget den Rückstand“ folgt aus diesen Kurven nicht und wird nicht geschrieben.
+
+## 2. Daten
+
+Die 72 Partien der Wurzeldiagnose (`docs/daten/k3-wurzeldiagnose/auswahl.json`): 12 Stellungen je Schicht, je beide
+Fortsetzungen. Züge 1 bis 100 aus den archivierten Präfixen, ab Zug 101 die Zuglisten aus
+`docs/daten/k3-wurzeldiagnose/lauf2/rohdaten.tar.gz` (Durchgang 1; nach der Pflichtprobe der Wurzeldiagnose dieselben
+Partien wie in Lauf 4 von K3 A gegen B). Keine neue Partie wird gespielt.
+
+## 3. Bewerter
+
+**Hauptbewerter (Vorschlag, §9.1): GNU Go `estimate_score`**, chinesische Regeln, Komi 7,5, Standardstufe, ein Prozess
+je Partie, die Züge per `play` nachgespielt, wie in der Aufbauprüfung (`auswertung/k3-diagnose.js`, §3 dort). GNU Go ist
+deterministisch; die Schätzung liefert dazu eine obere und untere Schranke, die in den Einzelwerten stehen.
+
+**Messpunkte:** die Stellungen nach Zug 100, 150, 200, 250 und 300, soweit die Partie so lang ist, und die
+Schlussstellung. Wert w aus Sicht der Seite mit 5200 (Vorzeichen nach ihrer Farbe in dieser Partie).
+
+## 4. Größen je Schicht und Zeitpunkt
+
+- **Laufende Partien:** Zahl der Partien mit mindestens k Zügen, und Zahl der Stellungen mit mindestens einer solchen
+  Partie. Eine kürzere Partie fällt an diesem Messpunkt heraus (**Vorschlag**, §9.3); ihr Endwert erscheint nur in der
+  Schlusszeile.
+- **Bewerterwert** w_k und **Änderung seit Zug 100** Δ_k = w_k − w_100, je Partie.
+- **Zusammenfassung:** Einheit ist die Stellung (ihre zwei Partien hängen zusammen): je Stellung das Mittel über ihre
+  laufenden Partien, dann Mittel über die Stellungen der Schicht mit 95-%-t-Intervall (Freiheitsgrade = Stellungen − 1).
+  Daneben Median und Spannweite je Partie.
+- **Schluss:** GNU-Go-Schätzung der Schlussstellung und Harness-Endstand (Fläche, aus Lauf 4) getrennt, dazu ihre
+  Differenz je Partie.
+
+**Formulierung, vorab festgelegt:** Liegt in einer Schicht das Intervall von w_k (bzw. Δ_k) ganz unter 0, lautet der
+Satz „In den ausgewählten Partien von [Schicht] sieht GNU Go ab Zug k im Mittel einen Rückstand der Seite mit 5200“ (bzw.
+„… seit Zug 100 eine Verschlechterung“), mit dem frühesten solchen k, ab dem das bis Zug 300 an jedem Messpunkt gilt.
+Sonst „… ist bis Zug k kein mittlerer Rückstand zu sehen“. Kein Vergleich der Schichten mit Test.
+
+## 5. Gültigkeit
+
+KEIN URTEIL, wenn:
+1. eine Partie fehlt, falsch zugeordnet ist oder ihre Zugliste nicht zu Lauf 2 der Wurzeldiagnose passt (Prüfsumme der
+   Rohdaten, Länge = Zugzahl − 100);
+2. GNU Go einen Zug ablehnt oder sein Brett an einem Messpunkt (`list_stones`) nicht dem selbst nachgespielten Brett
+   gleicht;
+3. eine Schätzung an einem Messpunkt fehlt oder nicht lesbar ist;
+4. die GNU-Go-Version nicht die im Nachtrag zur Umsetzung festgehaltene ist.
+
+## 6. Umsetzung (Vorgaben für Schritt 1)
+
+- `auswertung/k3-punktverlauf.js`: `messen` (GNU Go über alle 72 Partien), `bericht` (§4, §5). Wiederverwendet die
+  GTP-Anbindung aus `auswertung/k3-diagnose.js` und das Nachspielen aus `auswertung/k3-wurzeldiagnose.js`.
+- Workflow `.github/workflows/k3-punktverlauf.yml`, ein Job mit GNU Go (Ubuntu 24.04), Ergebnisse auf
+  `ergebnisse/k3-punktverlauf-lauf<N>`.
+- Tests `tests/k3-punktverlauf.js`: Messpunkte und Vorzeichen, laufende Partien, Einheit Stellung, Formulierung an
+  Grenzfällen, jede Ungültigkeitsregel, Workflow; GNU-Go-Teil an der Attrappe und, wo GNU Go da ist, echt (Suite in
+  `GNUGO_SUITEN`).
+
+## 7. Ablauf und Dauer
+
+1. Go für die Umsetzung → PR → grüne CI → Merge.
+2. Go für die Rechnung → ein Lauf in GitHub Actions → Ergebnis-PR mit Nachtrag.
+
+Dauer geschätzt: 72 Partien zu je rund 370 Zügen mit sechs Schätzungen, wenige Minuten.
+
+## 8. Grenzen
+
+- **Auswahl nach Ergebnis** (§1): Die Kurven zeigen, wann der Bewerter den späteren Ausgang sieht, nicht, wann oder warum
+  er entsteht.
+- **GNU Go ist ein Schätzer**, im Mittelspiel grob; in der Aufbauprüfung und bei Zug 100 (`docs/k3-zug100.md`) wich er von
+  den ausgespielten Endständen ab. Werte im Mittelspiel sind deshalb vorsichtig zu lesen.
+- **Kleine Zahl:** 12 Stellungen je Schicht; gegen Ende laufen weniger Partien.
+- Die Schlussstellung ist nicht ausgezählt wie im Harness (Benson, Fläche); deshalb stehen Schätzung und Endstand
+  getrennt.
+
+## 9. Vor dem Merge zu entscheiden
+
+1. **Hauptbewerter (Vorschlag: GNU Go `estimate_score`).** Deterministisch, in der Aufbauprüfung schon verwendet.
+   Alternative: Fuego (Gebietswert wie in `docs/k3-fuego.md`, vier Seeds je Messpunkt), dann mit Seed-Streuung.
+2. **Messpunkte (Vorschlag: 100, 150, 200, 250, 300, Ende).**
+3. **Kürzere Partien (Vorschlag: am Messpunkt herausnehmen, Zahl der laufenden nennen).** Alternative: Endwert fortführen.
