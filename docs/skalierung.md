@@ -112,3 +112,27 @@ liegt also nicht in der Suche, sondern in der Bewertung, die sie füttert.
 gegen 99, K2: 151 gegen 100). In K2 gewinnt die doppelte Suche als Weiß
 öfter als als Schwarz (115 gegen 93 von je 180). Partielänge Ø 333 bzw. 337
 Züge.
+
+---
+
+## 6. Nachtrag: Einordnung nach den späteren Messungen (05.12.2026)
+
+Die Werte in §5 (+75 und +55 Elo je Verdopplung) stammen aus **Selbstspiel** bei 120 bis 480 Simulationen, Commit
+`94b59d0`, mit Aufgabe an. Sie sind kein Ergebnis gegen GNU Go. Spätere Messungen, alle im Selbstspiel mit Aufgabe aus
+und Komi 7,5, ergänzen sie:
+
+| Messung | Stand | Ergebnis | Quelle |
+|---|---|---|---|
+| K1 120 → 240, Wiederholung | `98aa1ad` | +28,3 Elo [+8,6; +48,1] | [`skalierung-heute-vorabfestlegung.md`](skalierung-heute-vorabfestlegung.md) §17 |
+| K2 240 → 480, Wiederholung | `98aa1ad` | +30,6 Elo [+10,8; +50,4] | ebd. §17 |
+| K3 2600 → 5200 (Arbeitspunkt des Zielgeräts) | `98aa1ad` | −21,5 Elo [−41,3; −1,8] | ebd. §18 |
+| K3, A gegen B ab Zug 100, Rollentausch | `98aa1ad` | −1,76 Punkte je Partie [−2,95; −0,56] | [`k3-a-gegen-b-vorabfestlegung.md`](k3-a-gegen-b-vorabfestlegung.md), Lauf 4 |
+
+Gegen GNU Go änderten 1 000 statt 120 Simulationen im Pilot nichts (0 von 8 gegen 0 von 17 Siegen, §5 und
+[`gnugo.md`](gnugo.md)); das ist eine kleine Pilotmessung, keine Verdopplungsreihe.
+
+Die Wiederholung bei 120 bis 480 ergab kleinere Gewinne als §5 (andere Engine, Aufgabe aus); die Werte sind nicht direkt
+vergleichbar. Am Arbeitspunkt 2600 → 5200 verliert die doppelte Suche im Selbstspiel. Warum, ist offen; die vergleichende
+Diagnose an der Suchwurzel ([`k3-wurzeldiagnose-vorabfestlegung.md`](k3-wurzeldiagnose-vorabfestlegung.md)) fand keine
+Häufung einzelner, von Fuego klar schlechter bewerteter Züge. Ob der Effekt mit dem heutigen Stand von `main` besteht,
+ist nicht gemessen.
