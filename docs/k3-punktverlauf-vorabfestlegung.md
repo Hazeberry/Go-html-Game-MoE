@@ -108,3 +108,15 @@ Dauer geschätzt: 72 Partien zu je rund 370 Zügen mit sechs Schätzungen, wenig
    Alternative: Fuego (Gebietswert wie in `docs/k3-fuego.md`, vier Seeds je Messpunkt), dann mit Seed-Streuung.
 2. **Messpunkte (Vorschlag: 100, 150, 200, 250, 300, Ende).**
 3. **Kürzere Partien (Vorschlag: am Messpunkt herausnehmen, Zahl der laufenden nennen).** Alternative: Endwert fortführen.
+
+## Nachtrag: Entscheidungen vor dem Merge (05.12.2026)
+
+Hazeberry hat §9 entschieden:
+1. **Hauptbewerter: GNU Go `estimate_score`**, chinesische Regeln, Komi 7,5. Version und Aufruf werden vor der Rechnung
+   festgehalten (Nachtrag zur Umsetzung) und im Lauf geprüft (§5.4).
+2. **Messpunkte: nach Zug 100, 150, 200, 250, 300 und am Partieende.** Der erste Messpunkt mit erkennbarem Rückstand und
+   ein bis Zug 300 durchgängiger Rückstand werden getrennt benannt (§4), damit auch ein vorübergehender Rückstand, etwa bei
+   Zug 200 und 250, im Bericht sichtbar bleibt.
+3. **Kürzere Partien:** Eine Partie zählt bei Zug k, wenn sie mindestens k Züge hat. Je Schicht und Messpunkt stehen die
+   Zahl der Partien und der Stellungen im Bericht. In die Schlusszeile gehen alle Partien mit ihrem tatsächlichen Ende ein;
+   dort stehen GNU-Go-Schätzung und Harness-Endstand getrennt.
