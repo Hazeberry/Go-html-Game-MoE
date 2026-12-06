@@ -176,3 +176,49 @@ Go von Hazeberry für die Umsetzung am 05.12.2026; kein Go für den Lauf.
   Workflow `.github/workflows/k3-wiederholung.yml` (teil-1 bis teil-3, `bericht` mit drei Run-IDs, ohne Kontrolljob),
   Tests `tests/k3-wiederholung.js`.
 - Lokal gelaufen sind nur die Tests; mit der heutigen Engine und 5200 gegen 2600 ist nichts gelaufen.
+
+## Nachtrag: Ergebnis (06.12.2026)
+
+**Läufe.** Hazeberry gab am 05.12.2026 das Go für die Läufe. Messbranch `claude/k3-wiederholung-messung` auf Commit C
+`913d504b873772e242802234b9c0580528cfb427` (Merge von #439), Engine-SHA-256 `05a04a9a4041…` wie im Nachtrag Umsetzung.
+Teil-Läufe 47466140229 (`teil-1`), 47466147641 (`teil-2`) und 47466155468 (`teil-3`), je im ersten Versuch, von 02:12
+bis 17:23 UTC; die Prüfung auf C war in allen drei grün, alle 615 Spieljobs erfolgreich, nichts wiederholt.
+Bericht-Lauf 47595683364, gültig. Er ist Lauf 4 *dieses* Workflows; die Nummer hat mit Lauf 4 von K3 A gegen B nichts
+zu tun. Rohdaten, Einzelwerte und Bericht: [`docs/daten/k3-wiederholung/lauf4/`](daten/k3-wiederholung/lauf4/).
+
+| Budgeteffekt aus Sicht von 5200 | Punkte je Partie | 95-%-Intervall |
+|---|---:|---|
+| Frühere Engine `98aa1ad` (K3 A gegen B, Lauf 4) | −1,76 | −2,95 bis −0,56 |
+| Getesteter Stand `913d504b` (C) | −1,83 | −3,03 bis −0,63 |
+| Gepaarte Veränderung, C minus `98aa1ad` | −0,07 | −0,24 bis +0,09 |
+
+**F1 (primär).** 123 Blöcke, t −3,01, p 0,0032: Rückstand nachgewiesen. Die Untergrenze liegt unter −1,8; ein Rückstand
+von 1,8 Punkten oder mehr ist nicht ausgeschlossen (§4.2, Lesart 2).
+
+**F2 (sekundär).** p 0,38: Eine Veränderung des Budgeteffekts ist nicht nachgewiesen. Eine Veränderung um 1,8 Punkte ist
+in beiden Richtungen deutlich ausgeschlossen.
+
+**Beschreibend.** 75 von 123 Blöcken negativ (61,0 % [51,8 %; 69,6 %], Vorzeichentest p 0,0187). Siege von 5200
+1152 von 2460 (46,8 % [44,8 %; 48,8 %]); als Schwarz −8,51, als Weiß +4,86 Punkte. Je Stellung gewann 5200 beide
+Partien 227-mal, 2600 beide 305-mal (McNemar p 0,0008, nur beschreibend). Im Mittel 369,6 Züge, keine Partie am
+Zuglimit. Korrelation der Blockmittel mit Lauf 4: 0,99.
+
+**Was sich zwischen den Ständen geändert hat.** Die Engine hat sich spielwirksam geändert: Auf C ist `netzZugKontext`
+standardmäßig aktiv, `musterAnkerPass` steht auf 0, und der Harness übergibt den Zugkontext an `getAIMove`. Damit können
+die Ebenen 11 und 12 des Endspiel-Netzes andere Eingaben erhalten; ob das in einer bestimmten Stellung geschieht und die
+Zugwahl ändert, ist nicht untersucht. Auch die Superko-Korrektur betrifft den Spielpfad.
+
+Bei 2164 von 2460 gepaarten Partien (88,0 %) unterschieden sich Endstand oder Zugzahl; bei 296 stimmten beide überein.
+Ob diese 296 Zug für Zug gleich verliefen, ist offen, weil Lauf 4 keine Zuglisten gespeichert hat. Auf Partieebene
+änderte sich also häufig etwas, während der mittlere Budgeteffekt stabil blieb.
+
+**Schlussfolgerung.** Die Änderungen an Engine und Harness haben den Budgetnachteil insgesamt kaum verschoben. Das gilt
+für die 1230 archivierten Stellungen, den Neustart ab Zug 101 und 5200 gegen 2600 im Selbstspiel. Einzelne Änderungen
+können größere, gegenläufige Wirkungen gehabt haben; gemessen ist nur ihre Summe.
+
+Die Ursachenfrage bleibt für C relevant. Ob Baumwiederverwendung, Bewertung oder ein anderer Mechanismus den Rückstand
+trägt, lässt sich aus dieser Wiederholung nicht entscheiden. Die Wurzeldiagnose auf `98aa1ad`
+([`k3-wurzeldiagnose-vorabfestlegung.md`](k3-wurzeldiagnose-vorabfestlegung.md)) ist dafür ein Vergleich: Sie fand
+mögliche Bewertungsfehler in allen drei Schichten (D 4, G 4, S 5); „kein Hinweis“ betraf nur die vorab gesuchte Häufung
+bei Doppelniederlagen, und die Gegenrichtung war eine nachträgliche Auswertung derselben Fuego-Werte. Ob auf C dieselben
+Zugentscheidungen und Mechanismen den Rückstand tragen, ist offen.
