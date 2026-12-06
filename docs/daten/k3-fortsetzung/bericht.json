@@ -1,0 +1,19 @@
+{
+  "gueltig": true,
+  "partien": 1230,
+  "amLimit": 0,
+  "pos": 62,
+  "neg": 61,
+  "gleich": 0,
+  "p": 1,
+  "anteilNegativ95": [
+    0.40456934437693426,
+    0.5875008355557496
+  ],
+  "punkte": 0.4552845528455285,
+  "punkte95": [
+    -1.6231878370282427,
+    2.5337569427192994
+  ],
+  "urteil": "Früher Nachteil von B nicht nachgewiesen."
+}

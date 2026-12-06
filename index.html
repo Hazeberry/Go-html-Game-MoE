@@ -197,6 +197,96 @@ function computeZobrist(board) {
   return hi * 0x200000 + (lo >>> 11);   /* 32 + 21 = 53 Bit, exakt in Number */
 }
 
+/* Superko über die Brettbelegung (docs/korrektur-gruppe2-vorabfestlegung.md §2, Befund 1).
+   Der Hash ist nur Vorfilter: Die Schlüssel oben sind lineare Bilder eines 32-Bit-Zustands
+   (Rang 30), schon sechs Steine ergeben denselben Hash wie das leere Brett. Auch eine bessere
+   Tabelle hätte bei 53 Bit Beziehungen; ob eine Stellung wirklich schon vorkam, entscheidet
+   deshalb erst der Vergleich der Bretter. Die Geschichte führt je Hash die Bretter, size zählt
+   verschiedene Stellungen, has(hash) bleibt der schnelle Vorfilter wie bei einer Hash-Menge. */
+function Stellungsgeschichte() { this._bretter = new Map(); this.size = 0; }
+Stellungsgeschichte.prototype.add = function (hash, brett) {
+  let liste = this._bretter.get(hash);
+  if (!liste) { liste = []; this._bretter.set(hash, liste); }
+  for (const b of liste) if (gleichesBrett(b, brett)) return this;
+  liste.push(Uint8Array.from(brett));
+  this.size++;
+  return this;
+};
+Stellungsgeschichte.prototype.has = function (hash) { return this._bretter.has(hash); };
+Stellungsgeschichte.prototype.kopie = function () {
+  const g = new Stellungsgeschichte();
+  for (const [hash, liste] of this._bretter) g._bretter.set(hash, liste.slice());
+  g.size = this.size;
+  return g;
+};
+Stellungsgeschichte.prototype.enthaelt = function (brett, hash) {
+  const liste = this._bretter.get(hash === undefined ? computeZobrist(brett) : hash);
+  if (liste) for (const b of liste) if (gleichesBrett(b, brett)) return true;
+  return false;
+};
+/* Aus Hashes und Brettern in derselben Reihenfolge; bretter ist ein Array von Brettern oder
+   ein gepacktes Uint8Array (je Stellung BOARD_SIZE Byte, so kommt es im Worker an). */
+Stellungsgeschichte.aus = function (hashes, bretter) {
+  const g = new Stellungsgeschichte();
+  if (typeof bretter === 'string') bretter = bretterAusText(bretter);
+  const gepackt = bretter instanceof Uint8Array;
+  for (let k = 0; k < hashes.length; k++)
+    g.add(hashes[k], gepackt ? bretter.subarray(k * BOARD_SIZE, (k + 1) * BOARD_SIZE) : bretter[k]);
+  return g;
+};
+function gleichesBrett(a, b) {
+  for (let i = 0; i < BOARD_SIZE; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+/* Bretter in Zugfolge für die Worker-Anfrage: eine Kopie, kein Transfer — beim Wechsel
+   data: → blob: geht dieselbe Anfrage ein zweites Mal hinaus (§2 Punkt 4). */
+function packeBretter(bretter) {
+  const aus = new Uint8Array(bretter.length * BOARD_SIZE);
+  for (let k = 0; k < bretter.length; k++) aus.set(bretter[k], k * BOARD_SIZE);
+  return aus;
+}
+/* Bretter in Zugfolge als Text für den Fehlerbericht (reproduktion.histBretter): Ein Brett
+   pro Stellung als Zahlen wäre bei 600 Zügen über 200 KB JSON; der Text trägt das erste Brett
+   ganz (361 Ziffern 0/1/2) und danach je Stellung nur die geänderten Punkte, „Punkt=Farbe“
+   durch Komma getrennt, die Stellungen durch Semikolon. Vorspann „B1“ als Formatkennung.
+   bretterAusText kehrt das exakt um; Stellungsgeschichte.aus nimmt den Text direkt. */
+function bretterAlsText(bretter) {
+  if (!bretter.length) return 'B1';
+  const teile = ['B1', Array.from(bretter[0]).join('')];
+  for (let k = 1; k < bretter.length; k++) {
+    const a = bretter[k - 1], b = bretter[k], d = [];
+    for (let i = 0; i < BOARD_SIZE; i++) if (a[i] !== b[i]) d.push(i + '=' + b[i]);
+    teile.push(d.join(','));
+  }
+  return teile.join(';');
+}
+function bretterAusText(text) {
+  const teile = String(text).split(';');
+  if (teile[0] !== 'B1') throw new Error('histBretter: unbekanntes Format ' + teile[0]);
+  if (teile.length === 1) return [];
+  const erstes = teile[1];
+  if (erstes.length !== BOARD_SIZE || /[^012]/.test(erstes)) throw new Error('histBretter: erstes Brett unlesbar');
+  let b = Uint8Array.from(erstes, c => +c);
+  const aus = [b];
+  for (let k = 2; k < teile.length; k++) {
+    b = Uint8Array.from(b);
+    if (teile[k]) for (const t of teile[k].split(',')) {
+      const m = /^(\d+)=([012])$/.exec(t);
+      if (!m || +m[1] >= BOARD_SIZE) throw new Error('histBretter: Änderung unlesbar ' + t);
+      b[+m[1]] = +m[2];
+    }
+    aus.push(b);
+  }
+  return aus;
+}
+/* Wäre brett eine Wiederholung? Mit Stellungsgeschichte entscheidet die Belegung, mit einer
+   gewöhnlichen Hash-Menge wie bisher der Hash allein (ältere Aufrufer, Auswertungsskripte). */
+function _wiederholt(geschichte, brett) {
+  const z = computeZobrist(brett);
+  if (!geschichte.has(z)) return false;
+  return typeof geschichte.enthaelt === 'function' ? geschichte.enthaelt(brett, z) : true;
+}
+
 const _ffVisited = new Int32Array(BOARD_SIZE);
 let   _ffEpoch   = 0;
 
@@ -2082,6 +2172,8 @@ globalThis.PARAMS = {
      schaden die Muster ohne Vorgabe, im Selbstspiel helfen sie. Kein Default
      geaendert; eine eigene Vorabfestlegung steht aus. */
   musterGewicht:    200,
+  /* Nach einem echten Gegnerpass den Distanzschlüssel wie im Training wählen. */
+  musterAnkerPass:    0,
   /* Muster erst ab dieser Zugzahl (mc >= musterAb), davor zaehlt nur
      evaluateMove. Anlass: In Stufe A der Komponentenmessung lag die KI ohne
      Muster nach Zug 40 nach GNU Gos Schaetzung rund 30 Punkte besser, am
@@ -2138,6 +2230,10 @@ globalThis.PARAMS = {
   endspielNetz:      0.8,
   endspielNetzTop:   4,
   endspielNetzAb:   80,
+  /* Ebene 11 und 12 des Endspiel-Netzes aus der Zugfolge wie in den Lehrdaten: letzter Zug,
+     Zug davor, ein Pass ist leer (docs/korrektur-gruppe2-vorabfestlegung.md §3, Befund 3).
+     0 = altes Verhalten (lastMove und eigenes Gedächtnis der Engine), bitgleich; für A/B. */
+  netzZugKontext:   1,
   /* Adaptives Zeitbudget (Tin/GLM-Vorschlag, stufenlos statt Sprungfunktion).
      Reale Partie zeigte 86% Sim-Rückgang über 156 Züge (317→43) durch
      wachsende floodFill-Kosten auf großen Gruppen — kontinuierlicher Verfall,
@@ -3079,7 +3175,7 @@ function getLegalMoves(board, color, historyHashes, koPoint, hardDeadline) {
     const {captured, undo} = removeDeadGroupsUndoable(_legalScratch, opp, i);
     let legal = true;
     if (captured === 0 && countLiberties(_legalScratch, i, 1) === 0) legal = false;
-    if (legal && (!checkSuperko || !historyHashes.has(computeZobrist(_legalScratch))))
+    if (legal && (!checkSuperko || !_wiederholt(historyHashes, _legalScratch)))
       moves.push({x: xOf(i), y: yOf(i), idx: i});
     applyUndo(_legalScratch, undo);
     _legalScratch[i] = 0;
@@ -3982,7 +4078,7 @@ function musterSchluessel(board, i, color) {
 }
 function musterWert(board, i, color) {
   const T = MUSTER_TABELLE, x0 = xOf(i), y0 = yOf(i);
-  const d = _lastMoveIdx < 0 ? 99
+  const d = _musterOhneAnker || _lastMoveIdx < 0 ? 99
     : Math.max(Math.abs(x0 - xOf(_lastMoveIdx)), Math.abs(y0 - yOf(_lastMoveIdx)));
   const e = d >= 99 ? 'keiner' : d <= 3 ? String(d) : d <= 6 ? '4-6' : 'weit';
   const lin = Math.min(x0, y0, SIZE - 1 - x0, SIZE - 1 - y0) + 1;
@@ -4667,6 +4763,7 @@ function mctsPUCT(board, aiColor, captures, rootScored, koPoint) {
     if (PARAMS.wurzelFrisch >= 1) root = _frischeWurzel(root, rootScored);
   }
   if (!root) root = {N: 0, W: 0, kids: _mctsWurzelKinder(rootScored)};
+  if (_musterAnkerDiagnose) _musterAnkerDiagnose.wurzel = root.kids.map(k => k.idx);
   if (!root.kids.length) return null;
 
   let sims = 0;
@@ -5058,6 +5155,24 @@ const ENDSPIEL_NETZ = {"ebenen":28,"kanaele":32,"schichten":5,"daten":"zuLFPCEjo
 let _enNetz = null;
 /* Der eigene letzte Zug je Farbe (Merkmal „eigener Zug davor“), mit Zugzahl */
 const _enEigen = {1: {idx: -1, mc: -1}, 2: {idx: -1, mc: -1}};
+/* Zugmerkmale aus der Partie (extra.zugKontext), nur während getAIMove gesetzt (Befund 3). */
+let _zugKontext = null;
+/* Messmittel (docs/netz-zugkontext-messung-vorabfestlegung.md §8 Schritt 2): Protokoll der Netzaufrufe, die wirklich
+   rechnen, mit dem Vermerk, ob die beiden Varianten der Ebenen 11 und 12 (aus extra.zugKontext und auf dem alten Weg)
+   verschieden sind, unabhängig davon, welche der Schalter netzZugKontext wählt. null = aus (Standard, auch im Browser);
+   es ändert keinen Zug. _zkDiag ist extra.zugKontext ohne Rücksicht auf den Schalter, nur für dieses Protokoll. */
+let _zkDiag = null, _enProtokoll = null;
+/* endspielNetzProtokoll(true) startet ein leeres Protokoll, (false) schaltet es ab; zurück kommt das bisherige. */
+function endspielNetzProtokoll(an) { const p = _enProtokoll; _enProtokoll = an ? [] : null; return p; }
+
+/* Zuglokaler Anker und optionale Messdaten für docs/muster-anker-pass-vorabfestlegung.md. */
+let _musterOhneAnker = false, _musterGegnerPasste = false, _musterAnkerDiagnose = null, _musterAnkerProtokoll = null;
+function musterAnkerProtokoll(an) {
+  const bisher = _musterAnkerProtokoll;
+  _musterAnkerProtokoll = an ? [] : null;
+  return bisher;
+}
+const _zkPunkt = v => (Number.isInteger(v) && v >= 0 && v < BOARD_SIZE) ? v : -1;
 function endspielNetzMerke(farbe, idx, mc) { _enEigen[farbe] = {idx, mc}; }
 
 function _enLade() {
@@ -5189,8 +5304,19 @@ const _enPuffer = new Uint8Array(28 * 361);
 function endspielNetzWurzel(board, aiColor, mc, scored, koPoint) {
   if (!(PARAMS.endspielNetz > 0) || mc < PARAMS.endspielNetzAb || !_enLade()) return;
   const _tNetz = Date.now();
-  const e = _enEigen[aiColor], vorletzt = e.mc === mc - 2 ? e.idx : -1;
-  _enEbenen(board, aiColor, _lastMoveIdx, vorletzt, koPoint, mc, _enPuffer);
+  /* Mit zugKontext (Befund 3) wie die Lehrdaten: letzter Zug und Zug davor aus der Zugfolge,
+     ein Pass ist leer. Sonst wie bisher: lastMove (beim Pass der eigene Stein) und das
+     Gedächtnis der Engine (leer, wenn sie den eigenen Vorzug nicht selbst gespielt hat). */
+  const zk = _zugKontext, e = _enEigen[aiColor];
+  const letzt = zk ? _zkPunkt(zk.gegnerzug) : _lastMoveIdx;
+  const vorletzt = zk ? _zkPunkt(zk.eigenerVorzug) : (e.mc === mc - 2 ? e.idx : -1);
+  if (_enProtokoll) {
+    const altL = _lastMoveIdx, altV = e.mc === mc - 2 ? e.idx : -1, d = _zkDiag;
+    const neuL = d ? _zkPunkt(d.gegnerzug) : altL, neuV = d ? _zkPunkt(d.eigenerVorzug) : altV;
+    /* f Farbe, v 1 = Varianten verschieden, zk 0 = kein zugKontext übergeben (dann nicht vergleichbar) */
+    _enProtokoll.push({mc, f: aiColor, v: (altL !== neuL || altV !== neuV) ? 1 : 0, zk: d ? 1 : 0});
+  }
+  _enEbenen(board, aiColor, letzt, vorletzt, koPoint, mc, _enPuffer);
   const p = endspielNetzWahrscheinlichkeiten(_enPuffer);
   const K = PARAMS.mctsRootChildren, top = PARAMS.endspielNetzTop;
   if (top > 0 && scored.length > K) {
@@ -5252,14 +5378,27 @@ function getAIMove(board, aiColor, histHashes, captures, mc, diff, reqId, koPoin
   const vp = diff === 'hard' ? passNachGegnerpassPruefung(board, aiColor, captures, extra) : null;
   _kandProt = null;
   _kandOrakel = (diff === 'hard' && extra && extra.kandidatenOrakel) ? extra.kandidatenOrakel : null;   /* Messmittel, docs/kandidaten-orakel.md */
-  if (vp && vp.pass) {
-    r = {type: 'pass', requestId: reqId,
-         info: `Pass — Gegner hat gepasst, Vorsprung ${vp.mit.toFixed(1)}/${vp.nur.toFixed(1)} (Versuchsregel)`};
-  } else {
-    r = _getAIMoveKern(board, aiColor, histHashes, captures, mc, diff, reqId, koPoint, lastMove);
+  _zugKontext = (PARAMS.netzZugKontext >= 1 && extra && extra.zugKontext) ? extra.zugKontext : null;   /* Befund 3 */
+  _zkDiag = (extra && extra.zugKontext) || null;                                                         /* Messmittel */
+  _musterGegnerPasste = extra?.gegnerPasste === true;
+  _musterOhneAnker = PARAMS.musterAnkerPass >= 1 && _musterGegnerPasste;
+  _musterAnkerDiagnose = extra?.musterAnkerDiagnose || null;
+  try {
+    if (vp && vp.pass) {
+      r = {type: 'pass', requestId: reqId,
+           info: `Pass — Gegner hat gepasst, Vorsprung ${vp.mit.toFixed(1)}/${vp.nur.toFixed(1)} (Versuchsregel)`};
+    } else {
+      r = _getAIMoveKern(board, aiColor, histHashes, captures, mc, diff, reqId, koPoint, lastMove);
+    }
+    if (vp) r.versuch = vp;
+  } finally {
+    _kandOrakel = null;
+    _zugKontext = null;
+    _zkDiag = null;
+    _musterGegnerPasste = false;
+    _musterOhneAnker = false;
+    _musterAnkerDiagnose = null;
   }
-  if (vp) r.versuch = vp;
-  _kandOrakel = null;
   _zeit.tEnde = Date.now();
   endspielNetzMerke(aiColor, r && r.type === 'stone' ? r.y * 19 + r.x : -1, mc);
   return r;
@@ -5267,7 +5406,9 @@ function getAIMove(board, aiColor, histHashes, captures, mc, diff, reqId, koPoin
 
 function _getAIMoveKern(board, aiColor, histHashes, captures, mc, diff, reqId, koPoint, lastMove) {
   _lastMoveIdx = (lastMove === undefined || lastMove === null) ? -1 : lastMove;
-  const hs = new Set(histHashes);
+  /* Eine Stellungsgeschichte (Befund 1) bleibt erhalten; aus einem Array oder einer Menge wird
+     wie bisher eine Hash-Menge. */
+  const hs = (histHashes && typeof histHashes.enthaelt === 'function') ? histHashes : new Set(histHashes);
   let legal = getLegalMoves(board, aiColor, hs, koPoint);
   if (!legal.length) return {type:'pass', requestId:reqId};
   /* Benson-Zugfilter: Züge, deren Stein beweisbar tot geboren würde,
@@ -5330,6 +5471,9 @@ function _getAIMoveKern(board, aiColor, histHashes, captures, mc, diff, reqId, k
      ab Zug PARAMS.musterAb. */
   let mg = mc >= PARAMS.musterAb ? PARAMS.musterGewicht : 0;
   if (PARAMS.vorgabeSteine < 2) mg *= PARAMS.musterOhneVorgabe * (aiColor === 2 ? PARAMS.musterWeissOhneVorgabe : 1);
+  if (_musterAnkerProtokoll && mg > 0) {
+    _musterAnkerProtokoll.push({mc, f: aiColor, v: Number(_musterGegnerPasste && _lastMoveIdx >= 0)});
+  }
   const scored = legal.map(m => ({m, score: evaluateMove(board, m.idx, aiColor, mc, empty)
     + (mg > 0 ? mg * musterWert(board, m.idx, aiColor) : 0)}));
   scored.sort((a,b) => b.score - a.score);
@@ -5427,6 +5571,10 @@ function _getAIMoveKern(board, aiColor, histHashes, captures, mc, diff, reqId, k
     (mc > 80  && best < PARAMS.passMinMc80)  ||
     (mc > 120 && best < PARAMS.passMinMc120)  ||
     (best < PARAMS.passMinMc150 && mc > 150);
+  if (_musterAnkerDiagnose) {
+    _musterAnkerDiagnose.rangliste = scored.map(s => ({i: s.m.idx, score: s.score}));
+    _musterAnkerDiagnose.passpruefung = wantsToPass;
+  }
 
   /* Die Einflusskarte ist farbneutral und die Stellung bis hierher
      unveraendert: der Pass-Check unten bewertet die Gegnerzuege mit derselben
@@ -5646,6 +5794,10 @@ const state = {
      daraus neu. Vorher nahm undo() nur die letzten 50 Undo-Einträge, und
      ältere Stellungen fielen aus der Superko-Prüfung. */
   hashListe: [computeZobrist(createBoard())],
+  /* Die Bretter zur hashListe, in derselben Folge, und die Stellungsgeschichte daraus: Superko
+     entscheidet über die Belegung, nicht über den Hash (Befund 1, korrektur-gruppe2 §2). */
+  brettListe: [createBoard()],
+  stellungen: new Stellungsgeschichte().add(computeZobrist(createBoard()), createBoard()),
   currentHash: computeZobrist(createBoard()),
   consecutivePasses: 0, moveCount: 0, gameOver: false, log: [], lastMove: null,
   koPoint: null,                          // Fix 7: 1-Ply-Ko-Punkt (Index oder null)
@@ -5707,7 +5859,9 @@ function undo() {
   if (globalThis.policyNet && policyNet._trained)
     state.log.push('! Partie ist bereits gelernt — die Fortsetzung geht nicht ins Training.');
   state.hashListe.length = prev.hashLen;
+  state.brettListe.length = prev.hashLen;
   state.boardHistory = new Set(state.hashListe);
+  state.stellungen = Stellungsgeschichte.aus(state.hashListe, state.brettListe);
   if (globalThis.policyNet && policyNet._gameBuffer && policyNet._gameBuffer.length > prev.netBufLen)
     policyNet._gameBuffer.length = prev.netBufLen;
   /* Eine Aufgabe der KI hat keinen eigenen Undo-Eintrag; wer danach
@@ -5735,10 +5889,11 @@ function placeStone(x, y) {
     if (liberties.length === 0) return {ok:false,reason:'Suizid verboten.'};
   }
   const newHash = computeZobrist(test);
-  if (state.boardHistory.has(newHash)) return {ok:false,reason:'Superko verboten.'};
+  if (_wiederholt(state.stellungen, test)) return {ok:false,reason:'Superko verboten.'};
   saveUndoState();
   state.board = test; state.captures[state.currentPlayer] += cap;
   state.currentHash = newHash; state.boardHistory.add(newHash); state.hashListe.push(newHash);
+  state.brettListe.push(cloneBoard(test)); state.stellungen.add(newHash, test);
   state.consecutivePasses = 0; state.moveCount++;
   state.lastMove = i; pendingTouch = null;
   /* Fix 7: Ko-Punkt setzen — genau 1 Stein geschlagen, schlagender Stein ist
@@ -5795,6 +5950,7 @@ function resetGame() {
   Object.assign(state, {
     board: eb, currentPlayer: 1, captures: {1:0,2:0},
     boardHistory: new Set([eh]), hashListe: [eh], currentHash: eh,
+    brettListe: [cloneBoard(eb)], stellungen: new Stellungsgeschichte().add(eh, eb),
     consecutivePasses: 0, moveCount: 0, gameOver: false, lastMove: null,
     koPoint: null,                         // Fix 7
     sgfMoves: [],
@@ -5929,7 +6085,10 @@ function applyAIResult(result, reqId, netInp, netPriors, netHidden) {
      fallbackToMainThread macht es an derselben Stelle bereits richtig. */
   if (!result || reqId !== state.aiRequestId) return;
   if (state.gameOver || state.currentPlayer !== state.aiColor) {
-    state.aiThinking = false; updateAIStatus(); return;
+    /* Auch „Rückgängig“ neu setzen: Wer die KI-Farbe während der Rechnung
+       wechselt, ist danach selbst am Zug; die Schaltfläche stand wegen
+       aiThinking auf gesperrt und blieb es, obwohl ein Undo-Eintrag da ist. */
+    state.aiThinking = false; updateAIStatus(); updateUndoButton(); return;
   }
   if (result.type === 'stone') {
     const r = placeStone(result.x, result.y);
@@ -6037,7 +6196,7 @@ function buildWorkerSource() {
             blendWeight: d.netBlend
           };
         }
-        const histSet = new Set(d.histHashes);
+        const histSet = d.histBretter ? Stellungsgeschichte.aus(d.histHashes, d.histBretter) : new Set(d.histHashes);
         const result = getAIMove(
           new Uint8Array(d.board), d.aiColor, histSet,
           d.captures, d.mc, 'hard', d.reqId,
@@ -6075,7 +6234,16 @@ function cleanupWorker() {
 /* Angaben für die Versuchsregel „Pass nach Gegnerpass“: hat der Gegner gerade
    gepasst, in welcher Wertung wird gespielt */
 function passExtra() {
-  return {gegnerPasste: state.consecutivePasses >= 1, wertung: state.scoringMode, komi: KOMI};
+  return {gegnerPasste: state.consecutivePasses >= 1, wertung: state.scoringMode, komi: KOMI,
+          zugKontext: zugKontext()};
+}
+/* Letzter Zug und Zug davor aus der Zugfolge, ein Pass ist -1: so belegen die Lehrdaten die
+   Ebenen 11 und 12 des Endspiel-Netzes (Befund 3, korrektur-gruppe2 §3). lastMove bleibt der
+   letzte gesetzte Stein für Anzeige und Lokalitätsterm. */
+function zugKontext() {
+  const z = state.sgfMoves, n = z.length;
+  const punkt = m => (!m || m.pass) ? -1 : idx(m.x, m.y);
+  return {gegnerzug: punkt(z[n - 1]), eigenerVorzug: punkt(z[n - 2])};
 }
 
 function fallbackToMainThread(reqId, netInp, netPriors, netHidden) {
@@ -6089,7 +6257,7 @@ function fallbackToMainThread(reqId, netInp, netPriors, netHidden) {
     let r;
     try {
       r = getAIMove(state.board, state.aiColor,
-        Array.from(state.boardHistory), {...state.captures},
+        state.stellungen, {...state.captures},
         state.moveCount, 'hard', reqId,
         state.koPoint, state.lastMove, passExtra());      /* Fix 7 + Lokalitätsterm + Versuchsregel */
       r.zeiten = zeitenLesen();
@@ -6240,7 +6408,11 @@ function triggerAIMove() {
     state.lastAIRequest = {
       board:      Array.from(state.board),
       aiColor:    state.aiColor,
-      histHashes: Array.from(state.boardHistory),
+      /* Hashes in Zugfolge und die Bretter dazu als Text: Aus der Hash-Menge allein
+         wäre eine Kollision wie S7 nach B16 … N19 nachgestellt wieder Superko
+         (korrektur-gruppe2 §2). Nachstellen: Stellungsgeschichte.aus(histHashes, histBretter). */
+      histHashes: state.hashListe.slice(),
+      histBretter: bretterAlsText(state.brettListe),
       captures:   {...state.captures},
       mc:         state.moveCount,
       reqId,                                 /* BR-1: der echte Request hat sie */
@@ -6286,7 +6458,10 @@ function triggerAIMove() {
       const anfrage = {
         board:    Array.from(state.board),
         aiColor:  state.aiColor,
-        histHashes: Array.from(state.boardHistory),
+        /* Hashes in Zugfolge und die Bretter dazu, gepackt; kein Transfer, die Anfrage
+           geht beim Wechsel data: → blob: ein zweites Mal hinaus (korrektur-gruppe2 §2). */
+        histHashes: state.hashListe.slice(),
+        histBretter: packeBretter(state.brettListe),
         captures: {...state.captures},
         mc:       state.moveCount,
         reqId,
@@ -6338,7 +6513,9 @@ function triggerAIMove() {
     setTimeout(() => {
       if (reqId !== state.aiRequestId) return;
       if (state.gameOver || state.currentPlayer !== state.aiColor) {
-        state.aiThinking = false; updateAIStatus(); return;
+        /* Befund 5 auf Leicht/Mittel (docs/korrektur-gruppe3-vorabfestlegung.md §2): nach einem
+           Farbwechsel während der Rechnung ist der Mensch am Zug; „Rückgängig“ wieder freigeben. */
+        state.aiThinking = false; updateAIStatus(); updateUndoButton(); return;
       }
       /* Diagnose auch auf Leicht/Mittel: bisher hingen Zeitmessung und
          Reproduktions-Snapshot am Hard-Zweig, dadurch waren in Bug-Reports
@@ -6349,7 +6526,8 @@ function triggerAIMove() {
       state.lastAIRequest = {
         board:      Array.from(state.board),
         aiColor:    state.aiColor,
-        histHashes: Array.from(state.boardHistory),
+        histHashes: state.hashListe.slice(),   /* wie oben, korrektur-gruppe2 §2 */
+        histBretter: bretterAlsText(state.brettListe),
         captures:   {...state.captures},
         mc:         state.moveCount,
         reqId,                               /* BR-1, wie oben */
@@ -6371,7 +6549,7 @@ function triggerAIMove() {
       let r;
       try {
         r = getAIMove(state.board, state.aiColor,
-          Array.from(state.boardHistory), {...state.captures},
+          state.stellungen, {...state.captures},
           state.moveCount, state.aiDifficulty, reqId,
           state.koPoint, state.lastMove, passExtra());      /* Fix 7 + Lokalitätsterm + Versuchsregel */
         r.zeiten = zeitenLesen();
@@ -6454,7 +6632,7 @@ function findAnyLegalMove(color) {
     if (state.koPoint !== null && i === state.koPoint) continue;   /* Fix 7 */
     const test = cloneBoard(state.board); test[i] = color;
     const cap = removeDeadGroups(test, opp, i);
-    if (cap > 0 && !state.boardHistory.has(computeZobrist(test)))
+    if (cap > 0 && !_wiederholt(state.stellungen, test))
       return {x: xOf(i), y: yOf(i)};
   }
   for (let i = 0; i < BOARD_SIZE; i++) {
@@ -6466,7 +6644,7 @@ function findAnyLegalMove(color) {
     /* Kein eigenes Auge füllen: lieber passen (null) als die eigene Gruppe
        umbringen. */
     if (cap === 0 && fuelltEigenesAuge(state.board, i, color)) continue;
-    if (!state.boardHistory.has(computeZobrist(test)))
+    if (!_wiederholt(state.stellungen, test))
       return {x: xOf(i), y: yOf(i)};
   }
   return null;
@@ -6912,7 +7090,7 @@ document.getElementById('btn-copy-log').addEventListener('click', () => {
    - zugprotokoll: die menschenlesbare Zugliste (wie 📋)
    - kiDiagnose:   pro KI-Zug Sims/Q aus info, echte Dauer vs. Budget, ms/Sim
    - brett:        ASCII-Brett des AKTUELLEN Zustands (X=Schwarz, O=Weiß)
-   - reproduktion: der letzte Worker-Request (Brett, Historie-Hashes,
+   - reproduktion: der letzte Worker-Request (Brett, Historie-Hashes und -Bretter,
      Gefangene, Ko-Punkt, reqId, extra, PARAMS) — getAIMove damit füttern
      reproduziert den Zug, bei dem es geklemmt hat. Genau das fehlte beim nicht
      reproduzierbaren Hänger nach Zug 185.

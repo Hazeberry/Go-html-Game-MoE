@@ -1,0 +1,225 @@
+# Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+name: K3 – A gegen B ab Zug 100
+run-name: K3 A gegen B · ${{ inputs.auftrag }}${{ inputs.auftrag == 'bericht' && format(' · {0}', inputs.laeufe) || '' }}
+
+# Manueller Lauf aus docs/k3-a-gegen-b-vorabfestlegung.md: alle 1230 archivierten Stellungen nach Zug 100, je zwei
+# Fortsetzungen mit getauschten Rollen (5200 gegen 2600), Engine von 98aa1ad (über ihren SHA-256 gebunden).
+#
+# Aufträge (je einer pro Start):
+#   teil-1   Gruppen 0 bis 204 und die Kontrolle (Block 0, Paar 1 mit 2600 gegen 2600, alte Seeds)
+#   teil-2   Gruppen 205 bis 409
+#   teil-3   Gruppen 410 bis 614
+#   bericht  braucht die Run-IDs der drei Teil-Läufe (Eingabe laeufe, „id1,id2,id3“). Verlangt je genau einen Lauf
+#            teil-1, teil-2 und teil-3 dieses Workflows, abgeschlossen, mit demselben Commit wie der Bericht selbst;
+#            sonst bricht er vor dem Einsammeln ab. Sammelt nur die Artefakte dieser drei Läufe, prüft ihre
+#            Prüfsummen, schreibt Bericht, Einzelwerte und Kontrolle auf ergebnisse/k3-a-gegen-b-lauf<N>;
+#            ist der Lauf ungültig (KEIN URTEIL), wird der Job nach dem Sichern rot.
+# Eine Gruppe sind zwei Stellungen mit je beiden Rollen, also vier Partien. Ein technischer Abbruch wird höchstens
+# einmal identisch wiederholt (Re-run der fehlgeschlagenen Jobs im selben Lauf); der Bericht nennt Wiederholungen.
+on:
+  workflow_dispatch:
+    inputs:
+      auftrag:
+        description: 'teil-1, teil-2, teil-3 oder bericht'
+        required: true
+        type: choice
+        options: [teil-1, teil-2, teil-3, bericht]
+      laeufe:
+        description: 'Nur für bericht: Run-IDs der drei Teil-Läufe, durch Komma getrennt'
+        required: false
+        type: string
+        default: ''
+
+concurrency:
+  group: k3-a-gegen-b-${{ inputs.auftrag }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  ENGINE_COMMIT: 98aa1ad586c9de23f64ca76c26af1d7b199b7b3a
+  FORTSETZUNG_ZIP: docs/daten/k3-fortsetzung/k3-fortsetzung.zip
+
+# Ubuntu 24.04 wie alle Messungen.
+jobs:
+  plan:
+    if: inputs.auftrag != 'bericht'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      gruppen: ${{ steps.plan.outputs.gruppen }}
+    steps:
+      - name: Gruppen des Teils
+        id: plan
+        env:
+          AUFTRAG: ${{ inputs.auftrag }}
+        run: |
+          set -euo pipefail
+          case "$AUFTRAG" in
+            teil-1) von=0;   bis=204 ;;
+            teil-2) von=205; bis=409 ;;
+            teil-3) von=410; bis=614 ;;
+            *) echo "::error::Auftrag $AUFTRAG"; exit 1 ;;
+          esac
+          echo "gruppen=$(seq "$von" "$bis" | jq -sc .)" >> "$GITHUB_OUTPUT"
+
+  spielen:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        gruppe: ${{ fromJSON(needs.plan.outputs.gruppen) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Vier Fortsetzungen (zwei Stellungen, je beide Rollen)
+        env:
+          GRUPPE: ${{ matrix.gruppe }}
+        run: |
+          git show "$ENGINE_COMMIT:index.html" > "$RUNNER_TEMP/engine.html"
+          node auswertung/k3-a-gegen-b.js lauf daten "$GRUPPE" "$RUNNER_TEMP/engine.html"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: k3-a-gegen-b-gruppe-${{ matrix.gruppe }}
+          path: daten/gruppe-${{ matrix.gruppe }}.json
+          if-no-files-found: error
+          overwrite: true
+
+  kontrolle:
+    if: inputs.auftrag == 'teil-1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Block 0, Paar 1 mit 2600 gegen 2600 und den alten Seeds
+        run: |
+          git show "$ENGINE_COMMIT:index.html" > "$RUNNER_TEMP/engine.html"
+          node auswertung/k3-a-gegen-b.js kontrolle daten "$RUNNER_TEMP/engine.html"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: k3-a-gegen-b-kontrolle
+          path: daten/kontrolle.json
+          if-no-files-found: error
+          overwrite: true
+
+  bericht:
+    if: inputs.auftrag == 'bericht'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    # Nur dieser Job schreibt ins Repo, und nur auf einen neuen Branch.
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Die drei Teil-Läufe prüfen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LAEUFE: ${{ inputs.laeufe }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$LAEUFE" =~ ^[0-9]+,[0-9]+,[0-9]+$ ]]; then
+            echo "::error::laeufe muss drei Run-IDs enthalten (id1,id2,id3), war: '$LAEUFE'"; exit 1
+          fi
+          mkdir -p daten
+          : > daten/laeufe.tsv
+          IFS=, read -r -a ids <<< "$LAEUFE"
+          for lauf in "${ids[@]}"; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$lauf" \
+              --jq '[.id, .run_attempt, .display_title, .head_sha, .path, .event, .status] | @tsv' >> "$RUNNER_TEMP/info"
+          done
+          fehler=0
+          while IFS=$'\t' read -r id versuch titel sha pfad ereignis status; do
+            [ "$pfad" = ".github/workflows/k3-a-gegen-b.yml" ] || { echo "::error::Lauf $id gehört zu $pfad"; fehler=1; }
+            [ "$ereignis" = "workflow_dispatch" ] || { echo "::error::Lauf $id: Ereignis $ereignis"; fehler=1; }
+            [ "$status" = "completed" ] || { echo "::error::Lauf $id ist nicht abgeschlossen ($status)"; fehler=1; }
+            [ "$sha" = "$GITHUB_SHA" ] || { echo "::error::Lauf $id lief auf $sha, der Bericht auf $GITHUB_SHA"; fehler=1; }
+            printf '%s\t%s\t%s\t%s\n' "$id" "$versuch" "$titel" "$sha" >> daten/laeufe.tsv
+          done < "$RUNNER_TEMP/info"
+          teile=$(cut -f3 daten/laeufe.tsv | sed -E 's/.*· (teil-[123])$/\1/' | sort | paste -sd,)
+          [ "$teile" = "teil-1,teil-2,teil-3" ] || { echo "::error::Teile der Läufe: $teile statt teil-1,teil-2,teil-3"; fehler=1; }
+          [ "$fehler" = 0 ] || exit 1
+          cat daten/laeufe.tsv >> "$GITHUB_STEP_SUMMARY"
+      - name: Artefakte der drei Läufe einsammeln und prüfen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          : > daten/doppelt.txt
+          while IFS=$'\t' read -r lauf versuch titel sha; do
+            aseite=1
+            while :; do
+              gh api "repos/$GITHUB_REPOSITORY/actions/runs/$lauf/artifacts?per_page=100&page=$aseite" \
+                --jq '.artifacts[] | select(.expired == false and (.name | test("^k3-a-gegen-b-(gruppe-[0-9]+|kontrolle)$"))) | [.id, .name, .digest] | @tsv' \
+                > "$RUNNER_TEMP/artefakte"
+              [ -s "$RUNNER_TEMP/artefakte" ] || break
+              while IFS=$'\t' read -r id name digest; do
+                datei="${name#k3-a-gegen-b-}.json"
+                gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/a.zip"
+                ist="sha256:$(sha256sum "$RUNNER_TEMP/a.zip" | cut -d' ' -f1)"
+                if [ "$ist" != "$digest" ]; then echo "::error::Prüfsumme von $name ($id): $ist statt $digest"; exit 1; fi
+                if [ -f "daten/$datei" ]; then echo "$name" >> daten/doppelt.txt; continue; fi
+                unzip -p "$RUNNER_TEMP/a.zip" "$datei" > "daten/$datei"
+              done < "$RUNNER_TEMP/artefakte"
+              aseite=$((aseite + 1))
+            done
+          done < daten/laeufe.tsv
+          echo "$(ls daten/gruppe-*.json 2>/dev/null | wc -l) Gruppen eingesammelt" >> "$GITHUB_STEP_SUMMARY"
+      - name: Bericht
+        id: bericht
+        run: |
+          status=0
+          mkdir -p "$RUNNER_TEMP/alt"
+          unzip -q "$FORTSETZUNG_ZIP" 'daten/*' -d "$RUNNER_TEMP/alt"
+          node auswertung/k3-a-gegen-b.js bericht daten --aus ergebnisse --commit "$GITHUB_SHA" \
+            --kontrolle-alt "$RUNNER_TEMP/alt/daten/block-0-paar-1.json" \
+            --fortsetzung-alt "$RUNNER_TEMP/alt/daten" || status=$?
+          mkdir -p ergebnisse
+          tar -czf ergebnisse/rohdaten.tar.gz daten
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+      - name: Ergebnisbranch
+        env:
+          LAUF: ${{ github.run_number }}
+          LAUF_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          zweig="ergebnisse/k3-a-gegen-b-lauf${LAUF}"
+          ziel="docs/daten/k3-a-gegen-b/lauf${LAUF}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$zweig"
+          mkdir -p "$ziel"
+          cp -r ergebnisse/. "$ziel/"
+          git add "$ziel"
+          git commit -q -m "K3 A gegen B: Ergebnisse von Lauf ${LAUF}" \
+                     -m "Workflow-Lauf ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${LAUF_ID}"
+          git push origin "$zweig"
+          echo "Ergebnisse auf Branch \`$zweig\` unter \`$ziel\`" >> "$GITHUB_STEP_SUMMARY"
+          [ -f ergebnisse/bericht.md ] && cat ergebnisse/bericht.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Gültigkeit
+        env:
+          STATUS: ${{ steps.bericht.outputs.status }}
+        run: |
+          if [ "$STATUS" != 0 ]; then echo "::error::KEIN URTEIL (Bericht Exit $STATUS, Gründe in bericht.md)"; exit 1; fi

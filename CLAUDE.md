@@ -42,6 +42,11 @@ Statusmeldungen kurz. Lizenz: PolyForm Noncommercial 1.0.0.
   gehört zusätzlich in `GNUGO_SUITEN` in `tests/run.js`. Ein übersprungener Test nennt seinen Grund
   (`{skip: 'Grund'}`); `REQUIRE_BROWSER=1` und `REQUIRE_GNUGO=1` machen ein fehlendes Programm zum
   Fehlschlag, in CI sind beide gesetzt.
+- Berichtstests der Messwerkzeuge prüfen an der `index.html` ihres Messstands (`MESSSTAND` und
+  `engineDatei` in `tests/rahmen.js`, per `git show`), nicht an der Arbeitskopie; die Prüfsummen in
+  den Werkzeugen bleiben die gemessenen. `REQUIRE_GIT_ENGINE=1` (im Node-Job gesetzt, volle Historie)
+  macht ein fehlendes Git-Objekt zum Fehlschlag. Eval-Berichte verlangen `--commit` und prüfen ihn an
+  jedem Teillauf (`docs/korrektur-gruppe2-vorabfestlegung.md` §5).
 - `tests/rahmen.js` schneidet die `<script>`-Blöcke aus `index.html` und reicht eine feste Liste
   interner Namen heraus. **Neue interne Funktionen, die ein Test braucht, dort ergänzen.**
 - Browser-Tests laufen mit Playwright (Chromium ist vorinstalliert).

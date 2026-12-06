@@ -21,8 +21,20 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const {test, pruefe, pruefeGleich, pruefeNah, laufeTests} = require('./rahmen');
+const {test, pruefe, pruefeGleich, pruefeNah, laufeTests, MESSSTAND, engineOderSkip} = require('./rahmen');
 const W = require('../auswertung/eval-streuung-vielfalt.js');
+
+/* Geprüft wird an der Engine-Datei des Messstands (6b1332d), nicht an der index.html des Arbeitsstands
+   (docs/korrektur-gruppe2-vorabfestlegung.md §5). Fehlt sie, überspringt die Datei mit Grund. */
+const COMMIT = MESSSTAND.vielfalt;
+const ANDERER_COMMIT = 'c75676396bc1841ad452cdf3840e71b2a057afd0';
+const E = engineOderSkip(COMMIT);
+if (E.skip) {
+  test('Engine-Datei des Messstands', () => E);
+  laufeTests('Bericht der Vielfaltsmessung (eval-streuung-vielfalt.js)').then(ok => process.exit(ok ? 0 : 1));
+  return;
+}
+const ENGINE = E.datei;
 
 const SEEDS = [20261201, 20261202, 20261203, 20261204, 20261205,
                20261206, 20261207, 20261208, 20261209, 20261210];
@@ -55,14 +67,17 @@ function block(seed, streuung, opt = {}) {
   const sB = opt.specB || specV(streuung);
   return {name: `ab-${N}p-seed${seed}.json`, jsonPfad: `x/${seed}.json`, rohPfad: 'x', logPfad: 'x',
           daten: {partien, konfig: {A: sA, B: sB, komi: 7.5, seed, modus: 'standard',
-                                    dauerMin: 15, abgeschlossen: opt.abgeschlossen !== false}},
+                                    dauerMin: 15, abgeschlossen: opt.abgeschlossen !== false,
+                                    commit: opt.commitFuer && opt.commitFuer(seed, streuung) !== undefined
+                                      ? opt.commitFuer(seed, streuung) : COMMIT}},
           roh, anomalien: opt.anomalien === undefined ? 0 : opt.anomalien};
 }
 
 const argumente = (opt = {}) => ({
   teile: [], seeds: opt.seeds === undefined ? SEEDS : opt.seeds,
   partienJeBlock: opt.partienJeBlock === undefined ? N : opt.partienJeBlock,
-  streuungV1: 1, streuungV0: 0, markdown: false, html: opt.html || 'index.html'
+  streuungV1: 1, streuungV0: 0, markdown: false, html: opt.html || ENGINE,
+  commit: opt.commit === undefined ? COMMIT : opt.commit
 });
 
 /* Beide Arme, je zehn Blöcke. gleicheErsteV0/V1: wie viele Partien je Block gleich eröffnen. */
@@ -169,14 +184,26 @@ test('Regel 5: Zugereignisse müssen zur Zugzahl passen', () => {
 
 test('Regel 6: geänderter Engine-Block', () => {
   const d = tmpdir(), p = path.join(d, 'index-geaendert.html');
-  const h = fs.readFileSync('index.html', 'utf8');
+  const h = fs.readFileSync(ENGINE, 'utf8');
   const anker = 'evalStreuung:    1.00,';
   pruefe(h.includes(anker), 'Anker gefunden');
   fs.writeFileSync(p, h.replace(anker, 'evalStreuung:    1.01,'));
   const g = lauf({html: p, gleicheErsteV0: 10}).gruende;
   pruefe(g.some(x => x.startsWith('Regel 6') && x.includes('worker-ai')), 'Regel 6: ' + g.join(' | '));
-  const ist = W.blocksummen('index.html');
+  const ist = W.blocksummen(ENGINE);
   for (const [b, soll] of Object.entries(W.BLOCKSUMMEN)) pruefeGleich(ist[b], soll, 'Blocksumme ' + b);
+});
+
+test('Regel 6: ein Teillauf auf einem anderen Commit ergibt KEIN URTEIL, auch bei richtiger Engine-Datei', () => {
+  /* Hazeberrys Gegenprobe (Korrektur Gruppe 2, §5 Punkt 3): gültige Daten, ein konfig.commit ausgetauscht. */
+  const g = lauf({gleicheErsteV0: 10, commitFuer: (seed, v) => (seed === SEEDS[3] && v === 0 ? ANDERER_COMMIT : undefined)}).gruende;
+  pruefe(g.some(x => x.startsWith('Regel 6') && x.includes(String(SEEDS[3])) && x.includes('c75676396bc1')),
+    'Regel 6 nennt den Block mit anderem Commit: ' + g.join(' | '));
+  pruefe(lauf({gleicheErsteV0: 10, commit: null}).gruende.some(x => x.startsWith('Regel 6') && x.includes('--commit')),
+    'ohne --commit KEIN URTEIL');
+  pruefe(lauf({gleicheErsteV0: 10, commitFuer: () => null}).gruende.some(x => x.includes('unbekanntem Commit')),
+    'Blöcke ohne Commit kippen');
+  pruefeGleich(lauf({gleicheErsteV0: 10}).gruende.length, 0, 'der unveränderte Satz bleibt gültig');
 });
 
 test('Regel 7: Anomalien über 2 Prozent, und fehlendes Log', () => {

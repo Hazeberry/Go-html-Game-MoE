@@ -35,10 +35,17 @@
    unterscheidet die Arme nicht (LABEL ist 30p-seed<N>-run<M> für beide gleich geformt). Gelesen
    wird evalStreuung aus konfig.A und konfig.B des Teillaufs.
 
+   Engine je Teillauf (docs/korrektur-gruppe2-vorabfestlegung.md §5 Punkt 3): --commit nennt den
+   festgelegten Commit (volle SHA), jeder Teillauf muss in konfig.commit genau ihn tragen, sonst
+   KEIN URTEIL. --html ist die index.html dieses Commits (git show <Commit>:index.html); ihre
+   Blockprüfsummen prüft Regel 6. Erst beides zusammen belegt, dass jeder Teillauf auf dem
+   dokumentierten Stand lief: die Datei allein bestätigt nur sich selbst.
+
    Aufruf:
      node auswertung/eval-streuung-vielfalt.js --partien-je-block 30 \
           --seeds 20261201,...,20261210 --streuung-v1 1 --streuung-v0 0 \
-          --teil t.json,t.jsonl,t.log  --teil ...  [--markdown] [--html index.html] */
+          --commit <volle SHA des Messstands> --html engine.html \
+          --teil t.json,t.jsonl,t.log  --teil ...  [--markdown] */
 'use strict';
 const fs = require('fs');
 const crypto = require('crypto');
@@ -61,7 +68,7 @@ const paare = n => n * (n - 1) / 2;
 
 function argumente(argv) {
   const a = {teile: [], seeds: null, partienJeBlock: 30, streuungV1: 1, streuungV0: 0,
-             markdown: false, html: 'index.html'};
+             commit: null, markdown: false, html: 'index.html'};
   for (let i = 2; i < argv.length; i++) {
     const k = argv[i], v = argv[i + 1];
     switch (k) {
@@ -71,6 +78,7 @@ function argumente(argv) {
       case '--streuung-v1': a.streuungV1 = Number(v); i++; break;
       case '--streuung-v0': a.streuungV0 = Number(v); i++; break;
       case '--html': a.html = v; i++; break;
+      case '--commit': a.commit = v; i++; break;
       case '--markdown': a.markdown = true; break;
       case '--help': console.log(fs.readFileSync(__filename, 'utf8').split('*/')[0]
         .replace(/^\/\*+[^\n]*\n/, '')); process.exit(0);
@@ -146,7 +154,7 @@ function liesTeile(a) {
 function blockMasse(t) {
   const k = t.daten.konfig || {};
   const A = spec(k.A), B = spec(k.B);
-  const b = {name: t.name, seed: k.seed, specA: k.A, specB: k.B,
+  const b = {name: t.name, seed: k.seed, commit: k.commit || null, specA: k.A, specB: k.B,
              streuungA: A.evalStreuung, streuungB: B.evalStreuung,
              gleicheSeiten: k.A === k.B, abgeschlossen: !!k.abgeschlossen,
              partien: Array.isArray(t.daten.partien) ? t.daten.partien.length : 0,
@@ -252,6 +260,16 @@ function pruefeGueltigkeit(a, bloecke) {
     const ohne = o => { const c = {...spec(o)}; delete c.evalStreuung; return JSON.stringify(Object.entries(c).sort()); };
     if (ohne(x[0].specA) !== ohne(y[0].specA))
       g.push('Regel 3: die beiden Arme unterscheiden sich ausserhalb von evalStreuung.');
+  }
+  /* Regel 6, Teil 1 — jeder Teillauf auf dem festgelegten Commit (§5 Punkt 3 der Korrektur Gruppe 2):
+     die Datei aus --html bestätigt nur sich selbst. */
+  if (!a.commit || !/^[0-9a-f]{40}$/.test(a.commit))
+    g.push('Regel 6: Der festgelegte Commit ist nicht als volle SHA angegeben (--commit). '
+      + 'Ohne ihn ist nicht belegt, dass alle Teilläufe auf dem dokumentierten Stand liefen.');
+  else for (const b of bloecke) {
+    if (b.commit !== a.commit)
+      g.push(`Regel 6: ${b.name} lief auf ${b.commit ? String(b.commit).slice(0, 12) : 'unbekanntem Commit'}, `
+        + `festgelegt ist ${a.commit.slice(0, 12)}.`);
   }
   try {
     const ist = blocksummen(a.html);
