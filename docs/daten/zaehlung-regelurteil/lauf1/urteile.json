@@ -1,0 +1,1230 @@
+{
+ "commit": "a61c478e5062cc69d07e1ebb73fd0ab563cff525",
+ "ergebnisSha256": "28a0c43b45597bac04bd37512a7e9a8ba134265d5408533d1edfa3bc271d7b8a",
+ "gueltig": true,
+ "gruende": [],
+ "urteile": [
+  {
+   "schluessel": "alte PWA|m1.jsonl.gz|26|335",
+   "wo": "anfang",
+   "punkte": [
+    "S19",
+    "T19",
+    "S18",
+    "T18",
+    "S17",
+    "T17",
+    "S16",
+    "T16"
+   ],
+   "rand": "W",
+   "klassen": [
+    "D-B"
+   ],
+   "kat": "A",
+   "z0": [
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ],
+   "z1": [
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ],
+   "totStatusWieGnuGo": true,
+   "fortsetzungen": [
+    {
+     "seed": 29200000,
+     "zuege": 19,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200001,
+     "zuege": 19,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200002,
+     "zuege": 19,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200003,
+     "zuege": 19,
+     "zuggrenze": false,
+     "fehler": null
+    }
+   ]
+  },
+  {
+   "schluessel": "alte PWA|m1.jsonl.gz|286|311",
+   "wo": "anfang",
+   "punkte": [
+    "F19",
+    "G19",
+    "H19",
+    "G18",
+    "J19",
+    "K19",
+    "J18",
+    "L19",
+    "J17",
+    "M19",
+    "L18",
+    "N19",
+    "M18",
+    "O19",
+    "N18",
+    "M17",
+    "P19"
+   ],
+   "rand": "SW",
+   "klassen": [
+    "G-N",
+    "T"
+   ],
+   "kat": "N",
+   "z0": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "z1": [
+    1,
+    1,
+    -1,
+    1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ],
+   "appGleichZ1": false,
+   "gnuGleichZ1": false,
+   "totStatusWieGnuGo": true,
+   "fortsetzungen": [
+    {
+     "seed": 29200004,
+     "zuege": 14,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200005,
+     "zuege": 14,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200006,
+     "zuege": 14,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200007,
+     "zuege": 14,
+     "zuggrenze": false,
+     "fehler": null
+    }
+   ]
+  },
+  {
+   "schluessel": "alte PWA|m1.jsonl.gz|286|311",
+   "wo": "anfang",
+   "punkte": [
+    "E6",
+    "E5",
+    "E4"
+   ],
+   "rand": "SW",
+   "klassen": [
+    "G-N"
+   ],
+   "kat": "N",
+   "z0": [
+    0,
+    0,
+    0
+   ],
+   "z1": [
+    1,
+    1,
+    1
+   ],
+   "appGleichZ1": false,
+   "gnuGleichZ1": false,
+   "totStatusWieGnuGo": true,
+   "fortsetzungen": [
+    {
+     "seed": 29200004,
+     "zuege": 14,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200005,
+     "zuege": 14,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200006,
+     "zuege": 14,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200007,
+     "zuege": 14,
+     "zuggrenze": false,
+     "fehler": null
+    }
+   ]
+  },
+  {
+   "schluessel": "alte PWA|m1.jsonl.gz|132|301",
+   "wo": "anfang",
+   "punkte": [
+    "A12",
+    "A11",
+    "A10",
+    "A9",
+    "A8",
+    "A7"
+   ],
+   "rand": "SW",
+   "klassen": [
+    "G-N"
+   ],
+   "kat": "N",
+   "z0": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "z1": [
+    1,
+    1,
+    1,
+    -1,
+    -1,
+    -1
+   ],
+   "appGleichZ1": false,
+   "gnuGleichZ1": false,
+   "totStatusWieGnuGo": true,
+   "fortsetzungen": [
+    {
+     "seed": 29200008,
+     "zuege": 28,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200009,
+     "zuege": 28,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200010,
+     "zuege": 28,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200011,
+     "zuege": 22,
+     "zuggrenze": false,
+     "fehler": null
+    }
+   ]
+  },
+  {
+   "schluessel": "alte PWA|m1.jsonl.gz|132|301",
+   "wo": "anfang",
+   "punkte": [
+    "M9",
+    "N9",
+    "O9",
+    "P9",
+    "Q9",
+    "P8",
+    "Q8",
+    "P7",
+    "P6"
+   ],
+   "rand": "SW",
+   "klassen": [
+    "G-N"
+   ],
+   "kat": "U",
+   "grund": "Fortsetzungen uneinig",
+   "z0": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "zj": [
+    [
+     1,
+     1,
+     1,
+     -1,
+     -1,
+     -1,
+     -1,
+     1,
+     -1
+    ],
+    [
+     1,
+     1,
+     1,
+     -1,
+     -1,
+     -1,
+     -1,
+     1,
+     -1
+    ],
+    [
+     1,
+     1,
+     1,
+     -1,
+     -1,
+     -1,
+     -1,
+     1,
+     -1
+    ],
+    [
+     1,
+     1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     1,
+     -1
+    ]
+   ],
+   "totStatusWieGnuGo": true,
+   "fortsetzungen": [
+    {
+     "seed": 29200008,
+     "zuege": 28,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200009,
+     "zuege": 28,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200010,
+     "zuege": 28,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200011,
+     "zuege": 22,
+     "zuggrenze": false,
+     "fehler": null
+    }
+   ]
+  },
+  {
+   "schluessel": "alte PWA|m1.jsonl.gz|73|298",
+   "wo": "anfang",
+   "punkte": [
+    "A13",
+    "A12",
+    "B12",
+    "A11",
+    "B11",
+    "A10",
+    "B10",
+    "A9",
+    "B9",
+    "A8",
+    "C9"
+   ],
+   "rand": "S",
+   "klassen": [
+    "D-B"
+   ],
+   "kat": "A",
+   "z0": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "z1": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "totStatusWieGnuGo": true,
+   "fortsetzungen": [
+    {
+     "seed": 29200012,
+     "zuege": 24,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200013,
+     "zuege": 24,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200014,
+     "zuege": 24,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200015,
+     "zuege": 24,
+     "zuggrenze": false,
+     "fehler": null
+    }
+   ]
+  },
+  {
+   "schluessel": "alte PWA|m1.jsonl.gz|41|312",
+   "wo": "anfang",
+   "punkte": [
+    "A19",
+    "B19",
+    "A18",
+    "C19",
+    "B18",
+    "D19",
+    "C18",
+    "E19"
+   ],
+   "rand": "SW",
+   "klassen": [
+    "G-N",
+    "T"
+   ],
+   "kat": "K",
+   "z0": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "z1": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "totStatusWieGnuGo": false,
+   "fortsetzungen": [
+    {
+     "seed": 29200016,
+     "zuege": 22,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200017,
+     "zuege": 22,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200018,
+     "zuege": 22,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200019,
+     "zuege": 22,
+     "zuggrenze": false,
+     "fehler": null
+    }
+   ]
+  },
+  {
+   "schluessel": "alte PWA|m1.jsonl.gz|41|312",
+   "wo": "anfang",
+   "punkte": [
+    "B10",
+    "B9",
+    "A9",
+    "B8",
+    "A8",
+    "B7",
+    "A7",
+    "C7",
+    "B6",
+    "A6",
+    "A5",
+    "A4",
+    "B4",
+    "A3",
+    "B3",
+    "A2",
+    "B2",
+    "A1",
+    "B1",
+    "C1",
+    "D1",
+    "E1",
+    "D2",
+    "F1",
+    "E2",
+    "D3",
+    "G1",
+    "E3",
+    "D4"
+   ],
+   "rand": "SW",
+   "klassen": [
+    "G-N",
+    "T"
+   ],
+   "kat": "N",
+   "z0": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "z1": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    -1,
+    1,
+    1,
+    -1,
+    1,
+    1
+   ],
+   "appGleichZ1": false,
+   "gnuGleichZ1": false,
+   "totStatusWieGnuGo": false,
+   "fortsetzungen": [
+    {
+     "seed": 29200016,
+     "zuege": 22,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200017,
+     "zuege": 22,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200018,
+     "zuege": 22,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200019,
+     "zuege": 22,
+     "zuggrenze": false,
+     "fehler": null
+    }
+   ]
+  },
+  {
+   "schluessel": "Fuego 50 Spiele|D.jsonl.gz|212|337",
+   "wo": "ende",
+   "punkte": [
+    "T3"
+   ],
+   "rand": "S",
+   "klassen": [
+    "D-B"
+   ],
+   "kat": "K",
+   "z0": [
+    -1
+   ],
+   "z1": [
+    -1
+   ],
+   "totStatusWieGnuGo": false,
+   "fortsetzungen": [
+    {
+     "seed": 29200020,
+     "zuege": 32,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200021,
+     "zuege": 28,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200022,
+     "zuege": 38,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200023,
+     "zuege": 38,
+     "zuggrenze": false,
+     "fehler": null
+    }
+   ]
+  },
+  {
+   "schluessel": "alte PWA|m1.jsonl.gz|142|337",
+   "wo": "anfang",
+   "punkte": [
+    "Q19",
+    "R19"
+   ],
+   "rand": "W",
+   "klassen": [
+    "D-B"
+   ],
+   "kat": "A",
+   "z0": [
+    -1,
+    -1
+   ],
+   "z1": [
+    -1,
+    -1
+   ],
+   "totStatusWieGnuGo": true,
+   "fortsetzungen": [
+    {
+     "seed": 29200024,
+     "zuege": 18,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200025,
+     "zuege": 12,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200026,
+     "zuege": 18,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200027,
+     "zuege": 18,
+     "zuggrenze": false,
+     "fehler": null
+    }
+   ]
+  },
+  {
+   "schluessel": "alte PWA|m1.jsonl.gz|142|337",
+   "wo": "anfang",
+   "punkte": [
+    "T16"
+   ],
+   "rand": "S",
+   "klassen": [
+    "D-B"
+   ],
+   "kat": "A",
+   "z0": [
+    1
+   ],
+   "z1": [
+    1
+   ],
+   "totStatusWieGnuGo": true,
+   "fortsetzungen": [
+    {
+     "seed": 29200024,
+     "zuege": 18,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200025,
+     "zuege": 12,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200026,
+     "zuege": 18,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200027,
+     "zuege": 18,
+     "zuggrenze": false,
+     "fehler": null
+    }
+   ]
+  },
+  {
+   "schluessel": "alte PWA|m1.jsonl.gz|226|329",
+   "wo": "anfang",
+   "punkte": [
+    "M19"
+   ],
+   "rand": "S",
+   "klassen": [
+    "D-B"
+   ],
+   "kat": "A",
+   "z0": [
+    1
+   ],
+   "z1": [
+    1
+   ],
+   "totStatusWieGnuGo": true,
+   "fortsetzungen": [
+    {
+     "seed": 29200028,
+     "zuege": 51,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200029,
+     "zuege": 52,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200030,
+     "zuege": 51,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200031,
+     "zuege": 56,
+     "zuggrenze": false,
+     "fehler": null
+    }
+   ]
+  },
+  {
+   "schluessel": "alte PWA|m1.jsonl.gz|226|329",
+   "wo": "anfang",
+   "punkte": [
+    "F2",
+    "F1",
+    "G1",
+    "H1"
+   ],
+   "rand": "SW",
+   "klassen": [
+    "G-N"
+   ],
+   "kat": "N",
+   "z0": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "z1": [
+    -1,
+    -1,
+    1,
+    1
+   ],
+   "appGleichZ1": false,
+   "gnuGleichZ1": false,
+   "totStatusWieGnuGo": true,
+   "fortsetzungen": [
+    {
+     "seed": 29200028,
+     "zuege": 51,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200029,
+     "zuege": 52,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200030,
+     "zuege": 51,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200031,
+     "zuege": 56,
+     "zuggrenze": false,
+     "fehler": null
+    }
+   ]
+  },
+  {
+   "schluessel": "alte PWA|m1.jsonl.gz|144|321",
+   "wo": "anfang",
+   "punkte": [
+    "A11"
+   ],
+   "rand": "S",
+   "klassen": [
+    "D-B"
+   ],
+   "kat": "A",
+   "z0": [
+    1
+   ],
+   "z1": [
+    1
+   ],
+   "totStatusWieGnuGo": true,
+   "fortsetzungen": [
+    {
+     "seed": 29200032,
+     "zuege": 12,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200033,
+     "zuege": 12,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200034,
+     "zuege": 12,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200035,
+     "zuege": 12,
+     "zuggrenze": false,
+     "fehler": null
+    }
+   ]
+  },
+  {
+   "schluessel": "alte PWA|m1.jsonl.gz|197|294",
+   "wo": "anfang",
+   "punkte": [
+    "A15"
+   ],
+   "rand": "S",
+   "klassen": [
+    "D-B"
+   ],
+   "kat": "A",
+   "z0": [
+    1
+   ],
+   "z1": [
+    1
+   ],
+   "totStatusWieGnuGo": true,
+   "fortsetzungen": [
+    {
+     "seed": 29200036,
+     "zuege": 15,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200037,
+     "zuege": 15,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200038,
+     "zuege": 15,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200039,
+     "zuege": 15,
+     "zuggrenze": false,
+     "fehler": null
+    }
+   ]
+  },
+  {
+   "schluessel": "alte PWA|m1.jsonl.gz|243|300",
+   "wo": "anfang",
+   "punkte": [
+    "Q19",
+    "R19",
+    "S19",
+    "T19",
+    "T18"
+   ],
+   "rand": "SW",
+   "klassen": [
+    "G-N"
+   ],
+   "kat": "N",
+   "z0": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "z1": [
+    1,
+    -1,
+    -1,
+    -1,
+    -1
+   ],
+   "appGleichZ1": false,
+   "gnuGleichZ1": false,
+   "totStatusWieGnuGo": true,
+   "fortsetzungen": [
+    {
+     "seed": 29200040,
+     "zuege": 70,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200041,
+     "zuege": 80,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200042,
+     "zuege": 80,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200043,
+     "zuege": 80,
+     "zuggrenze": false,
+     "fehler": null
+    }
+   ]
+  },
+  {
+   "schluessel": "alte PWA|m1.jsonl.gz|245|318",
+   "wo": "anfang",
+   "punkte": [
+    "K2",
+    "K1",
+    "L1"
+   ],
+   "rand": "SW",
+   "klassen": [
+    "G-N"
+   ],
+   "kat": "N",
+   "z0": [
+    0,
+    0,
+    0
+   ],
+   "z1": [
+    1,
+    1,
+    -1
+   ],
+   "appGleichZ1": false,
+   "gnuGleichZ1": false,
+   "totStatusWieGnuGo": true,
+   "fortsetzungen": [
+    {
+     "seed": 29200044,
+     "zuege": 34,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200045,
+     "zuege": 34,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200046,
+     "zuege": 34,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200047,
+     "zuege": 34,
+     "zuggrenze": false,
+     "fehler": null
+    }
+   ]
+  },
+  {
+   "schluessel": "alte PWA|m1.jsonl.gz|206|341",
+   "wo": "anfang",
+   "punkte": [
+    "E19",
+    "F19",
+    "G19",
+    "H19",
+    "J19"
+   ],
+   "rand": "SW",
+   "klassen": [
+    "G-N"
+   ],
+   "kat": "N",
+   "z0": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "z1": [
+    -1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "appGleichZ1": false,
+   "gnuGleichZ1": false,
+   "totStatusWieGnuGo": true,
+   "fortsetzungen": [
+    {
+     "seed": 29200048,
+     "zuege": 14,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200049,
+     "zuege": 14,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200050,
+     "zuege": 12,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200051,
+     "zuege": 14,
+     "zuggrenze": false,
+     "fehler": null
+    }
+   ]
+  },
+  {
+   "schluessel": "alte PWA|m1.jsonl.gz|360|335",
+   "wo": "anfang",
+   "punkte": [
+    "G3",
+    "G2",
+    "F2",
+    "H2",
+    "G1",
+    "F1",
+    "H1",
+    "J1"
+   ],
+   "rand": "W",
+   "klassen": [
+    "D-B"
+   ],
+   "kat": "A",
+   "z0": [
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ],
+   "z1": [
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ],
+   "totStatusWieGnuGo": true,
+   "fortsetzungen": [
+    {
+     "seed": 29200052,
+     "zuege": 6,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200053,
+     "zuege": 6,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200054,
+     "zuege": 6,
+     "zuggrenze": false,
+     "fehler": null
+    },
+    {
+     "seed": 29200055,
+     "zuege": 6,
+     "zuggrenze": false,
+     "fehler": null
+    }
+   ]
+  }
+ ]
+}
