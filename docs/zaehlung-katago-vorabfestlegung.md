@@ -1,0 +1,200 @@
+<!-- Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE) -->
+<!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
+# Zählung: KataGo als dritte Engine an den strittigen Regionen (Vorabfestlegung)
+
+**Stand: 06.12.2026, vor jeder Umsetzung und jedem Lauf. Status: §9 entschieden, nicht umgesetzt, nicht gemessen.**
+Hazeberry hat am 06.12.2026 das Go für diese Vorabfestlegung gegeben. Dieses Doc enthält Vorgaben; Hazeberry liest es vor
+dem Merge. Der Merge ist kein Go für die Umsetzung und keines für den Lauf. Punkte mit **Vorschlag** sind vor dem Merge zu
+entscheiden (§9). Ergebnisse kommen als Nachtrag darunter. Das Spiel bleibt unverändert.
+
+## 1. Anlass
+
+Regelurteil mit Fuego und Nachrechnung (`docs/zaehlung-regelurteil-vorabfestlegung.md`,
+`docs/zaehlung-regelurteil-nachrechnung-vorabfestlegung.md`, je Nachtrag „Ergebnis Lauf 1“): Mit derselben Flächenregel
+(§4 des Regelurteils) ergeben GNU Gos und Fuegos Tot-Liste in 17 von 19 Regionen dasselbe. In zwei Regionen weichen die
+Tot-Listen ab, und dort hängt die Zuordnung an Leben und Tod:
+
+- **212|337 Ende**, Punkt T3 (eine Randfarbe): S4, T4, S3, T2 sind für Fuego tot, für GNU Go lebend (GNU Go führt die
+  Gruppe als Seki). Mit GNU Gos Liste zählt T3 für Schwarz (wie die App), mit Fuegos für Weiß.
+- **41|312**, Region mit 8 Punkten (beide Randfarben): A18 ist für Fuego lebend, für GNU Go tot.
+
+Wer recht hat, ist offen. Hazeberry: eine dritte Engine dazunehmen, KataGo.
+
+## 2. Frage und Abgrenzung
+
+- **F1 (Hauptfrage, Todeserkennung):** Wie stuft KataGo die strittigen Steine ein (tot, lebend, Seki): S4, T4, S3, T2
+  bei 212|337 und A18 bei 41|312? Mit wem stimmt KataGo je Stein überein?
+- **F2 (beschreibend):** KataGos Tot-Liste und Zählung nach §4 (Z0) an allen 19 Regionen, neben GNU Go (App-Spalte) und
+  Fuego.
+- **F3 (nur die zwei Stellungen der Hauptfrage):** Bleibt KataGos Urteil nach dem Ausspielen bestehen (fertig wie beim
+  Fuego-Verfahren, oder nicht)?
+
+**Keine Mehrheitsentscheidung.** Drei Programmurteile stehen nebeneinander; Übereinstimmung zweier Programme ist kein
+Beweis. KataGo ist deutlich stärker als GNU Go und Fuego mit 10 000 Simulationen; auch sein Urteil bleibt das eines
+Programms mit der festgelegten Suchstärke. Nicht Gegenstand: die eigene Todeserkennung der App, Spielstärke, eine
+Änderung an Zählung oder Spiel.
+
+## 3. Einheiten
+
+Dieselben 14 Stellungen mit den 19 Regionen wie im Regelurteil, dieselbe Nummerierung (Nachtrag „Umsetzung“ des
+Regelurteils), derselbe Aufbau: Zugfolge für die Anfangsstellungen, Belegung für 212|337 Ende (Schwarz am Zug).
+Eingaben über SHA-256 gebunden: `docs/daten/zaehlung-punkte/lauf1/ergebnis.json` (`28a0c43b…`),
+`docs/daten/zaehlung-regelurteil/lauf1/rohdaten.tar.gz` (`ca62c915…`, für Fuegos Tot-Listen) und das Stufe-C-Archiv
+wie im Regelurteil.
+
+## 4. Programm (Stand der Prüfung 06.12.2026)
+
+- **KataGo v1.18.1, CPU-Backend Eigen mit AVX2**: Release-Asset `katago-v1.18.1-eigenavx2-linux-x64.zip`, von GitHub
+  angegebener Digest `sha256:33e79780dbe3bf6ee859e16f64952cdfc90f7210c8f71ad978ffcba85ad20d79` (aus der Release-API
+  gelesen, die Datei selbst nicht geladen). v1.18.2 (30.08.2026) enthält nur CUDA-Builds; der Hinweis dort verweist für
+  andere Backends auf v1.18.1. Läuft auf `ubuntu-24.04` in Actions; fehlt AVX2 auf dem Runner, ist das ein technischer
+  Ausfall (KEIN URTEIL).
+- **Lizenz des Programms:** Die `LICENSE` des Repos gewährt die Nutzung mit MIT-üblichem Wortlaut („Permission is hereby
+  granted, free of charge, …“) für den eigenen Inhalt; eingebettete Fremdbibliotheken haben eigene Lizenzen. KataGo läuft
+  nur als Schiedsrichter in Actions, wie GNU Go und Fuego; kein Code und keine Gewichte werden ins Projekt übernommen.
+- **Netz (Vorschlag §9 Nr. 1):** ein Netz von katagotraining.org, festgelegt im Nachtrag „Umsetzung“ mit Dateiname und
+  SHA-256. **Lizenz der Netze:** Den Wortlaut hat Hazeberry geliefert (Nachtrag „Lizenz der Netze“; README und `LICENSE`
+  des Repos sagen nichts dazu). In der Umsetzung bleibt zu prüfen, ob **die konkret heruntergeladene Netzdatei** unter
+  die dort dokumentierte KataGo Neural Network License fällt: ein Netz des Laufs „kata1“, kein „zhizi“-Netz, nicht von
+  „extra_networks“ eines externen Beiträgers, belegt über die abgelegte Netzübersicht (§9 Nr. 2) mit Dateiname und SHA-256.
+- **Befehle:** `final_status_list` steht in KataGos Liste bekannter GTP-Befehle (verifiziert); laut Quelltext (nur aus
+  einer Zusammenfassung gelesen, in der Umsetzung zu bestätigen) nimmt er `alive`, `dead`, `seki` und entscheidet über
+  eine Suche mit Besitzwerten. `kata-analyze … ownership true` liefert je Punkt einen Besitzwert in [−1, 1] aus Sicht
+  der Farbe am Zug (verifiziert in `docs/GTP_Extensions.md`). Regeln über den Konfigurationsschlüssel `rules=chinese`
+  (README) oder `kata-set-rules chinese`.
+
+## 5. Ablauf
+
+**Einstellungen** (Konfigurationsdatei im Repo, im Bericht mit SHA-256): `rules = chinese`, Komi 7,5, ein Suchthread,
+feste Visits je Zug (Vorschlag §9 Nr. 3: 1000), Zugwahl ohne Temperatur (bester Zug), kein Aufgeben, kein Pondern,
+Zufallsquellen über die dafür vorgesehenen Schlüssel fest gesetzt. Welche Schlüssel das sind und ob KataGo damit
+bitgleich antwortet, prüft die Umsetzung; die Gültigkeitsregel (§6) prüft es im Lauf.
+
+**Stufe A – alle 14 Stellungen:**
+1. Aufbau wie §3; Brettvergleich über `list_stones` wie im Regelurteil.
+2. `final_status_list dead` und `final_status_list seki`; Zählung Z0(KataGo) der Regionspunkte nach §4 mit KataGos
+   Tot-Liste.
+3. Besitzwerte nach einer abgeschlossenen Suche mit genau der festgelegten Visitszahl, beschreibend (Besitzwert je
+   Regionspunkt und je strittigem Stein). **Maßgeblich ist genau eine Ausgabe:** das Besitzfeld (361 Werte) der
+   Analyseausgabe, deren Wurzel die festgelegte Visitszahl erreicht hat, nach Ende der Suche. Zwischenausgaben (die
+   `kata-analyze` in Intervallen schreibt) zählen nicht. Mit welchem Befehl die Suche so begrenzt und die Ausgabe genau
+   einmal gelesen wird (etwa `kata-analyze` mit Abbruch nach Erreichen der Visits, oder ein Befehl, der eine
+   abgeschlossene Suche mit Analyse ausgibt), legt die Umsetzung fest und prüft sie an Testläufen; die erreichte Zahl
+   der Visits steht im Bericht. Erreicht die Suche die Zahl nicht oder überschreitet sie sie, ist das ein technischer
+   Ausfall (§6).
+4. Jeder Ablauf zweimal in frischen Prozessen. **Verglichen werden** (§6 Nr. 3):
+   - die Antworten auf `final_status_list dead` und `final_status_list seki` als **Punktmengen** (Reihenfolge und
+     Leerzeichen egal, jede Koordinate muss gültig sein);
+   - die Besitzwerte aus Nr. 3 **Punkt für Punkt mit höchstens 0,001 Abweichung** (Betrag), nachdem jeder Wert als Zahl
+     gelesen ist; dazu muss die erreichte Visitszahl in beiden Läufen gleich sein;
+   - in Stufe B die Zugfolge Zug für Zug als Text (nach Großschreibung) und die Tot-Listen am Ende als Punktmengen.
+
+**Stufe B – nur 212|337 und 41|312:** Fortsetzung wie im Fuego-Verfahren: KataGo zieht für beide Farben (`genmove`) ab der
+Farbe am Zug bis zu zwei Pässen in Folge oder höchstens 150 Halbzügen; am Ende Tot-Liste und Zählung Zj nach §4. Vier
+Läufe mit verschiedenen Zufallsquellen, wenn KataGo einen Seed annimmt; sonst ein Lauf (Vorschlag §9 Nr. 4). Jeder Lauf
+zweimal.
+
+**Auswertung (mechanisch):**
+- F1 je strittigem Stein: KataGos Status (tot, lebend, Seki) aus Stufe A; Vermerk „wie GNU Go“, „wie Fuego“, „wie
+  keiner“ (Seki zählt als lebend gegenüber Fuegos und GNU Gos Tot-Liste; dass GNU Go die Gruppe bei 212|337 als Seki
+  führt, wird daneben genannt).
+- F2 je Region: Z0(KataGo) gleich App (GNU Gos Liste) ja/nein, gleich Z0(Fuego) ja/nein; Steine angrenzender Ketten mit
+  abweichendem Status je Programmpaar.
+- F3: Kategorie wie im Fuego-Verfahren (fertig: A/G/K gegen App und GNU Go, dazu „wie Fuego“; N; U mit Grund), mit
+  KataGo statt Fuego.
+
+## 6. Gültigkeit
+
+Nur zwei Zustände. KEIN URTEIL für den ganzen Lauf mit Grund, wenn:
+1. eine Prüfsumme (Programm-Zip, Programmdatei, Netz, Konfiguration, Eingaben) nicht stimmt;
+2. KataGos Brett nach dem Aufbau nicht der Belegung gleicht;
+3. zwei Läufe desselben Ablaufs nach den Vergleichsregeln in §5 Stufe A Nr. 4 ungleich sind (Punktmengen ungleich,
+   ein Besitzwert weicht um mehr als 0,001 ab, Visitszahl oder Zugfolge verschieden);
+4. eine der 14 Stellungen oder eine der 19 Regionen fehlt, oder ein strittiger Stein nicht auf dem Brett steht.
+
+Ein technischer Ausfall in Stufe B (Befehl abgelehnt, Prozess beendet, Antwort unlesbar) oder eine Fortsetzung an der
+Zuggrenze ergibt für F3 der betroffenen Region **U** mit Grund, nicht KEIN URTEIL für F1 und F2.
+
+## 7. Bericht und Lesart
+
+- F1 als Tabelle je Stein: GNU Go, Fuego, KataGo; Besitzwert von KataGo daneben.
+- F2 als Tabelle je Region; Zusammenfassung je Gruppe (beide Randfarben, eine Randfarbe).
+- F3 je Region mit Halbzügen und Zuggrenze.
+- **Lesart:** Stimmt KataGo bei einem Stein mit GNU Go oder Fuego überein, heißt das nur, dass zwei Programme gleich
+  urteilen. Eine Folge für die App (etwa eine Änderung der Zählvorschau oder der Todeserkennung) braucht eine eigene
+  Vorabfestlegung und ein Go.
+
+## 8. Grenzen
+
+Zwei strittige Regionen und 19 Regionen insgesamt, ausgewählt nach Abweichung; ein Netz, eine Suchstärke, auf CPU. Die
+Besitzwerte sind Schätzungen eines Netzes mit Suche, kein Beweis. 212|337 ist eine Endstellung ohne gespeicherte Zugfolge;
+die Farbe am Zug ist festgelegt (Schwarz), nicht bekannt.
+
+## 9. Vor dem Merge zu entscheiden
+
+1. **Netz (Vorschlag: das zum Zeitpunkt der Umsetzung als „strongest confidently-rated“ geführte Netz der Größe
+   b18c384nbt; ist es auf CPU für Stufe B zu langsam, ein b15c192-Netz).** Festgelegt mit Dateiname und SHA-256 im
+   Nachtrag „Umsetzung“.
+2. **Lizenz der Netze (Vorschlag, präzisiert nach Hazeberrys Durchsicht):** Beides gehört zur Prüfung, der Download allein
+   erfüllt sie nicht.
+   - **Beleg:** Der Workflow legt die Lizenzseite (`katagotraining.org/network_license/`) und die Netzübersicht, auf der
+     das gewählte Netz steht, im ersten Schritt als Dateien mit SHA-256 ab; fehlt eine, bricht der Lauf ab. Das belegt,
+     welcher Text vorlag.
+   - **Inhaltliche Prüfung:** Der Nachtrag „Umsetzung“ zitiert die Passage, die für **das konkret gewählte Netz**
+     (Dateiname, SHA-256) gilt, und ordnet die geplante Nutzung ihr zu: Herunterladen in GitHub Actions, Ausführen als
+     Schiedsrichter, Veröffentlichung der Ergebnisse (Tot-Listen, Besitzwerte, Züge) im Repo, **keine** Weitergabe oder
+     Ablage der Gewichte im Repo. Hazeberry liest diese Passage vor dem Go für den Lauf. Ist sie unklar oder deckt sie
+     die Nutzung nicht, kein Lauf.
+   - Da katagotraining.org aus der Arbeitsumgebung nicht erreichbar ist, kommt der Wortlaut entweder aus einem Workflow-
+     Lauf, der nur die Seiten ablegt (eigenes Go), oder Hazeberry liefert ihn. **Hazeberry hat ihn am 06.12.2026
+     geliefert** (Nachtrag „Lizenz der Netze“ unten); der Beleg im Workflow bleibt Pflicht.
+3. **Visits je Zug (Vorschlag: 1000).**
+4. **Seeds in Stufe B (Vorschlag: vier, wenn KataGo einen Seed annimmt; sonst ein Lauf, zweimal).**
+5. **Umfang von Stufe B (Vorschlag: nur 212|337 und 41|312).** Alternative: alle 14 Stellungen (deutlich längere
+   Laufzeit auf CPU).
+
+**Entschieden (Hazeberry, 06.12.2026): §9 Nr. 1 bis 5 wie vorgeschlagen.** Netz: ein kata1-Netz der Größe b18c384nbt
+(kein zhizi-Netz), das zum Zeitpunkt der Umsetzung als „strongest confidently-rated“ geführt wird, ersatzweise b15c192,
+wenn es auf CPU für Stufe B zu langsam ist; Lizenzprüfung mit Beleg und zitierter Passage; 1000 Visits je Zug; vier
+Seeds in Stufe B, wenn KataGo einen Seed annimmt, sonst ein Lauf (je zweimal); Stufe B nur an 212|337 und 41|312.
+
+## 10. Freigaben
+
+Dieses Doc enthält Vorgaben für die KI-Assistenten; Hazeberry liest es vor dem Merge. Es erteilt kein Go für Umsetzung,
+Lauf, Spielkorrekturen oder Schalter. Die Regel in `CLAUDE.md` („GNU Go und Fuego laufen nur als Gegner und Schiedsrichter
+in Actions“) gilt sinngemäß für KataGo; eine Änderung an `CLAUDE.md` folgt nur auf Hazeberrys Wort.
+
+## Nachtrag: Lizenz der Netze (06.12.2026)
+
+Hazeberry hat den Text der Seite „katagotraining.org – Neural Network License“ am 06.12.2026 in die Sitzung kopiert. Der
+Beleg mit SHA-256 aus dem Workflow (§9 Nr. 2) steht noch aus; weicht der abgelegte Text inhaltlich ab, gilt er und
+dieser Nachtrag wird korrigiert.
+
+**Geltungsbereich (Wortlaut):** „The following license applies to the official KataGo neural network files and
+checkpoints available on this site katagotraining.org, including all networks on the https://katagotraining.org/networks/
+page in the "kata1" run, with a few exceptions, indicated further below.“
+
+**Lizenz („KataGo Neural Network License“, Copyright 2026 David J Wu), maßgebliche Passage:** „Permission is hereby granted,
+free of charge, to any person obtaining a copy of the neural net files or training weight files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.“ Dazu ein Haftungsausschluss („AS IS“).
+
+**Ausnahmen laut Seite:** Netze des Laufs „g170“ stehen unter CC0; die „zhizi“-Netze (z. B. „kata1-zhizi-b28c512nbt-…“)
+unter einer eigenen Lizenz mit gleichem Wortlaut (Copyright hzyhhzy & zhizigo.com); Netze externer Beiträger auf der Seite
+„extra_networks“, die nicht als „KataGo“-Netz bezeichnet sind, haben laut Seite nicht unbedingt ausdrückliche Bedingungen.
+
+**Zuordnung zur geplanten Nutzung (Vorschlag, Hazeberry bestätigt vor dem Go für den Lauf):**
+- Gewählt wird ein Netz des Laufs **„kata1“**, das **kein** „zhizi“-Netz ist (Dateiname beginnt mit `kata1-b…`); dafür gilt
+  die oben zitierte KataGo Neural Network License. Netze von „extra_networks“ externer Beiträger sind ausgeschlossen.
+- Herunterladen in GitHub Actions und Ausführen als Schiedsrichter ist „use“; die Veröffentlichung von Ergebnissen
+  (Tot-Listen, Besitzwerte, Züge) ist keine Kopie der Gewichte.
+- **Hinweispflicht** („shall be included in all copies or substantial portions of the Software“): Schon der Download
+  erzeugt eine Kopie auf dem Runner (korrigiert nach Hazeberrys Durchsicht; die erste Fassung meinte, die Bedingung werde
+  nicht ausgelöst). Der Workflow legt deshalb den **vollständigen Lizenztext** (die abgelegte Lizenzseite, §9 Nr. 2) im
+  selben temporären Verzeichnis wie die Netzdatei ab, bevor KataGo startet; fehlt er dort, bricht der Lauf ab.
+- Die Gewichte werden **nicht** ins Repo gelegt, nicht in Actions-Artefakte und nicht weitergegeben; Repo und Artefakte
+  enthalten nur die Auswertung. Die veröffentlichten Tot-Listen, Besitzwerte und Zugfolgen enthalten keine Netzgewichte
+  und brauchen aus dieser Klausel keinen Lizenzhinweis.
+- Im Bericht stehen vom Netz nur Dateiname und SHA-256.
