@@ -191,3 +191,24 @@ Hazeberry hat §10 wie vorgeschlagen entschieden:
    dem Archiv als Gegenprobe.
 2. **Seed:** der Seed der Ergebniszeile (`r.seed`).
 3. **Klassen und Hypothesen:** wie in §6.3 bis §6.6, mit der Präzisierung der Bilanz (§6.1, §6.4).
+
+## Nachtrag: Umsetzung (06.12.2026)
+
+Go von Hazeberry für die Umsetzung am 06.12.2026; kein Go für den Lauf.
+
+- **Werkzeug** `auswertung/zaehlung-punkte/lauf.js` (`lauf`), Workflow `.github/workflows/zaehlung-punkte.yml` (ein Job,
+  Ergebnisse auf `ergebnisse/zaehlung-punkte-lauf<N>`), Tests `tests/zaehlung-punkte.js` (Attrappe
+  `tests/zaehlung-punkte-attrappe.js`) und `tests/zaehlung-punkte-gnugo.js` (echtes GNU Go, eine Stellung, nur Funktion).
+  Die Zähldiagnose bleibt unverändert; aus ihr kommen `gtpRoh`, `punkte`, `ohneKopf`.
+- **GNU-Go-Wert je Punkt (§6.4), festgelegt:** lebender und Seki-Stein seine Farbe, toter Stein die Gegenfarbe,
+  Schwarz- bzw. Weiß-Gebiet diese Farbe, Dame, leerer Seki-Punkt und nicht klassifiziert 0. Mit dieser Zuordnung ist der Rest
+  r = d_neu − Σ(a − g) genau dann 0, wenn `final_score` gleich der Summe von GNU Gos eigenen Listen minus Komi ist.
+  An 206|341 gibt diese Zuordnung mit den Zahlen der Zähldiagnose (§8 dort) B+139.5 und die drei Punkte G19, H19, J19 als
+  G-N; der Test prüft das mit einer Attrappe.
+- **Gültigkeit, ergänzt:** Ergibt die Zugfolge aus dem Archiv nicht die gespeicherte Belegung, läuft die Gegenprobe nicht
+  und das ist ein Grund für KEIN URTEIL (sonst verglichen die beiden Wege verschiedene Stellungen). Vor der Umsetzung lokal
+  gelesen: An allen 14 Anfangsstellungen sind beide gleich, und der Seed der Ergebniszeile ist der abgeleitete der
+  Zähldiagnose.
+- **Abfragen** wie §5 (ohne `captures`, die die Flächenzählung nicht braucht).
+- Lokal gelaufen: die Tests mit der Attrappe und der Funktionstest mit echtem GNU Go an einer Stellung; die 16 Stellungen
+  sind nicht ausgewertet.
