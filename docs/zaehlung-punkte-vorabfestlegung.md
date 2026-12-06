@@ -212,3 +212,43 @@ Go von Hazeberry für die Umsetzung am 06.12.2026; kein Go für den Lauf.
 - **Abfragen** wie §5 (ohne `captures`, die die Flächenzählung nicht braucht).
 - Lokal gelaufen: die Tests mit der Attrappe und der Funktionstest mit echtem GNU Go an einer Stellung; die 16 Stellungen
   sind nicht ausgewertet.
+
+## Nachtrag: Ergebnis Lauf 1 (06.12.2026)
+
+**Lauf.** Go von Hazeberry am 06.12.2026. Workflow-Lauf 47620876365 (Lauf 1) auf `main` bei `1ab1c63` (Merge von #450),
+im ersten Versuch, erfolgreich; **gültig** (keine Regel aus §7 griff). GNU Go 3.8, Paket `gnugo 3.8-11build2`. Bericht,
+Einzelwerte und Rohantworten des Wegs „Belegung“: [`docs/daten/zaehlung-punkte/lauf1/`](daten/zaehlung-punkte/lauf1/).
+
+**Die beiden Wege geben nicht dasselbe.** Über die Zugfolge (14 Anfangsstellungen) gibt GNU Go in allen 14 Stellungen
+denselben `final_score` und dieselbe Tot-Liste wie in Stufe C; d_neu = d_archiv in 14 von 14. Über die Belegung (alle 16)
+trifft `final_score` das Archiv nur in 7 von 16, die Tot-Liste in 15 von 16. An 9 der 14 Anfangsstellungen liegt
+`final_score` über die Belegung um eine gerade Zahl neben dem über die Zugfolge (−4 bis +8 Punkte, Sicht Schwarz), bei
+gleicher Belegung. GNU Gos `final_score` hängt hier also davon ab, wie die Stellung entstanden ist. Warum, ist nicht
+untersucht (Hypothese: Gefangene oder Zugzahlen gehen in GNU Gos Wertung ein). Die Spalten im Bericht zeigen den Weg
+„Belegung“; für die 14 Anfangsstellungen stehen die Werte der Zugfolge in `ergebnis.json` (`wege.zugfolge`). Unten zählen
+für die 14 Anfangsstellungen die Werte der Zugfolge, weil nur sie das Archiv wiedergeben, und für die zwei Endstellungen
+die der Belegung (dort der einzige Weg; beide geben d_archiv wieder).
+
+**Bilanz (§6.4).** Die Punktsumme erklärt die neu gemessene Differenz in **9 von 16** Stellungen vollständig (Rest r = 0).
+In 7 bleibt ein Rest von genau einem Punkt (26|335 Anfang und Ende, 286|311, 41|312, 142|337 je −1; 49|318, 243|300 je +1).
+Bei diesen Stellungen ist GNU Gos `final_score` um einen Punkt verschieden von der Summe seiner eigenen Listen unter der
+Zuordnung aus dem Nachtrag „Umsetzung“; die Ursache des Rests ist offen.
+
+**Klassen (§6.3), über die 16 Stellungen:**
+
+| Klasse | Punkte | Stellungen | Beispiel |
+|---|---:|---:|---|
+| G-N: GNU Go Gebiet, App neutral | 48 | 7 | 41\|312: 22 Punkte einer an beide Farben grenzenden Region als Schwarz-Gebiet; 206\|341: G19, H19, J19 wie in der Zähldiagnose |
+| D-B: GNU Go Dame, App eine Farbe | 23 | 8 | 26\|335 und 360\|335 je 8 Punkte in Regionen, die nur an eine Farbe grenzen |
+| T: Punkt eines toten Steins, App neutral | 12 | 2 | 41\|312 (8), 286\|311 (4): tote Steine in gemischt berandeten Regionen |
+| G-F, S-B, U | 0 | 0 | – |
+
+**Lesart (§6).** H1 (GNU Go teilt gemischt berandete Regionen teilweise einer Farbe zu) ist **gestützt**: G-N trägt in 7
+Stellungen bei, darunter die beiden größten Abweichungen. H3 (GNU Go führt Punkte als Dame, die die App einer Farbe gibt)
+ist **gestützt**: D-B in 8 Stellungen. H2 (Seki) ist **nicht gestützt**: keine Stelle der Klasse S-B; die Seki-Muster aus
+`zaehl-liste.txt` erscheinen unter der festgelegten Zuordnung nicht als Abweichung, warum, ist nicht untersucht. Das sind
+Beschreibungen der Unterschiede, keine Ursachen; welches Verfahren richtig zählt, folgt daraus nicht.
+
+**Grenzen.** 16 Stellungen, ausgewählt nach Abweichung. Der Weg „Belegung“ gibt GNU Gos Wertung für die Anfangsstellungen
+nicht wieder; für die beiden Endstellungen ist er der einzige, und dass er dort das Archiv trifft, ist ein Befund an zwei
+Stellungen, keine Bestätigung des Wegs. Der Rest von einem Punkt in 7 Stellungen ist nicht erklärt.
