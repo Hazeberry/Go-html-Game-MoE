@@ -53,8 +53,10 @@ wie im Regelurteil.
   granted, free of charge, …“) für den eigenen Inhalt; eingebettete Fremdbibliotheken haben eigene Lizenzen. KataGo läuft
   nur als Schiedsrichter in Actions, wie GNU Go und Fuego; kein Code und keine Gewichte werden ins Projekt übernommen.
 - **Netz (Vorschlag §9 Nr. 1):** ein Netz von katagotraining.org, festgelegt im Nachtrag „Umsetzung“ mit Dateiname und
-  SHA-256. Die **Lizenz der Netze konnte nicht geprüft werden**: katagotraining.org ist aus der Arbeitsumgebung nicht
-  erreichbar, README und `LICENSE` des Repos sagen nichts dazu. Sie wird vor dem Lauf geprüft (§9 Nr. 2).
+  SHA-256. **Lizenz der Netze:** Den Wortlaut hat Hazeberry geliefert (Nachtrag „Lizenz der Netze“; README und `LICENSE`
+  des Repos sagen nichts dazu). In der Umsetzung bleibt zu prüfen, ob **die konkret heruntergeladene Netzdatei** unter
+  die dort dokumentierte KataGo Neural Network License fällt: ein Netz des Laufs „kata1“, kein „zhizi“-Netz, nicht von
+  „extra_networks“ eines externen Beiträgers, belegt über die abgelegte Netzübersicht (§9 Nr. 2) mit Dateiname und SHA-256.
 - **Befehle:** `final_status_list` steht in KataGos Liste bekannter GTP-Befehle (verifiziert); laut Quelltext (nur aus
   einer Zusammenfassung gelesen, in der Umsetzung zu bestätigen) nimmt er `alive`, `dead`, `seki` und entscheidet über
   eine Suche mit Besitzwerten. `kata-analyze … ownership true` liefert je Punkt einen Besitzwert in [−1, 1] aus Sicht
