@@ -146,3 +146,42 @@ Go von Hazeberry für die Umsetzung am 05.12.2026; kein Go für die Rechnung.
   Ergebnisse auf `ergebnisse/k3-punktverlauf-lauf<N>`), Tests `tests/k3-punktverlauf.js` (Attrappe) und
   `tests/k3-punktverlauf-gnugo.js` (echtes GNU Go, eine Partie, nur Funktion).
 - Lokal gelaufen sind nur die Tests; die 72 Partien sind nicht ausgewertet.
+
+## Nachtrag: Ergebnis Lauf 1 (06.12.2026)
+
+**Lauf.** Hazeberry gab am 05.12.2026 das Go für die Rechnung. Workflow-Lauf 47465569544 auf `main` (`41c2ab1c`, nach
+#438), im ersten Versuch, 02:07 bis 02:09 UTC; gültig (`ergebnis.json`: `gueltig: true`, keine Gründe). Bewerter wie im
+Nachtrag Umsetzung: `GNU Go 3.8`, `--mode gtp --chinese-rules`, Komi 7,5. Bericht, Einzel- und Messwerte:
+[`docs/daten/k3-punktverlauf/lauf1/`](daten/k3-punktverlauf/lauf1/).
+
+Alle 72 Partien haben mindestens 300 Züge; an jedem Messpunkt zählen je Schicht 24 Partien in 12 Stellungen. Werte aus
+Sicht der Seite mit 5200, Mittel über die Stellungen mit 95-%-t-Intervall:
+
+| Zug | D (beide verloren) | G (geteilt) | S (beide gewonnen) |
+|---:|---|---|---|
+| 150 | −7,39 [−17,66; +2,88] | −13,44 [−22,39; −4,49] | −0,87 [−8,31; +6,57] |
+| 200 | −19,80 [−34,80; −4,80] | −13,45 [−25,53; −1,37] | +0,67 [−12,17; +13,52] |
+| 250 | −14,49 [−26,60; −2,38] | +2,15 [−10,46; +14,75] | +20,51 [+8,61; +32,42] |
+| 300 | −25,66 [−35,38; −15,95] | +5,23 [−6,43; +16,89] | +21,42 [+9,65; +33,18] |
+| Ende, GNU-Go-Schätzung | −25,42 [−34,87; −15,97] | +7,08 [−3,84; +18,01] | +23,21 [+11,59; +34,83] |
+| Ende, Harness-Endstand | −25,58 [−35,30; −15,87] | +6,50 [−4,36; +17,36] | +23,63 [+13,02; +34,23] |
+| Ende, Differenz je Partie | +0,17 [−0,20; +0,53] | +0,58 [−0,70; +1,87] | −0,41 [−3,78; +2,95] |
+
+**Formulierung nach §4** (Wert; für die Änderung seit Zug 100 gleich lautend, siehe unten):
+- **D:** Erstmals war der Rückstand bei Zug 200 erkennbar; auch bei Zug 250, 300. Ab Zug 200 war er an jedem
+  verbleibenden Messpunkt bis Zug 300 erkennbar.
+- **G:** Erstmals war der Rückstand bei Zug 150 erkennbar; auch bei Zug 200. Ein bis Zug 300 durchgängiger Rückstand ist
+  nicht erkennbar (Unterbrechung bei Zug 250, 300).
+- **S:** An keinem Messpunkt bis Zug 300 sah GNU Go im Mittel einen Rückstand. Intervall ganz über 0 bei Zug 250, 300.
+
+**Zur Lesart.**
+- Bei Zug 100 ist der Wert je Stellung durch die Bauart genau 0: Beide Partien einer Stellung beginnen dort aus derselben
+  Stellung mit getauschten Rollen. Deshalb fallen Wert und Änderung seit Zug 100 je Stellung zusammen; die Sätze zur
+  Änderung sind keine zweite, unabhängige Aussage.
+- Am Partieende liegen GNU-Go-Schätzung und Harness-Endstand im Mittel in allen drei Schichten weniger als einen Punkt
+  auseinander. Im Mittelspiel ist GNU Go als Schätzer gröber (§8); die Werte dort sind vorsichtig zu lesen.
+- Die Schichten sind nach dem späteren Ergebnis gebildet (§1). Gemessen ist, wann GNU Go in den ausgewählten Partien den
+  späteren Ausgang im Mittel sieht, nicht, wann oder warum das höhere Budget einen Rückstand verursacht. Wo zwischen zwei
+  Messpunkten der Verlauf kippte, bleibt offen. Ein Vergleich der Schichten mit Test ist nicht vorgesehen und nicht
+  gerechnet.
+- 12 Stellungen je Schicht sind wenig; die Intervalle sind entsprechend breit.
