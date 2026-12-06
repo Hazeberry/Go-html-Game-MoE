@@ -91,9 +91,8 @@ Eine Region mit U ist gültig (mit Grund) und zählt in der Zusammenfassung getr
 
 - Je Region: Kategorie, Begründung, Vorschlag; Zusammenfassung je Gruppe (beide Randfarben, eine Randfarbe, davon mit
   Seki-Merkmal).
-- **Lesart:** Überwiegt bei den Regionen mit beiden Randfarben N, liegt der Unterschied am Zählzeitpunkt (nicht fertige
-  Stellung), nicht an der Regel der App. Überwiegt bei den Regionen mit einer Randfarbe und Seki-Merkmal A, zählt GNU Go dort
-  nach einer anderen Seki-Behandlung als die Flächenwertung. Das sind Lesarten, keine Ursachen über diese Regionen hinaus.
+- **Lesart:** Der Bericht nennt je Gruppe, in wie vielen Regionen die Stellung als unfertig beurteilt wurde und in wie
+  vielen die Zuordnung der App der festgelegten Flächenregel entspricht.
 - Danach, je auf Hazeberrys Wort: Anpassung der Seki-Formulierung in `DOKU.md` (§1) und gegebenenfalls eine eigene
   Vorabfestlegung für eine Änderung an Zählung oder Zählvorschau.
 
