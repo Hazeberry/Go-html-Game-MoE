@@ -1,0 +1,72 @@
+# Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+name: Zählung – Punktklassen
+run-name: Zählung Punktklassen
+
+# Manueller Lauf aus docs/zaehlung-punkte-vorabfestlegung.md: GNU Gos final_status_list Punkt für Punkt gegen die
+# Flächenregel der App an den 16 Stellungen mit Zählabweichung (Stufe C des Passregel-Vergleichs). Keine Partie wird
+# gespielt, keine Engine-Züge. Ein Job; Ergebnisse auf ergebnisse/zaehlung-punkte-lauf<N>; bei KEIN URTEIL wird der Job
+# nach dem Sichern rot. Start nur nach Hazeberrys Go.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: zaehlung-punkte
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  rechnen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: GNU Go installieren
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gnugo
+          /usr/games/gnugo --version | head -n 1
+      - name: Messen und Bericht
+        id: bericht
+        run: |
+          status=0
+          mkdir -p ergebnisse "$RUNNER_TEMP/stufe-c"
+          zip=docs/daten/passregel-vergleich/stufe-c-42331033107/bericht.zip
+          unzip -q "$zip" -d "$RUNNER_TEMP/stufe-c" || status=$?
+          paket=$(dpkg-query -W -f='${Package} ${Version}' gnugo || true)
+          if [ "$status" = 0 ]; then
+            node auswertung/zaehlung-punkte/lauf.js lauf --daten "$RUNNER_TEMP/stufe-c" --zip "$zip" --aus ergebnisse \
+              --commit "$GITHUB_SHA" --gnugo /usr/games/gnugo --paket-version "$paket" || status=$?
+          fi
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+      - name: Ergebnisbranch
+        env:
+          LAUF: ${{ github.run_number }}
+          LAUF_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          zweig="ergebnisse/zaehlung-punkte-lauf${LAUF}"
+          ziel="docs/daten/zaehlung-punkte/lauf${LAUF}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$zweig"
+          mkdir -p "$ziel"
+          cp -r ergebnisse/. "$ziel/"
+          git add "$ziel"
+          git commit -q -m "Zählung Punktklassen: Ergebnisse von Lauf ${LAUF}" \
+                     -m "Workflow-Lauf ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${LAUF_ID}"
+          git push origin "$zweig"
+          echo "Ergebnisse auf Branch \`$zweig\` unter \`$ziel\`" >> "$GITHUB_STEP_SUMMARY"
+          [ -f ergebnisse/bericht.md ] && cat ergebnisse/bericht.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Gültigkeit
+        env:
+          STATUS: ${{ steps.bericht.outputs.status }}
+        run: |
+          if [ "$STATUS" != 0 ]; then echo "::error::KEIN URTEIL (Exit $STATUS, Gründe in bericht.md)"; exit 1; fi
