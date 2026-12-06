@@ -316,7 +316,8 @@ Am 06.12.2026 lokal und nur lesend geprüft: Der SHA-256 der Datei in `main` sti
 stimmen, `quelle/index.html` und `quelle/LICENSE` sind bytegleich mit `3697b2a`, die beiden Eingabearchive sind
 entpackt inhaltsgleich mit `docs/daten/k3-zug100/praefixe.jsonl.gz` und `docs/daten/muster-endspiel-pruef.jsonl.gz`
 an `3697b2a`. Nicht erneut ausgeführt sind die Skripte; dass sie die beiden Berichte bytegleich reproduzieren, ist nur
-in der Beschreibung von #410 belegt. Die Anleitung im ZIP nennt keine Versionen von Node.js und Python.
+in der Beschreibung von #410 belegt. Die Anleitung nennt Python 3 und lässt die genaue Python-Version sowie die
+Node.js-Version offen.
 
 **Geltungsbereich und CI-Nachweis:** Die elf in `HANDOFF.md` aufgeführten Auswertungsskripte spielen Partien für
 vergleichbare Ergebnisse weiterhin ausschließlich mit der Hash-Menge nach. Die Korrektur aus Befund 1 greift dort
