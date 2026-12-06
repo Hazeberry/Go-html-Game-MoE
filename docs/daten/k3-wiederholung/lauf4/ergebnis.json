@@ -1,0 +1,139 @@
+{
+ "gueltig": true,
+ "gruende": [],
+ "stellungen": 1230,
+ "partien": 2460,
+ "commits": [
+  "913d504b873772e242802234b9c0580528cfb427"
+ ],
+ "engine": "05a04a9a4041b1eea307c3bd7af4322eba44e96b4d0197a901ed38470d505ede",
+ "laeufe": [
+  {
+   "id": "47466140229",
+   "versuch": 1,
+   "titel": "K3 Wiederholung · teil-1"
+  },
+  {
+   "id": "47466147641",
+   "versuch": 1,
+   "titel": "K3 Wiederholung · teil-2"
+  },
+  {
+   "id": "47466155468",
+   "versuch": 1,
+   "titel": "K3 Wiederholung · teil-3"
+  }
+ ],
+ "kontrolle": null,
+ "bloecke": 123,
+ "mittel": -1.8284552845528457,
+ "sd": 6.736243058642945,
+ "t": -3.010364962655576,
+ "p": 0.0031716939532919195,
+ "ci95": [
+  -3.0308376880227765,
+  -0.626072881082915
+ ],
+ "urteil": "Ab Zug 100 erzielte die Suche mit 5200 Simulationen im Mittel weniger Punkte als die mit 2600, um 1,83 Punkte je Partie [−3,03; −0,63] (unter dieser Fortsetzung).",
+ "vorzeichen": {
+  "pos": 48,
+  "neg": 75,
+  "gleich": 0,
+  "p": 0.018693425409255362,
+  "anteilNegativ95": [
+   0.5176918584594423,
+   0.6964060477372744
+  ],
+  "satz": "In einer signifikanten Mehrheit der nichtneutralen Seedblöcke erzielte die Suche mit 5200 Simulationen weniger Punkte."
+ },
+ "siege": {
+  "gesamt": {
+   "siege": 1152,
+   "partien": 2460,
+   "anteil": 0.4682926829268293,
+   "ci95": [
+    0.4484185625165158,
+    0.4882423843108107
+   ]
+  },
+  "hochSchwarz": {
+   "siege": 457,
+   "partien": 1230,
+   "anteil": 0.37154471544715445,
+   "ci95": [
+    0.3444679798637348,
+    0.39923723872135863
+   ]
+  },
+  "hochWeiss": {
+   "siege": 695,
+   "partien": 1230,
+   "anteil": 0.5650406504065041,
+   "ci95": [
+    0.5368011766186926,
+    0.5929684845873231
+   ]
+  },
+  "t0": {
+   "siege": 575,
+   "partien": 1230,
+   "anteil": 0.46747967479674796,
+   "ci95": [
+    0.43929603214621815,
+    0.495819118559801
+   ]
+  },
+  "t1": {
+   "siege": 577,
+   "partien": 1230,
+   "anteil": 0.4691056910569106,
+   "ci95": [
+    0.4409123907492404,
+    0.49744700185005575
+   ]
+  },
+  "paare": {
+   "beide": 227,
+   "keine": 305,
+   "geteilt": 698,
+   "mcnemarP": 0.0008266355076224089
+  }
+ },
+ "punkteJeFarbe": {
+  "hochSchwarz": -8.513821138211382,
+  "hochWeiss": 4.856910569105691
+ },
+ "laenge": {
+  "mittel": 369.6170731707317,
+  "amLimitPartien": 0,
+  "amLimitStellungen": 0,
+  "dauerMinuten": 7.195845359078591
+ },
+ "anschluss": null,
+ "vorabfestlegung": "docs/k3-wiederholung-vorabfestlegung.md",
+ "relevanz": {
+  "delta": 1.8,
+  "ausgeschlossen": false,
+  "fall": 2,
+  "lesart": "Rückstand nachgewiesen, Δ nicht ausgeschlossen",
+  "satz": "Ein Rückstand von 1,8 Punkten oder mehr ist nicht ausgeschlossen."
+ },
+ "f2": {
+  "gueltig": true,
+  "mittel": -0.0731707317073171,
+  "ci95": [
+   -0.2382150422209532,
+   0.09187357880631898
+  ],
+  "p": 0.3818665226500715,
+  "sd": 0.9246464251784896,
+  "urteil": "Eine Veränderung des Budgeteffekts gegenüber 98aa1ad ist nicht nachgewiesen.",
+  "kleinerAlsDelta": true,
+  "satzDelta": "Eine Veränderung von 1,8 Punkten oder mehr ist ausgeschlossen."
+ },
+ "vergleich": {
+  "gleicherEndstandUndZugzahl": 296,
+  "partien": 2460,
+  "korrelationBlockmittel": 0.9905397459662086
+ }
+}

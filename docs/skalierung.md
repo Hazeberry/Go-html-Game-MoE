@@ -127,6 +127,7 @@ und Komi 7,5, ergänzen sie:
 | K2 240 → 480, Wiederholung | `98aa1ad` | +30,6 Elo [+10,8; +50,4] | ebd. §17 |
 | K3 2600 → 5200 (Arbeitspunkt des Zielgeräts) | `98aa1ad` | −21,5 Elo [−41,3; −1,8] | ebd. §18 |
 | K3, A gegen B ab Zug 100, Rollentausch | `98aa1ad` | −1,76 Punkte je Partie [−2,95; −0,56] | [`k3-a-gegen-b-vorabfestlegung.md`](k3-a-gegen-b-vorabfestlegung.md), Lauf 4 |
+| K3, A gegen B ab Zug 100, Wiederholung | `913d504b` | −1,83 Punkte je Partie [−3,03; −0,63] | [`k3-wiederholung-vorabfestlegung.md`](k3-wiederholung-vorabfestlegung.md), Nachtrag Ergebnis |
 
 Gegen GNU Go gibt es nur den Pilot ([`gnugo.md`](gnugo.md)): In beiden Pilotserien blieb die KI ohne Sieg (0 von 8
 mit 1 000 Simulationen, 0 von 17 mit 120). Wie stark sich die Siegchance durch das höhere Budget änderte, lässt sich
@@ -135,5 +136,5 @@ daraus nicht zuverlässig bestimmen; die Formulierung in §5 („änderten nicht
 Die Wiederholung bei 120 bis 480 ergab kleinere Gewinne als §5 (andere Engine, Aufgabe aus); die Werte sind nicht direkt
 vergleichbar. Am Arbeitspunkt 2600 → 5200 verliert die doppelte Suche im Selbstspiel. Warum, ist offen; die vergleichende
 Diagnose an der Suchwurzel ([`k3-wurzeldiagnose-vorabfestlegung.md`](k3-wurzeldiagnose-vorabfestlegung.md)) fand keine
-Häufung einzelner, von Fuego klar schlechter bewerteter Züge. Ob der Effekt mit dem heutigen Stand von `main` besteht,
-ist nicht gemessen.
+Häufung einzelner, von Fuego klar schlechter bewerteter Züge. Auf `913d504b` (Nachtrag vom 06.12.2026) besteht der Rückstand in gleicher Größe; die gepaarte Veränderung
+gegenüber `98aa1ad` beträgt −0,07 Punkte je Partie [−0,24; +0,09], auf denselben 1230 Stellungen.
