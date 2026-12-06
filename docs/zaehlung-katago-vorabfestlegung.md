@@ -72,9 +72,20 @@ bitgleich antwortet, prüft die Umsetzung; die Gültigkeitsregel (§6) prüft es
 1. Aufbau wie §3; Brettvergleich über `list_stones` wie im Regelurteil.
 2. `final_status_list dead` und `final_status_list seki`; Zählung Z0(KataGo) der Regionspunkte nach §4 mit KataGos
    Tot-Liste.
-3. `kata-analyze` mit Besitzwerten nach der festgelegten Visitszahl, beschreibend (Besitzwert je Regionspunkt und je
-   strittigem Stein).
-4. Jeder Ablauf zweimal in frischen Prozessen; die Antworten müssen gleich sein.
+3. Besitzwerte nach einer abgeschlossenen Suche mit genau der festgelegten Visitszahl, beschreibend (Besitzwert je
+   Regionspunkt und je strittigem Stein). **Maßgeblich ist genau eine Ausgabe:** das Besitzfeld (361 Werte) der
+   Analyseausgabe, deren Wurzel die festgelegte Visitszahl erreicht hat, nach Ende der Suche. Zwischenausgaben (die
+   `kata-analyze` in Intervallen schreibt) zählen nicht. Mit welchem Befehl die Suche so begrenzt und die Ausgabe genau
+   einmal gelesen wird (etwa `kata-analyze` mit Abbruch nach Erreichen der Visits, oder ein Befehl, der eine
+   abgeschlossene Suche mit Analyse ausgibt), legt die Umsetzung fest und prüft sie an Testläufen; die erreichte Zahl
+   der Visits steht im Bericht. Erreicht die Suche die Zahl nicht oder überschreitet sie sie, ist das ein technischer
+   Ausfall (§6).
+4. Jeder Ablauf zweimal in frischen Prozessen. **Verglichen werden** (§6 Nr. 3):
+   - die Antworten auf `final_status_list dead` und `final_status_list seki` als **Punktmengen** (Reihenfolge und
+     Leerzeichen egal, jede Koordinate muss gültig sein);
+   - die Besitzwerte aus Nr. 3 **Punkt für Punkt mit höchstens 0,001 Abweichung** (Betrag), nachdem jeder Wert als Zahl
+     gelesen ist; dazu muss die erreichte Visitszahl in beiden Läufen gleich sein;
+   - in Stufe B die Zugfolge Zug für Zug als Text (nach Großschreibung) und die Tot-Listen am Ende als Punktmengen.
 
 **Stufe B – nur 212|337 und 41|312:** Fortsetzung wie im Fuego-Verfahren: KataGo zieht für beide Farben (`genmove`) ab der
 Farbe am Zug bis zu zwei Pässen in Folge oder höchstens 150 Halbzügen; am Ende Tot-Liste und Zählung Zj nach §4. Vier
@@ -95,7 +106,8 @@ zweimal.
 Nur zwei Zustände. KEIN URTEIL für den ganzen Lauf mit Grund, wenn:
 1. eine Prüfsumme (Programm-Zip, Programmdatei, Netz, Konfiguration, Eingaben) nicht stimmt;
 2. KataGos Brett nach dem Aufbau nicht der Belegung gleicht;
-3. zwei Läufe desselben Ablaufs ungleich antworten;
+3. zwei Läufe desselben Ablaufs nach den Vergleichsregeln in §5 Stufe A Nr. 4 ungleich sind (Punktmengen ungleich,
+   ein Besitzwert weicht um mehr als 0,001 ab, Visitszahl oder Zugfolge verschieden);
 4. eine der 14 Stellungen oder eine der 19 Regionen fehlt, oder ein strittiger Stein nicht auf dem Brett steht.
 
 Ein technischer Ausfall in Stufe B (Befehl abgelehnt, Prozess beendet, Antwort unlesbar) oder eine Fortsetzung an der
@@ -121,10 +133,18 @@ die Farbe am Zug ist festgelegt (Schwarz), nicht bekannt.
 1. **Netz (Vorschlag: das zum Zeitpunkt der Umsetzung als „strongest confidently-rated“ geführte Netz der Größe
    b18c384nbt; ist es auf CPU für Stufe B zu langsam, ein b15c192-Netz).** Festgelegt mit Dateiname und SHA-256 im
    Nachtrag „Umsetzung“.
-2. **Lizenz der Netze (Vorschlag: vor dem Merge der Umsetzung geprüft und mit Wortlaut im Nachtrag „Umsetzung“; ohne
-   klare Erlaubnis zur Nutzung kein Lauf).** Ich kann katagotraining.org von hier nicht erreichen. Zwei Wege: Hazeberry
-   liest die Seite `katagotraining.org/network_license/` und bestätigt; oder die Umsetzung legt die Seite im ersten
-   Workflow-Schritt als Datei mit SHA-256 ab, und der Lauf bricht ohne sie ab.
+2. **Lizenz der Netze (Vorschlag, präzisiert nach Hazeberrys Durchsicht):** Beides gehört zur Prüfung, der Download allein
+   erfüllt sie nicht.
+   - **Beleg:** Der Workflow legt die Lizenzseite (`katagotraining.org/network_license/`) und die Netzübersicht, auf der
+     das gewählte Netz steht, im ersten Schritt als Dateien mit SHA-256 ab; fehlt eine, bricht der Lauf ab. Das belegt,
+     welcher Text vorlag.
+   - **Inhaltliche Prüfung:** Der Nachtrag „Umsetzung“ zitiert die Passage, die für **das konkret gewählte Netz**
+     (Dateiname, SHA-256) gilt, und ordnet die geplante Nutzung ihr zu: Herunterladen in GitHub Actions, Ausführen als
+     Schiedsrichter, Veröffentlichung der Ergebnisse (Tot-Listen, Besitzwerte, Züge) im Repo, **keine** Weitergabe oder
+     Ablage der Gewichte im Repo. Hazeberry liest diese Passage vor dem Go für den Lauf. Ist sie unklar oder deckt sie
+     die Nutzung nicht, kein Lauf.
+   - Da katagotraining.org aus der Arbeitsumgebung nicht erreichbar ist, kommt der Wortlaut entweder aus einem Workflow-
+     Lauf, der nur die Seiten ablegt (eigenes Go), oder Hazeberry liefert ihn.
 3. **Visits je Zug (Vorschlag: 1000).**
 4. **Seeds in Stufe B (Vorschlag: vier, wenn KataGo einen Seed annimmt; sonst ein Lauf, zweimal).**
 5. **Umfang von Stufe B (Vorschlag: nur 212|337 und 41|312).** Alternative: alle 14 Stellungen (deutlich längere
