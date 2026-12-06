@@ -77,9 +77,10 @@ Statusmeldungen kurz. Lizenz: PolyForm Noncommercial 1.0.0.
 
 `DOKU.md` (die README des Projekts: Stand und Grenzen), `docs/zeitbudget.md` (Zeit auf dem Handy; Ursache auf dem
 A17 war der ausgeschaltete V8-Optimierer in Chrome), `docs/endspiel-abraeumen.md`,
-`docs/zaehlvorschau.md`, `docs/passregel-versuch.md`, `docs/skalierung.md` (mehr Suche bringt
-+75 und +55 Elo je Verdopplung: niedrigere Punktschätzung bei der zweiten Verdopplung, Abflachen
-nicht gesichert; die Bewertung ist als Engpass vermutet, nicht nachgewiesen), `docs/komponenten.md`
+`docs/zaehlvorschau.md`, `docs/passregel-versuch.md`, `docs/skalierung.md` (Selbstspiel: 120 → 240
+→ 480 Simulationen brachten auf `94b59d0` +75 und +55 Elo je Verdopplung, auf `98aa1ad` +28,3 und +30,6;
+2600 → 5200 verliert, −21,5 Elo, ab Zug 101 −1,76 bzw. auf `913d504b` −1,83 Punkte je Partie, Ursache offen, §6;
+gegen GNU Go nur der Pilot ohne Sieg; die Bewertung ist als Engpass vermutet, nicht nachgewiesen), `docs/komponenten.md`
 (was welcher Teil bringt), `docs/fuego.md`, `docs/pwa-vergleich.md`. `HANDOFF.md`: Querverweis auf das Schwesterrepo
 `Hazeberry/codex` (was wo steht, Stand der Passregel); keine Regeln, kein Go.
 
