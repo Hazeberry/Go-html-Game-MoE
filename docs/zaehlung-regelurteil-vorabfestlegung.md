@@ -147,7 +147,7 @@ für 212|337 Ende):
 1. **Ausgangsstellung:** `final_status_list dead` von Fuego. Zählung Z0 der Regionspunkte nach §4 mit Fuegos Tot-Status
    (Wert je Punkt +1 Schwarz, −1 Weiß, 0 Dame).
 2. **Ausspielen:** Fuego zieht für beide Farben (`genmove`), beginnend mit der Farbe am Zug, bis zwei Pässe in Folge oder
-   höchstens 150 Züge; **vier Seeds** je Stellung (`set_random_seed` 29200000 + 4 · Stellungsnummer + j, Vorschlag). Am Ende
+   höchstens 150 weitere Halbzüge; **vier Seeds** je Stellung (`set_random_seed` 29200000 + 4 · Stellungsnummer + j, Vorschlag). Am Ende
    `final_status_list dead` und Zählung Zj nach §4 auf den Punkten der Region (ein Punkt mit einem Stein zählt für dessen
    Farbe, ein toter Stein für den Gegner).
 3. **Kategorie je Region, mechanisch:**
@@ -168,5 +168,10 @@ Belegung. Sonst KEIN URTEIL für den ganzen Lauf. U einzelner Regionen ist gült
 vielen die Zuordnung der App der festgelegten Flächenregel entspricht. Ein Urteil von Fuego ist das Urteil eines
 Programms mit dieser Suchstärke, kein menschliches Regelurteil.
 
-**Vor dem Merge zu entscheiden:** Suchstärke (Vorschlag 10 000 Simulationen je Zug), Zahl der Seeds (Vorschlag 4),
-Zuggrenze (Vorschlag 150).
+**Entschieden (Hazeberry, 06.12.2026):** 10 000 Simulationen je Zug, vier vorab festgelegte Seeds (wie oben), höchstens
+150 weitere Halbzüge je Fortsetzung, gezählt ab der jeweiligen Archivstellung. Dazu:
+- Endet eine Fortsetzung früher regulär (zwei Pässe in Folge), gilt ihr Endstand.
+- Erreicht sie die Zuggrenze, wird sie als **„Zuggrenze erreicht“** ausgewiesen; ihr Brett ist kein Endstand.
+- Für das Urteil über eine Region zählt, ob sich ihr Status aus den Fortsetzungen begründen lässt. Endet eine der vier
+  Fortsetzungen an der Zuggrenze, ist der Status der Region aus ihr nicht begründet; dann **U** mit dem Grund
+  „Zuggrenze erreicht (Seed …)“. Nr. 3 oben gilt damit nur, wenn alle vier Fortsetzungen regulär enden.
