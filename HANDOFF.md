@@ -1,11 +1,18 @@
 # Übergabe: Querverweis zwischen Go-html-Game-MoE und codex
 
-Stand 12.11.2026, `main` dieses Repos bei `a229458` (Merge von #297; davor `0887732`, `12ec527`, `35e3581`). Ergänzt am 15. und 16.11.2026 (Diagonalprüfung, §2 und §4) und am 03.12.2026 (Messungen im Umfeld von Befund 3, §2). **Zweck:** zeigen, was wo steht, damit nichts doppelt geschrieben oder gepflegt wird. Diese Datei enthält **keine Regeln**
+Stand 12.11.2026, `main` dieses Repos bei `a229458` (Merge von #297; davor `0887732`, `12ec527`, `35e3581`). Ergänzt am 15. und 16.11.2026 (Diagonalprüfung, §2 und §4), am 03.12.2026 (Messungen im Umfeld von Befund 3, §2) und am 06.12.2026 (K3-Abschluss). **Zweck:** zeigen, was wo steht, damit nichts doppelt geschrieben oder gepflegt wird. Diese Datei enthält **keine Regeln**
 (die stehen in `CLAUDE.md`) und **keine Ergebnisse** (die stehen in den jeweils genannten Docs). Sie erteilt kein Go.
 
-## Offene Untersuchung zu K3 (29.11.2026)
+## K3: vorerst abgeschlossen (06.12.2026)
 
-Der A-gegen-B-Versuch ab Zug 100 steht als **separate Untersuchung** aus. Er soll klären, ob B aus derselben Stellung gegen A beim Weiterspielen zurückfällt. Dafür sind Farbtausch, Endpunkt, Umfang und Runnerbudget vor einem eigenen Messlauf festzulegen. Die bisherige Auswertung zur Stellung bei Zug 100 steht im [K3-Nachtrag](docs/k3-zug100.md). Entwurf der Vorabfestlegung (03.12.2026, ohne Go für Umsetzung oder Lauf): [`docs/k3-a-gegen-b-vorabfestlegung.md`](docs/k3-a-gegen-b-vorabfestlegung.md).
+Der A-gegen-B-Versuch ab Zug 100 ist gelaufen (Lauf 4 auf `98aa1ad`) und auf dem Stand `913d504b` wiederholt. Hazeberry hat K3 am 06.12.2026 vorerst abgeschlossen; die Ursache des Rückstands ist offen dokumentiert. Zusammenfassung: [`DOKU.md`, K3-Abschluss](DOKU.md#stand-was-funktioniert-was-offen-ist). Ergebnisse und Grenzen stehen in:
+
+- [`docs/k3-zug100.md`](docs/k3-zug100.md): Stellungen bei Zug 100, Bewerter, Fortsetzung mit gleichem Budget; KataGo als Zusatzmessung in [`docs/k3-katago.md`](docs/k3-katago.md).
+- [`docs/k3-a-gegen-b-vorabfestlegung.md`](docs/k3-a-gegen-b-vorabfestlegung.md): Lauf 4 und Farbzerlegung.
+- [`docs/k3-wurzeldiagnose-vorabfestlegung.md`](docs/k3-wurzeldiagnose-vorabfestlegung.md): Wurzeldiagnose und Gegenrichtung.
+- [`docs/k3-punktverlauf-vorabfestlegung.md`](docs/k3-punktverlauf-vorabfestlegung.md): Punktverlauf der 72 Partien.
+- [`docs/k3-wiederholung-vorabfestlegung.md`](docs/k3-wiederholung-vorabfestlegung.md): Wiederholung auf dem getesteten Stand.
+- [`docs/skalierung.md`](docs/skalierung.md) §6: Einordnung in die Skalierungsmessungen.
 
 ## Prüfbefunde an `main` bei `685357d` (30.11.2026)
 
