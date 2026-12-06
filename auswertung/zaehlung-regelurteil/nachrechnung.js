@@ -86,7 +86,7 @@ function merkmale(b0, punkte, seed, amZug) {
   const md = idx.filter(i => z0[i] === 0 && b[i]).map(i => ({punkt: L.zuGtp(i), farbe: b[i] === 1 ? 'S' : 'W'}));
   const geaendert = idx.filter(i => z0[i] !== zE[i]);
   const m = {'M-S': ms.length > 0, 'M-W': mw.length > 0, 'M-G': mg.length > 0, 'M-D': md.length > 0};
-  const haupt = m['M-S'] || m['M-W'] ? 'N-T' : m['M-G'] ? 'N-G' : geaendert.every(i => b[i]) ? 'N-D' : 'N-X';
+  const haupt = m['M-S'] || m['M-W'] ? 'N-T' : m['M-G'] ? 'N-G' : geaendert.every(i => b[i] && z0[i] === 0) ? 'N-D' : 'N-X';
   return {seed: seed.seed, merkmale: m, belege: {'M-S': ms, 'M-W': mw, 'M-G': mg, 'M-D': md}, haupt,
     geaendert: geaendert.map(L.zuGtp), zj: idx.map(i => zE[i])};
 }

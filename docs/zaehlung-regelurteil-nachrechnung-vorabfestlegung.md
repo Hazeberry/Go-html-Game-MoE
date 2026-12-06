@@ -76,7 +76,8 @@ Region enthalten oder orthogonal an einen grenzen.
 
 - **N-T**, wenn M-S oder M-W;
 - sonst **N-G**, wenn M-G;
-- sonst **N-D**, wenn jeder Punkt der Region, dessen Wert sich von Z0 zu Zj ändert, am Ende einen Stein trägt;
+- sonst **N-D**, wenn jeder Punkt der Region, dessen Wert sich von Z0 zu Zj ändert, in Z0 neutral war (Z0 = 0) und am
+  Ende einen Stein trägt (präzisiert nach Hazeberrys Durchsicht, siehe Nachtrag „Umsetzung“ Nr. 7);
 - sonst **N-X** (keine der drei), mit den geänderten Punkten.
 
 Je Region stehen im Bericht die Merkmale je Seed und, je Merkmal, in wie vielen der vier Seeds es zutrifft. Die
@@ -165,3 +166,8 @@ Festlegungen, die §4 und §6 offen ließen:
    `urteile.json` verglichen; die Regionen werden in derselben Reihenfolge gelesen (Stellungsnummer, dann Region).
 5. **F1** nennt zusätzlich die Zahl der Punkte, an denen App bzw. GNU Go von Z0 abweichen.
 6. **U-Region:** Merkmale und Hauptkategorie je Seed stehen im Bericht; die Region hat keine Hauptkategorie (§4.4).
+7. **N-D präzisiert** (Hazeberry, 06.12.2026, vor dem Merge der Umsetzung): Der Wortlaut von §4.2 verlangte für N-D nur,
+   dass jeder geänderte Punkt am Ende einen Stein trägt; damit konnte auch ein Punkt, der in Z0 einer Farbe gehörte (etwa
+   ein Einsatz ins Gebiet des Gegners ohne Schlagen), unter N-D fallen, entgegen der Lesart in §7 („nur neutrale Punkte
+   gefüllt“). Jetzt verlangt N-D zusätzlich Z0 = 0 an jedem geänderten Punkt; sonst N-X. Ob die Lücke eine der acht
+   N-Regionen betroffen hätte, ist nicht geprüft (Rohdaten nicht ausgewertet).

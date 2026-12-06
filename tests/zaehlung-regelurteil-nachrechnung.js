@@ -68,6 +68,11 @@ test('Merkmale: N-D nur Füllen, N-G Grenze, N-T Schlagen und Grenze zugleich, N
   m = N.merkmale(bx, ['A19', 'B19'], seed(bx, ['PASS', 'B19', 'PASS', 'PASS']), 1);
   pruefe(!N.MERKMALE.some(k => m.merkmale[k]), 'Schwarzes Gebiet wird gemischt: kein Merkmal');
   pruefeGleich(m.haupt, 'N-X', 'Hauptkategorie N-X');
+  /* Lücke aus der Durchsicht (Hazeberry): B19 gehört in Z0 Schwarz, Weiß setzt dorthin, kein Schlagen. Jeder geänderte Punkt
+     trägt am Ende einen Stein, war aber nicht neutral → nicht N-D, sondern N-X */
+  m = N.merkmale(bx, ['B19'], seed(bx, ['PASS', 'B19', 'PASS', 'PASS']), 1);
+  pruefe(!m.merkmale['M-D'], 'kein M-D: B19 war nicht neutral');
+  pruefeGleich(m.haupt, 'N-X', 'geänderter Punkt mit Stein, aber Z0 ≠ 0: N-X, nicht N-D');
 });
 
 /* Künstliche Eingabe mit einer Stellung und einer Region */
