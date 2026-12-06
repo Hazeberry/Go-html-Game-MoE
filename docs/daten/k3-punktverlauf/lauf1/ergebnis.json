@@ -1,0 +1,389 @@
+{
+ "gueltig": true,
+ "gruende": [],
+ "version": "GNU Go 3.8",
+ "aufruf": "--mode gtp --chinese-rules",
+ "schichten": {
+  "D": {
+   "zeilen": [
+    {
+     "zug": 100,
+     "partien": 24,
+     "stellungen": 12,
+     "w": {
+      "n": 12,
+      "mittel": 0,
+      "lo": 0,
+      "hi": 0
+     },
+     "d": null,
+     "wMedian": 0,
+     "wMin": -96.8,
+     "wMax": 96.8,
+     "dMedian": null
+    },
+    {
+     "zug": 150,
+     "partien": 24,
+     "stellungen": 12,
+     "w": {
+      "n": 12,
+      "mittel": -7.3875,
+      "lo": -17.659074854711537,
+      "hi": 2.8840748547115362
+     },
+     "d": {
+      "n": 12,
+      "mittel": -7.3875,
+      "lo": -17.659074854711537,
+      "hi": 2.8840748547115362
+     },
+     "wMedian": -11.5,
+     "wMin": -108,
+     "wMax": 78.8,
+     "dMedian": -7.049999999999999
+    },
+    {
+     "zug": 200,
+     "partien": 24,
+     "stellungen": 12,
+     "w": {
+      "n": 12,
+      "mittel": -19.79583333333333,
+      "lo": -34.79517357634398,
+      "hi": -4.796493090322684
+     },
+     "d": {
+      "n": 12,
+      "mittel": -19.79583333333333,
+      "lo": -34.79517357634398,
+      "hi": -4.796493090322683
+     },
+     "wMedian": -23.65,
+     "wMin": -104.9,
+     "wMax": 40.7,
+     "dMedian": -12.6
+    },
+    {
+     "zug": 250,
+     "partien": 24,
+     "stellungen": 12,
+     "w": {
+      "n": 12,
+      "mittel": -14.487499999999999,
+      "lo": -26.59822357040024,
+      "hi": -2.376776429599758
+     },
+     "d": {
+      "n": 12,
+      "mittel": -14.487499999999999,
+      "lo": -26.59822357040024,
+      "hi": -2.376776429599758
+     },
+     "wMedian": -12.6,
+     "wMin": -87.5,
+     "wMax": 32.6,
+     "dMedian": -10.55
+    },
+    {
+     "zug": 300,
+     "partien": 24,
+     "stellungen": 12,
+     "w": {
+      "n": 12,
+      "mittel": -25.662499999999998,
+      "lo": -35.37724684541892,
+      "hi": -15.947753154581077
+     },
+     "d": {
+      "n": 12,
+      "mittel": -25.662499999999998,
+      "lo": -35.37724684541892,
+      "hi": -15.947753154581077
+     },
+     "wMedian": -21.8,
+     "wMin": -93.5,
+     "wMax": 2.8,
+     "dMedian": -15.8
+    }
+   ],
+   "schluss": {
+    "partien": 24,
+    "schaetzung": {
+     "n": 12,
+     "mittel": -25.416666666666668,
+     "lo": -34.8658389097539,
+     "hi": -15.96749442357944
+    },
+    "endstand": {
+     "n": 12,
+     "mittel": -25.583333333333332,
+     "lo": -35.29679763967674,
+     "hi": -15.869869026989925
+    },
+    "differenz": {
+     "n": 12,
+     "mittel": 0.16666666666666666,
+     "lo": -0.20016419334860233,
+     "hi": 0.5334975266819356
+    }
+   },
+   "satzW": "Erstmals war der Rückstand bei Zug 200 erkennbar; auch bei Zug 250, 300. Ab Zug 200 war er an jedem verbleibenden Messpunkt bis Zug 300 erkennbar.",
+   "satzD": "Erstmals war die Verschlechterung bei Zug 200 erkennbar; auch bei Zug 250, 300. Ab Zug 200 war sie an jedem verbleibenden Messpunkt bis Zug 300 erkennbar."
+  },
+  "G": {
+   "zeilen": [
+    {
+     "zug": 100,
+     "partien": 24,
+     "stellungen": 12,
+     "w": {
+      "n": 12,
+      "mittel": 0,
+      "lo": 0,
+      "hi": 0
+     },
+     "d": null,
+     "wMedian": 0,
+     "wMin": -48,
+     "wMax": 48,
+     "dMedian": null
+    },
+    {
+     "zug": 150,
+     "partien": 24,
+     "stellungen": 12,
+     "w": {
+      "n": 12,
+      "mittel": -13.441666666666668,
+      "lo": -22.39363624408105,
+      "hi": -4.489697089252287
+     },
+     "d": {
+      "n": 12,
+      "mittel": -13.441666666666668,
+      "lo": -22.39363624408105,
+      "hi": -4.489697089252287
+     },
+     "wMedian": -23.2,
+     "wMin": -84.9,
+     "wMax": 39.4,
+     "dMedian": -13.599999999999998
+    },
+    {
+     "zug": 200,
+     "partien": 24,
+     "stellungen": 12,
+     "w": {
+      "n": 12,
+      "mittel": -13.449999999999998,
+      "lo": -25.534679219101466,
+      "hi": -1.3653207808985286
+     },
+     "d": {
+      "n": 12,
+      "mittel": -13.449999999999998,
+      "lo": -25.534679219101466,
+      "hi": -1.3653207808985286
+     },
+     "wMedian": -3.4499999999999997,
+     "wMin": -69.8,
+     "wMax": 55.3,
+     "dMedian": -13.2
+    },
+    {
+     "zug": 250,
+     "partien": 24,
+     "stellungen": 12,
+     "w": {
+      "n": 12,
+      "mittel": 2.1458333333333335,
+      "lo": -10.459924105132638,
+      "hi": 14.751590771799306
+     },
+     "d": {
+      "n": 12,
+      "mittel": 2.145833333333334,
+      "lo": -10.459924105132638,
+      "hi": 14.751590771799306
+     },
+     "wMedian": -4.95,
+     "wMin": -49.1,
+     "wMax": 100.5,
+     "dMedian": -4.1
+    },
+    {
+     "zug": 300,
+     "partien": 24,
+     "stellungen": 12,
+     "w": {
+      "n": 12,
+      "mittel": 5.229166666666667,
+      "lo": -6.433942368562593,
+      "hi": 16.892275701895926
+     },
+     "d": {
+      "n": 12,
+      "mittel": 5.229166666666667,
+      "lo": -6.433942368562593,
+      "hi": 16.892275701895926
+     },
+     "wMedian": -3.5,
+     "wMin": -48.5,
+     "wMax": 98.5,
+     "dMedian": 3.2499999999999982
+    }
+   ],
+   "schluss": {
+    "partien": 24,
+    "schaetzung": {
+     "n": 12,
+     "mittel": 7.083333333333333,
+     "lo": -3.839443669750831,
+     "hi": 18.006110336417496
+    },
+    "endstand": {
+     "n": 12,
+     "mittel": 6.5,
+     "lo": -4.358891944837081,
+     "hi": 17.358891944837083
+    },
+    "differenz": {
+     "n": 12,
+     "mittel": 0.5833333333333334,
+     "lo": -0.7005746767201083,
+     "hi": 1.867241343386775
+    }
+   },
+   "satzW": "Erstmals war der Rückstand bei Zug 150 erkennbar; auch bei Zug 200. Ein bis Zug 300 durchgängiger Rückstand ist nicht erkennbar (Unterbrechung bei Zug 250, 300).",
+   "satzD": "Erstmals war die Verschlechterung bei Zug 150 erkennbar; auch bei Zug 200. Ein bis Zug 300 durchgängiger Verlauf ist nicht erkennbar (Unterbrechung bei Zug 250, 300)."
+  },
+  "S": {
+   "zeilen": [
+    {
+     "zug": 100,
+     "partien": 24,
+     "stellungen": 12,
+     "w": {
+      "n": 12,
+      "mittel": 0,
+      "lo": 0,
+      "hi": 0
+     },
+     "d": null,
+     "wMedian": 0,
+     "wMin": -52.4,
+     "wMax": 52.4,
+     "dMedian": null
+    },
+    {
+     "zug": 150,
+     "partien": 24,
+     "stellungen": 12,
+     "w": {
+      "n": 12,
+      "mittel": -0.870833333333333,
+      "lo": -8.312768647090854,
+      "hi": 6.571101980424188
+     },
+     "d": {
+      "n": 12,
+      "mittel": -0.8708333333333336,
+      "lo": -8.312768647090854,
+      "hi": 6.571101980424187
+     },
+     "wMedian": 1.05,
+     "wMin": -53.1,
+     "wMax": 53,
+     "dMedian": -3
+    },
+    {
+     "zug": 200,
+     "partien": 24,
+     "stellungen": 12,
+     "w": {
+      "n": 12,
+      "mittel": 0.6708333333333343,
+      "lo": -12.173677514237012,
+      "hi": 13.51534418090368
+     },
+     "d": {
+      "n": 12,
+      "mittel": 0.6708333333333343,
+      "lo": -12.173677514237012,
+      "hi": 13.51534418090368
+     },
+     "wMedian": 3.35,
+     "wMin": -108.6,
+     "wMax": 67,
+     "dMedian": 0.4499999999999993
+    },
+    {
+     "zug": 250,
+     "partien": 24,
+     "stellungen": 12,
+     "w": {
+      "n": 12,
+      "mittel": 20.5125,
+      "lo": 8.607718793647676,
+      "hi": 32.41728120635232
+     },
+     "d": {
+      "n": 12,
+      "mittel": 20.5125,
+      "lo": 8.607718793647676,
+      "hi": 32.41728120635232
+     },
+     "wMedian": 19.75,
+     "wMin": -36.1,
+     "wMax": 72.2,
+     "dMedian": 20.550000000000004
+    },
+    {
+     "zug": 300,
+     "partien": 24,
+     "stellungen": 12,
+     "w": {
+      "n": 12,
+      "mittel": 21.416666666666668,
+      "lo": 9.649616522620763,
+      "hi": 33.183716810712575
+     },
+     "d": {
+      "n": 12,
+      "mittel": 21.416666666666668,
+      "lo": 9.649616522620763,
+      "hi": 33.183716810712575
+     },
+     "wMedian": 14.45,
+     "wMin": -32.5,
+     "wMax": 119.4,
+     "dMedian": 14.350000000000001
+    }
+   ],
+   "schluss": {
+    "partien": 24,
+    "schaetzung": {
+     "n": 12,
+     "mittel": 23.212500000000002,
+     "lo": 11.59143758295681,
+     "hi": 34.8335624170432
+    },
+    "endstand": {
+     "n": 12,
+     "mittel": 23.625,
+     "lo": 13.017314124941638,
+     "hi": 34.232685875058365
+    },
+    "differenz": {
+     "n": 12,
+     "mittel": -0.4124999999999999,
+     "lo": -3.7754369258770204,
+     "hi": 2.9504369258770202
+    }
+   },
+   "satzW": "An keinem Messpunkt bis Zug 300 sah GNU Go im Mittel einen Rückstand. Intervall ganz über 0 bei Zug 250, 300.",
+   "satzD": "An keinem Messpunkt bis Zug 300 sah GNU Go im Mittel eine Verschlechterung. Intervall ganz über 0 bei Zug 250, 300."
+  }
+ }
+}
