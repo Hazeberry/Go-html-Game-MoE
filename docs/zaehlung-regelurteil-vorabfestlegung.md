@@ -234,3 +234,57 @@ Stellungen ohne Region fallen weg. Die Belegungen kommen aus dem Stufe-C-Archiv
    `go_rules chinese`, `komi 7.5`, `deterministic_mode`, `uct_param_player ponder 0`,
    `uct_param_player resign_threshold 0`, `uct_param_player max_games 10000`, `set_random_seed`). Das Werkzeug führt das
    Brett selbst mit (Setzen mit Schlagen) und vergleicht es nach Aufbau und Fortsetzung mit `list_stones`.
+
+## Nachtrag: Ergebnis Lauf 1 (06.12.2026)
+
+**Lauf.** Workflow „Zählung – Regelurteil“, Lauf 1 (Actions-Lauf 47676535455) auf `main` `a61c478e`, 14 Stellungsjobs
+und Berichtsjob erfolgreich. Rohdaten, `urteile.json` und `bericht.md` unter `docs/daten/zaehlung-regelurteil/lauf1/`
+(Ergebnisbranch `ergebnisse/zaehlung-regelurteil-lauf1`, Kopf `f4af1fa8`). SHA-256 von `ergebnis.json` wie im Nachtrag
+„Umsetzung“.
+
+**Gültig.** 19 Urteile für 19 Regionen; kein technischer Ausfall, alle Doppelläufe gleich, keine Fortsetzung an der
+Zuggrenze (längste 80 Halbzüge).
+
+| Gruppe | Regionen | N | A | G | K | U |
+|---|---:|---:|---:|---:|---:|---:|
+| beide Randfarben | 10 | 8 | 0 | 0 | 1 | 1 |
+| eine Randfarbe | 9 | 0 | 8 | 0 | 1 | 0 |
+
+Einzelfälle außerhalb von A und N:
+- **U:** 132|301, Region mit 9 Punkten. Drei Seeds ergeben dieselbe Zählung, der vierte weicht an einem Punkt ab
+  („Fortsetzungen uneinig“).
+- **K:** 41|312, Region mit 8 Punkten (beide Randfarben). Fuegos Tot-Liste weicht von GNU Gos ab; Fuego zählt die
+  Region vor und nach dem Ausspielen ganz für Schwarz.
+- **K:** 212|337 Ende, Punkt T3 (eine Randfarbe). Fuegos Tot-Liste weicht von GNU Gos ab; Fuego zählt T3 vor und nach
+  dem Ausspielen für Weiß.
+
+**Gliederung nach drei Ebenen** (Hazeberry, 06.12.2026): Gebietserkennung (wem gehört eine Region bei der gegenwärtigen
+Belegung), Lebens- und Todeserkennung (welche Steine dürfen entfernt werden), taktische Klärung (welche Regionen müssen
+noch ausgespielt werden). Eine richtige Gebietserkennung kann mit einer falschen Todeserkennung ein falsches Ergebnis
+liefern. Lauf 1, so eingeordnet:
+
+1. **Gebietserkennung.** Die Spalte „App“ ist die Flächenregel der App auf **GNU Gos** Tot-Liste. In den Regionen mit
+   einer Randfarbe gleicht sie in 8 von 9 Fällen Fuegos Zählung nach §4 (darunter die Seki-Stellungen 26|335 und
+   360|335). In den Regionen mit beiden Randfarben vergleicht der Bericht die App nur mit dem Ergebnis nach dem
+   Ausspielen (Z1), nicht mit Fuegos Ausgangszählung Z0; Fuegos Z0 ist dort in allen zehn Regionen 0 (neutral). Ob die
+   App Z0 gleicht, ist nicht ausgewertet.
+2. **Lebens- und Todeserkennung.** Beide K-Fälle liegen auf dieser Ebene: dieselbe Gebietsregel, aber Fuego entfernt
+   andere Steine als GNU Go. Welches Programm recht hat, entscheidet der Lauf nicht. Die eigene Todeserkennung der App
+   ist in dieser Untersuchung nicht geprüft. Die Spalte „Tot-Status wie GNU Go“ vergleicht die Tot-Liste des ganzen
+   Bretts (erster Seed), nicht nur die Steine an der Region.
+3. **Taktische Klärung.** Die 8 N-Fälle und der U-Fall liegen bei den Regionen mit beiden Randfarben. Nach §4 Nr. 2 ist
+   eine Region schon dann nicht fertig, wenn neutrale Punkte offen sind, deren Besetzung die Flächenzählung ändert. N
+   trennt deshalb nicht zwischen bloßem Füllen neutraler Punkte und einer taktischen Klärung im engeren Sinn (Schlagen,
+   offene Grenze, Statuswechsel). Nach dem Ausspielen gleicht in allen 8 N-Fällen weder die Zuordnung der App noch die
+   von GNU Go dem Ergebnis. Beispiel 206|341: Fuego endet mit E19 Weiß und F19 bis J19 Schwarz; GNU Go hatte G19 bis J19
+   Schwarz gegeben, die App keinen der fünf Punkte. **Hypothese:** GNU Gos Zuordnung nimmt dort einen Teil der
+   taktischen Klärung vorweg.
+
+**Lesart.** Ein Urteil von Fuego (10 000 Simulationen je Zug) ist das eines Programms, kein menschliches Regelurteil.
+Belastbar ist eine Aussage über die Gebietserkennung der App in Regionen mit einer Randfarbe, mit GNU Gos Tot-Liste als
+Eingabe. Dass die App in den Regionen mit beiden Randfarben falsch zählt, zeigt der Lauf nicht; er zeigt, dass diese
+Regionen nach Fuegos Spiel nicht ausgespielt waren.
+
+**Offen, je auf Hazeberrys Wort:** eine Rechnung auf den Rohdaten von Lauf 1 (ohne neuen Fuego-Lauf), die je Region
+prüft, ob die App Z0 gleicht, und N in „nur neutrale Punkte gefüllt“ und „Schlagen oder Statuswechsel“ teilt; die
+Anpassung der Seki-Formulierung in `DOKU.md` (§7).
