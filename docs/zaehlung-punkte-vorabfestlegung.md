@@ -183,3 +183,11 @@ Archivwert. Die Abweichung d_neu − d_archiv steht getrennt daneben (§6.1). So
 
 Dieses Doc enthält Vorgaben für die KI-Assistenten; Hazeberry liest es vor dem Merge. Es erteilt kein Go für Umsetzung,
 Lauf, Spielkorrekturen oder Schalter.
+
+## Nachtrag: Entscheidungen vor dem Merge (06.12.2026)
+
+Hazeberry hat §10 wie vorgeschlagen entschieden:
+1. **Aufbau:** alle 16 Stellungen über die gespeicherte Belegung; an den 14 Anfangsstellungen zusätzlich die Zugfolge aus
+   dem Archiv als Gegenprobe.
+2. **Seed:** der Seed der Ergebniszeile (`r.seed`).
+3. **Klassen und Hypothesen:** wie in §6.3 bis §6.6, mit der Präzisierung der Bilanz (§6.1, §6.4).
