@@ -10,13 +10,19 @@
      ATTRAPPE_MODUS=endlos    genmove setzt immer den ersten freien legalen Punkt von oben (erreicht die Zuggrenze)
      ATTRAPPE_SEED_FUELLEN=1  wie fuellen, aber nur bei geradem Seed (Fortsetzungen uneinig)
      ATTRAPPE_TOT             tote Steine (Liste), gilt am Anfang und am Ende
-     ATTRAPPE_UNRUHIG=1       die zweite Antwort auf final_status_list unterscheidet sich je Prozess (Läufe ungleich) */
+     ATTRAPPE_UNRUHIG=<datei> die zweite Antwort auf final_status_list wechselt mit jedem Prozessstart (Zähler in <datei>),
+                              zwei aufeinanderfolgende Läufe sind also immer ungleich */
 'use strict';
 const SP = 'ABCDEFGHJKLMNOPQRST';
 const zu = i => SP[i % 19] + (19 - Math.floor(i / 19));
 const von = s => (19 - Number(s.slice(1))) * 19 + SP.indexOf(s[0].toUpperCase());
 const NB = i => { const x = i % 19, y = Math.floor(i / 19), n = []; if (x > 0) n.push(i - 1); if (x < 18) n.push(i + 1); if (y > 0) n.push(i - 19); if (y < 18) n.push(i + 19); return n; };
-let b = new Uint8Array(361), seed = 0, fsl = 0;
+let b = new Uint8Array(361), seed = 0, fsl = 0, ungerade = false;
+if (process.env.ATTRAPPE_UNRUHIG) {
+  const f = process.env.ATTRAPPE_UNRUHIG, fs = require('fs');
+  const n = fs.existsSync(f) ? Number(fs.readFileSync(f, 'utf8')) || 0 : 0;
+  fs.writeFileSync(f, String(n + 1)); ungerade = n % 2 === 1;
+}
 const kette = i => { const c = b[i], s = [i], seen = new Set(s); let f = 0; for (let k = 0; k < s.length; k++) for (const n of NB(s[k])) { if (!b[n]) f++; else if (b[n] === c && !seen.has(n)) { seen.add(n); s.push(n); } } return {s, f}; };
 function setze(i, f) { b[i] = f; for (const n of NB(i)) if (b[n] === 3 - f) { const k = kette(n); if (!k.f) for (const x of k.s) b[x] = 0; } }
 function legal(i, f) { if (b[i]) return false; const alt = Uint8Array.from(b); setze(i, f); const ok = kette(i).f > 0; b = alt; return ok; }
@@ -33,7 +39,7 @@ require('readline').createInterface({input: process.stdin}).on('line', l => {
     case 'final_status_list': {
       fsl++;
       const tot = (process.env.ATTRAPPE_TOT || '').split(/\s+/).filter(Boolean).filter(s => b[von(s)]);
-      if (process.env.ATTRAPPE_UNRUHIG === '1' && fsl === 2 && process.pid % 2) tot.push(zu([...b.keys()].find(i => b[i])));
+      if (ungerade && fsl === 2) tot.push(zu([...b.keys()].find(i => b[i])));
       return out('= ' + tot.join(' '));
     }
     case 'genmove': {

@@ -92,7 +92,7 @@ test('Fortsetzungen gegen die Fuego-Attrappe (206|341): Pass, F체llen, Seed-abh�
   pruefe(/uneinig/.test((await urteil({ATTRAPPE_SEED_FUELLEN: '1', ATTRAPPE_FUELLEN: 'G19 H19 J19'})).grund || ''), 'Seed-abh채ngig: U uneinig');
   const g = await lauf({ATTRAPPE_MODUS: 'endlos'});
   pruefe(g.seeds.every(s => s.zuggrenze && s.zuege.length === R.ZUGGRENZE), 'endlos: Zuggrenze nach 150 Halbz체gen');
-  const u = await lauf({ATTRAPPE_MODUS: 'pass', ATTRAPPE_UNRUHIG: '1'});
+  const u = await lauf({ATTRAPPE_MODUS: 'pass', ATTRAPPE_UNRUHIG: path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'unruhig-')), 'zaehler')});
   pruefe(u.seeds.every(s => s.ungleich), 'unruhig: Doppell채ufe als ungleich markiert');
   const B = R.bericht([u], E);
   pruefe(!B.gueltig && B.gruende.some(g => /zwei L채ufe ungleich/.test(g)), 'unruhig: KEIN URTEIL f체r den ganzen Lauf');

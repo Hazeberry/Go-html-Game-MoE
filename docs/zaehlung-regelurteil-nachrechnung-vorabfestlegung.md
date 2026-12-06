@@ -178,3 +178,55 @@ Festlegungen, die §4 und §6 offen ließen:
    leer), und der Code vergab N-D. Jetzt heißt dieser Fall **unverändert**, geprüft vor N-D und N-X. Er kann nur bei einem
    Seed der U-Region auftreten, deren Fortsetzungen uneinig sind; in einer N-Region ändert jeder Seed mindestens einen
    Punkt (Zj ≠ Z0), ein „unverändert“ dort macht die Rechnung ungültig. Ob der Fall in den Rohdaten vorkommt, ist offen.
+
+## Nachtrag: Ergebnis Lauf 1 (06.12.2026)
+
+**Lauf.** Workflow „Zählung – Nachrechnung Regelurteil“, Lauf 1 (Actions-Lauf 47697879137) auf `main` `95397757`.
+`nachrechnung.json` und `bericht.md` unter `docs/daten/zaehlung-regelurteil-nachrechnung/lauf1/` (Ergebnisbranch
+`ergebnisse/zaehlung-regelurteil-nachrechnung-lauf1`, Kopf `97c262e`).
+
+**Gültig.** Prüfsummen wie §3; `wert0`, `wertEnde` und die 19 Kategorien von Lauf 1 exakt reproduziert; alle
+Fortsetzungen legal nachgespielt; Z0 je Region über die Seeds einig.
+
+**F1 Gebietserkennung** (App bzw. GNU Go gegen Fuegos Z0):
+
+| Gruppe | Regionen | App = Z0 | GNU Go = Z0 |
+|---|---:|---:|---:|
+| beide Randfarben | 10 | 9 | 0 |
+| eine Randfarbe | 9 | 8 | 0 |
+
+Ausnahmen bei der App: die beiden K-Fälle 41|312 (8 Punkte) und 212|337 T3. In allen 8 N-Regionen und der U-Region
+gleicht die App Z0 (dort durchweg 0). „GNU Go = Z0 in 0“ ist kein eigener Befund: Die Regionen sind nach Abweichung
+zwischen App und GNU Go ausgewählt, wo die App Z0 gleicht, kann GNU Go es nicht.
+
+**F2 Merkmale der Klärung** (8 N-Regionen):
+
+| Hauptkategorie | Regionen |
+|---|---:|
+| N-T | 2 (286\|311 mit 17 Punkten, 41\|312 mit 29 Punkten) |
+| N-G | 6 (286\|311 mit 3, 132\|301 mit 6, 226\|329 mit 4, 243\|300, 245\|318, 206\|341) |
+| N-D, N-X, unverändert, uneinig | 0 |
+
+M-G und M-D treffen in allen 8 Regionen in allen vier Seeds zu, M-S in 2 Regionen in allen vier Seeds, M-W nie. Die
+U-Region 132|301 (9 Punkte) ergibt je Seed N-T, N-T, N-T, N-G. Da jede Region in jedem Seed M-G hat, wurden die
+Zweige N-D, N-X und „unverändert“ nicht erreicht; die Präzisierungen Nr. 7 und Nr. 8 des Nachtrags „Umsetzung“ hätten
+das Ergebnis nicht geändert.
+
+**F3 Tot-Status an der Region:** verschieden nur in den beiden K-Fällen: 41|312 A18 (Fuego lebend, GNU Go tot);
+212|337 S4, T4, S3, T2 (Fuego tot, GNU Go lebend). Wer recht hat, entscheidet die Rechnung nicht.
+
+**Lesart.** „App“ und Z0 entstehen aus **derselben** Flächenregel (§4, wie die App zu zählen beansprucht; in den
+Werkzeugen `zaehlbestandteile` bzw. `zaehle`) auf derselben Belegung; sie unterscheiden sich nur in der Tot-Liste (GNU
+Gos bzw. Fuegos). „App = Z0 in 17 von 19 Regionen“ heißt deshalb: In 17 der 19 ausgewählten Regionen führen GNU Gos und
+Fuegos Tot-Liste unter dieser Regel zum selben Ergebnis; in den zwei übrigen weichen die Tot-Listen an der Region ab
+(F3). Es ist **kein unabhängiger Test der Gebietserkennung** der App, und Z0 ist nicht Fuegos eigene Bewertung der
+Stellung, sondern die Regel aus §4 mit Fuegos Tot-Liste. (Korrigiert vor dem Merge; die erste Fassung sprach von einer
+übereinstimmenden Gebietserkennung der App.) Für die Regionen mit beiden Randfarben besagt das: Auf der gegenwärtigen
+Belegung sind sie nach §4 neutral, und die App zählt sie so. Die Regionen mit
+beiden Randfarben waren nach Fuegos Spiel taktisch nicht geklärt: In allen 8 N-Regionen wurde eine offene Grenze
+geschlossen, in 2 davon auch geschlagen; keine war nur durch Füllen neutraler Punkte unfertig. **Hypothese, nicht
+gemessen:** GNU Gos abweichende Zuordnung nimmt dort einen Teil dieser Klärung vorweg (206|341: G19 bis J19 wie nach
+Fuegos Spiel, E19 und F19 nicht). Die eigene Todeserkennung der App ist nicht geprüft. Die Klassen beschreiben Fuegos
+Spiel mit 10 000 Simulationen je Zug, nicht richtiges Spiel.
+
+**Offen, je auf Hazeberrys Wort:** Seki-Formulierung in `DOKU.md`; eine Untersuchung der eigenen Todeserkennung der App.
