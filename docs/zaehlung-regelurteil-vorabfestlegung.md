@@ -1,0 +1,117 @@
+<!-- Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE) -->
+<!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
+# Zählung: Regelurteil an den strittigen Regionen (Vorabfestlegung)
+
+**Stand: 06.12.2026, vor jeder Umsetzung und jedem Urteil. Status: Entwurf, nicht umgesetzt, nicht geurteilt.**
+Hazeberry hat am 06.12.2026 das Go für diese Vorabfestlegung gegeben. Dieses Doc enthält Vorgaben; Hazeberry liest es vor
+dem Merge. Der Merge ist kein Go für die Umsetzung und keines für das Urteil. Punkte mit **Vorschlag** sind vor dem Merge
+zu entscheiden (§9). Ergebnisse kommen als Nachtrag darunter. Das Spiel bleibt unverändert.
+
+## 1. Anlass
+
+Die Punktklassen-Diagnose ([`zaehlung-punkte-vorabfestlegung.md`](zaehlung-punkte-vorabfestlegung.md), Nachtrag Ergebnis
+Lauf 1) zeigt, **wo** GNU Go und die Flächenregel der App an den 16 Archivstellungen auseinanderlaufen. Welche Zählung dort
+den Regeln entspricht, sagt sie nicht. Hazeberrys Schluss: Für eine Änderung der App-Zählung fehlt das Regelurteil an den
+strittigen Stellungen.
+
+**Eine Ergänzung zur eigenen Aussage (offen korrigiert).** Im Nachtrag und in `DOKU.md` steht „keine Abweichung in der
+Seki-Klasse“. Das stimmt für die Klasse S-B, ist aber unvollständig: Drei Stellungen mit D-B-Punkten haben Gruppen, die
+GNU Go als Seki führt (26|335 mit 9 Seki-Steinen, 360|335 mit 23, 212|337 mit 29), und dort stehen je 8, 8 und 1 D-B-Punkte.
+GNU Go führt diese leeren Punkte als **Dame**, nicht als Seki; deshalb erscheinen sie in D-B. Ob es Augen in Seki sind, ist
+nicht geprüft (Hypothese). Die Formulierung in `DOKU.md` wird nach dem Urteil angepasst (§7).
+
+## 2. Frage und Abgrenzung
+
+**Frage:** Welche Zuordnung entspricht an jeder strittigen Region der Flächenwertung (chinesische Regeln, Komi 7,5): die
+der App, die von GNU Go, keine von beiden, oder ist die Stellung in der Region noch nicht fertig?
+
+**Nicht Teil:** die beiden Stellungen ohne strittige Region, deren Rest von einem Punkt allein in GNU Gos `final_score`
+liegt (26|335 Ende, 49|318; Vorschlag §9.2); die 76 Gruppen der Zählvorschau; die Diagonalprüfung; jede Änderung an
+`index.html`. Ein Urteil hier ist kein Go für eine Spieländerung.
+
+## 3. Einheiten
+
+Eine Einheit ist eine **Region**: eine zusammenhängende Menge leerer Punkte nach Entfernen der von GNU Go als tot geführten
+Steine, die mindestens einen abweichenden Punkt enthält (`regionen` in `docs/daten/zaehlung-punkte/lauf1/ergebnis.json`,
+für die 14 Anfangsstellungen aus dem Weg „Zugfolge“, für die zwei Endstellungen aus „Belegung“). Das sind **19 Regionen in
+14 Stellungen**:
+
+- **10 Regionen mit beiden Randfarben** (G-N, teils T): 286|311 (17 und 3 Punkte), 132|301 (6, 9), 41|312 (8, 29),
+  226|329 (4), 243|300 (5), 245|318 (3), 206|341 (5).
+- **9 Regionen mit einer Randfarbe** (D-B): 26|335 (8), 73|298 (11), 212|337 (1), 142|337 (2, 1), 226|329 (1),
+  144|321 (1), 197|294 (1), 360|335 (8).
+
+Das Werkzeug liest die Regionen aus `ergebnis.json` und muss genau diese 19 finden (§6).
+
+## 4. Regelgrundlage (Vorschlag §9.3)
+
+Flächenwertung nach chinesischen Regeln, wie die App sie zu zählen beansprucht:
+
+1. Eine Farbe erhält ihre lebenden Steine und jeden leeren Punkt, von dem aus über leere Punkte nur Steine dieser Farbe
+   erreichbar sind. Tote Steine werden vorher entfernt.
+2. Ein leerer Punkt, der an beide Farben grenzt, ist **Dame** und zählt für niemanden. Die Zählung gilt für eine
+   **fertige** Stellung: Ein Gebiet ist nicht fertig, wenn ein Zug darin bei richtigem Spiel beider Seiten das Ergebnis
+   der Flächenwertung ändert (etwa eine offene Grenze, an der ein Stein noch Punkte sichert).
+3. **Seki:** Steine in Seki leben. Ein leerer Punkt in Seki, der nur an Steine einer Farbe grenzt (ein Auge), zählt nach
+   Regel 1 für diese Farbe; ein leerer Punkt, der an beide Farben grenzt (gemeinsame Freiheit), ist Dame.
+4. Ob ein Stein tot ist, entscheidet das Urteil selbst, nicht die Tot-Liste von GNU Go. Weicht das Urteil von GNU Gos
+   Tot-Liste ab, wird das je Region vermerkt.
+
+## 5. Ablauf
+
+1. **Material (Werkzeug, lokal leicht, nur Lesen der Archivdaten):** je Region ein Diagramm des umgebenden Ausschnitts
+   (Region plus zwei Punkte Rand, mit Koordinaten), darin die Zuordnung der App und die von GNU Go je Punkt, GNU Gos Tot-
+   und Seki-Liste, die angrenzenden Ketten mit Zahl der Freiheiten und der Augen sowie drei mechanische Merkmale:
+   **beide Randfarben**; **angrenzende Kette in Atari**; **Seki-Merkmal** (angrenzende Ketten beider Farben mit gemeinsamer
+   Freiheit, von GNU Go als Seki geführt). Merkmale sind Hilfen, kein Urteil.
+2. **Vorschlag:** Claude schreibt je Region einen Urteilsvorschlag mit einem Satz Begründung nach §4 und kennzeichnet ihn
+   als Vorschlag.
+3. **Urteil:** Hazeberry urteilt je Region (Vorschlag §9.1). Kategorien, vorab:
+   - **A** – die App zählt richtig;
+   - **G** – GNU Go zählt richtig;
+   - **N** – die Stellung ist in der Region nicht fertig; richtig ist erst das Ergebnis nach Ausspielen (wenn eindeutig,
+     mit dem Ergebnis);
+   - **K** – keine der beiden Zuordnungen;
+   - **U** – kein Urteil, mit Grund.
+4. **Festhalten:** `docs/daten/zaehlung-regelurteil/urteile.json` mit je Region Kategorie, Begründung, abweichender
+   Tot-Status (wenn ja) und wer geurteilt hat; der Vorschlag steht daneben.
+
+## 6. Gültigkeit
+
+Nur zwei Zustände. Ungültig heißt „KEIN URTEIL“ mit Grund:
+
+1. Das Werkzeug findet in `ergebnis.json` genau die 19 Regionen aus §3 (SHA-256 der Datei festgehalten im Nachtrag zur
+   Umsetzung).
+2. Jedes Diagramm enthält alle Punkte seiner Region; die Zuordnungen im Diagramm gleichen denen in `ergebnis.json`.
+3. `urteile.json` hat genau 19 Einträge, jeder mit einer Kategorie aus §5.3 und einer nicht leeren Begründung.
+
+Eine Region mit U ist gültig (mit Grund) und zählt in der Zusammenfassung getrennt.
+
+## 7. Bericht und Folgen
+
+- Je Region: Kategorie, Begründung, Vorschlag; Zusammenfassung je Gruppe (beide Randfarben, eine Randfarbe, davon mit
+  Seki-Merkmal).
+- **Lesart:** Überwiegt bei den Regionen mit beiden Randfarben N, liegt der Unterschied am Zählzeitpunkt (nicht fertige
+  Stellung), nicht an der Regel der App. Überwiegt bei den Regionen mit einer Randfarbe und Seki-Merkmal A, zählt GNU Go dort
+  nach einer anderen Seki-Behandlung als die Flächenwertung. Das sind Lesarten, keine Ursachen über diese Regionen hinaus.
+- Danach, je auf Hazeberrys Wort: Anpassung der Seki-Formulierung in `DOKU.md` (§1) und gegebenenfalls eine eigene
+  Vorabfestlegung für eine Änderung an Zählung oder Zählvorschau.
+
+## 8. Grenzen
+
+19 Regionen aus 14 Stellungen, ausgewählt nach Abweichung. Ein menschliches Urteil an Archivstellungen, ohne Ausspielen
+durch ein Programm. Die Regelgrundlage ist eine Festlegung für dieses Projekt; andere Regelwerke (japanisch, AGA) können
+anders zählen, vor allem bei Seki.
+
+## 9. Vor dem Merge zu entscheiden
+
+1. **Wer urteilt (Vorschlag: Hazeberry, mit Claudes Vorschlag je Region).** Alternative: zusätzlich Fuego als dritter
+   Vergleichswert (seine Klassen je Punkt in Actions), ausdrücklich nicht als Richter.
+2. **Die zwei Stellungen ohne strittige Region (Vorschlag: nicht Teil).** Ihr Rest liegt in GNU Gos `final_score`, nicht in
+   einer Region.
+3. **Regelgrundlage §4 (Vorschlag: wie dort, chinesische Flächenwertung mit Seki-Augen für den Besitzer).**
+
+## 10. Freigaben
+
+Dieses Doc enthält Vorgaben für die KI-Assistenten; Hazeberry liest es vor dem Merge. Es erteilt kein Go für Umsetzung,
+Urteil, Spielkorrekturen oder Schalter.
