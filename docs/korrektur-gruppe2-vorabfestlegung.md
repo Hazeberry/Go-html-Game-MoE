@@ -306,6 +306,19 @@ Kontrolle B16 … S7 wird in beiden Läufen gefunden. Die Intervalle hat Claude 
 die Skripte sind gelesen, nicht erneut ausgeführt. Dass alle zehn Wiederholungen auf A14 liegen, deutet darauf hin,
 dass der Erzeuger dieser Partien nur einfaches Ko kennt (Hypothese, nicht geprüft).
 
+**Archiv zu #410 (Nachtrag, 06.12.2026, Go von Hazeberry).** Das ZIP liegt seit dem Merge von #410 (03.12.2026,
+`124a428`) unter
+[`docs/daten/superko-archivpruefung/Superko-Archivpruefung.zip`](daten/superko-archivpruefung/Superko-Archivpruefung.zip),
+701.072 Bytes, SHA-256 `db5042abed612f9a3de6fe281c8df9e0d347079bbd4019051f704d78ee669cbc` (wie in der Beschreibung von
+#410). Inhalt: `README.md` mit Anleitung, `SHA256SUMS` mit zehn Einträgen, die beiden Eingabearchive, die beiden
+JSON-Berichte, `quelle/index.html` und `quelle/LICENSE` sowie die beiden Node-Skripte und die Python-Gegenprobe.
+Am 06.12.2026 lokal und nur lesend geprüft: Der SHA-256 der Datei in `main` stimmt, alle zehn internen Prüfsummen
+stimmen, `quelle/index.html` und `quelle/LICENSE` sind bytegleich mit `3697b2a`, die beiden Eingabearchive sind
+entpackt inhaltsgleich mit `docs/daten/k3-zug100/praefixe.jsonl.gz` und `docs/daten/muster-endspiel-pruef.jsonl.gz`
+an `3697b2a`. Nicht erneut ausgeführt sind die Skripte; dass sie die beiden Berichte bytegleich reproduzieren, ist nur
+in der Beschreibung von #410 belegt. Die Anleitung nennt Python 3 und lässt die genaue Python-Version sowie die
+Node.js-Version offen.
+
 **Geltungsbereich und CI-Nachweis:** Die elf in `HANDOFF.md` aufgeführten Auswertungsskripte spielen Partien für
 vergleichbare Ergebnisse weiterhin ausschließlich mit der Hash-Menge nach. Die Korrektur aus Befund 1 greift dort
 daher nicht. Die Archivrechnung oben beziffert die Abweichung im geprüften Bestand. In beiden betroffenen
