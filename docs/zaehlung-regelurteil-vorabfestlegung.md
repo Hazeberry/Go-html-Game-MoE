@@ -138,7 +138,7 @@ indem es die Stellung ausspielt. Die Zählung nach §4 wird danach mechanisch an
 **Programm.** Fuego r2038 (C++14), dasselbe Artefakt wie in der Wurzeldiagnose (`docs/k3-wurzeldiagnose-vorabfestlegung.md`,
 Artefakt 12808728260, SHA-256 der Datei `1f207cc6…`), in GitHub Actions auf `ubuntu-24.04`; `go_rules chinese`, `komi 7.5`,
 `deterministic_mode`, `set_random_seed`, `uct_param_player ponder 0` und `uct_param_player resign_threshold 0` (Aufgabe aus,
-wie im Fuego-Gegner des Projekts). **Suchstärke (Vorschlag):** `uct_param_player max_games 10000` je Zug, wie Fuegos
+wie im Fuego-Gegner des Projekts). **Suchstärke:** `uct_param_player max_games 10000` je Zug, wie Fuegos
 Gebietssuche in `docs/k3-fuego.md`.
 
 **Je Stellung** (14 Stellungen mit den 19 Regionen; Aufbau über die Zugfolge für die Anfangsstellungen, über die Belegung
@@ -147,7 +147,7 @@ für 212|337 Ende):
 1. **Ausgangsstellung:** `final_status_list dead` von Fuego. Zählung Z0 der Regionspunkte nach §4 mit Fuegos Tot-Status
    (Wert je Punkt +1 Schwarz, −1 Weiß, 0 Dame).
 2. **Ausspielen:** Fuego zieht für beide Farben (`genmove`), beginnend mit der Farbe am Zug, bis zwei Pässe in Folge oder
-   höchstens 150 weitere Halbzüge; **vier Seeds** je Stellung (`set_random_seed` 29200000 + 4 · Stellungsnummer + j, Vorschlag). Am Ende
+   höchstens 150 weitere Halbzüge; **vier Seeds** je Stellung (`set_random_seed` 29200000 + 4 · Stellungsnummer + j). Am Ende
    `final_status_list dead` und Zählung Zj nach §4 auf den Punkten der Region (ein Punkt mit einem Stein zählt für dessen
    Farbe, ein toter Stein für den Gegner).
 3. **Kategorie je Region, mechanisch:**
