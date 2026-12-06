@@ -1,0 +1,3311 @@
+{
+ "version": 1,
+ "gueltig": true,
+ "gruende": [],
+ "kopf": {
+  "gnugoVersion": "GNU Go 3.8",
+  "paket": "gnugo 3.8-11build2",
+  "node": "v22.23.5",
+  "image": "20261129.29.1",
+  "commit": "1ab1c6340479a265ee9c1ce4c2618058ab1bc77c",
+  "zipSha": "0d9ca865d424251c57a3c9d424cd290e0206a86fe4d6fdd37bd13b8be4720e08",
+  "argumenteOhneSeed": "--mode gtp --level 1 --chinese-rules --komi 7.5 --seed <seed> --never-resign"
+ },
+ "stellungen": [
+  {
+   "schluessel": "alte PWA|m1.jsonl.gz|26|335",
+   "wo": "anfang",
+   "seed": 1066652039,
+   "dArchiv": -9,
+   "gruende": [],
+   "wege": {
+    "belegung": {
+     "gruende": [],
+     "finalScore": "B+82.5",
+     "stand": 82.5,
+     "flaecheApp": 73.5,
+     "dNeu": -9,
+     "summe": -8,
+     "rest": -1,
+     "bilanzGehtAuf": false,
+     "dArchiv": -9,
+     "wiedergabe": {
+      "dNeuMinusDArchiv": 0,
+      "finalScoreGleich": true,
+      "totListeGleich": true
+     },
+     "klassen": {
+      "G-N": 0,
+      "G-F": 0,
+      "S-B": 0,
+      "D-B": 8,
+      "T": 0,
+      "U": 0
+     },
+     "stellen": [
+      {
+       "punkt": "S19",
+       "gnugo": "dame",
+       "app": "W",
+       "klasse": "D-B",
+       "beitrag": -1
+      },
+      {
+       "punkt": "T19",
+       "gnugo": "dame",
+       "app": "W",
+       "klasse": "D-B",
+       "beitrag": -1
+      },
+      {
+       "punkt": "S18",
+       "gnugo": "dame",
+       "app": "W",
+       "klasse": "D-B",
+       "beitrag": -1
+      },
+      {
+       "punkt": "T18",
+       "gnugo": "dame",
+       "app": "W",
+       "klasse": "D-B",
+       "beitrag": -1
+      },
+      {
+       "punkt": "S17",
+       "gnugo": "dame",
+       "app": "W",
+       "klasse": "D-B",
+       "beitrag": -1
+      },
+      {
+       "punkt": "T17",
+       "gnugo": "dame",
+       "app": "W",
+       "klasse": "D-B",
+       "beitrag": -1
+      },
+      {
+       "punkt": "S16",
+       "gnugo": "dame",
+       "app": "W",
+       "klasse": "D-B",
+       "beitrag": -1
+      },
+      {
+       "punkt": "T16",
+       "gnugo": "dame",
+       "app": "W",
+       "klasse": "D-B",
+       "beitrag": -1
+      }
+     ],
+     "regionen": [
+      {
+       "groesse": 8,
+       "rand": "W",
+       "punkte": [
+        "S19",
+        "T19",
+        "S18",
+        "T18",
+        "S17",
+        "T17",
+        "S16",
+        "T16"
+       ],
+       "klassen": [
+        "D-B"
+       ]
+      }
+     ],
+     "listenGroesse": {
+      "alive": 255,
+      "dead": 2,
+      "seki": 9,
+      "wt": 28,
+      "bt": 59,
+      "dame": 8
+     },
+     "tote": [
+      "D6",
+      "H6"
+     ]
+    },
+    "zugfolge": {
+     "gruende": [],
+     "finalScore": "B+82.5",
+     "stand": 82.5,
+     "flaecheApp": 73.5,
+     "dNeu": -9,
+     "summe": -8,
+     "rest": -1,
+     "bilanzGehtAuf": false,
+     "dArchiv": -9,
+     "wiedergabe": {
+      "dNeuMinusDArchiv": 0,
+      "finalScoreGleich": true,
+      "totListeGleich": true
+     },
+     "klassen": {
+      "G-N": 0,
+      "G-F": 0,
+      "S-B": 0,
+      "D-B": 8,
+      "T": 0,
+      "U": 0
+     },
+     "stellen": [
+      {
+       "punkt": "S19",
+       "gnugo": "dame",
+       "app": "W",
+       "klasse": "D-B",
+       "beitrag": -1
+      },
+      {
+       "punkt": "T19",
+       "gnugo": "dame",
+       "app": "W",
+       "klasse": "D-B",
+       "beitrag": -1
+      },
+      {
+       "punkt": "S18",
+       "gnugo": "dame",
+       "app": "W",
+       "klasse": "D-B",
+       "beitrag": -1
+      },
+      {
+       "punkt": "T18",
+       "gnugo": "dame",
+       "app": "W",
+       "klasse": "D-B",
+       "beitrag": -1
+      },
+      {
+       "punkt": "S17",
+       "gnugo": "dame",
+       "app": "W",
+       "klasse": "D-B",
+       "beitrag": -1
+      },
+      {
+       "punkt": "T17",
+       "gnugo": "dame",
+       "app": "W",
+       "klasse": "D-B",
+       "beitrag": -1
+      },
+      {
+       "punkt": "S16",
+       "gnugo": "dame",
+       "app": "W",
+       "klasse": "D-B",
+       "beitrag": -1
+      },
+      {
+       "punkt": "T16",
+       "gnugo": "dame",
+       "app": "W",
+       "klasse": "D-B",
+       "beitrag": -1
+      }
+     ],
+     "regionen": [
+      {
+       "groesse": 8,
+       "rand": "W",
+       "punkte": [
+        "S19",
+        "T19",
+        "S18",
+        "T18",
+        "S17",
+        "T17",
+        "S16",
+        "T16"
+       ],
+       "klassen": [
+        "D-B"
+       ]
+      }
+     ],
+     "listenGroesse": {
+      "alive": 255,
+      "dead": 2,
+      "seki": 9,
+      "wt": 28,
+      "bt": 59,
+      "dame": 8
+     },
+     "tote": [
+      "D6",
+      "H6"
+     ]
+    }
+   },
+   "gegenprobe": {
+    "finalScoreGleich": true,
+    "listenGleich": true
+   }
+  },
+  {
+   "schluessel": "alte PWA|m1.jsonl.gz|26|335",
+   "wo": "ende",
+   "seed": 1066652039,
+   "dArchiv": -1,
+   "gruende": [],
+   "wege": {
+    "belegung": {
+     "gruende": [],
+     "finalScore": "B+82.5",
+     "stand": 82.5,
+     "flaecheApp": 81.5,
+     "dNeu": -1,
+     "summe": 0,
+     "rest": -1,
+     "bilanzGehtAuf": false,
+     "dArchiv": -1,
+     "wiedergabe": {
+      "dNeuMinusDArchiv": 0,
+      "finalScoreGleich": true,
+      "totListeGleich": true
+     },
+     "klassen": {
+      "G-N": 0,
+      "G-F": 0,
+      "S-B": 0,
+      "D-B": 0,
+      "T": 0,
+      "U": 0
+     },
+     "stellen": [],
+     "regionen": [],
+     "listenGroesse": {
+      "alive": 279,
+      "dead": 0,
+      "seki": 11,
+      "wt": 21,
+      "bt": 44,
+      "dame": 6
+     },
+     "tote": []
+    }
+   }
+  },
+  {
+   "schluessel": "alte PWA|m1.jsonl.gz|286|311",
+   "wo": "anfang",
+   "seed": 137861742,
+   "dArchiv": 10,
+   "gruende": [],
+   "wege": {
+    "belegung": {
+     "gruende": [],
+     "finalScore": "B+9.5",
+     "stand": 9.5,
+     "flaecheApp": 21.5,
+     "dNeu": 12,
+     "summe": 12,
+     "rest": 0,
+     "bilanzGehtAuf": true,
+     "dArchiv": 10,
+     "wiedergabe": {
+      "dNeuMinusDArchiv": 2,
+      "finalScoreGleich": false,
+      "totListeGleich": true
+     },
+     "klassen": {
+      "G-N": 12,
+      "G-F": 0,
+      "S-B": 0,
+      "D-B": 0,
+      "T": 4,
+      "U": 0
+     },
+     "stellen": [
+      {
+       "punkt": "H19",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      },
+      {
+       "punkt": "J19",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      },
+      {
+       "punkt": "K19",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      },
+      {
+       "punkt": "L19",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      },
+      {
+       "punkt": "M19",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      },
+      {
+       "punkt": "N19",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      },
+      {
+       "punkt": "O19",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      },
+      {
+       "punkt": "P19",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      },
+      {
+       "punkt": "J18",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      },
+      {
+       "punkt": "L18",
+       "gnugo": "tot",
+       "app": "neutral",
+       "klasse": "T",
+       "beitrag": 1
+      },
+      {
+       "punkt": "M18",
+       "gnugo": "tot",
+       "app": "neutral",
+       "klasse": "T",
+       "beitrag": 1
+      },
+      {
+       "punkt": "N18",
+       "gnugo": "tot",
+       "app": "neutral",
+       "klasse": "T",
+       "beitrag": 1
+      },
+      {
+       "punkt": "J17",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      },
+      {
+       "punkt": "M17",
+       "gnugo": "tot",
+       "app": "neutral",
+       "klasse": "T",
+       "beitrag": 1
+      },
+      {
+       "punkt": "E5",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "E4",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      }
+     ],
+     "regionen": [
+      {
+       "groesse": 17,
+       "rand": "SW",
+       "punkte": [
+        "F19",
+        "G19",
+        "H19",
+        "G18",
+        "J19",
+        "K19",
+        "J18",
+        "L19",
+        "J17",
+        "M19",
+        "L18",
+        "N19",
+        "M18",
+        "O19",
+        "N18",
+        "M17",
+        "P19"
+       ],
+       "klassen": [
+        "G-N",
+        "T"
+       ]
+      },
+      {
+       "groesse": 3,
+       "rand": "SW",
+       "punkte": [
+        "E6",
+        "E5",
+        "E4"
+       ],
+       "klassen": [
+        "G-N"
+       ]
+      }
+     ],
+     "listenGroesse": {
+      "alive": 251,
+      "dead": 6,
+      "seki": 0,
+      "wt": 47,
+      "bt": 53,
+      "dame": 4
+     },
+     "tote": [
+      "B15",
+      "C7",
+      "L18",
+      "M17",
+      "M18",
+      "N18"
+     ]
+    },
+    "zugfolge": {
+     "gruende": [],
+     "finalScore": "B+11.5",
+     "stand": 11.5,
+     "flaecheApp": 21.5,
+     "dNeu": 10,
+     "summe": 11,
+     "rest": -1,
+     "bilanzGehtAuf": false,
+     "dArchiv": 10,
+     "wiedergabe": {
+      "dNeuMinusDArchiv": 0,
+      "finalScoreGleich": true,
+      "totListeGleich": true
+     },
+     "klassen": {
+      "G-N": 11,
+      "G-F": 0,
+      "S-B": 0,
+      "D-B": 0,
+      "T": 4,
+      "U": 0
+     },
+     "stellen": [
+      {
+       "punkt": "J19",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      },
+      {
+       "punkt": "K19",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      },
+      {
+       "punkt": "L19",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      },
+      {
+       "punkt": "M19",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      },
+      {
+       "punkt": "N19",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      },
+      {
+       "punkt": "O19",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      },
+      {
+       "punkt": "P19",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      },
+      {
+       "punkt": "J18",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      },
+      {
+       "punkt": "L18",
+       "gnugo": "tot",
+       "app": "neutral",
+       "klasse": "T",
+       "beitrag": 1
+      },
+      {
+       "punkt": "M18",
+       "gnugo": "tot",
+       "app": "neutral",
+       "klasse": "T",
+       "beitrag": 1
+      },
+      {
+       "punkt": "N18",
+       "gnugo": "tot",
+       "app": "neutral",
+       "klasse": "T",
+       "beitrag": 1
+      },
+      {
+       "punkt": "J17",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      },
+      {
+       "punkt": "M17",
+       "gnugo": "tot",
+       "app": "neutral",
+       "klasse": "T",
+       "beitrag": 1
+      },
+      {
+       "punkt": "E5",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "E4",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      }
+     ],
+     "regionen": [
+      {
+       "groesse": 17,
+       "rand": "SW",
+       "punkte": [
+        "F19",
+        "G19",
+        "H19",
+        "G18",
+        "J19",
+        "K19",
+        "J18",
+        "L19",
+        "J17",
+        "M19",
+        "L18",
+        "N19",
+        "M18",
+        "O19",
+        "N18",
+        "M17",
+        "P19"
+       ],
+       "klassen": [
+        "G-N",
+        "T"
+       ]
+      },
+      {
+       "groesse": 3,
+       "rand": "SW",
+       "punkte": [
+        "E6",
+        "E5",
+        "E4"
+       ],
+       "klassen": [
+        "G-N"
+       ]
+      }
+     ],
+     "listenGroesse": {
+      "alive": 251,
+      "dead": 6,
+      "seki": 0,
+      "wt": 46,
+      "bt": 53,
+      "dame": 5
+     },
+     "tote": [
+      "B15",
+      "C7",
+      "L18",
+      "M17",
+      "M18",
+      "N18"
+     ]
+    }
+   },
+   "gegenprobe": {
+    "finalScoreGleich": false,
+    "listenGleich": false
+   }
+  },
+  {
+   "schluessel": "alte PWA|m1.jsonl.gz|132|301",
+   "wo": "anfang",
+   "seed": 135238522,
+   "dArchiv": 1,
+   "gruende": [],
+   "wege": {
+    "belegung": {
+     "gruende": [],
+     "finalScore": "B+43.5",
+     "stand": 43.5,
+     "flaecheApp": 44.5,
+     "dNeu": 1,
+     "summe": 1,
+     "rest": 0,
+     "bilanzGehtAuf": true,
+     "dArchiv": 1,
+     "wiedergabe": {
+      "dNeuMinusDArchiv": 0,
+      "finalScoreGleich": true,
+      "totListeGleich": true
+     },
+     "klassen": {
+      "G-N": 7,
+      "G-F": 0,
+      "S-B": 0,
+      "D-B": 0,
+      "T": 0,
+      "U": 0
+     },
+     "stellen": [
+      {
+       "punkt": "A12",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "M9",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "N9",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "Q9",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      },
+      {
+       "punkt": "A8",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      },
+      {
+       "punkt": "Q8",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      },
+      {
+       "punkt": "A7",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      }
+     ],
+     "regionen": [
+      {
+       "groesse": 6,
+       "rand": "SW",
+       "punkte": [
+        "A12",
+        "A11",
+        "A10",
+        "A9",
+        "A8",
+        "A7"
+       ],
+       "klassen": [
+        "G-N"
+       ]
+      },
+      {
+       "groesse": 9,
+       "rand": "SW",
+       "punkte": [
+        "M9",
+        "N9",
+        "O9",
+        "P9",
+        "Q9",
+        "P8",
+        "Q8",
+        "P7",
+        "P6"
+       ],
+       "klassen": [
+        "G-N"
+       ]
+      }
+     ],
+     "listenGroesse": {
+      "alive": 247,
+      "dead": 11,
+      "seki": 0,
+      "wt": 40,
+      "bt": 55,
+      "dame": 8
+     },
+     "tote": [
+      "F18",
+      "G17",
+      "G18",
+      "H16",
+      "J14",
+      "J16",
+      "J17",
+      "J18",
+      "K14",
+      "K17",
+      "R19"
+     ]
+    },
+    "zugfolge": {
+     "gruende": [],
+     "finalScore": "B+43.5",
+     "stand": 43.5,
+     "flaecheApp": 44.5,
+     "dNeu": 1,
+     "summe": 1,
+     "rest": 0,
+     "bilanzGehtAuf": true,
+     "dArchiv": 1,
+     "wiedergabe": {
+      "dNeuMinusDArchiv": 0,
+      "finalScoreGleich": true,
+      "totListeGleich": true
+     },
+     "klassen": {
+      "G-N": 7,
+      "G-F": 0,
+      "S-B": 0,
+      "D-B": 0,
+      "T": 0,
+      "U": 0
+     },
+     "stellen": [
+      {
+       "punkt": "A12",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "M9",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "N9",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "Q9",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      },
+      {
+       "punkt": "A8",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      },
+      {
+       "punkt": "Q8",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      },
+      {
+       "punkt": "A7",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      }
+     ],
+     "regionen": [
+      {
+       "groesse": 6,
+       "rand": "SW",
+       "punkte": [
+        "A12",
+        "A11",
+        "A10",
+        "A9",
+        "A8",
+        "A7"
+       ],
+       "klassen": [
+        "G-N"
+       ]
+      },
+      {
+       "groesse": 9,
+       "rand": "SW",
+       "punkte": [
+        "M9",
+        "N9",
+        "O9",
+        "P9",
+        "Q9",
+        "P8",
+        "Q8",
+        "P7",
+        "P6"
+       ],
+       "klassen": [
+        "G-N"
+       ]
+      }
+     ],
+     "listenGroesse": {
+      "alive": 247,
+      "dead": 11,
+      "seki": 0,
+      "wt": 40,
+      "bt": 55,
+      "dame": 8
+     },
+     "tote": [
+      "F18",
+      "G17",
+      "G18",
+      "H16",
+      "J14",
+      "J16",
+      "J17",
+      "J18",
+      "K14",
+      "K17",
+      "R19"
+     ]
+    }
+   },
+   "gegenprobe": {
+    "finalScoreGleich": true,
+    "listenGleich": true
+   }
+  },
+  {
+   "schluessel": "alte PWA|m1.jsonl.gz|73|298",
+   "wo": "anfang",
+   "seed": 862395906,
+   "dArchiv": 1,
+   "gruende": [],
+   "wege": {
+    "belegung": {
+     "gruende": [],
+     "finalScore": "W+40.5",
+     "stand": -40.5,
+     "flaecheApp": -39.5,
+     "dNeu": 1,
+     "summe": 1,
+     "rest": 0,
+     "bilanzGehtAuf": true,
+     "dArchiv": 1,
+     "wiedergabe": {
+      "dNeuMinusDArchiv": 0,
+      "finalScoreGleich": true,
+      "totListeGleich": true
+     },
+     "klassen": {
+      "G-N": 0,
+      "G-F": 0,
+      "S-B": 0,
+      "D-B": 1,
+      "T": 0,
+      "U": 0
+     },
+     "stellen": [
+      {
+       "punkt": "A8",
+       "gnugo": "dame",
+       "app": "S",
+       "klasse": "D-B",
+       "beitrag": 1
+      }
+     ],
+     "regionen": [
+      {
+       "groesse": 11,
+       "rand": "S",
+       "punkte": [
+        "A13",
+        "A12",
+        "B12",
+        "A11",
+        "B11",
+        "A10",
+        "B10",
+        "A9",
+        "B9",
+        "A8",
+        "C9"
+       ],
+       "klassen": [
+        "D-B"
+       ]
+      }
+     ],
+     "listenGroesse": {
+      "alive": 237,
+      "dead": 9,
+      "seki": 0,
+      "wt": 52,
+      "bt": 61,
+      "dame": 2
+     },
+     "tote": [
+      "Q13",
+      "Q9",
+      "R11",
+      "R12",
+      "R13",
+      "R9",
+      "S11",
+      "S13",
+      "S8"
+     ]
+    },
+    "zugfolge": {
+     "gruende": [],
+     "finalScore": "W+40.5",
+     "stand": -40.5,
+     "flaecheApp": -39.5,
+     "dNeu": 1,
+     "summe": 1,
+     "rest": 0,
+     "bilanzGehtAuf": true,
+     "dArchiv": 1,
+     "wiedergabe": {
+      "dNeuMinusDArchiv": 0,
+      "finalScoreGleich": true,
+      "totListeGleich": true
+     },
+     "klassen": {
+      "G-N": 0,
+      "G-F": 0,
+      "S-B": 0,
+      "D-B": 1,
+      "T": 0,
+      "U": 0
+     },
+     "stellen": [
+      {
+       "punkt": "A8",
+       "gnugo": "dame",
+       "app": "S",
+       "klasse": "D-B",
+       "beitrag": 1
+      }
+     ],
+     "regionen": [
+      {
+       "groesse": 11,
+       "rand": "S",
+       "punkte": [
+        "A13",
+        "A12",
+        "B12",
+        "A11",
+        "B11",
+        "A10",
+        "B10",
+        "A9",
+        "B9",
+        "A8",
+        "C9"
+       ],
+       "klassen": [
+        "D-B"
+       ]
+      }
+     ],
+     "listenGroesse": {
+      "alive": 237,
+      "dead": 9,
+      "seki": 0,
+      "wt": 52,
+      "bt": 61,
+      "dame": 2
+     },
+     "tote": [
+      "Q13",
+      "Q9",
+      "R11",
+      "R12",
+      "R13",
+      "R9",
+      "S11",
+      "S13",
+      "S8"
+     ]
+    }
+   },
+   "gegenprobe": {
+    "finalScoreGleich": true,
+    "listenGleich": true
+   }
+  },
+  {
+   "schluessel": "alte PWA|m1.jsonl.gz|41|312",
+   "wo": "anfang",
+   "seed": 560853999,
+   "dArchiv": -29,
+   "gruende": [],
+   "wege": {
+    "belegung": {
+     "gruende": [],
+     "finalScore": "W+50.5",
+     "stand": -50.5,
+     "flaecheApp": -75.5,
+     "dNeu": -25,
+     "summe": -24,
+     "rest": -1,
+     "bilanzGehtAuf": false,
+     "dArchiv": -29,
+     "wiedergabe": {
+      "dNeuMinusDArchiv": 4,
+      "finalScoreGleich": false,
+      "totListeGleich": false
+     },
+     "klassen": {
+      "G-N": 18,
+      "G-F": 0,
+      "S-B": 0,
+      "D-B": 1,
+      "T": 7,
+      "U": 0
+     },
+     "stellen": [
+      {
+       "punkt": "B18",
+       "gnugo": "dame",
+       "app": "S",
+       "klasse": "D-B",
+       "beitrag": 1
+      },
+      {
+       "punkt": "B10",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "A9",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "B9",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "A8",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "B8",
+       "gnugo": "tot",
+       "app": "neutral",
+       "klasse": "T",
+       "beitrag": -1
+      },
+      {
+       "punkt": "A7",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "B7",
+       "gnugo": "tot",
+       "app": "neutral",
+       "klasse": "T",
+       "beitrag": -1
+      },
+      {
+       "punkt": "C7",
+       "gnugo": "tot",
+       "app": "neutral",
+       "klasse": "T",
+       "beitrag": -1
+      },
+      {
+       "punkt": "A6",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "B6",
+       "gnugo": "tot",
+       "app": "neutral",
+       "klasse": "T",
+       "beitrag": -1
+      },
+      {
+       "punkt": "A5",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "A4",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "B4",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "D4",
+       "gnugo": "tot",
+       "app": "neutral",
+       "klasse": "T",
+       "beitrag": -1
+      },
+      {
+       "punkt": "A3",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "B3",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "D3",
+       "gnugo": "tot",
+       "app": "neutral",
+       "klasse": "T",
+       "beitrag": -1
+      },
+      {
+       "punkt": "E3",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "A2",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "B2",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "D2",
+       "gnugo": "tot",
+       "app": "neutral",
+       "klasse": "T",
+       "beitrag": -1
+      },
+      {
+       "punkt": "E2",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "A1",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "B1",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "C1",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      }
+     ],
+     "regionen": [
+      {
+       "groesse": 7,
+       "rand": "S",
+       "punkte": [
+        "A19",
+        "B19",
+        "C19",
+        "B18",
+        "D19",
+        "C18",
+        "E19"
+       ],
+       "klassen": [
+        "D-B"
+       ]
+      },
+      {
+       "groesse": 29,
+       "rand": "SW",
+       "punkte": [
+        "B10",
+        "B9",
+        "A9",
+        "B8",
+        "A8",
+        "B7",
+        "A7",
+        "C7",
+        "B6",
+        "A6",
+        "A5",
+        "A4",
+        "B4",
+        "A3",
+        "B3",
+        "A2",
+        "B2",
+        "A1",
+        "B1",
+        "C1",
+        "D1",
+        "E1",
+        "D2",
+        "F1",
+        "E2",
+        "D3",
+        "G1",
+        "E3",
+        "D4"
+       ],
+       "klassen": [
+        "G-N",
+        "T"
+       ]
+      }
+     ],
+     "listenGroesse": {
+      "alive": 218,
+      "dead": 17,
+      "seki": 0,
+      "wt": 62,
+      "bt": 59,
+      "dame": 5
+     },
+     "tote": [
+      "B6",
+      "B7",
+      "B8",
+      "C7",
+      "D2",
+      "D3",
+      "D4",
+      "K18",
+      "K7",
+      "L18",
+      "L7",
+      "M4",
+      "N3",
+      "N4",
+      "N5",
+      "S4",
+      "T7"
+     ]
+    },
+    "zugfolge": {
+     "gruende": [],
+     "finalScore": "W+54.5",
+     "stand": -54.5,
+     "flaecheApp": -83.5,
+     "dNeu": -29,
+     "summe": -28,
+     "rest": -1,
+     "bilanzGehtAuf": false,
+     "dArchiv": -29,
+     "wiedergabe": {
+      "dNeuMinusDArchiv": 0,
+      "finalScoreGleich": true,
+      "totListeGleich": true
+     },
+     "klassen": {
+      "G-N": 22,
+      "G-F": 0,
+      "S-B": 0,
+      "D-B": 0,
+      "T": 8,
+      "U": 0
+     },
+     "stellen": [
+      {
+       "punkt": "D19",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "E19",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "A18",
+       "gnugo": "tot",
+       "app": "neutral",
+       "klasse": "T",
+       "beitrag": 1
+      },
+      {
+       "punkt": "B10",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "A9",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "B9",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "A8",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "B8",
+       "gnugo": "tot",
+       "app": "neutral",
+       "klasse": "T",
+       "beitrag": -1
+      },
+      {
+       "punkt": "A7",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "B7",
+       "gnugo": "tot",
+       "app": "neutral",
+       "klasse": "T",
+       "beitrag": -1
+      },
+      {
+       "punkt": "C7",
+       "gnugo": "tot",
+       "app": "neutral",
+       "klasse": "T",
+       "beitrag": -1
+      },
+      {
+       "punkt": "A6",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "B6",
+       "gnugo": "tot",
+       "app": "neutral",
+       "klasse": "T",
+       "beitrag": -1
+      },
+      {
+       "punkt": "A5",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "A4",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "B4",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "D4",
+       "gnugo": "tot",
+       "app": "neutral",
+       "klasse": "T",
+       "beitrag": -1
+      },
+      {
+       "punkt": "A3",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "B3",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "D3",
+       "gnugo": "tot",
+       "app": "neutral",
+       "klasse": "T",
+       "beitrag": -1
+      },
+      {
+       "punkt": "E3",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "A2",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "B2",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "D2",
+       "gnugo": "tot",
+       "app": "neutral",
+       "klasse": "T",
+       "beitrag": -1
+      },
+      {
+       "punkt": "E2",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "A1",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "B1",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "C1",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "D1",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "E1",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      }
+     ],
+     "regionen": [
+      {
+       "groesse": 8,
+       "rand": "SW",
+       "punkte": [
+        "A19",
+        "B19",
+        "A18",
+        "C19",
+        "B18",
+        "D19",
+        "C18",
+        "E19"
+       ],
+       "klassen": [
+        "G-N",
+        "T"
+       ]
+      },
+      {
+       "groesse": 29,
+       "rand": "SW",
+       "punkte": [
+        "B10",
+        "B9",
+        "A9",
+        "B8",
+        "A8",
+        "B7",
+        "A7",
+        "C7",
+        "B6",
+        "A6",
+        "A5",
+        "A4",
+        "B4",
+        "A3",
+        "B3",
+        "A2",
+        "B2",
+        "A1",
+        "B1",
+        "C1",
+        "D1",
+        "E1",
+        "D2",
+        "F1",
+        "E2",
+        "D3",
+        "G1",
+        "E3",
+        "D4"
+       ],
+       "klassen": [
+        "G-N",
+        "T"
+       ]
+      }
+     ],
+     "listenGroesse": {
+      "alive": 217,
+      "dead": 18,
+      "seki": 0,
+      "wt": 62,
+      "bt": 57,
+      "dame": 7
+     },
+     "tote": [
+      "A18",
+      "B6",
+      "B7",
+      "B8",
+      "C7",
+      "D2",
+      "D3",
+      "D4",
+      "K18",
+      "K7",
+      "L18",
+      "L7",
+      "M4",
+      "N3",
+      "N4",
+      "N5",
+      "S4",
+      "T7"
+     ]
+    }
+   },
+   "gegenprobe": {
+    "finalScoreGleich": false,
+    "listenGleich": false
+   }
+  },
+  {
+   "schluessel": "alte PWA|m1.jsonl.gz|49|318",
+   "wo": "anfang",
+   "seed": 2106187528,
+   "dArchiv": 1,
+   "gruende": [],
+   "wege": {
+    "belegung": {
+     "gruende": [],
+     "finalScore": "W+22.5",
+     "stand": -22.5,
+     "flaecheApp": -23.5,
+     "dNeu": -1,
+     "summe": 0,
+     "rest": -1,
+     "bilanzGehtAuf": false,
+     "dArchiv": 1,
+     "wiedergabe": {
+      "dNeuMinusDArchiv": -2,
+      "finalScoreGleich": false,
+      "totListeGleich": true
+     },
+     "klassen": {
+      "G-N": 0,
+      "G-F": 0,
+      "S-B": 0,
+      "D-B": 0,
+      "T": 0,
+      "U": 0
+     },
+     "stellen": [],
+     "regionen": [],
+     "listenGroesse": {
+      "alive": 250,
+      "dead": 3,
+      "seki": 0,
+      "wt": 53,
+      "bt": 54,
+      "dame": 1
+     },
+     "tote": [
+      "B10",
+      "C10",
+      "M14"
+     ]
+    },
+    "zugfolge": {
+     "gruende": [],
+     "finalScore": "W+24.5",
+     "stand": -24.5,
+     "flaecheApp": -23.5,
+     "dNeu": 1,
+     "summe": 0,
+     "rest": 1,
+     "bilanzGehtAuf": false,
+     "dArchiv": 1,
+     "wiedergabe": {
+      "dNeuMinusDArchiv": 0,
+      "finalScoreGleich": true,
+      "totListeGleich": true
+     },
+     "klassen": {
+      "G-N": 0,
+      "G-F": 0,
+      "S-B": 0,
+      "D-B": 0,
+      "T": 0,
+      "U": 0
+     },
+     "stellen": [],
+     "regionen": [],
+     "listenGroesse": {
+      "alive": 250,
+      "dead": 3,
+      "seki": 0,
+      "wt": 53,
+      "bt": 54,
+      "dame": 1
+     },
+     "tote": [
+      "B10",
+      "C10",
+      "M14"
+     ]
+    }
+   },
+   "gegenprobe": {
+    "finalScoreGleich": false,
+    "listenGleich": true
+   }
+  },
+  {
+   "schluessel": "Fuego 50 Spiele|D.jsonl.gz|212|337",
+   "wo": "ende",
+   "seed": 33618243,
+   "dArchiv": 1,
+   "gruende": [],
+   "wege": {
+    "belegung": {
+     "gruende": [],
+     "finalScore": "W+14.5",
+     "stand": -14.5,
+     "flaecheApp": -13.5,
+     "dNeu": 1,
+     "summe": 1,
+     "rest": 0,
+     "bilanzGehtAuf": true,
+     "dArchiv": 1,
+     "wiedergabe": {
+      "dNeuMinusDArchiv": 0,
+      "finalScoreGleich": true,
+      "totListeGleich": true
+     },
+     "klassen": {
+      "G-N": 0,
+      "G-F": 0,
+      "S-B": 0,
+      "D-B": 1,
+      "T": 0,
+      "U": 0
+     },
+     "stellen": [
+      {
+       "punkt": "T3",
+       "gnugo": "dame",
+       "app": "S",
+       "klasse": "D-B",
+       "beitrag": 1
+      }
+     ],
+     "regionen": [
+      {
+       "groesse": 1,
+       "rand": "S",
+       "punkte": [
+        "T3"
+       ],
+       "klassen": [
+        "D-B"
+       ]
+      }
+     ],
+     "listenGroesse": {
+      "alive": 208,
+      "dead": 40,
+      "seki": 29,
+      "wt": 28,
+      "bt": 50,
+      "dame": 6
+     },
+     "tote": [
+      "A1",
+      "B1",
+      "B19",
+      "B2",
+      "B3",
+      "C1",
+      "C18",
+      "C19",
+      "C3",
+      "D19",
+      "D2",
+      "E1",
+      "E18",
+      "E19",
+      "F19",
+      "G18",
+      "G19",
+      "H17",
+      "H18",
+      "H19",
+      "J17",
+      "J18",
+      "K17",
+      "K18",
+      "L17",
+      "L18",
+      "L19",
+      "M17",
+      "N19",
+      "Q18",
+      "R17",
+      "R18",
+      "R19",
+      "S16",
+      "S17",
+      "S18",
+      "S19",
+      "T15",
+      "T17",
+      "T18"
+     ]
+    }
+   }
+  },
+  {
+   "schluessel": "alte PWA|m1.jsonl.gz|142|337",
+   "wo": "anfang",
+   "seed": 1208546187,
+   "dArchiv": -1,
+   "gruende": [],
+   "wege": {
+    "belegung": {
+     "gruende": [],
+     "finalScore": "B+41.5",
+     "stand": 41.5,
+     "flaecheApp": 42.5,
+     "dNeu": 1,
+     "summe": 0,
+     "rest": 1,
+     "bilanzGehtAuf": false,
+     "dArchiv": -1,
+     "wiedergabe": {
+      "dNeuMinusDArchiv": 2,
+      "finalScoreGleich": false,
+      "totListeGleich": true
+     },
+     "klassen": {
+      "G-N": 0,
+      "G-F": 0,
+      "S-B": 0,
+      "D-B": 2,
+      "T": 0,
+      "U": 0
+     },
+     "stellen": [
+      {
+       "punkt": "R19",
+       "gnugo": "dame",
+       "app": "W",
+       "klasse": "D-B",
+       "beitrag": -1
+      },
+      {
+       "punkt": "T16",
+       "gnugo": "dame",
+       "app": "S",
+       "klasse": "D-B",
+       "beitrag": 1
+      }
+     ],
+     "regionen": [
+      {
+       "groesse": 2,
+       "rand": "W",
+       "punkte": [
+        "Q19",
+        "R19"
+       ],
+       "klassen": [
+        "D-B"
+       ]
+      },
+      {
+       "groesse": 1,
+       "rand": "S",
+       "punkte": [
+        "T16"
+       ],
+       "klassen": [
+        "D-B"
+       ]
+      }
+     ],
+     "listenGroesse": {
+      "alive": 257,
+      "dead": 1,
+      "seki": 0,
+      "wt": 36,
+      "bt": 64,
+      "dame": 3
+     },
+     "tote": [
+      "C14"
+     ]
+    },
+    "zugfolge": {
+     "gruende": [],
+     "finalScore": "B+43.5",
+     "stand": 43.5,
+     "flaecheApp": 42.5,
+     "dNeu": -1,
+     "summe": 0,
+     "rest": -1,
+     "bilanzGehtAuf": false,
+     "dArchiv": -1,
+     "wiedergabe": {
+      "dNeuMinusDArchiv": 0,
+      "finalScoreGleich": true,
+      "totListeGleich": true
+     },
+     "klassen": {
+      "G-N": 0,
+      "G-F": 0,
+      "S-B": 0,
+      "D-B": 2,
+      "T": 0,
+      "U": 0
+     },
+     "stellen": [
+      {
+       "punkt": "R19",
+       "gnugo": "dame",
+       "app": "W",
+       "klasse": "D-B",
+       "beitrag": -1
+      },
+      {
+       "punkt": "T16",
+       "gnugo": "dame",
+       "app": "S",
+       "klasse": "D-B",
+       "beitrag": 1
+      }
+     ],
+     "regionen": [
+      {
+       "groesse": 2,
+       "rand": "W",
+       "punkte": [
+        "Q19",
+        "R19"
+       ],
+       "klassen": [
+        "D-B"
+       ]
+      },
+      {
+       "groesse": 1,
+       "rand": "S",
+       "punkte": [
+        "T16"
+       ],
+       "klassen": [
+        "D-B"
+       ]
+      }
+     ],
+     "listenGroesse": {
+      "alive": 257,
+      "dead": 1,
+      "seki": 0,
+      "wt": 36,
+      "bt": 64,
+      "dame": 3
+     },
+     "tote": [
+      "C14"
+     ]
+    }
+   },
+   "gegenprobe": {
+    "finalScoreGleich": false,
+    "listenGleich": true
+   }
+  },
+  {
+   "schluessel": "alte PWA|m1.jsonl.gz|226|329",
+   "wo": "anfang",
+   "seed": 1675203432,
+   "dArchiv": 3,
+   "gruende": [],
+   "wege": {
+    "belegung": {
+     "gruende": [],
+     "finalScore": "B+63.5",
+     "stand": 63.5,
+     "flaecheApp": 68.5,
+     "dNeu": 5,
+     "summe": 5,
+     "rest": 0,
+     "bilanzGehtAuf": true,
+     "dArchiv": 3,
+     "wiedergabe": {
+      "dNeuMinusDArchiv": 2,
+      "finalScoreGleich": false,
+      "totListeGleich": true
+     },
+     "klassen": {
+      "G-N": 4,
+      "G-F": 0,
+      "S-B": 0,
+      "D-B": 1,
+      "T": 0,
+      "U": 0
+     },
+     "stellen": [
+      {
+       "punkt": "H19",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      },
+      {
+       "punkt": "M19",
+       "gnugo": "dame",
+       "app": "S",
+       "klasse": "D-B",
+       "beitrag": 1
+      },
+      {
+       "punkt": "H18",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      },
+      {
+       "punkt": "F2",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      },
+      {
+       "punkt": "F1",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      }
+     ],
+     "regionen": [
+      {
+       "groesse": 5,
+       "rand": "SW",
+       "punkte": [
+        "H19",
+        "J19",
+        "H18",
+        "K19",
+        "J18"
+       ],
+       "klassen": [
+        "G-N"
+       ]
+      },
+      {
+       "groesse": 1,
+       "rand": "S",
+       "punkte": [
+        "M19"
+       ],
+       "klassen": [
+        "D-B"
+       ]
+      },
+      {
+       "groesse": 4,
+       "rand": "SW",
+       "punkte": [
+        "F2",
+        "F1",
+        "G1",
+        "H1"
+       ],
+       "klassen": [
+        "G-N"
+       ]
+      }
+     ],
+     "listenGroesse": {
+      "alive": 248,
+      "dead": 16,
+      "seki": 0,
+      "wt": 36,
+      "bt": 55,
+      "dame": 6
+     },
+     "tote": [
+      "A10",
+      "A4",
+      "A9",
+      "B8",
+      "B9",
+      "C7",
+      "C8",
+      "D10",
+      "D8",
+      "E10",
+      "E8",
+      "E9",
+      "F9",
+      "G9",
+      "Q17",
+      "Q18"
+     ]
+    },
+    "zugfolge": {
+     "gruende": [],
+     "finalScore": "B+65.5",
+     "stand": 65.5,
+     "flaecheApp": 68.5,
+     "dNeu": 3,
+     "summe": 3,
+     "rest": 0,
+     "bilanzGehtAuf": true,
+     "dArchiv": 3,
+     "wiedergabe": {
+      "dNeuMinusDArchiv": 0,
+      "finalScoreGleich": true,
+      "totListeGleich": true
+     },
+     "klassen": {
+      "G-N": 2,
+      "G-F": 0,
+      "S-B": 0,
+      "D-B": 1,
+      "T": 0,
+      "U": 0
+     },
+     "stellen": [
+      {
+       "punkt": "M19",
+       "gnugo": "dame",
+       "app": "S",
+       "klasse": "D-B",
+       "beitrag": 1
+      },
+      {
+       "punkt": "F2",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      },
+      {
+       "punkt": "F1",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      }
+     ],
+     "regionen": [
+      {
+       "groesse": 1,
+       "rand": "S",
+       "punkte": [
+        "M19"
+       ],
+       "klassen": [
+        "D-B"
+       ]
+      },
+      {
+       "groesse": 4,
+       "rand": "SW",
+       "punkte": [
+        "F2",
+        "F1",
+        "G1",
+        "H1"
+       ],
+       "klassen": [
+        "G-N"
+       ]
+      }
+     ],
+     "listenGroesse": {
+      "alive": 248,
+      "dead": 16,
+      "seki": 0,
+      "wt": 34,
+      "bt": 55,
+      "dame": 8
+     },
+     "tote": [
+      "A10",
+      "A4",
+      "A9",
+      "B8",
+      "B9",
+      "C7",
+      "C8",
+      "D10",
+      "D8",
+      "E10",
+      "E8",
+      "E9",
+      "F9",
+      "G9",
+      "Q17",
+      "Q18"
+     ]
+    }
+   },
+   "gegenprobe": {
+    "finalScoreGleich": false,
+    "listenGleich": false
+   }
+  },
+  {
+   "schluessel": "alte PWA|m1.jsonl.gz|144|321",
+   "wo": "anfang",
+   "seed": 1640390427,
+   "dArchiv": 1,
+   "gruende": [],
+   "wege": {
+    "belegung": {
+     "gruende": [],
+     "finalScore": "B+33.5",
+     "stand": 33.5,
+     "flaecheApp": 36.5,
+     "dNeu": 3,
+     "summe": 2,
+     "rest": 1,
+     "bilanzGehtAuf": false,
+     "dArchiv": 1,
+     "wiedergabe": {
+      "dNeuMinusDArchiv": 2,
+      "finalScoreGleich": false,
+      "totListeGleich": true
+     },
+     "klassen": {
+      "G-N": 1,
+      "G-F": 0,
+      "S-B": 0,
+      "D-B": 1,
+      "T": 0,
+      "U": 0
+     },
+     "stellen": [
+      {
+       "punkt": "A11",
+       "gnugo": "dame",
+       "app": "S",
+       "klasse": "D-B",
+       "beitrag": 1
+      },
+      {
+       "punkt": "B9",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      }
+     ],
+     "regionen": [
+      {
+       "groesse": 1,
+       "rand": "S",
+       "punkte": [
+        "A11"
+       ],
+       "klassen": [
+        "D-B"
+       ]
+      },
+      {
+       "groesse": 2,
+       "rand": "SW",
+       "punkte": [
+        "B10",
+        "B9"
+       ],
+       "klassen": [
+        "G-N"
+       ]
+      }
+     ],
+     "listenGroesse": {
+      "alive": 262,
+      "dead": 6,
+      "seki": 0,
+      "wt": 42,
+      "bt": 48,
+      "dame": 3
+     },
+     "tote": [
+      "A17",
+      "F3",
+      "K6",
+      "K7",
+      "L7",
+      "R1"
+     ]
+    },
+    "zugfolge": {
+     "gruende": [],
+     "finalScore": "B+35.5",
+     "stand": 35.5,
+     "flaecheApp": 36.5,
+     "dNeu": 1,
+     "summe": 1,
+     "rest": 0,
+     "bilanzGehtAuf": true,
+     "dArchiv": 1,
+     "wiedergabe": {
+      "dNeuMinusDArchiv": 0,
+      "finalScoreGleich": true,
+      "totListeGleich": true
+     },
+     "klassen": {
+      "G-N": 0,
+      "G-F": 0,
+      "S-B": 0,
+      "D-B": 1,
+      "T": 0,
+      "U": 0
+     },
+     "stellen": [
+      {
+       "punkt": "A11",
+       "gnugo": "dame",
+       "app": "S",
+       "klasse": "D-B",
+       "beitrag": 1
+      }
+     ],
+     "regionen": [
+      {
+       "groesse": 1,
+       "rand": "S",
+       "punkte": [
+        "A11"
+       ],
+       "klassen": [
+        "D-B"
+       ]
+      }
+     ],
+     "listenGroesse": {
+      "alive": 262,
+      "dead": 6,
+      "seki": 0,
+      "wt": 41,
+      "bt": 48,
+      "dame": 4
+     },
+     "tote": [
+      "A17",
+      "F3",
+      "K6",
+      "K7",
+      "L7",
+      "R1"
+     ]
+    }
+   },
+   "gegenprobe": {
+    "finalScoreGleich": false,
+    "listenGleich": false
+   }
+  },
+  {
+   "schluessel": "alte PWA|m1.jsonl.gz|197|294",
+   "wo": "anfang",
+   "seed": 297011874,
+   "dArchiv": 1,
+   "gruende": [],
+   "wege": {
+    "belegung": {
+     "gruende": [],
+     "finalScore": "W+72.5",
+     "stand": -72.5,
+     "flaecheApp": -71.5,
+     "dNeu": 1,
+     "summe": 1,
+     "rest": 0,
+     "bilanzGehtAuf": true,
+     "dArchiv": 1,
+     "wiedergabe": {
+      "dNeuMinusDArchiv": 0,
+      "finalScoreGleich": true,
+      "totListeGleich": true
+     },
+     "klassen": {
+      "G-N": 0,
+      "G-F": 0,
+      "S-B": 0,
+      "D-B": 1,
+      "T": 0,
+      "U": 0
+     },
+     "stellen": [
+      {
+       "punkt": "A15",
+       "gnugo": "dame",
+       "app": "S",
+       "klasse": "D-B",
+       "beitrag": 1
+      }
+     ],
+     "regionen": [
+      {
+       "groesse": 1,
+       "rand": "S",
+       "punkte": [
+        "A15"
+       ],
+       "klassen": [
+        "D-B"
+       ]
+      }
+     ],
+     "listenGroesse": {
+      "alive": 235,
+      "dead": 0,
+      "seki": 0,
+      "wt": 74,
+      "bt": 50,
+      "dame": 2
+     },
+     "tote": []
+    },
+    "zugfolge": {
+     "gruende": [],
+     "finalScore": "W+72.5",
+     "stand": -72.5,
+     "flaecheApp": -71.5,
+     "dNeu": 1,
+     "summe": 1,
+     "rest": 0,
+     "bilanzGehtAuf": true,
+     "dArchiv": 1,
+     "wiedergabe": {
+      "dNeuMinusDArchiv": 0,
+      "finalScoreGleich": true,
+      "totListeGleich": true
+     },
+     "klassen": {
+      "G-N": 0,
+      "G-F": 0,
+      "S-B": 0,
+      "D-B": 1,
+      "T": 0,
+      "U": 0
+     },
+     "stellen": [
+      {
+       "punkt": "A15",
+       "gnugo": "dame",
+       "app": "S",
+       "klasse": "D-B",
+       "beitrag": 1
+      }
+     ],
+     "regionen": [
+      {
+       "groesse": 1,
+       "rand": "S",
+       "punkte": [
+        "A15"
+       ],
+       "klassen": [
+        "D-B"
+       ]
+      }
+     ],
+     "listenGroesse": {
+      "alive": 235,
+      "dead": 0,
+      "seki": 0,
+      "wt": 74,
+      "bt": 50,
+      "dame": 2
+     },
+     "tote": []
+    }
+   },
+   "gegenprobe": {
+    "finalScoreGleich": true,
+    "listenGleich": true
+   }
+  },
+  {
+   "schluessel": "alte PWA|m1.jsonl.gz|243|300",
+   "wo": "anfang",
+   "seed": 816766468,
+   "dArchiv": 3,
+   "gruende": [],
+   "wege": {
+    "belegung": {
+     "gruende": [],
+     "finalScore": "W+54.5",
+     "stand": -54.5,
+     "flaecheApp": -51.5,
+     "dNeu": 3,
+     "summe": 2,
+     "rest": 1,
+     "bilanzGehtAuf": false,
+     "dArchiv": 3,
+     "wiedergabe": {
+      "dNeuMinusDArchiv": 0,
+      "finalScoreGleich": true,
+      "totListeGleich": true
+     },
+     "klassen": {
+      "G-N": 2,
+      "G-F": 0,
+      "S-B": 0,
+      "D-B": 0,
+      "T": 0,
+      "U": 0
+     },
+     "stellen": [
+      {
+       "punkt": "T19",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      },
+      {
+       "punkt": "T18",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      }
+     ],
+     "regionen": [
+      {
+       "groesse": 5,
+       "rand": "SW",
+       "punkte": [
+        "Q19",
+        "R19",
+        "S19",
+        "T19",
+        "T18"
+       ],
+       "klassen": [
+        "G-N"
+       ]
+      }
+     ],
+     "listenGroesse": {
+      "alive": 235,
+      "dead": 0,
+      "seki": 0,
+      "wt": 66,
+      "bt": 57,
+      "dame": 3
+     },
+     "tote": []
+    },
+    "zugfolge": {
+     "gruende": [],
+     "finalScore": "W+54.5",
+     "stand": -54.5,
+     "flaecheApp": -51.5,
+     "dNeu": 3,
+     "summe": 2,
+     "rest": 1,
+     "bilanzGehtAuf": false,
+     "dArchiv": 3,
+     "wiedergabe": {
+      "dNeuMinusDArchiv": 0,
+      "finalScoreGleich": true,
+      "totListeGleich": true
+     },
+     "klassen": {
+      "G-N": 2,
+      "G-F": 0,
+      "S-B": 0,
+      "D-B": 0,
+      "T": 0,
+      "U": 0
+     },
+     "stellen": [
+      {
+       "punkt": "T19",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      },
+      {
+       "punkt": "T18",
+       "gnugo": "gebiet-W",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": 1
+      }
+     ],
+     "regionen": [
+      {
+       "groesse": 5,
+       "rand": "SW",
+       "punkte": [
+        "Q19",
+        "R19",
+        "S19",
+        "T19",
+        "T18"
+       ],
+       "klassen": [
+        "G-N"
+       ]
+      }
+     ],
+     "listenGroesse": {
+      "alive": 235,
+      "dead": 0,
+      "seki": 0,
+      "wt": 66,
+      "bt": 57,
+      "dame": 3
+     },
+     "tote": []
+    }
+   },
+   "gegenprobe": {
+    "finalScoreGleich": true,
+    "listenGleich": true
+   }
+  },
+  {
+   "schluessel": "alte PWA|m1.jsonl.gz|245|318",
+   "wo": "anfang",
+   "seed": 1834659773,
+   "dArchiv": -1,
+   "gruende": [],
+   "wege": {
+    "belegung": {
+     "gruende": [],
+     "finalScore": "W+88.5",
+     "stand": -88.5,
+     "flaecheApp": -91.5,
+     "dNeu": -3,
+     "summe": -2,
+     "rest": -1,
+     "bilanzGehtAuf": false,
+     "dArchiv": -1,
+     "wiedergabe": {
+      "dNeuMinusDArchiv": -2,
+      "finalScoreGleich": false,
+      "totListeGleich": true
+     },
+     "klassen": {
+      "G-N": 2,
+      "G-F": 0,
+      "S-B": 0,
+      "D-B": 0,
+      "T": 0,
+      "U": 0
+     },
+     "stellen": [
+      {
+       "punkt": "K2",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "K1",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      }
+     ],
+     "regionen": [
+      {
+       "groesse": 3,
+       "rand": "SW",
+       "punkte": [
+        "K2",
+        "K1",
+        "L1"
+       ],
+       "klassen": [
+        "G-N"
+       ]
+      }
+     ],
+     "listenGroesse": {
+      "alive": 250,
+      "dead": 3,
+      "seki": 0,
+      "wt": 65,
+      "bt": 42,
+      "dame": 1
+     },
+     "tote": [
+      "K17",
+      "L17",
+      "M17"
+     ]
+    },
+    "zugfolge": {
+     "gruende": [],
+     "finalScore": "W+90.5",
+     "stand": -90.5,
+     "flaecheApp": -91.5,
+     "dNeu": -1,
+     "summe": -1,
+     "rest": 0,
+     "bilanzGehtAuf": true,
+     "dArchiv": -1,
+     "wiedergabe": {
+      "dNeuMinusDArchiv": 0,
+      "finalScoreGleich": true,
+      "totListeGleich": true
+     },
+     "klassen": {
+      "G-N": 1,
+      "G-F": 0,
+      "S-B": 0,
+      "D-B": 0,
+      "T": 0,
+      "U": 0
+     },
+     "stellen": [
+      {
+       "punkt": "K2",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      }
+     ],
+     "regionen": [
+      {
+       "groesse": 3,
+       "rand": "SW",
+       "punkte": [
+        "K2",
+        "K1",
+        "L1"
+       ],
+       "klassen": [
+        "G-N"
+       ]
+      }
+     ],
+     "listenGroesse": {
+      "alive": 250,
+      "dead": 3,
+      "seki": 0,
+      "wt": 65,
+      "bt": 41,
+      "dame": 2
+     },
+     "tote": [
+      "K17",
+      "L17",
+      "M17"
+     ]
+    }
+   },
+   "gegenprobe": {
+    "finalScoreGleich": false,
+    "listenGleich": false
+   }
+  },
+  {
+   "schluessel": "alte PWA|m1.jsonl.gz|206|341",
+   "wo": "anfang",
+   "seed": 432182360,
+   "dArchiv": -3,
+   "gruende": [],
+   "wege": {
+    "belegung": {
+     "gruende": [],
+     "finalScore": "B+137.5",
+     "stand": 137.5,
+     "flaecheApp": 136.5,
+     "dNeu": -1,
+     "summe": -2,
+     "rest": 1,
+     "bilanzGehtAuf": false,
+     "dArchiv": -3,
+     "wiedergabe": {
+      "dNeuMinusDArchiv": 2,
+      "finalScoreGleich": false,
+      "totListeGleich": true
+     },
+     "klassen": {
+      "G-N": 2,
+      "G-F": 0,
+      "S-B": 0,
+      "D-B": 0,
+      "T": 0,
+      "U": 0
+     },
+     "stellen": [
+      {
+       "punkt": "H19",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "J19",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      }
+     ],
+     "regionen": [
+      {
+       "groesse": 5,
+       "rand": "SW",
+       "punkte": [
+        "E19",
+        "F19",
+        "G19",
+        "H19",
+        "J19"
+       ],
+       "klassen": [
+        "G-N"
+       ]
+      }
+     ],
+     "listenGroesse": {
+      "alive": 220,
+      "dead": 20,
+      "seki": 0,
+      "wt": 35,
+      "bt": 83,
+      "dame": 3
+     },
+     "tote": [
+      "M5",
+      "M7",
+      "N13",
+      "N14",
+      "N7",
+      "Q10",
+      "Q11",
+      "Q12",
+      "Q9",
+      "R8",
+      "R9",
+      "S10",
+      "S18",
+      "S7",
+      "S8",
+      "S9",
+      "T10",
+      "T11",
+      "T6",
+      "T8"
+     ]
+    },
+    "zugfolge": {
+     "gruende": [],
+     "finalScore": "B+139.5",
+     "stand": 139.5,
+     "flaecheApp": 136.5,
+     "dNeu": -3,
+     "summe": -3,
+     "rest": 0,
+     "bilanzGehtAuf": true,
+     "dArchiv": -3,
+     "wiedergabe": {
+      "dNeuMinusDArchiv": 0,
+      "finalScoreGleich": true,
+      "totListeGleich": true
+     },
+     "klassen": {
+      "G-N": 3,
+      "G-F": 0,
+      "S-B": 0,
+      "D-B": 0,
+      "T": 0,
+      "U": 0
+     },
+     "stellen": [
+      {
+       "punkt": "G19",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "H19",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      },
+      {
+       "punkt": "J19",
+       "gnugo": "gebiet-S",
+       "app": "neutral",
+       "klasse": "G-N",
+       "beitrag": -1
+      }
+     ],
+     "regionen": [
+      {
+       "groesse": 5,
+       "rand": "SW",
+       "punkte": [
+        "E19",
+        "F19",
+        "G19",
+        "H19",
+        "J19"
+       ],
+       "klassen": [
+        "G-N"
+       ]
+      }
+     ],
+     "listenGroesse": {
+      "alive": 220,
+      "dead": 20,
+      "seki": 0,
+      "wt": 35,
+      "bt": 84,
+      "dame": 2
+     },
+     "tote": [
+      "M5",
+      "M7",
+      "N13",
+      "N14",
+      "N7",
+      "Q10",
+      "Q11",
+      "Q12",
+      "Q9",
+      "R8",
+      "R9",
+      "S10",
+      "S18",
+      "S7",
+      "S8",
+      "S9",
+      "T10",
+      "T11",
+      "T6",
+      "T8"
+     ]
+    }
+   },
+   "gegenprobe": {
+    "finalScoreGleich": false,
+    "listenGleich": false
+   }
+  },
+  {
+   "schluessel": "alte PWA|m1.jsonl.gz|360|335",
+   "wo": "anfang",
+   "seed": 1764369499,
+   "dArchiv": -8,
+   "gruende": [],
+   "wege": {
+    "belegung": {
+     "gruende": [],
+     "finalScore": "B+97.5",
+     "stand": 97.5,
+     "flaecheApp": 97.5,
+     "dNeu": 0,
+     "summe": -1,
+     "rest": 1,
+     "bilanzGehtAuf": false,
+     "dArchiv": -8,
+     "wiedergabe": {
+      "dNeuMinusDArchiv": 8,
+      "finalScoreGleich": false,
+      "totListeGleich": true
+     },
+     "klassen": {
+      "G-N": 0,
+      "G-F": 0,
+      "S-B": 0,
+      "D-B": 1,
+      "T": 0,
+      "U": 0
+     },
+     "stellen": [
+      {
+       "punkt": "G2",
+       "gnugo": "dame",
+       "app": "W",
+       "klasse": "D-B",
+       "beitrag": -1
+      }
+     ],
+     "regionen": [
+      {
+       "groesse": 8,
+       "rand": "W",
+       "punkte": [
+        "G3",
+        "G2",
+        "F2",
+        "H2",
+        "G1",
+        "F1",
+        "H1",
+        "J1"
+       ],
+       "klassen": [
+        "D-B"
+       ]
+      }
+     ],
+     "listenGroesse": {
+      "alive": 263,
+      "dead": 12,
+      "seki": 0,
+      "wt": 25,
+      "bt": 60,
+      "dame": 1
+     },
+     "tote": [
+      "B10",
+      "C8",
+      "C9",
+      "D12",
+      "P10",
+      "Q10",
+      "Q8",
+      "Q9",
+      "R10",
+      "R5",
+      "R9",
+      "S9"
+     ]
+    },
+    "zugfolge": {
+     "gruende": [],
+     "finalScore": "B+105.5",
+     "stand": 105.5,
+     "flaecheApp": 97.5,
+     "dNeu": -8,
+     "summe": -8,
+     "rest": 0,
+     "bilanzGehtAuf": true,
+     "dArchiv": -8,
+     "wiedergabe": {
+      "dNeuMinusDArchiv": 0,
+      "finalScoreGleich": true,
+      "totListeGleich": true
+     },
+     "klassen": {
+      "G-N": 0,
+      "G-F": 0,
+      "S-B": 0,
+      "D-B": 8,
+      "T": 0,
+      "U": 0
+     },
+     "stellen": [
+      {
+       "punkt": "G3",
+       "gnugo": "dame",
+       "app": "W",
+       "klasse": "D-B",
+       "beitrag": -1
+      },
+      {
+       "punkt": "F2",
+       "gnugo": "dame",
+       "app": "W",
+       "klasse": "D-B",
+       "beitrag": -1
+      },
+      {
+       "punkt": "G2",
+       "gnugo": "dame",
+       "app": "W",
+       "klasse": "D-B",
+       "beitrag": -1
+      },
+      {
+       "punkt": "H2",
+       "gnugo": "dame",
+       "app": "W",
+       "klasse": "D-B",
+       "beitrag": -1
+      },
+      {
+       "punkt": "F1",
+       "gnugo": "dame",
+       "app": "W",
+       "klasse": "D-B",
+       "beitrag": -1
+      },
+      {
+       "punkt": "G1",
+       "gnugo": "dame",
+       "app": "W",
+       "klasse": "D-B",
+       "beitrag": -1
+      },
+      {
+       "punkt": "H1",
+       "gnugo": "dame",
+       "app": "W",
+       "klasse": "D-B",
+       "beitrag": -1
+      },
+      {
+       "punkt": "J1",
+       "gnugo": "dame",
+       "app": "W",
+       "klasse": "D-B",
+       "beitrag": -1
+      }
+     ],
+     "regionen": [
+      {
+       "groesse": 8,
+       "rand": "W",
+       "punkte": [
+        "G3",
+        "G2",
+        "F2",
+        "H2",
+        "G1",
+        "F1",
+        "H1",
+        "J1"
+       ],
+       "klassen": [
+        "D-B"
+       ]
+      }
+     ],
+     "listenGroesse": {
+      "alive": 240,
+      "dead": 12,
+      "seki": 23,
+      "wt": 18,
+      "bt": 60,
+      "dame": 8
+     },
+     "tote": [
+      "B10",
+      "C8",
+      "C9",
+      "D12",
+      "P10",
+      "Q10",
+      "Q8",
+      "Q9",
+      "R10",
+      "R5",
+      "R9",
+      "S9"
+     ]
+    }
+   },
+   "gegenprobe": {
+    "finalScoreGleich": false,
+    "listenGleich": false
+   }
+  }
+ ]
+}
