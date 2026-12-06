@@ -114,3 +114,17 @@ anders zählen, vor allem bei Seki.
 
 Dieses Doc enthält Vorgaben für die KI-Assistenten; Hazeberry liest es vor dem Merge. Es erteilt kein Go für Umsetzung,
 Urteil, Spielkorrekturen oder Schalter.
+
+## Nachtrag: Entscheidungen vor dem Merge (06.12.2026)
+
+Hazeberry hat §9 entschieden:
+1. **Wer urteilt:** Hazeberry prüft Claudes Vorschlag je Region anhand der Stellung und der Regeln aus §4 und begründet
+   das Urteil je Region. Reicht das Material nicht, vergibt Hazeberry U mit dem konkreten Grund. Fuego wird nicht
+   hinzugezogen.
+2. **Umfang:** Die zwei Stellungen ohne strittige Region (26|335 Ende, 49|318) bleiben außerhalb des Regelurteils. Die
+   Auswertung umfasst 19 Regionen aus 14 Stellungen. Der Ein-Punkt-Rest der beiden Stellungen bleibt als offene Frage
+   dokumentiert.
+3. **Regelgrundlage:** chinesische Flächenwertung nach §4. Nach Entfernung der als tot beurteilten Steine zählt eine
+   zusammenhängende leere Region mit nur einer Randfarbe für diese Farbe; das gilt auch für ein einfarbig umschlossenes Auge
+   im Seki. Gemeinsame Freiheiten mit beiden Randfarben zählen für niemanden. Den Tot-Status beurteilt Hazeberry anhand der
+   Stellung.
