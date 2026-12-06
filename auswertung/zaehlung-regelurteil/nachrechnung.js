@@ -86,7 +86,8 @@ function merkmale(b0, punkte, seed, amZug) {
   const md = idx.filter(i => z0[i] === 0 && b[i]).map(i => ({punkt: L.zuGtp(i), farbe: b[i] === 1 ? 'S' : 'W'}));
   const geaendert = idx.filter(i => z0[i] !== zE[i]);
   const m = {'M-S': ms.length > 0, 'M-W': mw.length > 0, 'M-G': mg.length > 0, 'M-D': md.length > 0};
-  const haupt = m['M-S'] || m['M-W'] ? 'N-T' : m['M-G'] ? 'N-G' : geaendert.every(i => b[i] && z0[i] === 0) ? 'N-D' : 'N-X';
+  const haupt = m['M-S'] || m['M-W'] ? 'N-T' : m['M-G'] ? 'N-G' : !geaendert.length ? 'unverändert' : geaendert.every(i => b[i] && z0[i] === 0) ? 'N-D' : 'N-X';
+  /* „unverändert“: kein Punkt ändert seinen Wert und weder M-S, M-W noch M-G (Nachtrag „Umsetzung“ Nr. 8) */
   return {seed: seed.seed, merkmale: m, belege: {'M-S': ms, 'M-W': mw, 'M-G': mg, 'M-D': md}, haupt,
     geaendert: geaendert.map(L.zuGtp), zj: idx.map(i => zE[i])};
 }
@@ -138,6 +139,7 @@ function rechne({E, stellungen, urteile}, soll = SOLL) {
           const anzahl = Object.fromEntries(MERKMALE.map(m => [m, je.filter(x => x.merkmale[m]).length]));
           const hs = je.map(x => x.haupt);
           eintrag.f2 = {seeds: je, anzahl, haupt: u.kat === 'U' ? null : hs.every(h => h === hs[0]) ? hs[0] : 'uneinig', hauptJeSeed: hs};
+          if (u.kat === 'N' && hs.includes('unverändert')) gruende.push(`Region ${k}: N, aber ein Seed ohne geänderten Punkt`);
           if (u.kat === 'N' && (je.length !== soll.seeds || !je.every(x => MERKMALE.every(m => typeof x.merkmale[m] === 'boolean')))) gruende.push(`Region ${k}: Merkmale unvollständig`);
         } catch (e) { gruende.push(`Region ${k}: ${e.message}`); }
       }

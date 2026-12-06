@@ -78,6 +78,8 @@ Region enthalten oder orthogonal an einen grenzen.
 - sonst **N-G**, wenn M-G;
 - sonst **N-D**, wenn jeder Punkt der Region, dessen Wert sich von Z0 zu Zj ändert, in Z0 neutral war (Z0 = 0) und am
   Ende einen Stein trägt (präzisiert nach Hazeberrys Durchsicht, siehe Nachtrag „Umsetzung“ Nr. 7);
+- sonst **unverändert**, wenn kein Punkt der Region seinen Wert ändert (nur bei einem Seed der U-Region möglich; in einer
+  N-Region ist es ein Widerspruch zu Lauf 1 und verletzt §6, Nachtrag „Umsetzung“ Nr. 8);
 - sonst **N-X** (keine der drei), mit den geänderten Punkten.
 
 Je Region stehen im Bericht die Merkmale je Seed und, je Merkmal, in wie vielen der vier Seeds es zutrifft. Die
@@ -171,3 +173,8 @@ Festlegungen, die §4 und §6 offen ließen:
    ein Einsatz ins Gebiet des Gegners ohne Schlagen), unter N-D fallen, entgegen der Lesart in §7 („nur neutrale Punkte
    gefüllt“). Jetzt verlangt N-D zusätzlich Z0 = 0 an jedem geänderten Punkt; sonst N-X. Ob die Lücke eine der acht
    N-Regionen betroffen hätte, ist nicht geprüft (Rohdaten nicht ausgewertet).
+8. **Keine Änderung** (Hazeberry, 06.12.2026, vor dem Merge der Umsetzung): Ändert kein Punkt der Region seinen Wert und
+   greift weder M-S, M-W noch M-G, war die Bedingung für N-D über eine leere Menge erfüllt („jeder geänderte Punkt …“ gilt
+   leer), und der Code vergab N-D. Jetzt heißt dieser Fall **unverändert**, geprüft vor N-D und N-X. Er kann nur bei einem
+   Seed der U-Region auftreten, deren Fortsetzungen uneinig sind; in einer N-Region ändert jeder Seed mindestens einen
+   Punkt (Zj ≠ Z0), ein „unverändert“ dort macht die Rechnung ungültig. Ob der Fall in den Rohdaten vorkommt, ist offen.

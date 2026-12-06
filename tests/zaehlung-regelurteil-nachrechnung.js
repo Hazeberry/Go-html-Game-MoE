@@ -73,6 +73,11 @@ test('Merkmale: N-D nur Füllen, N-G Grenze, N-T Schlagen und Grenze zugleich, N
   m = N.merkmale(bx, ['B19'], seed(bx, ['PASS', 'B19', 'PASS', 'PASS']), 1);
   pruefe(!m.merkmale['M-D'], 'kein M-D: B19 war nicht neutral');
   pruefeGleich(m.haupt, 'N-X', 'geänderter Punkt mit Stein, aber Z0 ≠ 0: N-X, nicht N-D');
+  /* Randfall aus der Durchsicht (Hazeberry): kein Punkt ändert seinen Wert, kein Merkmal → nicht N-D (leere Liste), sondern
+     „unverändert“ (möglich bei einem Seed der U-Region) */
+  m = N.merkmale(b0, REGION, seed(b0, ['PASS', 'PASS']), 1);
+  pruefeGleich(m.geaendert.length, 0, 'kein Punkt geändert');
+  pruefeGleich(m.haupt, 'unverändert', 'leere Änderungsliste: unverändert, nicht N-D');
 });
 
 /* Künstliche Eingabe mit einer Stellung und einer Region */
