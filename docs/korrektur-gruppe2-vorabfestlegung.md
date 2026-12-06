@@ -315,9 +315,11 @@ JSON-Berichte, `quelle/index.html` und `quelle/LICENSE` sowie die beiden Node-Sk
 Am 06.12.2026 lokal und nur lesend geprüft: Der SHA-256 der Datei in `main` stimmt, alle zehn internen Prüfsummen
 stimmen, `quelle/index.html` und `quelle/LICENSE` sind bytegleich mit `3697b2a`, die beiden Eingabearchive sind
 entpackt inhaltsgleich mit `docs/daten/k3-zug100/praefixe.jsonl.gz` und `docs/daten/muster-endspiel-pruef.jsonl.gz`
-an `3697b2a`. Nicht erneut ausgeführt sind die Skripte; dass sie die beiden Berichte bytegleich reproduzieren, ist nur
-in der Beschreibung von #410 belegt. Die Anleitung nennt Python 3 und lässt die genaue Python-Version sowie die
-Node.js-Version offen.
+an `3697b2a`. Die Anleitung nennt Python 3 und lässt die genaue Python-Version sowie die Node.js-Version offen.
+Am 06.12.2026 hat Hazeberry beide Auswertungsskripte und die Python-Gegenprobe aus dem entpackten ZIP ausgeführt
+(Node.js v24.22.3, Python 3.12.14): Beide neu erzeugten Berichte sind bytegleich mit den archivierten; die Gegenprobe
+bestätigte beide Treffer (gleicher Hash, verschiedene Belegung) und die zehn echten Wiederholungen. Ob einer der beiden
+zusätzlich erlaubten Züge Zugwahl oder Partieausgang verändert hätte, bleibt offen.
 
 **Geltungsbereich und CI-Nachweis:** Die elf in `HANDOFF.md` aufgeführten Auswertungsskripte spielen Partien für
 vergleichbare Ergebnisse weiterhin ausschließlich mit der Hash-Menge nach. Die Korrektur aus Befund 1 greift dort
