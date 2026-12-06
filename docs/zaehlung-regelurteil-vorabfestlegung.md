@@ -175,3 +175,62 @@ Programms mit dieser Suchstärke, kein menschliches Regelurteil.
 - Für das Urteil über eine Region zählt, ob sich ihr Status aus den Fortsetzungen begründen lässt. Endet eine der vier
   Fortsetzungen an der Zuggrenze, ist der Status der Region aus ihr nicht begründet; dann **U** mit dem Grund
   „Zuggrenze erreicht (Seed …)“. Nr. 3 oben gilt damit nur, wenn alle vier Fortsetzungen regulär enden.
+
+## Nachtrag: Umsetzung (06.12.2026)
+
+Werkzeug `auswertung/zaehlung-regelurteil/lauf.js`, Workflow `.github/workflows/zaehlung-regelurteil.yml` (ein Job je
+Stellung, danach ein Berichtsjob; Ergebnisse auf `ergebnisse/zaehlung-regelurteil-lauf<N>` unter
+`docs/daten/zaehlung-regelurteil/lauf<N>/`), Tests `tests/zaehlung-regelurteil.js` gegen eine Fuego-Attrappe
+(`tests/zaehlung-regelurteil-attrappe.js`). Lokal liefen nur diese Tests; Fuego lief nicht, ein Lauf braucht ein eigenes Go.
+
+**Eingabe.** `docs/daten/zaehlung-punkte/lauf1/ergebnis.json`, SHA-256
+`28a0c43b45597bac04bd37512a7e9a8ba134265d5408533d1edfa3bc271d7b8a` (§6 Nr. 1; der Bericht schreibt ihn zusätzlich in
+`urteile.json`). Das Werkzeug findet daraus 14 Stellungen mit 19 Regionen (10 mit beiden Randfarben, 9 mit einer), die
+Stellungen ohne Region fallen weg. Die Belegungen kommen aus dem Stufe-C-Archiv
+(`docs/daten/passregel-vergleich/stufe-c-42331033107/bericht.zip`), wie in der Punktklassen-Zählung.
+
+**Stellungsnummern** (bestimmen die Seeds 29200000 + 4 · Nr + j, j = 0 … 3), in der Reihenfolge von `ergebnis.json`:
+
+| Nr | Einheit | Lage | Regionen (Punkte, Rand) |
+|---:|---|---|---|
+| 0 | alte PWA m1 26\|335 | Anfang | 8 W |
+| 1 | alte PWA m1 286\|311 | Anfang | 17 SW, 3 SW |
+| 2 | alte PWA m1 132\|301 | Anfang | 6 SW, 9 SW |
+| 3 | alte PWA m1 73\|298 | Anfang | 11 S |
+| 4 | alte PWA m1 41\|312 | Anfang | 8 SW, 29 SW |
+| 5 | Fuego 50 Spiele D 212\|337 | Ende | 1 S |
+| 6 | alte PWA m1 142\|337 | Anfang | 2 W, 1 S |
+| 7 | alte PWA m1 226\|329 | Anfang | 1 S, 4 SW |
+| 8 | alte PWA m1 144\|321 | Anfang | 1 S |
+| 9 | alte PWA m1 197\|294 | Anfang | 1 S |
+| 10 | alte PWA m1 243\|300 | Anfang | 5 SW |
+| 11 | alte PWA m1 245\|318 | Anfang | 3 SW |
+| 12 | alte PWA m1 206\|341 | Anfang | 5 SW |
+| 13 | alte PWA m1 360\|335 | Anfang | 8 W |
+
+**Festlegungen, die das Verfahren offen ließ oder in denen es sich widerspricht.** Vor dem Merge zu bestätigen:
+
+1. **Ungleiche Doppelläufe und abweichendes Brett machen den ganzen Lauf ungültig.** Nr. 3 des Verfahrens nennt „zwei
+   Läufe mit demselben Seed ungleich“ als U einer Region; der Absatz „Gültigkeit“ verlangt identische Antworten und ein
+   Brett gleich der Belegung, „sonst KEIN URTEIL für den ganzen Lauf“. Umgesetzt ist die strengere Regel aus „Gültigkeit“,
+   auch für ein Brett, das nach der Fortsetzung nicht dem mitgeführten Brett gleicht. Andere technische Ausfälle (Fuego
+   lehnt einen Befehl ab, Prozess beendet, Antwort unlesbar) bleiben U der betroffenen Regionen, mit Grund.
+2. **Punkt eines toten Steins.** Nr. 2 des Verfahrens sagt in Klammern „ein toter Stein für den Gegner“. Umgesetzt ist §4
+   mit dem Nachtrag zu §9 Nr. 3: Tote Steine werden entfernt, ihr Punkt gehört zur leeren Region und zählt nur dann für
+   eine Farbe, wenn diese Region nur diese Randfarbe hat. In einer Region mit beiden Randfarben zählt er für niemanden.
+   Die Klammer stimmt damit überein, solange der tote Stein im Gebiet des Gegners liegt; nur in gemischten Regionen
+   weichen die beiden Lesarten ab.
+3. **Ausgangsurteil Z0 je Seed.** Fuegos Tot-Status hängt von der Suche und damit vom Seed ab. Z0 wird je Seed erhoben;
+   sind die vier Z0 einer Region nicht gleich, ist die Region **U** („Ausgangsurteil uneinig“). Der Vermerk zum
+   Tot-Status (Nr. 4) vergleicht Fuegos Tot-Liste des ersten Seeds mit GNU Gos.
+4. **Reihenfolge der Prüfungen je Region:** technischer Ausfall → Ausgangsurteil uneinig → Zuggrenze → Fortsetzungen
+   uneinig → fertig (A, G, K) oder N. Der Bericht nennt den ersten zutreffenden Grund.
+5. **Farbe am Zug.** Anfangsstellungen: aus der Zugfolge im Archiv (die Farbe, die als nächste gezogen hätte). Für die
+   Endstellung 212|337 ist keine Zugfolge gespeichert; Fuego baut sie über die Belegung auf, und **Schwarz** zieht zuerst.
+6. **App- und GNU-Go-Zuordnung** je Punkt wie in der Punktklassen-Zählung: App = Flächenregel auf GNU Gos Tot-Liste,
+   GNU Go = App minus Beitrag an den abweichenden Punkten. Für 206|341 ergibt das an G19, H19, J19 GNU Go Schwarz, App
+   niemand (wie in der Zähldiagnose).
+7. **Fuego-Aufruf** `fuego --nobook --quiet`, Befehlskopf wie im Verfahren (`boardsize 19`, `clear_board`,
+   `go_rules chinese`, `komi 7.5`, `deterministic_mode`, `uct_param_player ponder 0`,
+   `uct_param_player resign_threshold 0`, `uct_param_player max_games 10000`, `set_random_seed`). Das Werkzeug führt das
+   Brett selbst mit (Setzen mit Schlagen) und vergleicht es nach Aufbau und Fortsetzung mit `list_stones`.

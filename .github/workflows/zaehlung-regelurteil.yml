@@ -1,0 +1,132 @@
+# Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+name: Zählung – Regelurteil
+run-name: Zählung Regelurteil (Fuego)
+
+# Manueller Lauf aus docs/zaehlung-regelurteil-vorabfestlegung.md (Nachträge „Verfahren mit Fuego“ und „Umsetzung“):
+# Fuego r2038 beurteilt an 14 Stellungen mit den 19 strittigen Regionen den Tot-Status und spielt mit vier Seeds aus
+# (je zweimal). Ein Job je Stellung, danach ein Berichtsjob; Ergebnisse auf ergebnisse/zaehlung-regelurteil-lauf<N>;
+# bei KEIN URTEIL wird der Lauf nach dem Sichern rot. Start nur nach Hazeberrys Go.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: zaehlung-regelurteil
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  FUEGO_ARTEFAKT: '12808728260'
+  FUEGO_ZIP_DIGEST: sha256:4099ad82255e0d38802b04502aba4a59f74a5fcff23daca3a485191ae7be292a
+  FUEGO_SHA: 1f207cc6fe6a099b830d1788d25ead360018b266a5ceab0f1e32dfa69c38115e
+
+jobs:
+  stellung:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        nr: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Bibliotheken für Fuego
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libboost-all-dev
+      - name: Fuego holen und prüfen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$FUEGO_ARTEFAKT/zip" > "$RUNNER_TEMP/fuego.zip"
+          ist="sha256:$(sha256sum "$RUNNER_TEMP/fuego.zip" | cut -d' ' -f1)"
+          [ "$ist" = "$FUEGO_ZIP_DIGEST" ] || { echo "::error::Fuego-Artefakt: $ist"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/fuego"
+          unzip -q "$RUNNER_TEMP/fuego.zip" -d "$RUNNER_TEMP/fuego"
+          echo "$FUEGO_SHA  $RUNNER_TEMP/fuego/fuego" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/fuego/fuego"
+      - name: Stellung ausspielen
+        id: stellung
+        env:
+          NR: ${{ matrix.nr }}
+        run: |
+          status=0
+          mkdir -p roh "$RUNNER_TEMP/stufe-c"
+          unzip -q docs/daten/passregel-vergleich/stufe-c-42331033107/bericht.zip -d "$RUNNER_TEMP/stufe-c" || status=$?
+          if [ "$status" = 0 ]; then
+            node auswertung/zaehlung-regelurteil/lauf.js stellung --nr "$NR" --daten "$RUNNER_TEMP/stufe-c" \
+              --fuego "$RUNNER_TEMP/fuego/fuego" --aus roh || status=$?
+          fi
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: regelurteil-stellung-${{ matrix.nr }}
+          path: roh/
+          if-no-files-found: ignore
+          retention-days: 90
+      - name: Status
+        env:
+          STATUS: ${{ steps.stellung.outputs.status }}
+        run: |
+          if [ "$STATUS" != 0 ]; then echo "::error::Stellung ohne Ergebnis (Exit $STATUS); der Bericht wird KEIN URTEIL"; exit 1; fi
+
+  bericht:
+    needs: stellung
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: actions/download-artifact@v7
+        continue-on-error: true
+        with:
+          pattern: regelurteil-stellung-*
+          path: roh
+          merge-multiple: true
+      - name: Bericht
+        id: bericht
+        run: |
+          status=0
+          mkdir -p roh ergebnisse
+          node auswertung/zaehlung-regelurteil/lauf.js bericht --roh roh --aus ergebnisse --commit "$GITHUB_SHA" || status=$?
+          tar -czf ergebnisse/rohdaten.tar.gz roh
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+      - name: Ergebnisbranch
+        env:
+          LAUF: ${{ github.run_number }}
+          LAUF_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          zweig="ergebnisse/zaehlung-regelurteil-lauf${LAUF}"
+          ziel="docs/daten/zaehlung-regelurteil/lauf${LAUF}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$zweig"
+          mkdir -p "$ziel"
+          cp -r ergebnisse/. "$ziel/"
+          git add "$ziel"
+          git commit -q -m "Zählung Regelurteil: Ergebnisse von Lauf ${LAUF}" \
+                     -m "Workflow-Lauf ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${LAUF_ID}"
+          git push origin "$zweig"
+          echo "Ergebnisse auf Branch \`$zweig\` unter \`$ziel\`" >> "$GITHUB_STEP_SUMMARY"
+          [ -f ergebnisse/bericht.md ] && cat ergebnisse/bericht.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Gültigkeit
+        env:
+          STATUS: ${{ steps.bericht.outputs.status }}
+        run: |
+          if [ "$STATUS" != 0 ]; then echo "::error::KEIN URTEIL (Exit $STATUS, Gründe in bericht.md)"; exit 1; fi
