@@ -187,7 +187,7 @@ gezählt, Herkunft dort beschrieben); die Zahlen hier sind eine andere, maschine
 Getrennt zu besprechen (Vorabfestlegung und Go jeweils für genau einen Punkt):
 
 1. **Augenprüfung in `toteSteineAmEnde`:** Vorabfestlegung für einen Schalter (Standard aus, bitgleich bei aus, Test). Vorher die 46 und 97 „nur App tot“-Steine und die 60 und 167 „nur GNU tot“-Steine einzeln ansehen. Keine Änderung ohne Go.
-2. **Ursache der 15 Zählabweichungen:** GNU Gos Punktklassen je Stellung (Actions, eigene Vorabfestlegung und Go). *Erledigt am 06.12.2026:* [`zaehlung-punkte-vorabfestlegung.md`](zaehlung-punkte-vorabfestlegung.md), Nachtrag Ergebnis Lauf 1. Offen bleiben das Regelurteil an den strittigen Stellungen, der Rest von einem Punkt in 7 Stellungen und die Abhängigkeit von GNU Gos `final_score` vom Weg zur Stellung.
+2. **Punktklassen der 15 Zählabweichungen ausgewertet:** GNU Gos Punktklassen je Stellung (Actions, eigene Vorabfestlegung und Go). *Erledigt am 06.12.2026:* [`zaehlung-punkte-vorabfestlegung.md`](zaehlung-punkte-vorabfestlegung.md), Nachtrag Ergebnis Lauf 1. Offen bleiben das Regelurteil an den strittigen Stellungen, der Rest von einem Punkt in 7 Stellungen und die Abhängigkeit von GNU Gos `final_score` vom Weg zur Stellung.
 3. **GTP-1, vom Adapter erzeugte Züge:** Archivzüge der Gruppe „alte PWA“ gegen eine Regelprüfung spielen (lokal oder Actions, eigenes Go).
 4. **Gruppenzahlen 71/10 gegen 76/8 abgleichen** (§6.7).
 5. Warum nur Fuego zu Vorzeichenwechseln führt; warum die Pixel-Hashes schwanken; `reproduce.cjs` gegen die eigenen Dateien.
