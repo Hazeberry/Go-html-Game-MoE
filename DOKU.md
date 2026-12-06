@@ -283,15 +283,31 @@ Netz, Muster und Schiedsrichter alle auf GNU Go zurückgehen, kann mitwirken
   rechnet GNU Go einzelne Punkte und die Punkte toter Steine einer Farbe zu,
   die App wertet sie neutral (darunter die beiden größten Fälle); in Regionen
   mit nur einer Randfarbe führt GNU Go einzelne Punkte als Dame, die die App
-  dieser Farbe gibt. Keine Abweichung in der Seki-Klasse. In 9 von 16
+  dieser Farbe gibt, darunter einfarbig umschlossene Punkte an Gruppen, die
+  GNU Go als Seki führt (26|335, 360|335, 212|337; 17 Punkte). Die Klasse
+  „GNU Go Seki, App anders“ kam nicht vor. In 9 von 16
   Stellungen erklären diese Punkte die Differenz vollständig, in 7 bleibt
   genau ein Punkt. GNU Gos `final_score` hängt dabei davon ab, wie die
   Stellung entstanden ist (Zugfolge und bloße Belegung geben an 9 Stellungen
-  verschiedene Werte). Welches Verfahren richtig zählt, ist damit nicht
-  entschieden.
+  verschiedene Werte).
+  Regelurteil an den 19 strittigen Regionen dieser Stellungen: festgelegt ist
+  chinesische Flächenwertung, ein einfarbig umschlossener Punkt zählt für
+  diese Farbe, auch im Seki. Danach zählt die App diese Punkte bei 26|335
+  und 360|335 so, wie die Regel es verlangt, GNU Gos Dame nicht; das folgt
+  aus der festgelegten Regel, nicht aus einer Messung. Fuego hat Tot-Status
+  und Ausspielen geliefert (10 000 Simulationen je Zug): Mit derselben Regel
+  ergeben GNU Gos und Fuegos Tot-Liste in 17 von 19 Regionen dasselbe; in
+  zweien (darunter 212|337) weichen die Tot-Listen ab, wer recht hat, ist
+  offen. 8 der 10 Regionen mit beiden Randfarben waren nach Fuegos Spiel
+  nicht ausgespielt (offene Grenzen, in zweien auch Schlagen), eine weitere
+  blieb ohne Urteil. Das ist ein Programmurteil an ausgewählten Stellungen,
+  kein Test der Gebiets- oder Todeserkennung der App; ihre eigene
+  Todeserkennung ist nicht geprüft.
   [Vorsprung §9](docs/passregel-vorsprung.md) ·
   [Zählung, Mechanismus §§5–6](docs/zaehlung-mechanismus.md) ·
-  [Punktklassen](docs/zaehlung-punkte-vorabfestlegung.md#nachtrag-ergebnis-lauf-1-06122026).
+  [Punktklassen](docs/zaehlung-punkte-vorabfestlegung.md#nachtrag-ergebnis-lauf-1-06122026) ·
+  [Regelurteil](docs/zaehlung-regelurteil-vorabfestlegung.md#nachtrag-ergebnis-lauf-1-06122026) ·
+  [Nachrechnung](docs/zaehlung-regelurteil-nachrechnung-vorabfestlegung.md#nachtrag-ergebnis-lauf-1-06122026).
 - **Diagonalprüfung bei Ein-Punkt-Augen: kein Urteil, Schalter aus.**
   `diagonalAugeEnde` und `diagonalAugeSchluss` stehen auf 0. Eingeschaltet
   stimmt die Schlusszählung häufiger mit GNU Go überein (in 657 von 658
