@@ -183,6 +183,11 @@ unter einer eigenen Lizenz mit gleichem Wortlaut (Copyright hzyhhzy & zhizigo.co
   die oben zitierte KataGo Neural Network License. Netze von „extra_networks“ externer Beiträger sind ausgeschlossen.
 - Herunterladen in GitHub Actions und Ausführen als Schiedsrichter ist „use“; die Veröffentlichung von Ergebnissen
   (Tot-Listen, Besitzwerte, Züge) ist keine Kopie der Gewichte.
-- Die Gewichte werden **nicht** ins Repo gelegt und nicht weitergegeben; die Bedingung (Hinweis in allen Kopien) wird
-  damit nicht ausgelöst. Würden sie je weitergegeben, gehört der Lizenzhinweis dazu.
-- Ein Artefakt in Actions, das das Netz enthält, wird nicht angelegt; nur Dateiname und SHA-256 stehen im Bericht.
+- **Hinweispflicht** („shall be included in all copies or substantial portions of the Software“): Schon der Download
+  erzeugt eine Kopie auf dem Runner (korrigiert nach Hazeberrys Durchsicht; die erste Fassung meinte, die Bedingung werde
+  nicht ausgelöst). Der Workflow legt deshalb den **vollständigen Lizenztext** (die abgelegte Lizenzseite, §9 Nr. 2) im
+  selben temporären Verzeichnis wie die Netzdatei ab, bevor KataGo startet; fehlt er dort, bricht der Lauf ab.
+- Die Gewichte werden **nicht** ins Repo gelegt, nicht in Actions-Artefakte und nicht weitergegeben; Repo und Artefakte
+  enthalten nur die Auswertung. Die veröffentlichten Tot-Listen, Besitzwerte und Zugfolgen enthalten keine Netzgewichte
+  und brauchen aus dieser Klausel keinen Lizenzhinweis.
+- Im Bericht stehen vom Netz nur Dateiname und SHA-256.
