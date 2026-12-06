@@ -338,8 +338,12 @@ Netz, Muster und Schiedsrichter alle auf GNU Go zurückgehen, kann mitwirken
 - Zählung: die Ursache der 15 Abweichungen zu GNU Gos `final_score`, ob GNU
   Gos Tot-Liste in den 76 Gruppen recht hat, und ein Urteil zur
   Diagonalprüfung.
-- Im GTP-Adapter prüft niemand die von der Engine selbst erzeugten
-  `genmove`-Züge; die Engine sorgt für Legalität, geprüft ist das nicht.
+- Seit #448 prüft ein Test die vom GTP-Adapter mit `genmove` erzeugten Züge
+  (`tests/gtp-genmove-legal.js`). Aus 13 festgelegten Ausgangsstellungen lässt
+  er jeweils sechs Züge spielen. Nach jedem Zug prüft er dessen Legalität
+  anhand der Stellung und ihrer Vorgeschichte und vergleicht die Ausgabe von
+  `list_stones` für beide Farben mit seinem unabhängig geführten Brett. Ob der
+  Adapter bei der Zugwahl alle legalen Kandidaten berücksichtigt, bleibt offen.
 
 Das sind offene Fragen, keine neu beschlossenen Versuche. Vorhandene Werkzeuge
 und Ergebnisse zuerst nutzen; neue Läufe brauchen einen klaren Unterschied
