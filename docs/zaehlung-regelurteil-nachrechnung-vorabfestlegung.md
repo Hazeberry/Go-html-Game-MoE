@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # Zählung: Nachrechnung des Regelurteils nach Ebenen (Vorabfestlegung)
 
-**Stand: 06.12.2026, vor jeder Umsetzung und Rechnung. Status: Entwurf, nicht umgesetzt, nicht gerechnet.**
+**Stand: 06.12.2026, vor jeder Umsetzung und Rechnung. Status: §9 entschieden, nicht umgesetzt, nicht gerechnet.**
 Hazeberry hat am 06.12.2026 das Go für diese Vorabfestlegung gegeben. Dieses Doc enthält Vorgaben; Hazeberry liest es vor
 dem Merge. Der Merge ist kein Go für die Umsetzung und keines für die Rechnung. Punkte mit **Vorschlag** sind vor dem
 Merge zu entscheiden (§9). Ergebnisse kommen als Nachtrag darunter. Das Spiel bleibt unverändert; Fuego läuft nicht.
@@ -138,8 +138,8 @@ Simulationen je Zug. Die Klassen beschreiben, was Fuego gespielt hat, nicht, was
    M-D), zusätzlich eine Hauptkategorie N-T vor N-G vor N-D (sonst N-X) für die Zusammenfassung (§4.2). Begründung:
    Eine Region kann zugleich durch Schlagen und durch das Schließen einer Grenze geklärt werden; eine ausschließende
    Kategorie würde das verschlucken.
-2. **Reichweite von N-T (Vorschlag: Region und angrenzende Ketten).** Alternative: jedes Schlagen auf dem ganzen Brett.
-3. **U-Region (Vorschlag: beschreibend wie §4.4, ohne Klasse).**
+2. **Reichweite von M-S und M-W: entschieden** (Hazeberry, 06.12.2026): Region und angrenzende Ketten, wie §4.2.
+3. **U-Region: entschieden** (Hazeberry, 06.12.2026): beschreibend wie §4.4, ohne Hauptkategorie der Region.
 
 ## 10. Freigaben
 
