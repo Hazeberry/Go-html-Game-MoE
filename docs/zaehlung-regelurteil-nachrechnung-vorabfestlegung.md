@@ -145,3 +145,23 @@ Simulationen je Zug. Die Klassen beschreiben, was Fuego gespielt hat, nicht, was
 
 Dieses Doc enthält Vorgaben für die KI-Assistenten; Hazeberry liest es vor dem Merge. Es erteilt kein Go für Umsetzung,
 Rechnung, Spielkorrekturen oder Schalter.
+
+## Nachtrag: Umsetzung (06.12.2026)
+
+Werkzeug `auswertung/zaehlung-regelurteil/nachrechnung.js`, Workflow `.github/workflows/zaehlung-regelurteil-nachrechnung.yml`
+(ein Job, Ergebnisse auf `ergebnisse/zaehlung-regelurteil-nachrechnung-lauf<N>` unter
+`docs/daten/zaehlung-regelurteil-nachrechnung/lauf<N>/`: `nachrechnung.json`, `bericht.md`), Tests
+`tests/zaehlung-regelurteil-nachrechnung.js`. Die Tests rechnen nur an künstlichen Stellungen; die Rohdaten von Lauf 1
+wurden weder lokal noch in CI ausgewertet. Die Rechnung braucht ein eigenes Go.
+
+Festlegungen, die §4 und §6 offen ließen:
+
+1. **Nachspielen** mit Schlagen; ein Zug auf ein besetztes Feld, ein unlesbarer Zug oder ein Selbstmordzug ist eine
+   Verletzung von §6 Nr. 4.
+2. **M-W:** „am Anfang und am Ende auf dem Brett“ heißt: gleiche Farbe am Anfang und am Ende, und der Stein wurde in der
+   Fortsetzung nicht geschlagen.
+3. **Z0** der Region ist der Wert des ersten Seeds; §6 Nr. 4 prüft, dass alle vier gleich sind.
+4. **Kategorien** werden mit derselben Funktion wie in Lauf 1 neu berechnet (`kategorie` aus `lauf.js`) und mit
+   `urteile.json` verglichen; die Regionen werden in derselben Reihenfolge gelesen (Stellungsnummer, dann Region).
+5. **F1** nennt zusätzlich die Zahl der Punkte, an denen App bzw. GNU Go von Z0 abweichen.
+6. **U-Region:** Merkmale und Hauptkategorie je Seed stehen im Bericht; die Region hat keine Hauptkategorie (§4.4).
