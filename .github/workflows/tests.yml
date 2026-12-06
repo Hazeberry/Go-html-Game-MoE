@@ -56,7 +56,11 @@ jobs:
       uebersprungen: ${{ steps.tests.outputs.uebersprungen }}
       liste: ${{ steps.tests.outputs.liste }}
     steps:
+      # Volle Historie: Die Berichtstests prüfen die Werkzeuge an der Engine-Datei ihres Messstands
+      # (`git show <Commit>:index.html`, tests/rahmen.js), nicht an der index.html dieses Stands.
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v7
         with:
@@ -79,6 +83,8 @@ jobs:
       # sein Zeitbudget ist Wall-Clock und damit als Ja/Nein-Prüfung untauglich.
       - name: Tests (ohne Browser, ohne GNU Go)
         id: tests
+        env:
+          REQUIRE_GIT_ENGINE: '1'   # fehlt die Engine-Datei eines Messstands, ist das ein Fehlschlag
         run: node tests/run.js --ohne-browser --ohne-gnugo
 
   gnugo:

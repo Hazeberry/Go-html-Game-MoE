@@ -64,6 +64,14 @@
                        trüge ein wiederverwendeter Knoten N/W aus der
                        alten Skala in die neue hinein.
      --k3-praefix <Datei>  Technischer Einzelstart nach 100 Archivzügen (JSON, docs/k3-zug100.md)
+     --k3-rollen       Mit --k3-praefix: verschiedene feste Budgets, --A für Schwarz,
+                       --B für Weiß (docs/k3-a-gegen-b-vorabfestlegung.md §7)
+     --k3-sonde <Datei>  Mit --k3-rollen: Wurzeldiagnose (docs/k3-wurzeldiagnose-vorabfestlegung.md §3).
+                       Ohne --k3-faelle Durchgang 1: vor jedem Zug des höheren Budgets eine
+                       Sonde mit dem niedrigeren aus identischem Zustand. Schreibt Zugliste,
+                       Endbrett und Sonden in die Datei. Nur mit der Engine von 98aa1ad.
+     --k3-faelle <zug:fall,...>  Durchgang 2 an diesen Zügen: Kontrollsuche, dann je acht
+                       Zufallszustände --k3-fall-seed0 + fall·8 + r mit beiden Budgets
      --seed <n>        Zufalls-Seed (reproduzierbar)
      --json <pfad>     Rohdaten als JSON (alle Instrumente unten)
      --roh <pfad>      Zugweiser Rohdump als JSON Lines, eine Zeile je
@@ -790,6 +798,13 @@ function parseArgs(argv) {
     switch (k) {
       case '--html': a.html = v; i++; break;
       case '--k3-praefix': a.k3Praefix = v; i++; break;
+      case '--k3-rollen': a.k3Rollen = true; break;
+      case '--k3-sonde': a.k3Sonde = v; i++; break;
+      case '--k3-faelle': a.k3Faelle = v; i++; break;
+      case '--k3-fall-seed0': a.k3FallSeed0 = parseInt(v, 10); i++; break;
+      /* Messmittel (docs/netz-zugkontext-messung-vorabfestlegung.md §8): Protokoll der Netzaufrufe je Partie
+         in --json (partien[].netzProtokoll); ohne die Option bleibt die Ausgabe wie bisher. */
+      case '--netz-protokoll': a.netzProtokoll = true; break;
       case '--games': a.games = parseInt(v, 10); i++; break;
       case '--paired': a.paired = parseInt(v, 10); i++; break;
       case '--opening': a.opening = parseInt(v, 10); i++; break;
@@ -886,6 +901,20 @@ const policyNetSrc = extractScript(html, 'policy-net');
 /* ── Driver: läuft im selben eval-Scope wie die KI ───────────── */
 const driver = `
 ;(function abMain(AB) {
+  /* Superko-Geschichte: mit der Engine dieses Repos über die Brettbelegung
+     (docs/korrektur-gruppe2-vorabfestlegung.md §2, Befund 1), mit einer älteren
+     index.html wie bisher als Hash-Menge (z. B. k3-zug100 an 98aa1ad). Ohne
+     Kollision entscheiden beide gleich. */
+  const _hatGeschichte = typeof Stellungsgeschichte === 'function';
+  function _neueGeschichte(b) {
+    return _hatGeschichte ? new Stellungsgeschichte().add(computeZobrist(b), b) : new Set([computeZobrist(b)]);
+  }
+  function _merke(h, b) {
+    if (typeof h.enthaelt === 'function') h.add(computeZobrist(b), b); else h.add(computeZobrist(b));
+  }
+  const _kopieGeschichte = h => (h && typeof h.kopie === 'function') ? h.kopie() : new Set(h);
+  const _anKi = h => (h && typeof h.enthaelt === 'function') ? h : Array.from(h);
+
   /* Einen Stein anwenden (Legalität hat getAIMove geprüft). Pflegt
      Gefangene, Ko-Punkt und Superko-Historie wie placeStone(). */
   function applyMove(board, color, x, y, ko, hist, caps) {
@@ -898,7 +927,7 @@ const driver = `
       const ff = floodFill(board, i);
       ko.point = (ff.group.length === 1 && ff.liberties.length === 1) ? ff.liberties[0] : null;
     } else ko.point = null;
-    hist.add(computeZobrist(board));
+    _merke(hist, board);
     return cap;
   }
 
@@ -977,11 +1006,24 @@ const driver = `
      Spiel beeinflussen. Der Seed steht bewusst NICHT darin: derselbe
      Parametersatz soll ueber Seeds hinweg denselben Hash tragen. */
   function _paramsHash() {
-    const eff = cfg => Object.assign({}, PARAMS_DEFAULT,
-      {aiTimeBudget: AB.budget, adaptiveBudgetEnabled: 0}, cfgAt(cfg, 0));
-    return _sha(_kanonisch({A: eff(AB.A), B: eff(AB.B),
+    const eff = cfg => {
+      const params = Object.assign({}, PARAMS_DEFAULT,
+        {aiTimeBudget: AB.budget, adaptiveBudgetEnabled: 0}, cfgAt(cfg, 0));
+      /* Aus entspricht dem Verhalten alter Rohdumps samt Kennung. */
+      if (params.musterAnkerPass === 0) delete params.musterAnkerPass;
+      return params;
+    };
+    const kennung = {A: eff(AB.A), B: eff(AB.B),
       budget: AB.budget, maxMoves: AB.maxMoves, komi: AB.komi,
-      modus: AB.paired > 0 ? 'paired' : 'standard', opening: AB.opening}));
+      modus: AB.paired > 0 ? 'paired' : 'standard', opening: AB.opening};
+    /* Umschaltzüge (key@abZug=wert) gehören zur Konfiguration: cfgAt(cfg, 0)
+       sieht nur die ab Zug 0, ein Wechsel ab Zug 80 ließe die Kennung gleich,
+       und --fortsetzen mischte zwei Konfigurationen in einen Rohdump. Der
+       Eintrag steht nur da, wo es Umschaltzüge gibt: ohne sie bleibt die
+       Kennung Zeichen für Zeichen die der älteren Läufe. */
+    if (Object.keys(AB.A.steps).length || Object.keys(AB.B.steps).length)
+      kennung.steps = {A: AB.A.steps, B: AB.B.steps};
+    return _sha(_kanonisch(kennung));
   }
   function _brettHash(board) {
     return _sha(Buffer.from(board.buffer, board.byteOffset, BOARD_SIZE));
@@ -1044,10 +1086,69 @@ const driver = `
     };
   }
 
+  /* ═══ K3-Wurzeldiagnose (docs/k3-wurzeldiagnose-vorabfestlegung.md §3) ═══════════════════════════════
+     Vor einem Zug des höheren Budgets wird der Engine-Zustand gesichert (__k3Sonde aus
+     auswertung/k3-wurzeldiagnose-sonde.js, dazu beide Zufallsströme). Jede Sonde startet aus genau
+     diesem Zustand; danach wird er neu hergestellt, und der echte Zug läuft wie ohne Sonde. Nur mit
+     --k3-sonde; sonst werden diese Funktionen nie gerufen. */
+  const _sondeLog = {zugliste: [], endbrett: null, sonden: [], faelle: []};
+  let _sondeOffen = null;
+  function _sondeSuche(S, z, sims, rng, board, color, hist, caps, mc, ko, lastIdx, zk, gegnerPasste) {
+    __k3Sonde.zurueck(S);
+    zufallHaupt.setze(rng); zufallNetz.setze(z.netz);
+    PARAMS.mctsFixedSims = sims;
+    __k3Sonde.vorSuche();
+    const r = getAIMove(cloneBoard(board), color, _anKi(_kopieGeschichte(hist)), {...caps},
+                        mc, 'hard', 1, ko.point, lastIdx, {zugKontext: {...zk}, gegnerPasste});
+    const w = __k3Sonde.nachSuche();
+    const m = r.info ? SIMS_RE.exec(r.info) : null;
+    const zugSims = m ? +m[1] : null;
+    if (!(r.type === 'stone' && zugSims === sims || r.type === 'pass' && zugSims === null))
+      throw new Error('K3-Sonde: Simulationszahl oder Entscheidungsart abweichend');
+    const zug = r.type === 'stone' ? idx(r.x, r.y) : -1;
+    return {zug, ausSuche: r.type === 'stone' && w.suchzug === zug, wurzel: w.wurzel};
+  }
+  function _sondeVorZug(board, color, hist, caps, mc, ko, lastIdx, zk, gegnerPasste) {
+    const K = AB.k3Sonde;
+    const fall = K.faelle === null ? null : K.faelle.find(f => f.zug === mc + 1);
+    if (K.faelle !== null && !fall) return;   /* Durchgang 2: nur an den Fällen */
+    const S = __k3Sonde.sichern();
+    const z = {haupt: zufallHaupt.zustand(), netz: zufallNetz.zustand()};
+    const such = (sims, rng) => _sondeSuche(S, z, sims, rng, board, color, hist, caps, mc, ko, lastIdx, zk, gegnerPasste);
+    if (K.faelle === null) {
+      const s = such(K.niedrig, z.haupt);
+      _sondeOffen = {art: 1, eintrag: {zug: mc + 1, sonde: s.zug, sondeAusSuche: s.ausSuche}};
+    } else {
+      const kontrolle = such(K.hoch, z.haupt);
+      const suchen = [];
+      for (let r = 0; r < 8; r++) {
+        const rng = (K.seed0 + fall.fall * 8 + r) >>> 0;
+        for (const sims of [K.hoch, K.niedrig]) suchen.push(Object.assign({r, sims}, such(sims, rng)));
+      }
+      _sondeOffen = {art: 2, eintrag: {zug: mc + 1, fall: fall.fall, kontrolle, suchen}};
+    }
+    /* Ausgangszustand für den echten Zug: neu aus dem Schnappschuss, Ströme zurück. */
+    __k3Sonde.zurueck(S);
+    zufallHaupt.setze(z.haupt); zufallNetz.setze(z.netz);
+    __k3Sonde.vorSuche();
+  }
+  function _sondeNachZug(res, mc) {
+    if (!_sondeOffen) return;
+    const w = __k3Sonde.nachSuche();
+    const e = _sondeOffen.eintrag;
+    e.x = res.type === 'pass' ? -1 : idx(res.x, res.y);
+    if (_sondeOffen.art === 1) _sondeLog.sonden.push(e);
+    else {
+      e.echt = {zug: e.x, ausSuche: res.type === 'stone' && w.suchzug === e.x, wurzel: w.wurzel};
+      _sondeLog.faelle.push(e);
+    }
+    _sondeOffen = null;
+  }
+
   function playGame(cfgBlack, cfgWhite, startState) {
     const board = startState ? cloneBoard(startState.board) : createBoard();
     const caps = startState ? {1: startState.caps[1], 2: startState.caps[2]} : {1: 0, 2: 0};
-    const hist = startState ? new Set(startState.hist) : new Set([computeZobrist(board)]);
+    const hist = startState ? _kopieGeschichte(startState.hist) : _neueGeschichte(board);
     const ko = {point: startState ? startState.ko : null};
     let mc = startState ? startState.mc : 0;
     /* FIX: lastMove wurde nie uebergeben — der Harness rief getAIMove mit
@@ -1058,7 +1159,13 @@ const driver = `
        liefern muessen, unabhaengig vom Wert. Semantik wie im Spiel: nur bei
        einem Steinzug setzen, beim Pass stehen lassen (index.html:1750). */
     let lastIdx = startState ? (startState.lastMove ?? null) : null;
+    /* Letzter Zug und Zug davor aus der Zugfolge, ein Pass ist -1 (Befund 3, korrektur-gruppe2 §3):
+       so belegen die Lehrdaten Ebene 11 und 12 des Endspiel-Netzes. Wirkt nur mit netzZugKontext 1
+       und nur mit einer index.html, die zugKontext kennt; sonst bleibt alles wie bisher. */
+    let zk = (startState && startState.zugKontext) ? {...startState.zugKontext} : {gegnerzug: -1, eigenerVorzug: -1};
+    const zkWeiter = i => { zk = {gegnerzug: i, eigenerVorzug: zk.gegnerzug}; };
     let passes = startState?.passes ?? 0, resignedBy = null, resignInfo = null, anomalies = 0;
+    if (AB.netzProtokoll) endspielNetzProtokoll(true);
     /* FIX: Modul-Zustand PRO FARBE führen. _mctsSavedRoot, _hopelessStreak
        und _allDeadStreak sind Modul-Variablen der Engine. Im Browser lebt
        der Worker nur für EINE Farbe; hier ziehen beide Farben im selben
@@ -1161,10 +1268,15 @@ const driver = `
       leseAufgabeWaechter(true);
       leseTransferWaechter(true);
 
+      const sondeHier = AB.k3Sonde && cfg.mctsFixedSims === AB.k3Sonde.hoch;
+      if (sondeHier) _sondeVorZug(board, color, hist, caps, mc, ko, lastIdx, zk,
+        passes >= 1 || (startState?.gegnerPasste === true && mc === startState.mc));
       const t0 = Date.now();
       netFrisch = false;
-      const res = getAIMove(board, color, Array.from(hist), {...caps},
-                            mc, 'hard', 1, ko.point, lastIdx);
+      const gegnerPasste = passes >= 1 || (startState?.gegnerPasste === true && mc === startState.mc);
+      const res = getAIMove(board, color, _anKi(hist), {...caps},
+                            mc, 'hard', 1, ko.point, lastIdx, {zugKontext: zk, gegnerPasste});
+      if (sondeHier) _sondeNachZug(res, mc);
       const dt = Date.now() - t0;
       if (netFrisch && policyNet._netBlend > 0) netGeblendet++;
       /* Zugzeiten sammeln. Bei einem Test ueber die VERTEILUNG der Rechenzeit
@@ -1224,8 +1336,10 @@ const driver = `
       if (ereignis) { ereignis.zug = mc + 1; ereignisse.push(ereignis); }
 
       if (res.type === 'resign') { resignedBy = color; resignInfo = res.info || null; break; }
+      if (AB.k3Sonde) _sondeLog.zugliste.push(res.type === 'pass' ? -1
+        : (res.x === undefined ? null : idx(res.x, res.y)));
       if (res.type === 'pass') {
-        passes++; ko.point = null;
+        passes++; ko.point = null; zkWeiter(-1);
         const p = passSt[color];
         p.total++; if (p.first === null) p.first = mc;
         if (res.info && res.info.indexOf('todgeboren') >= 0) p.benson++;
@@ -1233,7 +1347,7 @@ const driver = `
       } else {
         const i = idx(res.x, res.y);
         if (res.x === undefined || board[i] !== 0) {
-          anomalies++; passes++; ko.point = null; mc++; continue;
+          anomalies++; passes++; ko.point = null; zkWeiter(-1); mc++; continue;
         }
         /* Dasselbe Tupel, das applyAIResult im Spiel puffert. */
         if (AB.netTrain && netFrisch && policyNet._netPriors)
@@ -1248,6 +1362,7 @@ const driver = `
           if (geschlagen >= 5) v.ab5++;
         }
         lastIdx = idx(res.x, res.y);
+        zkWeiter(lastIdx);
         passes = 0; mc++;
       }
       if (SNAP.indexOf(mc) >= 0 && !area['M' + mc]) {
@@ -1264,6 +1379,7 @@ const driver = `
        wo die KI gebaut hat, nicht wie es ausgezaehlt wird.
        Referenz aus vier Partien gegen einen Menschen: KI 51.0 %, Mensch
        20.7 % — siehe den Randspiel-Abschnitt der README. */
+    if (AB.k3Sonde) _sondeLog.endbrett = _brettHash(board);
     const rand = {1: {steine: 0, linie12: 0}, 2: {steine: 0, linie12: 0}};
     for (let i = 0; i < BOARD_SIZE; i++) {
       const c = board[i]; if (!c) continue;
@@ -1367,8 +1483,10 @@ const driver = `
     let winner, winner0;
     if (resignedBy) { winner = resignedBy === 1 ? 2 : 1; winner0 = winner; }
     else {
-      winner  = score.b  > score.w  ? 1 : 2;
-      winner0 = score0.b > score0.w ? 1 : 2;
+      /* 0 = Gleichstand (bei Komi 0 oder ganzzahligem Komi möglich): kein Sieger,
+         und er darf nicht als Sieg für Weiß gebucht werden. */
+      winner  = score.b  === score.w  ? 0 : (score.b  > score.w  ? 1 : 2);
+      winner0 = score0.b === score0.w ? 0 : (score0.b > score0.w ? 1 : 2);
     }
     /* REINFORCE, beide Farben, danach Gewichte sichern. save() schreibt in
        die localStorage-Schale, von dort in die Datei — genau das Format,
@@ -1376,7 +1494,7 @@ const driver = `
     if (AB.netTrain) {
       for (const c of [1, 2]) {
         policyNet._gameBuffer = netBuf[c];
-        policyNet.trainGame(winner === c ? 1 : -1);
+        if (winner !== 0) policyNet.trainGame(winner === c ? 1 : -1);   /* Gleichstand: kein Reward */
       }
       policyNet._gameBuffer = [];
       require('fs').writeFileSync(AB.netTrain, localStorage.getItem('go_pnet') || '');
@@ -1389,7 +1507,8 @@ const driver = `
             q75: {1: qAt(st[1].q, .75), 2: qAt(st[2].q, .75)},
             verlust, rand, zeit, ereignisse,
             gefangene: {S: caps[1], W: caps[2]},
-            brettHash: AB.roh ? _brettHash(board) : null};
+            brettHash: AB.roh ? _brettHash(board) : null,
+            ...(AB.netzProtokoll ? {netzProtokoll: endspielNetzProtokoll(false)} : {})};
   }
 
   /* Neutrale Eröffnung für gepaarte Partien: Default-Parameter,
@@ -1397,23 +1516,26 @@ const driver = `
   function makeOpening(plies) {
     const board = createBoard();
     const caps = {1: 0, 2: 0};
-    const hist = new Set([computeZobrist(board)]);
+    const hist = _neueGeschichte(board);
     const ko = {point: null};
     let mc = 0, passes = 0, lastIdx = null;
+    let zk = {gegnerzug: -1, eigenerVorzug: -1};
+    const zkWeiter = i => { zk = {gegnerzug: i, eigenerVorzug: zk.gegnerzug}; };
     while (mc < plies && passes < 2) {
       const color = (mc % 2 === 0) ? 1 : 2;
       Object.assign(PARAMS, PARAMS_DEFAULT,
         {aiTimeBudget: AB.openingBudget, adaptiveBudgetEnabled: 0});
-      const res = getAIMove(board, color, Array.from(hist), {...caps},
-                            mc, 'hard', 1, ko.point, lastIdx);
-      if (res.type !== 'stone') { passes++; ko.point = null; mc++; continue; }
+      const res = getAIMove(board, color, _anKi(hist), {...caps},
+                            mc, 'hard', 1, ko.point, lastIdx, {zugKontext: zk, gegnerPasste: passes >= 1});
+      if (res.type !== 'stone') { passes++; ko.point = null; zkWeiter(-1); mc++; continue; }
       const i = idx(res.x, res.y);
-      if (board[i] !== 0) { passes++; ko.point = null; mc++; continue; }
+      if (board[i] !== 0) { passes++; ko.point = null; zkWeiter(-1); mc++; continue; }
       applyMove(board, color, res.x, res.y, ko, hist, caps);
       lastIdx = i;
+      zkWeiter(i);
       passes = 0; mc++;
     }
-    return {board, caps, hist: Array.from(hist), ko: ko.point, mc, lastMove: lastIdx};
+    return {board, caps, hist, ko: ko.point, mc, lastMove: lastIdx, zugKontext: zk, gegnerPasste: passes >= 1};
   }
 
   const label = (name, cfg) => {
@@ -1435,18 +1557,19 @@ const driver = `
 
   /* Ein Spiel in die Buchhaltung übernehmen.
      aColor = Farbe, die Konfig A in dieser Partie spielt (1=S, 2=W). */
+  const siegerKurz = w => w === 0 ? 'G' : (w === 1 ? 'S' : 'W');
   function bookGame(agg, r, aColor) {
     const bColor = aColor === 1 ? 2 : 1;
     const aWon = r.winner === aColor;
     const aWon0 = r.winner0 === aColor;
-    (aWon ? agg.A : agg.B).wins++;
-    (aWon0 ? agg.A : agg.B).wins0++;
+    if (r.winner === 0) agg.gleich++; else (aWon ? agg.A : agg.B).wins++;
+    if (r.winner0 === 0) agg.gleich0++; else (aWon0 ? agg.A : agg.B).wins0++;
     if (r.resignedBy) {
       (aWon ? agg.A : agg.B).resignWins++;
       const structural = r.resignInfo && r.resignInfo.indexOf('todgeboren') >= 0;
       agg.resigns[r.resignedBy][structural ? 'struktur' : 'q']++;
     }
-    agg.farbSiege[r.winner]++;
+    if (r.winner !== 0) agg.farbSiege[r.winner]++;
     for (const col of [1, 2]) {
       const p = r.passSt[col];
       if (p.first !== null) agg.passFirst[col].push(p.first);
@@ -1530,6 +1653,7 @@ const driver = `
       A: {wins: 0, wins0: 0, moves: 0, sims: 0, timeMs: 0, resignWins: 0},
       B: {wins: 0, wins0: 0, moves: 0, sims: 0, timeMs: 0, resignWins: 0},
       farbSiege: {1: 0, 2: 0},
+      gleich: 0, gleich0: 0,
       resigns: {1: {q: 0, struktur: 0}, 2: {q: 0, struktur: 0}},
       passFirst: {1: [], 2: []}, passTotal: {1: 0, 2: 0}, passBenson: {1: 0, 2: 0},
       q50: {1: [], 2: []}, q75: {1: [], 2: []},
@@ -1562,7 +1686,9 @@ const driver = `
     const line = '─'.repeat(72);
     console.log('\\n' + line);
     console.log('SIEGRATE (Komi ' + AB.komi + ')   A ' + agg.A.wins + ' : ' + agg.B.wins + ' B'
-      + '    Komi-0-Wertung: A ' + agg.A.wins0 + ' : ' + agg.B.wins0 + ' B');
+      + '    Komi-0-Wertung: A ' + agg.A.wins0 + ' : ' + agg.B.wins0 + ' B'
+      + (agg.gleich || agg.gleich0
+        ? '    Gleichstand: ' + agg.gleich + ' (Komi ' + AB.komi + ') · ' + agg.gleich0 + ' (Komi 0)' : ''));
     console.log('FARBE   Schwarz ' + agg.farbSiege[1] + ' : ' + agg.farbSiege[2] + ' Weiß'
       + '    Aufgaben S/W: Q ' + agg.resigns[1].q + '/' + agg.resigns[2].q
       + ' · strukturell ' + agg.resigns[1].struktur + '/' + agg.resigns[2].struktur);
@@ -1823,7 +1949,7 @@ const driver = `
     const p = AB.k3Praefix;
     if (!Array.isArray(p.zuege) || p.zuege.length !== 100) throw new Error('K3: 100 Züge erwartet');
     const board = createBoard(), caps = {1: 0, 2: 0}, ko = {point: null};
-    const hist = new Set([computeZobrist(board)]);
+    const hist = _neueGeschichte(board);
     let passes = 0, lastMove = null;
     for (const [n, i] of p.zuege.entries()) {
       const color = n % 2 + 1;
@@ -1843,13 +1969,30 @@ const driver = `
       passes = 0;
     }
     if (_brettHash(board) !== p.brett) throw new Error('K3: falsches Startbrett');
-    const r = playGame(AB.A, AB.B, {board, caps, hist, ko: ko.point, mc: 100, lastMove, passes});
+    const zugKontext = {gegnerzug: p.zuege[99], eigenerVorzug: p.zuege[98]};   /* Pass ist -1 */
+    const r = playGame(AB.A, AB.B, {board, caps, hist, ko: ko.point, mc: 100, lastMove, passes, zugKontext});
     if (r.anomalies || r.resignedBy) throw new Error('K3: anomale Fortsetzung');
-    require('fs').writeFileSync(AB.json, JSON.stringify({
+    /* Ohne --k3-rollen bleibt die Ausgabe Byte für Byte wie bisher (docs/k3-a-gegen-b-vorabfestlegung.md §7). */
+    require('fs').writeFileSync(AB.json, JSON.stringify(AB.k3Rollen ? {
+      seed: p.seed, nr: p.nr, armSchwarz: p.armSchwarz, brett: p.brett,
+      folgeSeed: AB.seed, simsSchwarz: AB.A.plain.mctsFixedSims, simsWeiss: AB.B.plain.mctsFixedSims,
+      komi: AB.komi, schwarz: r.score.b, weiss: r.score.w, zuege: r.moves, zuglimit: AB.maxMoves
+    } : {
       seed: p.seed, nr: p.nr, armSchwarz: p.armSchwarz, brett: p.brett,
       folgeSeed: AB.seed, sims: AB.A.plain.mctsFixedSims, komi: AB.komi,
       schwarz: r.score.b, weiss: r.score.w, zuege: r.moves, zuglimit: AB.maxMoves
     }));
+    if (AB.k3Sonde) {
+      const K = AB.k3Sonde;
+      if (K.faelle && _sondeLog.faelle.length !== K.faelle.length) throw new Error('K3-Sonde: Fall nicht erreicht');
+      require('fs').writeFileSync(K.datei, JSON.stringify({
+        seed: p.seed, nr: p.nr, brett: p.brett, folgeSeed: AB.seed, hoch: K.hoch, niedrig: K.niedrig,
+        farbeHoch: AB.A.plain.mctsFixedSims === K.hoch ? 1 : 2, durchgang: K.faelle ? 2 : 1, seed0: K.seed0,
+        schwarz: r.score.b, weiss: r.score.w, zuege: r.moves,
+        zugliste: _sondeLog.zugliste, endbrett: _sondeLog.endbrett,
+        sonden: K.faelle ? undefined : _sondeLog.sonden, faelle: K.faelle ? _sondeLog.faelle : undefined
+      }));
+    }
     return;
   }
 
@@ -1861,20 +2004,18 @@ const driver = `
     let konKordantS = 0, konKordantW = 0, diskordantA = 0, diskordantB = 0;
     for (let p = 0; p < AB.paired; p++) {
       const opening = makeOpening(AB.opening);
-      const start = {board: opening.board, caps: opening.caps,
-                     hist: opening.hist, ko: opening.ko, mc: opening.mc,
-                     lastMove: opening.lastMove};
       const aBlackFirst = p % 2 === 0;
       const t0 = Date.now();
-      const g1 = playGame(aBlackFirst ? AB.A : AB.B, aBlackFirst ? AB.B : AB.A, start);
-      const g2 = playGame(aBlackFirst ? AB.B : AB.A, aBlackFirst ? AB.A : AB.B, start);
+      const g1 = playGame(aBlackFirst ? AB.A : AB.B, aBlackFirst ? AB.B : AB.A, opening);
+      const g2 = playGame(aBlackFirst ? AB.B : AB.A, aBlackFirst ? AB.A : AB.B, opening);
       const mins = (Date.now() - t0) / 60000;
       const aCol1 = aBlackFirst ? 1 : 2;
       const w1 = bookGame(agg, g1, aCol1);
       const w2 = bookGame(agg, g2, aCol1 === 1 ? 2 : 1);
       const aWins = (w1.aWon ? 1 : 0) + (w2.aWon ? 1 : 0);
       let typ;
-      if (aWins === 2) { typ = 'A:A'; diskordantA++; }
+      if (g1.winner === 0 || g2.winner === 0) typ = 'Gleichstand';
+      else if (aWins === 2) { typ = 'A:A'; diskordantA++; }
       else if (aWins === 0) { typ = 'B:B'; diskordantB++; }
       else if (g1.winner === g2.winner) {
         typ = g1.winner === 1 ? 'S-Sweep' : 'W-Sweep';
@@ -1882,9 +2023,9 @@ const driver = `
       } else typ = 'geteilt (je Farbe 1)';
       raw.paare.push({paar: p + 1, typ,
         dauerMin: Math.round(mins * 100) / 100,
-        g1: {sieger: g1.winner === 1 ? 'S' : 'W', zuege: g1.moves,
+        g1: {sieger: siegerKurz(g1.winner), zuege: g1.moves,
              stand: g1.score.b + ' : ' + g1.score.w.toFixed(1)},
-        g2: {sieger: g2.winner === 1 ? 'S' : 'W', zuege: g2.moves,
+        g2: {sieger: siegerKurz(g2.winner), zuege: g2.moves,
              stand: g2.score.b + ' : ' + g2.score.w.toFixed(1)}});
       schreibeJson(false);
       console.log('Paar ' + (p + 1) + '/' + AB.paired + ': ' + typ
@@ -1931,8 +2072,9 @@ const driver = `
       const w = bookGame(agg, r, aColor);
       raw.partien.push({
         partie: g + 1, aIst: aColor === 1 ? 'Schwarz' : 'Weiß',
-        sieger: w.aWon ? 'A' : 'B', siegerKomi0: w.aWon0 ? 'A' : 'B',
-        siegerFarbe: r.winner === 1 ? 'S' : 'W',
+        sieger: r.winner === 0 ? 'gleich' : (w.aWon ? 'A' : 'B'),
+        siegerKomi0: r.winner0 === 0 ? 'gleich' : (w.aWon0 ? 'A' : 'B'),
+        siegerFarbe: siegerKurz(r.winner),
         aufgabe: r.resignedBy ? (r.resignedBy === 1 ? 'S' : 'W') : null,
         aufgabeGrund: r.resignInfo,
         zuege: r.moves, stand: 'B ' + r.score.b + ' : W ' + r.score.w.toFixed(1),
@@ -1946,14 +2088,16 @@ const driver = `
         simsA: r.st[aColor].moves ? Math.round(r.st[aColor].sims / r.st[aColor].moves) : 0,
         simsB: r.st[aColor === 1 ? 2 : 1].moves
           ? Math.round(r.st[aColor === 1 ? 2 : 1].sims / r.st[aColor === 1 ? 2 : 1].moves) : 0,
-        dauerMin: Math.round(mins * 100) / 100
+        dauerMin: Math.round(mins * 100) / 100,
+        /* f als S/W; die Farbe des Arms steht in aIst */
+        ...(r.netzProtokoll ? {netzProtokoll: r.netzProtokoll.map(e => ({...e, f: e.f === 1 ? 'S' : 'W'}))} : {})
       });
       schreibeJson(false);
       schreibeRoh({
         nr: g + 1,
         armSchwarz: aIsBlack ? 'A' : 'B', armWeiss: aIsBlack ? 'B' : 'A',
         final_board_hash: r.brettHash,
-        sieger: r.winner === 1 ? 'S' : 'W',
+        sieger: siegerKurz(r.winner),
         zuege: r.moves,
         gefangene: r.gefangene,
         aufgabe: r.resignedBy ? (r.resignedBy === 1 ? 'S' : 'W') : null,
@@ -1961,7 +2105,7 @@ const driver = `
         zufall: AB.seed !== null ? {haupt: zufallHaupt.zustand(), netz: zufallNetz.zustand()} : null
       });
       console.log('Partie ' + (g + 1) + '/' + AB.games + ': A=' + (aIsBlack ? 'Schwarz' : 'Weiß')
-        + ' → ' + (w.aWon ? 'A' : 'B') + ' (' + (r.winner === 1 ? 'S' : 'W') + ')'
+        + ' → ' + (r.winner === 0 ? 'Gleichstand' : (w.aWon ? 'A' : 'B')) + ' (' + siegerKurz(r.winner) + ')'
         + (r.resignedBy ? ' Aufgabe' : ' ' + r.score.b + ' : ' + r.score.w.toFixed(1))
         + ' · ' + r.moves + ' Züge · ' + mins.toFixed(1) + ' min');
     }
@@ -1985,18 +2129,51 @@ const AB_CONFIG = {
   openingBudget: args.obudget, budget: args.budget, maxMoves: args.maxMoves,
   komi: args.komi, seed: args.seed, json: args.json, roh: args.roh,
   fortsetzen: args.fortsetzen,
-  net: args.net, netGames: args.netGames, netTrain: args.netTrain
+  net: args.net, netGames: args.netGames, netTrain: args.netTrain,
+  netzProtokoll: !!args.netzProtokoll
 };
 
+if (args.k3Rollen && !args.k3Praefix)
+  throw new Error('K3: --k3-rollen nur mit --k3-praefix');
 if (args.k3Praefix) {
   const soll = 'mctsFixedSims=' + args.A.plain.mctsFixedSims + ',resignEnabled=0';
+  /* Mit --k3-rollen hat Weiß (--B) ein eigenes festes Budget; die Prüfung je Zug nimmt das Budget der ziehenden Farbe. */
+  const sollB = args.k3Rollen ? 'mctsFixedSims=' + args.B.plain.mctsFixedSims + ',resignEnabled=0' : soll;
   if (!args.json || args.roh || args.paired || args.fortsetzen || args.net || args.netTrain
-      || !Number.isInteger(args.seed) || args.A.spec !== soll || args.B.spec !== soll
+      || !Number.isInteger(args.seed) || args.A.spec !== soll || args.B.spec !== sollB
+      || !Number.isInteger(args.B.plain.mctsFixedSims) || args.B.plain.mctsFixedSims < 1
       || !Number.isInteger(args.A.plain.mctsFixedSims) || args.A.plain.mctsFixedSims < 1
       || args.games !== 1 || args.komi !== 7.5 || !Number.isInteger(args.maxMoves)
       || args.maxMoves <= 100 || args.maxMoves > 600)
     throw new Error('K3: eine Fortsetzung, feste gleiche positive Budgets, Komi 7,5 und JSON erforderlich');
   AB_CONFIG.k3Praefix = JSON.parse(fs.readFileSync(args.k3Praefix, 'utf8'));
+  AB_CONFIG.k3Rollen = !!args.k3Rollen;
+}
+
+/* K3-Wurzeldiagnose (docs/k3-wurzeldiagnose-vorabfestlegung.md §3, §7). Ohne --k3-sonde ändert sich nichts. */
+let sondeQuelle = '';
+if (args.k3Sonde !== undefined || args.k3Faelle !== undefined || args.k3FallSeed0 !== undefined) {
+  const sonde = require('./auswertung/k3-wurzeldiagnose-sonde.js');
+  const hoch = Math.max(args.A.plain.mctsFixedSims, args.B.plain.mctsFixedSims);
+  const niedrig = Math.min(args.A.plain.mctsFixedSims, args.B.plain.mctsFixedSims);
+  if (!args.k3Sonde || !args.k3Rollen || hoch === niedrig)
+    throw new Error('K3-Sonde: --k3-sonde braucht --k3-rollen mit zwei verschiedenen Budgets');
+  const sha = require('crypto').createHash('sha256').update(fs.readFileSync(args.html)).digest('hex');
+  if (sha !== sonde.ENGINE_SHA) throw new Error('K3-Sonde: nur mit der Engine von 98aa1ad (SHA-256 ' + sha + ')');
+  let faelle = null;
+  if (args.k3Faelle !== undefined) {
+    if (!Number.isInteger(args.k3FallSeed0) || args.k3FallSeed0 < 0)
+      throw new Error('K3-Sonde: --k3-faelle braucht --k3-fall-seed0');
+    faelle = args.k3Faelle === '' ? [] : args.k3Faelle.split(',').map(t => {
+      const [z, f] = t.split(':').map(Number);
+      if (!Number.isInteger(z) || z < 101 || !Number.isInteger(f) || f < 0)
+        throw new Error('K3-Sonde: Fall ' + t);
+      return {zug: z, fall: f};
+    });
+    if (new Set(faelle.map(f => f.zug)).size !== faelle.length) throw new Error('K3-Sonde: Zug doppelt');
+  } else if (args.k3FallSeed0 !== undefined) throw new Error('K3-Sonde: --k3-fall-seed0 nur mit --k3-faelle');
+  AB_CONFIG.k3Sonde = {datei: args.k3Sonde, hoch, niedrig, faelle, seed0: faelle ? args.k3FallSeed0 : null};
+  sondeQuelle = sonde.sondeQuelle();
 }
 
 if (args.netTrain && args.paired > 0) {
@@ -2023,5 +2200,5 @@ const t0 = Date.now();
 /* eslint-disable-next-line no-eval */
 eval(sharedGoLogic + '\n' + workerAi
    + '\n__netzZufallAn();\n'  + policyNetSrc + '\n__netzZufallAus();\n'
-   + driver + '\n(' + JSON.stringify(AB_CONFIG) + ');');
+   + sondeQuelle + driver + '\n(' + JSON.stringify(AB_CONFIG) + ');');
 console.log(`\nGesamtlaufzeit: ${((Date.now() - t0) / 60000).toFixed(1)} min`);

@@ -104,7 +104,8 @@ test('Wertung zählt: Area gegen Territory (Partie vom 31.10.), mit Gefangenen',
 });
 
 test('Verdrahtung: Hauptthread, Worker-Nachricht und Rückfall reichen gegnerPasste, Wertung und Komi weiter', () => {
-  pruefe(/function passExtra\(\)\s*\{\s*return \{gegnerPasste: state\.consecutivePasses >= 1, wertung: state\.scoringMode, komi: KOMI\};/.test(html), 'passExtra');
+  /* Seit Korrektur Gruppe 2 (Befund 3) trägt passExtra zusätzlich den Zugkontext für das Endspiel-Netz. */
+  pruefe(/function passExtra\(\)\s*\{\s*return \{gegnerPasste: state\.consecutivePasses >= 1, wertung: state\.scoringMode, komi: KOMI,\s*zugKontext: zugKontext\(\)\};/.test(html), 'passExtra');
   /* 4 → 6 durch BR-1 (docs/passregel-wege-nachtrag-vorabfestlegung.md §3):
      Die beiden Reproduktions-Schnappschuesse tragen jetzt ebenfalls
      extra: passExtra(). Die Zahl bleibt eine Zahl und keine Mindestgrenze,
@@ -198,8 +199,10 @@ test('T-PW5: mit Schalter 0 spielt gnugo-duell.js dieselben Partien wie vorher (
   try {
     const attrappe = path.join(ordner2, 'gnugo');
     fs.writeFileSync(attrappe, `#!/bin/sh\nexec "${process.execPath}" "${path.join(__dirname, 'gtp-attrappe.js')}" "$@"\n`, {mode: 0o755});
-    /* Der Stand vor der Korrektur: dieselbe Datei ohne die vier extra-Felder. */
-    const alt = wurzelDuell.replace(/\{\.\.\.extra, gegnerPasste: paesse >= 1, wertung: 'flaeche', komi: KOMI\}/, 'extra');
+    /* Der Stand vor der Korrektur: dieselbe Datei ohne die extra-Felder. Seit Korrektur Gruppe 2 steht dort
+       auch zugKontext; bei 30 Zügen ist das Endspiel-Netz (ab Zug 80) nicht aktiv, der Vergleich bleibt also
+       ein Nachweis allein für die Passregel-Verdrahtung. */
+    const alt = wurzelDuell.replace(/\{\.\.\.extra, gegnerPasste: paesse >= 1, wertung: 'flaeche', komi: KOMI, zugKontext: zk\}/, 'extra');
     pruefe(alt !== wurzelDuell, 'der alte Stand liess sich herstellen');
     const altDatei = path.join(wurzel, '.tmp-duell-alt.js');
     fs.writeFileSync(altDatei, alt);
@@ -239,6 +242,7 @@ const BESTAND = {
   /* gibt extra an getAIMove weiter */
   'gnugo-duell.js':                               'versorgt',
   'gtp-ki.js':                                    'versorgt',
+  'auswertung/muster-anker-pass.js':              'versorgt',
   /* ruft passNachGegnerpassPruefung selbst mit extra auf, ohne getAIMove */
   'auswertung/endspiel/passregel-stellungen.js':  'versorgt-direkt',
   'auswertung/endspiel/passregel-vorsprung.js':   'versorgt-direkt',
@@ -301,7 +305,7 @@ test('T-PR1: der Bestand der Engine-Aufrufer ist geschlossen, jede Klasse haelt 
   pruefe(verschwunden.length === 0, verschwunden.length
     ? `verzeichnete Datei ruft die Engine nicht mehr an: ${verschwunden.join(', ')} -- BESTAND kuerzen`
     : 'keine verzeichnete Datei ist verschwunden');
-  pruefeGleich(ruft.length, 22, 'heute sind es 22 Dateien (§1.4)');
+  pruefeGleich(ruft.length, 23, '23 Engine-Aufrufer einschließlich Musteranker-Auswertung');
 
   /* 2. Geschlossene Welt der Schalterstellen: auch eine Datei, die den
         Schalter anfasst, ohne die Engine zu rufen, soll auffallen. */
@@ -331,8 +335,8 @@ test('T-PR1: der Bestand der Engine-Aufrufer ist geschlossen, jede Klasse haelt 
              `${rel}: nennt den Schalter nicht (feste Literale, §1.4)`);
   }
   pruefeGleich(JSON.stringify(gezaehlt), JSON.stringify(
-    {versorgt: 2, 'versorgt-direkt': 2, waechter: 5, 'feste-literale': 13}),
-    'die vier Klassen sind 2 + 2 + 5 + 13 (§1.4)');
+    {versorgt: 3, 'versorgt-direkt': 2, waechter: 5, 'feste-literale': 13}),
+    'die vier Klassen sind 3 + 2 + 5 + 13');
 });
 
 laufeTests('Versuchsregel Pass nach Gegnerpass').then(ok => process.exit(ok ? 0 : 1));

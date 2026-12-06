@@ -31,11 +31,18 @@
    Er wird mit --engine-vergleich <Lauf-ID> als erklärte Voraussetzung übergeben und als
    solche ausgewiesen, nicht als gerechnetes Ergebnis.
 
+   Engine je Teillauf (docs/korrektur-gruppe2-vorabfestlegung.md §5 Punkt 3): --commit nennt den
+   festgelegten Commit (volle SHA), jeder Teillauf muss in konfig.commit genau ihn tragen, sonst
+   KEIN URTEIL. --html ist die index.html dieses Commits (git show <Commit>:index.html); ihre
+   Blockprüfsummen prüft Regel 4. Erst beides zusammen belegt, dass jeder Teillauf auf dem
+   dokumentierten Stand lief: die Datei allein bestätigt nur sich selbst.
+
    Aufruf:
      node auswertung/eval-streuung-bericht.js --name S1 --partien 360 \
           --seeds 20261123,20261124,20261125,20261126 \
           --streuung-a 1 --streuung-b 0 \
           --engine-vergleich 45286526826 \
+          --commit <volle SHA des Messstands> --html engine.html \
           --teil t1.json,t1.jsonl,t1.log  --teil t2.json,t2.jsonl,t2.log  ... \
           [--markdown] */
 'use strict';
@@ -61,7 +68,7 @@ const elo = p => (p <= 0 || p >= 1) ? (p <= 0 ? -Infinity : Infinity) : 400 * Ma
 
 function argumente(argv) {
   const a = {teile: [], name: null, partien: null, seeds: null, streuungA: null, streuungB: null,
-             engineVergleich: null, markdown: false, html: 'index.html'};
+             engineVergleich: null, commit: null, markdown: false, html: 'index.html'};
   for (let i = 2; i < argv.length; i++) {
     const k = argv[i], v = argv[i + 1];
     switch (k) {
@@ -72,6 +79,7 @@ function argumente(argv) {
       case '--streuung-a': a.streuungA = Number(v); i++; break;
       case '--streuung-b': a.streuungB = Number(v); i++; break;
       case '--engine-vergleich': a.engineVergleich = v; i++; break;
+      case '--commit': a.commit = v; i++; break;
       case '--html': a.html = v; i++; break;
       case '--markdown': a.markdown = true; break;
       case '--help': console.log(fs.readFileSync(__filename, 'utf8').split('*/')[0]
@@ -180,7 +188,19 @@ function pruefeGueltigkeit(a, teile) {
   if (a.partien !== null && n !== a.partien)
     gruende.push(`Regel 3: ${n} Partien insgesamt, festgelegt waren ${a.partien}.`);
 
-  /* Nr. 4 — PARAMS_DEFAULT unverändert außer dem neuen Eintrag. Geprüft über die
+  /* Nr. 4, Teil 1 — jeder Teillauf auf dem festgelegten Commit. Eine festgelegte index.html
+     bestätigt nur den Stand dieser Datei, nicht den der Teilläufe. */
+  if (!a.commit || !/^[0-9a-f]{40}$/.test(a.commit))
+    gruende.push('Regel 4: Der festgelegte Commit ist nicht als volle SHA angegeben (--commit). '
+      + 'Ohne ihn ist nicht belegt, dass alle Teilläufe auf dem dokumentierten Stand liefen.');
+  else for (const t of teile) {
+    const c = (t.daten.konfig || {}).commit;
+    if (c !== a.commit)
+      gruende.push(`Regel 4: ${t.json} lief auf ${c ? String(c).slice(0, 12) : 'unbekanntem Commit'}, `
+        + `festgelegt ist ${a.commit.slice(0, 12)}.`);
+  }
+
+  /* Nr. 4, Teil 2 — PARAMS_DEFAULT unverändert außer dem neuen Eintrag. Geprüft über die
      Prüfsummen der drei Engine-Blöcke: ändert jemand PARAMS_DEFAULT, ändert sich
      worker-ai. */
   try {

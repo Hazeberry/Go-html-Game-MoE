@@ -107,4 +107,4 @@ function main() {
 if (require.main === module) {
   try { main(); } catch (e) { console.error('KEIN URTEIL: ' + e.message); process.exitCode = 1; }
 }
-module.exports = {praefixe, folgeSeed, fortsetzung, wert, auswerten};
+module.exports = {praefixe, folgeSeed, fortsetzung, wert, auswerten, ENGINE, ERSTER, BLOECKE};

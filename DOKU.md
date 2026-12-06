@@ -27,6 +27,8 @@ nichts zu installieren.
 
 ## Stand: was funktioniert, was offen ist
 
+**K3-Nachtrag vom 29.11.2026.** GNU Go und Fuego bewerteten die Stellungen von B bei Zug 100 im Mittel mit −2,08 bzw. −0,89 Punkten. Beim Ausspielen mit gleichem Suchbudget lag B bei +0,46 Punkten (95-%-Intervall [−1,62; +2,53]). Ob B im direkten Spiel gegen A ab Zug 100 zurückfällt, bleibt eine separate Untersuchung. [K3-Gesamtauswertung](docs/k3-zug100.md#nachtrag-zu-den-1230-stellungen-bei-zug-100) · [Fuego-Nachtrag](docs/k3-fuego.md#nachtrag-vom-29112026)
+
 **Dokumentationsstand: 25.11.2026.** Die Übersicht unten fasst die Ergebnisse
 bis 25.11. zusammen. Was nach dem 31.10. dazukam, steht vor allem unter
 „Bereits untersucht“, „Bedienung, Zählung, Passregel und Laufzeit“ und „Was
@@ -228,6 +230,18 @@ Netz, Muster und Schiedsrichter alle auf GNU Go zurückgehen, kann mitwirken
   sich die Bilanz nach dem ersten Gegnerpass um 14 Punkte.
   [Endspiel-Abräumen §§6–13](docs/endspiel-abraeumen.md).
   Der Versuchsschalter `passNachGegnerpass` ist gebaut, **Standard 0**.
+- **Superko über die Brettbelegung** (seit Dezember 2026): Bei einem Hash-Treffer
+  entscheidet der Vergleich der Bretter, nicht der Hash. Vorher lehnte das Spiel
+  z. B. nach B16, Q5, E18, M5, N19 den legalen Zug S7 ab, weil die Zobrist-Schlüssel
+  nur Rang 30 haben. [Korrektur Gruppe 2 §2](docs/korrektur-gruppe2-vorabfestlegung.md).
+- **Endspiel-Netz nach einem Pass:** Die Eingabe „letzter Gegnerzug“ und „eigener Zug
+  davor“ kommt aus der Zugfolge wie in den Lehrdaten (`netzZugKontext`, **Standard 1**;
+  0 = altes Verhalten für A/B-Vergleiche). Vorher stand nach einem Gegnerpass der
+  eigene Stein als Gegnerzug in der Eingabe. **Wirkung auf die Spielstärke: keine
+  nachgewiesen** (Lauf 1, 03.12.2026: gepaarte Siegbilanz 1 gegen 0 gegen GNU Go 2:1,
+  gegen Fuego 8:14 diskordante Paare von je 479; geringe Auflösung, kein „wirkungslos“).
+  [Korrektur Gruppe 2 §3](docs/korrektur-gruppe2-vorabfestlegung.md),
+  [Messung, Nachtrag 4](docs/netz-zugkontext-messung-vorabfestlegung.md).
   [Passregel-Versuch §§3–5](docs/passregel-versuch.md).
 - **Passregel-Vergleich gelaufen (06.–08.11.), der Schalter bleibt aus.** An
   563 Archivstellungen nach einem Gegnerpass wurde „sofort passen“ gegen

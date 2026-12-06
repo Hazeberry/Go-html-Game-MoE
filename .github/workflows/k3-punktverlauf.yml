@@ -1,0 +1,66 @@
+# Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+name: K3 – Punktverlauf
+run-name: K3 Punktverlauf
+
+# Manueller Lauf aus docs/k3-punktverlauf-vorabfestlegung.md: GNU Go spielt die 72 Partien der Wurzeldiagnose nach
+# und schätzt nach Zug 100, 150, 200, 250, 300 und am Ende. Keine Partie wird gespielt. Ein Job; Ergebnisse auf
+# ergebnisse/k3-punktverlauf-lauf<N>; bei KEIN URTEIL wird der Job nach dem Sichern rot. Start nur nach Hazeberrys Go.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: k3-punktverlauf
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  rechnen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: GNU Go installieren
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gnugo
+          /usr/games/gnugo --version | head -n 1
+      - name: Messen und Bericht
+        id: bericht
+        run: |
+          status=0
+          mkdir -p ergebnisse
+          node auswertung/k3-punktverlauf.js messen /usr/games/gnugo docs/daten/k3-wurzeldiagnose/lauf2/rohdaten.tar.gz ergebnisse/messwerte.json || status=$?
+          if [ "$status" = 0 ]; then node auswertung/k3-punktverlauf.js bericht ergebnisse/messwerte.json --aus ergebnisse || status=$?; fi
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+      - name: Ergebnisbranch
+        env:
+          LAUF: ${{ github.run_number }}
+          LAUF_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          zweig="ergebnisse/k3-punktverlauf-lauf${LAUF}"
+          ziel="docs/daten/k3-punktverlauf/lauf${LAUF}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$zweig"
+          mkdir -p "$ziel"
+          cp -r ergebnisse/. "$ziel/"
+          git add "$ziel"
+          git commit -q -m "K3-Punktverlauf: Ergebnisse von Lauf ${LAUF}" \
+                     -m "Workflow-Lauf ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${LAUF_ID}"
+          git push origin "$zweig"
+          echo "Ergebnisse auf Branch \`$zweig\` unter \`$ziel\`" >> "$GITHUB_STEP_SUMMARY"
+          [ -f ergebnisse/bericht.md ] && cat ergebnisse/bericht.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Gültigkeit
+        env:
+          STATUS: ${{ steps.bericht.outputs.status }}
+        run: |
+          if [ "$STATUS" != 0 ]; then echo "::error::KEIN URTEIL (Exit $STATUS, Gründe in bericht.md)"; exit 1; fi

@@ -42,6 +42,9 @@ on:
       engine_vergleich:
         description: 'Run-ID des Engine-Vergleichs (Gültigkeitsregel Nr. 1, erklärte Voraussetzung)'
         required: true
+      commit:
+        description: 'Volle SHA des Messstands; jeder Teillauf muss sie in konfig.commit tragen (S1 c75676396bc1841ad452cdf3840e71b2a057afd0, S2 e8bb35195202b984a8660f86bf9f5969e51a3b23)'
+        required: true
 
 concurrency:
   group: eval-streuung-bericht
@@ -57,7 +60,11 @@ jobs:
     timeout-minutes: 20
 
     steps:
+      # Volle Historie: die Engine-Datei des Messstands kommt aus `git show <Commit>:index.html`
+      # (docs/korrektur-gruppe2-vorabfestlegung.md §5).
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v7
         with:
@@ -74,6 +81,7 @@ jobs:
           IN_STREUUNG_A: ${{ inputs.streuung_a }}
           IN_STREUUNG_B: ${{ inputs.streuung_b }}
           IN_ENGINE_VERGLEICH: ${{ inputs.engine_vergleich }}
+          IN_COMMIT: ${{ inputs.commit }}
         run: |
           set -euo pipefail
           ZAHLLISTE='^[0-9]+(,[0-9]+)*$'
@@ -83,6 +91,8 @@ jobs:
             || { echo "::error::seeds muss Zahlen mit Komma sein: '$IN_SEEDS'"; exit 2; }
           printf '%s' "$IN_ENGINE_VERGLEICH" | grep -Eq '^[0-9]+$' \
             || { echo "::error::engine_vergleich muss eine Run-ID sein: '$IN_ENGINE_VERGLEICH'"; exit 2; }
+          printf '%s' "$IN_COMMIT" | grep -Eq '^[0-9a-f]{40}$' \
+            || { echo "::error::commit muss die volle SHA des Messstands sein: '$IN_COMMIT'"; exit 2; }
           printf '%s' "$IN_PARTIEN" | grep -Eq '^[0-9]+$' \
             || { echo "::error::partien muss eine Zahl sein: '$IN_PARTIEN'"; exit 2; }
           printf '%s' "$IN_NAME" | grep -Eq '^[A-Za-z0-9_-]{1,32}$' \
@@ -100,6 +110,7 @@ jobs:
             echo "STREUUNG_A=$IN_STREUUNG_A"
             echo "STREUUNG_B=$IN_STREUUNG_B"
             echo "ENGINE_VERGLEICH=$IN_ENGINE_VERGLEICH"
+            echo "COMMIT=$IN_COMMIT"
           } >> "$GITHUB_ENV"
 
       # Hier ist das Netz offen, anders als in einer Auswertung über die API.
@@ -120,10 +131,14 @@ jobs:
       - name: Bericht
         run: |
           set -euo pipefail
+          # Engine-Datei des festgelegten Commits; jeder Teillauf muss ihn in konfig.commit tragen
+          # (Korrektur Gruppe 2, §5 Punkt 3). Die Datei allein bestätigt nur sich selbst.
+          git show "$COMMIT:index.html" > "$RUNNER_TEMP/engine.html"
           IFS=',' read -ra IDS <<< "$LAEUFE"
           ARGS=(--name "$NAME" --partien "$PARTIEN" --seeds "$SEEDS"
                 --streuung-a "$STREUUNG_A" --streuung-b "$STREUUNG_B"
-                --engine-vergleich "$ENGINE_VERGLEICH" --markdown)
+                --engine-vergleich "$ENGINE_VERGLEICH" --markdown
+                --commit "$COMMIT" --html "$RUNNER_TEMP/engine.html")
           # Je Lauf genau eine Dreiergruppe aus JSON, Rohdump und Log. Fehlt eine Datei
           # oder gibt es sie doppelt, bricht der Schritt ab: ein stilles Weglassen waere
           # ein halber Bericht, der wie ein ganzer aussieht.
