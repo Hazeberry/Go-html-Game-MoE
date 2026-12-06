@@ -215,8 +215,14 @@ das Ergebnis nicht geändert.
 **F3 Tot-Status an der Region:** verschieden nur in den beiden K-Fällen: 41|312 A18 (Fuego lebend, GNU Go tot);
 212|337 S4, T4, S3, T2 (Fuego tot, GNU Go lebend). Wer recht hat, entscheidet die Rechnung nicht.
 
-**Lesart.** Mit GNU Gos Tot-Liste als Eingabe gleicht die Gebietserkennung der App in 17 von 19 Regionen Fuegos
-Zählung der gegenwärtigen Belegung nach §4; beide Ausnahmen liegen auf der Ebene der Todeserkennung. Die Regionen mit
+**Lesart.** „App“ und Z0 entstehen aus **derselben** Flächenregel (§4, wie die App zu zählen beansprucht; in den
+Werkzeugen `zaehlbestandteile` bzw. `zaehle`) auf derselben Belegung; sie unterscheiden sich nur in der Tot-Liste (GNU
+Gos bzw. Fuegos). „App = Z0 in 17 von 19 Regionen“ heißt deshalb: In 17 der 19 ausgewählten Regionen führen GNU Gos und
+Fuegos Tot-Liste unter dieser Regel zum selben Ergebnis; in den zwei übrigen weichen die Tot-Listen an der Region ab
+(F3). Es ist **kein unabhängiger Test der Gebietserkennung** der App, und Z0 ist nicht Fuegos eigene Bewertung der
+Stellung, sondern die Regel aus §4 mit Fuegos Tot-Liste. (Korrigiert vor dem Merge; die erste Fassung sprach von einer
+übereinstimmenden Gebietserkennung der App.) Für die Regionen mit beiden Randfarben besagt das: Auf der gegenwärtigen
+Belegung sind sie nach §4 neutral, und die App zählt sie so. Die Regionen mit
 beiden Randfarben waren nach Fuegos Spiel taktisch nicht geklärt: In allen 8 N-Regionen wurde eine offene Grenze
 geschlossen, in 2 davon auch geschlagen; keine war nur durch Füllen neutraler Punkte unfertig. **Hypothese, nicht
 gemessen:** GNU Gos abweichende Zuordnung nimmt dort einen Teil dieser Klärung vorweg (206|341: G19 bis J19 wie nach
