@@ -144,7 +144,8 @@ die Farbe am Zug ist festgelegt (Schwarz), nicht bekannt.
      Ablage der Gewichte im Repo. Hazeberry liest diese Passage vor dem Go für den Lauf. Ist sie unklar oder deckt sie
      die Nutzung nicht, kein Lauf.
    - Da katagotraining.org aus der Arbeitsumgebung nicht erreichbar ist, kommt der Wortlaut entweder aus einem Workflow-
-     Lauf, der nur die Seiten ablegt (eigenes Go), oder Hazeberry liefert ihn.
+     Lauf, der nur die Seiten ablegt (eigenes Go), oder Hazeberry liefert ihn. **Hazeberry hat ihn am 06.12.2026
+     geliefert** (Nachtrag „Lizenz der Netze“ unten); der Beleg im Workflow bleibt Pflicht.
 3. **Visits je Zug (Vorschlag: 1000).**
 4. **Seeds in Stufe B (Vorschlag: vier, wenn KataGo einen Seed annimmt; sonst ein Lauf, zweimal).**
 5. **Umfang von Stufe B (Vorschlag: nur 212|337 und 41|312).** Alternative: alle 14 Stellungen (deutlich längere
@@ -155,3 +156,33 @@ die Farbe am Zug ist festgelegt (Schwarz), nicht bekannt.
 Dieses Doc enthält Vorgaben für die KI-Assistenten; Hazeberry liest es vor dem Merge. Es erteilt kein Go für Umsetzung,
 Lauf, Spielkorrekturen oder Schalter. Die Regel in `CLAUDE.md` („GNU Go und Fuego laufen nur als Gegner und Schiedsrichter
 in Actions“) gilt sinngemäß für KataGo; eine Änderung an `CLAUDE.md` folgt nur auf Hazeberrys Wort.
+
+## Nachtrag: Lizenz der Netze (06.12.2026)
+
+Hazeberry hat den Text der Seite „katagotraining.org – Neural Network License“ am 06.12.2026 in die Sitzung kopiert. Der
+Beleg mit SHA-256 aus dem Workflow (§9 Nr. 2) steht noch aus; weicht der abgelegte Text inhaltlich ab, gilt er und
+dieser Nachtrag wird korrigiert.
+
+**Geltungsbereich (Wortlaut):** „The following license applies to the official KataGo neural network files and
+checkpoints available on this site katagotraining.org, including all networks on the https://katagotraining.org/networks/
+page in the "kata1" run, with a few exceptions, indicated further below.“
+
+**Lizenz („KataGo Neural Network License“, Copyright 2026 David J Wu), maßgebliche Passage:** „Permission is hereby granted,
+free of charge, to any person obtaining a copy of the neural net files or training weight files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.“ Dazu ein Haftungsausschluss („AS IS“).
+
+**Ausnahmen laut Seite:** Netze des Laufs „g170“ stehen unter CC0; die „zhizi“-Netze (z. B. „kata1-zhizi-b28c512nbt-…“)
+unter einer eigenen Lizenz mit gleichem Wortlaut (Copyright hzyhhzy & zhizigo.com); Netze externer Beiträger auf der Seite
+„extra_networks“, die nicht als „KataGo“-Netz bezeichnet sind, haben laut Seite nicht unbedingt ausdrückliche Bedingungen.
+
+**Zuordnung zur geplanten Nutzung (Vorschlag, Hazeberry bestätigt vor dem Go für den Lauf):**
+- Gewählt wird ein Netz des Laufs **„kata1“**, das **kein** „zhizi“-Netz ist (Dateiname beginnt mit `kata1-b…`); dafür gilt
+  die oben zitierte KataGo Neural Network License. Netze von „extra_networks“ externer Beiträger sind ausgeschlossen.
+- Herunterladen in GitHub Actions und Ausführen als Schiedsrichter ist „use“; die Veröffentlichung von Ergebnissen
+  (Tot-Listen, Besitzwerte, Züge) ist keine Kopie der Gewichte.
+- Die Gewichte werden **nicht** ins Repo gelegt und nicht weitergegeben; die Bedingung (Hinweis in allen Kopien) wird
+  damit nicht ausgelöst. Würden sie je weitergegeben, gehört der Lizenzhinweis dazu.
+- Ein Artefakt in Actions, das das Netz enthält, wird nicht angelegt; nur Dateiname und SHA-256 stehen im Bericht.
