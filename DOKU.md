@@ -277,9 +277,21 @@ Netz, Muster und Schiedsrichter alle auf GNU Go zurückgehen, kann mitwirken
   führt GNU Go als tot, die Vorschau nicht (von Hand gezählt). Ob GNU Gos
   Urteil stimmt, ist offen. Getrennt davon weicht die Flächenzählung mit
   GNU Gos Tot-Liste bei 15 Einheiten von GNU Gos `final_score` ab (−29 bis
-  +10 Punkte); ein Fehler der App-Zählung ist nicht belegt.
+  +10 Punkte); ein Fehler der App-Zählung ist nicht belegt. Wo die beiden
+  Zählungen dort auseinanderlaufen, zeigt die Punktklassen-Diagnose (Lauf
+  47620876365, 16 Stellungen): In Regionen, die an Schwarz und Weiß grenzen,
+  rechnet GNU Go einzelne Punkte und die Punkte toter Steine einer Farbe zu,
+  die App wertet sie neutral (darunter die beiden größten Fälle); in Regionen
+  mit nur einer Randfarbe führt GNU Go einzelne Punkte als Dame, die die App
+  dieser Farbe gibt. Keine Abweichung in der Seki-Klasse. In 9 von 16
+  Stellungen erklären diese Punkte die Differenz vollständig, in 7 bleibt
+  genau ein Punkt. GNU Gos `final_score` hängt dabei davon ab, wie die
+  Stellung entstanden ist (Zugfolge und bloße Belegung geben an 9 Stellungen
+  verschiedene Werte). Welches Verfahren richtig zählt, ist damit nicht
+  entschieden.
   [Vorsprung §9](docs/passregel-vorsprung.md) ·
-  [Zählung, Mechanismus §§5–6](docs/zaehlung-mechanismus.md).
+  [Zählung, Mechanismus §§5–6](docs/zaehlung-mechanismus.md) ·
+  [Punktklassen](docs/zaehlung-punkte-vorabfestlegung.md#nachtrag-ergebnis-lauf-1-06122026).
 - **Diagonalprüfung bei Ein-Punkt-Augen: kein Urteil, Schalter aus.**
   `diagonalAugeEnde` und `diagonalAugeSchluss` stehen auf 0. Eingeschaltet
   stimmt die Schlusszählung häufiger mit GNU Go überein (in 657 von 658
@@ -335,9 +347,12 @@ Netz, Muster und Schiedsrichter alle auf GNU Go zurückgehen, kann mitwirken
 - Ob `passNachGegnerpass` eingeschaltet werden soll. Verlorene Siege sind an
   den Archivstellungen nicht beobachtet; offen sind die Punkte in Territory
   und das Verhalten gegen Menschen.
-- Zählung: die Ursache der 15 Abweichungen zu GNU Gos `final_score`, ob GNU
-  Gos Tot-Liste in den 76 Gruppen recht hat, und ein Urteil zur
-  Diagonalprüfung.
+- Zählung: das Regelurteil an den strittigen Stellungen (Regionen mit beiden
+  Randfarben, Dame-Punkte in einfarbig berandeten Regionen), die Ursache des
+  Rests von einem Punkt in 7 der 16 Stellungen und warum GNU Gos Wertung vom
+  Weg zur Stellung abhängt; ob GNU Gos Tot-Liste in den 76 Gruppen recht hat;
+  ein Urteil zur Diagonalprüfung. Wo die 15 Abweichungen zu `final_score`
+  entstehen, ist für diese Archivfälle beschrieben (Punktklassen, Lauf 1).
 - Seit #448 prüft ein Test die vom GTP-Adapter mit `genmove` erzeugten Züge
   (`tests/gtp-genmove-legal.js`). Aus 13 festgelegten Ausgangsstellungen lässt
   er jeweils sechs Züge spielen. Nach jedem Zug prüft er dessen Legalität
