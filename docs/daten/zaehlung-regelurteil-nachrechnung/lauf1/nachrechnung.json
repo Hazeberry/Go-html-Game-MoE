@@ -1,0 +1,3589 @@
+{
+ "commit": "953977571d686093d7db2f87b2445bdf89a4b433",
+ "eingaben": {
+  "roh": {
+   "datei": "docs/daten/zaehlung-regelurteil/lauf1/rohdaten.tar.gz",
+   "sha256": "ca62c915a5e80c244080983f1f47f66198e29c8ca793ccb42535ffda21e768f2"
+  },
+  "urteile": {
+   "datei": "docs/daten/zaehlung-regelurteil/lauf1/urteile.json",
+   "sha256": "f7d3564eab5412f6612decd3ee4da005f5485dac613682d52c6bb6b70d8e871b"
+  },
+  "ergebnis": {
+   "datei": "docs/daten/zaehlung-punkte/lauf1/ergebnis.json",
+   "sha256": "28a0c43b45597bac04bd37512a7e9a8ba134265d5408533d1edfa3bc271d7b8a"
+  }
+ },
+ "gueltig": true,
+ "gruende": [],
+ "regionen": [
+  {
+   "nr": 0,
+   "schluessel": "alte PWA|m1.jsonl.gz|26|335",
+   "wo": "anfang",
+   "punkte": [
+    "S19",
+    "T19",
+    "S18",
+    "T18",
+    "S17",
+    "T17",
+    "S16",
+    "T16"
+   ],
+   "rand": "W",
+   "kat": "A",
+   "z0": [
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ],
+   "app": [
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ],
+   "gnu": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "f1": {
+    "appGleichZ0": true,
+    "gnuGleichZ0": false,
+    "appAbweichend": 0,
+    "gnuAbweichend": 8
+   },
+   "f3": []
+  },
+  {
+   "nr": 1,
+   "schluessel": "alte PWA|m1.jsonl.gz|286|311",
+   "wo": "anfang",
+   "punkte": [
+    "F19",
+    "G19",
+    "H19",
+    "G18",
+    "J19",
+    "K19",
+    "J18",
+    "L19",
+    "J17",
+    "M19",
+    "L18",
+    "N19",
+    "M18",
+    "O19",
+    "N18",
+    "M17",
+    "P19"
+   ],
+   "rand": "SW",
+   "kat": "N",
+   "z0": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "app": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "gnu": [
+    0,
+    0,
+    0,
+    0,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ],
+   "f1": {
+    "appGleichZ0": true,
+    "gnuGleichZ0": false,
+    "appAbweichend": 0,
+    "gnuAbweichend": 13
+   },
+   "f3": [],
+   "f2": {
+    "seeds": [
+     {
+      "seed": 29200004,
+      "merkmale": {
+       "M-S": true,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [
+        {
+         "punkt": "M18",
+         "farbe": "S",
+         "halbzug": 8
+        },
+        {
+         "punkt": "L18",
+         "farbe": "S",
+         "halbzug": 8
+        },
+        {
+         "punkt": "N18",
+         "farbe": "S",
+         "halbzug": 8
+        },
+        {
+         "punkt": "M17",
+         "farbe": "S",
+         "halbzug": 8
+        }
+       ],
+       "M-W": [],
+       "M-G": [
+        "F19",
+        "J19",
+        "K19",
+        "J18",
+        "J17",
+        "L18",
+        "M18",
+        "O19",
+        "N18",
+        "M17",
+        "P19"
+       ],
+       "M-D": [
+        {
+         "punkt": "G19",
+         "farbe": "S"
+        },
+        {
+         "punkt": "H19",
+         "farbe": "W"
+        },
+        {
+         "punkt": "G18",
+         "farbe": "S"
+        },
+        {
+         "punkt": "L19",
+         "farbe": "W"
+        },
+        {
+         "punkt": "M19",
+         "farbe": "W"
+        },
+        {
+         "punkt": "N19",
+         "farbe": "W"
+        }
+       ]
+      },
+      "haupt": "N-T",
+      "geaendert": [
+       "F19",
+       "G19",
+       "H19",
+       "G18",
+       "J19",
+       "K19",
+       "J18",
+       "L19",
+       "J17",
+       "M19",
+       "L18",
+       "N19",
+       "M18",
+       "O19",
+       "N18",
+       "M17",
+       "P19"
+      ],
+      "zj": [
+       1,
+       1,
+       -1,
+       1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1
+      ]
+     },
+     {
+      "seed": 29200005,
+      "merkmale": {
+       "M-S": true,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [
+        {
+         "punkt": "M18",
+         "farbe": "S",
+         "halbzug": 8
+        },
+        {
+         "punkt": "L18",
+         "farbe": "S",
+         "halbzug": 8
+        },
+        {
+         "punkt": "N18",
+         "farbe": "S",
+         "halbzug": 8
+        },
+        {
+         "punkt": "M17",
+         "farbe": "S",
+         "halbzug": 8
+        }
+       ],
+       "M-W": [],
+       "M-G": [
+        "F19",
+        "J19",
+        "K19",
+        "J18",
+        "J17",
+        "L18",
+        "M18",
+        "O19",
+        "N18",
+        "M17",
+        "P19"
+       ],
+       "M-D": [
+        {
+         "punkt": "G19",
+         "farbe": "S"
+        },
+        {
+         "punkt": "H19",
+         "farbe": "W"
+        },
+        {
+         "punkt": "G18",
+         "farbe": "S"
+        },
+        {
+         "punkt": "L19",
+         "farbe": "W"
+        },
+        {
+         "punkt": "M19",
+         "farbe": "W"
+        },
+        {
+         "punkt": "N19",
+         "farbe": "W"
+        }
+       ]
+      },
+      "haupt": "N-T",
+      "geaendert": [
+       "F19",
+       "G19",
+       "H19",
+       "G18",
+       "J19",
+       "K19",
+       "J18",
+       "L19",
+       "J17",
+       "M19",
+       "L18",
+       "N19",
+       "M18",
+       "O19",
+       "N18",
+       "M17",
+       "P19"
+      ],
+      "zj": [
+       1,
+       1,
+       -1,
+       1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1
+      ]
+     },
+     {
+      "seed": 29200006,
+      "merkmale": {
+       "M-S": true,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [
+        {
+         "punkt": "M18",
+         "farbe": "S",
+         "halbzug": 8
+        },
+        {
+         "punkt": "L18",
+         "farbe": "S",
+         "halbzug": 8
+        },
+        {
+         "punkt": "N18",
+         "farbe": "S",
+         "halbzug": 8
+        },
+        {
+         "punkt": "M17",
+         "farbe": "S",
+         "halbzug": 8
+        }
+       ],
+       "M-W": [],
+       "M-G": [
+        "F19",
+        "J19",
+        "K19",
+        "J18",
+        "J17",
+        "L18",
+        "M18",
+        "O19",
+        "N18",
+        "M17",
+        "P19"
+       ],
+       "M-D": [
+        {
+         "punkt": "G19",
+         "farbe": "S"
+        },
+        {
+         "punkt": "H19",
+         "farbe": "W"
+        },
+        {
+         "punkt": "G18",
+         "farbe": "S"
+        },
+        {
+         "punkt": "L19",
+         "farbe": "W"
+        },
+        {
+         "punkt": "M19",
+         "farbe": "W"
+        },
+        {
+         "punkt": "N19",
+         "farbe": "W"
+        }
+       ]
+      },
+      "haupt": "N-T",
+      "geaendert": [
+       "F19",
+       "G19",
+       "H19",
+       "G18",
+       "J19",
+       "K19",
+       "J18",
+       "L19",
+       "J17",
+       "M19",
+       "L18",
+       "N19",
+       "M18",
+       "O19",
+       "N18",
+       "M17",
+       "P19"
+      ],
+      "zj": [
+       1,
+       1,
+       -1,
+       1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1
+      ]
+     },
+     {
+      "seed": 29200007,
+      "merkmale": {
+       "M-S": true,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [
+        {
+         "punkt": "M18",
+         "farbe": "S",
+         "halbzug": 8
+        },
+        {
+         "punkt": "L18",
+         "farbe": "S",
+         "halbzug": 8
+        },
+        {
+         "punkt": "N18",
+         "farbe": "S",
+         "halbzug": 8
+        },
+        {
+         "punkt": "M17",
+         "farbe": "S",
+         "halbzug": 8
+        }
+       ],
+       "M-W": [],
+       "M-G": [
+        "F19",
+        "J19",
+        "K19",
+        "J18",
+        "J17",
+        "L18",
+        "M18",
+        "O19",
+        "N18",
+        "M17",
+        "P19"
+       ],
+       "M-D": [
+        {
+         "punkt": "G19",
+         "farbe": "S"
+        },
+        {
+         "punkt": "H19",
+         "farbe": "W"
+        },
+        {
+         "punkt": "G18",
+         "farbe": "S"
+        },
+        {
+         "punkt": "L19",
+         "farbe": "W"
+        },
+        {
+         "punkt": "M19",
+         "farbe": "W"
+        },
+        {
+         "punkt": "N19",
+         "farbe": "W"
+        }
+       ]
+      },
+      "haupt": "N-T",
+      "geaendert": [
+       "F19",
+       "G19",
+       "H19",
+       "G18",
+       "J19",
+       "K19",
+       "J18",
+       "L19",
+       "J17",
+       "M19",
+       "L18",
+       "N19",
+       "M18",
+       "O19",
+       "N18",
+       "M17",
+       "P19"
+      ],
+      "zj": [
+       1,
+       1,
+       -1,
+       1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1
+      ]
+     }
+    ],
+    "anzahl": {
+     "M-S": 4,
+     "M-W": 0,
+     "M-G": 4,
+     "M-D": 4
+    },
+    "haupt": "N-T",
+    "hauptJeSeed": [
+     "N-T",
+     "N-T",
+     "N-T",
+     "N-T"
+    ]
+   }
+  },
+  {
+   "nr": 1,
+   "schluessel": "alte PWA|m1.jsonl.gz|286|311",
+   "wo": "anfang",
+   "punkte": [
+    "E6",
+    "E5",
+    "E4"
+   ],
+   "rand": "SW",
+   "kat": "N",
+   "z0": [
+    0,
+    0,
+    0
+   ],
+   "app": [
+    0,
+    0,
+    0
+   ],
+   "gnu": [
+    0,
+    1,
+    1
+   ],
+   "f1": {
+    "appGleichZ0": true,
+    "gnuGleichZ0": false,
+    "appAbweichend": 0,
+    "gnuAbweichend": 2
+   },
+   "f3": [],
+   "f2": {
+    "seeds": [
+     {
+      "seed": 29200004,
+      "merkmale": {
+       "M-S": false,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [],
+       "M-W": [],
+       "M-G": [
+        "E5",
+        "E4"
+       ],
+       "M-D": [
+        {
+         "punkt": "E6",
+         "farbe": "S"
+        }
+       ]
+      },
+      "haupt": "N-G",
+      "geaendert": [
+       "E6",
+       "E5",
+       "E4"
+      ],
+      "zj": [
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "seed": 29200005,
+      "merkmale": {
+       "M-S": false,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [],
+       "M-W": [],
+       "M-G": [
+        "E5",
+        "E4"
+       ],
+       "M-D": [
+        {
+         "punkt": "E6",
+         "farbe": "S"
+        }
+       ]
+      },
+      "haupt": "N-G",
+      "geaendert": [
+       "E6",
+       "E5",
+       "E4"
+      ],
+      "zj": [
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "seed": 29200006,
+      "merkmale": {
+       "M-S": false,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [],
+       "M-W": [],
+       "M-G": [
+        "E5",
+        "E4"
+       ],
+       "M-D": [
+        {
+         "punkt": "E6",
+         "farbe": "S"
+        }
+       ]
+      },
+      "haupt": "N-G",
+      "geaendert": [
+       "E6",
+       "E5",
+       "E4"
+      ],
+      "zj": [
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "seed": 29200007,
+      "merkmale": {
+       "M-S": false,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [],
+       "M-W": [],
+       "M-G": [
+        "E5",
+        "E4"
+       ],
+       "M-D": [
+        {
+         "punkt": "E6",
+         "farbe": "S"
+        }
+       ]
+      },
+      "haupt": "N-G",
+      "geaendert": [
+       "E6",
+       "E5",
+       "E4"
+      ],
+      "zj": [
+       1,
+       1,
+       1
+      ]
+     }
+    ],
+    "anzahl": {
+     "M-S": 0,
+     "M-W": 0,
+     "M-G": 4,
+     "M-D": 4
+    },
+    "haupt": "N-G",
+    "hauptJeSeed": [
+     "N-G",
+     "N-G",
+     "N-G",
+     "N-G"
+    ]
+   }
+  },
+  {
+   "nr": 2,
+   "schluessel": "alte PWA|m1.jsonl.gz|132|301",
+   "wo": "anfang",
+   "punkte": [
+    "A12",
+    "A11",
+    "A10",
+    "A9",
+    "A8",
+    "A7"
+   ],
+   "rand": "SW",
+   "kat": "N",
+   "z0": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "app": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "gnu": [
+    1,
+    0,
+    0,
+    0,
+    -1,
+    -1
+   ],
+   "f1": {
+    "appGleichZ0": true,
+    "gnuGleichZ0": false,
+    "appAbweichend": 0,
+    "gnuAbweichend": 3
+   },
+   "f3": [],
+   "f2": {
+    "seeds": [
+     {
+      "seed": 29200008,
+      "merkmale": {
+       "M-S": false,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [],
+       "M-W": [],
+       "M-G": [
+        "A12",
+        "A8",
+        "A7"
+       ],
+       "M-D": [
+        {
+         "punkt": "A11",
+         "farbe": "S"
+        },
+        {
+         "punkt": "A10",
+         "farbe": "S"
+        },
+        {
+         "punkt": "A9",
+         "farbe": "W"
+        }
+       ]
+      },
+      "haupt": "N-G",
+      "geaendert": [
+       "A12",
+       "A11",
+       "A10",
+       "A9",
+       "A8",
+       "A7"
+      ],
+      "zj": [
+       1,
+       1,
+       1,
+       -1,
+       -1,
+       -1
+      ]
+     },
+     {
+      "seed": 29200009,
+      "merkmale": {
+       "M-S": false,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [],
+       "M-W": [],
+       "M-G": [
+        "A12",
+        "A8",
+        "A7"
+       ],
+       "M-D": [
+        {
+         "punkt": "A11",
+         "farbe": "S"
+        },
+        {
+         "punkt": "A10",
+         "farbe": "S"
+        },
+        {
+         "punkt": "A9",
+         "farbe": "W"
+        }
+       ]
+      },
+      "haupt": "N-G",
+      "geaendert": [
+       "A12",
+       "A11",
+       "A10",
+       "A9",
+       "A8",
+       "A7"
+      ],
+      "zj": [
+       1,
+       1,
+       1,
+       -1,
+       -1,
+       -1
+      ]
+     },
+     {
+      "seed": 29200010,
+      "merkmale": {
+       "M-S": false,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [],
+       "M-W": [],
+       "M-G": [
+        "A12",
+        "A8",
+        "A7"
+       ],
+       "M-D": [
+        {
+         "punkt": "A11",
+         "farbe": "S"
+        },
+        {
+         "punkt": "A10",
+         "farbe": "S"
+        },
+        {
+         "punkt": "A9",
+         "farbe": "W"
+        }
+       ]
+      },
+      "haupt": "N-G",
+      "geaendert": [
+       "A12",
+       "A11",
+       "A10",
+       "A9",
+       "A8",
+       "A7"
+      ],
+      "zj": [
+       1,
+       1,
+       1,
+       -1,
+       -1,
+       -1
+      ]
+     },
+     {
+      "seed": 29200011,
+      "merkmale": {
+       "M-S": false,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [],
+       "M-W": [],
+       "M-G": [
+        "A12",
+        "A8",
+        "A7"
+       ],
+       "M-D": [
+        {
+         "punkt": "A11",
+         "farbe": "S"
+        },
+        {
+         "punkt": "A10",
+         "farbe": "S"
+        },
+        {
+         "punkt": "A9",
+         "farbe": "W"
+        }
+       ]
+      },
+      "haupt": "N-G",
+      "geaendert": [
+       "A12",
+       "A11",
+       "A10",
+       "A9",
+       "A8",
+       "A7"
+      ],
+      "zj": [
+       1,
+       1,
+       1,
+       -1,
+       -1,
+       -1
+      ]
+     }
+    ],
+    "anzahl": {
+     "M-S": 0,
+     "M-W": 0,
+     "M-G": 4,
+     "M-D": 4
+    },
+    "haupt": "N-G",
+    "hauptJeSeed": [
+     "N-G",
+     "N-G",
+     "N-G",
+     "N-G"
+    ]
+   }
+  },
+  {
+   "nr": 2,
+   "schluessel": "alte PWA|m1.jsonl.gz|132|301",
+   "wo": "anfang",
+   "punkte": [
+    "M9",
+    "N9",
+    "O9",
+    "P9",
+    "Q9",
+    "P8",
+    "Q8",
+    "P7",
+    "P6"
+   ],
+   "rand": "SW",
+   "kat": "U",
+   "z0": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "app": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "gnu": [
+    1,
+    1,
+    0,
+    0,
+    -1,
+    0,
+    -1,
+    0,
+    0
+   ],
+   "f1": {
+    "appGleichZ0": true,
+    "gnuGleichZ0": false,
+    "appAbweichend": 0,
+    "gnuAbweichend": 4
+   },
+   "f3": [],
+   "f2": {
+    "seeds": [
+     {
+      "seed": 29200008,
+      "merkmale": {
+       "M-S": true,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [
+        {
+         "punkt": "M9",
+         "farbe": "W",
+         "halbzug": 5
+        },
+        {
+         "punkt": "Q8",
+         "farbe": "S",
+         "halbzug": 20
+        }
+       ],
+       "M-W": [],
+       "M-G": [
+        "M9",
+        "Q8"
+       ],
+       "M-D": [
+        {
+         "punkt": "N9",
+         "farbe": "S"
+        },
+        {
+         "punkt": "O9",
+         "farbe": "S"
+        },
+        {
+         "punkt": "P9",
+         "farbe": "W"
+        },
+        {
+         "punkt": "Q9",
+         "farbe": "W"
+        },
+        {
+         "punkt": "P8",
+         "farbe": "W"
+        },
+        {
+         "punkt": "P7",
+         "farbe": "S"
+        },
+        {
+         "punkt": "P6",
+         "farbe": "W"
+        }
+       ]
+      },
+      "haupt": "N-T",
+      "geaendert": [
+       "M9",
+       "N9",
+       "O9",
+       "P9",
+       "Q9",
+       "P8",
+       "Q8",
+       "P7",
+       "P6"
+      ],
+      "zj": [
+       1,
+       1,
+       1,
+       -1,
+       -1,
+       -1,
+       -1,
+       1,
+       -1
+      ]
+     },
+     {
+      "seed": 29200009,
+      "merkmale": {
+       "M-S": true,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [
+        {
+         "punkt": "M9",
+         "farbe": "W",
+         "halbzug": 5
+        },
+        {
+         "punkt": "Q8",
+         "farbe": "S",
+         "halbzug": 20
+        }
+       ],
+       "M-W": [],
+       "M-G": [
+        "M9",
+        "Q8"
+       ],
+       "M-D": [
+        {
+         "punkt": "N9",
+         "farbe": "S"
+        },
+        {
+         "punkt": "O9",
+         "farbe": "S"
+        },
+        {
+         "punkt": "P9",
+         "farbe": "W"
+        },
+        {
+         "punkt": "Q9",
+         "farbe": "W"
+        },
+        {
+         "punkt": "P8",
+         "farbe": "W"
+        },
+        {
+         "punkt": "P7",
+         "farbe": "S"
+        },
+        {
+         "punkt": "P6",
+         "farbe": "W"
+        }
+       ]
+      },
+      "haupt": "N-T",
+      "geaendert": [
+       "M9",
+       "N9",
+       "O9",
+       "P9",
+       "Q9",
+       "P8",
+       "Q8",
+       "P7",
+       "P6"
+      ],
+      "zj": [
+       1,
+       1,
+       1,
+       -1,
+       -1,
+       -1,
+       -1,
+       1,
+       -1
+      ]
+     },
+     {
+      "seed": 29200010,
+      "merkmale": {
+       "M-S": true,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [
+        {
+         "punkt": "M9",
+         "farbe": "W",
+         "halbzug": 5
+        },
+        {
+         "punkt": "Q8",
+         "farbe": "S",
+         "halbzug": 20
+        }
+       ],
+       "M-W": [],
+       "M-G": [
+        "M9",
+        "Q8"
+       ],
+       "M-D": [
+        {
+         "punkt": "N9",
+         "farbe": "S"
+        },
+        {
+         "punkt": "O9",
+         "farbe": "S"
+        },
+        {
+         "punkt": "P9",
+         "farbe": "W"
+        },
+        {
+         "punkt": "Q9",
+         "farbe": "W"
+        },
+        {
+         "punkt": "P8",
+         "farbe": "W"
+        },
+        {
+         "punkt": "P7",
+         "farbe": "S"
+        },
+        {
+         "punkt": "P6",
+         "farbe": "W"
+        }
+       ]
+      },
+      "haupt": "N-T",
+      "geaendert": [
+       "M9",
+       "N9",
+       "O9",
+       "P9",
+       "Q9",
+       "P8",
+       "Q8",
+       "P7",
+       "P6"
+      ],
+      "zj": [
+       1,
+       1,
+       1,
+       -1,
+       -1,
+       -1,
+       -1,
+       1,
+       -1
+      ]
+     },
+     {
+      "seed": 29200011,
+      "merkmale": {
+       "M-S": false,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [],
+       "M-W": [],
+       "M-G": [
+        "M9",
+        "P9",
+        "Q9",
+        "Q8"
+       ],
+       "M-D": [
+        {
+         "punkt": "N9",
+         "farbe": "S"
+        },
+        {
+         "punkt": "O9",
+         "farbe": "W"
+        },
+        {
+         "punkt": "P8",
+         "farbe": "W"
+        },
+        {
+         "punkt": "P7",
+         "farbe": "S"
+        },
+        {
+         "punkt": "P6",
+         "farbe": "W"
+        }
+       ]
+      },
+      "haupt": "N-G",
+      "geaendert": [
+       "M9",
+       "N9",
+       "O9",
+       "P9",
+       "Q9",
+       "P8",
+       "Q8",
+       "P7",
+       "P6"
+      ],
+      "zj": [
+       1,
+       1,
+       -1,
+       -1,
+       -1,
+       -1,
+       -1,
+       1,
+       -1
+      ]
+     }
+    ],
+    "anzahl": {
+     "M-S": 3,
+     "M-W": 0,
+     "M-G": 4,
+     "M-D": 4
+    },
+    "haupt": null,
+    "hauptJeSeed": [
+     "N-T",
+     "N-T",
+     "N-T",
+     "N-G"
+    ]
+   }
+  },
+  {
+   "nr": 3,
+   "schluessel": "alte PWA|m1.jsonl.gz|73|298",
+   "wo": "anfang",
+   "punkte": [
+    "A13",
+    "A12",
+    "B12",
+    "A11",
+    "B11",
+    "A10",
+    "B10",
+    "A9",
+    "B9",
+    "A8",
+    "C9"
+   ],
+   "rand": "S",
+   "kat": "A",
+   "z0": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "app": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "gnu": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    1
+   ],
+   "f1": {
+    "appGleichZ0": true,
+    "gnuGleichZ0": false,
+    "appAbweichend": 0,
+    "gnuAbweichend": 1
+   },
+   "f3": []
+  },
+  {
+   "nr": 4,
+   "schluessel": "alte PWA|m1.jsonl.gz|41|312",
+   "wo": "anfang",
+   "punkte": [
+    "A19",
+    "B19",
+    "A18",
+    "C19",
+    "B18",
+    "D19",
+    "C18",
+    "E19"
+   ],
+   "rand": "SW",
+   "kat": "K",
+   "z0": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "app": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "gnu": [
+    0,
+    0,
+    -1,
+    0,
+    0,
+    1,
+    0,
+    1
+   ],
+   "f1": {
+    "appGleichZ0": false,
+    "gnuGleichZ0": false,
+    "appAbweichend": 8,
+    "gnuAbweichend": 6
+   },
+   "f3": [
+    {
+     "punkt": "A18",
+     "fuego": "lebend",
+     "gnugo": "tot"
+    }
+   ]
+  },
+  {
+   "nr": 4,
+   "schluessel": "alte PWA|m1.jsonl.gz|41|312",
+   "wo": "anfang",
+   "punkte": [
+    "B10",
+    "B9",
+    "A9",
+    "B8",
+    "A8",
+    "B7",
+    "A7",
+    "C7",
+    "B6",
+    "A6",
+    "A5",
+    "A4",
+    "B4",
+    "A3",
+    "B3",
+    "A2",
+    "B2",
+    "A1",
+    "B1",
+    "C1",
+    "D1",
+    "E1",
+    "D2",
+    "F1",
+    "E2",
+    "D3",
+    "G1",
+    "E3",
+    "D4"
+   ],
+   "rand": "SW",
+   "kat": "N",
+   "z0": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "app": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "gnu": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    1,
+    1,
+    0,
+    1,
+    1
+   ],
+   "f1": {
+    "appGleichZ0": true,
+    "gnuGleichZ0": false,
+    "appAbweichend": 0,
+    "gnuAbweichend": 27
+   },
+   "f3": [],
+   "f2": {
+    "seeds": [
+     {
+      "seed": 29200016,
+      "merkmale": {
+       "M-S": true,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [
+        {
+         "punkt": "D2",
+         "farbe": "W",
+         "halbzug": 12
+        },
+        {
+         "punkt": "D3",
+         "farbe": "W",
+         "halbzug": 12
+        },
+        {
+         "punkt": "D4",
+         "farbe": "W",
+         "halbzug": 12
+        },
+        {
+         "punkt": "B7",
+         "farbe": "W",
+         "halbzug": 18
+        },
+        {
+         "punkt": "C7",
+         "farbe": "W",
+         "halbzug": 18
+        },
+        {
+         "punkt": "B8",
+         "farbe": "W",
+         "halbzug": 18
+        },
+        {
+         "punkt": "B6",
+         "farbe": "W",
+         "halbzug": 18
+        }
+       ],
+       "M-W": [],
+       "M-G": [
+        "B10",
+        "A9",
+        "B8",
+        "B7",
+        "C7",
+        "B6",
+        "A5",
+        "A4",
+        "B4",
+        "A3",
+        "A2",
+        "B2",
+        "A1",
+        "B1",
+        "C1",
+        "D2",
+        "D3",
+        "D4"
+       ],
+       "M-D": [
+        {
+         "punkt": "B9",
+         "farbe": "S"
+        },
+        {
+         "punkt": "A8",
+         "farbe": "S"
+        },
+        {
+         "punkt": "A7",
+         "farbe": "S"
+        },
+        {
+         "punkt": "A6",
+         "farbe": "S"
+        },
+        {
+         "punkt": "B3",
+         "farbe": "S"
+        },
+        {
+         "punkt": "D1",
+         "farbe": "S"
+        },
+        {
+         "punkt": "E1",
+         "farbe": "S"
+        },
+        {
+         "punkt": "F1",
+         "farbe": "W"
+        },
+        {
+         "punkt": "E2",
+         "farbe": "S"
+        },
+        {
+         "punkt": "G1",
+         "farbe": "W"
+        },
+        {
+         "punkt": "E3",
+         "farbe": "S"
+        }
+       ]
+      },
+      "haupt": "N-T",
+      "geaendert": [
+       "B10",
+       "B9",
+       "A9",
+       "B8",
+       "A8",
+       "B7",
+       "A7",
+       "C7",
+       "B6",
+       "A6",
+       "A5",
+       "A4",
+       "B4",
+       "A3",
+       "B3",
+       "A2",
+       "B2",
+       "A1",
+       "B1",
+       "C1",
+       "D1",
+       "E1",
+       "D2",
+       "F1",
+       "E2",
+       "D3",
+       "G1",
+       "E3",
+       "D4"
+      ],
+      "zj": [
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       -1,
+       1,
+       1,
+       -1,
+       1,
+       1
+      ]
+     },
+     {
+      "seed": 29200017,
+      "merkmale": {
+       "M-S": true,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [
+        {
+         "punkt": "D2",
+         "farbe": "W",
+         "halbzug": 12
+        },
+        {
+         "punkt": "D3",
+         "farbe": "W",
+         "halbzug": 12
+        },
+        {
+         "punkt": "D4",
+         "farbe": "W",
+         "halbzug": 12
+        },
+        {
+         "punkt": "B7",
+         "farbe": "W",
+         "halbzug": 18
+        },
+        {
+         "punkt": "C7",
+         "farbe": "W",
+         "halbzug": 18
+        },
+        {
+         "punkt": "B8",
+         "farbe": "W",
+         "halbzug": 18
+        },
+        {
+         "punkt": "B6",
+         "farbe": "W",
+         "halbzug": 18
+        }
+       ],
+       "M-W": [],
+       "M-G": [
+        "B10",
+        "A9",
+        "B8",
+        "B7",
+        "C7",
+        "B6",
+        "A5",
+        "A4",
+        "B4",
+        "A3",
+        "A2",
+        "B2",
+        "A1",
+        "B1",
+        "C1",
+        "D2",
+        "D3",
+        "D4"
+       ],
+       "M-D": [
+        {
+         "punkt": "B9",
+         "farbe": "S"
+        },
+        {
+         "punkt": "A8",
+         "farbe": "S"
+        },
+        {
+         "punkt": "A7",
+         "farbe": "S"
+        },
+        {
+         "punkt": "A6",
+         "farbe": "S"
+        },
+        {
+         "punkt": "B3",
+         "farbe": "S"
+        },
+        {
+         "punkt": "D1",
+         "farbe": "S"
+        },
+        {
+         "punkt": "E1",
+         "farbe": "S"
+        },
+        {
+         "punkt": "F1",
+         "farbe": "W"
+        },
+        {
+         "punkt": "E2",
+         "farbe": "S"
+        },
+        {
+         "punkt": "G1",
+         "farbe": "W"
+        },
+        {
+         "punkt": "E3",
+         "farbe": "S"
+        }
+       ]
+      },
+      "haupt": "N-T",
+      "geaendert": [
+       "B10",
+       "B9",
+       "A9",
+       "B8",
+       "A8",
+       "B7",
+       "A7",
+       "C7",
+       "B6",
+       "A6",
+       "A5",
+       "A4",
+       "B4",
+       "A3",
+       "B3",
+       "A2",
+       "B2",
+       "A1",
+       "B1",
+       "C1",
+       "D1",
+       "E1",
+       "D2",
+       "F1",
+       "E2",
+       "D3",
+       "G1",
+       "E3",
+       "D4"
+      ],
+      "zj": [
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       -1,
+       1,
+       1,
+       -1,
+       1,
+       1
+      ]
+     },
+     {
+      "seed": 29200018,
+      "merkmale": {
+       "M-S": true,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [
+        {
+         "punkt": "D2",
+         "farbe": "W",
+         "halbzug": 12
+        },
+        {
+         "punkt": "D3",
+         "farbe": "W",
+         "halbzug": 12
+        },
+        {
+         "punkt": "D4",
+         "farbe": "W",
+         "halbzug": 12
+        },
+        {
+         "punkt": "B7",
+         "farbe": "W",
+         "halbzug": 18
+        },
+        {
+         "punkt": "C7",
+         "farbe": "W",
+         "halbzug": 18
+        },
+        {
+         "punkt": "B8",
+         "farbe": "W",
+         "halbzug": 18
+        },
+        {
+         "punkt": "B6",
+         "farbe": "W",
+         "halbzug": 18
+        }
+       ],
+       "M-W": [],
+       "M-G": [
+        "B10",
+        "A9",
+        "B8",
+        "B7",
+        "C7",
+        "B6",
+        "A5",
+        "A4",
+        "B4",
+        "A3",
+        "A2",
+        "B2",
+        "A1",
+        "B1",
+        "C1",
+        "D2",
+        "D3",
+        "D4"
+       ],
+       "M-D": [
+        {
+         "punkt": "B9",
+         "farbe": "S"
+        },
+        {
+         "punkt": "A8",
+         "farbe": "S"
+        },
+        {
+         "punkt": "A7",
+         "farbe": "S"
+        },
+        {
+         "punkt": "A6",
+         "farbe": "S"
+        },
+        {
+         "punkt": "B3",
+         "farbe": "S"
+        },
+        {
+         "punkt": "D1",
+         "farbe": "S"
+        },
+        {
+         "punkt": "E1",
+         "farbe": "S"
+        },
+        {
+         "punkt": "F1",
+         "farbe": "W"
+        },
+        {
+         "punkt": "E2",
+         "farbe": "S"
+        },
+        {
+         "punkt": "G1",
+         "farbe": "W"
+        },
+        {
+         "punkt": "E3",
+         "farbe": "S"
+        }
+       ]
+      },
+      "haupt": "N-T",
+      "geaendert": [
+       "B10",
+       "B9",
+       "A9",
+       "B8",
+       "A8",
+       "B7",
+       "A7",
+       "C7",
+       "B6",
+       "A6",
+       "A5",
+       "A4",
+       "B4",
+       "A3",
+       "B3",
+       "A2",
+       "B2",
+       "A1",
+       "B1",
+       "C1",
+       "D1",
+       "E1",
+       "D2",
+       "F1",
+       "E2",
+       "D3",
+       "G1",
+       "E3",
+       "D4"
+      ],
+      "zj": [
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       -1,
+       1,
+       1,
+       -1,
+       1,
+       1
+      ]
+     },
+     {
+      "seed": 29200019,
+      "merkmale": {
+       "M-S": true,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [
+        {
+         "punkt": "D2",
+         "farbe": "W",
+         "halbzug": 12
+        },
+        {
+         "punkt": "D3",
+         "farbe": "W",
+         "halbzug": 12
+        },
+        {
+         "punkt": "D4",
+         "farbe": "W",
+         "halbzug": 12
+        },
+        {
+         "punkt": "B7",
+         "farbe": "W",
+         "halbzug": 18
+        },
+        {
+         "punkt": "C7",
+         "farbe": "W",
+         "halbzug": 18
+        },
+        {
+         "punkt": "B8",
+         "farbe": "W",
+         "halbzug": 18
+        },
+        {
+         "punkt": "B6",
+         "farbe": "W",
+         "halbzug": 18
+        }
+       ],
+       "M-W": [],
+       "M-G": [
+        "B10",
+        "A9",
+        "B8",
+        "B7",
+        "C7",
+        "B6",
+        "A5",
+        "A4",
+        "B4",
+        "A3",
+        "A2",
+        "B2",
+        "A1",
+        "B1",
+        "C1",
+        "D2",
+        "D3",
+        "D4"
+       ],
+       "M-D": [
+        {
+         "punkt": "B9",
+         "farbe": "S"
+        },
+        {
+         "punkt": "A8",
+         "farbe": "S"
+        },
+        {
+         "punkt": "A7",
+         "farbe": "S"
+        },
+        {
+         "punkt": "A6",
+         "farbe": "S"
+        },
+        {
+         "punkt": "B3",
+         "farbe": "S"
+        },
+        {
+         "punkt": "D1",
+         "farbe": "S"
+        },
+        {
+         "punkt": "E1",
+         "farbe": "S"
+        },
+        {
+         "punkt": "F1",
+         "farbe": "W"
+        },
+        {
+         "punkt": "E2",
+         "farbe": "S"
+        },
+        {
+         "punkt": "G1",
+         "farbe": "W"
+        },
+        {
+         "punkt": "E3",
+         "farbe": "S"
+        }
+       ]
+      },
+      "haupt": "N-T",
+      "geaendert": [
+       "B10",
+       "B9",
+       "A9",
+       "B8",
+       "A8",
+       "B7",
+       "A7",
+       "C7",
+       "B6",
+       "A6",
+       "A5",
+       "A4",
+       "B4",
+       "A3",
+       "B3",
+       "A2",
+       "B2",
+       "A1",
+       "B1",
+       "C1",
+       "D1",
+       "E1",
+       "D2",
+       "F1",
+       "E2",
+       "D3",
+       "G1",
+       "E3",
+       "D4"
+      ],
+      "zj": [
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       -1,
+       1,
+       1,
+       -1,
+       1,
+       1
+      ]
+     }
+    ],
+    "anzahl": {
+     "M-S": 4,
+     "M-W": 0,
+     "M-G": 4,
+     "M-D": 4
+    },
+    "haupt": "N-T",
+    "hauptJeSeed": [
+     "N-T",
+     "N-T",
+     "N-T",
+     "N-T"
+    ]
+   }
+  },
+  {
+   "nr": 5,
+   "schluessel": "Fuego 50 Spiele|D.jsonl.gz|212|337",
+   "wo": "ende",
+   "punkte": [
+    "T3"
+   ],
+   "rand": "S",
+   "kat": "K",
+   "z0": [
+    -1
+   ],
+   "app": [
+    1
+   ],
+   "gnu": [
+    0
+   ],
+   "f1": {
+    "appGleichZ0": false,
+    "gnuGleichZ0": false,
+    "appAbweichend": 1,
+    "gnuAbweichend": 1
+   },
+   "f3": [
+    {
+     "punkt": "S4",
+     "fuego": "tot",
+     "gnugo": "lebend"
+    },
+    {
+     "punkt": "T4",
+     "fuego": "tot",
+     "gnugo": "lebend"
+    },
+    {
+     "punkt": "S3",
+     "fuego": "tot",
+     "gnugo": "lebend"
+    },
+    {
+     "punkt": "T2",
+     "fuego": "tot",
+     "gnugo": "lebend"
+    }
+   ]
+  },
+  {
+   "nr": 6,
+   "schluessel": "alte PWA|m1.jsonl.gz|142|337",
+   "wo": "anfang",
+   "punkte": [
+    "Q19",
+    "R19"
+   ],
+   "rand": "W",
+   "kat": "A",
+   "z0": [
+    -1,
+    -1
+   ],
+   "app": [
+    -1,
+    -1
+   ],
+   "gnu": [
+    -1,
+    0
+   ],
+   "f1": {
+    "appGleichZ0": true,
+    "gnuGleichZ0": false,
+    "appAbweichend": 0,
+    "gnuAbweichend": 1
+   },
+   "f3": []
+  },
+  {
+   "nr": 6,
+   "schluessel": "alte PWA|m1.jsonl.gz|142|337",
+   "wo": "anfang",
+   "punkte": [
+    "T16"
+   ],
+   "rand": "S",
+   "kat": "A",
+   "z0": [
+    1
+   ],
+   "app": [
+    1
+   ],
+   "gnu": [
+    0
+   ],
+   "f1": {
+    "appGleichZ0": true,
+    "gnuGleichZ0": false,
+    "appAbweichend": 0,
+    "gnuAbweichend": 1
+   },
+   "f3": []
+  },
+  {
+   "nr": 7,
+   "schluessel": "alte PWA|m1.jsonl.gz|226|329",
+   "wo": "anfang",
+   "punkte": [
+    "M19"
+   ],
+   "rand": "S",
+   "kat": "A",
+   "z0": [
+    1
+   ],
+   "app": [
+    1
+   ],
+   "gnu": [
+    0
+   ],
+   "f1": {
+    "appGleichZ0": true,
+    "gnuGleichZ0": false,
+    "appAbweichend": 0,
+    "gnuAbweichend": 1
+   },
+   "f3": []
+  },
+  {
+   "nr": 7,
+   "schluessel": "alte PWA|m1.jsonl.gz|226|329",
+   "wo": "anfang",
+   "punkte": [
+    "F2",
+    "F1",
+    "G1",
+    "H1"
+   ],
+   "rand": "SW",
+   "kat": "N",
+   "z0": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "app": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "gnu": [
+    -1,
+    -1,
+    0,
+    0
+   ],
+   "f1": {
+    "appGleichZ0": true,
+    "gnuGleichZ0": false,
+    "appAbweichend": 0,
+    "gnuAbweichend": 2
+   },
+   "f3": [],
+   "f2": {
+    "seeds": [
+     {
+      "seed": 29200028,
+      "merkmale": {
+       "M-S": false,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [],
+       "M-W": [],
+       "M-G": [
+        "F2"
+       ],
+       "M-D": [
+        {
+         "punkt": "F1",
+         "farbe": "W"
+        },
+        {
+         "punkt": "G1",
+         "farbe": "S"
+        },
+        {
+         "punkt": "H1",
+         "farbe": "S"
+        }
+       ]
+      },
+      "haupt": "N-G",
+      "geaendert": [
+       "F2",
+       "F1",
+       "G1",
+       "H1"
+      ],
+      "zj": [
+       -1,
+       -1,
+       1,
+       1
+      ]
+     },
+     {
+      "seed": 29200029,
+      "merkmale": {
+       "M-S": false,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [],
+       "M-W": [],
+       "M-G": [
+        "F2"
+       ],
+       "M-D": [
+        {
+         "punkt": "F1",
+         "farbe": "W"
+        },
+        {
+         "punkt": "G1",
+         "farbe": "S"
+        },
+        {
+         "punkt": "H1",
+         "farbe": "S"
+        }
+       ]
+      },
+      "haupt": "N-G",
+      "geaendert": [
+       "F2",
+       "F1",
+       "G1",
+       "H1"
+      ],
+      "zj": [
+       -1,
+       -1,
+       1,
+       1
+      ]
+     },
+     {
+      "seed": 29200030,
+      "merkmale": {
+       "M-S": false,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [],
+       "M-W": [],
+       "M-G": [
+        "F2"
+       ],
+       "M-D": [
+        {
+         "punkt": "F1",
+         "farbe": "W"
+        },
+        {
+         "punkt": "G1",
+         "farbe": "S"
+        },
+        {
+         "punkt": "H1",
+         "farbe": "S"
+        }
+       ]
+      },
+      "haupt": "N-G",
+      "geaendert": [
+       "F2",
+       "F1",
+       "G1",
+       "H1"
+      ],
+      "zj": [
+       -1,
+       -1,
+       1,
+       1
+      ]
+     },
+     {
+      "seed": 29200031,
+      "merkmale": {
+       "M-S": false,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [],
+       "M-W": [],
+       "M-G": [
+        "F2"
+       ],
+       "M-D": [
+        {
+         "punkt": "F1",
+         "farbe": "W"
+        },
+        {
+         "punkt": "G1",
+         "farbe": "S"
+        },
+        {
+         "punkt": "H1",
+         "farbe": "S"
+        }
+       ]
+      },
+      "haupt": "N-G",
+      "geaendert": [
+       "F2",
+       "F1",
+       "G1",
+       "H1"
+      ],
+      "zj": [
+       -1,
+       -1,
+       1,
+       1
+      ]
+     }
+    ],
+    "anzahl": {
+     "M-S": 0,
+     "M-W": 0,
+     "M-G": 4,
+     "M-D": 4
+    },
+    "haupt": "N-G",
+    "hauptJeSeed": [
+     "N-G",
+     "N-G",
+     "N-G",
+     "N-G"
+    ]
+   }
+  },
+  {
+   "nr": 8,
+   "schluessel": "alte PWA|m1.jsonl.gz|144|321",
+   "wo": "anfang",
+   "punkte": [
+    "A11"
+   ],
+   "rand": "S",
+   "kat": "A",
+   "z0": [
+    1
+   ],
+   "app": [
+    1
+   ],
+   "gnu": [
+    0
+   ],
+   "f1": {
+    "appGleichZ0": true,
+    "gnuGleichZ0": false,
+    "appAbweichend": 0,
+    "gnuAbweichend": 1
+   },
+   "f3": []
+  },
+  {
+   "nr": 9,
+   "schluessel": "alte PWA|m1.jsonl.gz|197|294",
+   "wo": "anfang",
+   "punkte": [
+    "A15"
+   ],
+   "rand": "S",
+   "kat": "A",
+   "z0": [
+    1
+   ],
+   "app": [
+    1
+   ],
+   "gnu": [
+    0
+   ],
+   "f1": {
+    "appGleichZ0": true,
+    "gnuGleichZ0": false,
+    "appAbweichend": 0,
+    "gnuAbweichend": 1
+   },
+   "f3": []
+  },
+  {
+   "nr": 10,
+   "schluessel": "alte PWA|m1.jsonl.gz|243|300",
+   "wo": "anfang",
+   "punkte": [
+    "Q19",
+    "R19",
+    "S19",
+    "T19",
+    "T18"
+   ],
+   "rand": "SW",
+   "kat": "N",
+   "z0": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "app": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "gnu": [
+    0,
+    0,
+    0,
+    -1,
+    -1
+   ],
+   "f1": {
+    "appGleichZ0": true,
+    "gnuGleichZ0": false,
+    "appAbweichend": 0,
+    "gnuAbweichend": 2
+   },
+   "f3": [],
+   "f2": {
+    "seeds": [
+     {
+      "seed": 29200040,
+      "merkmale": {
+       "M-S": false,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [],
+       "M-W": [],
+       "M-G": [
+        "T19",
+        "T18"
+       ],
+       "M-D": [
+        {
+         "punkt": "Q19",
+         "farbe": "S"
+        },
+        {
+         "punkt": "R19",
+         "farbe": "W"
+        },
+        {
+         "punkt": "S19",
+         "farbe": "W"
+        }
+       ]
+      },
+      "haupt": "N-G",
+      "geaendert": [
+       "Q19",
+       "R19",
+       "S19",
+       "T19",
+       "T18"
+      ],
+      "zj": [
+       1,
+       -1,
+       -1,
+       -1,
+       -1
+      ]
+     },
+     {
+      "seed": 29200041,
+      "merkmale": {
+       "M-S": false,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [],
+       "M-W": [],
+       "M-G": [
+        "T19"
+       ],
+       "M-D": [
+        {
+         "punkt": "Q19",
+         "farbe": "S"
+        },
+        {
+         "punkt": "R19",
+         "farbe": "W"
+        },
+        {
+         "punkt": "S19",
+         "farbe": "W"
+        },
+        {
+         "punkt": "T18",
+         "farbe": "S"
+        }
+       ]
+      },
+      "haupt": "N-G",
+      "geaendert": [
+       "Q19",
+       "R19",
+       "S19",
+       "T19",
+       "T18"
+      ],
+      "zj": [
+       1,
+       -1,
+       -1,
+       -1,
+       -1
+      ]
+     },
+     {
+      "seed": 29200042,
+      "merkmale": {
+       "M-S": false,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [],
+       "M-W": [],
+       "M-G": [
+        "T19",
+        "T18"
+       ],
+       "M-D": [
+        {
+         "punkt": "Q19",
+         "farbe": "S"
+        },
+        {
+         "punkt": "R19",
+         "farbe": "W"
+        },
+        {
+         "punkt": "S19",
+         "farbe": "W"
+        }
+       ]
+      },
+      "haupt": "N-G",
+      "geaendert": [
+       "Q19",
+       "R19",
+       "S19",
+       "T19",
+       "T18"
+      ],
+      "zj": [
+       1,
+       -1,
+       -1,
+       -1,
+       -1
+      ]
+     },
+     {
+      "seed": 29200043,
+      "merkmale": {
+       "M-S": false,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [],
+       "M-W": [],
+       "M-G": [
+        "T19",
+        "T18"
+       ],
+       "M-D": [
+        {
+         "punkt": "Q19",
+         "farbe": "S"
+        },
+        {
+         "punkt": "R19",
+         "farbe": "W"
+        },
+        {
+         "punkt": "S19",
+         "farbe": "W"
+        }
+       ]
+      },
+      "haupt": "N-G",
+      "geaendert": [
+       "Q19",
+       "R19",
+       "S19",
+       "T19",
+       "T18"
+      ],
+      "zj": [
+       1,
+       -1,
+       -1,
+       -1,
+       -1
+      ]
+     }
+    ],
+    "anzahl": {
+     "M-S": 0,
+     "M-W": 0,
+     "M-G": 4,
+     "M-D": 4
+    },
+    "haupt": "N-G",
+    "hauptJeSeed": [
+     "N-G",
+     "N-G",
+     "N-G",
+     "N-G"
+    ]
+   }
+  },
+  {
+   "nr": 11,
+   "schluessel": "alte PWA|m1.jsonl.gz|245|318",
+   "wo": "anfang",
+   "punkte": [
+    "K2",
+    "K1",
+    "L1"
+   ],
+   "rand": "SW",
+   "kat": "N",
+   "z0": [
+    0,
+    0,
+    0
+   ],
+   "app": [
+    0,
+    0,
+    0
+   ],
+   "gnu": [
+    1,
+    0,
+    0
+   ],
+   "f1": {
+    "appGleichZ0": true,
+    "gnuGleichZ0": false,
+    "appAbweichend": 0,
+    "gnuAbweichend": 1
+   },
+   "f3": [],
+   "f2": {
+    "seeds": [
+     {
+      "seed": 29200044,
+      "merkmale": {
+       "M-S": false,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [],
+       "M-W": [],
+       "M-G": [
+        "K2"
+       ],
+       "M-D": [
+        {
+         "punkt": "K1",
+         "farbe": "S"
+        },
+        {
+         "punkt": "L1",
+         "farbe": "W"
+        }
+       ]
+      },
+      "haupt": "N-G",
+      "geaendert": [
+       "K2",
+       "K1",
+       "L1"
+      ],
+      "zj": [
+       1,
+       1,
+       -1
+      ]
+     },
+     {
+      "seed": 29200045,
+      "merkmale": {
+       "M-S": false,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [],
+       "M-W": [],
+       "M-G": [
+        "K2"
+       ],
+       "M-D": [
+        {
+         "punkt": "K1",
+         "farbe": "S"
+        },
+        {
+         "punkt": "L1",
+         "farbe": "W"
+        }
+       ]
+      },
+      "haupt": "N-G",
+      "geaendert": [
+       "K2",
+       "K1",
+       "L1"
+      ],
+      "zj": [
+       1,
+       1,
+       -1
+      ]
+     },
+     {
+      "seed": 29200046,
+      "merkmale": {
+       "M-S": false,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [],
+       "M-W": [],
+       "M-G": [
+        "K2"
+       ],
+       "M-D": [
+        {
+         "punkt": "K1",
+         "farbe": "S"
+        },
+        {
+         "punkt": "L1",
+         "farbe": "W"
+        }
+       ]
+      },
+      "haupt": "N-G",
+      "geaendert": [
+       "K2",
+       "K1",
+       "L1"
+      ],
+      "zj": [
+       1,
+       1,
+       -1
+      ]
+     },
+     {
+      "seed": 29200047,
+      "merkmale": {
+       "M-S": false,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [],
+       "M-W": [],
+       "M-G": [
+        "K2"
+       ],
+       "M-D": [
+        {
+         "punkt": "K1",
+         "farbe": "S"
+        },
+        {
+         "punkt": "L1",
+         "farbe": "W"
+        }
+       ]
+      },
+      "haupt": "N-G",
+      "geaendert": [
+       "K2",
+       "K1",
+       "L1"
+      ],
+      "zj": [
+       1,
+       1,
+       -1
+      ]
+     }
+    ],
+    "anzahl": {
+     "M-S": 0,
+     "M-W": 0,
+     "M-G": 4,
+     "M-D": 4
+    },
+    "haupt": "N-G",
+    "hauptJeSeed": [
+     "N-G",
+     "N-G",
+     "N-G",
+     "N-G"
+    ]
+   }
+  },
+  {
+   "nr": 12,
+   "schluessel": "alte PWA|m1.jsonl.gz|206|341",
+   "wo": "anfang",
+   "punkte": [
+    "E19",
+    "F19",
+    "G19",
+    "H19",
+    "J19"
+   ],
+   "rand": "SW",
+   "kat": "N",
+   "z0": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "app": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "gnu": [
+    0,
+    0,
+    1,
+    1,
+    1
+   ],
+   "f1": {
+    "appGleichZ0": true,
+    "gnuGleichZ0": false,
+    "appAbweichend": 0,
+    "gnuAbweichend": 3
+   },
+   "f3": [],
+   "f2": {
+    "seeds": [
+     {
+      "seed": 29200048,
+      "merkmale": {
+       "M-S": false,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [],
+       "M-W": [],
+       "M-G": [
+        "G19",
+        "H19",
+        "J19"
+       ],
+       "M-D": [
+        {
+         "punkt": "E19",
+         "farbe": "W"
+        },
+        {
+         "punkt": "F19",
+         "farbe": "S"
+        }
+       ]
+      },
+      "haupt": "N-G",
+      "geaendert": [
+       "E19",
+       "F19",
+       "G19",
+       "H19",
+       "J19"
+      ],
+      "zj": [
+       -1,
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "seed": 29200049,
+      "merkmale": {
+       "M-S": false,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [],
+       "M-W": [],
+       "M-G": [
+        "G19",
+        "H19",
+        "J19"
+       ],
+       "M-D": [
+        {
+         "punkt": "E19",
+         "farbe": "W"
+        },
+        {
+         "punkt": "F19",
+         "farbe": "S"
+        }
+       ]
+      },
+      "haupt": "N-G",
+      "geaendert": [
+       "E19",
+       "F19",
+       "G19",
+       "H19",
+       "J19"
+      ],
+      "zj": [
+       -1,
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "seed": 29200050,
+      "merkmale": {
+       "M-S": false,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [],
+       "M-W": [],
+       "M-G": [
+        "G19",
+        "H19",
+        "J19"
+       ],
+       "M-D": [
+        {
+         "punkt": "E19",
+         "farbe": "W"
+        },
+        {
+         "punkt": "F19",
+         "farbe": "S"
+        }
+       ]
+      },
+      "haupt": "N-G",
+      "geaendert": [
+       "E19",
+       "F19",
+       "G19",
+       "H19",
+       "J19"
+      ],
+      "zj": [
+       -1,
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "seed": 29200051,
+      "merkmale": {
+       "M-S": false,
+       "M-W": false,
+       "M-G": true,
+       "M-D": true
+      },
+      "belege": {
+       "M-S": [],
+       "M-W": [],
+       "M-G": [
+        "G19",
+        "H19",
+        "J19"
+       ],
+       "M-D": [
+        {
+         "punkt": "E19",
+         "farbe": "W"
+        },
+        {
+         "punkt": "F19",
+         "farbe": "S"
+        }
+       ]
+      },
+      "haupt": "N-G",
+      "geaendert": [
+       "E19",
+       "F19",
+       "G19",
+       "H19",
+       "J19"
+      ],
+      "zj": [
+       -1,
+       1,
+       1,
+       1,
+       1
+      ]
+     }
+    ],
+    "anzahl": {
+     "M-S": 0,
+     "M-W": 0,
+     "M-G": 4,
+     "M-D": 4
+    },
+    "haupt": "N-G",
+    "hauptJeSeed": [
+     "N-G",
+     "N-G",
+     "N-G",
+     "N-G"
+    ]
+   }
+  },
+  {
+   "nr": 13,
+   "schluessel": "alte PWA|m1.jsonl.gz|360|335",
+   "wo": "anfang",
+   "punkte": [
+    "G3",
+    "G2",
+    "F2",
+    "H2",
+    "G1",
+    "F1",
+    "H1",
+    "J1"
+   ],
+   "rand": "W",
+   "kat": "A",
+   "z0": [
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ],
+   "app": [
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ],
+   "gnu": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "f1": {
+    "appGleichZ0": true,
+    "gnuGleichZ0": false,
+    "appAbweichend": 0,
+    "gnuAbweichend": 8
+   },
+   "f3": []
+  }
+ ]
+}
