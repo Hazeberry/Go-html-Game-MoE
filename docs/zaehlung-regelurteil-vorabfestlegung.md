@@ -118,13 +118,55 @@ Urteil, Spielkorrekturen oder Schalter.
 ## Nachtrag: Entscheidungen vor dem Merge (06.12.2026)
 
 Hazeberry hat §9 entschieden:
-1. **Wer urteilt:** Hazeberry prüft Claudes Vorschlag je Region anhand der Stellung und der Regeln aus §4 und begründet
-   das Urteil je Region. Reicht das Material nicht, vergibt Hazeberry U mit dem konkreten Grund. Fuego wird nicht
-   hinzugezogen.
+1. **Wer urteilt:** zunächst Hazeberry mit Claudes Vorschlag, ohne Fuego. **Danach geändert (06.12.2026, Hazeberry):**
+   Fuego urteilt statt Hazeberry, nach dem Verfahren im Nachtrag „Verfahren mit Fuego“; es ersetzt §5 Nr. 2 bis 4 und
+   §6 Nr. 3. Kein menschliches Urteil.
 2. **Umfang:** Die zwei Stellungen ohne strittige Region (26|335 Ende, 49|318) bleiben außerhalb des Regelurteils. Die
    Auswertung umfasst 19 Regionen aus 14 Stellungen. Der Ein-Punkt-Rest der beiden Stellungen bleibt als offene Frage
    dokumentiert.
 3. **Regelgrundlage:** chinesische Flächenwertung nach §4. Nach Entfernung der als tot beurteilten Steine zählt eine
    zusammenhängende leere Region mit nur einer Randfarbe für diese Farbe; das gilt auch für ein einfarbig umschlossenes Auge
-   im Seki. Gemeinsame Freiheiten mit beiden Randfarben zählen für niemanden. Den Tot-Status beurteilt Hazeberry anhand der
-   Stellung.
+   im Seki. Gemeinsame Freiheiten mit beiden Randfarben zählen für niemanden. Den Tot-Status beurteilt Fuego (siehe Nachtrag
+   „Verfahren mit Fuego“).
+
+## Nachtrag: Verfahren mit Fuego (06.12.2026)
+
+Hazeberry hat entschieden, dass Fuego das Urteil übernimmt. Fuego entscheidet nicht die Regelfrage; die steht in §4 und
+im Nachtrag zu §9 Nr. 3. Fuego beurteilt zwei Dinge an der Stellung: den **Tot-Status** und ob eine Region **fertig** ist,
+indem es die Stellung ausspielt. Die Zählung nach §4 wird danach mechanisch angewandt.
+
+**Programm.** Fuego r2038 (C++14), dasselbe Artefakt wie in der Wurzeldiagnose (`docs/k3-wurzeldiagnose-vorabfestlegung.md`,
+Artefakt 12808728260, SHA-256 der Datei `1f207cc6…`), in GitHub Actions auf `ubuntu-24.04`; `go_rules chinese`, `komi 7.5`,
+`deterministic_mode`, `set_random_seed`, `uct_param_player ponder 0` und `uct_param_player resign_threshold 0` (Aufgabe aus,
+wie im Fuego-Gegner des Projekts). **Suchstärke (Vorschlag):** `uct_param_player max_games 10000` je Zug, wie Fuegos
+Gebietssuche in `docs/k3-fuego.md`.
+
+**Je Stellung** (14 Stellungen mit den 19 Regionen; Aufbau über die Zugfolge für die Anfangsstellungen, über die Belegung
+für 212|337 Ende):
+
+1. **Ausgangsstellung:** `final_status_list dead` von Fuego. Zählung Z0 der Regionspunkte nach §4 mit Fuegos Tot-Status
+   (Wert je Punkt +1 Schwarz, −1 Weiß, 0 Dame).
+2. **Ausspielen:** Fuego zieht für beide Farben (`genmove`), beginnend mit der Farbe am Zug, bis zwei Pässe in Folge oder
+   höchstens 150 Züge; **vier Seeds** je Stellung (`set_random_seed` 29200000 + 4 · Stellungsnummer + j, Vorschlag). Am Ende
+   `final_status_list dead` und Zählung Zj nach §4 auf den Punkten der Region (ein Punkt mit einem Stein zählt für dessen
+   Farbe, ein toter Stein für den Gegner).
+3. **Kategorie je Region, mechanisch:**
+   - Sind Z1 bis Z4 gleich und gleich Z0, ist die Region **fertig**; dann **A**, wenn die Zuordnung der App Punkt für Punkt
+     Z0 gleicht, **G**, wenn die von GNU Go Z0 gleicht, sonst **K**.
+   - Sind Z1 bis Z4 gleich, aber von Z0 verschieden, ist die Region **nicht fertig**: **N**, mit dem Ergebnis Z1 und dem
+     Vermerk, ob die App oder GNU Go Z1 gleicht.
+   - Sind Z1 bis Z4 nicht alle gleich: **U** („Fortsetzungen uneinig“), mit den vier Ergebnissen.
+   - Technischer Ausfall (Fuego lehnt einen Zug ab, stürzt ab, Antwort unlesbar, zwei Läufe mit demselben Seed ungleich):
+     **U** mit Grund.
+4. **Vermerk Tot-Status:** Weicht Fuegos Tot-Liste der Ausgangsstellung von GNU Gos ab, steht das je Region.
+
+**Gültigkeit**, ersetzt §6 Nr. 3: Für jede der 19 Regionen gibt es genau eine Kategorie aus A, G, N, K, U; jeder Lauf mit
+demselben Seed wird zweimal ausgeführt und muss identische Antworten liefern; Fuegos Brett gleicht nach dem Aufbau der
+Belegung. Sonst KEIN URTEIL für den ganzen Lauf. U einzelner Regionen ist gültig und steht getrennt.
+
+**Lesart** wie §7: Der Bericht nennt je Gruppe, in wie vielen Regionen die Stellung als unfertig beurteilt wurde und in wie
+vielen die Zuordnung der App der festgelegten Flächenregel entspricht. Ein Urteil von Fuego ist das Urteil eines
+Programms mit dieser Suchstärke, kein menschliches Regelurteil.
+
+**Vor dem Merge zu entscheiden:** Suchstärke (Vorschlag 10 000 Simulationen je Zug), Zahl der Seeds (Vorschlag 4),
+Zuggrenze (Vorschlag 150).
