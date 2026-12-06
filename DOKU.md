@@ -323,9 +323,13 @@ Netz, Muster und Schiedsrichter alle auf GNU Go zurückgehen, kann mitwirken
   („Prior-Anhebung ohne Orakel“) stehen im Schwesterrepo `Hazeberry/codex`
   (laut `HANDOFF.md` §2, hier nicht nachgeprüft). Ein einzelner dominanter
   Engpass ist nicht belegt.
-- Wie stark zusätzliche Simulationen den heutigen Default im relevanten
-  Browser-Bereich verbessern; die alte Skalierung vom 03.10. beantwortet das
-  nicht.
+- Wie sich zusätzliche Simulationen über den gesamten für den Browser
+  relevanten Budgetbereich auf die Spielstärke auswirken, ist nur teilweise
+  geklärt. Im Selbstspiel auf `98aa1ad` ergaben 120 → 240 Simulationen
+  +28,3 Elo, 240 → 480 +30,6 Elo und 2600 → 5200 −21,5 Elo. Auf dem späteren
+  Stand `913d504b` erzielte 5200 gegen 2600 bei Fortsetzungen ab Zug 101 im
+  Mittel 1,83 Punkte je Partie weniger.
+  [Skalierung §6](docs/skalierung.md#6-nachtrag-einordnung-nach-den-späteren-messungen-05122026)
 - Ob und wie ein Komi-Eingriff hilft, nachdem die gewählte Kalibrierung
   keinen tragfähigen Faktor geliefert hat.
 - Ob `passNachGegnerpass` eingeschaltet werden soll. Verlorene Siege sind an
