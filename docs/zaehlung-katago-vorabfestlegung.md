@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # Zählung: KataGo als dritte Engine an den strittigen Regionen (Vorabfestlegung)
 
-**Stand: 06.12.2026, vor jeder Umsetzung und jedem Lauf. Status: Entwurf, nicht umgesetzt, nicht gemessen.**
+**Stand: 06.12.2026, vor jeder Umsetzung und jedem Lauf. Status: §9 entschieden, nicht umgesetzt, nicht gemessen.**
 Hazeberry hat am 06.12.2026 das Go für diese Vorabfestlegung gegeben. Dieses Doc enthält Vorgaben; Hazeberry liest es vor
 dem Merge. Der Merge ist kein Go für die Umsetzung und keines für den Lauf. Punkte mit **Vorschlag** sind vor dem Merge zu
 entscheiden (§9). Ergebnisse kommen als Nachtrag darunter. Das Spiel bleibt unverändert.
@@ -152,6 +152,11 @@ die Farbe am Zug ist festgelegt (Schwarz), nicht bekannt.
 4. **Seeds in Stufe B (Vorschlag: vier, wenn KataGo einen Seed annimmt; sonst ein Lauf, zweimal).**
 5. **Umfang von Stufe B (Vorschlag: nur 212|337 und 41|312).** Alternative: alle 14 Stellungen (deutlich längere
    Laufzeit auf CPU).
+
+**Entschieden (Hazeberry, 06.12.2026): §9 Nr. 1 bis 5 wie vorgeschlagen.** Netz: ein kata1-Netz der Größe b18c384nbt
+(kein zhizi-Netz), das zum Zeitpunkt der Umsetzung als „strongest confidently-rated“ geführt wird, ersatzweise b15c192,
+wenn es auf CPU für Stufe B zu langsam ist; Lizenzprüfung mit Beleg und zitierter Passage; 1000 Visits je Zug; vier
+Seeds in Stufe B, wenn KataGo einen Seed annimmt, sonst ein Lauf (je zweimal); Stufe B nur an 212|337 und 41|312.
 
 ## 10. Freigaben
 
