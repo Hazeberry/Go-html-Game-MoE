@@ -95,8 +95,11 @@ Listen. Gleich heißt: Die Geschichte spielt dort keine Rolle; verschieden ist e
 
 ## 6. Auswertung je Stellung
 
-1. **Wiedergabe:** `final_score` und Fläche aus GNU Gos Tot-Liste (App-Regel, `L.zaehlbestandteile`) neu, verglichen mit
-   den Werten aus Stufe C. „Wiedergegeben“ oder „nicht wiedergegeben“ sind beide gültige Befunde.
+1. **Neue Differenz und Wiedergabe:** Aus dem neuen Lauf `final_score` und die Fläche nach App-Regel auf der **neuen**
+   Tot-Liste (`L.zaehlbestandteile`); ihre Differenz ist die **neue Differenz** d_neu (Fläche − `final_score`, Sicht Schwarz).
+   Getrennt davon wird ausgewiesen, wie weit der neue Lauf den Archivwert trifft: `final_score` neu gegen Stufe C, Tot-Liste
+   neu gegen Stufe C (gleiche Steine oder nicht) und **Abweichung d_neu − d_archiv** mit d_archiv aus §3. „Wiedergegeben“
+   (d_neu = d_archiv) oder „nicht wiedergegeben“ sind beide gültige Befunde.
 2. **Punkt für Punkt** (`L.vergleicheZaehlung`): GNU Gos Klasse jedes Punkts (lebend, tot, Seki, Schwarz-Gebiet,
    Weiß-Gebiet, Dame, nicht klassifiziert) gegen den Besitzer nach App-Regel (Schwarz, Weiß, neutral). Kreuztabelle und
    Liste der abweichenden Punkte.
@@ -107,9 +110,12 @@ Listen. Gleich heißt: Die Geschichte spielt dort keine Rolle; verschieden ist e
    - D-B: GNU Go Dame, App einer Farbe zugeordnet;
    - T: Punkt eines toten Steins, den GNU Go nicht als Gebiet führt, die App aber einer Farbe zuordnet (oder umgekehrt);
    - U: von GNU Go nicht klassifiziert.
-4. **Bilanz:** Summe der abweichenden Punkte mit Vorzeichen (Schwarz +1, Weiß −1, neutral 0, je Verfahren) gegen den
-   Unterschied in §3. „Bilanz geht auf“ oder „geht nicht auf, Rest r“ ist ein Ergebnis. Geht sie nicht auf, liegt der Rest
-   außerhalb der Punktklassen (etwa in GNU Gos eigener Berechnung von `final_score`); das wird als offen berichtet.
+4. **Bilanz, gegen den heutigen Wert:** Summe der abweichenden Punkte mit Vorzeichen (Schwarz +1, Weiß −1, neutral 0, je
+   Verfahren) gegen **d_neu** aus Nr. 1, nicht gegen den Archivwert. „Bilanz geht auf“ oder „geht nicht auf, Rest r =
+   d_neu − Punktsumme“ ist ein Ergebnis. Geht sie nicht auf, liegt der Rest außerhalb der Punktklassen (etwa in GNU Gos
+   eigener Berechnung von `final_score`); das wird als offen berichtet. Je Stellung stehen damit zwei Zahlen getrennt
+   nebeneinander: der Rest r (erklären die Punktklassen den heutigen Wert?) und d_neu − d_archiv (wie viel der
+   ursprünglichen Abweichung reproduziert ist). Ein Rest gegenüber dem Archivwert wird nie als Rest der Bilanz gezählt.
 5. **Regionen:** Für jede leere Region mit abweichenden Punkten: Größe, Randfarben, Koordinaten, welche Punkte GNU Go
    welcher Klasse zuordnet.
 6. **Zusammenfassung über alle 16:** Zahl der Stellungen und Punkte je Klasse; je Stellung, welche Klassen die Differenz
@@ -136,6 +142,12 @@ Nur zwei Zustände, gültig oder ungültig. Ungültig heißt „KEIN URTEIL“ m
 8. GNU-Go-Version wie im Nachtrag zur Umsetzung festgehalten (`GNU Go 3.8`).
 
 Wiedergabe (§6.1) und Bilanz (§6.4) sind Ergebnisse, keine Gültigkeitskriterien.
+
+## Nachtrag: Präzisierung vor dem Merge (06.12.2026)
+
+Nach Hazeberrys Durchsicht: Die Bilanz (§6.4) wird gegen die neu gemessene Differenz d_neu geprüft, nicht gegen den
+Archivwert. Die Abweichung d_neu − d_archiv steht getrennt daneben (§6.1). Sonst könnte ein Lauf, der den archivierten
+`final_score` verfehlt, einen Rest zeigen, obwohl seine eigene Punktbilanz genau aufgeht.
 
 ## 8. Umsetzung (Vorgaben für Schritt 1)
 
