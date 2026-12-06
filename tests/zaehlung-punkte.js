@@ -156,7 +156,7 @@ test('Ganzer Lauf gegen die Attrappe: 16 Stellungen, 14 Gegenproben, Bericht', (
   pruefeGleich(E.stellungen.filter(e => e.gegenprobe && e.gegenprobe.finalScoreGleich && e.gegenprobe.listenGleich).length, 14, 'Gegenproben gleich');
   pruefe(E.stellungen.every(e => e.wege.belegung && e.wege.belegung.bilanzGehtAuf), 'Attrappe: Bilanz geht überall auf');
   const md = fs.readFileSync(path.join(aus, 'bericht.md'), 'utf8');
-  for (const s of ['Rest r', 'd_neu − d_archiv', 'Tot-Liste wie Archiv', 'Gegenprobe Zugfolge', 'G-N']) pruefe(md.includes(s), 'Bericht nennt ' + s);
+  for (const s of ['Rest r', 'd_neu − d_archiv', 'Tot-Liste wie Archiv', 'final_score wie Archiv', 'Rest der Punktbilanz', 'Abweichung vom Archiv', 'Gegenprobe Zugfolge', 'G-N']) pruefe(md.includes(s), 'Bericht nennt ' + s);
   pruefe(fs.existsSync(path.join(aus, 'gtp-belegung.json')), 'Rohantworten gesichert');
 });
 

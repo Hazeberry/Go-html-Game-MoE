@@ -237,13 +237,15 @@ function berichtMd(E) {
     `GNU Go: ${E.kopf.gnugoVersion}; Paket ${E.kopf.paket || '–'}; Argumente ${E.kopf.argumenteOhneSeed}; Commit ${E.kopf.commit}.`, '',
     E.gueltig ? '**Gültig.**' : `**KEIN URTEIL.** ${E.gruende.slice(0, 20).join(' | ')}`, '');
   z.push('## Je Stellung (Weg Belegung)', '',
-    '| Einheit | Lage | final_score neu | Fläche App | d_neu | Σ(a−g) | Rest r | d_archiv | d_neu − d_archiv | Tot-Liste wie Archiv | G-N | G-F | S-B | D-B | T | U | Gegenprobe Zugfolge |',
-    '|---|---|---|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|---|');
+    '- **Rest der Punktbilanz** r = d_neu − Σ(a−g): wie viel der neu gemessenen Zähldifferenz nach der Zuordnung der einzelnen Brettpunkte offenbleibt.',
+    '- **Abweichung vom Archiv** d_neu − d_archiv: ob die frühere Zähldifferenz wiederkehrt. Zusätzlich sind `final_score` und Tot-Liste einzeln mit dem Archiv verglichen; so bleibt sichtbar, wenn dieselbe Differenz trotz veränderter Einzelwerte entsteht.', '',
+    '| Einheit | Lage | final_score neu | final_score wie Archiv | Fläche App | d_neu | Σ(a−g) | Rest r | d_archiv | d_neu − d_archiv | Tot-Liste wie Archiv | G-N | G-F | S-B | D-B | T | U | Gegenprobe Zugfolge |',
+    '|---|---|---|---|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|---|');
   for (const e of E.stellungen) {
     const a = e.wege.belegung;
-    if (!a) { z.push(`| ${e.schluessel.replace(/\|/g, '\\|')} | ${e.wo} | – | | | | | ${f(e.dArchiv)} | | | | | | | | | ${e.gruende[0] || ''} |`); continue; }
+    if (!a) { z.push(`| ${e.schluessel.replace(/\|/g, '\\|')} | ${e.wo} | – | | | | | | ${f(e.dArchiv)} | | | | | | | | | ${e.gruende[0] || ''} |`); continue; }
     const gp = e.wo === 'ende' ? '–' : e.gegenprobe ? (e.gegenprobe.finalScoreGleich && e.gegenprobe.listenGleich ? 'gleich' : 'verschieden') : 'fehlt';
-    z.push(`| ${e.schluessel.replace(/\|/g, '\\|')} | ${e.wo} | ${a.finalScore} | ${a.flaecheApp} | ${f(a.dNeu)} | ${f(a.summe)} | ${f(a.rest)} | ${f(e.dArchiv)} | ${f(a.wiedergabe.dNeuMinusDArchiv)} | ${a.wiedergabe.totListeGleich ? 'ja' : 'nein'} | ${KLASSEN.map(k => a.klassen[k]).join(' | ')} | ${gp} |`);
+    z.push(`| ${e.schluessel.replace(/\|/g, '\\|')} | ${e.wo} | ${a.finalScore} | ${a.wiedergabe.finalScoreGleich ? 'ja' : 'nein'} | ${a.flaecheApp} | ${f(a.dNeu)} | ${f(a.summe)} | ${f(a.rest)} | ${f(e.dArchiv)} | ${f(a.wiedergabe.dNeuMinusDArchiv)} | ${a.wiedergabe.totListeGleich ? 'ja' : 'nein'} | ${KLASSEN.map(k => a.klassen[k]).join(' | ')} | ${gp} |`);
   }
   const alle = E.stellungen.map(e => e.wege.belegung).filter(Boolean);
   z.push('', '## Zusammenfassung', '',
