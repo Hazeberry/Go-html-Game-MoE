@@ -70,10 +70,12 @@ jobs:
         env:
           LAUF: ${{ github.run_number }}
           LAUF_ID: ${{ github.run_id }}
+          ATTEMPT: ${{ github.run_attempt }}
         run: |
           set -euo pipefail
-          zweig="ergebnisse/zaehlung-katago-vorbereitung-lauf${LAUF}"
-          ziel="docs/daten/zaehlung-katago/vorbereitung-lauf${LAUF}"
+          v=""; [ "$ATTEMPT" != "1" ] && v="-v$ATTEMPT"
+          zweig="ergebnisse/zaehlung-katago-vorbereitung-lauf${LAUF}$v"
+          ziel="docs/daten/zaehlung-katago/vorbereitung-lauf${LAUF}$v"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$zweig"
@@ -195,6 +197,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -206,6 +209,12 @@ jobs:
         with:
           pattern: katago-diag-*
           path: dia
+      - name: Anbieter und Region aus den Joblogs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dia
+          node auswertung/zaehlung-katago/diagnose.js anbieter --repo "$GITHUB_REPOSITORY" --lauf "$GITHUB_RUN_ID" --versuch "$GITHUB_RUN_ATTEMPT" --aus dia/anbieter.json || true
       - name: Bericht
         id: bericht
         run: |
@@ -218,10 +227,12 @@ jobs:
         env:
           LAUF: ${{ github.run_number }}
           LAUF_ID: ${{ github.run_id }}
+          ATTEMPT: ${{ github.run_attempt }}
         run: |
           set -euo pipefail
-          zweig="ergebnisse/zaehlung-katago-diagnose-lauf${LAUF}"
-          ziel="docs/daten/zaehlung-katago/diagnose-lauf${LAUF}"
+          v=""; [ "$ATTEMPT" != "1" ] && v="-v$ATTEMPT"
+          zweig="ergebnisse/zaehlung-katago-diagnose-lauf${LAUF}$v"
+          ziel="docs/daten/zaehlung-katago/diagnose-lauf${LAUF}$v"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$zweig"
@@ -274,10 +285,12 @@ jobs:
         env:
           LAUF: ${{ github.run_number }}
           LAUF_ID: ${{ github.run_id }}
+          ATTEMPT: ${{ github.run_attempt }}
         run: |
           set -euo pipefail
-          zweig="ergebnisse/zaehlung-katago-lauf${LAUF}"
-          ziel="docs/daten/zaehlung-katago/lauf${LAUF}"
+          v=""; [ "$ATTEMPT" != "1" ] && v="-v$ATTEMPT"
+          zweig="ergebnisse/zaehlung-katago-lauf${LAUF}$v"
+          ziel="docs/daten/zaehlung-katago/lauf${LAUF}$v"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$zweig"
