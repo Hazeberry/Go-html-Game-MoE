@@ -198,3 +198,56 @@ unter einer eigenen Lizenz mit gleichem Wortlaut (Copyright hzyhhzy & zhizigo.co
   enthalten nur die Auswertung. Die veröffentlichten Tot-Listen, Besitzwerte und Zugfolgen enthalten keine Netzgewichte
   und brauchen aus dieser Klausel keinen Lizenzhinweis.
 - Im Bericht stehen vom Netz nur Dateiname und SHA-256.
+
+## Nachtrag: Umsetzung (07.12.2026)
+
+Werkzeug `auswertung/zaehlung-katago/lauf.js` (Stufe A, Stufe B, Bericht), Konfiguration
+`auswertung/zaehlung-katago/katago.cfg`, Einrichtung `auswertung/zaehlung-katago/einrichten.sh`, Workflow
+`.github/workflows/zaehlung-katago.yml` (Aufträge „vorbereiten“ und „lauf“), Tests `tests/zaehlung-katago.js` gegen eine
+KataGo-Attrappe (`tests/zaehlung-katago-attrappe.js`).
+
+**Am Programm geprüft (lokal, Funktionstest, keine Messung).** KataGo v1.18.1 Eigen AVX2 lokal geladen; SHA-256 des Zips
+gleich dem Digest aus §4; SHA-256 der Programmdatei `katago` `05c3450274bb8008e57e3011a7c80eb6e370ea395d29ab49c400bda9473766b1`.
+Die Datei ist ein AppImage; sie läuft ohne FUSE nach `--appimage-extract` über `squashfs-root/AppRun`. Für den
+Funktionstest diente das Netz `g170-b20c256x2-s4384473088-d968438914` aus dem GitHub-Release v1.4.0 (Lauf „g170“, laut
+Lizenzseite CC0); es ist **nicht** das Netz der Messung. Ergebnisse an Archivstellungen wurden dabei weder ausgewertet
+noch berichtet (eine Stellung, 212|337, nur 15 Visits, nur ob die Abläufe ohne Fehler durchlaufen).
+
+Festlegungen, die §4 bis §6 offen ließen:
+
+1. **Besitzwerte (§5 Stufe A Nr. 3):** `kata-search_analyze <Farbe am Zug> rootInfo true ownership true`. Der Befehl sucht
+   bis `maxVisits` und gibt **genau eine** Analyse aus; `rootInfo visits` war im Test gleich der Vorgabe (20 und 1000).
+   Die Besitzwerte gelten aus Sicht der gesuchten Farbe (geprüft: dieselbe Stellung für Schwarz und Weiß gesucht ergab
+   umgekehrte Vorzeichen); das Werkzeug rechnet sie auf **Schwarz positiv** um. Weicht `rootInfo visits` von 1000 ab,
+   ist das ein technischer Ausfall.
+2. **`final_status_list`:** nimmt `dead`, `seki`, `alive` an (geprüft). Seine Dauer hing im Test **nicht** von `maxVisits`
+   ab (200 und 20 Visits: 18 s und 17 s je Prozess); KataGo bestimmt den Status offenbar mit einer eigenen, festen Suche.
+   F1 beruht damit auf dieser Suche, nicht auf den 1000 Visits; die Besitzwerte aus Nr. 1 (1000 Visits) stehen daneben.
+   Das ist eine Beobachtung an der Laufzeit, nicht am Quelltext.
+3. **Determinismus:** Ein Such- und ein Eigen-Thread, feste `nnRandSeed` und `searchRandSeed`, Temperatur 0. Zwei Prozesse
+   gaben im Test byte-gleiche Analyseausgaben. Mit vier Eigen-Threads unterschieden sich zwei Läufe und es gab keinen
+   Zeitgewinn; deshalb `numEigenThreadsPerModel = 1`.
+4. **Seeds:** Die Schlüssel `nnRandSeed` und `searchRandSeed` werden je Prozess über `-override-config` gesetzt (geprüft:
+   gleicher Seed, gleiche Züge; anderer Seed, andere Züge). Stufe A: `zaehlung-katago-a`; Stufe B:
+   `zaehlung-katago-<29300000 + 4 · Stellungsnummer + j>`, j = 0 … 3 (Stellungsnummern wie im Regelurteil; Stufe B an Nr. 4
+   = 41|312 und Nr. 5 = 212|337).
+5. **Brettvergleich** über `showboard` (KataGo kennt kein `list_stones`).
+6. **Pflichtschlüssel:** KataGo verlangt in der Konfiguration auch `resignThreshold`, `resignConsecTurns`, `lagBuffer` und
+   `logDir`, obwohl Aufgeben aus ist; sie stehen ohne Wirkung auf die Messung in `katago.cfg`.
+7. **Laufzeit und Jobs:** Eine Suche mit 1000 Visits dauerte lokal mit dem Testnetz (b20c256) rund 137 s. Stufe B läuft
+   deshalb je Stellung, Seed und Durchlauf in einem eigenen Job (16 Jobs, je höchstens 350 Minuten); Stufe A je Stellung
+   in einem Job mit beiden Läufen. Damit ein Zeitabbruch nach §6 ein technischer Ausfall (U für F3) bleibt und nicht als
+   fehlende Datei den ganzen Lauf ungültig macht, hat Stufe B eine eigene Frist von 320 Minuten (`--frist`): Danach endet
+   die Fortsetzung mit dem Grund „Zeitgrenze des Jobs erreicht“, und die Datei wird geschrieben. Ein technischer Ausfall in
+   einem der zwei Läufe eines Seeds macht diesen Seed zum Ausfall (U für F3), nicht zu einem ungleichen Doppellauf. Fehlt
+   eine Datei trotzdem (etwa weil der Runner ausfällt), ist das KEIN URTEIL (§6 Nr. 4). Ob b18c384nbt für Stufe B zu
+   langsam ist (§9 Nr. 1, Ersatz b15c192), zeigt erst der Lauf; dann entscheidet Hazeberry.
+8. **Vergleich mit Fuego** aus den Rohdaten des Regelurteils, erster Seed (wie der Vermerk zum Tot-Status dort): Fuegos
+   Tot-Liste und Z0 für F1 und F2, Fuegos Zj für „wie Fuego“ in F3.
+9. **Netz und Lizenzbeleg:** Der Auftrag „vorbereiten“ (eigenes Go) legt Lizenzseite und Netzübersicht mit SHA-256 ab, nennt
+   die kata1-Netze b18c384nbt ohne zhizi und bestimmt mit `netz_url` die SHA-256 einer Netzdatei, ohne die Gewichte
+   abzulegen. Danach werden `NETZ_DATEI`, `NETZ_URL`, `NETZ_SHA` im Workflow gesetzt (eigener PR mit Nachtrag „Netz“,
+   darin die Passage der Lizenz für genau dieses Netz). Bis dahin sind sie leer, und „lauf“ bricht ab. `einrichten.sh`
+   prüft vor jedem Lauf die Prüfsummen, den Netznamen (`kata1-b18c384nbt-…` oder `kata1-b15c192-…`, kein zhizi) und zwei
+   Sätze der Lizenzseite und legt den Lizenztext neben die Netzdatei (Hinweispflicht). Der Berichtsjob legt die beiden
+   Seiten des Lauftags mit SHA-256 im Ergebnis ab.
