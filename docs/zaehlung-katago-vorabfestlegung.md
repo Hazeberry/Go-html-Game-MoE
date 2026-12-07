@@ -250,4 +250,7 @@ Festlegungen, die §4 bis §6 offen ließen:
    darin die Passage der Lizenz für genau dieses Netz). Bis dahin sind sie leer, und „lauf“ bricht ab. `einrichten.sh`
    prüft vor jedem Lauf die Prüfsummen, den Netznamen (`kata1-b18c384nbt-…` oder `kata1-b15c192-…`, kein zhizi) und zwei
    Sätze der Lizenzseite und legt den Lizenztext neben die Netzdatei (Hinweispflicht). Der Berichtsjob legt die beiden
-   Seiten des Lauftags mit SHA-256 im Ergebnis ab.
+   Seiten des Lauftags mit SHA-256 im Ergebnis ab. `tests/zaehlung-katago.js` lässt beide Zustände zu: alle drei Werte leer, oder alle
+   gesetzt, zueinander passend (Name nach dem Muster oben, URL endet auf den Namen, SHA-256 mit 64 Hexzeichen) und mit
+   Dateiname und SHA-256 genau so im Nachtrag „Netz“. Bis zum Lauf beruhen alle Tests auf einer KataGo-Attrappe; die
+   Bewertung der fünf strittigen Steine durch echtes KataGo steht aus.

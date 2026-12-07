@@ -124,11 +124,23 @@ test('Bericht: 14 Stellungen, 16 Fortsetzungen gültig; unruhige Besitzwerte und
   pruefe(B.status === 1 && B.j.gruende.some(g => /Besitzwert weicht/.test(g)), 'unruhige Besitzwerte → KEIN URTEIL');
 });
 
-test('Workflow passt zum Werkzeug: Stufe-B-Matrix, Prüfsummen, Netz leer bis zum Nachtrag', () => {
+test('Workflow passt zum Werkzeug: Stufe-B-Matrix, Prüfsummen, Netz leer oder passend zum Nachtrag „Netz“', () => {
   const w = fs.readFileSync(path.join(wurzel, '.github/workflows/zaehlung-katago.yml'), 'utf8');
   pruefe(w.includes(`nr: [${K.nrStufeB(ST).join(', ')}]`), 'Matrix der Stufe B = Stellungen 212|337 und 41|312');
   pruefe(w.includes('KATAGO_ZIP_SHA: 33e79780dbe3bf6ee859e16f64952cdfc90f7210c8f71ad978ffcba85ad20d79'), 'Digest des Zips wie in §4');
-  pruefe(/NETZ_DATEI: ''[\s\S]*NETZ_SHA: ''/.test(w), 'Netz noch nicht festgelegt');
+  /* Netz: entweder alle drei leer (vor dem Nachtrag „Netz“) oder alle drei gesetzt, zueinander passend und mit Dateiname
+     und SHA-256 genau so im Nachtrag „Netz“ der Vorabfestlegung */
+  const wert = k => { const m = new RegExp(`^  ${k}: '([^']*)'$`, 'm').exec(w); pruefe(m, k + ' im Workflow'); return m ? m[1] : null; };
+  const datei = wert('NETZ_DATEI'), url = wert('NETZ_URL'), sha = wert('NETZ_SHA');
+  if (!datei && !url && !sha) pruefe(true, 'Netz noch nicht festgelegt (alle drei leer)');
+  else {
+    pruefe(/^kata1-b(18c384nbt|15c192)-.*\.bin\.gz$/.test(datei) && !/zhizi/.test(datei), 'Netzname kata1 b18c384nbt/b15c192 ohne zhizi');
+    pruefe(url.endsWith('/' + datei), 'URL endet auf den Dateinamen');
+    pruefe(/^[0-9a-f]{64}$/.test(sha), 'SHA-256 mit 64 Hexzeichen');
+    const doc = fs.readFileSync(path.join(wurzel, 'docs/zaehlung-katago-vorabfestlegung.md'), 'utf8');
+    const netz = doc.split('## Nachtrag: Netz')[1] || '';
+    pruefe(netz.includes(datei) && netz.includes(sha), 'Dateiname und SHA-256 stehen im Nachtrag „Netz“');
+  }
   const cfg = fs.readFileSync(K.KONFIG, 'utf8');
   for (const z of ['rules = chinese', 'maxVisits = 1000', 'numSearchThreads = 1', 'numEigenThreadsPerModel = 1', 'chosenMoveTemperature = 0', 'allowResignation = false', 'ponderingEnabled = false'])
     pruefe(cfg.split('\n').includes(z), 'Konfiguration: ' + z);
