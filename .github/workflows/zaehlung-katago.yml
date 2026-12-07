@@ -1,0 +1,209 @@
+# Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+name: Zählung – KataGo
+run-name: Zählung KataGo · ${{ inputs.auftrag }}
+
+# Manueller Lauf aus docs/zaehlung-katago-vorabfestlegung.md (Nachträge „Lizenz der Netze“ und „Umsetzung“), je Auftrag
+# nur nach Hazeberrys Go.
+#   vorbereiten: legt die Lizenzseite und die Netzübersicht von katagotraining.org mit SHA-256 ab, nennt die kata1-Netze
+#                der Größe b18c384nbt (ohne zhizi) und, wenn netz_url gesetzt ist, die SHA-256 dieser Netzdatei. Die
+#                Gewichte werden nicht abgelegt.
+#   lauf:        Stufe A (14 Stellungen) und Stufe B (212|337 und 41|312, vier Seeds, je zwei Läufe) mit dem in NETZ_*
+#                festgelegten Netz, danach der Bericht auf ergebnisse/zaehlung-katago-lauf<N>; rot bei KEIN URTEIL.
+on:
+  workflow_dispatch:
+    inputs:
+      auftrag:
+        description: 'vorbereiten oder lauf'
+        required: true
+        type: choice
+        options: [vorbereiten, lauf]
+      netz_url:
+        description: 'nur vorbereiten: URL einer Netzdatei, deren SHA-256 bestimmt wird'
+        required: false
+        default: ''
+
+concurrency:
+  group: zaehlung-katago-${{ inputs.auftrag }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  KATAGO_URL: https://github.com/lightvector/KataGo/releases/download/v1.18.1/katago-v1.18.1-eigenavx2-linux-x64.zip
+  KATAGO_ZIP_SHA: 33e79780dbe3bf6ee859e16f64952cdfc90f7210c8f71ad978ffcba85ad20d79
+  KATAGO_SHA: 05c3450274bb8008e57e3011a7c80eb6e370ea395d29ab49c400bda9473766b1
+  LIZENZ_URL: https://katagotraining.org/network_license/
+  NETZE_URL: https://katagotraining.org/networks/
+  # Festgelegt im Nachtrag „Umsetzung“ nach dem Auftrag „vorbereiten“; leer heißt: kein Lauf.
+  NETZ_DATEI: ''
+  NETZ_URL: ''
+  NETZ_SHA: ''
+
+jobs:
+  vorbereiten:
+    if: inputs.auftrag == 'vorbereiten'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Seiten und Netz ablegen
+        env:
+          NETZ_EINGABE: ${{ inputs.netz_url }}
+        run: |
+          set -euo pipefail
+          mkdir -p ergebnisse
+          curl -fsSL "$LIZENZ_URL" -o ergebnisse/network_license.html
+          curl -fsSL "$NETZE_URL" -o ergebnisse/networks.html
+          grep -oE 'https?://[^"<> ]*kata1-b18c384nbt[^"<> ]*\.bin\.gz' ergebnisse/networks.html | grep -v zhizi | sort -u > ergebnisse/kandidaten-b18c384nbt.txt || true
+          grep -oiE '.{0,300}strongest confidently.{0,600}' ergebnisse/networks.html > ergebnisse/strongest-confidently.txt || true
+          if [ -n "$NETZ_EINGABE" ]; then
+            curl -fsSL "$NETZ_EINGABE" -o "$RUNNER_TEMP/netz.bin.gz"
+            printf '%s  %s\n' "$(sha256sum "$RUNNER_TEMP/netz.bin.gz" | cut -d' ' -f1)" "$NETZ_EINGABE" > ergebnisse/netz-sha256.txt
+          fi
+          (cd ergebnisse && sha256sum network_license.html networks.html > seiten-sha256.txt)
+      - name: Ergebnisbranch
+        env:
+          LAUF: ${{ github.run_number }}
+          LAUF_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          zweig="ergebnisse/zaehlung-katago-vorbereitung-lauf${LAUF}"
+          ziel="docs/daten/zaehlung-katago/vorbereitung-lauf${LAUF}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$zweig"
+          mkdir -p "$ziel"
+          cp -r ergebnisse/. "$ziel/"
+          git add "$ziel"
+          git commit -q -m "Zählung KataGo: Vorbereitung, Lauf ${LAUF}" -m "Workflow-Lauf ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${LAUF_ID}"
+          git push origin "$zweig"
+          { echo "Seiten auf \`$zweig\` unter \`$ziel\`"; cat ergebnisse/kandidaten-b18c384nbt.txt; cat ergebnisse/netz-sha256.txt 2>/dev/null || true; } >> "$GITHUB_STEP_SUMMARY"
+
+  stufe-a:
+    if: inputs.auftrag == 'lauf'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        nr: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: KataGo, Netz und Lizenz
+        run: bash auswertung/zaehlung-katago/einrichten.sh
+      - name: Stufe A
+        env:
+          NR: ${{ matrix.nr }}
+        run: |
+          mkdir -p roh "$RUNNER_TEMP/stufe-c"
+          unzip -q docs/daten/passregel-vergleich/stufe-c-42331033107/bericht.zip -d "$RUNNER_TEMP/stufe-c"
+          node auswertung/zaehlung-katago/lauf.js stufe-a --nr "$NR" --daten "$RUNNER_TEMP/stufe-c" \
+            --katago "$RUNNER_TEMP/katago/squashfs-root/AppRun" --modell "$RUNNER_TEMP/netz/$NETZ_DATEI" --aus roh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: katago-a-${{ matrix.nr }}
+          path: roh/
+          if-no-files-found: ignore
+          retention-days: 90
+
+  stufe-b:
+    if: inputs.auftrag == 'lauf'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        nr: [4, 5]
+        seed: [0, 1, 2, 3]
+        durchlauf: [1, 2]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: KataGo, Netz und Lizenz
+        run: bash auswertung/zaehlung-katago/einrichten.sh
+      - name: Stufe B
+        env:
+          NR: ${{ matrix.nr }}
+          SEED: ${{ matrix.seed }}
+          DURCHLAUF: ${{ matrix.durchlauf }}
+        run: |
+          mkdir -p roh "$RUNNER_TEMP/stufe-c"
+          unzip -q docs/daten/passregel-vergleich/stufe-c-42331033107/bericht.zip -d "$RUNNER_TEMP/stufe-c"
+          node auswertung/zaehlung-katago/lauf.js stufe-b --nr "$NR" --seed "$SEED" --durchlauf "$DURCHLAUF" \
+            --daten "$RUNNER_TEMP/stufe-c" --katago "$RUNNER_TEMP/katago/squashfs-root/AppRun" \
+            --modell "$RUNNER_TEMP/netz/$NETZ_DATEI" --aus roh --frist 320
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: katago-b-${{ matrix.nr }}-${{ matrix.seed }}-${{ matrix.durchlauf }}
+          path: roh/
+          if-no-files-found: ignore
+          retention-days: 90
+
+  bericht:
+    needs: [stufe-a, stufe-b]
+    if: always() && inputs.auftrag == 'lauf'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: actions/download-artifact@v7
+        continue-on-error: true
+        with:
+          pattern: katago-*
+          path: roh
+          merge-multiple: true
+      - name: Bericht
+        id: bericht
+        run: |
+          status=0
+          mkdir -p roh ergebnisse
+          if [ -z "$NETZ_DATEI" ] || [ -z "$NETZ_SHA" ]; then echo "Netz nicht festgelegt" > ergebnisse/bericht.md; status=1; else
+            node auswertung/zaehlung-katago/lauf.js bericht --roh roh --aus ergebnisse --commit "$GITHUB_SHA" --netz "$NETZ_DATEI ($NETZ_SHA)" || status=$?
+          fi
+          curl -fsSL "$LIZENZ_URL" -o ergebnisse/network_license.html || status=1
+          curl -fsSL "$NETZE_URL" -o ergebnisse/networks.html || status=1
+          (cd ergebnisse && sha256sum network_license.html networks.html > seiten-sha256.txt) || status=1
+          tar -czf ergebnisse/rohdaten.tar.gz roh
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+      - name: Ergebnisbranch
+        env:
+          LAUF: ${{ github.run_number }}
+          LAUF_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          zweig="ergebnisse/zaehlung-katago-lauf${LAUF}"
+          ziel="docs/daten/zaehlung-katago/lauf${LAUF}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$zweig"
+          mkdir -p "$ziel"
+          cp -r ergebnisse/. "$ziel/"
+          git add "$ziel"
+          git commit -q -m "Zählung KataGo: Ergebnisse von Lauf ${LAUF}" -m "Workflow-Lauf ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${LAUF_ID}"
+          git push origin "$zweig"
+          echo "Ergebnisse auf Branch \`$zweig\` unter \`$ziel\`" >> "$GITHUB_STEP_SUMMARY"
+          [ -f ergebnisse/bericht.md ] && cat ergebnisse/bericht.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Gültigkeit
+        env:
+          STATUS: ${{ steps.bericht.outputs.status }}
+        run: |
+          if [ "$STATUS" != 0 ]; then echo "::error::KEIN URTEIL (Exit $STATUS, Gründe in bericht.md)"; exit 1; fi
