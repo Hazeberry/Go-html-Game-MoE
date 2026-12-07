@@ -3,7 +3,8 @@
 name: Zählung – KataGo
 run-name: Zählung KataGo · ${{ inputs.auftrag }}
 
-# Manueller Lauf aus docs/zaehlung-katago-vorabfestlegung.md (Nachträge „Lizenz der Netze“ und „Umsetzung“), je Auftrag
+# Manueller Lauf aus docs/zaehlung-katago-vorabfestlegung.md und, für den Auftrag diagnose,
+# docs/zaehlung-katago-diagnose-vorabfestlegung.md (Nachträge „Lizenz der Netze“ und „Umsetzung“), je Auftrag
 # nur nach Hazeberrys Go.
 #   vorbereiten: legt die Lizenzseite und die Netzübersicht von katagotraining.org mit SHA-256 ab, nennt die kata1-Netze
 #                der Größe b18c384nbt (ohne zhizi) und, wenn netz_url gesetzt ist, die SHA-256 dieser Netzdatei. Die
@@ -14,10 +15,10 @@ on:
   workflow_dispatch:
     inputs:
       auftrag:
-        description: 'vorbereiten oder lauf'
+        description: 'vorbereiten, lauf oder diagnose'
         required: true
         type: choice
-        options: [vorbereiten, lauf]
+        options: [vorbereiten, lauf, diagnose]
       netz_url:
         description: 'nur vorbereiten: URL einer Netzdatei, deren SHA-256 bestimmt wird'
         required: false
@@ -151,6 +152,91 @@ jobs:
           path: roh/
           if-no-files-found: ignore
           retention-days: 90
+
+  diagnose:
+    if: inputs.auftrag == 'diagnose'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        i: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: KataGo, Netz und Lizenz
+        run: bash auswertung/zaehlung-katago/einrichten.sh
+      - name: Maschine protokollieren
+        run: node auswertung/zaehlung-katago/diagnose.js maschine --aus roh/cpu.json
+      - name: Stellung 4 (41|312), Seed 2, zweimal nacheinander in diesem Job
+        run: |
+          mkdir -p roh "$RUNNER_TEMP/stufe-c"
+          unzip -q docs/daten/passregel-vergleich/stufe-c-42331033107/bericht.zip -d "$RUNNER_TEMP/stufe-c"
+          for d in 1 2; do
+            node auswertung/zaehlung-katago/lauf.js stufe-b --nr 4 --seed 2 --durchlauf "$d" \
+              --daten "$RUNNER_TEMP/stufe-c" --katago "$RUNNER_TEMP/katago/squashfs-root/AppRun" \
+              --modell "$RUNNER_TEMP/netz/$NETZ_DATEI" --aus roh --frist 50
+          done
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: katago-diag-${{ matrix.i }}
+          path: roh/
+          if-no-files-found: ignore
+          retention-days: 90
+
+  diagnose-bericht:
+    needs: diagnose
+    if: always() && inputs.auftrag == 'diagnose'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: actions/download-artifact@v7
+        continue-on-error: true
+        with:
+          pattern: katago-diag-*
+          path: dia
+      - name: Bericht
+        id: bericht
+        run: |
+          status=0
+          mkdir -p dia ergebnisse
+          node auswertung/zaehlung-katago/diagnose.js bericht --roh dia --aus ergebnisse --commit "$GITHUB_SHA" || status=$?
+          tar -czf ergebnisse/rohdaten.tar.gz dia
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+      - name: Ergebnisbranch
+        env:
+          LAUF: ${{ github.run_number }}
+          LAUF_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          zweig="ergebnisse/zaehlung-katago-diagnose-lauf${LAUF}"
+          ziel="docs/daten/zaehlung-katago/diagnose-lauf${LAUF}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$zweig"
+          mkdir -p "$ziel"
+          cp -r ergebnisse/. "$ziel/"
+          git add "$ziel"
+          git commit -q -m "Zählung KataGo: Diagnose, Lauf ${LAUF}" -m "Workflow-Lauf ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${LAUF_ID}"
+          git push origin "$zweig"
+          echo "Ergebnisse auf Branch \`$zweig\` unter \`$ziel\`" >> "$GITHUB_STEP_SUMMARY"
+          [ -f ergebnisse/bericht.md ] && cat ergebnisse/bericht.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Gültigkeit
+        env:
+          STATUS: ${{ steps.bericht.outputs.status }}
+        run: |
+          if [ "$STATUS" != 0 ]; then echo "::error::KEIN URTEIL (Exit $STATUS, Gründe in bericht.md)"; exit 1; fi
 
   bericht:
     needs: [stufe-a, stufe-b]
