@@ -254,3 +254,34 @@ Festlegungen, die §4 bis §6 offen ließen:
    gesetzt, zueinander passend (Name nach dem Muster oben, URL endet auf den Namen, SHA-256 mit 64 Hexzeichen) und mit
    Dateiname und SHA-256 genau so im Nachtrag „Netz“. Bis zum Lauf beruhen alle Tests auf einer KataGo-Attrappe; die
    Bewertung der fünf strittigen Steine durch echtes KataGo steht aus.
+
+## Nachtrag: Netz (07.12.2026)
+
+**Belege.** Auftrag „vorbereiten“, Lauf 1 (Actions-Lauf 47792154399) und Lauf 2 (47792477435, mit `netz_url`) auf `main`
+`68ea52c9`; abgelegt unter `docs/daten/zaehlung-katago/vorbereitung-lauf1/` und `…/vorbereitung-lauf2/`. Die Seiten hatten
+in beiden Läufen dieselben Prüfsummen (die Seiten liegen byte-gleich als `.html.txt` im Repo, weil fremder Inhalt keinen
+Lizenzkopf des Projekts bekommt; der Workflow legt sie künftig gleich so ab): `network_license.html` SHA-256
+`590837548c66daca592955910aeeea36634daa49c722b1a80f6e24c0b714657e`, `networks.html`
+`e9664a3d89b3b7dd16dea4a8a99e42440809bb1576b4a86e84fb4ee1319ff737`. Die abgelegte Lizenzseite enthält die Sätze des
+Nachtrags „Lizenz der Netze“ (Geltungsbereich mit „kata1“, Copyright 2026 David J Wu, Erlaubnis für „the neural net files
+or training weight files“, Hinweispflicht, Ausnahmen g170 und zhizi); geprüft am abgelegten Text.
+
+**Abweichung von §9 Nr. 1 (entschieden von Hazeberry, 07.12.2026).** Die Seite führt als „Strongest confidently-rated
+network“ **kein** b18c384nbt-Netz, sondern `kata1-tf3-b11c768-s12382M-d6533M` (Elo 14635,1 ± 15,7). Ein b18c384nbt-Netz,
+das so geführt wird, gibt es also nicht. Hazeberry hat entschieden: das b18c384nbt-Netz mit der höchsten Elo der Seite.
+
+**Festgelegtes Netz:**
+- Datei: `kata1-b18c384nbt-s9996604416-d4316597426.bin.gz`
+- URL: `https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-b18c384nbt-s9996604416-d4316597426.bin.gz`
+- SHA-256: `9d7a6afed8ff5b74894727e156f04f0cd36060a24824892008fbb6e0cba51f1d`
+- Elo laut Seite: 13623,4 ± 13,7 (4015 Partien), hochgeladen am 26.05.2024. Die nächsten b18c384nbt-Netze liegen mit
+  13615,1 ± 13,6 und 13609,9 ± 13,5 innerhalb dieser Unsicherheit; die Wahl folgt dem höchsten Punktwert.
+
+**Lizenz für genau dieses Netz.** Es ist ein Netz des Laufs „kata1“ (Name `kata1-b18c384nbt-…`), kein „zhizi“-Netz und
+nicht von „extra_networks“; für es gilt die KataGo Neural Network License mit der im Nachtrag „Lizenz der Netze“ zitierten
+Passage. Nutzung wie dort: Herunterladen und Ausführen in Actions, Lizenztext neben der Netzdatei auf dem Runner, keine
+Ablage der Gewichte in Repo oder Artefakten.
+
+**Werte im Workflow:** `NETZ_DATEI`, `NETZ_URL`, `NETZ_SHA` wie oben; `tests/zaehlung-katago.js` prüft, dass sie
+zueinander und zu diesem Nachtrag passen. Ob das Netz auf CPU für Stufe B schnell genug ist, zeigt erst der Lauf (§9 Nr. 1,
+Ersatz b15c192, Entscheidung Hazeberry).

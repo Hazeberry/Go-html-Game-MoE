@@ -37,9 +37,9 @@ env:
   LIZENZ_URL: https://katagotraining.org/network_license/
   NETZE_URL: https://katagotraining.org/networks/
   # Festgelegt im Nachtrag „Umsetzung“ nach dem Auftrag „vorbereiten“; leer heißt: kein Lauf.
-  NETZ_DATEI: ''
-  NETZ_URL: ''
-  NETZ_SHA: ''
+  NETZ_DATEI: 'kata1-b18c384nbt-s9996604416-d4316597426.bin.gz'
+  NETZ_URL: 'https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-b18c384nbt-s9996604416-d4316597426.bin.gz'
+  NETZ_SHA: '9d7a6afed8ff5b74894727e156f04f0cd36060a24824892008fbb6e0cba51f1d'
 
 jobs:
   vorbereiten:
@@ -56,15 +56,15 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p ergebnisse
-          curl -fsSL "$LIZENZ_URL" -o ergebnisse/network_license.html
-          curl -fsSL "$NETZE_URL" -o ergebnisse/networks.html
-          grep -oE 'https?://[^"<> ]*kata1-b18c384nbt[^"<> ]*\.bin\.gz' ergebnisse/networks.html | grep -v zhizi | sort -u > ergebnisse/kandidaten-b18c384nbt.txt || true
-          grep -oiE '.{0,300}strongest confidently.{0,600}' ergebnisse/networks.html > ergebnisse/strongest-confidently.txt || true
+          curl -fsSL "$LIZENZ_URL" -o ergebnisse/network_license.html.txt
+          curl -fsSL "$NETZE_URL" -o ergebnisse/networks.html.txt
+          grep -oE 'https?://[^"<> ]*kata1-b18c384nbt[^"<> ]*\.bin\.gz' ergebnisse/networks.html.txt | grep -v zhizi | sort -u > ergebnisse/kandidaten-b18c384nbt.txt || true
+          grep -oiE '.{0,300}strongest confidently.{0,600}' ergebnisse/networks.html.txt > ergebnisse/strongest-confidently.txt || true
           if [ -n "$NETZ_EINGABE" ]; then
             curl -fsSL "$NETZ_EINGABE" -o "$RUNNER_TEMP/netz.bin.gz"
             printf '%s  %s\n' "$(sha256sum "$RUNNER_TEMP/netz.bin.gz" | cut -d' ' -f1)" "$NETZ_EINGABE" > ergebnisse/netz-sha256.txt
           fi
-          (cd ergebnisse && sha256sum network_license.html networks.html > seiten-sha256.txt)
+          (cd ergebnisse && sha256sum network_license.html.txt networks.html.txt > seiten-sha256.txt)
       - name: Ergebnisbranch
         env:
           LAUF: ${{ github.run_number }}
@@ -179,9 +179,9 @@ jobs:
           if [ -z "$NETZ_DATEI" ] || [ -z "$NETZ_SHA" ]; then echo "Netz nicht festgelegt" > ergebnisse/bericht.md; status=1; else
             node auswertung/zaehlung-katago/lauf.js bericht --roh roh --aus ergebnisse --commit "$GITHUB_SHA" --netz "$NETZ_DATEI ($NETZ_SHA)" || status=$?
           fi
-          curl -fsSL "$LIZENZ_URL" -o ergebnisse/network_license.html || status=1
-          curl -fsSL "$NETZE_URL" -o ergebnisse/networks.html || status=1
-          (cd ergebnisse && sha256sum network_license.html networks.html > seiten-sha256.txt) || status=1
+          curl -fsSL "$LIZENZ_URL" -o ergebnisse/network_license.html.txt || status=1
+          curl -fsSL "$NETZE_URL" -o ergebnisse/networks.html.txt || status=1
+          (cd ergebnisse && sha256sum network_license.html.txt networks.html.txt > seiten-sha256.txt) || status=1
           tar -czf ergebnisse/rohdaten.tar.gz roh
           echo "status=$status" >> "$GITHUB_OUTPUT"
       - name: Ergebnisbranch
