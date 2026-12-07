@@ -5,7 +5,7 @@
 **Stand: 07.12.2026, vor jedem Lauf. Status: Entwurf, Werkzeug und Workflow mit diesem PR, nicht gelaufen.**
 Hazeberry hat am 07.12.2026 das Go für den Weg „erst Diagnose, dann entscheiden“ gegeben. Dieses Doc enthält Vorgaben;
 Hazeberry liest es vor dem Merge. Der Merge ist kein Go für den Lauf. Punkte mit **Vorschlag** sind vor dem Merge zu
-entscheiden (§8). Ergebnisse kommen als Nachtrag darunter. Das Spiel bleibt unverändert.
+entscheiden (§8, entschieden am 07.12.2026). Ergebnisse kommen als Nachtrag darunter. Das Spiel bleibt unverändert.
 
 ## 1. Anlass
 
@@ -111,20 +111,45 @@ mit gleichem Präfix. Eine Zugfolge, die am 11. Halbzug wie Lauf 3 spielt und er
 Ein Fall, ein Seed, ein Netz, eine Suchstärke. Der Pool der Runner kann zufällig nur eine Variante liefern (dann B3a). Die
 Maschinenvariante ist nur in den protokollierten Merkmalen unterschieden; die Region und das Runner-Abbild sind es nicht.
 
-## 8. Vor dem Merge zu entscheiden
+## 8. Entscheidungen (Hazeberry, 07.12.2026)
 
-1. **Jobzahl (Vorschlag: 24).** Mehr Jobs erhöhen die Chance, mehrere Varianten (auch beide Anbieter) zu sehen; ein Job
-   dauert etwa 15 bis 45 Minuten (zwei Durchläufe).
-2. **Umfang (Vorschlag: nur Stellung 4, Seed 2).** Alternative: auch die anderen Seeds der Stellung 4 oder alle acht
-   Seed-Paare; das vervielfacht die Jobs.
-3. **Frist (Vorschlag: 50 Minuten je Durchlauf, Jobgrenze 120 Minuten).** Im Messlauf brauchte ein Durchlauf höchstens rund
-   21 Minuten.
-4. **Versuch 2 von Lauf 3 sichern (Vorschlag: ja, auf Hazeberrys Wort, getrennt von diesem PR).** Seine Ergebnisse liegen
-   nur in Artefakten und im Joblog; sie können nach dem Merge dieses PR nicht mehr über den Workflow der Version von Lauf 3
-   gesichert werden (ein Neustart nutzt dessen Workflowdatei). Möglich ist, den Bericht aus den Artefakten neu zu erzeugen
-   und auf einen Ergebnisbranch zu legen; das ist eine Rechnung auf Messdaten und braucht ein eigenes Go.
+1. **Jobzahl: 24.** Je Job zwei Fortsetzungen nacheinander in frischen KataGo-Prozessen auf demselben Runner; die 48
+   Fortsetzungen dienen dem Vergleich innerhalb und zwischen Runnern.
+2. **Umfang: nur Stellung 4 (41|312), Seed 2 (`zaehlung-katago-29300018`).** Die Diagnose bleibt auf die beobachtete
+   Abzweigung L19/Pass beschränkt.
+3. **Frist: 50 Minuten je Fortsetzung, 120 Minuten je Job.** Der längste bisherige Einzeldurchlauf lag bei rund 21 Minuten.
+4. **Versuch 2 von Lauf 3 sichern: ja.** Bericht, verfügbare Rohdaten und Jobprotokolle werden mit Run-ID und Versuchsnummer
+   getrennt von Versuch 1 archiviert, damit die beiden Versuche später eindeutig vergleichbar bleiben (§10).
 
 ## 9. Freigaben
 
 Dieses Doc enthält Vorgaben für die KI-Assistenten; Hazeberry liest es vor dem Merge. Es erteilt kein Go für den Lauf
 (Auftrag `diagnose` im Workflow „Zählung – KataGo“), für eine Änderung am Verfahren oder für Spielkorrekturen.
+
+## 10. Sicherung von Lauf 3, Versuch 2
+
+**Auftrag `sichern`** im Workflow „Zählung – KataGo“ (Eingaben `lauf_id` und `versuch`, Werkzeug
+`auswertung/zaehlung-katago/sichern.js`). Für Actions-Lauf 47793883745, Versuch 2:
+
+1. **Metadaten** (`metadaten/versuch.json`, `jobs.json`, `artefakte.json`): Run-ID, Laufnummer, Versuchsnummer, Commit,
+   Start und Ende, auslösende Person; je Job Runner, Zeiten, Ergebnis, Cloud und Region (aus dem Joblog); alle Artefakte des
+   Laufs mit Entstehungszeit.
+2. **Joblogs** aller Jobs des Versuchs unter `joblogs/<Job>-<Job-ID>.log.txt`, darunter der Berichtsjob mit dem damals
+   ausgegebenen Bericht.
+3. **Rohdaten:** die 30 Artefakte (`katago-a-0` bis `-13`, `katago-b-<Stellung>-<Seed>-<Durchlauf>`), nur wenn sie im Zeitfenster
+   dieses Versuchs entstanden sind (Versuch 1 wurde dort überschrieben) und ihre SHA-256 dem Digest der Actions-API
+   gleicht; abgelegt als `rohdaten.tar.gz`.
+4. **Bericht:** neu erzeugt mit `lauf.js bericht` aus diesen Rohdaten, mit dem Commit des Versuchs (`b42a2a12`) und dem Netz aus
+   dem Workflow (dasselbe Werkzeug und dieselben Eingaben wie im Berichtsjob des Versuchs).
+5. **Ablage:** Branch `ergebnisse/zaehlung-katago-lauf3-v2` unter `docs/daten/zaehlung-katago/lauf3-v2/`, getrennt von
+   Versuch 1 (`ergebnisse/zaehlung-katago-lauf3`, `docs/daten/zaehlung-katago/lauf3/`). Ab sofort tragen alle Ergebnisbranches
+   dieses Workflows ab Versuch 2 das Suffix `-v<Versuch>`.
+
+**Vollständig** heißt: Versuch ist ein abgeschlossener Messlauf dieser Workflowdatei, alle Jobs haben ein Joblog, alle 30
+Artefakte sind vorhanden, im Zeitfenster und mit geprüfter SHA-256, und `lauf.js bericht` endet mit Exit 0. Sonst bleibt der
+Auftrag rot („UNVOLLSTÄNDIG“ in `sicherung.md` mit Gründen), legt aber alles Vorhandene ab. Ob der neu erzeugte Bericht dem
+damals im Joblog ausgegebenen gleicht, bleibt dem Vergleich beider Dateien überlassen; das Werkzeug prüft es nicht.
+
+**Versuch 1** hat keine Artefakte mehr (überschrieben); seine Rohdaten und sein Bericht liegen auf `ergebnisse/zaehlung-katago-lauf3`.
+Seine Metadaten und Joblogs (und damit Cloud und Region je Job) lassen sich mit demselben Auftrag und `versuch = 1` ablegen; die
+Sicherung meldet dann ausdrücklich „unvollständig“, weil die Rohdaten fehlen. Das wäre ein eigener Auftrag auf Hazeberrys Wort.

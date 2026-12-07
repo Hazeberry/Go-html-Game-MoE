@@ -15,12 +15,20 @@ on:
   workflow_dispatch:
     inputs:
       auftrag:
-        description: 'vorbereiten, lauf oder diagnose'
+        description: 'vorbereiten, lauf, diagnose oder sichern'
         required: true
         type: choice
-        options: [vorbereiten, lauf, diagnose]
+        options: [vorbereiten, lauf, diagnose, sichern]
       netz_url:
         description: 'nur vorbereiten: URL einer Netzdatei, deren SHA-256 bestimmt wird'
+        required: false
+        default: ''
+      lauf_id:
+        description: 'nur sichern: Actions-Run-ID des zu sichernden Laufs'
+        required: false
+        default: ''
+      versuch:
+        description: 'nur sichern: Nummer des Versuchs'
         required: false
         default: ''
 
@@ -154,6 +162,56 @@ jobs:
           path: roh/
           if-no-files-found: ignore
           retention-days: 90
+
+  sichern:
+    if: inputs.auftrag == 'sichern'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Versuch sichern (Metadaten, Joblogs, Rohdaten, Bericht)
+        id: sichern
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LAUF_ID: ${{ inputs.lauf_id }}
+          VERSUCH: ${{ inputs.versuch }}
+        run: |
+          status=0
+          mkdir -p ergebnisse
+          node auswertung/zaehlung-katago/sichern.js --repo "$GITHUB_REPOSITORY" --lauf "$LAUF_ID" --versuch "$VERSUCH" --aus ergebnisse || status=$?
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+      - name: Ergebnisbranch
+        env:
+          LAUF_ID: ${{ inputs.lauf_id }}
+          VERSUCH: ${{ inputs.versuch }}
+        run: |
+          set -euo pipefail
+          [ -f ergebnisse/ziel.json ] || { echo "::error::Sicherung ohne ziel.json (Lauf oder Versuch nicht lesbar)"; exit 1; }
+          zweig=$(node -p "require('./ergebnisse/ziel.json').zweig")
+          ziel=$(node -p "require('./ergebnisse/ziel.json').ziel")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$zweig"
+          mkdir -p "$ziel"
+          cp -r ergebnisse/. "$ziel/"
+          rm -f "$ziel/ziel.json"
+          git add "$ziel"
+          git commit -q -m "Zählung KataGo: Sicherung von Lauf ${LAUF_ID}, Versuch ${VERSUCH}" -m "Gesichert aus ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${LAUF_ID}/attempts/${VERSUCH}; Sicherungslauf ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          git push origin "$zweig"
+          echo "Sicherung auf Branch \`$zweig\` unter \`$ziel\`" >> "$GITHUB_STEP_SUMMARY"
+          [ -f ergebnisse/sicherung.md ] && cat ergebnisse/sicherung.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Vollständigkeit
+        env:
+          STATUS: ${{ steps.sichern.outputs.status }}
+        run: |
+          if [ "$STATUS" != 0 ]; then echo "::error::Sicherung unvollständig (Exit $STATUS, Gründe in sicherung.md)"; exit 1; fi
 
   diagnose:
     if: inputs.auftrag == 'diagnose'

@@ -138,7 +138,7 @@ test('Bericht und Kommandozeile: Verzeichnis je Job, anbieter.json, Exit 0 und 1
 
 test('Workflow: 24 Jobs, beide Durchläufe nacheinander im selben Job, Anbieter aus Joblogs, Ergebnisbranch je Versuch', () => {
   const w = fs.readFileSync(path.join(wurzel, '.github/workflows/zaehlung-katago.yml'), 'utf8');
-  pruefe(w.includes('options: [vorbereiten, lauf, diagnose]'), 'Auftrag diagnose wählbar');
+  pruefe(/options: \[vorbereiten, lauf, diagnose(, sichern)?\]/.test(w), 'Auftrag diagnose wählbar');
   pruefe(w.includes(`i: [${Array.from({length: D.SOLL_JOBS}, (_, i) => i + 1).join(', ')}]`), '24 Jobs');
   pruefe(/for d in 1 2; do\s+node auswertung\/zaehlung-katago\/lauf\.js stufe-b --nr 4 --seed 2 --durchlauf "\$d"/.test(w), 'beide Durchläufe nacheinander in einer Schleife, Stellung 4, Seed 2');
   pruefe(w.includes('diagnose.js maschine --aus roh/cpu.json'), 'Maschine wird protokolliert');
