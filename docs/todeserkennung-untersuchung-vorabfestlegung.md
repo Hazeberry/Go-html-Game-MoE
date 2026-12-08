@@ -107,10 +107,12 @@ trotzdem. Je Teil gilt:
 2. **Doppelläufe (je Programm, je Stellung; Schwelle §9 Nr. 5):** Die beiden Läufe liefern nicht dieselbe Tot-Liste. Gezählt wird je
    **Stellung** (auch wenn sie mehrere Ketten enthält), von 18 Stellungen je Programm. Bei **1 bis 4** Stellungen mit ungleichen Doppelläufen
    entfällt das Urteil dieses Programms für die jeweils betroffenen Stellungen („kein Urteil dieses Programms“ mit Grund; ein Zustand der
-   Kette, kein Abbruch). Ab **5 von 18** entfällt das Programm für die gesamte Hauptauswertung; alles, was auf ihm beruht (K2b, K3 mit
-   diesem Programm), erhält kein Urteil. Fehlende Urteile werden samt Grund ausgewiesen.
-3. **Kategorien und Wirkung:** hängen an Nr. 1; fällt ein Programm ganz aus (Nr. 2), bleiben K1 und K2a gegen GNU Go und die Kategorien
-   mit dem verbleibenden Programm, K2b und K3 mit dem ausgefallenen aber nicht (kein Urteil, mit Grund).
+   Kette, kein Abbruch). Ab **5 von 18** entfällt das Programm für die gesamte Hauptauswertung. **Nach Ausschluss eines Programms wird jede Kette anhand
+   der verbleibenden belegten Einzelurteile nach §4 eingestuft.** Der Bericht weist das fehlende Programm mit Grund aus. Beispiel: Fällt
+   Fuego aus und stimmen GNU Go und KataGo gegen die App überein, bleibt die Kette K2b; widersprechen sich GNU Go und KataGo, ist sie K3.
+   Fehlende Urteile werden samt Grund ausgewiesen.
+3. **Kategorien und Wirkung:** hängen an Nr. 1. Fällt ein Programm aus (Nr. 2), gilt für jede Kette die Einstufung nach §4 aus den
+   verbleibenden belegten Einzelurteilen; bleibt nur GNU Go, ist jede abweichende Kette K2a und K3 gibt es nicht.
 4. **Begleitfrage:** eigener Teil; ein Fehler dort lässt die übrigen Teile gültig.
 
 ## 7. Bericht und Lesart
