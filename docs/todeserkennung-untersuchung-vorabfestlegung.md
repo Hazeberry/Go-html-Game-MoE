@@ -184,8 +184,10 @@ nacheinander im selben Job. Danach ein Berichtsjob (`bericht`), der die Rohdaten
    (`auswahl.liste`), die 81 Ketten (Typ, Farbe, Größe, Eckpunkt, Status der App, „Δ_Kette gegenüber GNU Go, Lauf 1“) und die zwei
    Abweichungen von D. Der Bericht prüft 18, 81, 71 und 10 und findet jede Kette am Brett über ihren Eckpunkt wieder (Größe
    gleich); das Urteil von GNU Go wird gegen Lauf 1 geprüft. Geschieht das nicht, gilt §6 Nr. 1 (ganzer Lauf).
-2. **Aufbau und Seite am Zug.** Das Brett wird aus der Belegung aufgebaut (erst Schwarz, dann Weiß, wie die Endstellungen im Regelurteil
-   und in Lauf 7); es wird kein weiterer Zug gespielt. Die Seite am Zug ist damit die, die der Aufbau hinterlässt, nicht die KI-Farbe.
+2. **Aufbau und Seite am Zug.** Das Brett wird aus der Belegung aufgebaut, und zwar **in Punktreihenfolge** (Zeile für Zeile von oben, Schwarz und Weiß gemischt, wie die Endstellungen im
+   Regelurteil und in Lauf 7); es wird kein weiterer Zug gespielt. (Berichtigt am 08.12.2026: Die frühere Fassung „erst Schwarz, dann Weiß“ war falsch.) Die Seite am Zug ist damit die, die der
+   Aufbau hinterlässt, nicht die KI-Farbe; sie hängt von der Farbe des letzten Steins ab. Aus den gespeicherten Brettern abgeleitet (nicht beobachtet, die Untersuchung hat das Zugrecht nicht
+   geprüft) war nach dem Aufbau in 9 der 18 Stellungen Schwarz und in 9 Weiß am Zug.
    Das Ergebnis nennt die KI-Farbe der Stellung (`amZug`) nur zur Dokumentation. Beide Programme bekommen dasselbe.
 3. **Urteil.** Fuego: Seed 29400000 + Stellungsnummer, sonst wie im Regelurteil (10 000 Simulationen, deterministisch); Z0 ohne
    Fortsetzung. KataGo: 1000 Visits, Seed `todeserkennung-katago-<Nr>`; nur Tot- und Seki-Liste, **keine Besitzanalyse**, weil für

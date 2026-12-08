@@ -120,8 +120,11 @@ Je Teil nur gültig oder KEIN URTEIL mit Grund; ist ein Teil ungültig, endet de
 - Die Herkunft ist gemischt (alte PWA, „GNU Go ohne Vorgabe“); sie ist mit den V-Stellungen (Fuego-Fortsetzungen) nicht vergleichbar, ein Unterschied
   der Ergebnisse kann an der Herkunft liegen (Hypothese, nicht prüfbar mit dieser Auswahl).
 - Das Ausgangsurteil auf dem gespeicherten Brett ist kein Urteil nach gespieltem Ende.
-- **Zugrecht:** Bei den 81 Ketten war durch den Aufbau immer Schwarz am Zug (§11 Nr. 2 der Untersuchung). Bei den neuen Stellungen mit Weiß als KI-Farbe unterscheidet sich also auch
-  das Zugrecht (§3). Ob das ein Statusurteil verändert, ist offen; ein Unterschied zwischen beiden Auswahlen kann auch daran liegen (Hypothese, mit diesen Daten nicht prüfbar).
+- **Zugrecht (berichtigt am 08.12.2026):** Bei den 81 Ketten baute die Untersuchung das Brett in Punktreihenfolge auf (Zeile für Zeile von oben, Schwarz und Weiß gemischt); wer danach am
+  Zug war, bestimmte die Farbe des letzten Steins, nicht die KI-Farbe. Aus den gespeicherten Brettern abgeleitet (nicht beobachtet, die Untersuchung hat das Zugrecht nicht geprüft) war
+  das in 9 der 18 Stellungen Schwarz und in 9 Weiß. Die frühere Fassung dieses Absatzes („immer Schwarz am Zug“) war falsch. Die Ausweitung baut dagegen erst alle schwarzen, dann alle
+  weißen Steine auf und stellt die KI-Farbe am Zug her (§3). Ob der Unterschied im Aufbau (Zugreihenfolge, Zugrecht) ein Statusurteil verändert, ist offen; ein Unterschied zwischen beiden
+  Auswahlen kann auch daran liegen (Hypothese, mit diesen Daten nicht prüfbar).
 - Kein Urteil über die Regel: Wo die Programme uneinig sind, bleibt das Regelurteil offen.
 
 ## 9. Entscheidungen (Hazeberry, 08.12.2026)
@@ -158,7 +161,7 @@ KI-Farbe am Zug, Zugrecht je Lauf, Zustand „zugrecht“ als fehlendes Urteil, 
 nacheinander im selben Job. Der Berichtsjob liest die Rohdaten, rechnet mit der `index.html` von `main` und sichert auf `ergebnisse/todeserkennung-ausweitung-lauf<N>`.
 
 **Wie die Festlegungen umgesetzt sind** (wo etwas auszulegen war, steht es hier):
-1. **Ausgangsstellung und Zugrecht (§3, §9 Nr. 2).** Aufbau über die Belegung (erst Schwarz, dann Weiß). Hinterlässt er nicht die KI-Farbe am Zug, folgt ein Pass der Gegenfarbe
+1. **Ausgangsstellung und Zugrecht (§3, §9 Nr. 2).** Aufbau über die Belegung (erst Schwarz, dann Weiß; so seit #477 im Code, in Lauf 1 baute er fälschlich in Punktreihenfolge auf, daher dort fünf Stellungen mit falschem Zugrecht, siehe §12). Hinterlässt er nicht die KI-Farbe am Zug, folgt ein Pass der Gegenfarbe
    (`play <Gegenfarbe> pass`); bei Weiß als KI-Farbe und mindestens einem weißen Stein ist das ein Pass von Schwarz, bei einem Brett nur mit schwarzen Steinen ist Weiß schon am
    Zug. **KataGo:** „Next player“ aus `showboard` muss die KI-Farbe sein. **Fuego:** Wenn `showboard` einen nächsten Spieler liefert, gilt diese Angabe; sonst gilt der Nachweis über
    den Aufbau (alle `play`-Befehle mit „=“ beantwortet, der nächste Spieler ist die Gegenfarbe des letzten); ob Fuego `showboard` kennt, zeigt erst der Lauf. Ergibt sich die falsche
