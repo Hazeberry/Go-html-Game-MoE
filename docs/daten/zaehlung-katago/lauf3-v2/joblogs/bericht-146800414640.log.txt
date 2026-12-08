@@ -1,0 +1,473 @@
+﻿2026-12-07T16:35:15.4018156Z Current runner version: '2.338.2'
+2026-12-07T16:35:15.4040564Z ##[group]Runner Image Provisioner
+2026-12-07T16:35:15.4041304Z Hosted Compute Agent
+2026-12-07T16:35:15.4041948Z Version: 20261111.635
+2026-12-07T16:35:15.4042511Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-07T16:35:15.4043164Z Build Date: 2026-11-11T01:49:01Z
+2026-12-07T16:35:15.4043774Z Worker ID: {70e0ddbd-cf29-450d-9657-60c371cc816f}
+2026-12-07T16:35:15.4044381Z Region: westus2
+2026-12-07T16:35:15.4044931Z Cloud: Azure
+2026-12-07T16:35:15.4045402Z ##[endgroup]
+2026-12-07T16:35:15.4046854Z ##[group]Operating System
+2026-12-07T16:35:15.4047495Z Ubuntu
+2026-12-07T16:35:15.4047956Z 24.04.5
+2026-12-07T16:35:15.4048520Z LTS
+2026-12-07T16:35:15.4048970Z ##[endgroup]
+2026-12-07T16:35:15.4049430Z ##[group]Runner Image
+2026-12-07T16:35:15.4050003Z Image: ubuntu-24.04
+2026-12-07T16:35:15.4050499Z Version: 20261129.29.1
+2026-12-07T16:35:15.4051670Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-07T16:35:15.4052942Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-07T16:35:15.4054199Z ##[endgroup]
+2026-12-07T16:35:15.4055176Z ##[group]GITHUB_TOKEN Permissions
+2026-12-07T16:35:15.4057329Z Contents: write
+2026-12-07T16:35:15.4057842Z Metadata: read
+2026-12-07T16:35:15.4058368Z ##[endgroup]
+2026-12-07T16:35:15.4060195Z Secret source: Actions
+2026-12-07T16:35:15.4061063Z Cache mode: write
+2026-12-07T16:35:15.4061662Z Prepare workflow directory
+2026-12-07T16:35:15.4386980Z Prepare all required actions
+2026-12-07T16:35:15.4445558Z Getting action download info
+2026-12-07T16:35:15.8422987Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-07T16:35:15.9769156Z Download action repository 'actions/setup-node@v7' (SHA:8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce)
+2026-12-07T16:35:16.2827475Z Download action repository 'actions/download-artifact@v7' (SHA:37930b1c2abaa49bbe596cd826c3c89aef350131)
+2026-12-07T16:35:16.6406060Z Complete job name: bericht
+2026-12-07T16:35:16.7240556Z ##[group]Run actions/checkout@v7
+2026-12-07T16:35:16.7241624Z with:
+2026-12-07T16:35:16.7242298Z   repository: Hazeberry/Go-html-Game-MoE
+2026-12-07T16:35:16.7248968Z   token: ***
+2026-12-07T16:35:16.7249624Z   ssh-strict: true
+2026-12-07T16:35:16.7250276Z   ssh-user: git
+2026-12-07T16:35:16.7250929Z   persist-credentials: true
+2026-12-07T16:35:16.7251660Z   clean: true
+2026-12-07T16:35:16.7252318Z   sparse-checkout-cone-mode: true
+2026-12-07T16:35:16.7253101Z   fetch-depth: 1
+2026-12-07T16:35:16.7253737Z   fetch-tags: false
+2026-12-07T16:35:16.7254460Z   show-progress: true
+2026-12-07T16:35:16.7255131Z   lfs: false
+2026-12-07T16:35:16.7255759Z   submodules: false
+2026-12-07T16:35:16.7256654Z   set-safe-directory: true
+2026-12-07T16:35:16.7257429Z   allow-unsafe-pr-checkout: false
+2026-12-07T16:35:16.7258447Z env:
+2026-12-07T16:35:16.7259792Z   KATAGO_URL: https://github.com/lightvector/KataGo/releases/download/v1.18.1/katago-v1.18.1-eigenavx2-linux-x64.zip
+2026-12-07T16:35:16.7261785Z   KATAGO_ZIP_SHA: 33e79780dbe3bf6ee859e16f64952cdfc90f7210c8f71ad978ffcba85ad20d79
+2026-12-07T16:35:16.7263309Z   KATAGO_SHA: 05c3450274bb8008e57e3011a7c80eb6e370ea395d29ab49c400bda9473766b1
+2026-12-07T16:35:16.7264618Z   LIZENZ_URL: https://katagotraining.org/network_license/
+2026-12-07T16:35:16.7265682Z   NETZE_URL: https://katagotraining.org/networks/
+2026-12-07T16:35:16.7266866Z   NETZ_DATEI: kata1-b18c384nbt-s9996604416-d4316597426.bin.gz
+2026-12-07T16:35:16.7268595Z   NETZ_URL: https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-b18c384nbt-s9996604416-d4316597426.bin.gz
+2026-12-07T16:35:16.7270478Z   NETZ_SHA: 9d7a6afed8ff5b74894727e156f04f0cd36060a24824892008fbb6e0cba51f1d
+2026-12-07T16:35:16.7271593Z ##[endgroup]
+2026-12-07T16:35:17.0731584Z Syncing repository: Hazeberry/Go-html-Game-MoE
+2026-12-07T16:35:17.0734204Z ##[group]Getting Git version info
+2026-12-07T16:35:17.0735552Z Working directory is '/home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE'
+2026-12-07T16:35:17.0738066Z [command]/usr/bin/git version
+2026-12-07T16:35:17.0805653Z git version 2.56.1
+2026-12-07T16:35:17.0825318Z ##[endgroup]
+2026-12-07T16:35:17.0835407Z Temporarily overriding HOME='/home/runner/work/_temp/f767d4c4-0fbe-4005-bca3-145c880e10e2' before making global git config changes
+2026-12-07T16:35:17.0838725Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-07T16:35:17.0841643Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE
+2026-12-07T16:35:17.0895087Z Deleting the contents of '/home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE'
+2026-12-07T16:35:17.0898920Z ##[group]Determining repository object format
+2026-12-07T16:35:17.0901115Z ##[endgroup]
+2026-12-07T16:35:17.0902646Z ##[group]Initializing the repository
+2026-12-07T16:35:17.0905568Z [command]/usr/bin/git init /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE
+2026-12-07T16:35:17.1009438Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-07T16:35:17.1011433Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-07T16:35:17.1013585Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-07T16:35:17.1015386Z hint: call:
+2026-12-07T16:35:17.1018063Z hint:
+2026-12-07T16:35:17.1019352Z hint: 	git config --global init.defaultBranch <name>
+2026-12-07T16:35:17.1020696Z hint:
+2026-12-07T16:35:17.1021941Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-07T16:35:17.1024038Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-07T16:35:17.1026370Z hint:
+2026-12-07T16:35:17.1027394Z hint: 	git branch -m <name>
+2026-12-07T16:35:17.1028541Z hint:
+2026-12-07T16:35:17.1030112Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-07T16:35:17.1032713Z Initialized empty Git repository in /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/.git/
+2026-12-07T16:35:17.1037657Z [command]/usr/bin/git remote add origin https://github.com/Hazeberry/Go-html-Game-MoE
+2026-12-07T16:35:17.1082806Z ##[endgroup]
+2026-12-07T16:35:17.1084604Z ##[group]Disabling automatic garbage collection
+2026-12-07T16:35:17.1088485Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-07T16:35:17.1129512Z ##[endgroup]
+2026-12-07T16:35:17.1131889Z ##[group]Setting up auth
+2026-12-07T16:35:17.1133166Z Removing SSH command configuration
+2026-12-07T16:35:17.1138646Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-07T16:35:17.1180526Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-07T16:35:17.1532691Z Removing HTTP extra header
+2026-12-07T16:35:17.1537625Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-07T16:35:17.1586294Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-07T16:35:17.1799885Z Removing includeIf entries pointing to credentials config files
+2026-12-07T16:35:17.1803545Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-07T16:35:17.1853961Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-07T16:35:17.2076763Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-c3c526a1-a13f-4d43-86bd-b5060563349b.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-07T16:35:17.2121865Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/.git.path /home/runner/work/_temp/git-credentials-c3c526a1-a13f-4d43-86bd-b5060563349b.config
+2026-12-07T16:35:17.2163557Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-c3c526a1-a13f-4d43-86bd-b5060563349b.config
+2026-12-07T16:35:17.2204907Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-c3c526a1-a13f-4d43-86bd-b5060563349b.config
+2026-12-07T16:35:17.2245097Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-c3c526a1-a13f-4d43-86bd-b5060563349b.config
+2026-12-07T16:35:17.2282522Z ##[endgroup]
+2026-12-07T16:35:17.2283883Z ##[group]Fetching the repository
+2026-12-07T16:35:17.2288615Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +b42a2a12306fa597dbde5f7b1afe4c97d57f7d1a:refs/remotes/origin/main
+2026-12-07T16:35:22.6011436Z From https://github.com/Hazeberry/Go-html-Game-MoE
+2026-12-07T16:35:22.6012971Z  * [new ref]         b42a2a12306fa597dbde5f7b1afe4c97d57f7d1a -> origin/main
+2026-12-07T16:35:22.6020671Z [command]/usr/bin/git branch --list --remote origin/main
+2026-12-07T16:35:22.6067948Z   origin/main
+2026-12-07T16:35:22.6075006Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+2026-12-07T16:35:22.6106611Z b42a2a12306fa597dbde5f7b1afe4c97d57f7d1a
+2026-12-07T16:35:22.6110575Z ##[endgroup]
+2026-12-07T16:35:22.6111308Z ##[group]Determining the checkout info
+2026-12-07T16:35:22.6112215Z ##[endgroup]
+2026-12-07T16:35:22.6115314Z [command]/usr/bin/git sparse-checkout disable
+2026-12-07T16:35:22.6174970Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-07T16:35:22.6213587Z ##[group]Checking out the ref
+2026-12-07T16:35:22.6217316Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-07T16:35:22.8768236Z Switched to a new branch 'main'
+2026-12-07T16:35:22.8771286Z branch 'main' set up to track 'origin/main'.
+2026-12-07T16:35:22.8807892Z ##[endgroup]
+2026-12-07T16:35:22.8859846Z [command]/usr/bin/git log -1 --format=%H
+2026-12-07T16:35:22.8893975Z b42a2a12306fa597dbde5f7b1afe4c97d57f7d1a
+2026-12-07T16:35:22.9208060Z ##[group]Run actions/setup-node@v7
+2026-12-07T16:35:22.9208311Z with:
+2026-12-07T16:35:22.9208472Z   node-version: 22
+2026-12-07T16:35:22.9208655Z   package-manager-cache: false
+2026-12-07T16:35:22.9208851Z   check-latest: false
+2026-12-07T16:35:22.9209022Z   allow-alpha: false
+2026-12-07T16:35:22.9210803Z   token: ***
+2026-12-07T16:35:22.9210975Z env:
+2026-12-07T16:35:22.9211351Z   KATAGO_URL: https://github.com/lightvector/KataGo/releases/download/v1.18.1/katago-v1.18.1-eigenavx2-linux-x64.zip
+2026-12-07T16:35:22.9211880Z   KATAGO_ZIP_SHA: 33e79780dbe3bf6ee859e16f64952cdfc90f7210c8f71ad978ffcba85ad20d79
+2026-12-07T16:35:22.9212296Z   KATAGO_SHA: 05c3450274bb8008e57e3011a7c80eb6e370ea395d29ab49c400bda9473766b1
+2026-12-07T16:35:22.9212685Z   LIZENZ_URL: https://katagotraining.org/network_license/
+2026-12-07T16:35:22.9213037Z   NETZE_URL: https://katagotraining.org/networks/
+2026-12-07T16:35:22.9213330Z   NETZ_DATEI: kata1-b18c384nbt-s9996604416-d4316597426.bin.gz
+2026-12-07T16:35:22.9213831Z   NETZ_URL: https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-b18c384nbt-s9996604416-d4316597426.bin.gz
+2026-12-07T16:35:22.9214357Z   NETZ_SHA: 9d7a6afed8ff5b74894727e156f04f0cd36060a24824892008fbb6e0cba51f1d
+2026-12-07T16:35:22.9214651Z ##[endgroup]
+2026-12-07T16:35:23.0343031Z Found in cache @ /opt/hostedtoolcache/node/22.23.5/x64
+2026-12-07T16:35:23.1312908Z ##[group]Environment details
+2026-12-07T16:35:23.4119777Z node: v22.23.5
+2026-12-07T16:35:23.4120148Z npm: 10.9.9
+2026-12-07T16:35:23.4120409Z yarn: 1.22.22
+2026-12-07T16:35:23.4121097Z ##[endgroup]
+2026-12-07T16:35:23.4264546Z ##[group]Run actions/download-artifact@v7
+2026-12-07T16:35:23.4264793Z with:
+2026-12-07T16:35:23.4264954Z   pattern: katago-*
+2026-12-07T16:35:23.4265122Z   path: roh
+2026-12-07T16:35:23.4265440Z   merge-multiple: true
+2026-12-07T16:35:23.4265635Z   repository: Hazeberry/Go-html-Game-MoE
+2026-12-07T16:35:23.4265850Z   run-id: 47793883745
+2026-12-07T16:35:23.4266292Z env:
+2026-12-07T16:35:23.4266704Z   KATAGO_URL: https://github.com/lightvector/KataGo/releases/download/v1.18.1/katago-v1.18.1-eigenavx2-linux-x64.zip
+2026-12-07T16:35:23.4267222Z   KATAGO_ZIP_SHA: 33e79780dbe3bf6ee859e16f64952cdfc90f7210c8f71ad978ffcba85ad20d79
+2026-12-07T16:35:23.4267619Z   KATAGO_SHA: 05c3450274bb8008e57e3011a7c80eb6e370ea395d29ab49c400bda9473766b1
+2026-12-07T16:35:23.4267969Z   LIZENZ_URL: https://katagotraining.org/network_license/
+2026-12-07T16:35:23.4268280Z   NETZE_URL: https://katagotraining.org/networks/
+2026-12-07T16:35:23.4268604Z   NETZ_DATEI: kata1-b18c384nbt-s9996604416-d4316597426.bin.gz
+2026-12-07T16:35:23.4269071Z   NETZ_URL: https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-b18c384nbt-s9996604416-d4316597426.bin.gz
+2026-12-07T16:35:23.4269580Z   NETZ_SHA: 9d7a6afed8ff5b74894727e156f04f0cd36060a24824892008fbb6e0cba51f1d
+2026-12-07T16:35:23.4269882Z ##[endgroup]
+2026-12-07T16:35:23.8677544Z Found 30 artifact(s)
+2026-12-07T16:35:23.8678164Z Filtering artifacts by pattern 'katago-*'
+2026-12-07T16:35:23.8690148Z Preparing to download the following artifacts:
+2026-12-07T16:35:23.8691196Z - katago-b-4-2-2 (ID: 16082645059, Size: 2334, Expected Digest: sha256:670267fe2074927dad8bb2fca38586c2443b1f87573ec36aa36a48a6bd6560c6)
+2026-12-07T16:35:23.8692214Z - katago-b-4-1-1 (ID: 16082125621, Size: 2331, Expected Digest: sha256:8e9647a6e72b279ebd29985f27ef76f2c3c26496b0011319b4278076222f3226)
+2026-12-07T16:35:23.8693189Z - katago-b-4-1-2 (ID: 16081950019, Size: 2331, Expected Digest: sha256:6de33e03dfa097b388e0802fefe2bc048f9573101f40c3eb09e04d9dfc6b294e)
+2026-12-07T16:35:23.8694622Z - katago-b-4-0-2 (ID: 16081680713, Size: 2347, Expected Digest: sha256:4457f3b3b80b8b7310f0335497d5ab7fe22bb32976cd3e0590d23cc78facdbee)
+2026-12-07T16:35:23.8696111Z - katago-b-4-0-1 (ID: 16081526083, Size: 2347, Expected Digest: sha256:485b4decc80e6a02efba538e9c5f7043616f601430b8b2f259f980cf973a635d)
+2026-12-07T16:35:23.8697542Z - katago-b-4-3-1 (ID: 16081366484, Size: 2345, Expected Digest: sha256:38b6bcda50d61ddff2fb071e1e06b13fb7412c51cfb357c54ee57a640be7e9b1)
+2026-12-07T16:35:23.8698916Z - katago-b-5-3-2 (ID: 16081350628, Size: 2102, Expected Digest: sha256:323b873d939305500434e3934072c412de8737c18619fa8350d480bb3164d1f7)
+2026-12-07T16:35:23.8700294Z - katago-b-5-1-2 (ID: 16081011133, Size: 2102, Expected Digest: sha256:be66bc7dd226febc2e5b50f1f1269db9476e7bbf581b41a95227196de31bfcbe)
+2026-12-07T16:35:23.8701660Z - katago-b-5-0-1 (ID: 16080900626, Size: 2102, Expected Digest: sha256:ada9ff97293ca95732cb001077202f0604daee86c4aec1e863730be80ed96f47)
+2026-12-07T16:35:23.8703053Z - katago-b-4-3-2 (ID: 16080708580, Size: 2345, Expected Digest: sha256:36f3d40ff27e8839db14fdfed80c5a2f013bb52f24b9465863566d7c86261132)
+2026-12-07T16:35:23.8704312Z - katago-a-13 (ID: 16080620320, Size: 10738, Expected Digest: sha256:7ca4f992e57071b8e7344f66e04f1bd4ba1956f342d8c5e124a99678a8cae688)
+2026-12-07T16:35:23.8705443Z - katago-b-4-2-1 (ID: 16080448563, Size: 2334, Expected Digest: sha256:3c2cf0f879a98dc56d681f9f7321ca6dfe8dc035c18adf149401a393150a642d)
+2026-12-07T16:35:23.8706465Z - katago-b-5-2-1 (ID: 16080387014, Size: 2102, Expected Digest: sha256:a1fe5f0356551c0cdca4d9d433dbfef0cf735ecde988d5b296110bef66d39596)
+2026-12-07T16:35:23.8707446Z - katago-a-2 (ID: 16080366302, Size: 10794, Expected Digest: sha256:0460a95b9a1ec35746d89c1703a14c48bcd3f494276c6bff05963d7015bf0d9f)
+2026-12-07T16:35:23.8708721Z - katago-b-5-1-1 (ID: 16080303095, Size: 2102, Expected Digest: sha256:38f626e77a3f12ff41b02678b530834ba6f5ebecbdf44b94aafc8851a38f720f)
+2026-12-07T16:35:23.8710532Z - katago-a-4 (ID: 16080186338, Size: 10466, Expected Digest: sha256:e11e33edb84cc8b7f3425aabddd89e4dadfbd9ecf0ee1133af2924537a809974)
+2026-12-07T16:35:23.8711937Z - katago-b-5-0-2 (ID: 16080070806, Size: 2102, Expected Digest: sha256:af24c8f9e937c8850d049eee2a39fd9a389f456bd406ca5d55fa10bf07d46626)
+2026-12-07T16:35:23.8713608Z - katago-a-5 (ID: 16079991275, Size: 15658, Expected Digest: sha256:ed6d8a91fef09abbc33d3258041559d0368791bb5a6181657a0837319933f936)
+2026-12-07T16:35:23.8714909Z - katago-a-11 (ID: 16079962432, Size: 12094, Expected Digest: sha256:4eff9486e76dee953b7081b7a8c08e6ce1c465ec6592784501bc1d86052442f5)
+2026-12-07T16:35:23.8716411Z - katago-a-0 (ID: 16079777013, Size: 10214, Expected Digest: sha256:6b2e41cbdfed58e432f054601ded501db4e2e921dde0bb63f1ad7d73a75cc088)
+2026-12-07T16:35:23.8717861Z - katago-a-9 (ID: 16079766091, Size: 14780, Expected Digest: sha256:413718290c616b27db9a74831f1576691ad7c48faab5ea7c34922a6740295a10)
+2026-12-07T16:35:23.8719149Z - katago-a-8 (ID: 16079548883, Size: 11350, Expected Digest: sha256:66b7f19fe8fb713d5538f2d8b0ff5c26351c5ce9d054e28041301db0bed94c26)
+2026-12-07T16:35:23.8720431Z - katago-a-12 (ID: 16079363516, Size: 14218, Expected Digest: sha256:941e008af2b347cf1508c271e329a302bdcdd765eef04d9545603e82da7cb69b)
+2026-12-07T16:35:23.8721752Z - katago-a-7 (ID: 16079333748, Size: 11996, Expected Digest: sha256:e722f8322451dc4115364e48caf67c974a488804c1548142115d90b7d3c7cd23)
+2026-12-07T16:35:23.8723036Z - katago-a-1 (ID: 16078807572, Size: 10256, Expected Digest: sha256:f0f25810a5e2c3b69c9bbf9065798498998b36b8665eba426753c1620a161dd8)
+2026-12-07T16:35:23.8724320Z - katago-b-5-2-2 (ID: 16078559726, Size: 2102, Expected Digest: sha256:8303d6e68cc6bb1eeb6811514fb6df312d181cca63bad70b3a84a0c936801f2a)
+2026-12-07T16:35:23.8725606Z - katago-a-10 (ID: 16078358992, Size: 9304, Expected Digest: sha256:da0339bba263e0c15b5a1fede7be97129b33c19a10985b81c2a94570544ef4b4)
+2026-12-07T16:35:23.8726919Z - katago-a-6 (ID: 16078169829, Size: 12272, Expected Digest: sha256:6912d8ad1c5a4c37ff04be1ff9e032a8d1d545c211568ca92d9679e820688df9)
+2026-12-07T16:35:23.8727691Z - katago-a-3 (ID: 16077994906, Size: 13390, Expected Digest: sha256:59145808b9c0ee52ea5b3b3e0419fe33bc9c65a3b5fb97544e812f98527ade28)
+2026-12-07T16:35:23.8728478Z - katago-b-5-3-1 (ID: 16077739406, Size: 2102, Expected Digest: sha256:a978c99143d17302800179eae3f2029592b47adaa333bb6f9cf16ad8f2814f03)
+2026-12-07T16:35:24.4448345Z Redirecting to blob download url: https://productionresultssa4.blob.core.windows.net/actions-results/4ad680fd-3452-8206-b509-e464ed981068/workflow-job-run-1394cab2-f4c8-583b-84fc-135288ee5b2f/artifacts/424cc752c7fdb928707487ee6c090fc861073995520581cddc759efdaee76167.zip
+2026-12-07T16:35:24.4449448Z Starting download of artifact to: /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/roh
+2026-12-07T16:35:24.4466054Z Redirecting to blob download url: https://productionresultssa4.blob.core.windows.net/actions-results/4ad680fd-3452-8206-b509-e464ed981068/workflow-job-run-e669368f-705f-5f4d-9654-d993addd9cc3/artifacts/d554a8d9dab313be7420f6c4b38086d872c88cc2f57d08aaa275a677c565c838.zip
+2026-12-07T16:35:24.4467422Z Starting download of artifact to: /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/roh
+2026-12-07T16:35:24.4477230Z Redirecting to blob download url: https://productionresultssa4.blob.core.windows.net/actions-results/4ad680fd-3452-8206-b509-e464ed981068/workflow-job-run-d914396e-5fe1-5341-892e-be9f1f68ff95/artifacts/fb756a29254b472b56824cb79b8482c1244d470c4a541dd5f30e5be2a46598ba.zip
+2026-12-07T16:35:24.4478554Z Starting download of artifact to: /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/roh
+2026-12-07T16:35:24.4534896Z Redirecting to blob download url: https://productionresultssa4.blob.core.windows.net/actions-results/4ad680fd-3452-8206-b509-e464ed981068/workflow-job-run-e43edf0a-df71-5573-af3d-518c4f697e7b/artifacts/c21b5e05c1d5e5cd35e242633d7c1693854c6b330d11c60a6b2bb12a7e8cd6fd.zip
+2026-12-07T16:35:24.4536813Z Starting download of artifact to: /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/roh
+2026-12-07T16:35:24.4557956Z Redirecting to blob download url: https://productionresultssa4.blob.core.windows.net/actions-results/4ad680fd-3452-8206-b509-e464ed981068/workflow-job-run-78b50112-fe77-5507-a9a2-c8f584545ad2/artifacts/4119c160e330dee08733fb45bdd78efe2cd47706d4d8c87ae4af66076e9c157f.zip
+2026-12-07T16:35:24.4559986Z Starting download of artifact to: /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/roh
+2026-12-07T16:35:24.4693378Z Redirecting to blob download url: https://productionresultssa4.blob.core.windows.net/actions-results/4ad680fd-3452-8206-b509-e464ed981068/workflow-job-run-ece2b66d-6642-56eb-a267-d4b39eaa6be2/artifacts/7f84d903d67517f348a18778a28f0fec81ec0d532d2a4d0ea9d5a0ccc77e0f0d.zip
+2026-12-07T16:35:24.4695144Z Starting download of artifact to: /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/roh
+2026-12-07T16:35:24.4709837Z Redirecting to blob download url: https://productionresultssa4.blob.core.windows.net/actions-results/4ad680fd-3452-8206-b509-e464ed981068/workflow-job-run-2a44b44a-cbd5-5c80-9d71-4a032d52ece6/artifacts/1beb45112e097c1134f8483a009624daf154b942aae011b14768769dfea123fd.zip
+2026-12-07T16:35:24.4711002Z Starting download of artifact to: /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/roh
+2026-12-07T16:35:24.4722988Z Redirecting to blob download url: https://productionresultssa4.blob.core.windows.net/actions-results/4ad680fd-3452-8206-b509-e464ed981068/workflow-job-run-b8916a9e-4c01-5798-bdc3-fcd84db80cb4/artifacts/1dec72ec59df6507b4c6930e493a539626aff1726d9a5a8729940c3cfe6281c7.zip
+2026-12-07T16:35:24.4724143Z Starting download of artifact to: /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/roh
+2026-12-07T16:35:24.4727141Z Redirecting to blob download url: https://productionresultssa4.blob.core.windows.net/actions-results/4ad680fd-3452-8206-b509-e464ed981068/workflow-job-run-00aba3cc-1bd0-593a-a5ff-8954135260d9/artifacts/322426e6b38ee314d0b4cd3df6dbadf955ca4f0acda6d51034ef7ad9fabcef1a.zip
+2026-12-07T16:35:24.4728245Z Starting download of artifact to: /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/roh
+2026-12-07T16:35:24.4736742Z Redirecting to blob download url: https://productionresultssa4.blob.core.windows.net/actions-results/4ad680fd-3452-8206-b509-e464ed981068/workflow-job-run-e96de4f4-9c88-56a6-b360-06260bb77eb3/artifacts/416718054987d9bcf7315364cf17b9e91a57ea8389ed7dc4e4a631b2aba3f1e2.zip
+2026-12-07T16:35:24.4737914Z Starting download of artifact to: /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/roh
+2026-12-07T16:35:24.4758287Z Redirecting to blob download url: https://productionresultssa4.blob.core.windows.net/actions-results/4ad680fd-3452-8206-b509-e464ed981068/workflow-job-run-f022c7bf-90b6-5576-9827-b164097fdf06/artifacts/e5a106d10aa4494046c6ecaa31c68f8f4a51b2408a471dc9f238810a0bff1d20.zip
+2026-12-07T16:35:24.4760216Z Starting download of artifact to: /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/roh
+2026-12-07T16:35:24.4780807Z Redirecting to blob download url: https://productionresultssa4.blob.core.windows.net/actions-results/4ad680fd-3452-8206-b509-e464ed981068/workflow-job-run-643226db-7261-5545-8076-661bc6491766/artifacts/677c8b86e29039ff0bb67b9c91bb257da58faa77a08b393831951e823c543d8b.zip
+2026-12-07T16:35:24.4782142Z Starting download of artifact to: /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/roh
+2026-12-07T16:35:24.4850464Z Redirecting to blob download url: https://productionresultssa4.blob.core.windows.net/actions-results/4ad680fd-3452-8206-b509-e464ed981068/workflow-job-run-18182645-b0c1-5ba7-8db9-b224691fbe3f/artifacts/3b6fb03d6d99b5153868e786d24baaf491d2fdd86bbd1142cbaef7ad27befec9.zip
+2026-12-07T16:35:24.4852362Z Starting download of artifact to: /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/roh
+2026-12-07T16:35:24.4867296Z Redirecting to blob download url: https://productionresultssa4.blob.core.windows.net/actions-results/4ad680fd-3452-8206-b509-e464ed981068/workflow-job-run-f32f3ef3-c2bc-531c-a17f-384f52c1d0db/artifacts/1cf46ec5cb0e1502012c202099af948cf290884e8237fb8cbf20e819616bccf0.zip
+2026-12-07T16:35:24.4869613Z Starting download of artifact to: /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/roh
+2026-12-07T16:35:24.4886465Z Redirecting to blob download url: https://productionresultssa4.blob.core.windows.net/actions-results/4ad680fd-3452-8206-b509-e464ed981068/workflow-job-run-7df94133-e5c0-54c5-a827-16d2ba88bab5/artifacts/a3d0d9679c745275bdb5b57b11ad20a1d9724cbb0b7370b10ddd74b68e9bc5ec.zip
+2026-12-07T16:35:24.4888804Z Starting download of artifact to: /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/roh
+2026-12-07T16:35:24.4906522Z Redirecting to blob download url: https://productionresultssa4.blob.core.windows.net/actions-results/4ad680fd-3452-8206-b509-e464ed981068/workflow-job-run-3ddb8013-a57b-5b8f-9b79-f3c3b8878a81/artifacts/fbc83a05e4113a6b6d4423e206fb2b3401569ad3ce485a18793e19edd0c85e30.zip
+2026-12-07T16:35:24.4907821Z Starting download of artifact to: /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/roh
+2026-12-07T16:35:24.4913749Z Redirecting to blob download url: https://productionresultssa4.blob.core.windows.net/actions-results/4ad680fd-3452-8206-b509-e464ed981068/workflow-job-run-aa9498e2-9086-5025-a5bc-9d84fd616b2c/artifacts/4e5aa472f08390661ab907c67fc21a360f9fb06df4cb9dddc017ee263f6f87db.zip
+2026-12-07T16:35:24.4914924Z Starting download of artifact to: /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/roh
+2026-12-07T16:35:24.4937733Z Redirecting to blob download url: https://productionresultssa4.blob.core.windows.net/actions-results/4ad680fd-3452-8206-b509-e464ed981068/workflow-job-run-d3eae2dc-4125-5a35-a30f-e7a5075f95e6/artifacts/10bb664bfe4207c2c8024763148da679a62da080f52a8026a061234b48c7dc4e.zip
+2026-12-07T16:35:24.4939840Z Starting download of artifact to: /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/roh
+2026-12-07T16:35:24.4945636Z Redirecting to blob download url: https://productionresultssa4.blob.core.windows.net/actions-results/4ad680fd-3452-8206-b509-e464ed981068/workflow-job-run-95833db4-9ac6-5c34-99fb-c3731b8365fc/artifacts/eba51a54e55f84bad85885f787fe64445ba1c01cc0eb3bb9ae2930a521bdad59.zip
+2026-12-07T16:35:24.4948118Z Starting download of artifact to: /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/roh
+2026-12-07T16:35:24.4974594Z Redirecting to blob download url: https://productionresultssa4.blob.core.windows.net/actions-results/4ad680fd-3452-8206-b509-e464ed981068/workflow-job-run-ee4760b9-92a0-5d1a-94e0-8c77baf4ca5b/artifacts/1358eadd3769a4ea46295f36a2a42db4b6845805c080596ffbbd9ab0f6a11135.zip
+2026-12-07T16:35:24.4975824Z Starting download of artifact to: /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/roh
+2026-12-07T16:35:24.4983660Z Redirecting to blob download url: https://productionresultssa4.blob.core.windows.net/actions-results/4ad680fd-3452-8206-b509-e464ed981068/workflow-job-run-daa985f4-7383-5fa2-9b43-387c4afc9389/artifacts/724690f935d3320905b7fe5989ed3ef6f465b85dbc4fd04a5c6f147916c5eec7.zip
+2026-12-07T16:35:24.4985084Z Starting download of artifact to: /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/roh
+2026-12-07T16:35:24.4999733Z Redirecting to blob download url: https://productionresultssa4.blob.core.windows.net/actions-results/4ad680fd-3452-8206-b509-e464ed981068/workflow-job-run-84b03c31-06ad-5b39-b3cb-ae8052f26c40/artifacts/5bb7c20f992cd3bc478ae9dc5dfa18b64092c00d67f830fd5ef783672abb4e91.zip
+2026-12-07T16:35:24.5001834Z Starting download of artifact to: /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/roh
+2026-12-07T16:35:24.5080266Z Redirecting to blob download url: https://productionresultssa4.blob.core.windows.net/actions-results/4ad680fd-3452-8206-b509-e464ed981068/workflow-job-run-123c7e63-0ea8-53bd-8b38-88a6699e9358/artifacts/2b50d2f03bb749a01d229e40f3ce71ddfa833b461add16374074ddc5a4661379.zip
+2026-12-07T16:35:24.5082362Z Starting download of artifact to: /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/roh
+2026-12-07T16:35:24.5160799Z Redirecting to blob download url: https://productionresultssa4.blob.core.windows.net/actions-results/4ad680fd-3452-8206-b509-e464ed981068/workflow-job-run-d2f9b57f-f3d2-56fb-9ad7-2d89414cdd38/artifacts/f79eb8cbd3fc9721290b2e63c724ebcc0adb2e884e267e429bc90f7686f13c3c.zip
+2026-12-07T16:35:24.5162066Z Starting download of artifact to: /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/roh
+2026-12-07T16:35:24.5171269Z Redirecting to blob download url: https://productionresultssa4.blob.core.windows.net/actions-results/4ad680fd-3452-8206-b509-e464ed981068/workflow-job-run-05b9e7cc-699d-516b-9a75-f4f237bb3643/artifacts/9e7a371e8a3cd69b77c3626d60318acbcead1d8dd232fe34142411106ade033c.zip
+2026-12-07T16:35:24.5173466Z Starting download of artifact to: /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/roh
+2026-12-07T16:35:24.5208076Z Redirecting to blob download url: https://productionresultssa4.blob.core.windows.net/actions-results/4ad680fd-3452-8206-b509-e464ed981068/workflow-job-run-da6725b9-505b-5dae-a07d-3575e73de363/artifacts/d053a78d87fe2fa9d827173f2f071f501f02c30a9dd6e98097fc2a096461143d.zip
+2026-12-07T16:35:24.5209899Z Starting download of artifact to: /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/roh
+2026-12-07T16:35:24.5213218Z Redirecting to blob download url: https://productionresultssa4.blob.core.windows.net/actions-results/4ad680fd-3452-8206-b509-e464ed981068/workflow-job-run-843bd88c-32d7-5b8f-9b51-ee2878d054f7/artifacts/8d535116ddcb16c57748d1e0b1c28527f4c5bea5509263cb78a8bb46f4591055.zip
+2026-12-07T16:35:24.5214447Z Starting download of artifact to: /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/roh
+2026-12-07T16:35:24.5445412Z Redirecting to blob download url: https://productionresultssa4.blob.core.windows.net/actions-results/4ad680fd-3452-8206-b509-e464ed981068/workflow-job-run-41440986-478a-56c4-bb69-1c9ae35b2e58/artifacts/24b9450682829ae4eced1a5ddf4a7e27160a6fc6dd9a4f217e0953edb1a73d44.zip
+2026-12-07T16:35:24.5447667Z Starting download of artifact to: /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/roh
+2026-12-07T16:35:24.5624464Z Redirecting to blob download url: https://productionresultssa4.blob.core.windows.net/actions-results/4ad680fd-3452-8206-b509-e464ed981068/workflow-job-run-6325fa96-55fe-5209-8d53-8ccd09e14eb7/artifacts/c6a2fff0227a0054471f274cb7d3eb7c445abf83188b5746e080ee76891e407a.zip
+2026-12-07T16:35:24.5626831Z Starting download of artifact to: /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/roh
+2026-12-07T16:35:24.5926808Z Redirecting to blob download url: https://productionresultssa4.blob.core.windows.net/actions-results/4ad680fd-3452-8206-b509-e464ed981068/workflow-job-run-c4f10934-17d0-5707-9a7d-50ba3d7b5778/artifacts/a80f9c3520dace233fb50847d93443108d0bcbfe618c8ffd930d5593fddd5f2d.zip
+2026-12-07T16:35:24.5928853Z Starting download of artifact to: /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/roh
+2026-12-07T16:35:24.7111261Z (node:2156) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-07T16:35:24.7113363Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-07T16:35:24.7218741Z SHA256 digest of downloaded artifact is af24c8f9e937c8850d049eee2a39fd9a389f456bd406ca5d55fa10bf07d46626
+2026-12-07T16:35:24.7219870Z Artifact download completed successfully.
+2026-12-07T16:35:24.7222918Z SHA256 digest of downloaded artifact is 6912d8ad1c5a4c37ff04be1ff9e032a8d1d545c211568ca92d9679e820688df9
+2026-12-07T16:35:24.7224016Z Artifact download completed successfully.
+2026-12-07T16:35:24.7227167Z SHA256 digest of downloaded artifact is 941e008af2b347cf1508c271e329a302bdcdd765eef04d9545603e82da7cb69b
+2026-12-07T16:35:24.7228180Z Artifact download completed successfully.
+2026-12-07T16:35:24.7229061Z SHA256 digest of downloaded artifact is be66bc7dd226febc2e5b50f1f1269db9476e7bbf581b41a95227196de31bfcbe
+2026-12-07T16:35:24.7229654Z Artifact download completed successfully.
+2026-12-07T16:35:24.7230301Z SHA256 digest of downloaded artifact is 38b6bcda50d61ddff2fb071e1e06b13fb7412c51cfb357c54ee57a640be7e9b1
+2026-12-07T16:35:24.7230877Z Artifact download completed successfully.
+2026-12-07T16:35:24.7287130Z SHA256 digest of downloaded artifact is 3c2cf0f879a98dc56d681f9f7321ca6dfe8dc035c18adf149401a393150a642d
+2026-12-07T16:35:24.7287832Z Artifact download completed successfully.
+2026-12-07T16:35:24.7373375Z SHA256 digest of downloaded artifact is a978c99143d17302800179eae3f2029592b47adaa333bb6f9cf16ad8f2814f03
+2026-12-07T16:35:24.7374294Z Artifact download completed successfully.
+2026-12-07T16:35:24.7377944Z SHA256 digest of downloaded artifact is 8e9647a6e72b279ebd29985f27ef76f2c3c26496b0011319b4278076222f3226
+2026-12-07T16:35:24.7378963Z Artifact download completed successfully.
+2026-12-07T16:35:24.7380064Z SHA256 digest of downloaded artifact is 413718290c616b27db9a74831f1576691ad7c48faab5ea7c34922a6740295a10
+2026-12-07T16:35:24.7380680Z Artifact download completed successfully.
+2026-12-07T16:35:24.7480555Z SHA256 digest of downloaded artifact is a1fe5f0356551c0cdca4d9d433dbfef0cf735ecde988d5b296110bef66d39596
+2026-12-07T16:35:24.7585767Z Artifact download completed successfully.
+2026-12-07T16:35:24.7587237Z SHA256 digest of downloaded artifact is 323b873d939305500434e3934072c412de8737c18619fa8350d480bb3164d1f7
+2026-12-07T16:35:24.7588030Z Artifact download completed successfully.
+2026-12-07T16:35:24.7588716Z SHA256 digest of downloaded artifact is 4eff9486e76dee953b7081b7a8c08e6ce1c465ec6592784501bc1d86052442f5
+2026-12-07T16:35:24.7589336Z Artifact download completed successfully.
+2026-12-07T16:35:24.7589991Z SHA256 digest of downloaded artifact is 670267fe2074927dad8bb2fca38586c2443b1f87573ec36aa36a48a6bd6560c6
+2026-12-07T16:35:24.7590568Z Artifact download completed successfully.
+2026-12-07T16:35:24.7613911Z SHA256 digest of downloaded artifact is e722f8322451dc4115364e48caf67c974a488804c1548142115d90b7d3c7cd23
+2026-12-07T16:35:24.7614757Z Artifact download completed successfully.
+2026-12-07T16:35:24.7631043Z SHA256 digest of downloaded artifact is e11e33edb84cc8b7f3425aabddd89e4dadfbd9ecf0ee1133af2924537a809974
+2026-12-07T16:35:24.7631946Z Artifact download completed successfully.
+2026-12-07T16:35:24.7632637Z SHA256 digest of downloaded artifact is 8303d6e68cc6bb1eeb6811514fb6df312d181cca63bad70b3a84a0c936801f2a
+2026-12-07T16:35:24.7633226Z Artifact download completed successfully.
+2026-12-07T16:35:24.7645790Z SHA256 digest of downloaded artifact is 4457f3b3b80b8b7310f0335497d5ab7fe22bb32976cd3e0590d23cc78facdbee
+2026-12-07T16:35:24.7646935Z Artifact download completed successfully.
+2026-12-07T16:35:24.7654908Z SHA256 digest of downloaded artifact is da0339bba263e0c15b5a1fede7be97129b33c19a10985b81c2a94570544ef4b4
+2026-12-07T16:35:24.7655841Z Artifact download completed successfully.
+2026-12-07T16:35:24.7657054Z SHA256 digest of downloaded artifact is 0460a95b9a1ec35746d89c1703a14c48bcd3f494276c6bff05963d7015bf0d9f
+2026-12-07T16:35:24.7657718Z Artifact download completed successfully.
+2026-12-07T16:35:24.7660178Z SHA256 digest of downloaded artifact is 485b4decc80e6a02efba538e9c5f7043616f601430b8b2f259f980cf973a635d
+2026-12-07T16:35:24.7660945Z Artifact download completed successfully.
+2026-12-07T16:35:24.7661623Z SHA256 digest of downloaded artifact is ed6d8a91fef09abbc33d3258041559d0368791bb5a6181657a0837319933f936
+2026-12-07T16:35:24.7662203Z Artifact download completed successfully.
+2026-12-07T16:35:24.7686063Z SHA256 digest of downloaded artifact is 38f626e77a3f12ff41b02678b530834ba6f5ebecbdf44b94aafc8851a38f720f
+2026-12-07T16:35:24.7686834Z Artifact download completed successfully.
+2026-12-07T16:35:24.7687503Z SHA256 digest of downloaded artifact is f0f25810a5e2c3b69c9bbf9065798498998b36b8665eba426753c1620a161dd8
+2026-12-07T16:35:24.7688105Z Artifact download completed successfully.
+2026-12-07T16:35:24.7746069Z SHA256 digest of downloaded artifact is 7ca4f992e57071b8e7344f66e04f1bd4ba1956f342d8c5e124a99678a8cae688
+2026-12-07T16:35:24.7746800Z Artifact download completed successfully.
+2026-12-07T16:35:24.7777249Z SHA256 digest of downloaded artifact is ada9ff97293ca95732cb001077202f0604daee86c4aec1e863730be80ed96f47
+2026-12-07T16:35:24.7777935Z Artifact download completed successfully.
+2026-12-07T16:35:24.7881995Z SHA256 digest of downloaded artifact is 36f3d40ff27e8839db14fdfed80c5a2f013bb52f24b9465863566d7c86261132
+2026-12-07T16:35:24.7882666Z Artifact download completed successfully.
+2026-12-07T16:35:24.8034020Z SHA256 digest of downloaded artifact is 6de33e03dfa097b388e0802fefe2bc048f9573101f40c3eb09e04d9dfc6b294e
+2026-12-07T16:35:24.8035353Z Artifact download completed successfully.
+2026-12-07T16:35:24.8078354Z SHA256 digest of downloaded artifact is 6b2e41cbdfed58e432f054601ded501db4e2e921dde0bb63f1ad7d73a75cc088
+2026-12-07T16:35:24.8079002Z Artifact download completed successfully.
+2026-12-07T16:35:24.8279082Z SHA256 digest of downloaded artifact is 59145808b9c0ee52ea5b3b3e0419fe33bc9c65a3b5fb97544e812f98527ade28
+2026-12-07T16:35:24.8279735Z Artifact download completed successfully.
+2026-12-07T16:35:24.8655337Z SHA256 digest of downloaded artifact is 66b7f19fe8fb713d5538f2d8b0ff5c26351c5ce9d054e28041301db0bed94c26
+2026-12-07T16:35:24.8656205Z Artifact download completed successfully.
+2026-12-07T16:35:24.8656668Z Total of 30 artifact(s) downloaded
+2026-12-07T16:35:24.8660753Z Download artifact has finished successfully
+2026-12-07T16:35:24.8803024Z ##[group]Run status=0
+2026-12-07T16:35:24.8803479Z [36;1mstatus=0[0m
+2026-12-07T16:35:24.8803882Z [36;1mmkdir -p roh ergebnisse[0m
+2026-12-07T16:35:24.8804519Z [36;1mif [ -z "$NETZ_DATEI" ] || [ -z "$NETZ_SHA" ]; then echo "Netz nicht festgelegt" > ergebnisse/bericht.md; status=1; else[0m
+2026-12-07T16:35:24.8805390Z [36;1m  node auswertung/zaehlung-katago/lauf.js bericht --roh roh --aus ergebnisse --commit "$GITHUB_SHA" --netz "$NETZ_DATEI ($NETZ_SHA)" || status=$?[0m
+2026-12-07T16:35:24.8806451Z [36;1mfi[0m
+2026-12-07T16:35:24.8806922Z [36;1mcurl -fsSL "$LIZENZ_URL" -o ergebnisse/network_license.html.txt || status=1[0m
+2026-12-07T16:35:24.8807489Z [36;1mcurl -fsSL "$NETZE_URL" -o ergebnisse/networks.html.txt || status=1[0m
+2026-12-07T16:35:24.8808133Z [36;1m(cd ergebnisse && sha256sum network_license.html.txt networks.html.txt > seiten-sha256.txt) || status=1[0m
+2026-12-07T16:35:24.8808710Z [36;1mtar -czf ergebnisse/rohdaten.tar.gz roh[0m
+2026-12-07T16:35:24.8809182Z [36;1mecho "status=$status" >> "$GITHUB_OUTPUT"[0m
+2026-12-07T16:35:24.8855215Z shell: /usr/bin/bash -e {0}
+2026-12-07T16:35:24.8855592Z env:
+2026-12-07T16:35:24.8856452Z   KATAGO_URL: https://github.com/lightvector/KataGo/releases/download/v1.18.1/katago-v1.18.1-eigenavx2-linux-x64.zip
+2026-12-07T16:35:24.8857207Z   KATAGO_ZIP_SHA: 33e79780dbe3bf6ee859e16f64952cdfc90f7210c8f71ad978ffcba85ad20d79
+2026-12-07T16:35:24.8857796Z   KATAGO_SHA: 05c3450274bb8008e57e3011a7c80eb6e370ea395d29ab49c400bda9473766b1
+2026-12-07T16:35:24.8858329Z   LIZENZ_URL: https://katagotraining.org/network_license/
+2026-12-07T16:35:24.8858779Z   NETZE_URL: https://katagotraining.org/networks/
+2026-12-07T16:35:24.8859248Z   NETZ_DATEI: kata1-b18c384nbt-s9996604416-d4316597426.bin.gz
+2026-12-07T16:35:24.8859881Z   NETZ_URL: https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-b18c384nbt-s9996604416-d4316597426.bin.gz
+2026-12-07T16:35:24.8860567Z   NETZ_SHA: 9d7a6afed8ff5b74894727e156f04f0cd36060a24824892008fbb6e0cba51f1d
+2026-12-07T16:35:24.8861020Z ##[endgroup]
+2026-12-07T16:35:24.9505705Z # KataGo als dritte Engine an den strittigen Regionen
+2026-12-07T16:35:24.9508521Z 
+2026-12-07T16:35:24.9509555Z Vorabfestlegung: docs/zaehlung-katago-vorabfestlegung.md. Drei Programmurteile nebeneinander, keine Mehrheitsentscheidung.
+2026-12-07T16:35:24.9511497Z Commit b42a2a12306fa597dbde5f7b1afe4c97d57f7d1a. Netz kata1-b18c384nbt-s9996604416-d4316597426.bin.gz (9d7a6afed8ff5b74894727e156f04f0cd36060a24824892008fbb6e0cba51f1d).
+2026-12-07T16:35:24.9512518Z 
+2026-12-07T16:35:24.9513064Z **Gültig.**
+2026-12-07T16:35:24.9513323Z 
+2026-12-07T16:35:24.9513622Z ## F1 Status der strittigen Steine
+2026-12-07T16:35:24.9513971Z 
+2026-12-07T16:35:24.9514470Z | Einheit | Stein | Farbe | GNU Go | Fuego | KataGo | Besitz (Schwarz +) | Vermerk |
+2026-12-07T16:35:24.9515299Z |---|---|---|---|---|---|---:|---|
+2026-12-07T16:35:24.9516193Z | 41\|312 | A18 | S | tot | lebend | tot | -0.9247 | wie GNU Go |
+2026-12-07T16:35:24.9516812Z | 212\|337 | S4 | S | lebend | tot | tot | -0.9734 | wie Fuego |
+2026-12-07T16:35:24.9517337Z | 212\|337 | T4 | S | lebend | tot | tot | -0.9853 | wie Fuego |
+2026-12-07T16:35:24.9518113Z | 212\|337 | S3 | S | lebend | tot | tot | -0.987 | wie Fuego |
+2026-12-07T16:35:24.9518637Z | 212\|337 | T2 | S | lebend | tot | tot | -0.9892 | wie Fuego |
+2026-12-07T16:35:24.9518898Z 
+2026-12-07T16:35:24.9519237Z ## F2 Zählung nach §4 mit KataGos Tot-Liste
+2026-12-07T16:35:24.9519504Z 
+2026-12-07T16:35:24.9519928Z | Einheit | Lage | Punkte | Rand | KataGo = App | KataGo = Fuego | Tot-Status anders als GNU Go | anders als Fuego |
+2026-12-07T16:35:24.9520507Z |---|---|---:|---|---|---|---|---|
+2026-12-07T16:35:24.9520995Z | 26\|335 | anfang | 8 | W | ja | ja | – | – |
+2026-12-07T16:35:24.9521488Z | 286\|311 | anfang | 17 | SW | ja | ja | – | – |
+2026-12-07T16:35:24.9521973Z | 286\|311 | anfang | 3 | SW | ja | ja | – | – |
+2026-12-07T16:35:24.9522464Z | 132\|301 | anfang | 6 | SW | ja | ja | – | – |
+2026-12-07T16:35:24.9523279Z | 132\|301 | anfang | 9 | SW | ja | ja | – | – |
+2026-12-07T16:35:24.9524032Z | 73\|298 | anfang | 11 | S | ja | ja | – | – |
+2026-12-07T16:35:24.9524769Z | 41\|312 | anfang | 8 | SW | ja | nein | – | A18 |
+2026-12-07T16:35:24.9525520Z | 41\|312 | anfang | 29 | SW | ja | ja | – | – |
+2026-12-07T16:35:24.9526442Z | 212\|337 | ende | 1 | S | nein | ja | S3 S4 T4 T2 | – |
+2026-12-07T16:35:24.9527157Z | 142\|337 | anfang | 2 | W | ja | ja | – | – |
+2026-12-07T16:35:24.9527863Z | 142\|337 | anfang | 1 | S | ja | ja | – | – |
+2026-12-07T16:35:24.9528553Z | 226\|329 | anfang | 1 | S | ja | ja | – | – |
+2026-12-07T16:35:24.9529254Z | 226\|329 | anfang | 4 | SW | ja | ja | – | – |
+2026-12-07T16:35:24.9529938Z | 144\|321 | anfang | 1 | S | ja | ja | – | – |
+2026-12-07T16:35:24.9530639Z | 197\|294 | anfang | 1 | S | ja | ja | – | – |
+2026-12-07T16:35:24.9531336Z | 243\|300 | anfang | 5 | SW | ja | ja | – | – |
+2026-12-07T16:35:24.9532054Z | 245\|318 | anfang | 3 | SW | ja | ja | – | – |
+2026-12-07T16:35:24.9532781Z | 206\|341 | anfang | 5 | SW | ja | ja | – | – |
+2026-12-07T16:35:24.9533472Z | 360\|335 | anfang | 8 | W | ja | ja | – | – |
+2026-12-07T16:35:24.9533836Z 
+2026-12-07T16:35:24.9534340Z - beide Randfarben: 10 Regionen; KataGo = App in 10, KataGo = Fuego in 9
+2026-12-07T16:35:24.9534963Z 
+2026-12-07T16:35:24.9535430Z - eine Randfarbe: 9 Regionen; KataGo = App in 8, KataGo = Fuego in 9
+2026-12-07T16:35:24.9536004Z 
+2026-12-07T16:35:24.9536253Z ## F3 Fortsetzung (Stufe B)
+2026-12-07T16:35:24.9536564Z 
+2026-12-07T16:35:24.9537174Z | Einheit | Punkte | Kategorie | Grund / Vermerk | wie Fuego | Halbzüge je Seed |
+2026-12-07T16:35:24.9537933Z |---|---:|---|---|---|---|
+2026-12-07T16:35:24.9538664Z | 41\|312 | 8 | N | App ungleich, GNU Go ungleich | nein | 14, 12, 12, 14 |
+2026-12-07T16:35:24.9539537Z | 41\|312 | 29 | N | App ungleich, GNU Go ungleich | ja | 14, 12, 12, 14 |
+2026-12-07T16:35:24.9540257Z | 212\|337 | 1 | K |  | ja | 2, 2, 2, 2 |
+2026-12-07T16:35:24.9540590Z 
+2026-12-07T16:35:24.9541343Z „!“ = Zuggrenze erreicht. Seki zählt in F1 gegenüber den Tot-Listen von GNU Go und Fuego als lebend.
+2026-12-07T16:35:24.9541946Z 
+2026-12-07T16:35:26.2091137Z ##[group]Run set -euo pipefail
+2026-12-07T16:35:26.2091633Z [36;1mset -euo pipefail[0m
+2026-12-07T16:35:26.2092080Z [36;1mzweig="ergebnisse/zaehlung-katago-lauf${LAUF}"[0m
+2026-12-07T16:35:26.2092567Z [36;1mziel="docs/daten/zaehlung-katago/lauf${LAUF}"[0m
+2026-12-07T16:35:26.2093024Z [36;1mgit config user.name "github-actions[bot]"[0m
+2026-12-07T16:35:26.2093546Z [36;1mgit config user.email "41898282+github-actions[bot]@users.noreply.github.com"[0m
+2026-12-07T16:35:26.2094055Z [36;1mgit checkout -b "$zweig"[0m
+2026-12-07T16:35:26.2094441Z [36;1mmkdir -p "$ziel"[0m
+2026-12-07T16:35:26.2094826Z [36;1mcp -r ergebnisse/. "$ziel/"[0m
+2026-12-07T16:35:26.2095760Z [36;1mgit add "$ziel"[0m
+2026-12-07T16:35:26.2096918Z [36;1mgit commit -q -m "Zählung KataGo: Ergebnisse von Lauf ${LAUF}" -m "Workflow-Lauf ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${LAUF_ID}"[0m
+2026-12-07T16:35:26.2097993Z [36;1mgit push origin "$zweig"[0m
+2026-12-07T16:35:26.2098939Z [36;1mecho "Ergebnisse auf Branch \`$zweig\` unter \`$ziel\`" >> "$GITHUB_STEP_SUMMARY"[0m
+2026-12-07T16:35:26.2110460Z [36;1m[ -f ergebnisse/bericht.md ] && cat ergebnisse/bericht.md >> "$GITHUB_STEP_SUMMARY"[0m
+2026-12-07T16:35:26.2149271Z shell: /usr/bin/bash -e {0}
+2026-12-07T16:35:26.2149659Z env:
+2026-12-07T16:35:26.2150233Z   KATAGO_URL: https://github.com/lightvector/KataGo/releases/download/v1.18.1/katago-v1.18.1-eigenavx2-linux-x64.zip
+2026-12-07T16:35:26.2150958Z   KATAGO_ZIP_SHA: 33e79780dbe3bf6ee859e16f64952cdfc90f7210c8f71ad978ffcba85ad20d79
+2026-12-07T16:35:26.2151559Z   KATAGO_SHA: 05c3450274bb8008e57e3011a7c80eb6e370ea395d29ab49c400bda9473766b1
+2026-12-07T16:35:26.2152091Z   LIZENZ_URL: https://katagotraining.org/network_license/
+2026-12-07T16:35:26.2152547Z   NETZE_URL: https://katagotraining.org/networks/
+2026-12-07T16:35:26.2153031Z   NETZ_DATEI: kata1-b18c384nbt-s9996604416-d4316597426.bin.gz
+2026-12-07T16:35:26.2153695Z   NETZ_URL: https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-b18c384nbt-s9996604416-d4316597426.bin.gz
+2026-12-07T16:35:26.2154407Z   NETZ_SHA: 9d7a6afed8ff5b74894727e156f04f0cd36060a24824892008fbb6e0cba51f1d
+2026-12-07T16:35:26.2154896Z   LAUF: 3
+2026-12-07T16:35:26.2155217Z   LAUF_ID: 47793883745
+2026-12-07T16:35:26.2155560Z ##[endgroup]
+2026-12-07T16:35:26.2271911Z Switched to a new branch 'ergebnisse/zaehlung-katago-lauf3'
+2026-12-07T16:35:27.0570730Z To https://github.com/Hazeberry/Go-html-Game-MoE
+2026-12-07T16:35:27.0571757Z  ! [rejected]        ergebnisse/zaehlung-katago-lauf3 -> ergebnisse/zaehlung-katago-lauf3 (fetch first)
+2026-12-07T16:35:27.0572799Z error: failed to push some refs to 'https://github.com/Hazeberry/Go-html-Game-MoE'
+2026-12-07T16:35:27.0577185Z hint: Updates were rejected because the remote contains work that you do not
+2026-12-07T16:35:27.0578175Z hint: have locally. This is usually caused by another repository pushing to
+2026-12-07T16:35:27.0579101Z hint: the same ref. If you want to integrate the remote changes, use
+2026-12-07T16:35:27.0579797Z hint: 'git pull' before pushing again.
+2026-12-07T16:35:27.0580356Z hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+2026-12-07T16:35:27.0592782Z ##[error]Process completed with exit code 1.
+2026-12-07T16:35:27.0709751Z Post job cleanup.
+2026-12-07T16:35:27.1450285Z [command]/usr/bin/git version
+2026-12-07T16:35:27.1492263Z git version 2.56.1
+2026-12-07T16:35:27.1523015Z Temporarily overriding HOME='/home/runner/work/_temp/c6b67985-10d7-4c9e-ba8b-3ac479f6028e' before making global git config changes
+2026-12-07T16:35:27.1524468Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-07T16:35:27.1527974Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE
+2026-12-07T16:35:27.1564163Z Removing SSH command configuration
+2026-12-07T16:35:27.1570844Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-07T16:35:27.1610107Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-07T16:35:27.1864479Z Removing HTTP extra header
+2026-12-07T16:35:27.1869900Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-07T16:35:27.1909099Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-07T16:35:27.2142825Z Removing includeIf entries pointing to credentials config files
+2026-12-07T16:35:27.2149156Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-07T16:35:27.2218304Z includeif.gitdir:/home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/.git.path
+2026-12-07T16:35:27.2219794Z includeif.gitdir:/home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/.git/worktrees/*.path
+2026-12-07T16:35:27.2221031Z includeif.gitdir:/github/workspace/.git.path
+2026-12-07T16:35:27.2222430Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-07T16:35:27.2228203Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/.git.path
+2026-12-07T16:35:27.2267970Z /home/runner/work/_temp/git-credentials-c3c526a1-a13f-4d43-86bd-b5060563349b.config
+2026-12-07T16:35:27.2278737Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-c3c526a1\-a13f\-4d43\-86bd\-b5060563349b\.config
+2026-12-07T16:35:27.2339594Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/.git/worktrees/*.path
+2026-12-07T16:35:27.2375412Z /home/runner/work/_temp/git-credentials-c3c526a1-a13f-4d43-86bd-b5060563349b.config
+2026-12-07T16:35:27.2384896Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-c3c526a1\-a13f\-4d43\-86bd\-b5060563349b\.config
+2026-12-07T16:35:27.2428513Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-07T16:35:27.2460278Z /github/runner_temp/git-credentials-c3c526a1-a13f-4d43-86bd-b5060563349b.config
+2026-12-07T16:35:27.2468494Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-c3c526a1\-a13f\-4d43\-86bd\-b5060563349b\.config
+2026-12-07T16:35:27.2511139Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-07T16:35:27.2542246Z /github/runner_temp/git-credentials-c3c526a1-a13f-4d43-86bd-b5060563349b.config
+2026-12-07T16:35:27.2549414Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-c3c526a1\-a13f\-4d43\-86bd\-b5060563349b\.config
+2026-12-07T16:35:27.2592428Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-07T16:35:27.2827766Z Removing credentials config '/home/runner/work/_temp/git-credentials-c3c526a1-a13f-4d43-86bd-b5060563349b.config'
+2026-12-07T16:35:27.2970679Z Cleaning up orphan processes

@@ -326,3 +326,64 @@ weiter: `lauf.js bericht --verfahren alt` (Standard ist `neu`), und die Sicherun
 Artefaktnamen (16 Stufe-B-Artefakte: alt, 8: neu). Gesichert ist Versuch 2 auf `ergebnisse/zaehlung-katago-lauf3-v2`.
 
 **Nicht Teil dieses Nachtrags:** ein neuer Messlauf (braucht ein eigenes Go) und Ergebnis-PRs zu Lauf 3 und zur Diagnose.
+
+
+## Nachtrag: Ergebnis Lauf 3 (08.12.2026)
+
+**Lauf.** Actions-Lauf 47793883745 (Lauf 3) auf `main` `b42a2a12`, Netz `kata1-b18c384nbt-s9996604416-d4316597426` (SHA-256
+`9d7a6afed8ff5b74894727e156f04f0cd36060a24824892008fbb6e0cba51f1d`), 1000 Visits. Der Lauf wurde zweimal ausgeführt (Versuch 1 und
+Versuch 2, beide von Hazeberry gestartet). Beide Versuche liefen nach dem **damaligen** Verfahren: die beiden Durchläufe eines Seeds
+in Stufe B in getrennten Jobs. Das Verfahren wurde danach geändert (Nachtrag „Verfahren der Doppelläufe“); **Lauf 3 behält sein
+damaliges Urteil.**
+
+**Archivierte Urteile, getrennt je Versuch:**
+
+| Versuch | Zeit (UTC, 07.12.2026) | Urteil | Grund | Ablage |
+|---|---|---|---|---|
+| 1 | 09:49 bis 10:17 | **KEIN URTEIL** | Stufe B, Stellung 4 (41\|312), Seed 2: Zugfolgen ungleich (§6 Nr. 3) | `docs/daten/zaehlung-katago/lauf3/` |
+| 2 | 16:08 bis 16:35 | **Gültig** nach dem damaligen Verfahren | alle Prüfungen nach §6 erfüllt | `docs/daten/zaehlung-katago/lauf3-v2/` |
+
+- **Versuch 1** (`lauf3/`): Bericht, `katago.json`, Rohdaten, abgelegte Lizenzseite und Netzübersicht. Sein Bericht ist ungültig; aus seinen
+  Tabellen wird nichts abgeleitet. Metadaten und Joblogs von Versuch 1 sind nicht gesichert, seine Artefakte wurden durch Versuch 2
+  überschrieben; Cloud und Region der beiden Jobs von Seed 2 (AWS, us-east-1 und Azure, southcentralus) stammen aus den Joblogs, die
+  noch abrufbar sind (Diagnose-Doc §1).
+- **Versuch 2** (`lauf3-v2/`): Sicherung (Actions 47962802042, `sicherung.md`) mit Metadaten (Run-ID, Versuch, Jobs mit Runner, Cloud
+  und Region), allen Joblogs, den 30 Artefakten mit geprüfter SHA-256 als `rohdaten.tar.gz` und dem neu erzeugten Bericht. Dieser
+  gleicht dem damals im Joblog des Berichtsjobs ausgegebenen in allen 54 Zeilen (von Hand verglichen, nicht vom Werkzeug geprüft).
+  Das Ergebnis des Versuchs in Actions ist rot, weil der Schritt „Ergebnisbranch“ an einem bereits bestehenden Branchnamen scheiterte
+  (nicht am Bericht); der Bericht war gültig.
+- F1 und F2 sind in beiden Versuchen gleich. Bei F3 unterscheiden sich die Halbzüge nur bei 41|312, Seed 2: Versuch 1 14 und 12
+  (die beiden ungleichen Durchläufe), Versuch 2 12 und 12.
+
+**Ergebnis aus Versuch 2** (gültig nach dem damaligen Verfahren; drei Programmurteile nebeneinander, keine Mehrheitsentscheidung):
+
+F1, Status der strittigen Steine:
+
+| Einheit | Stein | Farbe | GNU Go | Fuego | KataGo | Besitz (Schwarz +) | Vermerk |
+|---|---|---|---|---|---|---:|---|
+| 41\|312 | A18 | S | tot | lebend | tot | -0.9247 | wie GNU Go |
+| 212\|337 | S4 | S | lebend | tot | tot | -0.9734 | wie Fuego |
+| 212\|337 | T4 | S | lebend | tot | tot | -0.9853 | wie Fuego |
+| 212\|337 | S3 | S | lebend | tot | tot | -0.987 | wie Fuego |
+| 212\|337 | T2 | S | lebend | tot | tot | -0.9892 | wie Fuego |
+
+- **F2:** Mit KataGos Tot-Liste und der Zählung nach §4 gleicht KataGo der App (GNU Gos Liste) in 18 von 19 Regionen
+  (Regionen mit beiden Randfarben 10 von 10, mit einer Randfarbe 8 von 9; Ausnahme 212|337, Punkt T3) und Fuego in
+  18 von 19 (beide Randfarben 9 von 10, eine Randfarbe 9 von 9; Ausnahme 41|312, Region mit 8 Punkten).
+
+F3, Fortsetzung nach dem Verfahren des Fuego-Regelurteils:
+
+| Einheit | Punkte | Kategorie | wie Fuego | Halbzüge je Seed (Seed 0 bis 3) |
+|---|---:|---|---|---|
+| 41\|312 | 8 | N | nein | 14, 12, 12, 14 |
+| 41\|312 | 29 | N | ja | 14, 12, 12, 14 |
+| 212\|337 | 1 | K | ja | 2, 2, 2, 2 |
+
+**Lesart und Grenzen.**
+- Programmurteile eines Netzes mit 1000 Visits; sie entscheiden nicht, welches Programm bei den fünf strittigen Steinen recht hat.
+  KataGo hält alle fünf für tot und liegt damit bei A18 auf der Seite von GNU Go, bei den vier Steinen von 212|337 auf der Seite von
+  Fuego.
+- Die Doppelläufe von Versuch 2 liefen in getrennten Jobs, auf verschiedenen Maschinen (`lauf3-v2/metadaten/jobs.json`, `sicherung.md`).
+  Dass die Zugfolgen dort gleich waren, ist kein Beleg für Gleichheit auf allen Maschinen; nach dem neuen Verfahren laufen beide
+  Durchläufe im selben Job und die Maschine wird protokolliert.
+- Eine Folge für die App (Zählvorschau, Todeserkennung) braucht eine eigene Vorabfestlegung und ein Go.
