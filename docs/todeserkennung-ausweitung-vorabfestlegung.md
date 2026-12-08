@@ -196,3 +196,9 @@ Auf Stand `fb9908f` wurden außerhalb von V 38 Ketten in 17 Stellungen ausgewert
 Bei 18 der 21 K2b-Ketten stimmen GNU Go, Fuego und KataGo gegen die App überein. Bei den drei übrigen (E5, B2 und D1 in `324|335`) tragen GNU Go und KataGo das Urteil. Bei 17 Ketten widersprechen sich die Programme (K3). Innerhalb von V waren alle 81 untersuchten Ketten K2b. Auswahl, Herkunft und teilweise das Zugrecht unterscheiden sich zwischen den Untersuchungen. Die Zahlen beschreiben die Übereinstimmung der Programme in der jeweiligen Auswahl. [Einzelurteile und Schutzgründe](daten/todeserkennung-ausweitung/lauf2/bericht.md)
 
 **Wirkung (§6 Nr. 3).** Bei `41|312` ergab die Nachrechnung mit GNU Gos Tot-Liste −83,5 Punkte bei einem Referenzstand von −54,5. Bei `206|341` waren es +136,5 gegenüber +139,5. Damit gilt für Δ_Kette „KEIN URTEIL“. Der Bericht endet deshalb mit Exit 1. Eingaben und Bretter, Programmurteile, Kategorien und Mechanismus sind gemäß Vorabfestlegung gültig. [Gültigkeit je Teil](daten/todeserkennung-ausweitung/lauf2/bericht.md#gültigkeit-je-teil)
+
+### Ergänzung zu Stellung 16 (Versuch 2)
+
+Der nachgeholte Fuego-Doppellauf zu `324|335` auf `fb9908f` verwendete Seed 29500016. Das gespeicherte Brett stimmt mit Stellung 16 aus Lauf 2 überein. Beide Durchläufe bestätigen Schwarz am Zug und liefern dieselbe Tot-Liste. Nach dem Kriterium aus §3 beurteilt Fuego alle drei weißen Ketten als lebend (E5 mit 11, B2 mit 3 und D1 mit 1 Stein). Die App beurteilt sie ebenfalls als lebend, GNU Go und KataGo als tot. Damit wechseln alle drei Ketten von K2b zu K3. [Job](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/48060051970/job/147810464742) · [Rohdaten](daten/todeserkennung-ausweitung/lauf2/ergaenzung/fuego-16.json)
+
+Mit der Ergänzung liegen für alle 17 Stellungen Urteile beider Programme vor. Unter den 38 Ketten außerhalb von V ergeben sich 18 K2b und 20 K3 (Typ A: 8 und 19, Typ B: 10 und 1). Für die Punktwirkung gilt weiterhin §12.
