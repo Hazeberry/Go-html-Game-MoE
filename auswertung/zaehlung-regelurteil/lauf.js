@@ -245,4 +245,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(e => { console.error(e.stack || e.message); process.exit(1); });
-module.exports = {regionen, zaehle, zuordnungen, kategorie, fortsetzung, stellung, bericht, berichtMd, SEEDS, SEED0, ZUGGRENZE, KATEGORIEN};
+module.exports = {regionen, zaehle, zuordnungen, kategorie, fortsetzung, stellung, bericht, berichtMd, KOPF, SIMS, SEEDS, SEED0, ZUGGRENZE, KATEGORIEN};

@@ -160,3 +160,58 @@ trotzdem. Je Teil gilt:
 Dieses Doc enthält Vorgaben für die KI-Assistenten; Hazeberry liest es vor dem Merge. Das Go (08.12.2026) gilt für die
 Vorabfestlegung, also den Untersuchungsplan. Es erteilt kein Go für die Umsetzung (Werkzeug, Tests, Workflow), keines für die Rechnung in GitHub Actions und
 keines für eine Änderung an Zählvorschau, Todeserkennung oder Spiel.
+
+## 11. Nachtrag: Umsetzung (08.12.2026)
+
+Hazeberry hat am 08.12.2026 das Go für die Umsetzung gegeben (Werkzeug, Tests, Workflow), nach dem Merge der Vorabfestlegung (#472).
+Das Go für den Rechenlauf ist **getrennt**. Umgesetzt, nicht gerechnet. Das Spiel (`index.html`) ist unverändert.
+
+**Dateien.** Werkzeug `auswertung/todeserkennung-untersuchung/lauf.js` (Befehle `stellung` und `bericht`), Workflow
+`.github/workflows/todeserkennung-untersuchung.yml`, Tests `tests/todeserkennung-untersuchung.js` (13 Tests) mit der GTP-Attrappe
+`tests/todeserkennung-attrappe.js` (keine Suite; in `tests/run.js` und `tests/README.md`). Im Regelurteil-Werkzeug sind nur `KOPF` und
+`SIMS` zusätzlich exportiert, damit Fuego mit denselben Einstellungen läuft.
+
+**Ablauf.** Je Stellung (18, Reihenfolge von Lauf 1) und Programm ein Job (Fuego r2038 wie im Regelurteil; KataGo v1.18.1, Netz
+`b18c384nbt`, Konfiguration aus Lauf 7, mit Maschinenprotokoll): Aufbau der Belegung aus den Stufe-C-Daten, Prüfung des Bretts
+(Fuego `list_stones`, KataGo `showboard`), `final_status_list dead` (KataGo zusätzlich `seki`), das Ganze zweimal in frischen Prozessen
+nacheinander im selben Job. Danach ein Berichtsjob (`bericht`), der die Rohdaten aus den Artefakten liest und auf
+`ergebnisse/todeserkennung-untersuchung-lauf<N>` sichert. Nur von `main` aus startbar; der Bericht nennt Commit und SHA-256 der
+`index.html`.
+
+**Wie die Festlegungen umgesetzt sind** (wo etwas auszulegen war, steht es hier):
+1. **Eingaben (§3).** Neben den Stufe-C-Rohdaten (`bericht.zip`) und `mech.json` ist `docs/daten/zaehlvorschau-todeserkennung/lauf1/ergebnis.json`
+   mit SHA-256 `f32c6c831be18dd778a451cb4cbde3b133e28093fa2ea67124325fbb2814f843` festgelegt. Aus Lauf 1 werden gelesen: die 18 Einheiten
+   (`auswahl.liste`), die 81 Ketten (Typ, Farbe, Größe, Eckpunkt, Status der App, „Δ_Kette gegenüber GNU Go, Lauf 1“) und die zwei
+   Abweichungen von D. Der Bericht prüft 18, 81, 71 und 10 und findet jede Kette am Brett über ihren Eckpunkt wieder (Größe
+   gleich); das Urteil von GNU Go wird gegen Lauf 1 geprüft. Geschieht das nicht, gilt §6 Nr. 1 (ganzer Lauf).
+2. **Aufbau und Seite am Zug.** Das Brett wird aus der Belegung aufgebaut (erst Schwarz, dann Weiß, wie die Endstellungen im Regelurteil
+   und in Lauf 7); es wird kein weiterer Zug gespielt. Die Seite am Zug ist damit die, die der Aufbau hinterlässt, nicht die KI-Farbe.
+   Das Ergebnis nennt die KI-Farbe der Stellung (`amZug`) nur zur Dokumentation. Beide Programme bekommen dasselbe.
+3. **Urteil.** Fuego: Seed 29400000 + Stellungsnummer, sonst wie im Regelurteil (10 000 Simulationen, deterministisch); Z0 ohne
+   Fortsetzung. KataGo: 1000 Visits, Seed `todeserkennung-katago-<Nr>`; nur Tot- und Seki-Liste, **keine Besitzanalyse**, weil für
+   den Status einer Kette nicht nötig. Tot ist eine Kette, wenn alle Steine in der Tot-Liste stehen, sonst lebend (§4; teilweise Listung
+   zählt als lebend, Seki als lebend).
+4. **Doppellauf und Schwelle (§6 Nr. 2, §9 Nr. 5).** Gleich heißt gleiche Tot-Liste (KataGo auch gleiche Seki-Liste). Als „Stellung ohne
+   belegtes Urteil“ zählen ungleiche Doppelläufe, **ebenso technische Ausfälle und fehlende Ergebnisdateien** (Auslegung: Die
+   Festlegung nennt nur ungleiche Doppelläufe; ein Ausfall hätte sonst keine Folge für die Schwelle). Ab 5 von 18 entfällt das Programm
+   für die gesamte Hauptauswertung: Der Teil „Urteile <Programm>“ erhält KEIN URTEIL und der Lauf wird rot; die Ketten werden aus
+   den verbleibenden Einzelurteilen eingestuft (§6 Nr. 2, Satz nach der Präzisierung). Bei 1 bis 4 bleibt der Teil gültig; das Urteil
+   fehlt nur für die betroffenen Stellungen, mit Grund.
+5. **Kategorien.** K1, K2a, K2b, K3 wie §4; zusätzlich „App gemischt“ (die App stuft die Kette teils tot, teils lebend ein, und die
+   Programme sind nicht uneinig) und „kein Urteil“ (kein belegtes Urteil). Je Kette stehen die Einzelurteile und die Programme, denen
+   die App folgt oder gegen die sie steht.
+6. **Wirkung und Mechanismus.** „Δ_Kette gegenüber GNU Go, Lauf 1“ wird je Kategorie als Verteilung ausgewiesen (Zahl, Null, positiv,
+   negativ, Minimum, Median, Maximum, Summe), K2b zusätzlich nach Null und Nicht-Null. Der Schutzgrund kommt aus `mech.json`
+   (Typ A: Benson, zwei Augen, großes Auge, offene Grenze, oder „kein Verband“; Typ B: „App tot, kein Verband“); Kreuztabelle
+   Schutzgrund × Kategorie.
+7. **Begleitfrage.** Eigener Teil, an die `index.html` von Lauf 1 gebunden (andere SHA-256: Teil ungültig, übrige Teile unberührt). (a)
+   Gruppen: Die Zerlegung wie in Lauf 1 (Vorschau-Variante „mit“ oder „nur“ gegen die Tot-Liste von GNU Go); die Gruppen in Ketten, die
+   nicht Typ A sind, mit Steinen, Status von App, GNU Go und Vorschau und den Steinen, die Vorschau-Liste und `toteSteineAmEnde`
+   verschieden einstufen; erwartet sind 5. (b) Die zwei Einheiten mit Abweichung von D: die Steine mit verschiedener Einstufung, Stand
+   mit der Vorschau-Liste und mit der Liste der App; „erklärt“ heißt: Der Punktunterschied (KI-Sicht) ist gleich der Lücke D − Δ_ges aus
+   Lauf 1. Weichen die Zahlen von Lauf 1 ab, ist der Teil ungültig. Zusätzlich je Einheit Steinzahl und Punktunterschied.
+8. **Zusatzeinheiten (§9 Nr. 7).** Nicht Teil; die Bestätigung des abgeschnittenen Satzes aus der Mitteilung steht weiter aus.
+9. **Gültigkeit je Teil (§6).** Teile: „Eingaben und Bretter“ (ganzer Lauf), „Urteile Fuego“, „Urteile KataGo“, „Kategorien und
+   Wirkung“, „Mechanismus“, „Begleitfrage“. Der Bericht nennt den Zustand je Teil; ist einer ungültig, endet der Lauf mit Exit 1.
+
+**Noch nicht geschehen:** Rechenlauf. Das Go dafür ist getrennt.
