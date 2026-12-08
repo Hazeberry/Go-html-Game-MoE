@@ -54,9 +54,11 @@ function einheiten(E1, zeilen) {
 function aufbauBefehle(brettText, kiFarbe = null) {
   const befehle = P.zuegeBelegung(brettText);
   if (!kiFarbe) return {befehle, soll: null, pass: false};
-  const letzter = brettText.includes('O') ? 2 : brettText.includes('X') ? 1 : null, zug = letzter ? 3 - letzter : 1;
-  if (zug !== kiFarbe) befehle.push(`play ${zug === 1 ? 'black' : 'white'} pass`);
-  return {befehle, soll: kiFarbe, pass: zug !== kiFarbe};
+  // §3 legt für die Ausweitung erst alle schwarzen, dann alle weißen Steine fest.
+  const geordnet = befehle.filter(b => b.startsWith('play black ')).concat(befehle.filter(b => b.startsWith('play white ')));
+  const zug = geordnet.at(-1)?.startsWith('play black ') ? 2 : 1;
+  if (zug !== kiFarbe) geordnet.push(`play ${zug === 1 ? 'black' : 'white'} pass`);
+  return {befehle: geordnet, soll: kiFarbe, pass: zug !== kiFarbe};
 }
 /* „Next player: Black“ (KataGo, showboard) oder ähnliche Angaben; 1 Schwarz, 2 Weiß, sonst null */
 function naechsterSpielerAus(roh) {

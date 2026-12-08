@@ -93,6 +93,10 @@ test('Aufbau: KI-Farbe am Zug nach dem Gegnerpass; ohne KI-Farbe nur die Belegun
   const weiss = T.aufbauBefehle(BRETT_MIT_WEISS, 2);
   pruefeGleich(weiss.pass, true, 'KI Weiß: Schwarz (Gegner) passt');
   pruefeGleich(weiss.befehle[weiss.befehle.length - 1], 'play black pass', 'der Pass des Gegners ist der letzte Befehl');
+  const gemischt = 'OX'.padEnd(361, '.');
+  pruefeGleich(T.aufbauBefehle(gemischt, 1).befehle.join(','), 'play black B19,play white A19', 'auch bei letztem schwarzen Brettpunkt setzt Weiß zuletzt');
+  pruefeGleich(T.aufbauBefehle(gemischt, 2).befehle.at(-1), 'play black pass', 'nach dem weißen Stein stellt der schwarze Pass Weiß ans Spiel');
+  pruefeGleich(T.aufbauBefehle(gemischt).befehle[0], 'play white A19', 'frühere Untersuchung behält ihre Brettreihenfolge');
   const nurSchwarz = T.aufbauBefehle(BRETT, 1);
   pruefeGleich(nurSchwarz.befehle[nurSchwarz.befehle.length - 1], 'play white pass', 'nur Schwarz auf dem Brett, KI Schwarz: Weiß (Gegner) passt');
   pruefeGleich(T.aufbauBefehle(BRETT, 2).pass, false, 'nur Schwarz auf dem Brett, KI Weiß: Weiß ist schon am Zug');
