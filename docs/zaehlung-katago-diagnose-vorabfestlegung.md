@@ -145,6 +145,16 @@ Dieses Doc enthält Vorgaben für die KI-Assistenten; Hazeberry liest es vor dem
    Versuch 1 (`ergebnisse/zaehlung-katago-lauf3`, `docs/daten/zaehlung-katago/lauf3/`). Ab sofort tragen alle Ergebnisbranches
    dieses Workflows ab Versuch 2 das Suffix `-v<Versuch>`.
 
+**Erster Sicherungslauf (Actions 47961000245) und Korrektur.** Er legte Metadaten, `artefakte.json` (30 von 30 Artefakten mit
+geprüfter SHA-256) und `rohdaten.tar.gz` ab, aber **keinen einzigen Joblog** und keinen Bericht: Die gh-Version auf dem Runner
+verweigert Antworten mit Terminal-Steuerzeichen (Joblogs enthalten Farbcodes) ohne `--allow-escape-sequences`, die lokale kennt
+das Flag nicht. Der Auftrag blieb korrekt rot („UNVOLLSTÄNDIG“). Dazu kamen zwei Mängel: ein übersprungener Job hat nie ein Log
+(404), und Joblog-Probleme blockierten den Bericht, der nur die Rohdaten braucht. Korrigiert: `gh.js` versucht erst ohne Flag und
+nur bei genau dieser Verweigerung mit Flag; übersprungene Jobs stehen mit Hinweis statt als Fehler; der Bericht entfällt nur
+noch bei Problemen mit dem Versuch oder den Rohdaten; ein bestehender Ergebnisbranch wird fortgeschrieben statt abgelehnt
+(zweites Commit auf `ergebnisse/zaehlung-katago-lauf3-v2`, das erste, unvollständige bleibt in der Historie). Derselbe Fehler
+hätte im Auftrag `diagnose` Cloud und Region stumm auf „unbekannt“ gesetzt; `diagnose.js anbieter` nutzt jetzt dieselbe Funktion.
+
 **Vollständig** heißt: Versuch ist ein abgeschlossener Messlauf dieser Workflowdatei, alle Jobs haben ein Joblog, alle 30
 Artefakte sind vorhanden, im Zeitfenster und mit geprüfter SHA-256, und `lauf.js bericht` endet mit Exit 0. Sonst bleibt der
 Auftrag rot („UNVOLLSTÄNDIG“ in `sicherung.md` mit Gründen), legt aber alles Vorhandene ab. Ob der neu erzeugte Bericht dem

@@ -198,7 +198,13 @@ jobs:
           ziel=$(node -p "require('./ergebnisse/ziel.json').ziel")
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -b "$zweig"
+          if git ls-remote --exit-code --heads origin "$zweig" > /dev/null; then
+            git fetch -q origin "$zweig"
+            git checkout -q -B "$zweig" "origin/$zweig"
+            git rm -rq --ignore-unmatch "$ziel"
+          else
+            git checkout -q -b "$zweig"
+          fi
           mkdir -p "$ziel"
           cp -r ergebnisse/. "$ziel/"
           rm -f "$ziel/ziel.json"
