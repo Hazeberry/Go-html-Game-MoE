@@ -64,8 +64,12 @@ mitgeführt, damit alle vorhandenen Engine-Urteile in die Tabelle kommen:
 **Engine-Urteile (Tot-Listen), je Einheit:**
 - GNU Go (`final_status_list dead`): für alle Stellungen aus den Stufe-C-Daten; Seki als eigenes Urteil mitgeführt, im Vergleich
   zählt Seki wie in der KataGo-Messung als lebend.
-- Fuego (Ausgangsurteil Z0 des Regelurteils, erster Seed) und KataGo (Lauf 7): **nur** für die beiden Zusatzeinheiten (und die weiteren
-  Stellungen des Regelurteils, soweit sie auch in der Auswahl liegen; die Rechnung nennt sie).
+- Fuego (Ausgangsurteil Z0 des Regelurteils, erster Seed) und KataGo (Lauf 7): für die beiden Zusatzeinheiten und für jede Kette der
+  Hauptauswahl, für die ein Urteil vorliegt. **Regel (für §3, §4 und §8 gleich):** Ein vorhandenes Urteil von Fuego oder KataGo zählt
+  für eine Kette, wenn **Partie, Zeitpunkt und Brettbelegung** des Urteils mit der Auswahlstellung übereinstimmen (Stein für Stein
+  verglichen) und sich der **Status der konkreten Kette aus den gespeicherten Daten ablesen lässt**. Fehlt eines davon, gilt für diese
+  Kette „kein Urteil dieses Programms“; das ist weder „lebend“ noch „tot“. Der Bericht nennt **je Kette die verwendeten Programme**
+  (GNU Go, Fuego, KataGo, je Urteil oder „keines“) und zählt die Ketten mit einem, zwei und drei Programmen.
 
 **Eingaben (SHA-256):**
 - `docs/daten/passregel-vergleich/stufe-c-42331033107/bericht.zip`: `0d9ca865d424251c57a3c9d424cd290e0206a86fe4d6fdd37bd13b8be4720e08`
@@ -86,7 +90,9 @@ mitgeführt, damit alle vorhandenen Engine-Urteile in die Tabelle kommen:
   - **K1** – Status der App gleich allen vorhandenen Engine-Urteilen;
   - **K2** – Status der App weicht ab, **alle vorhandenen Engine-Urteile sind gleich** (bei nur einem Urteil, GNU Go, ausdrücklich
     „gegen ein Programm“);
-  - **K3** – **die Programme sind uneinig**: **das Regelurteil bleibt offen**, unabhängig vom Status der App.
+  - **K3** – **die Programme sind uneinig**: **das Regelurteil bleibt offen**, unabhängig vom Status der App. **K3 liegt vor, wenn
+    mindestens zwei belegte Programmurteile für dieselbe Kette voneinander abweichen. Fehlende Urteile bleiben bei diesem Vergleich
+    außer Betracht.**
 - Eine Kategorie sagt nichts darüber, wer recht hat; sie beschreibt Übereinstimmung.
 
 ## 5. Auswirkung auf den Spielstand
@@ -109,14 +115,21 @@ den Punktestand folgenlos bleiben.
 
 ## 6. Gültigkeit
 
-Nur zwei Zustände. KEIN URTEIL mit Grund, wenn:
-1. eine Eingabe-Prüfsumme (§3) nicht stimmt oder ein Brett nicht der Belegung der Stufe-C-Daten gleicht;
-2. die Zählung der Ketten nicht reproduziert wird: 98 Ketten Typ A in 31 und 21 Ketten Typ B in 13 der 563 Stellungen, in V 71 und 10
-   (`docs/daten/zaehlung-mechanismus/kennzahlen.txt`). Gleiche Summen allein belegen **keine identischen Ketten**: Der Bericht legt die Reproduktion der früheren Kettenzahlen ausdrücklich vor
-   (je Stellung Zahl und Eckpunktliste gegen `mech.json`). Weicht die benutzte `index.html` ab, steht jede abweichende Stellung im Grund;
-3. die Rechenidentität nicht erfüllt ist: Stand mit der Tot-Liste von GNU Go gleich dem Referenzstand in 18 von 18 V-Einheiten (Rest 0,
-   wie in §9 Schritt 2); dann gibt es für F3 kein Urteil;
-4. bei einer Zusatzeinheit eine Tot-Liste nicht lesbar ist oder A18 bzw. einer der vier Steine nicht auf dem Brett steht.
+Je Teil (F1 Auswahl, F2 Vergleich, F3 Auswirkung, Zusatzeinheiten) nur zwei Zustände: gültig oder KEIN URTEIL mit Grund. Eine verletzte
+Bedingung nimmt nur den Teil, für den sie festgelegt ist; der Bericht nennt den Zustand je Teil. Ist irgendein Teil ungültig, wird der
+Lauf rot.
+1. **Prüfsumme oder Brettidentität:** eine Eingabe-Prüfsumme (§3) stimmt nicht oder ein Brett gleicht nicht der Belegung der
+   Stufe-C-Daten. **Der gesamte Lauf erhält kein Urteil.**
+2. **Kettenreproduktion:** Die Zählung der Ketten wird nicht reproduziert: 98 Ketten Typ A in 31 und 21 Ketten Typ B in 13 der 563
+   Stellungen, in V 71 und 10 (`docs/daten/zaehlung-mechanismus/kennzahlen.txt`). Gleiche Summen allein belegen **keine identischen
+   Ketten**: Der Bericht legt die Reproduktion der früheren Kettenzahlen ausdrücklich vor (je Stellung Zahl und Eckpunktliste gegen
+   `mech.json`). Weicht die benutzte `index.html` ab, steht jede abweichende Stellung im Grund. **Auswahl, Vergleich und
+   Punkteauswirkung erhalten kein Urteil, soweit sie auf diesen Ketten beruhen.**
+3. **Referenzstand der Punktrechnung:** Stand mit der Tot-Liste von GNU Go gleich dem Referenzstand in 18 von 18 V-Einheiten (Rest 0, wie
+   in §9 Schritt 2) ist nicht erfüllt. **Nur F3 erhält kein Urteil**, einschließlich Δ_ges, Δ_Kette und der daraus abgeleiteten
+   Angaben. F1 und F2 bleiben bei bestandenen Prüfungen 1 und 2 auswertbar.
+4. **Zusatzeinheit:** eine Tot-Liste ist nicht lesbar, oder A18 bzw. einer der vier Steine steht nicht auf dem Brett. **Nur die
+   betroffene Zusatzeinheit erhält kein Urteil.**
 
 Dass die 76 und die 71 nicht übereinstimmen, macht den Lauf nicht ungültig; es steht im Bericht (§3).
 
@@ -133,8 +146,9 @@ Dass die 76 und die 71 nicht übereinstimmen, macht den Lauf nicht ungültig; es
 ## 8. Grenzen
 
 Archivstellungen (Auslösestellungen aus Fortsetzungen von Fuego, alter PWA und GNU Go, keine Endstellungen von Partien mit Menschen).
-Für die 81 Ketten der Auswahl liegt nur das Urteil von GNU Go vor; Fuego und KataGo gibt es nur für die beiden Zusatzeinheiten. Die
-Urteile beruhen auf den Suchstärken der Messungen. Die Ketten der Typ-A-Auswahl stammen aus Fuego-Fortsetzungen.
+Für die 81 Ketten der Auswahl liegt das Urteil von GNU Go vor. Urteile von Fuego und KataGo gehen nach der Regel in §3 ein, wenn sie
+passen; **welche Ketten das betrifft, steht erst im Bericht** (je Kette die verwendeten Programme), nicht in dieser Vorabfestlegung. Eine
+Kette mit nur einem Urteil kann nicht „Programme uneinig“ (K3) sein (§4). Die Urteile beruhen auf den Suchstärken der Messungen. Die Ketten der Typ-A-Auswahl stammen aus Fuego-Fortsetzungen.
 
 ## 9. Entscheidungen (Hazeberry, 08.12.2026)
 
