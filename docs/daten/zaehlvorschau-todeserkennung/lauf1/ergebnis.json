@@ -1,0 +1,2157 @@
+{
+ "kopf": {
+  "commit": "e6ba1c74d3d7a4419fd3667a864c8e7deb18706a",
+  "htmlSha256": "05a04a9a4041b1eea307c3bd7af4322eba44e96b4d0197a901ed38470d505ede",
+  "komi": 7.5,
+  "wertung": "flaeche",
+  "eingaben": [
+   {
+    "name": "Stufe-C-Rohdaten (bericht.zip)",
+    "soll": "0d9ca865d424251c57a3c9d424cd290e0206a86fe4d6fdd37bd13b8be4720e08",
+    "ist": "0d9ca865d424251c57a3c9d424cd290e0206a86fe4d6fdd37bd13b8be4720e08",
+    "ok": true
+   },
+   {
+    "name": "zaehlung-punkte lauf1 ergebnis.json",
+    "soll": "28a0c43b45597bac04bd37512a7e9a8ba134265d5408533d1edfa3bc271d7b8a",
+    "ist": "28a0c43b45597bac04bd37512a7e9a8ba134265d5408533d1edfa3bc271d7b8a",
+    "ok": true
+   },
+   {
+    "name": "Fuego-Rohdaten (Regelurteil Lauf 1)",
+    "soll": "ca62c915a5e80c244080983f1f47f66198e29c8ca793ccb42535ffda21e768f2",
+    "ist": "ca62c915a5e80c244080983f1f47f66198e29c8ca793ccb42535ffda21e768f2",
+    "ok": true
+   },
+   {
+    "name": "KataGo-Rohdaten (Lauf 7)",
+    "soll": "717fea7b8fe71918cf4e5e837f2ca63a5af2b6ae6b08abb1a6a41a8b42c5c07f",
+    "ist": "717fea7b8fe71918cf4e5e837f2ca63a5af2b6ae6b08abb1a6a41a8b42c5c07f",
+    "ok": true
+   },
+   {
+    "name": "Kettenzahlen der Mechanismus-Untersuchung (mech.json)",
+    "soll": "3ae6535320f151254d1a2d5b3986a41e9a6d4616cc08e31d5ae25a1b32405e78",
+    "ist": "3ae6535320f151254d1a2d5b3986a41e9a6d4616cc08e31d5ae25a1b32405e78",
+    "ok": true
+   }
+  ]
+ },
+ "brettidentitaet": {
+  "geprueft": 28,
+  "ungleich": 0
+ },
+ "reproduktion": {
+  "stellungen": 563,
+  "V": 18,
+  "typA": {
+   "ketten": 98,
+   "stellungen": 31,
+   "inV": 71,
+   "gemischt": 0
+  },
+  "typB": {
+   "ketten": 21,
+   "stellungen": 13,
+   "inV": 10
+  },
+  "abweichend": [],
+  "erwartet": {
+   "stellungen": 563,
+   "V": 18,
+   "typA": {
+    "ketten": 98,
+    "stellungen": 31,
+    "inV": 71
+   },
+   "typB": {
+    "ketten": 21,
+    "stellungen": 13,
+    "inV": 10
+   },
+   "gruppenA": 76,
+   "gruppenB": 8,
+   "D": 1135
+  },
+  "mechHtmlSha256": "d3bcb1cc54c56f0729cf80d36a462fd564a69ed4561fccbe2d42efba461fa69b",
+  "zahlen": [
+   {
+    "name": "Stellungen",
+    "ist": 563,
+    "soll": 563,
+    "gleich": true
+   },
+   {
+    "name": "V-Stellungen",
+    "ist": 18,
+    "soll": 18,
+    "gleich": true
+   },
+   {
+    "name": "Ketten Typ A",
+    "ist": 98,
+    "soll": 98,
+    "gleich": true
+   },
+   {
+    "name": "Stellungen mit Typ A",
+    "ist": 31,
+    "soll": 31,
+    "gleich": true
+   },
+   {
+    "name": "Ketten Typ A in V",
+    "ist": 71,
+    "soll": 71,
+    "gleich": true
+   },
+   {
+    "name": "Ketten Typ B",
+    "ist": 21,
+    "soll": 21,
+    "gleich": true
+   },
+   {
+    "name": "Stellungen mit Typ B",
+    "ist": 13,
+    "soll": 13,
+    "gleich": true
+   },
+   {
+    "name": "Ketten Typ B in V",
+    "ist": 10,
+    "soll": 10,
+    "gleich": true
+   }
+  ]
+ },
+ "auswahl": {
+  "einheiten": 18,
+  "ketten": 81,
+  "typA": 71,
+  "typB": 10,
+  "steineA": 362,
+  "steineB": 80,
+  "liste": [
+   {
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|390|357",
+    "gruppe": "Fuego 50 Spiele",
+    "kiFarbe": "S",
+    "ketten": 2
+   },
+   {
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|523|354",
+    "gruppe": "Fuego 50 Spiele",
+    "kiFarbe": "W",
+    "ketten": 5
+   },
+   {
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|889|372",
+    "gruppe": "Fuego 50 Spiele",
+    "kiFarbe": "W",
+    "ketten": 6
+   },
+   {
+    "schluessel": "Fuego 100 Spiele|f-D.jsonl.gz|21|428",
+    "gruppe": "Fuego 100 Spiele",
+    "kiFarbe": "W",
+    "ketten": 7
+   },
+   {
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|401|346",
+    "gruppe": "Fuego 50 Spiele",
+    "kiFarbe": "W",
+    "ketten": 6
+   },
+   {
+    "schluessel": "Fuego 100 Spiele|f-D.jsonl.gz|480|319",
+    "gruppe": "Fuego 100 Spiele",
+    "kiFarbe": "S",
+    "ketten": 2
+   },
+   {
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|270|449",
+    "gruppe": "Fuego 50 Spiele",
+    "kiFarbe": "S",
+    "ketten": 7
+   },
+   {
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|599|330",
+    "gruppe": "Fuego 50 Spiele",
+    "kiFarbe": "W",
+    "ketten": 3
+   },
+   {
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|533|354",
+    "gruppe": "Fuego 50 Spiele",
+    "kiFarbe": "W",
+    "ketten": 2
+   },
+   {
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|903|306",
+    "gruppe": "Fuego 50 Spiele",
+    "kiFarbe": "W",
+    "ketten": 4
+   },
+   {
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|212|337",
+    "gruppe": "Fuego 50 Spiele",
+    "kiFarbe": "S",
+    "ketten": 7
+   },
+   {
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|808|403",
+    "gruppe": "Fuego 50 Spiele",
+    "kiFarbe": "S",
+    "ketten": 6
+   },
+   {
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|622|307",
+    "gruppe": "Fuego 50 Spiele",
+    "kiFarbe": "S",
+    "ketten": 3
+   },
+   {
+    "schluessel": "Fuego 100 Spiele|f-D.jsonl.gz|172|333",
+    "gruppe": "Fuego 100 Spiele",
+    "kiFarbe": "S",
+    "ketten": 7
+   },
+   {
+    "schluessel": "Fuego 100 Spiele|f-D.jsonl.gz|175|344",
+    "gruppe": "Fuego 100 Spiele",
+    "kiFarbe": "W",
+    "ketten": 3
+   },
+   {
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|179|366",
+    "gruppe": "Fuego 50 Spiele",
+    "kiFarbe": "W",
+    "ketten": 4
+   },
+   {
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|23|340",
+    "gruppe": "Fuego 50 Spiele",
+    "kiFarbe": "W",
+    "ketten": 2
+   },
+   {
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|566|379",
+    "gruppe": "Fuego 50 Spiele",
+    "kiFarbe": "S",
+    "ketten": 5
+   }
+  ]
+ },
+ "zuordnung": {
+  "gruppenA": 76,
+  "gruppenB": 8,
+  "ketten": {
+   "A": {
+    "genau eine Gruppe": 71
+   },
+   "B": {
+    "genau eine Gruppe": 8,
+    "ohne Gruppe": 2
+   }
+  },
+  "gruppenJe": {
+   "A": {
+    "deckungsgleich mit einer Kette Typ A": 71,
+    "Kette gehört nicht zu Typ A (Vorschau-Liste ≠ toteSteineAmEnde)": 5
+   },
+   "B": {
+    "deckungsgleich mit einer Kette Typ B": 8
+   }
+  },
+  "nichtAbgeglichen": [],
+  "erwartet": {
+   "A": 76,
+   "B": 8
+  },
+  "gleichGruppenzahl": true,
+  "differenz": {
+   "A": 5,
+   "B": -2
+  },
+  "erklaertDeckungsgleich": {
+   "A": 71,
+   "B": 8
+  }
+ },
+ "vergleich": {
+  "A": {
+   "K1": {
+    "ketten": 0,
+    "steine": 0
+   },
+   "K2": {
+    "ketten": 71,
+    "steine": 362
+   },
+   "K3": {
+    "ketten": 0,
+    "steine": 0
+   },
+   "App gemischt": {
+    "ketten": 0,
+    "steine": 0
+   },
+   "kein Urteil": {
+    "ketten": 0,
+    "steine": 0
+   }
+  },
+  "B": {
+   "K1": {
+    "ketten": 0,
+    "steine": 0
+   },
+   "K2": {
+    "ketten": 10,
+    "steine": 80
+   },
+   "K3": {
+    "ketten": 0,
+    "steine": 0
+   },
+   "App gemischt": {
+    "ketten": 0,
+    "steine": 0
+   },
+   "kein Urteil": {
+    "ketten": 0,
+    "steine": 0
+   }
+  },
+  "programmzahl": {
+   "1": 81
+  },
+  "k3": []
+ },
+ "auswirkung": {
+  "einheiten": [
+   {
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|390|357",
+    "kiFarbe": "S",
+    "standApp": 29.5,
+    "standGnu": -2.5,
+    "deltaGes": 32,
+    "summeKetten": 17,
+    "wechselwirkung": 15,
+    "vorzeichenwechsel": true,
+    "referenz": {
+     "gnuGleichReferenz": true,
+     "standGnu": -2.5,
+     "refSchwarz": -2.5
+    },
+    "vorschau": {
+     "variante": "mit",
+     "standKI": 29.5,
+     "D": 32,
+     "deltaGesKI": 32,
+     "gleichD": true
+    }
+   },
+   {
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|523|354",
+    "kiFarbe": "W",
+    "standApp": -66.5,
+    "standGnu": 17.5,
+    "deltaGes": -84,
+    "summeKetten": -83,
+    "wechselwirkung": -1,
+    "vorzeichenwechsel": true,
+    "referenz": {
+     "gnuGleichReferenz": true,
+     "standGnu": 17.5,
+     "refSchwarz": 17.5
+    },
+    "vorschau": {
+     "variante": "mit",
+     "standKI": 66.5,
+     "D": 84,
+     "deltaGesKI": 84,
+     "gleichD": true
+    }
+   },
+   {
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|889|372",
+    "kiFarbe": "W",
+    "standApp": -72.5,
+    "standGnu": 13.5,
+    "deltaGes": -86,
+    "summeKetten": -125,
+    "wechselwirkung": 39,
+    "vorzeichenwechsel": true,
+    "referenz": {
+     "gnuGleichReferenz": true,
+     "standGnu": 13.5,
+     "refSchwarz": 13.5
+    },
+    "vorschau": {
+     "variante": "mit",
+     "standKI": 72.5,
+     "D": 86,
+     "deltaGesKI": 86,
+     "gleichD": true
+    }
+   },
+   {
+    "schluessel": "Fuego 100 Spiele|f-D.jsonl.gz|21|428",
+    "kiFarbe": "W",
+    "standApp": -92.5,
+    "standGnu": 11.5,
+    "deltaGes": -104,
+    "summeKetten": -57,
+    "wechselwirkung": -47,
+    "vorzeichenwechsel": true,
+    "referenz": {
+     "gnuGleichReferenz": true,
+     "standGnu": 11.5,
+     "refSchwarz": 11.5
+    },
+    "vorschau": {
+     "variante": "mit",
+     "standKI": 92.5,
+     "D": 104,
+     "deltaGesKI": 104,
+     "gleichD": true
+    }
+   },
+   {
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|401|346",
+    "kiFarbe": "W",
+    "standApp": -41.5,
+    "standGnu": 5.5,
+    "deltaGes": -47,
+    "summeKetten": -26,
+    "wechselwirkung": -21,
+    "vorzeichenwechsel": true,
+    "referenz": {
+     "gnuGleichReferenz": true,
+     "standGnu": 5.5,
+     "refSchwarz": 5.5
+    },
+    "vorschau": {
+     "variante": "mit",
+     "standKI": 41.5,
+     "D": 47,
+     "deltaGesKI": 47,
+     "gleichD": true
+    }
+   },
+   {
+    "schluessel": "Fuego 100 Spiele|f-D.jsonl.gz|480|319",
+    "kiFarbe": "S",
+    "standApp": 20.5,
+    "standGnu": -16.5,
+    "deltaGes": 37,
+    "summeKetten": 16,
+    "wechselwirkung": 21,
+    "vorzeichenwechsel": true,
+    "referenz": {
+     "gnuGleichReferenz": true,
+     "standGnu": -16.5,
+     "refSchwarz": -16.5
+    },
+    "vorschau": {
+     "variante": "mit",
+     "standKI": 20.5,
+     "D": 37,
+     "deltaGesKI": 37,
+     "gleichD": true
+    }
+   },
+   {
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|270|449",
+    "kiFarbe": "S",
+    "standApp": 89.5,
+    "standGnu": -32.5,
+    "deltaGes": 122,
+    "summeKetten": 64,
+    "wechselwirkung": 58,
+    "vorzeichenwechsel": true,
+    "referenz": {
+     "gnuGleichReferenz": true,
+     "standGnu": -32.5,
+     "refSchwarz": -32.5
+    },
+    "vorschau": {
+     "variante": "mit",
+     "standKI": 89.5,
+     "D": 122,
+     "deltaGesKI": 122,
+     "gleichD": true
+    }
+   },
+   {
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|599|330",
+    "kiFarbe": "W",
+    "standApp": -32.5,
+    "standGnu": 19.5,
+    "deltaGes": -52,
+    "summeKetten": -17,
+    "wechselwirkung": -35,
+    "vorzeichenwechsel": true,
+    "referenz": {
+     "gnuGleichReferenz": true,
+     "standGnu": 19.5,
+     "refSchwarz": 19.5
+    },
+    "vorschau": {
+     "variante": "mit",
+     "standKI": 32.5,
+     "D": 52,
+     "deltaGesKI": 52,
+     "gleichD": true
+    }
+   },
+   {
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|533|354",
+    "kiFarbe": "W",
+    "standApp": -20.5,
+    "standGnu": 3.5,
+    "deltaGes": -24,
+    "summeKetten": -10,
+    "wechselwirkung": -14,
+    "vorzeichenwechsel": true,
+    "referenz": {
+     "gnuGleichReferenz": true,
+     "standGnu": 3.5,
+     "refSchwarz": 3.5
+    },
+    "vorschau": {
+     "variante": "mit",
+     "standKI": 20.5,
+     "D": 24,
+     "deltaGesKI": 24,
+     "gleichD": true
+    }
+   },
+   {
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|903|306",
+    "kiFarbe": "W",
+    "standApp": -42.5,
+    "standGnu": 11.5,
+    "deltaGes": -54,
+    "summeKetten": -53,
+    "wechselwirkung": -1,
+    "vorzeichenwechsel": true,
+    "referenz": {
+     "gnuGleichReferenz": true,
+     "standGnu": 11.5,
+     "refSchwarz": 11.5
+    },
+    "vorschau": {
+     "variante": "nur",
+     "standKI": 40.5,
+     "D": 52,
+     "deltaGesKI": 54,
+     "gleichD": false
+    }
+   },
+   {
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|212|337",
+    "kiFarbe": "S",
+    "standApp": 36.5,
+    "standGnu": -30.5,
+    "deltaGes": 67,
+    "summeKetten": 43,
+    "wechselwirkung": 24,
+    "vorzeichenwechsel": true,
+    "referenz": {
+     "gnuGleichReferenz": true,
+     "standGnu": -30.5,
+     "refSchwarz": -30.5
+    },
+    "vorschau": {
+     "variante": "mit",
+     "standKI": 36.5,
+     "D": 67,
+     "deltaGesKI": 67,
+     "gleichD": true
+    }
+   },
+   {
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|808|403",
+    "kiFarbe": "S",
+    "standApp": 28.5,
+    "standGnu": -28.5,
+    "deltaGes": 57,
+    "summeKetten": 29,
+    "wechselwirkung": 28,
+    "vorzeichenwechsel": true,
+    "referenz": {
+     "gnuGleichReferenz": true,
+     "standGnu": -28.5,
+     "refSchwarz": -28.5
+    },
+    "vorschau": {
+     "variante": "mit",
+     "standKI": 28.5,
+     "D": 57,
+     "deltaGesKI": 57,
+     "gleichD": true
+    }
+   },
+   {
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|622|307",
+    "kiFarbe": "S",
+    "standApp": 34.5,
+    "standGnu": -62.5,
+    "deltaGes": 97,
+    "summeKetten": 85,
+    "wechselwirkung": 12,
+    "vorzeichenwechsel": true,
+    "referenz": {
+     "gnuGleichReferenz": true,
+     "standGnu": -62.5,
+     "refSchwarz": -62.5
+    },
+    "vorschau": {
+     "variante": "mit",
+     "standKI": 34.5,
+     "D": 97,
+     "deltaGesKI": 97,
+     "gleichD": true
+    }
+   },
+   {
+    "schluessel": "Fuego 100 Spiele|f-D.jsonl.gz|172|333",
+    "kiFarbe": "S",
+    "standApp": 39.5,
+    "standGnu": -32.5,
+    "deltaGes": 72,
+    "summeKetten": 48,
+    "wechselwirkung": 24,
+    "vorzeichenwechsel": true,
+    "referenz": {
+     "gnuGleichReferenz": true,
+     "standGnu": -32.5,
+     "refSchwarz": -32.5
+    },
+    "vorschau": {
+     "variante": "mit",
+     "standKI": 39.5,
+     "D": 72,
+     "deltaGesKI": 72,
+     "gleichD": true
+    }
+   },
+   {
+    "schluessel": "Fuego 100 Spiele|f-D.jsonl.gz|175|344",
+    "kiFarbe": "W",
+    "standApp": -55.5,
+    "standGnu": 9.5,
+    "deltaGes": -65,
+    "summeKetten": -29,
+    "wechselwirkung": -36,
+    "vorzeichenwechsel": true,
+    "referenz": {
+     "gnuGleichReferenz": true,
+     "standGnu": 9.5,
+     "refSchwarz": 9.5
+    },
+    "vorschau": {
+     "variante": "mit",
+     "standKI": 55.5,
+     "D": 65,
+     "deltaGesKI": 65,
+     "gleichD": true
+    }
+   },
+   {
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|179|366",
+    "kiFarbe": "W",
+    "standApp": -46.5,
+    "standGnu": 17.5,
+    "deltaGes": -64,
+    "summeKetten": -46,
+    "wechselwirkung": -18,
+    "vorzeichenwechsel": true,
+    "referenz": {
+     "gnuGleichReferenz": true,
+     "standGnu": 17.5,
+     "refSchwarz": 17.5
+    },
+    "vorschau": {
+     "variante": "nur",
+     "standKI": 44.5,
+     "D": 62,
+     "deltaGesKI": 64,
+     "gleichD": false
+    }
+   },
+   {
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|23|340",
+    "kiFarbe": "W",
+    "standApp": -29.5,
+    "standGnu": 1.5,
+    "deltaGes": -31,
+    "summeKetten": -16,
+    "wechselwirkung": -15,
+    "vorzeichenwechsel": true,
+    "referenz": {
+     "gnuGleichReferenz": true,
+     "standGnu": 1.5,
+     "refSchwarz": 1.5
+    },
+    "vorschau": {
+     "variante": "mit",
+     "standKI": 29.5,
+     "D": 31,
+     "deltaGesKI": 31,
+     "gleichD": true
+    }
+   },
+   {
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|566|379",
+    "kiFarbe": "S",
+    "standApp": 25.5,
+    "standGnu": -18.5,
+    "deltaGes": 44,
+    "summeKetten": 22,
+    "wechselwirkung": 22,
+    "vorzeichenwechsel": true,
+    "referenz": {
+     "gnuGleichReferenz": true,
+     "standGnu": -18.5,
+     "refSchwarz": -18.5
+    },
+    "vorschau": {
+     "variante": "mit",
+     "standKI": 25.5,
+     "D": 44,
+     "deltaGesKI": 44,
+     "gleichD": true
+    }
+   }
+  ],
+  "verteilungDeltaGes": {
+   "n": 18,
+   "min": -104,
+   "median": -27.5,
+   "max": 122,
+   "nullen": 0,
+   "positiv": 8,
+   "negativ": 10,
+   "summe": -83
+  },
+  "verteilungDeltaKette": {
+   "n": 81,
+   "min": -47,
+   "median": 0,
+   "max": 33,
+   "nullen": 9,
+   "positiv": 38,
+   "negativ": 34,
+   "summe": -138
+  },
+  "verteilungDeltaKetteA": {
+   "n": 71,
+   "min": -30,
+   "median": 0,
+   "max": 33,
+   "nullen": 9,
+   "positiv": 34,
+   "negativ": 28,
+   "summe": 25
+  },
+  "verteilungDeltaKetteB": {
+   "n": 10,
+   "min": -47,
+   "median": -24,
+   "max": 24,
+   "nullen": 0,
+   "positiv": 4,
+   "negativ": 6,
+   "summe": -163
+  },
+  "verteilungWechselwirkung": {
+   "n": 18,
+   "min": -47,
+   "median": 5.5,
+   "max": 58,
+   "nullen": 0,
+   "positiv": 9,
+   "negativ": 9,
+   "summe": 55
+  },
+  "vorzeichenwechsel": [
+   "Fuego 50 Spiele|D.jsonl.gz|390|357",
+   "Fuego 50 Spiele|D.jsonl.gz|523|354",
+   "Fuego 50 Spiele|D.jsonl.gz|889|372",
+   "Fuego 100 Spiele|f-D.jsonl.gz|21|428",
+   "Fuego 50 Spiele|D.jsonl.gz|401|346",
+   "Fuego 100 Spiele|f-D.jsonl.gz|480|319",
+   "Fuego 50 Spiele|D.jsonl.gz|270|449",
+   "Fuego 50 Spiele|D.jsonl.gz|599|330",
+   "Fuego 50 Spiele|D.jsonl.gz|533|354",
+   "Fuego 50 Spiele|D.jsonl.gz|903|306",
+   "Fuego 50 Spiele|D.jsonl.gz|212|337",
+   "Fuego 50 Spiele|D.jsonl.gz|808|403",
+   "Fuego 50 Spiele|D.jsonl.gz|622|307",
+   "Fuego 100 Spiele|f-D.jsonl.gz|172|333",
+   "Fuego 100 Spiele|f-D.jsonl.gz|175|344",
+   "Fuego 50 Spiele|D.jsonl.gz|179|366",
+   "Fuego 50 Spiele|D.jsonl.gz|23|340",
+   "Fuego 50 Spiele|D.jsonl.gz|566|379"
+  ],
+  "summeD": 1135,
+  "erwartetD": 1135,
+  "abweichungD": [
+   {
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|903|306",
+    "deltaGesKI": 54,
+    "D": 52
+   },
+   {
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|179|366",
+    "deltaGesKI": 64,
+    "D": 62
+   }
+  ],
+  "groessteKetten": [
+   {
+    "einheit": "Fuego 50 Spiele|D.jsonl.gz|523|354",
+    "typ": "B",
+    "ecke": "Q18",
+    "steine": 17,
+    "deltaKette": -47
+   },
+   {
+    "einheit": "Fuego 50 Spiele|D.jsonl.gz|179|366",
+    "typ": "B",
+    "ecke": "G19",
+    "steine": 21,
+    "deltaKette": -46
+   },
+   {
+    "einheit": "Fuego 50 Spiele|D.jsonl.gz|523|354",
+    "typ": "B",
+    "ecke": "N19",
+    "steine": 6,
+    "deltaKette": -36
+   },
+   {
+    "einheit": "Fuego 50 Spiele|D.jsonl.gz|622|307",
+    "typ": "A",
+    "ecke": "J7",
+    "steine": 18,
+    "deltaKette": 33
+   },
+   {
+    "einheit": "Fuego 50 Spiele|D.jsonl.gz|889|372",
+    "typ": "A",
+    "ecke": "T10",
+    "steine": 9,
+    "deltaKette": -30
+   },
+   {
+    "einheit": "Fuego 50 Spiele|D.jsonl.gz|622|307",
+    "typ": "A",
+    "ecke": "D12",
+    "steine": 15,
+    "deltaKette": 28
+   },
+   {
+    "einheit": "Fuego 50 Spiele|D.jsonl.gz|889|372",
+    "typ": "B",
+    "ecke": "Q4",
+    "steine": 7,
+    "deltaKette": -26
+   },
+   {
+    "einheit": "Fuego 50 Spiele|D.jsonl.gz|903|306",
+    "typ": "B",
+    "ecke": "Q7",
+    "steine": 11,
+    "deltaKette": -26
+   },
+   {
+    "einheit": "Fuego 50 Spiele|D.jsonl.gz|270|449",
+    "typ": "A",
+    "ecke": "O4",
+    "steine": 22,
+    "deltaKette": 25
+   },
+   {
+    "einheit": "Fuego 50 Spiele|D.jsonl.gz|903|306",
+    "typ": "A",
+    "ecke": "Q3",
+    "steine": 8,
+    "deltaKette": -25
+   }
+  ]
+ },
+ "ketten": [
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|390|357",
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "A7",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 2
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|390|357",
+   "typ": "A",
+   "farbe": "S",
+   "steine": 12,
+   "ecke": "B6",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 15
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|523|354",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "R19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 0
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|523|354",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "T19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 0
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|523|354",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 7,
+   "ecke": "S18",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 0
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|523|354",
+   "typ": "B",
+   "farbe": "S",
+   "steine": 6,
+   "ecke": "N19",
+   "app": "tot",
+   "gnugo": "lebend",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": -36
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|523|354",
+   "typ": "B",
+   "farbe": "S",
+   "steine": 17,
+   "ecke": "Q18",
+   "app": "tot",
+   "gnugo": "lebend",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": -47
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|889|372",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 9,
+   "ecke": "T10",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": -30
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|889|372",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 4,
+   "ecke": "Q6",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": -24
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|889|372",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "T5",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 0
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|889|372",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 4,
+   "ecke": "N4",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": -23
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|889|372",
+   "typ": "B",
+   "farbe": "S",
+   "steine": 3,
+   "ecke": "S5",
+   "app": "tot",
+   "gnugo": "lebend",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": -22
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|889|372",
+   "typ": "B",
+   "farbe": "S",
+   "steine": 7,
+   "ecke": "Q4",
+   "app": "tot",
+   "gnugo": "lebend",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": -26
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|21|428",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "B19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": -2
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|21|428",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 4,
+   "ecke": "Q19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": -6
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|21|428",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 17,
+   "ecke": "A18",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": -19
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|21|428",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "T18",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": -3
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|21|428",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "S17",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": -2
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|21|428",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 20,
+   "ecke": "Q7",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": -23
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|21|428",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "S5",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": -2
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|401|346",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 5,
+   "ecke": "B19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": -7
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|401|346",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "D19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": -3
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|401|346",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 8,
+   "ecke": "Q19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": -10
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|401|346",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "E18",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": -2
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|401|346",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "P18",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": -2
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|401|346",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "Q17",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": -2
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|480|319",
+   "typ": "A",
+   "farbe": "S",
+   "steine": 5,
+   "ecke": "P19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 6
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|480|319",
+   "typ": "A",
+   "farbe": "S",
+   "steine": 8,
+   "ecke": "S19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 10
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|270|449",
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "P19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 2
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|270|449",
+   "typ": "A",
+   "farbe": "S",
+   "steine": 8,
+   "ecke": "R19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 11
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|270|449",
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "T15",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 2
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|270|449",
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "S14",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 2
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|270|449",
+   "typ": "A",
+   "farbe": "S",
+   "steine": 18,
+   "ecke": "T13",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 20
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|270|449",
+   "typ": "A",
+   "farbe": "S",
+   "steine": 22,
+   "ecke": "O4",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 25
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|270|449",
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "T1",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 2
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|599|330",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "C19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": -2
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|599|330",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 11,
+   "ecke": "E19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": -13
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|599|330",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "F16",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": -2
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|533|354",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 5,
+   "ecke": "C19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": -8
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|533|354",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "E19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": -2
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|903|306",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 8,
+   "ecke": "Q3",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": -25
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|903|306",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "T3",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 0
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|903|306",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "P1",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": -2
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|903|306",
+   "typ": "B",
+   "farbe": "S",
+   "steine": 11,
+   "ecke": "Q7",
+   "app": "tot",
+   "gnugo": "lebend",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": -26
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|212|337",
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "B19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 2
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|212|337",
+   "typ": "A",
+   "farbe": "S",
+   "steine": 15,
+   "ecke": "D19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 20
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|212|337",
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "C18",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 2
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|212|337",
+   "typ": "A",
+   "farbe": "S",
+   "steine": 6,
+   "ecke": "B3",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 8
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|212|337",
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "D2",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 3
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|212|337",
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "E1",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 2
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|212|337",
+   "typ": "B",
+   "farbe": "W",
+   "steine": 2,
+   "ecke": "J19",
+   "app": "tot",
+   "gnugo": "lebend",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 6
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|808|403",
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "N19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 2
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|808|403",
+   "typ": "A",
+   "farbe": "S",
+   "steine": 11,
+   "ecke": "P19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 13
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|808|403",
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "O18",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 2
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|808|403",
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "S5",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 2
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|808|403",
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "R4",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 2
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|808|403",
+   "typ": "A",
+   "farbe": "S",
+   "steine": 6,
+   "ecke": "T4",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 8
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|622|307",
+   "typ": "A",
+   "farbe": "S",
+   "steine": 15,
+   "ecke": "D12",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 28
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|622|307",
+   "typ": "A",
+   "farbe": "S",
+   "steine": 18,
+   "ecke": "J7",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 33
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|622|307",
+   "typ": "B",
+   "farbe": "W",
+   "steine": 11,
+   "ecke": "F12",
+   "app": "tot",
+   "gnugo": "lebend",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 24
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|172|333",
+   "typ": "A",
+   "farbe": "S",
+   "steine": 14,
+   "ecke": "S19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 17
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|172|333",
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "Q15",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 2
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|172|333",
+   "typ": "A",
+   "farbe": "S",
+   "steine": 7,
+   "ecke": "A4",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 12
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|172|333",
+   "typ": "A",
+   "farbe": "S",
+   "steine": 4,
+   "ecke": "G3",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 5
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|172|333",
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "E2",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 2
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|172|333",
+   "typ": "B",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "A2",
+   "app": "tot",
+   "gnugo": "lebend",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 5
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|172|333",
+   "typ": "B",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "B1",
+   "app": "tot",
+   "gnugo": "lebend",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 5
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|175|344",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 20,
+   "ecke": "T16",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": -22
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|175|344",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "O7",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": -2
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|175|344",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 4,
+   "ecke": "P6",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": -5
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|179|366",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "B19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 0
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|179|366",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 4,
+   "ecke": "D19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 0
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|179|366",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "F19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 0
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|179|366",
+   "typ": "B",
+   "farbe": "S",
+   "steine": 21,
+   "ecke": "G19",
+   "app": "tot",
+   "gnugo": "lebend",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": -46
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|23|340",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 12,
+   "ecke": "A14",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": -14
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|23|340",
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "A8",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": -2
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|566|379",
+   "typ": "A",
+   "farbe": "S",
+   "steine": 5,
+   "ecke": "N19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 6
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|566|379",
+   "typ": "A",
+   "farbe": "S",
+   "steine": 5,
+   "ecke": "S19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 8
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|566|379",
+   "typ": "A",
+   "farbe": "S",
+   "steine": 4,
+   "ecke": "R3",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 6
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|566|379",
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "R1",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 2
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|566|379",
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "T1",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": null,
+   "kat": "K2",
+   "programmeBelegt": 1,
+   "deltaKette": 0
+  }
+ ],
+ "zusatz": [
+  {
+   "id": "41|312 Anfang (A18)",
+   "schluessel": "alte PWA|m1.jsonl.gz|41|312",
+   "wo": "anfang",
+   "steine": [
+    "A18"
+   ],
+   "gueltig": true,
+   "gruende": [],
+   "kette": {
+    "steine": 1,
+    "ecke": "A18",
+    "gleichGegebeneSteine": true
+   },
+   "inAuswahl": "nein: Stellung ist keine V-Einheit",
+   "app": {
+    "urteil": "lebend",
+    "art": "lebend",
+    "stand": -75.5
+   },
+   "programme": {
+    "gnugo": {
+     "urteil": "tot",
+     "stand": -83.5,
+     "delta": 8
+    },
+    "fuego": {
+     "urteil": "lebend",
+     "stand": -75.5,
+     "delta": 0
+    },
+    "katago": {
+     "urteil": "tot",
+     "stand": -83.5,
+     "delta": 8
+    }
+   },
+   "kat": "K3"
+  },
+  {
+   "id": "212|337 Ende (S4, T4, S3, T2)",
+   "schluessel": "Fuego 50 Spiele|D.jsonl.gz|212|337",
+   "wo": "ende",
+   "steine": [
+    "S4",
+    "T4",
+    "S3",
+    "T2"
+   ],
+   "gueltig": true,
+   "gruende": [],
+   "kette": {
+    "steine": 3,
+    "ecke": "S4",
+    "gleichGegebeneSteine": false
+   },
+   "inAuswahl": "nein: Endstellung, die Auswahl enthält nur Anfangsstellungen",
+   "app": {
+    "urteil": "tot",
+    "art": "tot",
+    "stand": 16.5
+   },
+   "programme": {
+    "gnugo": {
+     "urteil": "lebend",
+     "stand": -13.5,
+     "delta": 30
+    },
+    "fuego": {
+     "urteil": "tot",
+     "stand": -30.5,
+     "delta": 47
+    },
+    "katago": {
+     "urteil": "tot",
+     "stand": -30.5,
+     "delta": 47
+    }
+   },
+   "kat": "K3"
+  }
+ ],
+ "pruefungen": {
+  "nr1": {
+   "ok": true,
+   "gruende": []
+  },
+  "nr2": {
+   "ok": true,
+   "gruende": []
+  },
+  "nr3": {
+   "ok": true,
+   "gruende": []
+  },
+  "nr4": {
+   "41|312 Anfang (A18)": {
+    "ok": true,
+    "gruende": []
+   },
+   "212|337 Ende (S4, T4, S3, T2)": {
+    "ok": true,
+    "gruende": []
+   }
+  }
+ },
+ "teile": {
+  "F1": {
+   "gueltig": true,
+   "gruende": []
+  },
+  "F2": {
+   "gueltig": true,
+   "gruende": []
+  },
+  "F3": {
+   "gueltig": true,
+   "gruende": []
+  },
+  "zusatz": {
+   "41|312 Anfang (A18)": {
+    "gueltig": true,
+    "gruende": []
+   },
+   "212|337 Ende (S4, T4, S3, T2)": {
+    "gueltig": true,
+    "gruende": []
+   }
+  }
+ },
+ "gueltig": true,
+ "ungueltigeTeile": []
+}
