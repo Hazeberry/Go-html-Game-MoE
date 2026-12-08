@@ -24,6 +24,7 @@ const VM = (extra = {}) => ({id: LAUF, run_number: 3, run_attempt: 2, head_sha: 
 const art = (name, id, extra = {}) => ({id, name, created_at: '2026-12-07T16:20:00Z', expired: false, ...extra});
 const zipVon = name => Buffer.from('ZIP:' + name);
 const alle = () => S.ERWARTET.map((n, i) => art(n, 100 + i));
+const alleNeu = () => S.ERWARTET_NEU.map((n, i) => art(n, 100 + i));
 const LOG = (cloud, region) => `2026-12-07T16:15:32Z ##[group]Runner Image Provisioner\n2026-12-07T16:15:32Z Hosted Compute Agent\n2026-12-07T16:15:32Z Region: ${region}\n2026-12-07T16:15:32Z Cloud: ${cloud}\n2026-12-07T16:15:32Z ##[endgroup]\nrest`;
 
 /* nachgebildete Actions-API */
@@ -39,7 +40,7 @@ function io(opt = {}) {
     text: p => { const id = Number(/jobs\/(\d+)\/logs/.exec(p)[1]); if (id === 3) throw new Error('HTTP 404 (übersprungener Job hat kein Log)'); if (opt.logAusfall === id) throw new Error('Log abgelaufen'); return LOG(id === 1 ? 'AWS' : 'Azure', id === 1 ? 'us-east-1' : 'eastus'); },
     binaer: p => { const id = Number(/artifacts\/(\d+)\/zip/.exec(p)[1]); const a = artefakte.find(x => x.id === id); return zipVon(a.name); },
     entpacke: (zip, verz) => { const n = zip.toString().replace('ZIP:', ''); fs.writeFileSync(path.join(verz, n + '.json'), '{}'); aufrufe.entpackt.push(n); },
-    bericht: (roh, aus, commit, netz) => { aufrufe.bericht = {roh, commit, netz, dateien: fs.readdirSync(roh).length}; fs.writeFileSync(path.join(aus, 'bericht.md'), 'Bericht\n'); return opt.berichtExit || 0; },
+    bericht: (roh, aus, commit, netz, verfahren) => { aufrufe.bericht = {roh, commit, netz, verfahren, dateien: fs.readdirSync(roh).length}; fs.writeFileSync(path.join(aus, 'bericht.md'), 'Bericht\n'); return opt.berichtExit || 0; },
     tar: (verz, datei) => { aufrufe.tar = datei; fs.writeFileSync(datei, 'tar'); }};
 }
 const sichere = (o = {}, ioOpt = {}) => {
@@ -65,6 +66,22 @@ test('Artefakte: vollständig im Zeitfenster; fehlend, abgelaufen, fremder Versu
   w = S.waehleArtefakte([...alle(), art('katago-a-0', 998)], vm);
   pruefe(w.probleme.some(p => /doppelt/.test(p)), 'doppeltes Artefakt');
   pruefe(S.waehleArtefakte([...alle(), art('vorbereitung-x', 997, {created_at: '2000-01-01T00:00:00Z'})], vm).probleme.length === 0, 'fremde Artefaktnamen werden ignoriert');
+});
+
+test('Verfahren aus den Artefaktnamen: alt (16 Stufe-B-Artefakte) und neu (8, beide Durchläufe im selben Job)', () => {
+  const vm = VM();
+  pruefeGleich(S.ERWARTET_NEU.length, 22, '14 Stufe-A- und 8 Stufe-B-Artefakte erwartet im neuen Verfahren');
+  let w = S.waehleArtefakte(alle(), vm);
+  pruefe(w.verfahren === 'alt' && w.gewaehlt.length === 30 && w.probleme.length === 0, 'altes Verfahren erkannt');
+  w = S.waehleArtefakte(alleNeu(), vm);
+  pruefe(w.verfahren === 'neu' && w.gewaehlt.length === 22 && w.probleme.length === 0, 'neues Verfahren erkannt');
+  w = S.waehleArtefakte(alleNeu().slice(1), vm);
+  pruefe(w.verfahren === 'neu' && w.probleme.some(p => /katago-a-0: fehlt/.test(p)), 'neues Verfahren: fehlendes Artefakt');
+  const g = sichere({}, {artefakte: mitDigest(alleNeu())});
+  pruefeGleich(g.r.probleme.join(' | '), '', 'neue Sicherung ohne Probleme');
+  pruefe(g.k.aufrufe.bericht.verfahren === 'neu' && g.k.aufrufe.bericht.dateien === 22 && /\(aus den Artefaktnamen erkannt\): neu/.test(fs.readFileSync(path.join(g.aus, 'sicherung.md'), 'utf8')), 'Bericht mit --verfahren neu und 22 Rohdateien');
+  const a = sichere({}, {artefakte: mitDigest(alle())});
+  pruefeGleich(a.k.aufrufe.bericht.verfahren, 'alt', 'Lauf 3 wird mit --verfahren alt berichtet');
 });
 
 test('Versuch prüfen: Workflowdatei, Ereignis, Abschluss, Messlauf, Lauf-ID', () => {

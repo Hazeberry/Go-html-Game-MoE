@@ -285,3 +285,44 @@ Ablage der Gewichte in Repo oder Artefakten.
 **Werte im Workflow:** `NETZ_DATEI`, `NETZ_URL`, `NETZ_SHA` wie oben; `tests/zaehlung-katago.js` prüft, dass sie
 zueinander und zu diesem Nachtrag passen. Ob das Netz auf CPU für Stufe B schnell genug ist, zeigt erst der Lauf (§9 Nr. 1,
 Ersatz b15c192, Entscheidung Hazeberry).
+
+## Nachtrag: Verfahren der Doppelläufe (08.12.2026)
+
+**Anlass.** Lauf 3 war in Versuch 1 **KEIN URTEIL**: Die beiden Durchläufe von 41|312, Seed 2 liefen in getrennten Jobs und
+spielten verschiedene Zugfolgen. Die Diagnose (Actions-Lauf 47964619476, `docs/zaehlung-katago-diagnose-vorabfestlegung.md`;
+Rohdaten und Bericht auf `ergebnisse/zaehlung-katago-diagnose-lauf6`) ließ denselben Fall in 24 Jobs je zweimal nacheinander in
+frischen Prozessen laufen:
+- In **24 von 24 Jobs** waren beide Durchläufe gleich.
+- Es kamen nur die zwei Zugfolgen aus Lauf 3 vor (11. Halbzug L19 oder Pass).
+- Die 5 beobachteten Maschinenvarianten (CPU-Modell, Merkmale, Cloud) spielten je genau eine: 13 Jobs mit dem Intel Xeon 6975P-C
+  (AWS), 2 mit dem EPYC 9V45 und 1 mit dem Xeon Platinum 8573C (Azure) spielten L19; 3 mit dem EPYC 9V74 und 5 mit dem EPYC 7763
+  (Azure) spielten Pass.
+- Das ist ein beobachteter Zusammenhang mit dem CPU-Modell, kein Nachweis der Ursache; die Variante mit dem Xeon 8573C hat nur einen
+  Job. Er gilt für diesen Fall, dieses Netz und den Runner-Pool zum Zeitpunkt des Laufs.
+
+**Entscheidung (Hazeberry, 08.12.2026).** Beide Wiederholungen eines Seeds werden **nacheinander im selben Job, jeweils in einem
+frischen Prozess** ausgeführt. **CPU-Modell und Runner-Abbild werden mit dem Ergebnis gespeichert**, damit die Reichweite der
+Reproduzierbarkeitsaussage klar bleibt.
+
+**Änderungen am Verfahren** (ersetzen, wo sie abweichen, §5 und §6; ihre Vergleichsregeln bleiben):
+1. **Stufe A** lief schon so (zwei Läufe je Job). **Stufe B** läuft statt in 16 Jobs (je Durchlauf einer) in **8 Jobs** (Stellung 4 und
+   5, Seed 0 bis 3), die beide Durchläufe nacheinander ausführen; Artefakt je Stellung und Seed (`katago-b-<Stellung>-<Seed>`),
+   Jobgrenze 120 Minuten, Frist 50 Minuten je Durchlauf.
+2. **Maschinenprotokoll je Job** (`maschine-a-<Stellung>.json`, `maschine-b-<Stellung>-<Seed>.json`): CPU-Modell, FMA, AVX2, AVX-512,
+   Kerne, glibc, Kernel, Runner, Runner-Abbild (`ImageVersion`), DMI-Felder. Der Bericht listet die 22 Maschinen (Tabelle „Maschinen
+   (je Job)“) und das CPU-Modell je Seed der Fortsetzungen (`katago.json`: `maschinen` und `fortsetzungen[].maschine`).
+3. **§6 Nr. 3 neu:** Ungleiche Antworten zweier Läufe **desselben Jobs** (Punktmengen, Visits, Besitzwerte über 0,001, Zugfolge,
+   Tot-Listen am Ende) machen den Lauf zu KEIN URTEIL. Ein Vergleich über Jobs entfällt, weil jeder Seed nur noch in einem Job liegt.
+4. **§6 Nr. 5 neu:** Zu jedem der 22 Jobs gibt es ein Maschinenprotokoll mit CPU-Modell und Abbild, und beide Durchläufe nennen
+   denselben Runner wie dieses Protokoll (die Ergebnisdateien tragen `runner`). Das belegt „im selben Job“; fehlt etwas, KEIN URTEIL.
+
+**Lesart.** Die Reproduzierbarkeit der Doppelläufe gilt für die protokollierte Maschine. Bei 41|312, Seed 2, trat je beobachteter Runner-Variante genau eine Zugfolge auf. Welches Merkmal der Variante den Unterschied verursachte, bleibt offen. Ergebnisse von Jobs mit verschiedenen CPU-Modellen sind nicht gleichzusetzen, und eine Aussage zu F3
+nennt das CPU-Modell des Jobs. F1 und F2 (Tot-Listen, Besitzwerte) waren in beiden Versuchen von Lauf 3 gleich, obwohl die Jobs auf
+verschiedenen Runnern liefen; dass sie nie vom CPU-Modell abhängen, ist damit nicht gezeigt.
+
+**Lauf 3 behält sein damaliges Urteil.** Versuch 1 bleibt KEIN URTEIL; Versuch 2 war nach den damals geltenden Regeln (Doppelläufe in
+getrennten Jobs) gültig und wird nicht nach dem neuen Verfahren umbewertet. Der Bericht liest Läufe nach dem früheren Verfahren
+weiter: `lauf.js bericht --verfahren alt` (Standard ist `neu`), und die Sicherung (`sichern.js`) erkennt das Verfahren an den
+Artefaktnamen (16 Stufe-B-Artefakte: alt, 8: neu). Gesichert ist Versuch 2 auf `ergebnisse/zaehlung-katago-lauf3-v2`.
+
+**Nicht Teil dieses Nachtrags:** ein neuer Messlauf (braucht ein eigenes Go) und Ergebnis-PRs zu Lauf 3 und zur Diagnose.

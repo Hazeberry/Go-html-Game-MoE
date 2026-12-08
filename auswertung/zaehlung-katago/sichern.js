@@ -18,8 +18,12 @@ const Dg = require('./diagnose.js');
 const {ghApi} = require('./gh.js');
 
 const WORKFLOW = '.github/workflows/zaehlung-katago.yml';
-const ERWARTET = [...Array.from({length: 14}, (_, i) => `katago-a-${i}`),
-  ...[4, 5].flatMap(n => [0, 1, 2, 3].flatMap(s => [1, 2].map(d => `katago-b-${n}-${s}-${d}`)))];
+/* altes Verfahren (Lauf 3): je Durchlauf ein Job, 16 Stufe-B-Artefakte; neues Verfahren (Nachtrag „Verfahren der Doppelläufe“):
+   beide Durchläufe in einem Job, 8 Stufe-B-Artefakte */
+const A_NAMEN = Array.from({length: 14}, (_, i) => `katago-a-${i}`);
+const ERWARTET = [...A_NAMEN, ...[4, 5].flatMap(n => [0, 1, 2, 3].flatMap(s => [1, 2].map(d => `katago-b-${n}-${s}-${d}`)))];
+const ERWARTET_NEU = [...A_NAMEN, ...[4, 5].flatMap(n => [0, 1, 2, 3].map(s => `katago-b-${n}-${s}`))];
+const verfahrenVon = artefakte => (artefakte.some(a => /^katago-b-\d+-\d+-\d+$/.test(a.name)) ? 'alt' : 'neu');
 const sha256 = b => crypto.createHash('sha256').update(b).digest('hex');
 const dateiName = (name, id) => `${name.replace(/[^A-Za-z0-9._-]+/g, '_').replace(/^_+|_+$/g, '')}-${id}.log.txt`;
 
@@ -36,7 +40,8 @@ function pruefeVersuch(lauf, vm) {
 }
 function waehleArtefakte(artefakte, vm) {
   const probleme = [], [von, bis] = fenster(vm), gewaehlt = [];
-  const soll = new Set(ERWARTET);
+  const verfahren = verfahrenVon(artefakte.filter(a => /^katago-(a|b)-/.test(a.name) && !a.expired)), erwartet = verfahren === 'alt' ? ERWARTET : ERWARTET_NEU;
+  const soll = new Set(erwartet);
   for (const a of artefakte.filter(x => /^katago-(a|b)-/.test(x.name))) {
     if (a.expired) { probleme.push(`${a.name}: abgelaufen`); continue; }
     const t = Date.parse(a.created_at);
@@ -45,8 +50,8 @@ function waehleArtefakte(artefakte, vm) {
     if (gewaehlt.some(g => g.name === a.name)) { probleme.push(`${a.name}: doppelt`); continue; }
     gewaehlt.push(a);
   }
-  for (const n of ERWARTET) if (!gewaehlt.some(g => g.name === n)) probleme.push(`${n}: fehlt für diesen Versuch`);
-  return {gewaehlt, probleme};
+  for (const n of erwartet) if (!gewaehlt.some(g => g.name === n)) probleme.push(`${n}: fehlt für diesen Versuch`);
+  return {gewaehlt, probleme, verfahren};
 }
 
 /* io: json(pfad) → Objekt, seiten(pfad, feld) → Liste, text(pfad) → Text, binaer(pfad) → Buffer,
@@ -88,7 +93,7 @@ function sichere(opt, io) {
 
   /* Artefakte dieses Versuchs */
   const alle = io.seiten(`${R}/runs/${lauf}/artifacts`, 'artifacts');
-  const {gewaehlt, probleme: ap} = waehleArtefakte(alle, vm);
+  const {gewaehlt, probleme: ap, verfahren} = waehleArtefakte(alle, vm);
   probleme.push(...ap); blockierend.push(...ap);
   const roh = path.join(aus, 'roh'); fs.mkdirSync(roh, {recursive: true});
   const artefakte = [];
@@ -104,7 +109,7 @@ function sichere(opt, io) {
   /* Bericht aus den gesicherten Rohdaten, mit der Prüfung des Messlaufs (lauf.js bericht) */
   let berichtExit = null;
   if (!blockierend.length) {
-    berichtExit = io.bericht(roh, aus, vm.head_sha, opt.netz);
+    berichtExit = io.bericht(roh, aus, vm.head_sha, opt.netz, verfahren);
     if (berichtExit !== 0) probleme.push(`lauf.js bericht: Exit ${berichtExit} (Bericht ungültig oder fehlgeschlagen; er wird trotzdem abgelegt)`);
   } else probleme.push('Bericht nicht erzeugt (Versuch oder Rohdaten nicht in Ordnung)');
   io.tar(roh, path.join(aus, 'rohdaten.tar.gz')); fs.rmSync(roh, {recursive: true, force: true});
@@ -112,6 +117,7 @@ function sichere(opt, io) {
   const zweig = `ergebnisse/zaehlung-katago-lauf${vm.run_number}-v${vm.run_attempt}`, ziel = `docs/daten/zaehlung-katago/lauf${vm.run_number}-v${vm.run_attempt}`;
   fs.writeFileSync(path.join(aus, 'ziel.json'), JSON.stringify({zweig, ziel}) + '\n');
   const md = ['# Sicherung eines Versuchs der KataGo-Messung', '',
+    `Verfahren der Doppelläufe (aus den Artefaktnamen erkannt): ${verfahren === 'alt' ? 'alt (getrennte Jobs)' : 'neu (im selben Job)'}.`, '',
     `Actions-Lauf ${vm.id} (Lauf ${vm.run_number}), **Versuch ${vm.run_attempt}**, Commit ${vm.head_sha}. Gestartet ${vm.run_started_at} von ${meta.triggering_actor}; Ergebnis des Versuchs: ${vm.conclusion}.`, '',
     probleme.length ? `**UNVOLLSTÄNDIG.** ${probleme.join(' | ')}` : `**Vollständig.** ${uebersicht.length} Jobs mit Joblog, ${artefakte.length} Artefakte mit geprüfter SHA-256, Bericht neu erzeugt (Exit 0).`, '',
     '| Job | Runner | Cloud | Region | Ergebnis |', '|---|---|---|---|---|',
@@ -129,7 +135,7 @@ const echt = {
   seiten: (p, feld) => { const l = []; for (let s = 1; s <= 20; s++) { const r = JSON.parse(gh([`${p}?per_page=100&page=${s}`], 'utf8'))[feld]; l.push(...r); if (r.length < 100) break; } return l; },
   entpacke: (zip, verz) => { const t = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'sichern-')), 'a.zip'); fs.writeFileSync(t, zip); const r = spawnSync('unzip', ['-q', '-o', t, '-d', verz]); if (r.status !== 0) throw new Error('unzip fehlgeschlagen'); },
   tar: (verz, datei) => { const r = spawnSync('tar', ['-czf', datei, '-C', path.dirname(verz), path.basename(verz)]); if (r.status !== 0) throw new Error('tar fehlgeschlagen'); },
-  bericht: (roh, aus, commit, netz) => spawnSync(process.execPath, [path.join(__dirname, 'lauf.js'), 'bericht', '--roh', roh, '--aus', aus, '--commit', commit, ...(netz ? ['--netz', netz] : [])], {stdio: 'inherit'}).status,
+  bericht: (roh, aus, commit, netz, verfahren) => spawnSync(process.execPath, [path.join(__dirname, 'lauf.js'), 'bericht', '--roh', roh, '--aus', aus, '--commit', commit, '--verfahren', verfahren || 'neu', ...(netz ? ['--netz', netz] : [])], {stdio: 'inherit'}).status,
 };
 
 function main() {
@@ -146,4 +152,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = {sichere, waehleArtefakte, pruefeVersuch, dateiName, fenster, ERWARTET, WORKFLOW};
+module.exports = {sichere, waehleArtefakte, pruefeVersuch, dateiName, fenster, verfahrenVon, ERWARTET, ERWARTET_NEU, WORKFLOW};
