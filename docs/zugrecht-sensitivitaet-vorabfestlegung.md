@@ -158,3 +158,36 @@ Je Teil nur gültig oder KEIN URTEIL mit Grund; ist ein Teil ungültig, endet de
 
 Dieses Doc enthält Vorgaben für die KI-Assistenten; Hazeberry liest es vor dem Merge. Das Go (08.12.2026) gilt für die Vorabfestlegung (Entwurf). Es erteilt kein Go für die Umsetzung (Werkzeug, Tests, Workflow), keines für die Rechnung in GitHub
 Actions und keines für eine Änderung an Zählvorschau, Todeserkennung oder Spiel.
+
+## 11. Nachtrag: Umsetzung (08.12.2026)
+
+Hazeberry hat am 08.12.2026 das Go für die Umsetzung gegeben (Werkzeug, Tests, Workflow), nach dem Merge der Vorabfestlegung (#481). Das Go für den Messlauf ist **getrennt**. Umgesetzt, nicht gerechnet. Das Spiel
+(`index.html`) ist unverändert.
+
+**Dateien.** Werkzeug `auswertung/zugrecht-sensitivitaet/lauf.js` (Befehle `stellung`, `bericht`), Workflow `.github/workflows/zugrecht-sensitivitaet.yml`, Tests `tests/zugrecht-sensitivitaet.js` (14 Tests, gegen die GTP-Attrappe
+`tests/todeserkennung-attrappe.js`; in `tests/run.js` und `tests/README.md`). In `auswertung/todeserkennung-untersuchung/lauf.js` nehmen `fuegoLauf` und `kataLauf` zusätzlich einen vorbereiteten Aufbau entgegen; ohne ihn ist das Verhalten
+unverändert (die 13 Tests der Untersuchung und die 14 der Ausweitung laufen weiter).
+
+**Ablauf.** Je Programm und Stellung **ein Job** mit den vier Varianten nacheinander (derselbe Runner, je zwei Läufe in frischen Prozessen, Maschinenprotokoll bei KataGo): 18 · 2 = **36 Jobs**. Der Berichtsjob liest die Rohdaten und die entpackten Rohdaten der
+Untersuchung (Referenz A), prüft die Eingaben und sichert auf `ergebnisse/zugrecht-sensitivitaet-lauf<N>`.
+
+**Wie die Festlegungen umgesetzt sind** (wo etwas auszulegen war, steht es hier):
+1. **Aufbau je Variante (§3).** Setzreihenfolge und Zugrecht sind getrennt (seit #477 sind sie in `aufbauBefehle` gekoppelt, das bleibt für die Ausweitung unverändert): Punktreihenfolge oder erst Schwarz, dann Weiß; Sollfarbe am Zug (KI oder Gegner). Hinterlässt
+   der Aufbau nicht die Sollfarbe am Zug, passt die Farbe, die nach dem letzten gesetzten Stein am Zug wäre. Protokolliert werden je Variante und Stellung der letzte gesetzte Stein (Farbe, Punkt), der angehängte Pass (Farbe), die Sollfarbe, die belegte Zugfarbe mit Beleg
+   (`showboard` oder Aufbau), der Seed und der Runner.
+2. **Seeds.** Z-KI, Z-Gegner und S-KI wie die Untersuchung (Fuego 29400000 + Nr., KataGo `todeserkennung-katago-<Nr>`); Z-KI-2: Fuego + 1000, KataGo Suffix `-s2`.
+3. **Stellungen und Ketten.** Das `ergebnis.json` der Untersuchung hat kein Feld `auswahl`; die 18 Stellungen werden aus den Ketten in der Reihenfolge ihres ersten Auftretens abgeleitet (so wie die Untersuchung sie nummerierte); Brett, Tot-Liste von GNU Go und KI-Farbe aus den Stufe-C-Zeilen.
+   Ein Kurztest an den echten Daten (nur Auflisten, keine Engine): 18 Stellungen, 81 Ketten, Nummerierung gleich der der Rohdaten der Untersuchung (Stichprobe Stellung 3). Der Befehlsfolgen-Unterschied der Varianten an den echten Brettern (nur aus den Brettern abgeleitet, nicht gemessen): In 9 Stellungen hat Z-KI,
+   in 9 Z-Gegner die Befehlsfolge der Untersuchung (ohne Pass), also genau eine Variante je Stellung; S-KI braucht in 10 Stellungen einen Pass, und ob ein Pass nötig ist, unterscheidet sich zwischen Z-KI und S-KI in 9 Stellungen.
+4. **Kontrolle (§3, §6 Nr. 3).** Je Programm und Stellung die Variante mit der Befehlsfolge der Untersuchung (Z-KI, wenn nach dem Aufbau der Untersuchung die KI am Zug war, sonst Z-Gegner) gegen das Archiv: Das **Kettenurteil** entscheidet (bestanden, abweichend mit den Ketten, fehlt mit Grund);
+   die Zahl der Steine, die in der Tot-Liste anders stehen, und davon die außerhalb der Ketten stehen separat. Nur Stellungen mit bestandener Kontrolle bleiben im Nenner der Vergleiche (auch der Vergleiche der neuen Varianten untereinander, für dieses Programm); die anderen stehen mit Grund als
+   ausgeschlossen. Die Kontrolle ist Befund, kein Teil der Gültigkeit.
+5. **Vergleiche (§3, §4).** Sieben Vergleiche je Programm mit der Angabe, was sich in den Befehlsfolgen unterscheidet; je Vergleich Zahl der Ketten und der Stellungen mit Statuswechsel, Richtung, Nenner (Ketten und Stellungen), Liste der Wechsel, Steinunterschiede je Stellung; keine Schwelle, kein Test.
+6. **Einstufung (§4).** Je Variante K1 bis K3 wie vorgesehen (mit den belegten Programmen der Variante). Einstufungswechsel je Kette: mit den Programmen, deren Urteil in beiden Varianten belegt ist, nicht ausgefallen und mit bestandener Kontrolle; unterscheidet sich die Kategorie nur bei den
+   jeweils eigenen belegten Programmen, steht der Fall getrennt als „Wechsel durch fehlende Daten“.
+7. **Ketten je Vergleich (§7).** Je Programm: auf den Stellungen, die in allen drei Faktorvergleichen (Zugrecht-Aufbau, Reihenfolge-Aufbau, Seedwechsel) auswertbar sind, je Kombination der Vergleiche, in denen eine Kette wechselt, die Zahl der Ketten und die Liste. Entfällt einer der drei Vergleiche, ist der Teil für dieses Programm KEIN URTEIL.
+8. **Ausfallschwelle (§6 Nr. 2).** Ab 5 von 18 Stellungen ohne belegtes Urteil (ungleiche Doppelläufe, Ausfall, fehlende Datei, nicht verlässliches Zugrecht) entfällt die Kombination aus Programm und Variante (auch das Archiv wird so geprüft); Vergleiche mit ihr sind KEIN URTEIL für dieses Programm, die übrigen bleiben gültig.
+   Die Teile „Urteile Fuego“ und „Urteile KataGo“ sind ungültig, wenn eine Variante entfällt (der Lauf wird rot); der Teil „Eingaben und Bretter“ gilt für den ganzen Lauf.
+9. **Gültigkeit je Teil.** „Eingaben und Bretter“ (Prüfsummen von Stufe-C, Ergebnis und Rohdaten der Untersuchung, 18 Stellungen, 81 Ketten, Bretter), „Urteile Fuego“, „Urteile KataGo“. Die `index.html` wird nicht benötigt.
+
+**Noch nicht geschehen:** Messlauf. Das Go dafür ist getrennt.

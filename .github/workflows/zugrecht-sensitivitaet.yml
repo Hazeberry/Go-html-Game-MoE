@@ -1,0 +1,197 @@
+# Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+name: Todeserkennung – Zugrecht-Sensitivität
+run-name: Todeserkennung Zugrecht-Sensitivität (Fuego, KataGo)
+
+# Manueller Lauf aus docs/zugrecht-sensitivitaet-vorabfestlegung.md: Die 81 Ketten der 18 V-Stellungen der Untersuchung der Todeserkennung, je Programm
+# (Fuego r2038, KataGo v1.18.1, b18c384nbt, 1000 Visits) und Stellung in EINEM Job die vier Varianten nacheinander (derselbe Runner): Z-KI, Z-Gegner,
+# S-KI, Z-KI-2, je zwei Läufe in frischen Prozessen; 18 · 2 = 36 Jobs. Danach der Bericht (Kontrolle gegen das Archiv zuerst, Statuswechsel je Programm,
+# Einstufungswechsel je Kette, Ketten je Vergleich). Reine Auswertung auf Archivdaten, keine Änderung am Spiel. Ergebnisse auf
+# ergebnisse/zugrecht-sensitivitaet-lauf<N>; bei KEIN URTEIL wird der Lauf nach dem Sichern rot. Start nur nach Hazeberrys Go.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: zugrecht-sensitivitaet
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  FUEGO_ARTEFAKT: '12808728260'
+  FUEGO_ZIP_DIGEST: sha256:4099ad82255e0d38802b04502aba4a59f74a5fcff23daca3a485191ae7be292a
+  FUEGO_SHA: 1f207cc6fe6a099b830d1788d25ead360018b266a5ceab0f1e32dfa69c38115e
+  KATAGO_URL: https://github.com/lightvector/KataGo/releases/download/v1.18.1/katago-v1.18.1-eigenavx2-linux-x64.zip
+  KATAGO_ZIP_SHA: 33e79780dbe3bf6ee859e16f64952cdfc90f7210c8f71ad978ffcba85ad20d79
+  KATAGO_SHA: 05c3450274bb8008e57e3011a7c80eb6e370ea395d29ab49c400bda9473766b1
+  LIZENZ_URL: https://katagotraining.org/network_license/
+  NETZ_DATEI: 'kata1-b18c384nbt-s9996604416-d4316597426.bin.gz'
+  NETZ_URL: 'https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-b18c384nbt-s9996604416-d4316597426.bin.gz'
+  NETZ_SHA: '9d7a6afed8ff5b74894727e156f04f0cd36060a24824892008fbb6e0cba51f1d'
+  UNTERSUCHUNG: docs/daten/todeserkennung-untersuchung/lauf1/ergebnis.json
+  ARCHIV_TAR: docs/daten/todeserkennung-untersuchung/lauf1/rohdaten.tar.gz
+  STUFE_C: docs/daten/passregel-vergleich/stufe-c-42331033107/bericht.zip
+
+jobs:
+  fuego:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        nr: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Bibliotheken für Fuego
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libboost-all-dev
+      - name: Fuego holen und prüfen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$FUEGO_ARTEFAKT/zip" > "$RUNNER_TEMP/fuego.zip"
+          ist="sha256:$(sha256sum "$RUNNER_TEMP/fuego.zip" | cut -d' ' -f1)"
+          [ "$ist" = "$FUEGO_ZIP_DIGEST" ] || { echo "::error::Fuego-Artefakt: $ist"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/fuego"
+          unzip -q "$RUNNER_TEMP/fuego.zip" -d "$RUNNER_TEMP/fuego"
+          echo "$FUEGO_SHA  $RUNNER_TEMP/fuego/fuego" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/fuego/fuego"
+      - name: Stellung (beide Läufe nacheinander in diesem Job)
+        id: stellung
+        env:
+          NR: ${{ matrix.nr }}
+        run: |
+          status=0
+          mkdir -p roh "$RUNNER_TEMP/stufe-c"
+          unzip -q "$STUFE_C" -d "$RUNNER_TEMP/stufe-c" || status=$?
+          if [ "$status" = 0 ]; then
+            node auswertung/zugrecht-sensitivitaet/lauf.js stellung --programm fuego --nr "$NR" --untersuchung "$UNTERSUCHUNG" --daten "$RUNNER_TEMP/stufe-c" \
+              --pfad "$RUNNER_TEMP/fuego/fuego" --aus roh || status=$?
+          fi
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: zugrecht-roh-fuego-${{ matrix.nr }}
+          path: roh/
+          if-no-files-found: ignore
+          retention-days: 90
+      - name: Status
+        env:
+          STATUS: ${{ steps.stellung.outputs.status }}
+        run: |
+          if [ "$STATUS" != 0 ]; then echo "::error::Stellung ohne Ergebnis (Exit $STATUS); der Bericht behandelt sie als fehlendes Urteil"; exit 1; fi
+
+  katago:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        nr: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: KataGo, Netz und Lizenz
+        run: bash auswertung/zaehlung-katago/einrichten.sh
+      - name: Maschine protokollieren
+        env:
+          NR: ${{ matrix.nr }}
+        run: node auswertung/zaehlung-katago/diagnose.js maschine --aus "roh/maschine-katago-$NR.json"
+      - name: Stellung (beide Läufe nacheinander in diesem Job)
+        id: stellung
+        env:
+          NR: ${{ matrix.nr }}
+        run: |
+          status=0
+          mkdir -p roh "$RUNNER_TEMP/stufe-c"
+          unzip -q "$STUFE_C" -d "$RUNNER_TEMP/stufe-c" || status=$?
+          if [ "$status" = 0 ]; then
+            node auswertung/zugrecht-sensitivitaet/lauf.js stellung --programm katago --nr "$NR" --untersuchung "$UNTERSUCHUNG" --daten "$RUNNER_TEMP/stufe-c" \
+              --pfad "$RUNNER_TEMP/katago/squashfs-root/AppRun" --modell "$RUNNER_TEMP/netz/$NETZ_DATEI" --aus roh || status=$?
+          fi
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: zugrecht-roh-katago-${{ matrix.nr }}
+          path: roh/
+          if-no-files-found: ignore
+          retention-days: 90
+      - name: Status
+        env:
+          STATUS: ${{ steps.stellung.outputs.status }}
+        run: |
+          if [ "$STATUS" != 0 ]; then echo "::error::Stellung ohne Ergebnis (Exit $STATUS); der Bericht behandelt sie als fehlendes Urteil"; exit 1; fi
+
+  bericht:
+    needs: [fuego, katago]
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: actions/download-artifact@v7
+        continue-on-error: true
+        with:
+          pattern: zugrecht-roh-*
+          path: roh
+          merge-multiple: true
+      - name: Bericht
+        id: bericht
+        run: |
+          status=0
+          mkdir -p roh ergebnisse archiv "$RUNNER_TEMP/stufe-c"
+          echo "Commit \`$GITHUB_SHA\`" >> "$GITHUB_STEP_SUMMARY"
+          tar -xzf "$ARCHIV_TAR" -C archiv || status=$?
+          unzip -q "$STUFE_C" -d "$RUNNER_TEMP/stufe-c" || status=$?
+          if [ "$status" = 0 ]; then
+            node auswertung/zugrecht-sensitivitaet/lauf.js bericht --roh roh --archiv archiv/roh --aus ergebnisse --commit "$GITHUB_SHA" \
+              --daten "$RUNNER_TEMP/stufe-c" --zip "$STUFE_C" --untersuchung "$UNTERSUCHUNG" --archiv-tar "$ARCHIV_TAR" || status=$?
+          fi
+          tar -czf ergebnisse/rohdaten.tar.gz roh
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+      - name: Ergebnisbranch
+        env:
+          LAUF: ${{ github.run_number }}
+          LAUF_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          zweig="ergebnisse/zugrecht-sensitivitaet-lauf${LAUF}"
+          ziel="docs/daten/zugrecht-sensitivitaet/lauf${LAUF}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$zweig"
+          mkdir -p "$ziel"
+          cp -r ergebnisse/. "$ziel/"
+          git add "$ziel"
+          git commit -q -m "Zugrecht-Sensitivität: Ergebnisse von Lauf ${LAUF}" \
+                     -m "Workflow-Lauf ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${LAUF_ID}"
+          git push origin "$zweig"
+          echo "Ergebnisse auf Branch \`$zweig\` unter \`$ziel\`" >> "$GITHUB_STEP_SUMMARY"
+          [ -f ergebnisse/bericht.md ] && cat ergebnisse/bericht.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Gültigkeit
+        env:
+          STATUS: ${{ steps.bericht.outputs.status }}
+        run: |
+          if [ "$STATUS" != 0 ]; then echo "::error::KEIN URTEIL (Exit $STATUS, Gründe in bericht.md)"; exit 1; fi
