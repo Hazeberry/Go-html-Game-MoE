@@ -1,0 +1,31 @@
+name: Archivnachrechnung Fuego 16
+on:
+  push:
+    branches: [codex/archivpruefung-fuego-16]
+permissions:
+  contents: read
+jobs:
+  nachrechnung:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Bericht nachrechnen und beide Archivdateien vergleichen
+        run: |
+          set -eu
+          d=docs/daten/todeserkennung-ausweitung/lauf2
+          ziel="$d/ergaenzung"
+          tmp=$(mktemp -d)
+          zip=docs/daten/passregel-vergleich/stufe-c-42331033107/bericht.zip
+          unzip -q "$zip" -d "$tmp/stufe-c"
+          tar xzf "$d/rohdaten.tar.gz" -C "$tmp"
+          test ! -e "$tmp/roh/fuego-16.json"
+          cp "$ziel/fuego-16.json" "$tmp/roh/"
+          rc=0
+          node auswertung/todeserkennung-ausweitung/lauf.js bericht --roh "$tmp/roh" --aus "$tmp/aus" --commit fb9908f8290d2c1a0086d93a1f7887c996696e27 --html index.html --daten "$tmp/stufe-c" --zip "$zip" --mech docs/daten/zaehlung-mechanismus/mech.json --untersuchung docs/daten/todeserkennung-untersuchung/lauf1/ergebnis.json > "$tmp/log" || rc=$?
+          test "$rc" = 1
+          jq -e '([.teile|to_entries[]|select(.value.gueltig==false)|.key]==["Wirkung"]) and ([.ketten[].kat]|group_by(.)|map([.[0],length])==[["K2b",18],["K3",20]])' "$tmp/aus/ergebnis.json"
+          cmp "$tmp/aus/bericht.md" "$ziel/bericht.md"
+          cmp "$tmp/aus/ergebnis.json" "$ziel/ergebnis.json"
