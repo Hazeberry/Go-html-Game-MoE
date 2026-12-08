@@ -1,0 +1,14 @@
+{
+ "run_id": 47987909577,
+ "run_number": 7,
+ "run_attempt": 1,
+ "head_sha": "31065fb7b2eda36d480da0b43d90190c5c308344",
+ "event": "workflow_dispatch",
+ "path": ".github/workflows/zaehlung-katago.yml",
+ "display_title": "Zählung KataGo · lauf",
+ "status": "completed",
+ "conclusion": "success",
+ "run_started_at": "2026-12-08T04:36:51Z",
+ "updated_at": "2026-12-08T05:24:30Z",
+ "triggering_actor": "Hazeberry"
+}

@@ -302,12 +302,16 @@ Netz, Muster und Schiedsrichter alle auf GNU Go zurückgehen, kann mitwirken
   nicht ausgespielt (offene Grenzen, in zweien auch Schlagen), eine weitere
   blieb ohne Urteil. Das ist ein Programmurteil an ausgewählten Stellungen,
   kein Test der Gebiets- oder Todeserkennung der App; ihre eigene
-  Todeserkennung ist nicht geprüft.
+  Todeserkennung ist nicht geprüft. Im gültigen Lauf 7 bewertete KataGo den
+  schwarzen Stein A18 in 41|312 wie GNU Go als tot und die vier schwarzen
+  Steine S4, T4, S3 und T2 in 212|337 wie Fuego als tot.
   [Vorsprung §9](docs/passregel-vorsprung.md) ·
   [Zählung, Mechanismus §§5–6](docs/zaehlung-mechanismus.md) ·
   [Punktklassen](docs/zaehlung-punkte-vorabfestlegung.md#nachtrag-ergebnis-lauf-1-06122026) ·
   [Regelurteil](docs/zaehlung-regelurteil-vorabfestlegung.md#nachtrag-ergebnis-lauf-1-06122026) ·
-  [Nachrechnung](docs/zaehlung-regelurteil-nachrechnung-vorabfestlegung.md#nachtrag-ergebnis-lauf-1-06122026).
+  [Nachrechnung](docs/zaehlung-regelurteil-nachrechnung-vorabfestlegung.md#nachtrag-ergebnis-lauf-1-06122026) ·
+  [KataGo, Ergebnis Lauf 7](docs/zaehlung-katago-vorabfestlegung.md#nachtrag-ergebnis-lauf-7-08122026) ·
+  [Ergebnisbericht](docs/daten/zaehlung-katago/lauf7/bericht.md).
 - **Diagonalprüfung bei Ein-Punkt-Augen: kein Urteil, Schalter aus.**
   `diagonalAugeEnde` und `diagonalAugeSchluss` stehen auf 0. Eingeschaltet
   stimmt die Schlusszählung häufiger mit GNU Go überein (in 657 von 658

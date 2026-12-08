@@ -1,0 +1,270 @@
+﻿2026-12-08T04:36:57.5508703Z Current runner version: '2.338.2'
+2026-12-08T04:36:57.5527115Z ##[group]Runner Image Provisioner
+2026-12-08T04:36:57.5527798Z Hosted Compute Agent
+2026-12-08T04:36:57.5528222Z Version: 20261111.635
+2026-12-08T04:36:57.5528749Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-08T04:36:57.5529307Z Build Date: 2026-11-11T01:49:01Z
+2026-12-08T04:36:57.5529795Z Worker ID: {98ffd5e4-047c-4229-881f-d92de9183a6a}
+2026-12-08T04:36:57.5530300Z Region: us-west-2
+2026-12-08T04:36:57.5530917Z Cloud: AWS
+2026-12-08T04:36:57.5531374Z ##[endgroup]
+2026-12-08T04:36:57.5532393Z ##[group]Operating System
+2026-12-08T04:36:57.5532822Z Ubuntu
+2026-12-08T04:36:57.5533180Z 24.04.5
+2026-12-08T04:36:57.5533560Z LTS
+2026-12-08T04:36:57.5533941Z ##[endgroup]
+2026-12-08T04:36:57.5534326Z ##[group]Runner Image
+2026-12-08T04:36:57.5534750Z Image: ubuntu-24.04
+2026-12-08T04:36:57.5535143Z Version: 20261129.29.1
+2026-12-08T04:36:57.5536068Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-08T04:36:57.5537155Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-08T04:36:57.5537839Z ##[endgroup]
+2026-12-08T04:36:57.5538620Z ##[group]GITHUB_TOKEN Permissions
+2026-12-08T04:36:57.5540170Z Contents: read
+2026-12-08T04:36:57.5540803Z Metadata: read
+2026-12-08T04:36:57.5541498Z ##[endgroup]
+2026-12-08T04:36:57.5543012Z Secret source: Actions
+2026-12-08T04:36:57.5543676Z Cache mode: write
+2026-12-08T04:36:57.5544151Z Prepare workflow directory
+2026-12-08T04:36:57.5804680Z Prepare all required actions
+2026-12-08T04:36:57.5854847Z Getting action download info
+2026-12-08T04:36:57.9477290Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-08T04:36:59.0917254Z Download action repository 'actions/setup-node@v7' (SHA:8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce)
+2026-12-08T04:36:59.4713657Z Download action repository 'actions/upload-artifact@v7' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-08T04:36:59.7670119Z Complete job name: stufe-a (12)
+2026-12-08T04:36:59.8299518Z ##[group]Run actions/checkout@v7
+2026-12-08T04:36:59.8300247Z with:
+2026-12-08T04:36:59.8300778Z   repository: Hazeberry/Go-html-Game-MoE
+2026-12-08T04:36:59.8302912Z   token: ***
+2026-12-08T04:36:59.8303213Z   ssh-strict: true
+2026-12-08T04:36:59.8303498Z   ssh-user: git
+2026-12-08T04:36:59.8303777Z   persist-credentials: true
+2026-12-08T04:36:59.8304054Z   clean: true
+2026-12-08T04:36:59.8304367Z   sparse-checkout-cone-mode: true
+2026-12-08T04:36:59.8304673Z   fetch-depth: 1
+2026-12-08T04:36:59.8304941Z   fetch-tags: false
+2026-12-08T04:36:59.8305219Z   show-progress: true
+2026-12-08T04:36:59.8305493Z   lfs: false
+2026-12-08T04:36:59.8305778Z   submodules: false
+2026-12-08T04:36:59.8306081Z   set-safe-directory: true
+2026-12-08T04:36:59.8306392Z   allow-unsafe-pr-checkout: false
+2026-12-08T04:36:59.8306914Z env:
+2026-12-08T04:36:59.8307445Z   KATAGO_URL: https://github.com/lightvector/KataGo/releases/download/v1.18.1/katago-v1.18.1-eigenavx2-linux-x64.zip
+2026-12-08T04:36:59.8308209Z   KATAGO_ZIP_SHA: 33e79780dbe3bf6ee859e16f64952cdfc90f7210c8f71ad978ffcba85ad20d79
+2026-12-08T04:36:59.8308725Z   KATAGO_SHA: 05c3450274bb8008e57e3011a7c80eb6e370ea395d29ab49c400bda9473766b1
+2026-12-08T04:36:59.8309186Z   LIZENZ_URL: https://katagotraining.org/network_license/
+2026-12-08T04:36:59.8309578Z   NETZE_URL: https://katagotraining.org/networks/
+2026-12-08T04:36:59.8309964Z   NETZ_DATEI: kata1-b18c384nbt-s9996604416-d4316597426.bin.gz
+2026-12-08T04:36:59.8310791Z   NETZ_URL: https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-b18c384nbt-s9996604416-d4316597426.bin.gz
+2026-12-08T04:36:59.8311528Z   NETZ_SHA: 9d7a6afed8ff5b74894727e156f04f0cd36060a24824892008fbb6e0cba51f1d
+2026-12-08T04:36:59.8311992Z ##[endgroup]
+2026-12-08T04:37:03.2801689Z Syncing repository: Hazeberry/Go-html-Game-MoE
+2026-12-08T04:37:03.2803118Z ##[group]Getting Git version info
+2026-12-08T04:37:03.2803553Z Working directory is '/home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE'
+2026-12-08T04:37:03.2804824Z [command]/usr/bin/git version
+2026-12-08T04:37:03.5941611Z git version 2.56.1
+2026-12-08T04:37:03.5956459Z ##[endgroup]
+2026-12-08T04:37:03.5965697Z Temporarily overriding HOME='/home/runner/work/_temp/ad90d407-ec6b-4978-b67d-c7b290bcdbb5' before making global git config changes
+2026-12-08T04:37:03.5966731Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-08T04:37:03.5971647Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE
+2026-12-08T04:37:03.6413562Z Deleting the contents of '/home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE'
+2026-12-08T04:37:03.6415728Z ##[group]Determining repository object format
+2026-12-08T04:37:03.6416902Z ##[endgroup]
+2026-12-08T04:37:03.6417433Z ##[group]Initializing the repository
+2026-12-08T04:37:03.6421297Z [command]/usr/bin/git init /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE
+2026-12-08T04:37:03.7538108Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-08T04:37:03.7538804Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-08T04:37:03.7539256Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-08T04:37:03.7539596Z hint: call:
+2026-12-08T04:37:03.7539831Z hint:
+2026-12-08T04:37:03.7540144Z hint: 	git config --global init.defaultBranch <name>
+2026-12-08T04:37:03.7540427Z hint:
+2026-12-08T04:37:03.7540969Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-08T04:37:03.7541417Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-08T04:37:03.7541783Z hint:
+2026-12-08T04:37:03.7542001Z hint: 	git branch -m <name>
+2026-12-08T04:37:03.7542232Z hint:
+2026-12-08T04:37:03.7542554Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-08T04:37:03.7548474Z Initialized empty Git repository in /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/.git/
+2026-12-08T04:37:03.7556555Z [command]/usr/bin/git remote add origin https://github.com/Hazeberry/Go-html-Game-MoE
+2026-12-08T04:37:03.7603121Z ##[endgroup]
+2026-12-08T04:37:03.7603763Z ##[group]Disabling automatic garbage collection
+2026-12-08T04:37:03.7606168Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-08T04:37:03.7631184Z ##[endgroup]
+2026-12-08T04:37:03.7631766Z ##[group]Setting up auth
+2026-12-08T04:37:03.7632205Z Removing SSH command configuration
+2026-12-08T04:37:03.7635777Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T04:37:03.7662890Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T04:37:04.1355117Z Removing HTTP extra header
+2026-12-08T04:37:04.1360845Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T04:37:04.1393322Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T04:37:04.1540875Z Removing includeIf entries pointing to credentials config files
+2026-12-08T04:37:04.1553901Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-08T04:37:04.1580354Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-08T04:37:04.1728342Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-75ed68ac-2099-4c77-bb51-444a3d9448ea.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-08T04:37:04.1756531Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/.git.path /home/runner/work/_temp/git-credentials-75ed68ac-2099-4c77-bb51-444a3d9448ea.config
+2026-12-08T04:37:04.1779378Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-75ed68ac-2099-4c77-bb51-444a3d9448ea.config
+2026-12-08T04:37:04.1812472Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-75ed68ac-2099-4c77-bb51-444a3d9448ea.config
+2026-12-08T04:37:04.1825954Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-75ed68ac-2099-4c77-bb51-444a3d9448ea.config
+2026-12-08T04:37:04.1845441Z ##[endgroup]
+2026-12-08T04:37:04.1845992Z ##[group]Fetching the repository
+2026-12-08T04:37:04.1851138Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +31065fb7b2eda36d480da0b43d90190c5c308344:refs/remotes/origin/main
+2026-12-08T04:37:05.8648016Z From https://github.com/Hazeberry/Go-html-Game-MoE
+2026-12-08T04:37:05.8648644Z  * [new ref]         31065fb7b2eda36d480da0b43d90190c5c308344 -> origin/main
+2026-12-08T04:37:05.8656276Z [command]/usr/bin/git branch --list --remote origin/main
+2026-12-08T04:37:05.8694469Z   origin/main
+2026-12-08T04:37:05.8699517Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+2026-12-08T04:37:05.8718307Z 31065fb7b2eda36d480da0b43d90190c5c308344
+2026-12-08T04:37:05.8720848Z ##[endgroup]
+2026-12-08T04:37:05.8721539Z ##[group]Determining the checkout info
+2026-12-08T04:37:05.8722172Z ##[endgroup]
+2026-12-08T04:37:05.8724620Z [command]/usr/bin/git sparse-checkout disable
+2026-12-08T04:37:05.8786114Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-08T04:37:05.8806898Z ##[group]Checking out the ref
+2026-12-08T04:37:05.8809686Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-08T04:37:06.1335214Z Switched to a new branch 'main'
+2026-12-08T04:37:06.1343028Z branch 'main' set up to track 'origin/main'.
+2026-12-08T04:37:06.1356313Z ##[endgroup]
+2026-12-08T04:37:06.1398043Z [command]/usr/bin/git log -1 --format=%H
+2026-12-08T04:37:06.1420013Z 31065fb7b2eda36d480da0b43d90190c5c308344
+2026-12-08T04:37:06.1625407Z ##[group]Run actions/setup-node@v7
+2026-12-08T04:37:06.1625725Z with:
+2026-12-08T04:37:06.1625927Z   node-version: 22
+2026-12-08T04:37:06.1626219Z   package-manager-cache: false
+2026-12-08T04:37:06.1626487Z   check-latest: false
+2026-12-08T04:37:06.1626728Z   allow-alpha: false
+2026-12-08T04:37:06.1628528Z   token: ***
+2026-12-08T04:37:06.1628737Z env:
+2026-12-08T04:37:06.1629174Z   KATAGO_URL: https://github.com/lightvector/KataGo/releases/download/v1.18.1/katago-v1.18.1-eigenavx2-linux-x64.zip
+2026-12-08T04:37:06.1629770Z   KATAGO_ZIP_SHA: 33e79780dbe3bf6ee859e16f64952cdfc90f7210c8f71ad978ffcba85ad20d79
+2026-12-08T04:37:06.1630218Z   KATAGO_SHA: 05c3450274bb8008e57e3011a7c80eb6e370ea395d29ab49c400bda9473766b1
+2026-12-08T04:37:06.1630778Z   LIZENZ_URL: https://katagotraining.org/network_license/
+2026-12-08T04:37:06.1631119Z   NETZE_URL: https://katagotraining.org/networks/
+2026-12-08T04:37:06.1631473Z   NETZ_DATEI: kata1-b18c384nbt-s9996604416-d4316597426.bin.gz
+2026-12-08T04:37:06.1632062Z   NETZ_URL: https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-b18c384nbt-s9996604416-d4316597426.bin.gz
+2026-12-08T04:37:06.1632626Z   NETZ_SHA: 9d7a6afed8ff5b74894727e156f04f0cd36060a24824892008fbb6e0cba51f1d
+2026-12-08T04:37:06.1632953Z ##[endgroup]
+2026-12-08T04:37:06.5040268Z Found in cache @ /opt/hostedtoolcache/node/22.23.5/x64
+2026-12-08T04:37:07.8025200Z ##[group]Environment details
+2026-12-08T04:37:09.5674486Z node: v22.23.5
+2026-12-08T04:37:09.5674902Z npm: 10.9.9
+2026-12-08T04:37:09.5675231Z yarn: 1.22.22
+2026-12-08T04:37:09.5675861Z ##[endgroup]
+2026-12-08T04:37:09.5772311Z ##[group]Run bash auswertung/zaehlung-katago/einrichten.sh
+2026-12-08T04:37:09.5772757Z [36;1mbash auswertung/zaehlung-katago/einrichten.sh[0m
+2026-12-08T04:37:10.1529695Z shell: /usr/bin/bash -e {0}
+2026-12-08T04:37:10.1530239Z env:
+2026-12-08T04:37:10.1530895Z   KATAGO_URL: https://github.com/lightvector/KataGo/releases/download/v1.18.1/katago-v1.18.1-eigenavx2-linux-x64.zip
+2026-12-08T04:37:10.1531596Z   KATAGO_ZIP_SHA: 33e79780dbe3bf6ee859e16f64952cdfc90f7210c8f71ad978ffcba85ad20d79
+2026-12-08T04:37:10.1532051Z   KATAGO_SHA: 05c3450274bb8008e57e3011a7c80eb6e370ea395d29ab49c400bda9473766b1
+2026-12-08T04:37:10.1532467Z   LIZENZ_URL: https://katagotraining.org/network_license/
+2026-12-08T04:37:10.1532817Z   NETZE_URL: https://katagotraining.org/networks/
+2026-12-08T04:37:10.1533140Z   NETZ_DATEI: kata1-b18c384nbt-s9996604416-d4316597426.bin.gz
+2026-12-08T04:37:10.1533788Z   NETZ_URL: https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-b18c384nbt-s9996604416-d4316597426.bin.gz
+2026-12-08T04:37:10.1534707Z   NETZ_SHA: 9d7a6afed8ff5b74894727e156f04f0cd36060a24824892008fbb6e0cba51f1d
+2026-12-08T04:37:10.1535087Z ##[endgroup]
+2026-12-08T04:37:10.5386993Z /home/runner/work/_temp/katago.zip: OK
+2026-12-08T04:37:10.7993382Z /home/runner/work/_temp/katago/katago: OK
+2026-12-08T04:37:11.6934520Z /home/runner/work/_temp/netz/kata1-b18c384nbt-s9996604416-d4316597426.bin.gz: OK
+2026-12-08T04:37:11.6988239Z KataGo v1.18.1
+2026-12-08T04:37:11.7028376Z ##[group]Run node auswertung/zaehlung-katago/diagnose.js maschine --aus "roh/maschine-a-$NR.json"
+2026-12-08T04:37:11.7028959Z [36;1mnode auswertung/zaehlung-katago/diagnose.js maschine --aus "roh/maschine-a-$NR.json"[0m
+2026-12-08T04:37:11.7057869Z shell: /usr/bin/bash -e {0}
+2026-12-08T04:37:11.7058136Z env:
+2026-12-08T04:37:11.7058637Z   KATAGO_URL: https://github.com/lightvector/KataGo/releases/download/v1.18.1/katago-v1.18.1-eigenavx2-linux-x64.zip
+2026-12-08T04:37:11.7059197Z   KATAGO_ZIP_SHA: 33e79780dbe3bf6ee859e16f64952cdfc90f7210c8f71ad978ffcba85ad20d79
+2026-12-08T04:37:11.7059688Z   KATAGO_SHA: 05c3450274bb8008e57e3011a7c80eb6e370ea395d29ab49c400bda9473766b1
+2026-12-08T04:37:11.7060137Z   LIZENZ_URL: https://katagotraining.org/network_license/
+2026-12-08T04:37:11.7060616Z   NETZE_URL: https://katagotraining.org/networks/
+2026-12-08T04:37:11.7060984Z   NETZ_DATEI: kata1-b18c384nbt-s9996604416-d4316597426.bin.gz
+2026-12-08T04:37:11.7061604Z   NETZ_URL: https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-b18c384nbt-s9996604416-d4316597426.bin.gz
+2026-12-08T04:37:11.7062172Z   NETZ_SHA: 9d7a6afed8ff5b74894727e156f04f0cd36060a24824892008fbb6e0cba51f1d
+2026-12-08T04:37:11.7062509Z   NR: 12
+2026-12-08T04:37:11.7062703Z ##[endgroup]
+2026-12-08T04:37:11.7424791Z {"modell":"Intel(R) Xeon(R) 6975P-C","merkmale":{"fma":true,"avx2":true,"avx512f":true},"kerne":4,"glibc":"2.39","kernel":"7.0.0-1018-aws","node":"v22.23.5","runner":"GitHub Actions 1000010754","abbild":"20261129.29.1","dmi":{"sys_vendor":"Amazon EC2","product_name":"m8id.xlarge","bios_vendor":"Amazon EC2","chassis_asset_tag":"Amazon EC2"}}
+2026-12-08T04:37:11.7425752Z 
+2026-12-08T04:37:11.7490205Z ##[group]Run mkdir -p roh "$RUNNER_TEMP/stufe-c"
+2026-12-08T04:37:11.7491139Z [36;1mmkdir -p roh "$RUNNER_TEMP/stufe-c"[0m
+2026-12-08T04:37:11.7491647Z [36;1munzip -q docs/daten/passregel-vergleich/stufe-c-42331033107/bericht.zip -d "$RUNNER_TEMP/stufe-c"[0m
+2026-12-08T04:37:11.7492229Z [36;1mnode auswertung/zaehlung-katago/lauf.js stufe-a --nr "$NR" --daten "$RUNNER_TEMP/stufe-c" \[0m
+2026-12-08T04:37:11.7492832Z [36;1m  --katago "$RUNNER_TEMP/katago/squashfs-root/AppRun" --modell "$RUNNER_TEMP/netz/$NETZ_DATEI" --aus roh[0m
+2026-12-08T04:37:11.7518412Z shell: /usr/bin/bash -e {0}
+2026-12-08T04:37:11.7518670Z env:
+2026-12-08T04:37:11.7519399Z   KATAGO_URL: https://github.com/lightvector/KataGo/releases/download/v1.18.1/katago-v1.18.1-eigenavx2-linux-x64.zip
+2026-12-08T04:37:11.7520006Z   KATAGO_ZIP_SHA: 33e79780dbe3bf6ee859e16f64952cdfc90f7210c8f71ad978ffcba85ad20d79
+2026-12-08T04:37:11.7520666Z   KATAGO_SHA: 05c3450274bb8008e57e3011a7c80eb6e370ea395d29ab49c400bda9473766b1
+2026-12-08T04:37:11.7521132Z   LIZENZ_URL: https://katagotraining.org/network_license/
+2026-12-08T04:37:11.7521632Z   NETZE_URL: https://katagotraining.org/networks/
+2026-12-08T04:37:11.7521978Z   NETZ_DATEI: kata1-b18c384nbt-s9996604416-d4316597426.bin.gz
+2026-12-08T04:37:11.7522494Z   NETZ_URL: https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-b18c384nbt-s9996604416-d4316597426.bin.gz
+2026-12-08T04:37:11.7523049Z   NETZ_SHA: 9d7a6afed8ff5b74894727e156f04f0cd36060a24824892008fbb6e0cba51f1d
+2026-12-08T04:37:11.7523408Z   NR: 12
+2026-12-08T04:37:11.7523756Z ##[endgroup]
+2026-12-08T04:41:16.2815793Z stufe-a-12-1.json: ok
+2026-12-08T04:45:21.0608524Z stufe-a-12-2.json: ok
+2026-12-08T04:45:21.0735249Z ##[group]Run actions/upload-artifact@v7
+2026-12-08T04:45:21.0735648Z with:
+2026-12-08T04:45:21.0735951Z   name: katago-a-12
+2026-12-08T04:45:21.0736241Z   path: roh/
+2026-12-08T04:45:21.0736549Z   if-no-files-found: ignore
+2026-12-08T04:45:21.0736941Z   retention-days: 90
+2026-12-08T04:45:21.0737341Z   compression-level: 6
+2026-12-08T04:45:21.0737669Z   overwrite: false
+2026-12-08T04:45:21.0738003Z   include-hidden-files: false
+2026-12-08T04:45:21.0738354Z   archive: true
+2026-12-08T04:45:21.0738656Z env:
+2026-12-08T04:45:21.0739276Z   KATAGO_URL: https://github.com/lightvector/KataGo/releases/download/v1.18.1/katago-v1.18.1-eigenavx2-linux-x64.zip
+2026-12-08T04:45:21.0740142Z   KATAGO_ZIP_SHA: 33e79780dbe3bf6ee859e16f64952cdfc90f7210c8f71ad978ffcba85ad20d79
+2026-12-08T04:45:21.0741046Z   KATAGO_SHA: 05c3450274bb8008e57e3011a7c80eb6e370ea395d29ab49c400bda9473766b1
+2026-12-08T04:45:21.0741641Z   LIZENZ_URL: https://katagotraining.org/network_license/
+2026-12-08T04:45:21.0742259Z   NETZE_URL: https://katagotraining.org/networks/
+2026-12-08T04:45:21.0742852Z   NETZ_DATEI: kata1-b18c384nbt-s9996604416-d4316597426.bin.gz
+2026-12-08T04:45:21.0743627Z   NETZ_URL: https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-b18c384nbt-s9996604416-d4316597426.bin.gz
+2026-12-08T04:45:21.0744473Z   NETZ_SHA: 9d7a6afed8ff5b74894727e156f04f0cd36060a24824892008fbb6e0cba51f1d
+2026-12-08T04:45:21.0744982Z ##[endgroup]
+2026-12-08T04:45:21.1887112Z With the provided path, there will be 3 files uploaded
+2026-12-08T04:45:21.1887920Z Artifact name is valid!
+2026-12-08T04:45:21.1888361Z Root directory input is valid!
+2026-12-08T04:45:21.8180844Z Uploading artifact: katago-a-12.zip
+2026-12-08T04:45:21.8211054Z Beginning upload of artifact content to blob storage
+2026-12-08T04:45:22.4357227Z Uploaded bytes 14640
+2026-12-08T04:45:22.5282408Z Finished uploading artifact content to blob storage!
+2026-12-08T04:45:22.5283256Z SHA256 digest of uploaded artifact is 3b6ede3b36e3f37f9514aca5f285f45f0409c6ee0bb217deb668e59ba9be5704
+2026-12-08T04:45:22.5283990Z Finalizing artifact upload
+2026-12-08T04:45:23.0401275Z Artifact katago-a-12 successfully finalized. Artifact ID 16136116211
+2026-12-08T04:45:23.0401964Z Artifact katago-a-12 has been successfully uploaded! Final size is 14640 bytes. Artifact ID is 16136116211
+2026-12-08T04:45:23.0404245Z Artifact download URL: https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/47987909577/artifacts/16136116211
+2026-12-08T04:45:23.0534672Z Post job cleanup.
+2026-12-08T04:45:23.1531709Z Post job cleanup.
+2026-12-08T04:45:23.2228551Z [command]/usr/bin/git version
+2026-12-08T04:45:23.2267526Z git version 2.56.1
+2026-12-08T04:45:23.2297161Z Temporarily overriding HOME='/home/runner/work/_temp/467b23e7-720b-4862-a1c7-185ab2b02038' before making global git config changes
+2026-12-08T04:45:23.2298202Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-08T04:45:23.2299185Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE
+2026-12-08T04:45:23.2319957Z Removing SSH command configuration
+2026-12-08T04:45:23.2325597Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T04:45:23.2352098Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T04:45:23.2525313Z Removing HTTP extra header
+2026-12-08T04:45:23.2531843Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T04:45:23.2578214Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T04:45:23.2784153Z Removing includeIf entries pointing to credentials config files
+2026-12-08T04:45:23.2792475Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-08T04:45:23.2823362Z includeif.gitdir:/home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/.git.path
+2026-12-08T04:45:23.2824353Z includeif.gitdir:/home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/.git/worktrees/*.path
+2026-12-08T04:45:23.2825178Z includeif.gitdir:/github/workspace/.git.path
+2026-12-08T04:45:23.2825937Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-08T04:45:23.2843164Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/.git.path
+2026-12-08T04:45:23.2875312Z /home/runner/work/_temp/git-credentials-75ed68ac-2099-4c77-bb51-444a3d9448ea.config
+2026-12-08T04:45:23.2893293Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-75ed68ac\-2099\-4c77\-bb51\-444a3d9448ea\.config
+2026-12-08T04:45:23.2927287Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/.git/worktrees/*.path
+2026-12-08T04:45:23.2947506Z /home/runner/work/_temp/git-credentials-75ed68ac-2099-4c77-bb51-444a3d9448ea.config
+2026-12-08T04:45:23.2968193Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/Go-html-Game-MoE/Go-html-Game-MoE/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-75ed68ac\-2099\-4c77\-bb51\-444a3d9448ea\.config
+2026-12-08T04:45:23.2996942Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-08T04:45:23.3029701Z /github/runner_temp/git-credentials-75ed68ac-2099-4c77-bb51-444a3d9448ea.config
+2026-12-08T04:45:23.3032685Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-75ed68ac\-2099\-4c77\-bb51\-444a3d9448ea\.config
+2026-12-08T04:45:23.3072588Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-08T04:45:23.3106954Z /github/runner_temp/git-credentials-75ed68ac-2099-4c77-bb51-444a3d9448ea.config
+2026-12-08T04:45:23.3112722Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-75ed68ac\-2099\-4c77\-bb51\-444a3d9448ea\.config
+2026-12-08T04:45:23.3139647Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-08T04:45:23.3296875Z Removing credentials config '/home/runner/work/_temp/git-credentials-75ed68ac-2099-4c77-bb51-444a3d9448ea.config'
+2026-12-08T04:45:23.3404217Z Cleaning up orphan processes
