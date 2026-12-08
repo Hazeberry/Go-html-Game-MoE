@@ -387,3 +387,73 @@ F3, Fortsetzung nach dem Verfahren des Fuego-Regelurteils:
   Dass die Zugfolgen dort gleich waren, ist kein Beleg für Gleichheit auf allen Maschinen; nach dem neuen Verfahren laufen beide
   Durchläufe im selben Job und die Maschine wird protokolliert.
 - Eine Folge für die App (Zählvorschau, Todeserkennung) braucht eine eigene Vorabfestlegung und ein Go.
+
+
+## Nachtrag: Ergebnis Lauf 7 (08.12.2026)
+
+**Lauf.** Actions-Lauf 47987909577 (Lauf 7), Auftrag `lauf`, auf `main` `31065fb7`, Netz `kata1-b18c384nbt-s9996604416-d4316597426`
+(SHA-256 `9d7a6afed8ff5b74894727e156f04f0cd36060a24824892008fbb6e0cba51f1d`), 1000 Visits, nach dem **neuen Verfahren** der Doppelläufe
+(beide Läufe eines Seeds nacheinander im selben Job, je frischer Prozess; Maschine je Job protokolliert).
+
+**Archiviertes Urteil: Gültig.** Alle Prüfungen nach §6 sind erfüllt, darunter Nr. 3 und Nr. 5 des Nachtrags „Verfahren der
+Doppelläufe“: 22 Jobs mit Maschinenprotokoll (CPU-Modell, Abbild `20261129.29.1`, Runner), beide Durchläufe jedes Jobs auf dem Runner
+des Protokolls. Es gibt keine Gründe für KEIN URTEIL.
+
+**Abschluss (Hazeberry, 08.12.2026): Die KataGo-Messung ist damit abgeschlossen.** Lauf 7 gilt als ihr Ergebnis. Lauf 3 behält seine
+Urteile (Versuch 1 KEIN URTEIL, Versuch 2 gültig nach dem damaligen Verfahren), die Diagnose (Lauf 6) ihres (gültig, Befund B1).
+
+**Ablage.**
+- `docs/daten/zaehlung-katago/lauf7/`: Bericht, `katago.json`, Rohdaten, abgelegte Lizenzseite und Netzübersicht. Die Lizenzseite hat
+  dieselbe SHA-256 wie in Lauf 3 (`590837548c66…`); die Netzübersicht hat sich seitdem geändert (`4aa1df2a…` statt `d92eb844…`, neue
+  Netze), das gewählte Netz ist dasselbe (SHA-256 vor jedem Job geprüft).
+- `docs/daten/zaehlung-katago/lauf7-v1/`: Sicherung des Laufs (Actions 47994779885, Auftrag `sichern`): Metadaten (Run-ID, Versuch, Jobs mit
+  Runner, Cloud und Region), 23 Joblogs, `rohdaten.tar.gz`, `sicherung.md`. Der dort neu erzeugte Bericht gleicht dem Bericht des
+  Messlaufs Byte für Byte (`diff`). `sicherung.md` zählt „27 Jobs mit Joblog“; das sind 27 Jobs, davon 4 übersprungene ohne Log
+  (23 Joblogs liegen vor). Cloud und Region stammen aus den Joblogs: AWS 15, Azure 7 der 22 Mess-Jobs.
+
+**Ergebnis** (drei Programmurteile nebeneinander, keine Mehrheitsentscheidung):
+
+F1, Status der strittigen Steine:
+
+| Einheit | Stein | Farbe | GNU Go | Fuego | KataGo | Besitz (Schwarz +) | Vermerk |
+|---|---|---|---|---|---|---:|---|
+| 41\|312 | A18 | S | tot | lebend | tot | -0.9247 | wie GNU Go |
+| 212\|337 | S4 | S | lebend | tot | tot | -0.9734 | wie Fuego |
+| 212\|337 | T4 | S | lebend | tot | tot | -0.9853 | wie Fuego |
+| 212\|337 | S3 | S | lebend | tot | tot | -0.987 | wie Fuego |
+| 212\|337 | T2 | S | lebend | tot | tot | -0.9892 | wie Fuego |
+
+- **F2:** Mit KataGos Tot-Liste und der Zählung nach §4 gleicht KataGo der App (GNU Gos Liste) in 18 von 19 Regionen
+  (Ausnahme 212|337, Punkt T3) und Fuego in 18 von 19 (Ausnahme 41|312, Region mit 8 Punkten).
+
+F3, Fortsetzung nach dem Verfahren des Fuego-Regelurteils:
+
+| Einheit | Punkte | Kategorie | wie Fuego | Halbzüge je Seed (Seed 0 bis 3) |
+|---|---:|---|---|---|
+| 41\|312 | 8 | N | nein | 14, 12, 12, 14 |
+| 41\|312 | 29 | N | ja | 14, 12, 12, 14 |
+| 212\|337 | 1 | K | ja | 2, 2, 2, 2 |
+
+Maschine je Seed der Fortsetzungen (Stufe B), CPU und Abbild aus dem Maschinenprotokoll, Cloud und Region aus dem Joblog:
+
+| Stellung | Seed | Halbzüge | CPU | Cloud | Region | Abbild | Runner |
+|---|---:|---:|---|---|---|---|---|
+| 41\|312 | 0 | 14 | Intel(R) Xeon(R) 6975P-C | AWS | us-west-2 | 20261129.29.1 | GitHub Actions 1000010745 |
+| 41\|312 | 1 | 12 | Intel(R) Xeon(R) 6975P-C | AWS | us-east-1 | 20261129.29.1 | GitHub Actions 1000010757 |
+| 41\|312 | 2 | 12 | AMD EPYC 7763 64-Core Processor | Azure | westus3 | 20261129.29.1 | GitHub Actions 1000010740 |
+| 41\|312 | 3 | 14 | AMD EPYC 7763 64-Core Processor | Azure | eastus | 20261129.29.1 | GitHub Actions 1000010742 |
+| 212\|337 | 0 | 2 | Intel(R) Xeon(R) 6975P-C | AWS | us-west-2 | 20261129.29.1 | GitHub Actions 1000010741 |
+| 212\|337 | 1 | 2 | INTEL(R) XEON(R) PLATINUM 8573C | Azure | northcentralus | 20261129.29.1 | GitHub Actions 1000010739 |
+| 212\|337 | 2 | 2 | Intel(R) Xeon(R) 6975P-C | AWS | us-west-2 | 20261129.29.1 | GitHub Actions 1000010753 |
+| 212\|337 | 3 | 2 | Intel(R) Xeon(R) 6975P-C | AWS | us-east-1 | 20261129.29.1 | GitHub Actions 1000010744 |
+
+**Lesart und Grenzen.**
+- Programmurteile eines Netzes mit 1000 Visits; sie entscheiden nicht, welches Programm bei den fünf strittigen Steinen recht hat.
+  KataGo hält alle fünf schwarzen Steine für tot, A18 in 41|312 wie GNU Go, S4, T4, S3 und T2 in 212|337 wie Fuego.
+- F1 und F2 sowie die Kategorien und Halbzüge von F3 sind dieselben wie in Lauf 3, Versuch 2, obwohl die Jobs auf anderen Maschinen
+  liefen. Das zeigt Übereinstimmung zwischen zwei gültigen Läufen, keine Unabhängigkeit vom Prozessor.
+- Die Reproduzierbarkeit der Doppelläufe gilt für die protokollierte Maschine. Bei 41|312, Seed 2, trat je beobachteter Runner-Variante
+  genau eine Zugfolge auf. Welches Merkmal der Variante den Unterschied verursachte, bleibt offen. Seed 2 endete in Lauf 7 auf dem AMD EPYC 7763
+  nach 12 Halbzügen (Pass am 11. Halbzug); das passt zur Diagnose, in der dieser Prozessor bei Seed 2 jedes Mal Pass spielte. Für die
+  übrigen Seeds liegt keine Gegenprobe auf einem anderen Prozessor vor.
+- Eine Folge für die App (Zählvorschau, Todeserkennung) braucht eine eigene Vorabfestlegung und ein Go.

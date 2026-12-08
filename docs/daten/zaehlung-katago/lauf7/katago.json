@@ -1,0 +1,1465 @@
+{
+ "commit": "31065fb7b2eda36d480da0b43d90190c5c308344",
+ "netz": "kata1-b18c384nbt-s9996604416-d4316597426.bin.gz (9d7a6afed8ff5b74894727e156f04f0cd36060a24824892008fbb6e0cba51f1d)",
+ "gueltig": true,
+ "gruende": [],
+ "verfahren": "neu",
+ "f1": [
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|41|312",
+   "stein": "A18",
+   "farbe": "S",
+   "gnugo": "tot",
+   "fuego": "lebend",
+   "katago": "tot",
+   "besitzSchwarz": -0.9247,
+   "vermerk": "wie GNU Go"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|212|337",
+   "stein": "S4",
+   "farbe": "S",
+   "gnugo": "lebend",
+   "fuego": "tot",
+   "katago": "tot",
+   "besitzSchwarz": -0.9734,
+   "vermerk": "wie Fuego"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|212|337",
+   "stein": "T4",
+   "farbe": "S",
+   "gnugo": "lebend",
+   "fuego": "tot",
+   "katago": "tot",
+   "besitzSchwarz": -0.9853,
+   "vermerk": "wie Fuego"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|212|337",
+   "stein": "S3",
+   "farbe": "S",
+   "gnugo": "lebend",
+   "fuego": "tot",
+   "katago": "tot",
+   "besitzSchwarz": -0.987,
+   "vermerk": "wie Fuego"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|212|337",
+   "stein": "T2",
+   "farbe": "S",
+   "gnugo": "lebend",
+   "fuego": "tot",
+   "katago": "tot",
+   "besitzSchwarz": -0.9892,
+   "vermerk": "wie Fuego"
+  }
+ ],
+ "f2": [
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|26|335",
+   "wo": "anfang",
+   "punkte": [
+    "S19",
+    "T19",
+    "S18",
+    "T18",
+    "S17",
+    "T17",
+    "S16",
+    "T16"
+   ],
+   "rand": "W",
+   "z0": [
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ],
+   "appGleich": true,
+   "fuegoGleich": true,
+   "besitz": [
+    0.213,
+    -0.325,
+    0.244,
+    -0.8,
+    0.385,
+    -0.798,
+    -0.385,
+    -0.946
+   ],
+   "abweichendGnu": [],
+   "abweichendFuego": []
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|286|311",
+   "wo": "anfang",
+   "punkte": [
+    "F19",
+    "G19",
+    "H19",
+    "G18",
+    "J19",
+    "K19",
+    "J18",
+    "L19",
+    "J17",
+    "M19",
+    "L18",
+    "N19",
+    "M18",
+    "O19",
+    "N18",
+    "M17",
+    "P19"
+   ],
+   "rand": "SW",
+   "z0": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "appGleich": true,
+   "fuegoGleich": true,
+   "besitz": [
+    0.999,
+    0.741,
+    0.064,
+    0.337,
+    -0.999,
+    -0.998,
+    -0.999,
+    -0.999,
+    -0.999,
+    -0.999,
+    -0.997,
+    -0.999,
+    -0.995,
+    -0.998,
+    -0.997,
+    -0.998,
+    -0.998
+   ],
+   "abweichendGnu": [],
+   "abweichendFuego": []
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|286|311",
+   "wo": "anfang",
+   "punkte": [
+    "E6",
+    "E5",
+    "E4"
+   ],
+   "rand": "SW",
+   "z0": [
+    0,
+    0,
+    0
+   ],
+   "appGleich": true,
+   "fuegoGleich": true,
+   "besitz": [
+    -0.336,
+    0.193,
+    0.999
+   ],
+   "abweichendGnu": [],
+   "abweichendFuego": []
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|132|301",
+   "wo": "anfang",
+   "punkte": [
+    "A12",
+    "A11",
+    "A10",
+    "A9",
+    "A8",
+    "A7"
+   ],
+   "rand": "SW",
+   "z0": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "appGleich": true,
+   "fuegoGleich": true,
+   "besitz": [
+    0.717,
+    -0.783,
+    -0.81,
+    -0.988,
+    -0.997,
+    -0.997
+   ],
+   "abweichendGnu": [],
+   "abweichendFuego": []
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|132|301",
+   "wo": "anfang",
+   "punkte": [
+    "M9",
+    "N9",
+    "O9",
+    "P9",
+    "Q9",
+    "P8",
+    "Q8",
+    "P7",
+    "P6"
+   ],
+   "rand": "SW",
+   "z0": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "appGleich": true,
+   "fuegoGleich": true,
+   "besitz": [
+    0.995,
+    0.988,
+    0.988,
+    -0.754,
+    -0.884,
+    0.818,
+    -0.541,
+    0.829,
+    0.337
+   ],
+   "abweichendGnu": [],
+   "abweichendFuego": []
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|73|298",
+   "wo": "anfang",
+   "punkte": [
+    "A13",
+    "A12",
+    "B12",
+    "A11",
+    "B11",
+    "A10",
+    "B10",
+    "A9",
+    "B9",
+    "A8",
+    "C9"
+   ],
+   "rand": "S",
+   "z0": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "appGleich": true,
+   "fuegoGleich": true,
+   "besitz": [
+    0.998,
+    0.999,
+    0.999,
+    0.998,
+    0.999,
+    0.999,
+    0.999,
+    0.999,
+    0.999,
+    0.999,
+    0.999
+   ],
+   "abweichendGnu": [],
+   "abweichendFuego": []
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|41|312",
+   "wo": "anfang",
+   "punkte": [
+    "A19",
+    "B19",
+    "A18",
+    "C19",
+    "B18",
+    "D19",
+    "C18",
+    "E19"
+   ],
+   "rand": "SW",
+   "z0": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "appGleich": true,
+   "fuegoGleich": false,
+   "besitz": [
+    -0.925,
+    0.872,
+    -0.925,
+    0.954,
+    -0.927,
+    0.978,
+    0.944,
+    0.973
+   ],
+   "abweichendGnu": [],
+   "abweichendFuego": [
+    "A18"
+   ]
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|41|312",
+   "wo": "anfang",
+   "punkte": [
+    "B10",
+    "B9",
+    "A9",
+    "B8",
+    "A8",
+    "B7",
+    "A7",
+    "C7",
+    "B6",
+    "A6",
+    "A5",
+    "A4",
+    "B4",
+    "A3",
+    "B3",
+    "A2",
+    "B2",
+    "A1",
+    "B1",
+    "C1",
+    "D1",
+    "E1",
+    "D2",
+    "F1",
+    "E2",
+    "D3",
+    "G1",
+    "E3",
+    "D4"
+   ],
+   "rand": "SW",
+   "z0": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "appGleich": true,
+   "fuegoGleich": true,
+   "besitz": [
+    0.948,
+    0.987,
+    0.942,
+    0.942,
+    0.958,
+    0.95,
+    0.964,
+    0.941,
+    0.95,
+    0.985,
+    0.979,
+    0.98,
+    0.98,
+    0.979,
+    0.981,
+    0.983,
+    0.977,
+    0.985,
+    0.985,
+    0.986,
+    0.981,
+    0.982,
+    0.971,
+    -0.935,
+    0.981,
+    0.959,
+    -0.939,
+    0.984,
+    0.962
+   ],
+   "abweichendGnu": [],
+   "abweichendFuego": []
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|212|337",
+   "wo": "ende",
+   "punkte": [
+    "T3"
+   ],
+   "rand": "S",
+   "z0": [
+    -1
+   ],
+   "appGleich": false,
+   "fuegoGleich": true,
+   "besitz": [
+    -0.997
+   ],
+   "abweichendGnu": [
+    "S3",
+    "S4",
+    "T4",
+    "T2"
+   ],
+   "abweichendFuego": []
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|142|337",
+   "wo": "anfang",
+   "punkte": [
+    "Q19",
+    "R19"
+   ],
+   "rand": "W",
+   "z0": [
+    -1,
+    -1
+   ],
+   "appGleich": true,
+   "fuegoGleich": true,
+   "besitz": [
+    -0.999,
+    -0.999
+   ],
+   "abweichendGnu": [],
+   "abweichendFuego": []
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|142|337",
+   "wo": "anfang",
+   "punkte": [
+    "T16"
+   ],
+   "rand": "S",
+   "z0": [
+    1
+   ],
+   "appGleich": true,
+   "fuegoGleich": true,
+   "besitz": [
+    0.999
+   ],
+   "abweichendGnu": [],
+   "abweichendFuego": []
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|226|329",
+   "wo": "anfang",
+   "punkte": [
+    "M19"
+   ],
+   "rand": "S",
+   "z0": [
+    1
+   ],
+   "appGleich": true,
+   "fuegoGleich": true,
+   "besitz": [
+    0.999
+   ],
+   "abweichendGnu": [],
+   "abweichendFuego": []
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|226|329",
+   "wo": "anfang",
+   "punkte": [
+    "F2",
+    "F1",
+    "G1",
+    "H1"
+   ],
+   "rand": "SW",
+   "z0": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "appGleich": true,
+   "fuegoGleich": true,
+   "besitz": [
+    -0.997,
+    -0.996,
+    -0.983,
+    0.693
+   ],
+   "abweichendGnu": [],
+   "abweichendFuego": []
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|144|321",
+   "wo": "anfang",
+   "punkte": [
+    "A11"
+   ],
+   "rand": "S",
+   "z0": [
+    1
+   ],
+   "appGleich": true,
+   "fuegoGleich": true,
+   "besitz": [
+    1
+   ],
+   "abweichendGnu": [],
+   "abweichendFuego": []
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|197|294",
+   "wo": "anfang",
+   "punkte": [
+    "A15"
+   ],
+   "rand": "S",
+   "z0": [
+    1
+   ],
+   "appGleich": true,
+   "fuegoGleich": true,
+   "besitz": [
+    0.999
+   ],
+   "abweichendGnu": [],
+   "abweichendFuego": []
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|243|300",
+   "wo": "anfang",
+   "punkte": [
+    "Q19",
+    "R19",
+    "S19",
+    "T19",
+    "T18"
+   ],
+   "rand": "SW",
+   "z0": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "appGleich": true,
+   "fuegoGleich": true,
+   "besitz": [
+    0.998,
+    -0.996,
+    -0.999,
+    -1,
+    -0.999
+   ],
+   "abweichendGnu": [],
+   "abweichendFuego": []
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|245|318",
+   "wo": "anfang",
+   "punkte": [
+    "K2",
+    "K1",
+    "L1"
+   ],
+   "rand": "SW",
+   "z0": [
+    0,
+    0,
+    0
+   ],
+   "appGleich": true,
+   "fuegoGleich": true,
+   "besitz": [
+    0.975,
+    0.95,
+    -0.809
+   ],
+   "abweichendGnu": [],
+   "abweichendFuego": []
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|206|341",
+   "wo": "anfang",
+   "punkte": [
+    "E19",
+    "F19",
+    "G19",
+    "H19",
+    "J19"
+   ],
+   "rand": "SW",
+   "z0": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "appGleich": true,
+   "fuegoGleich": true,
+   "besitz": [
+    -0.982,
+    0.998,
+    0.997,
+    0.997,
+    0.992
+   ],
+   "abweichendGnu": [],
+   "abweichendFuego": []
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|360|335",
+   "wo": "anfang",
+   "punkte": [
+    "G3",
+    "G2",
+    "F2",
+    "H2",
+    "G1",
+    "F1",
+    "H1",
+    "J1"
+   ],
+   "rand": "W",
+   "z0": [
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ],
+   "appGleich": true,
+   "fuegoGleich": true,
+   "besitz": [
+    -0.993,
+    0.991,
+    -0.057,
+    -0.089,
+    0.097,
+    -0.987,
+    0.985,
+    -0.096
+   ],
+   "abweichendGnu": [],
+   "abweichendFuego": []
+  }
+ ],
+ "f3": [
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|41|312",
+   "punkte": [
+    "A19",
+    "B19",
+    "A18",
+    "C19",
+    "B18",
+    "D19",
+    "C18",
+    "E19"
+   ],
+   "kat": "N",
+   "z0": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "z1": [
+    -1,
+    1,
+    -1,
+    1,
+    -1,
+    1,
+    1,
+    1
+   ],
+   "appGleichZ1": false,
+   "gnuGleichZ1": false,
+   "wieFuego": false,
+   "fortsetzungen": [
+    {
+     "seed": "zaehlung-katago-29300016",
+     "halbzuege": 14,
+     "zuggrenze": false,
+     "fehler": null,
+     "maschine": {
+      "modell": "Intel(R) Xeon(R) 6975P-C",
+      "abbild": "20261129.29.1"
+     }
+    },
+    {
+     "seed": "zaehlung-katago-29300017",
+     "halbzuege": 12,
+     "zuggrenze": false,
+     "fehler": null,
+     "maschine": {
+      "modell": "Intel(R) Xeon(R) 6975P-C",
+      "abbild": "20261129.29.1"
+     }
+    },
+    {
+     "seed": "zaehlung-katago-29300018",
+     "halbzuege": 12,
+     "zuggrenze": false,
+     "fehler": null,
+     "maschine": {
+      "modell": "AMD EPYC 7763 64-Core Processor",
+      "abbild": "20261129.29.1"
+     }
+    },
+    {
+     "seed": "zaehlung-katago-29300019",
+     "halbzuege": 14,
+     "zuggrenze": false,
+     "fehler": null,
+     "maschine": {
+      "modell": "AMD EPYC 7763 64-Core Processor",
+      "abbild": "20261129.29.1"
+     }
+    }
+   ]
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|41|312",
+   "punkte": [
+    "B10",
+    "B9",
+    "A9",
+    "B8",
+    "A8",
+    "B7",
+    "A7",
+    "C7",
+    "B6",
+    "A6",
+    "A5",
+    "A4",
+    "B4",
+    "A3",
+    "B3",
+    "A2",
+    "B2",
+    "A1",
+    "B1",
+    "C1",
+    "D1",
+    "E1",
+    "D2",
+    "F1",
+    "E2",
+    "D3",
+    "G1",
+    "E3",
+    "D4"
+   ],
+   "kat": "N",
+   "z0": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "z1": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    -1,
+    1,
+    1,
+    -1,
+    1,
+    1
+   ],
+   "appGleichZ1": false,
+   "gnuGleichZ1": false,
+   "wieFuego": true,
+   "fortsetzungen": [
+    {
+     "seed": "zaehlung-katago-29300016",
+     "halbzuege": 14,
+     "zuggrenze": false,
+     "fehler": null,
+     "maschine": {
+      "modell": "Intel(R) Xeon(R) 6975P-C",
+      "abbild": "20261129.29.1"
+     }
+    },
+    {
+     "seed": "zaehlung-katago-29300017",
+     "halbzuege": 12,
+     "zuggrenze": false,
+     "fehler": null,
+     "maschine": {
+      "modell": "Intel(R) Xeon(R) 6975P-C",
+      "abbild": "20261129.29.1"
+     }
+    },
+    {
+     "seed": "zaehlung-katago-29300018",
+     "halbzuege": 12,
+     "zuggrenze": false,
+     "fehler": null,
+     "maschine": {
+      "modell": "AMD EPYC 7763 64-Core Processor",
+      "abbild": "20261129.29.1"
+     }
+    },
+    {
+     "seed": "zaehlung-katago-29300019",
+     "halbzuege": 14,
+     "zuggrenze": false,
+     "fehler": null,
+     "maschine": {
+      "modell": "AMD EPYC 7763 64-Core Processor",
+      "abbild": "20261129.29.1"
+     }
+    }
+   ]
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|212|337",
+   "punkte": [
+    "T3"
+   ],
+   "kat": "K",
+   "z0": [
+    -1
+   ],
+   "z1": [
+    -1
+   ],
+   "wieFuego": true,
+   "fortsetzungen": [
+    {
+     "seed": "zaehlung-katago-29300020",
+     "halbzuege": 2,
+     "zuggrenze": false,
+     "fehler": null,
+     "maschine": {
+      "modell": "Intel(R) Xeon(R) 6975P-C",
+      "abbild": "20261129.29.1"
+     }
+    },
+    {
+     "seed": "zaehlung-katago-29300021",
+     "halbzuege": 2,
+     "zuggrenze": false,
+     "fehler": null,
+     "maschine": {
+      "modell": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "abbild": "20261129.29.1"
+     }
+    },
+    {
+     "seed": "zaehlung-katago-29300022",
+     "halbzuege": 2,
+     "zuggrenze": false,
+     "fehler": null,
+     "maschine": {
+      "modell": "Intel(R) Xeon(R) 6975P-C",
+      "abbild": "20261129.29.1"
+     }
+    },
+    {
+     "seed": "zaehlung-katago-29300023",
+     "halbzuege": 2,
+     "zuggrenze": false,
+     "fehler": null,
+     "maschine": {
+      "modell": "Intel(R) Xeon(R) 6975P-C",
+      "abbild": "20261129.29.1"
+     }
+    }
+   ]
+  }
+ ],
+ "maschinen": [
+  {
+   "job": "Stufe A, Stellung 0",
+   "modell": "Intel(R) Xeon(R) 6975P-C",
+   "merkmale": {
+    "fma": true,
+    "avx2": true,
+    "avx512f": true
+   },
+   "kerne": 4,
+   "glibc": "2.39",
+   "kernel": "7.0.0-1018-aws",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000010749",
+   "abbild": "20261129.29.1",
+   "dmi": {
+    "sys_vendor": "Amazon EC2",
+    "product_name": "m8id.xlarge",
+    "bios_vendor": "Amazon EC2",
+    "chassis_asset_tag": "Amazon EC2"
+   }
+  },
+  {
+   "job": "Stufe A, Stellung 1",
+   "modell": "Intel(R) Xeon(R) 6975P-C",
+   "merkmale": {
+    "fma": true,
+    "avx2": true,
+    "avx512f": true
+   },
+   "kerne": 4,
+   "glibc": "2.39",
+   "kernel": "7.0.0-1018-aws",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000010746",
+   "abbild": "20261129.29.1",
+   "dmi": {
+    "sys_vendor": "Amazon EC2",
+    "product_name": "m8id.xlarge",
+    "bios_vendor": "Amazon EC2",
+    "chassis_asset_tag": "Amazon EC2"
+   }
+  },
+  {
+   "job": "Stufe A, Stellung 2",
+   "modell": "Intel(R) Xeon(R) 6975P-C",
+   "merkmale": {
+    "fma": true,
+    "avx2": true,
+    "avx512f": true
+   },
+   "kerne": 4,
+   "glibc": "2.39",
+   "kernel": "7.0.0-1018-aws",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000010751",
+   "abbild": "20261129.29.1",
+   "dmi": {
+    "sys_vendor": "Amazon EC2",
+    "product_name": "m8id.xlarge",
+    "bios_vendor": "Amazon EC2",
+    "chassis_asset_tag": "Amazon EC2"
+   }
+  },
+  {
+   "job": "Stufe A, Stellung 3",
+   "modell": "Intel(R) Xeon(R) 6975P-C",
+   "merkmale": {
+    "fma": true,
+    "avx2": true,
+    "avx512f": true
+   },
+   "kerne": 4,
+   "glibc": "2.39",
+   "kernel": "7.0.0-1018-aws",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000010747",
+   "abbild": "20261129.29.1",
+   "dmi": {
+    "sys_vendor": "Amazon EC2",
+    "product_name": "m8id.xlarge",
+    "bios_vendor": "Amazon EC2",
+    "chassis_asset_tag": "Amazon EC2"
+   }
+  },
+  {
+   "job": "Stufe A, Stellung 4",
+   "modell": "Intel(R) Xeon(R) 6975P-C",
+   "merkmale": {
+    "fma": true,
+    "avx2": true,
+    "avx512f": true
+   },
+   "kerne": 4,
+   "glibc": "2.39",
+   "kernel": "7.0.0-1018-aws",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000010750",
+   "abbild": "20261129.29.1",
+   "dmi": {
+    "sys_vendor": "Amazon EC2",
+    "product_name": "m8id.xlarge",
+    "bios_vendor": "Amazon EC2",
+    "chassis_asset_tag": "Amazon EC2"
+   }
+  },
+  {
+   "job": "Stufe B, Stellung 4, Seed 0",
+   "modell": "Intel(R) Xeon(R) 6975P-C",
+   "merkmale": {
+    "fma": true,
+    "avx2": true,
+    "avx512f": true
+   },
+   "kerne": 4,
+   "glibc": "2.39",
+   "kernel": "7.0.0-1018-aws",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000010745",
+   "abbild": "20261129.29.1",
+   "dmi": {
+    "sys_vendor": "Amazon EC2",
+    "product_name": "m8id.xlarge",
+    "bios_vendor": "Amazon EC2",
+    "chassis_asset_tag": "Amazon EC2"
+   }
+  },
+  {
+   "job": "Stufe B, Stellung 4, Seed 1",
+   "modell": "Intel(R) Xeon(R) 6975P-C",
+   "merkmale": {
+    "fma": true,
+    "avx2": true,
+    "avx512f": true
+   },
+   "kerne": 4,
+   "glibc": "2.39",
+   "kernel": "7.0.0-1018-aws",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000010757",
+   "abbild": "20261129.29.1",
+   "dmi": {
+    "sys_vendor": "Amazon EC2",
+    "product_name": "m8id.xlarge",
+    "bios_vendor": "Amazon EC2",
+    "chassis_asset_tag": "Amazon EC2"
+   }
+  },
+  {
+   "job": "Stufe B, Stellung 4, Seed 2",
+   "modell": "AMD EPYC 7763 64-Core Processor",
+   "merkmale": {
+    "fma": true,
+    "avx2": true,
+    "avx512f": false
+   },
+   "kerne": 4,
+   "glibc": "2.39",
+   "kernel": "7.0.0-1020-azure",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000010740",
+   "abbild": "20261129.29.1",
+   "dmi": {
+    "sys_vendor": "Microsoft Corporation",
+    "product_name": "Virtual Machine",
+    "bios_vendor": "Microsoft Corporation",
+    "chassis_asset_tag": "7783-7084-3265-9085-8269-3286-77"
+   }
+  },
+  {
+   "job": "Stufe B, Stellung 4, Seed 3",
+   "modell": "AMD EPYC 7763 64-Core Processor",
+   "merkmale": {
+    "fma": true,
+    "avx2": true,
+    "avx512f": false
+   },
+   "kerne": 4,
+   "glibc": "2.39",
+   "kernel": "7.0.0-1020-azure",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000010742",
+   "abbild": "20261129.29.1",
+   "dmi": {
+    "sys_vendor": "Microsoft Corporation",
+    "product_name": "Virtual Machine",
+    "bios_vendor": "Microsoft Corporation",
+    "chassis_asset_tag": "7783-7084-3265-9085-8269-3286-77"
+   }
+  },
+  {
+   "job": "Stufe A, Stellung 5",
+   "modell": "Intel(R) Xeon(R) 6975P-C",
+   "merkmale": {
+    "fma": true,
+    "avx2": true,
+    "avx512f": true
+   },
+   "kerne": 4,
+   "glibc": "2.39",
+   "kernel": "7.0.0-1018-aws",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000010748",
+   "abbild": "20261129.29.1",
+   "dmi": {
+    "sys_vendor": "Amazon EC2",
+    "product_name": "m8id.xlarge",
+    "bios_vendor": "Amazon EC2",
+    "chassis_asset_tag": "Amazon EC2"
+   }
+  },
+  {
+   "job": "Stufe B, Stellung 5, Seed 0",
+   "modell": "Intel(R) Xeon(R) 6975P-C",
+   "merkmale": {
+    "fma": true,
+    "avx2": true,
+    "avx512f": true
+   },
+   "kerne": 4,
+   "glibc": "2.39",
+   "kernel": "7.0.0-1018-aws",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000010741",
+   "abbild": "20261129.29.1",
+   "dmi": {
+    "sys_vendor": "Amazon EC2",
+    "product_name": "m8id.xlarge",
+    "bios_vendor": "Amazon EC2",
+    "chassis_asset_tag": "Amazon EC2"
+   }
+  },
+  {
+   "job": "Stufe B, Stellung 5, Seed 1",
+   "modell": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "merkmale": {
+    "fma": true,
+    "avx2": true,
+    "avx512f": true
+   },
+   "kerne": 4,
+   "glibc": "2.39",
+   "kernel": "7.0.0-1020-azure",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000010739",
+   "abbild": "20261129.29.1",
+   "dmi": {
+    "sys_vendor": "Microsoft Corporation",
+    "product_name": "Virtual Machine",
+    "bios_vendor": "Microsoft Corporation",
+    "chassis_asset_tag": "7783-7084-3265-9085-8269-3286-77"
+   }
+  },
+  {
+   "job": "Stufe B, Stellung 5, Seed 2",
+   "modell": "Intel(R) Xeon(R) 6975P-C",
+   "merkmale": {
+    "fma": true,
+    "avx2": true,
+    "avx512f": true
+   },
+   "kerne": 4,
+   "glibc": "2.39",
+   "kernel": "7.0.0-1018-aws",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000010753",
+   "abbild": "20261129.29.1",
+   "dmi": {
+    "sys_vendor": "Amazon EC2",
+    "product_name": "m8id.xlarge",
+    "bios_vendor": "Amazon EC2",
+    "chassis_asset_tag": "Amazon EC2"
+   }
+  },
+  {
+   "job": "Stufe B, Stellung 5, Seed 3",
+   "modell": "Intel(R) Xeon(R) 6975P-C",
+   "merkmale": {
+    "fma": true,
+    "avx2": true,
+    "avx512f": true
+   },
+   "kerne": 4,
+   "glibc": "2.39",
+   "kernel": "7.0.0-1018-aws",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000010744",
+   "abbild": "20261129.29.1",
+   "dmi": {
+    "sys_vendor": "Amazon EC2",
+    "product_name": "m8id.xlarge",
+    "bios_vendor": "Amazon EC2",
+    "chassis_asset_tag": "Amazon EC2"
+   }
+  },
+  {
+   "job": "Stufe A, Stellung 6",
+   "modell": "Intel(R) Xeon(R) 6975P-C",
+   "merkmale": {
+    "fma": true,
+    "avx2": true,
+    "avx512f": true
+   },
+   "kerne": 4,
+   "glibc": "2.39",
+   "kernel": "7.0.0-1018-aws",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000010760",
+   "abbild": "20261129.29.1",
+   "dmi": {
+    "sys_vendor": "Amazon EC2",
+    "product_name": "m8id.xlarge",
+    "bios_vendor": "Amazon EC2",
+    "chassis_asset_tag": "Amazon EC2"
+   }
+  },
+  {
+   "job": "Stufe A, Stellung 7",
+   "modell": "AMD EPYC 9V74 80-Core Processor",
+   "merkmale": {
+    "fma": true,
+    "avx2": true,
+    "avx512f": true
+   },
+   "kerne": 4,
+   "glibc": "2.39",
+   "kernel": "7.0.0-1020-azure",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000010752",
+   "abbild": "20261129.29.1",
+   "dmi": {
+    "sys_vendor": "Microsoft Corporation",
+    "product_name": "Virtual Machine",
+    "bios_vendor": "Microsoft Corporation",
+    "chassis_asset_tag": "7783-7084-3265-9085-8269-3286-77"
+   }
+  },
+  {
+   "job": "Stufe A, Stellung 8",
+   "modell": "AMD EPYC 9V74 80-Core Processor",
+   "merkmale": {
+    "fma": true,
+    "avx2": true,
+    "avx512f": true
+   },
+   "kerne": 4,
+   "glibc": "2.39",
+   "kernel": "7.0.0-1020-azure",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000010755",
+   "abbild": "20261129.29.1",
+   "dmi": {
+    "sys_vendor": "Microsoft Corporation",
+    "product_name": "Virtual Machine",
+    "bios_vendor": "Microsoft Corporation",
+    "chassis_asset_tag": "7783-7084-3265-9085-8269-3286-77"
+   }
+  },
+  {
+   "job": "Stufe A, Stellung 9",
+   "modell": "AMD EPYC 9V74 80-Core Processor",
+   "merkmale": {
+    "fma": true,
+    "avx2": true,
+    "avx512f": true
+   },
+   "kerne": 4,
+   "glibc": "2.39",
+   "kernel": "7.0.0-1020-azure",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000010759",
+   "abbild": "20261129.29.1",
+   "dmi": {
+    "sys_vendor": "Microsoft Corporation",
+    "product_name": "Virtual Machine",
+    "bios_vendor": "Microsoft Corporation",
+    "chassis_asset_tag": "7783-7084-3265-9085-8269-3286-77"
+   }
+  },
+  {
+   "job": "Stufe A, Stellung 10",
+   "modell": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+   "merkmale": {
+    "fma": true,
+    "avx2": true,
+    "avx512f": true
+   },
+   "kerne": 4,
+   "glibc": "2.39",
+   "kernel": "7.0.0-1020-azure",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000010743",
+   "abbild": "20261129.29.1",
+   "dmi": {
+    "sys_vendor": "Microsoft Corporation",
+    "product_name": "Virtual Machine",
+    "bios_vendor": "Microsoft Corporation",
+    "chassis_asset_tag": "7783-7084-3265-9085-8269-3286-77"
+   }
+  },
+  {
+   "job": "Stufe A, Stellung 11",
+   "modell": "Intel(R) Xeon(R) 6975P-C",
+   "merkmale": {
+    "fma": true,
+    "avx2": true,
+    "avx512f": true
+   },
+   "kerne": 4,
+   "glibc": "2.39",
+   "kernel": "7.0.0-1018-aws",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000010756",
+   "abbild": "20261129.29.1",
+   "dmi": {
+    "sys_vendor": "Amazon EC2",
+    "product_name": "m8id.xlarge",
+    "bios_vendor": "Amazon EC2",
+    "chassis_asset_tag": "Amazon EC2"
+   }
+  },
+  {
+   "job": "Stufe A, Stellung 12",
+   "modell": "Intel(R) Xeon(R) 6975P-C",
+   "merkmale": {
+    "fma": true,
+    "avx2": true,
+    "avx512f": true
+   },
+   "kerne": 4,
+   "glibc": "2.39",
+   "kernel": "7.0.0-1018-aws",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000010754",
+   "abbild": "20261129.29.1",
+   "dmi": {
+    "sys_vendor": "Amazon EC2",
+    "product_name": "m8id.xlarge",
+    "bios_vendor": "Amazon EC2",
+    "chassis_asset_tag": "Amazon EC2"
+   }
+  },
+  {
+   "job": "Stufe A, Stellung 13",
+   "modell": "Intel(R) Xeon(R) 6975P-C",
+   "merkmale": {
+    "fma": true,
+    "avx2": true,
+    "avx512f": true
+   },
+   "kerne": 4,
+   "glibc": "2.39",
+   "kernel": "7.0.0-1018-aws",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000010763",
+   "abbild": "20261129.29.1",
+   "dmi": {
+    "sys_vendor": "Amazon EC2",
+    "product_name": "m8id.xlarge",
+    "bios_vendor": "Amazon EC2",
+    "chassis_asset_tag": "Amazon EC2"
+   }
+  }
+ ]
+}
