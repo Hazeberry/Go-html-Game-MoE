@@ -316,8 +316,7 @@ Reproduzierbarkeitsaussage klar bleibt.
 4. **§6 Nr. 5 neu:** Zu jedem der 22 Jobs gibt es ein Maschinenprotokoll mit CPU-Modell und Abbild, und beide Durchläufe nennen
    denselben Runner wie dieses Protokoll (die Ergebnisdateien tragen `runner`). Das belegt „im selben Job“; fehlt etwas, KEIN URTEIL.
 
-**Lesart.** Die Reproduzierbarkeit der Doppelläufe gilt für die protokollierte Maschine. Die Fortsetzungen (F3) hängen nach der
-Diagnose vom CPU-Modell ab; Ergebnisse von Jobs mit verschiedenen CPU-Modellen sind nicht gleichzusetzen, und eine Aussage zu F3
+**Lesart.** Die Reproduzierbarkeit der Doppelläufe gilt für die protokollierte Maschine. Bei 41|312, Seed 2, trat je beobachteter Runner-Variante genau eine Zugfolge auf. Welches Merkmal der Variante den Unterschied verursachte, bleibt offen. Ergebnisse von Jobs mit verschiedenen CPU-Modellen sind nicht gleichzusetzen, und eine Aussage zu F3
 nennt das CPU-Modell des Jobs. F1 und F2 (Tot-Listen, Besitzwerte) waren in beiden Versuchen von Lauf 3 gleich, obwohl die Jobs auf
 verschiedenen Runnern liefen; dass sie nie vom CPU-Modell abhängen, ist damit nicht gezeigt.
 

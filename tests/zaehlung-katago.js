@@ -126,7 +126,7 @@ test('Bericht: 14 Stellungen, 16 Fortsetzungen gültig; unruhige Besitzwerte und
   /* Nachtrag „Verfahren der Doppelläufe“: Maschine je Job im Ergebnis, Doppelläufe im selben Job */
   pruefeGleich(B.j.verfahren, 'neu', 'Verfahren neu'); pruefeGleich(B.j.maschinen.length, 22, '14 + 8 Maschinenprotokolle');
   pruefe(B.j.maschinen.every(m => m.modell && m.abbild === '20261129.29.1' && m.runner), 'CPU-Modell, Abbild und Runner je Job gespeichert');
-  pruefe(/## Maschinen \(je Job\)/.test(B.md) && /Abbild/.test(B.md) && /beide Läufe eines Seeds nacheinander im selben Job/.test(B.md) && /hängen laut Diagnose \(Lauf 6\) vom CPU-Modell ab/.test(B.md), 'Bericht nennt Maschinen, Verfahren und die Reichweite');
+  pruefe(/## Maschinen \(je Job\)/.test(B.md) && /Abbild/.test(B.md) && /beide Läufe eines Seeds nacheinander im selben Job/.test(B.md) && /Bei 41\|312, Seed 2, trat je beobachteter Runner-Variante genau eine Zugfolge auf\. Welches Merkmal der Variante den Unterschied verursachte, bleibt offen\./.test(B.md) && !/hängen laut Diagnose|vom CPU-Modell ab/.test(B.md), 'Bericht nennt Maschinen, Verfahren und die Reichweite');
   pruefe(B.j.f3.every(r => r.fortsetzungen.every(f => f.maschine && f.maschine.modell && f.maschine.abbild)), 'F3: Maschine je Seed');
   const kopie = f => { const k = fs.mkdtempSync(path.join(os.tmpdir(), 'katago-roh-')); fs.cpSync(roh, k, {recursive: true}); f(k); return k; };
   let X = berichtAus(kopie(k => fs.unlinkSync(path.join(k, `maschine-b-${NR212}-2.json`))));

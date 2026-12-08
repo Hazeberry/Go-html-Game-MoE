@@ -271,7 +271,7 @@ function berichtMd(B, kopf) {
   for (const r of B.f3) z.push(`| ${k(r.einheit)} | ${r.punkte.length} | ${r.kat} | ${r.grund || (r.kat === 'N' ? `App ${r.appGleichZ1 ? 'gleich' : 'ungleich'}, GNU Go ${r.gnuGleichZ1 ? 'gleich' : 'ungleich'}` : '')} | ${r.wieFuego === null ? '–' : r.wieFuego ? 'ja' : 'nein'} | ${r.fortsetzungen.map(f => `${f.halbzuege ?? '–'}${f.zuggrenze ? '!' : ''}`).join(', ')} |`);
   z.push('', '„!“ = Zuggrenze erreicht. Seki zählt in F1 gegenüber den Tot-Listen von GNU Go und Fuego als lebend.');
   if (B.maschinen && B.maschinen.length) {
-    z.push('', '## Maschinen (je Job)', '', 'Die Reproduzierbarkeit der Doppelläufe gilt für die hier protokollierte Maschine; die Fortsetzungen (F3) hängen laut Diagnose (Lauf 6) vom CPU-Modell ab. Ergebnisse von Jobs mit verschiedenen CPU-Modellen sind nicht gleichzusetzen.', '',
+    z.push('', '## Maschinen (je Job)', '', 'Die Reproduzierbarkeit der Doppelläufe gilt für die hier protokollierte Maschine. Bei 41|312, Seed 2, trat je beobachteter Runner-Variante genau eine Zugfolge auf. Welches Merkmal der Variante den Unterschied verursachte, bleibt offen. Ergebnisse von Jobs mit verschiedenen CPU-Modellen sind nicht gleichzusetzen.', '',
       '| Job | CPU | FMA | AVX2 | AVX-512 | glibc | Abbild | Runner |', '|---|---|---|---|---|---|---|---|');
     for (const m of B.maschinen) z.push(`| ${m.job} | ${m.modell} | ${m.merkmale && m.merkmale.fma ? 'ja' : 'nein'} | ${m.merkmale && m.merkmale.avx2 ? 'ja' : 'nein'} | ${m.merkmale && m.merkmale.avx512f ? 'ja' : 'nein'} | ${m.glibc} | ${m.abbild} | ${m.runner} |`);
     const modelle = [...new Set(B.maschinen.filter(m => /^Stufe B/.test(m.job)).map(m => m.modell))];
