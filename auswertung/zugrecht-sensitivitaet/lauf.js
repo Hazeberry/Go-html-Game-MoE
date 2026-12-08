@@ -220,16 +220,21 @@ function auswerten(E1, zeilen, roh, archiv, opt = {}) {
   out.einstufung = {jeVariante: {}, wechsel: []};
   for (const vid of [...VAR_IDS, 'A']) { out.einstufung.jeVariante[vid] = {}; for (const typ of ['A', 'B']) out.einstufung.jeVariante[vid][typ] = verteile(ketten.filter(k => k.typ === typ), k => katVar(vid, k, PROG.filter(p => (vid === 'A' ? zustand[p].A[k.nr].z === 'ok' : ok(p, vid, k.nr)))).kat); }
   for (const vg of VERGLEICHE) {
-    const geaendert = [], fehlende = [];
+    const geaendert = [], kontrollAbw = [], fehlende = [];
     for (const k of ketten) {
-      const gemeinsam = PROG.filter(p => (vg.a === 'A' ? zustand[p].A[k.nr].z === 'ok' : ok(p, vg.a, k.nr)) && (vg.b === 'A' ? zustand[p].A[k.nr].z === 'ok' : ok(p, vg.b, k.nr)) && zaehlbar[p][k.nr]);
+      const belegt = (v, p) => (v === 'A' ? zustand[p].A[k.nr].z === 'ok' : ok(p, v, k.nr));
+      const beide = PROG.filter(p => belegt(vg.a, p) && belegt(vg.b, p));            /* Urteil auf beiden Seiten vorhanden */
+      const gemeinsam = beide.filter(p => zaehlbar[p][k.nr]);                          /* und Kontrolle bestanden */
+      const eigen = v => PROG.filter(p => belegt(v, p));
       const k1 = katVar(vg.a, k, gemeinsam).kat, k2 = katVar(vg.b, k, gemeinsam).kat;
-      const eigen = v => PROG.filter(p => (v === 'A' ? zustand[p].A[k.nr].z === 'ok' : ok(p, v, k.nr)));
+      const b1 = katVar(vg.a, k, beide).kat, b2 = katVar(vg.b, k, beide).kat;
       const o1 = katVar(vg.a, k, eigen(vg.a)).kat, o2 = katVar(vg.b, k, eigen(vg.b)).kat;
-      if (k1 !== k2) geaendert.push({nr: k.nr, einheit: k.einheit, ecke: k.ecke, von: k1, nach: k2, programme: ['gnugo', ...gemeinsam]});
-      else if (o1 !== o2) fehlende.push({nr: k.nr, einheit: k.einheit, ecke: k.ecke, von: o1, nach: o2});
+      const kopf = {nr: k.nr, einheit: k.einheit, ecke: k.ecke};
+      if (k1 !== k2) geaendert.push({...kopf, von: k1, nach: k2, programme: ['gnugo', ...gemeinsam]});
+      else if (b1 !== b2) kontrollAbw.push({...kopf, von: b1, nach: b2, programmeMitKontrollabweichung: beide.filter(p => !zaehlbar[p][k.nr])});   /* beide Urteile liegen vor; nur Programme mit nicht bestandener Kontrolle ändern die Kategorie */
+      else if (o1 !== o2) fehlende.push({...kopf, von: o1, nach: o2, programmeNurEinseitig: PROG.filter(p => belegt(vg.a, p) !== belegt(vg.b, p))});   /* ein Einzelurteil fehlt in einer der beiden Varianten */
     }
-    out.einstufung.wechsel.push({vergleich: `${vg.a} gegen ${vg.b}`, name: vg.name, einstufungswechsel: geaendert, wechselDurchFehlendeDaten: fehlende});
+    out.einstufung.wechsel.push({vergleich: `${vg.a} gegen ${vg.b}`, name: vg.name, einstufungswechsel: geaendert, wechselDurchKontrollabweichung: kontrollAbw, wechselDurchFehlendeDaten: fehlende});
   }
 
   /* Ketten je Vergleich (statt Rauschgrenze): in welchen Faktorvergleichen wechselt eine Kette? */
@@ -256,7 +261,7 @@ function auswerten(E1, zeilen, roh, archiv, opt = {}) {
     const aus = VAR_IDS.filter(v => entfaellt(p, v)).map(v => `${v} entfällt (${fehlend(p, v).length} von ${ein.length} Stellungen ohne belegtes Urteil)`);
     out.teile[`Urteile ${NAME[p]}`] = teil(!n1 && !aus.length, [...(n1 || []), ...aus]);
   }
-  out.maschinen = Object.entries(roh.maschine || {}).map(([nr, m]) => ({nr: +nr, programm: m.programm, modell: m.modell, runner: m.runner}));
+  out.maschinen = Object.values(roh.maschine || {}).map(m => ({nr: m.nr, programm: m.programm, modell: m.modell, runner: m.runner}));
   out.auswahl = {stellungen: ein.length, ketten: ketten.length, schwelle};
   out.ketten = ketten.map(({g, ...k}) => k);
   out.ungueltigeTeile = Object.entries(out.teile).filter(([, v]) => !v.gueltig).map(([k]) => k);
@@ -286,6 +291,7 @@ function bericht(o) {
   const fb = f => (f === 1 ? 'Schwarz' : f === 2 ? 'Weiß' : '–');
   t.push(tab(['Programm', 'Stellung', 'Variante', 'letzter Stein', 'Pass', 'Zugfarbe soll / ist (Beleg)', 'Seed', 'Runner'],
     o.protokoll.map(x => [NAME[x.programm], x.nr, x.variante, x.letzterStein ? `${fb(x.letzterStein.farbe)} ${x.letzterStein.punkt}` : '–', x.pass.angehaengt ? `ja (${fb(x.pass.farbe)})` : 'nein', `${fb(x.zugfarbe.soll)} / ${fb(x.zugfarbe.ist)} (${x.zugfarbe.beleg || '–'})`, x.seed, x.runner || '–'])), '');
+  if (o.maschinen.length) t.push(`Jobs mit Maschinenprotokoll: ${o.maschinen.length} (${[...new Set(o.maschinen.map(m => NAME[m.programm]))].join(', ')}); CPU-Modelle: ${[...new Set(o.maschinen.map(m => m.modell))].join('; ')}.`, '');
   t.push('## Kontrolle zuerst: Reproduktion der ursprünglichen Variante', '');
   t.push('Je Programm und Stellung hat genau eine der Varianten Z-KI oder Z-Gegner die Befehlsfolge der Untersuchung. Dort muss das **Kettenurteil** gleich dem Archiv sein; zusätzliche Unterschiede der Tot-Listen stehen separat. Stellungen mit fehlender oder abweichender Kontrolle bleiben nicht im Nenner der Vergleiche.', '');
   t.push(tab(['Programm', 'Stellung', 'Variante', 'Kontrolle', 'abweichende Ketten', 'Steine in der Tot-Liste verschieden (davon außerhalb der Ketten)'],
@@ -302,9 +308,9 @@ function bericht(o) {
   t.push('## Einstufung', '');
   t.push('Je Variante wie vorgesehen (mit den belegten Programmen der Variante):', '');
   t.push(tab(['Variante', 'Typ', ...KAT], Object.entries(o.einstufung.jeVariante).flatMap(([v, ts]) => Object.entries(ts).map(([typ, m]) => [v === 'A' ? 'A (Archiv)' : v, typ, ...KAT.map(k => m[k] || 0)]))), '');
-  t.push('**Einstufungswechsel** je Kette (mit denselben Programmen auf beiden Seiten) und **Wechsel durch fehlende Daten** (getrennt):', '');
-  t.push(tab(['Vergleich', 'Einstufungswechsel (Ketten)', 'Wechsel durch fehlende Daten (Ketten)'], o.einstufung.wechsel.map(w => [w.vergleich, w.einstufungswechsel.length, w.wechselDurchFehlendeDaten.length])), '');
-  for (const w of o.einstufung.wechsel) { if (w.einstufungswechsel.length) t.push(`- ${w.vergleich}: ` + w.einstufungswechsel.map(x => `${esc(x.einheit)} ${x.ecke} (${x.von} → ${x.nach})`).join('; ')); if (w.wechselDurchFehlendeDaten.length) t.push(`- ${w.vergleich}, durch fehlende Daten: ` + w.wechselDurchFehlendeDaten.map(x => `${esc(x.einheit)} ${x.ecke} (${x.von} → ${x.nach})`).join('; ')); }
+  t.push('**Einstufungswechsel** je Kette (mit denselben Programmen auf beiden Seiten, Urteil vorhanden und Kontrolle bestanden); **Wechsel durch Kontrollabweichung** (beide Urteile liegen vor, aber die Kategorie ändert sich nur durch ein Programm, dessen Archivkontrolle nicht bestanden ist) und **Wechsel durch fehlende Einzelurteile** (ein Urteil fehlt in einer der beiden Varianten) werden getrennt ausgewiesen:', '');
+  t.push(tab(['Vergleich', 'Einstufungswechsel (Ketten)', 'Wechsel durch Kontrollabweichung (Ketten)', 'Wechsel durch fehlende Einzelurteile (Ketten)'], o.einstufung.wechsel.map(w => [w.vergleich, w.einstufungswechsel.length, w.wechselDurchKontrollabweichung.length, w.wechselDurchFehlendeDaten.length])), '');
+  for (const w of o.einstufung.wechsel) { if (w.einstufungswechsel.length) t.push(`- ${w.vergleich}: ` + w.einstufungswechsel.map(x => `${esc(x.einheit)} ${x.ecke} (${x.von} → ${x.nach})`).join('; ')); if (w.wechselDurchKontrollabweichung.length) t.push(`- ${w.vergleich}, durch Kontrollabweichung (${w.wechselDurchKontrollabweichung[0].programmeMitKontrollabweichung.map(p => NAME[p]).join(', ')}): ` + w.wechselDurchKontrollabweichung.map(x => `${esc(x.einheit)} ${x.ecke} (${x.von} → ${x.nach})`).join('; ')); if (w.wechselDurchFehlendeDaten.length) t.push(`- ${w.vergleich}, durch fehlende Einzelurteile: ` + w.wechselDurchFehlendeDaten.map(x => `${esc(x.einheit)} ${x.ecke} (${x.von} → ${x.nach})`).join('; ')); }
   t.push('', '## Ketten je Vergleich (statt Rauschgrenze)', '');
   for (const [p, d] of Object.entries(o.kettenJeVergleich)) t.push(d.zustand === 'gültig' ? `- ${NAME[p]}: ${d.ketten} Ketten in ${d.stellungen} Stellungen, die in allen drei Faktorvergleichen auswertbar sind; je Kombination der Vergleiche, in denen die Kette wechselt: ${JSON.stringify(d.jeKombination)}.` : `- ${NAME[p]}: KEIN URTEIL, ${d.grund}.`);
   t.push('', '## Lesart', '');
@@ -326,7 +332,7 @@ function ladeRoh(verz) {
   for (const f of fs.readdirSync(verz)) {
     let m;
     if ((m = /^(fuego|katago)-(\d+)\.json$/.exec(f))) roh[m[1]][+m[2]] = JSON.parse(fs.readFileSync(path.join(verz, f), 'utf8'));
-    else if ((m = /^maschine-(fuego|katago)-(\d+)\.json$/.exec(f))) roh.maschine[m[1] + '-' + m[2]] = {programm: m[1], ...JSON.parse(fs.readFileSync(path.join(verz, f), 'utf8'))};
+    else if ((m = /^maschine-(fuego|katago)-(\d+)\.json$/.exec(f))) roh.maschine[m[1] + '-' + m[2]] = {...JSON.parse(fs.readFileSync(path.join(verz, f), 'utf8')), programm: m[1], nr: +m[2]};   /* Stellungsnummer aus dem Dateinamen */
   }
   return roh;
 }

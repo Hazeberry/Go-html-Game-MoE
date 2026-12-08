@@ -204,11 +204,44 @@ test('Einstufungswechsel je Kette mit denselben Programmen; Wechsel durch fehlen
   pruefeGleich(echt.einstufung.jeVariante['Z-KI'].A.K3, 1, 'Einstufung je Variante wie vorgesehen');
 });
 
+test('Regression: Eine Kontrollabweichung wird nicht als „fehlende Daten“ ausgewiesen, auch wenn beide Fuego-Urteile vorliegen', () => {
+  /* Fuego urteilt in Z-KI „lebend“ und in Z-KI-2 „tot“, beide Urteile liegen vor. Seine Archivkontrolle scheitert in Stellung 0 (das Archiv nennt die Kette lebend, Z-Gegner tot).
+     GNU Go und KataGo sagen überall „tot“: Mit Fuego ist die Kette in Z-KI K3, in Z-KI-2 K2b; nur Fuegos Stimme ändert die Kategorie. */
+  const o = lauf(daten({fuego: {0: {'Z-KI': {tot: []}}}}, {fuego: {0: {tot: []}}}));
+  pruefe(o.urteile.fuego['Z-KI'].fehlend.length === 0 && o.urteile.fuego['Z-KI-2'].fehlend.length === 0, 'beide Fuego-Urteile (Z-KI und Z-KI-2) liegen vor');
+  pruefeGleich(o.kontrolle.fuego[0].zustand, 'abweichend', 'Fuegos Archivkontrolle scheitert in Stellung 0');
+  const w = o.einstufung.wechsel.find(x => x.name === 'Seedwechsel');
+  pruefeGleich(w.einstufungswechsel.length, 0, 'kein Einstufungswechsel (mit den Programmen, deren Kontrolle bestanden ist)');
+  pruefeGleich(w.wechselDurchFehlendeDaten.length, 0, 'und nicht „durch fehlende Daten“, denn kein Urteil fehlt');
+  pruefe(w.wechselDurchKontrollabweichung.length === 1 && w.wechselDurchKontrollabweichung[0].von === 'K3' && w.wechselDurchKontrollabweichung[0].nach === 'K2b'
+    && w.wechselDurchKontrollabweichung[0].programmeMitKontrollabweichung.join() === 'fuego', 'sondern als Wechsel durch Kontrollabweichung (K3 → K2b), mit dem Programm genannt');
+  const b = S.bericht(o);
+  pruefe(/durch Kontrollabweichung \(Fuego\)/.test(b) && !/durch fehlende Einzelurteile: /.test(b), 'der Bericht nennt den richtigen Grund');
+  const echt = lauf(daten({fuego: {0: {'Z-KI': {tot: []}, 'Z-KI-2': {tot: null, fehler: 'Attrappe'}}}}));
+  const f = echt.einstufung.wechsel.find(x => x.name === 'Seedwechsel');
+  pruefe(f.wechselDurchFehlendeDaten.length === 1 && f.wechselDurchKontrollabweichung.length === 0 && f.wechselDurchFehlendeDaten[0].programmeNurEinseitig.join() === 'fuego', 'fehlt dagegen ein Einzelurteil wirklich, bleibt es „fehlende Einzelurteile“');
+});
+
+test('Maschinenübersicht: die Stellungsnummer bleibt erhalten (kein NaN, nicht null im ergebnis.json)', () => {
+  const t = fs.mkdtempSync(path.join(os.tmpdir(), 'zugrecht-m-'));
+  fs.writeFileSync(path.join(t, 'maschine-katago-3.json'), JSON.stringify({modell: 'CPU X', abbild: 'a1', runner: 'r1'}));
+  fs.writeFileSync(path.join(t, 'maschine-fuego-12.json'), JSON.stringify({modell: 'CPU Y', runner: 'r2'}));
+  const r = S.ladeRoh(t);
+  pruefe(r.maschine['katago-3'].nr === 3 && r.maschine['katago-3'].programm === 'katago' && r.maschine['fuego-12'].nr === 12, 'beim Einlesen erkannt und gespeichert');
+  const d = daten(); d.roh.maschine = r.maschine;
+  const o = JSON.parse(JSON.stringify(lauf(d)));
+  const k = o.maschinen.find(m => m.programm === 'katago');
+  pruefe(k && k.nr === 3 && k.modell === 'CPU X' && k.runner === 'r1', 'im gespeicherten Ergebnis steht nr: 3');
+  pruefe(o.maschinen.every(m => Number.isInteger(m.nr)), 'keine Nummer ist null');
+  const b = S.bericht(lauf(d));
+  pruefe(/Jobs mit Maschinenprotokoll: 2/.test(b) && /CPU-Modelle: [^\n]*CPU X/.test(b) && /CPU-Modelle: [^\n]*CPU Y/.test(b), 'die Übersicht steht im Bericht');
+});
+
 test('Bericht: Empfindlichkeit statt Wirkung, keine Rauschgrenze, was sich unterscheidet steht je Vergleich', () => {
   const b = S.bericht(lauf(daten({fuego: {0: {'S-KI': {tot: []}}}})));
   pruefe(/Empfindlichkeit gegenüber den verglichenen Aufbauverfahren/.test(b) && /ob die Zugfarbe oder die Setzreihenfolge selbst die Ursache ist, bleibt offen/.test(b), 'Lesart');
   pruefe(!/Rauschniveau/.test(b) && /Es gibt keine Rauschgrenze/.test(b), 'keine Rauschgrenze');
-  pruefe(/Pass/.test(b) && /Protokoll je Variante und Stellung/.test(b) && /Ketten je Vergleich/.test(b) && /Wechsel durch fehlende Daten/.test(b), 'Protokoll, Ketten je Vergleich und fehlende Daten stehen im Bericht');
+  pruefe(/Pass/.test(b) && /Protokoll je Variante und Stellung/.test(b) && /Ketten je Vergleich/.test(b) && /Wechsel durch fehlende Einzelurteile/.test(b) && /Wechsel durch Kontrollabweichung/.test(b), 'Protokoll, Ketten je Vergleich, fehlende Einzelurteile und Kontrollabweichung stehen im Bericht');
   pruefe(/Zugrecht-Aufbau/.test(b) && /Reihenfolge-Aufbau/.test(b) && /Seedwechsel/.test(b), 'Vergleiche benannt');
 });
 
