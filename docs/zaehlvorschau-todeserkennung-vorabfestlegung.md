@@ -5,7 +5,7 @@
 **Stand: 08.12.2026, vor jeder Umsetzung und Rechnung. Status: Entwurf, nicht umgesetzt, nicht gerechnet.**
 Die drei Teile der Untersuchung (Auswahl, Vergleich, Auswirkung) hat Hazeberry am 08.12.2026 vorgegeben. Dieses Doc enthält
 Vorgaben für die KI-Assistenten; Hazeberry liest es vor dem Merge. Der Merge ist kein Go für die Umsetzung und keines für die
-Rechnung. Punkte mit **Vorschlag** sind vor dem Merge zu entscheiden (§9). Ergebnisse kommen als Nachtrag darunter. Das Spiel
+Rechnung. Die Entscheidungen vom 08.12.2026 stehen in §9. Ergebnisse kommen als Nachtrag darunter. Das Spiel
 bleibt unverändert.
 
 ## 1. Anlass
@@ -33,16 +33,18 @@ bleibt unverändert.
    ausmachen.
 
 **Nicht Gegenstand:** eine Änderung an Zählvorschau, Todeserkennung oder Spiel; ob die App oder ein Programm richtig einstuft
-(wo die Programme uneinig sind, bleibt das Regelurteil offen, §4); Territory-Wertung (Vorschlag §9 Nr. 4); Spielstärke.
+(wo die Programme uneinig sind, bleibt das Regelurteil offen, §4); Territory-Wertung (§9 Nr. 4); Spielstärke.
 
 ## 3. Einheiten und Eingaben
 
 **Auswahl.** Die 18 V-Einheiten (Fläche) der Stufe-C-Daten. Einheit der Auswertung ist die **Kette** (zusammenhängende Steine
 gleicher Farbe, wie in `docs/zaehlung-mechanismus.md`): 71 Typ A und 10 Typ B. Zum Abgleich mit den **76 und 8 Gruppen** aus
 `docs/passregel-vorsprung.md` §9 reproduziert die Rechnung auch die Zerlegung in Gruppen (`passregel-vorsprung.js`, Gruppen gleicher
-Farbe und gleicher Richtung der Abweichung) und nennt beide Zahlen nebeneinander; was sich mechanisch erklären lässt (Variante „mit“
-oder „nur“, Zerlegung nach Richtung), steht im Bericht, was nicht, bleibt als „nicht abgeglichen“ stehen. Die Zahlen werden nicht
-angeglichen.
+Farbe und gleicher Richtung der Abweichung). Die Zuordnung der Ketten zu den Gruppen wird **für beide Mengen getrennt** ausgewiesen:
+die 76 (GNU Go tot, Vorschau behält) gegen die 71 Ketten Typ A, die 8 (umgekehrt) gegen die 10 Ketten Typ B. Fallen Ketten- und
+Gruppenzahl auseinander, **dokumentiert der Bericht, welche Zuordnungen die Differenz erklären** (z. B. mehrere Ketten in einer
+Gruppe, eine Kette über mehrere Gruppen, Variante „mit“ oder „nur“, Zerlegung nach Richtung); was sich nicht erklären lässt, bleibt als
+„nicht abgeglichen“ stehen. Die Zahlen werden nicht angeglichen.
 
 **Zusatzeinheiten, ausdrücklich ausgewiesen.** Beide Stellungen sind **nicht Teil der 76 (und der 71)**; sie werden getrennt
 mitgeführt, damit alle vorhandenen Engine-Urteile in die Tabelle kommen:
@@ -53,6 +55,9 @@ mitgeführt, damit alle vorhandenen Engine-Urteile in die Tabelle kommen:
 - **212|337, Endstellung** (Belegung, wie im Regelurteil): Die Auswahl enthält 212|337 als **Anfangsstellung** (V wahr; 6 Ketten
   Typ A, alle schwarz, und 1 Kette Typ B, weiß, Eckpunkt J19). Nach den Eckpunkten liegt keine dieser Ketten bei S4, T4, S3 oder T2; die
   vier Steine gehören zur **Endstellung**, die in der Auswahl nicht vorkommt. Auch sie sind **nicht in den 76**.
+- **Reihenfolge:** Für die Zusatzeinheiten (die KataGo-Fälle) wird **zuerst geprüft, welche der Ketten bereits zur Hauptauswahl
+  gehören**. Nur zusätzliche Ketten bekommen **eigene Ergebniszeilen** und gehen **nicht** in die Hauptsummen ein; gehört eine Kette
+  doch zur Hauptauswahl, steht sie dort und wird in der Zusatztabelle nur verwiesen.
 - Beides ist hier aus den gespeicherten Eckpunkten gelesen. Die Rechnung belegt es an den vollständigen Koordinaten der Ketten
   (Spalte „in der Auswahl: ja/nein“ mit Grund) und meldet jede Abweichung von dieser Lesart.
 
@@ -67,7 +72,9 @@ mitgeführt, damit alle vorhandenen Engine-Urteile in die Tabelle kommen:
 - `docs/daten/zaehlung-punkte/lauf1/ergebnis.json`: `28a0c43b45597bac04bd37512a7e9a8ba134265d5408533d1edfa3bc271d7b8a`
 - `docs/daten/zaehlung-regelurteil/lauf1/rohdaten.tar.gz` (Fuego): `ca62c915a5e80c244080983f1f47f66198e29c8ca793ccb42535ffda21e768f2`
 - `docs/daten/zaehlung-katago/lauf7/rohdaten.tar.gz` (KataGo): `717fea7b8fe71918cf4e5e837f2ca63a5af2b6ae6b08abb1a6a41a8b42c5c07f`
-- die `index.html`, mit der die App-Funktionen laufen (Vorschlag §9 Nr. 2), mit ihrer SHA-256 im Bericht.
+- die `index.html` von `main` **zu Beginn der Rechnung** (§9 Nr. 2): Der Lauf hält den **vollständigen 40-stelligen Commit** und die
+  SHA-256 der Datei fest und verwendet diesen Stand **durchgehend** (kein Wechsel im Lauf). Stand der Vorabfestlegung: `05a04a9a…`
+  (die Mechanismus-Untersuchung benutzte `d3bcb1cc…`); maßgeblich ist der im Lauf festgehaltene Wert.
 
 ## 4. Begriffe
 
@@ -85,23 +92,28 @@ mitgeführt, damit alle vorhandenen Engine-Urteile in die Tabelle kommen:
 ## 5. Auswirkung auf den Spielstand
 
 Brett, Flächenregel, Komi 7,5 und Zählfunktion wie in `docs/passregel-vorsprung.md` §9 (Schritt 2): nur die **Tot-Liste** wird
-gewechselt. Stand aus Sicht der KI, in Punkten.
-- **Gesamt je Einheit:** Δ_ges = Stand(Tot-Liste der App) − Stand(Tot-Liste von GNU Go). Kontrolle gegen die Differenz D aus §9
+gewechselt. **Maß:** vorzeichenbehaftete Differenz in ganzen Punkten. **Vorzeichen (festgelegt):**
+Δ = Schwarzvorsprung mit der Tot-Liste der App − Schwarzvorsprung mit der Vergleichs-Tot-Liste. Positiv heißt: Mit der Liste der App
+steht Schwarz besser als mit der Vergleichsliste. Die Größen aus `passregel-vorsprung.md` §9 (Stand aus Sicht der KI, D) werden dazu in
+Schwarzvorsprung umgerechnet; die Umrechnung steht im Bericht. **Null Punkte werden ausgewiesen**: Ein abweichender Tot-Status kann für
+den Punktestand folgenlos bleiben.
+- **Gesamt je Einheit:** Δ_ges = Schwarzvorsprung(Tot-Liste der App) − Schwarzvorsprung(Tot-Liste von GNU Go). Kontrolle gegen die Differenz D aus §9
   (Einheit für Einheit); Abweichungen werden gemeldet.
-- **Je Kette einzeln:** Δ_Kette = Stand(App-Liste, bei der nur diese Kette das Urteil von GNU Go bekommt) − Stand(App-Liste). Für Typ A
-  heißt das: die Kette wird zusätzlich entfernt; für Typ B: wieder auf das Brett gelegt. Die Summe der Δ_Kette wird neben Δ_ges
+- **Je Kette einzeln:** Δ_Kette = Schwarzvorsprung(App-Liste) − Schwarzvorsprung(App-Liste, bei der nur diese Kette das Urteil von GNU Go
+  bekommt). Für Typ A heißt das: die Kette wird in der Vergleichsliste zusätzlich entfernt; für Typ B: wieder auf das Brett gelegt. Die Summe der Δ_Kette wird neben Δ_ges
   gestellt; der Unterschied (Wechselwirkung, Gebiet mit anderem Besitz) wird ausgewiesen und nicht verteilt.
-- **Zusatzeinheiten:** Stand mit der Tot-Liste von GNU Go, Fuego und KataGo und mit der Liste der App, als Tabelle; je Paar die
-  Differenz in Punkten.
+- **Zusatzeinheiten:** Schwarzvorsprung mit der Tot-Liste von GNU Go, Fuego und KataGo und mit der Liste der App, als Tabelle; je Paar
+  (App gegen Programm) Δ in Punkten nach demselben Vorzeichen.
 - „Etwas ausmachen“ wird **beschreibend** berichtet: Δ in Punkten, Zahl der Ketten mit Δ = 0, Verteilung (Minimum, Median, Maximum), und
-  ob sich das Vorzeichen des Stands ändert (Stand < 0 gegen ≥ 0). Es gibt keine Schwelle, ab der eine Einstufung „zählt“.
+  ob sich das Vorzeichen des Stands ändert (Schwarzvorsprung < 0 gegen ≥ 0, im Bericht mit Komi 7,5 benannt). Es gibt keine Schwelle, ab der eine Einstufung „zählt“.
 
 ## 6. Gültigkeit
 
 Nur zwei Zustände. KEIN URTEIL mit Grund, wenn:
 1. eine Eingabe-Prüfsumme (§3) nicht stimmt oder ein Brett nicht der Belegung der Stufe-C-Daten gleicht;
 2. die Zählung der Ketten nicht reproduziert wird: 98 Ketten Typ A in 31 und 21 Ketten Typ B in 13 der 563 Stellungen, in V 71 und 10
-   (`docs/daten/zaehlung-mechanismus/kennzahlen.txt`). Weicht die benutzte `index.html` ab, steht jede abweichende Stellung im Grund;
+   (`docs/daten/zaehlung-mechanismus/kennzahlen.txt`). Gleiche Summen allein belegen **keine identischen Ketten**: Der Bericht legt die Reproduktion der früheren Kettenzahlen ausdrücklich vor
+   (je Stellung Zahl und Eckpunktliste gegen `mech.json`). Weicht die benutzte `index.html` ab, steht jede abweichende Stellung im Grund;
 3. die Rechenidentität nicht erfüllt ist: Stand mit der Tot-Liste von GNU Go gleich dem Referenzstand in 18 von 18 V-Einheiten (Rest 0,
    wie in §9 Schritt 2); dann gibt es für F3 kein Urteil;
 4. bei einer Zusatzeinheit eine Tot-Liste nicht lesbar ist oder A18 bzw. einer der vier Steine nicht auf dem Brett steht.
@@ -124,17 +136,22 @@ Archivstellungen (Auslösestellungen aus Fortsetzungen von Fuego, alter PWA und 
 Für die 81 Ketten der Auswahl liegt nur das Urteil von GNU Go vor; Fuego und KataGo gibt es nur für die beiden Zusatzeinheiten. Die
 Urteile beruhen auf den Suchstärken der Messungen. Die Ketten der Typ-A-Auswahl stammen aus Fuego-Fortsetzungen.
 
-## 9. Vor dem Merge zu entscheiden
+## 9. Entscheidungen (Hazeberry, 08.12.2026)
 
-1. **Einheit (Vorschlag: Kette, mit Abgleich zu den 76 und 8 Gruppen aus §9).** Alternative: nur die Gruppen aus §9; dann fehlt die
-   gespeicherte Koordinatenliste (die 76 sind von Hand gezählt).
-2. **`index.html` für den Status der App (Vorschlag: die von `main` zum Zeitpunkt der Rechnung, mit Prüfsumme und der
-   Reproduktionskontrolle aus §6 Nr. 2).** Alternative: die Datei mit SHA-256 `d3bcb1cc…` aus `docs/daten/zaehlung-mechanismus/`.
-3. **Zusatzeinheiten (Vorschlag: getrennt von den Summen der Auswahl).** Alternative: in die Summen aufnehmen.
-4. **Wertung (Vorschlag: nur Fläche).** Die 76 stammen aus der Fläche; für Territory gäbe es 11 V-Einheiten.
-5. **Maß (Vorschlag: ganze Punkte, ohne Schwelle, Vorzeichenwechsel beschreibend, §5).**
+1. **Einheit ist die Kette.** Die Zuordnung zu den früher berichteten 76 und 8 Gruppen wird für beide Mengen getrennt ausgewiesen. Fallen
+   Ketten- und Gruppenzahlen auseinander, dokumentiert der Bericht, welche Zuordnungen die Differenz erklären (§3).
+2. **App-Status aus der `index.html` von `main` zu Beginn der Rechnung.** Der Lauf hält den vollständigen Commit und den SHA-256 der Datei
+   fest und verwendet diesen Stand durchgehend. Die Datei hat sich seit der Mechanismus-Untersuchung geändert (`05a04a9a…` gegenüber
+   `d3bcb1cc…`); die Reproduktion der früheren Kettenzahlen gehört ausdrücklich in den Bericht, gleiche Summen allein belegen keine
+   identischen Ketten (§6 Nr. 2).
+3. **Zusatzeinheiten separat.** Für die KataGo-Fälle wird zuerst geprüft, welche Ketten bereits zur Hauptauswahl gehören; zusätzliche
+   Ketten bekommen eigene Ergebniszeilen und gehen nicht in die Hauptsummen ein (§3).
+4. **Nur Flächenzählung.** Die elf Territory-Einheiten bleiben außerhalb der Auswertung.
+5. **Maß:** vorzeichenbehaftete Differenz in ganzen Punkten, ohne Schwelle. Δ = Schwarzvorsprung mit App-Tot-Liste − Schwarzvorsprung mit
+   Vergleichs-Tot-Liste. Auch null Punkte werden ausgewiesen (§5).
 
 ## 10. Freigaben
 
-Dieses Doc enthält Vorgaben für die KI-Assistenten; Hazeberry liest es vor dem Merge. Es erteilt kein Go für Umsetzung (Werkzeug,
+Dieses Doc enthält Vorgaben für die KI-Assistenten; Hazeberry liest es vor dem Merge. Das Go (08.12.2026) gilt für die
+Vorabfestlegung, also den Untersuchungsplan; über die Rechnung und über eine mögliche Änderung am Spiel wird getrennt entschieden. Es erteilt kein Go für Umsetzung (Werkzeug,
 Tests, Workflow), keines für die Rechnung in GitHub Actions und keines für eine Änderung an Zählvorschau, Todeserkennung oder Spiel.
