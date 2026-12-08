@@ -163,3 +163,35 @@ damals im Joblog ausgegebenen gleicht, bleibt dem Vergleich beider Dateien über
 **Versuch 1** hat keine Artefakte mehr (überschrieben); seine Rohdaten und sein Bericht liegen auf `ergebnisse/zaehlung-katago-lauf3`.
 Seine Metadaten und Joblogs (und damit Cloud und Region je Job) lassen sich mit demselben Auftrag und `versuch = 1` ablegen; die
 Sicherung meldet dann ausdrücklich „unvollständig“, weil die Rohdaten fehlen. Das wäre ein eigener Auftrag auf Hazeberrys Wort.
+
+## Nachtrag: Ergebnis Lauf 6, Diagnose (08.12.2026)
+
+**Lauf.** Workflow „Zählung – KataGo“, Auftrag `diagnose`, Actions-Lauf 47964619476 (Lauf 6) auf `main` `7e71b771`, mit §8 wie
+entschieden: 24 Jobs, je zwei Fortsetzungen nacheinander in frischen KataGo-Prozessen auf demselben Runner (48 Fortsetzungen),
+Stellung 4 (41|312), Seed 2 (`zaehlung-katago-29300018`), 50 Minuten je Fortsetzung, 120 Minuten je Job. Alle Jobs liefen
+erfolgreich. Bericht, `diagnose.json` und Rohdaten unter `docs/daten/zaehlung-katago/diagnose-lauf6/` (Ergebnisbranch
+`ergebnisse/zaehlung-katago-diagnose-lauf6`).
+
+**Archiviertes Urteil: Gültig, Befund B1.** Alle Bedingungen aus §4 erfüllt (24 Jobs, Maschine protokolliert, beide Durchläufe
+vorhanden, kein Ausfall, keine Zuggrenze, richtige Einheit).
+
+**Ergebnis.**
+- **F1:** In **24 von 24** Jobs spielten die beiden Durchläufe auf demselben Runner dieselbe Zugfolge. Befund A trat nicht auf.
+- **F3:** Es kamen nur die zwei Zugfolgen aus Lauf 3 vor. Alle 48 Fortsetzungen haben dieselben ersten zehn Halbzüge; am 11. Halbzug
+  spielten 32 Läufe (16 Jobs) L19 und 16 Läufe (8 Jobs) Pass.
+- **F2:** 5 beobachtete Maschinenvarianten (CPU-Modell, FMA, AVX2, AVX-512, glibc und Cloud), jede spielte genau eine Zugfolge:
+
+| Maschinenvariante | Jobs | 11. Halbzug |
+|---|---:|---|
+| Intel Xeon 6975P-C (AWS) | 13 | L19 |
+| AMD EPYC 9V45 (Azure) | 2 | L19 |
+| Intel Xeon Platinum 8573C (Azure) | 1 | L19 |
+| AMD EPYC 9V74 (Azure) | 3 | Pass |
+| AMD EPYC 7763 (Azure) | 5 | Pass |
+
+**Lesart.** Beobachteter Zusammenhang zwischen Maschinenvariante und Zugfolge, kein Nachweis der Ursache: Die Variante bündelt CPU,
+Abbild und Anbieter. Die Gruppen lassen sich nicht allein durch den Anbieter (Azure kommt in beiden vor), den CPU-Hersteller (AMD in
+beiden) oder AVX-512 (der EPYC 9V74 hat es und spielt Pass, der EPYC 9V45 hat es und spielt L19) trennen. Die Variante mit dem Xeon
+8573C hat nur einen Job, „genau eine Zugfolge“ ist dort schwach belegt. Der Befund gilt für diesen Fall, dieses Netz und den
+Runner-Pool zum Zeitpunkt des Laufs. Die Folgen für das Verfahren der Messung stehen im Nachtrag „Verfahren der Doppelläufe“ in
+`docs/zaehlung-katago-vorabfestlegung.md`.
