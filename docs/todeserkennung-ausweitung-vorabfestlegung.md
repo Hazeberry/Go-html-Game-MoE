@@ -180,3 +180,16 @@ nacheinander im selben Job. Der Berichtsjob liest die Rohdaten, rechnet mit der 
    Teil; ist einer ungültig, endet der Lauf mit Exit 1.
 
 **Noch nicht geschehen:** Messlauf. Das Go dafür ist getrennt.
+
+## 12. Ergebnis von Lauf 2 (08.12.2026)
+
+Auf Stand `fb9908f` wurden außerhalb von V 38 Ketten in 17 Stellungen ausgewertet. Für alle fünf Stellungen mit falschem Zugrecht in Lauf 1 liegen nach der Korrektur aus #477 Urteile beider Programme vor. KataGo lieferte 17 von 17, Fuego 16 von 17 Stellungsurteilen. Bei `324|335` scheiterte der Fuego-Download mit HTTP 503. Ein fehlendes Urteil liegt unter der Ausfallschwelle von fünf Stellungen. [Messlauf](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/48060051970) · [Fuego-Job](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/48060051970/job/147455653759)
+
+| Typ | Ketten | K2b | K3 |
+| --- | ---: | ---: | ---: |
+| A | 27 | 11 | 16 |
+| B | 11 | 10 | 1 |
+
+Bei 18 der 21 K2b-Ketten stimmen GNU Go, Fuego und KataGo gegen die App überein. Bei den drei übrigen (E5, B2 und D1 in `324|335`) tragen GNU Go und KataGo das Urteil. Bei 17 Ketten widersprechen sich die Programme (K3). Innerhalb von V waren alle 81 untersuchten Ketten K2b. Auswahl, Herkunft und teilweise das Zugrecht unterscheiden sich zwischen den Untersuchungen. Die Zahlen beschreiben die Übereinstimmung der Programme in der jeweiligen Auswahl. [Einzelurteile und Schutzgründe](daten/todeserkennung-ausweitung/lauf2/bericht.md)
+
+**Wirkung (§6 Nr. 3).** Bei `41|312` ergab die Nachrechnung mit GNU Gos Tot-Liste −83,5 Punkte bei einem Referenzstand von −54,5. Bei `206|341` waren es +136,5 gegenüber +139,5. Damit gilt für Δ_Kette „KEIN URTEIL“. Der Bericht endet deshalb mit Exit 1. Eingaben und Bretter, Programmurteile, Kategorien und Mechanismus sind gemäß Vorabfestlegung gültig. [Gültigkeit je Teil](daten/todeserkennung-ausweitung/lauf2/bericht.md#gültigkeit-je-teil)
