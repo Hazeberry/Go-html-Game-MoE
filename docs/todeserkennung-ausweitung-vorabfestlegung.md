@@ -141,3 +141,42 @@ Je Teil nur gültig oder KEIN URTEIL mit Grund; ist ein Teil ungültig, endet de
 Dieses Doc enthält Vorgaben für die KI-Assistenten; Hazeberry liest es vor dem Merge. Das Go (08.12.2026) gilt für die Vorabfestlegung, ihren Push und die Eröffnung des Dokumentations-PR; über Merge, Umsetzung und Messlauf wird gesondert entschieden. Es erteilt kein
 Go für die Umsetzung (Werkzeug, Tests, Workflow), keines für die Rechnung in GitHub Actions und keines für eine Änderung an Zählvorschau, Todeserkennung
 oder Spiel.
+
+## 11. Nachtrag: Umsetzung (08.12.2026)
+
+Hazeberry hat am 08.12.2026 das Go für die Umsetzung gegeben (Werkzeug, Tests, Workflow), nach dem Merge der Vorabfestlegung (#475). Das Go für den Messlauf ist
+**getrennt**. Umgesetzt, nicht gerechnet. Das Spiel (`index.html`) ist unverändert.
+
+**Dateien.** Werkzeug `auswertung/todeserkennung-ausweitung/lauf.js` (Befehle `einheiten`, `stellung`, `bericht`), Workflow `.github/workflows/todeserkennung-ausweitung.yml`,
+Tests `tests/todeserkennung-ausweitung.js` (14 Tests, gegen die GTP-Attrappe `tests/todeserkennung-attrappe.js`; in `tests/run.js` und `tests/README.md`). Das Werkzeug der
+Untersuchung (`auswertung/todeserkennung-untersuchung/lauf.js`) ist erweitert und für die Untersuchung unverändert im Verhalten (deren 13 Tests laufen weiter): Aufbau mit
+KI-Farbe am Zug, Zugrecht je Lauf, Zustand „zugrecht“ als fehlendes Urteil, die Wirkung als eigener Teil, Titel und Herkunft der Wirkung als Angaben im Bericht.
+
+**Ablauf.** Der Job `einheiten` bestimmt aus `mech.json` und den Stufe-C-Daten die Stellungen (Typ A oder B, kein V, in der Reihenfolge der Stufe-C-Zeilen), schreibt
+`einheiten.json` (mit Brett, Tot-Liste von GNU Go, KI-Farbe) und gibt die Nummern als Matrix weiter. Je Stellung und Programm ein Job (Fuego r2038; KataGo v1.18.1, Netz
+`b18c384nbt`, Konfiguration aus Lauf 7, Maschinenprotokoll): Aufbau, Brettprüfung, Zugrecht, `final_status_list dead` (KataGo zusätzlich `seki`), zweimal in frischen Prozessen
+nacheinander im selben Job. Der Berichtsjob liest die Rohdaten, rechnet mit der `index.html` von `main` und sichert auf `ergebnisse/todeserkennung-ausweitung-lauf<N>`.
+
+**Wie die Festlegungen umgesetzt sind** (wo etwas auszulegen war, steht es hier):
+1. **Ausgangsstellung und Zugrecht (§3, §9 Nr. 2).** Aufbau über die Belegung (erst Schwarz, dann Weiß). Hinterlässt er nicht die KI-Farbe am Zug, folgt ein Pass der Gegenfarbe
+   (`play <Gegenfarbe> pass`); bei Weiß als KI-Farbe und mindestens einem weißen Stein ist das ein Pass von Schwarz, bei einem Brett nur mit schwarzen Steinen ist Weiß schon am
+   Zug. **KataGo:** „Next player“ aus `showboard` muss die KI-Farbe sein. **Fuego:** Wenn `showboard` einen nächsten Spieler liefert, gilt diese Angabe; sonst gilt der Nachweis über
+   den Aufbau (alle `play`-Befehle mit „=“ beantwortet, der nächste Spieler ist die Gegenfarbe des letzten); ob Fuego `showboard` kennt, zeigt erst der Lauf. Ergibt sich die falsche
+   Farbe oder fehlt der Nachweis, **fehlt das Urteil dieses Programms für die Stellung** (Zustand „zugrecht“, mit Grund, kein Abbruch, kein Ausfall des anderen Programms); es
+   zählt zur Ausfallschwelle. Die beiden Programme werden unabhängig beurteilt.
+2. **Einheiten (§3).** Stellungen mit Typ A oder B nach `mech.json`, deren Stufe-C-Zeile kein V ist (`flaecheFinalScore` der KI nicht negativ); `mech.json`-Feld `V` muss damit
+   übereinstimmen. Jede Kette wird mit der `index.html` von `main` neu bestimmt und gegen `mech.json` verglichen (Farbe, Größe, Eckpunkt je Stellung, gemischte Ketten); Abweichungen und
+   Typ A ≠ 27 oder Typ B ≠ 11 sind §6 Nr. 1 (ganzer Lauf). Die Stellungszahl wird nur berichtet.
+3. **Ausfallschwelle (§6 Nr. 2, §9 Nr. 3).** `floor(N/4) + 1` bei N Stellungen (13 bis 15: 4, 16 und 17: 5). Als Stellung ohne belegtes Urteil zählen ungleiche Doppelläufe,
+   technische Ausfälle, fehlende Dateien und das nicht verlässliche Zugrecht. Danach Einstufung aus den verbleibenden Einzelurteilen (Untersuchung, §11 Nr. 4).
+4. **Wirkung (§6 Nr. 3, §9 Nr. 4).** „Δ_Kette gegenüber GNU Go“ je Kette mit `zaehlbestandteile(...).flaeche.stand` (Fläche, Komi 7,5): Stand mit der Tot-Liste der App minus Stand mit
+   der Tot-Liste der App, bei der nur diese Kette das Urteil von GNU Go bekommt; ganze Punkte. Eigener Teil „Wirkung“: Stand mit der Tot-Liste von GNU Go muss gleich dem Referenzstand
+   der Stufe-C-Zeile sein. Scheitert nur das, ist nur dieser Teil KEIN URTEIL; die Δ-Spalte steht im Bericht dann als „–“, die Statusurteile bleiben auswertbar.
+5. **Zusammenstellung (§7, §9 Nr. 5).** Tabelle mit den Kategorien der 81 Ketten (aus dem `ergebnis.json` der Untersuchung, SHA-256
+   `6cf9aa8ca093a7fdae7ec9dc8313b6ca4995502458b4e3aee75423a823041012`) neben denen der 38 Ketten, je Typ mit eigenem Nenner (Ketten und Stellungen); keine gemeinsame Quote. Das
+   `ergebnis.json` aus Lauf 1 der Zählvorschau-Untersuchung wird nicht gelesen.
+6. **Seeds.** Fuego 29500000 + Stellungsnummer; KataGo `todeserkennung-katago-ausweitung-<Nr>`.
+7. **Gültigkeit je Teil.** Teile: „Eingaben und Bretter“ (ganzer Lauf), „Urteile Fuego“, „Urteile KataGo“, „Kategorien“, „Wirkung“, „Mechanismus“. Der Bericht nennt den Zustand je
+   Teil; ist einer ungültig, endet der Lauf mit Exit 1.
+
+**Noch nicht geschehen:** Messlauf. Das Go dafür ist getrennt.

@@ -48,29 +48,65 @@ function einheiten(E1, zeilen) {
   });
 }
 
+/* ── Aufbau und Zugrecht (Ausweitung, docs/todeserkennung-ausweitung-vorabfestlegung.md §3) ───────── */
+/* Aufbau über die Belegung (erst Schwarz, dann Weiß). Mit kiFarbe: Maßgeblich ist die KI-Farbe am Zug nach dem Gegnerpass; hinterlässt der Aufbau
+   nicht die KI-Farbe am Zug, folgt ein Pass der Gegenfarbe. Ohne kiFarbe: nur die Belegung (Untersuchung der 81 Ketten, dort Schwarz am Zug). */
+function aufbauBefehle(brettText, kiFarbe = null) {
+  const befehle = P.zuegeBelegung(brettText);
+  if (!kiFarbe) return {befehle, soll: null, pass: false};
+  const letzter = brettText.includes('O') ? 2 : brettText.includes('X') ? 1 : null, zug = letzter ? 3 - letzter : 1;
+  if (zug !== kiFarbe) befehle.push(`play ${zug === 1 ? 'black' : 'white'} pass`);
+  return {befehle, soll: kiFarbe, pass: zug !== kiFarbe};
+}
+/* „Next player: Black“ (KataGo, showboard) oder ähnliche Angaben; 1 Schwarz, 2 Weiß, sonst null */
+function naechsterSpielerAus(roh) {
+  const m = /(?:next player|next to play|to play)\s*[:=]?\s*(black|white|b|w)\b/i.exec(String(roh));
+  return m ? (/^b/i.test(m[1]) ? 1 : 2) : null;
+}
+/* Nachweis über den Aufbau: Farbe des letzten gesendeten play-Befehls (alle Befehle wurden mit „=“ beantwortet), der nächste Spieler ist die Gegenfarbe */
+function zugrechtAusLog(log) {
+  const pl = log.filter(l => /^play (black|white) /.test(l.befehl));
+  if (!pl.length || pl.some(l => !/^=/.test(l.antwort))) return null;
+  return /^play black /.test(pl[pl.length - 1].befehl) ? 2 : 1;
+}
+
 /* ── Programme: ein Ausgangsurteil je Stellung, Doppellauf ──────────── */
-async function fuegoLauf(pfad, seed, brettText) {
+async function fuegoLauf(pfad, seed, brettText, kiFarbe = null) {
   const prog = Z.gtpRoh(pfad, ['--nobook', '--quiet']), log = [], erg = {};
   const q = async b => { const a = await prog.frage(b); log.push({befehl: b, antwort: a.roh}); if (!a.ok) throw new Error(`„${b}“: ${String(a.roh).slice(0, 120)}`); return a.roh; };
   try {
-    for (const b of [...R.KOPF(seed), ...P.zuegeBelegung(brettText)]) await q(b);
+    const aufbau = aufbauBefehle(brettText, kiFarbe);
+    for (const b of [...R.KOPF(seed), ...aufbau.befehle]) await q(b);
     const b = brettAus(brettText);
     for (const [farbe, f] of [['black', 1], ['white', 2]]) {
       const bei = Z.punkte(await q('list_stones ' + farbe));
       for (let i = 0; i < N; i++) if ((b[i] === f) !== bei.has(i)) { erg.brettAbweichung = true; throw new Error(`Brett nach dem Aufbau weicht bei ${zuGtp(i)} ab`); }
+    }
+    if (kiFarbe) {
+      /* Zugrecht: direkte Abfrage, wenn Fuego sie liefert (showboard), sonst Nachweis über den Aufbau */
+      const sb = await prog.frage('showboard'); log.push({befehl: 'showboard', antwort: sb.roh});
+      const direkt = sb.ok ? naechsterSpielerAus(sb.roh) : null, ist = direkt || zugrechtAusLog(log.filter(l => l.befehl !== 'showboard'));
+      erg.zugrecht = {soll: kiFarbe, beleg: direkt ? 'showboard' : 'Aufbau', ist, pass: aufbau.pass, ok: ist === kiFarbe};
+      if (!erg.zugrecht.ok) erg.zugrechtFehlt = true;
     }
     erg.tot = sortiert(Z.punkte(await q('final_status_list dead')));
   } catch (e) { erg.fehler = String(e.message).slice(0, 200); } finally { prog.ende(); }
   erg.log = log;
   return erg;
 }
-async function kataLauf(pfad, modell, konfig, seed, brettText) {
+async function kataLauf(pfad, modell, konfig, seed, brettText, kiFarbe = null) {
   const prog = Z.gtpRoh(pfad, ['gtp', '-model', modell, '-config', konfig, '-override-config', `nnRandSeed=${seed},searchRandSeed=${seed}`]), log = [], erg = {};
   const q = async b => { const a = await prog.frage(b); log.push({befehl: b, antwort: a.roh}); if (!a.ok) throw new Error(`„${b}“: ${String(a.roh).slice(0, 120)}`); return a.roh; };
   try {
-    for (const b of ['boardsize 19', 'clear_board', 'komi ' + KOMI, ...P.zuegeBelegung(brettText)]) await q(b);
-    const soll = brettAus(brettText), ist = K.brettAusShowboard(await q('showboard'));
+    const aufbau = aufbauBefehle(brettText, kiFarbe);
+    for (const b of ['boardsize 19', 'clear_board', 'komi ' + KOMI, ...aufbau.befehle]) await q(b);
+    const soll = brettAus(brettText), sbRoh = await q('showboard'), ist = K.brettAusShowboard(sbRoh);
     for (let i = 0; i < N; i++) if (ist[i] !== soll[i]) { erg.brettAbweichung = true; throw new Error(`Brett nach dem Aufbau weicht bei ${zuGtp(i)} ab`); }
+    if (kiFarbe) {
+      const ns = naechsterSpielerAus(sbRoh);
+      erg.zugrecht = {soll: kiFarbe, beleg: 'showboard', ist: ns, pass: aufbau.pass, ok: ns === kiFarbe};
+      if (!erg.zugrecht.ok) erg.zugrechtFehlt = true;
+    }
     erg.tot = sortiert(Z.punkte(await q('final_status_list dead')));
     erg.seki = sortiert(Z.punkte(await q('final_status_list seki')));
   } catch (e) { erg.fehler = String(e.message).slice(0, 200); } finally { prog.ende(); }
@@ -79,19 +115,24 @@ async function kataLauf(pfad, modell, konfig, seed, brettText) {
 }
 /* Eine Stellung, ein Programm: zwei Läufe in frischen Prozessen, nacheinander im selben Job */
 async function stellung(opt) {
-  const E1 = JSON.parse(fs.readFileSync(opt.lauf1, 'utf8')), e = einheiten(E1, G.ladeZeilen(opt.daten))[opt.nr];
+  /* Untersuchung: Stellungen aus Lauf 1; Ausweitung: opt.einheiten (aus einheiten.json), mit KI-Farbe am Zug (opt.zugrecht) */
+  const e = opt.einheiten ? opt.einheiten[opt.nr] : einheiten(JSON.parse(fs.readFileSync(opt.lauf1, 'utf8')), G.ladeZeilen(opt.daten))[opt.nr];
   if (!e || !e.brett) throw new Error('Stellung ' + opt.nr + ' gibt es nicht');
-  const seed = opt.programm === 'fuego' ? SEED0_FUEGO + opt.nr : `todeserkennung-katago-${opt.nr}`;
+  const seed = opt.programm === 'fuego' ? (opt.seedFuego0 || SEED0_FUEGO) + opt.nr : (opt.seedKata ? opt.seedKata(opt.nr) : `todeserkennung-katago-${opt.nr}`), ki = opt.zugrecht ? e.kiFarbe : null;
   const laeufe = [];
   for (let d = 1; d <= 2; d++) {
-    const l = opt.programm === 'fuego' ? await fuegoLauf(opt.pfad, seed, e.brett) : await kataLauf(opt.pfad, opt.modell, opt.konfig || K.KONFIG, seed, e.brett);
+    const l = opt.programm === 'fuego' ? await fuegoLauf(opt.pfad, seed, e.brett, ki) : await kataLauf(opt.pfad, opt.modell, opt.konfig || K.KONFIG, seed, e.brett, ki);
     laeufe.push({durchlauf: d, runner: process.env.RUNNER_NAME || null, ...l});
   }
   const [a, b] = laeufe, fehler = a.fehler || b.fehler || null;
-  const gleich = !fehler && a.tot.join() === b.tot.join() && (opt.programm !== 'katago' || a.seki.join() === b.seki.join());
+  /* Zugrecht nicht verlässlich hergestellt oder belegt (in einem der Läufe): das Urteil dieses Programms fehlt für die Stellung */
+  const zugrechtFehlt = !fehler && laeufe.some(l => l.zugrechtFehlt), zg = a.zugrecht || null;
+  const zugrechtGrund = zugrechtFehlt ? laeufe.filter(l => l.zugrechtFehlt).map(l => `Lauf ${l.durchlauf}: Zugrecht ${l.zugrecht.ist === null ? 'nicht belegt' : l.zugrecht.ist === 1 ? 'Schwarz' : 'Weiß'} statt ${l.zugrecht.soll === 1 ? 'Schwarz' : 'Weiß'} (${l.zugrecht.beleg})`).join('; ') : null;
+  const gleich = !fehler && !zugrechtFehlt && a.tot.join() === b.tot.join() && (opt.programm !== 'katago' || a.seki.join() === b.seki.join());
   return {programm: opt.programm, nr: opt.nr, schluessel: e.schluessel, wo: 'anfang', brett: e.brett, amZug: e.kiFarbe, seed,
-          fehler, brettAbweichung: !!(a.brettAbweichung || b.brettAbweichung), ungleich: !fehler && !gleich, tot: gleich ? a.tot : null, seki: gleich && a.seki ? a.seki : null,
-          laeufe: laeufe.map(l => ({durchlauf: l.durchlauf, runner: l.runner, tot: l.tot || null, seki: l.seki || null, fehler: l.fehler || null})), log1: a.log};
+          fehler, brettAbweichung: !!(a.brettAbweichung || b.brettAbweichung), zugrechtFehlt, zugrechtGrund, zugrecht: zg,
+          ungleich: !fehler && !zugrechtFehlt && !gleich, tot: gleich ? a.tot : null, seki: gleich && a.seki ? a.seki : null,
+          laeufe: laeufe.map(l => ({durchlauf: l.durchlauf, runner: l.runner, tot: l.tot || null, seki: l.seki || null, fehler: l.fehler || null, zugrecht: l.zugrecht || null})), log1: a.log};
 }
 
 /* ── Kategorien (§4 der Vorabfestlegung) ────────────────────────────── */
@@ -118,13 +159,14 @@ function schutzgrund(typ, a) {
 /* ── Auswertung ──────────────────────────────────────────────────────── */
 function auswerten(E, E1, zeilen, roh, mech, opt = {}) {
   const ERW = opt.erwartet || ERWARTET, SCHW = opt.schwelle || SCHWELLE;
-  const NB = E.NEIGHBORS, out = {kopf: {commit: opt.commit, htmlSha256: opt.htmlSha256, eingaben: opt.eingaben || []}};
+  const NB = E.NEIGHBORS, out = {kopf: {commit: opt.commit, htmlSha256: opt.htmlSha256, eingaben: opt.eingaben || [], titel: opt.titel || null, doc: opt.doc || null, htmlText: opt.htmlText || null}};
   const pr = {nr1: {ok: true, gruende: []}, programm: {fuego: {ok: true, gruende: []}, katago: {ok: true, gruende: []}}, mech: {ok: true, gruende: []}, begleit: {ok: true, gruende: []}};
   const nr1 = t => { pr.nr1.ok = false; pr.nr1.gruende.push(t); };
 
   /* §6 Nr. 1: Eingaben, Lauf 1, Bretter */
   for (const e of (opt.eingaben || [])) if (!e.ok) nr1(`Eingabe ${e.name}: SHA-256 ${e.ist || 'fehlt'} ≠ ${e.soll}`);
   if (!/^[0-9a-f]{40}$/.test(opt.commit || '')) nr1('Commit ist keine volle 40-stellige SHA');
+  for (const g of (opt.nr1Extra || [])) nr1(g);
   if (!E1 || !E1.gueltig) nr1('Lauf 1 ist nicht gültig');
   const ketten1 = (E1 && E1.ketten) || [];
   const ein = einheiten(E1 || {auswahl: {liste: []}}, zeilen);
@@ -149,6 +191,7 @@ function auswerten(E, E1, zeilen, roh, mech, opt = {}) {
       let zustand = 'ok', grund = null;
       if (!r) { zustand = 'fehlt'; grund = 'keine Ergebnisdatei'; }
       else if (r.fehler) { zustand = 'ausfall'; grund = 'technischer Ausfall: ' + r.fehler; }
+      else if (r.zugrechtFehlt) { zustand = 'zugrecht'; grund = 'Zugrecht nicht verlässlich hergestellt oder belegt: ' + (r.zugrechtGrund || 'ohne Angabe'); }
       else if (r.ungleich) { zustand = 'ungleich'; grund = 'Doppelläufe liefern nicht dieselbe Tot-Liste'; }
       je.push({nr: e.nr, schluessel: e.schluessel, zustand, grund, tot: zustand === 'ok' ? new Set(r.tot) : null, runner: r ? r.laeufe.map(l => l.runner) : null});
     }
@@ -198,7 +241,7 @@ function auswerten(E, E1, zeilen, roh, mech, opt = {}) {
   /* Wirkung: Δ_Kette gegenüber GNU Go, Lauf 1, je Kategorie */
   const wirk = {};
   for (const kat of KATEGORIEN) wirk[kat] = verteilung(ketteListe.filter(k => k.kat === kat).map(k => k.deltaKette));
-  out.wirkung = {spalte: 'Δ_Kette gegenüber GNU Go, Lauf 1', jeKategorie: wirk, alle: verteilung(ketteListe.map(k => k.deltaKette)),
+  out.wirkung = {spalte: 'Δ_Kette gegenüber GNU Go, Lauf 1', quelle: opt.wirkungQuelle || null, jeKategorie: wirk, alle: verteilung(ketteListe.map(k => k.deltaKette)),
     k2bNull: ketteListe.filter(k => k.kat === 'K2b' && k.deltaKette === 0).length, k2bNichtNull: ketteListe.filter(k => k.kat === 'K2b' && k.deltaKette !== 0).length};
 
   /* Mechanismus: Schutzgrund × Kategorie */
@@ -211,7 +254,7 @@ function auswerten(E, E1, zeilen, roh, mech, opt = {}) {
 
   /* Begleitfrage: 5 Gruppen (a), 2 Abweichungen von D (b), getrennt */
   const bf = {gruppen: [], einheiten: [], abweichungD: []};
-  try {
+  if (!opt.ohneBegleitfrage) try {
     if (opt.htmlSha256 && E1 && E1.kopf && E1.kopf.htmlSha256 && opt.htmlSha256 !== E1.kopf.htmlSha256) {
       pr.begleit.ok = false; pr.begleit.gruende.push(`index.html ${opt.htmlSha256} ≠ ${E1.kopf.htmlSha256} (Lauf 1): die Begleitfrage ist an den Stand von Lauf 1 gebunden`);
     } else {
@@ -241,7 +284,7 @@ function auswerten(E, E1, zeilen, roh, mech, opt = {}) {
       }
     }
   } catch (err) { pr.begleit.ok = false; pr.begleit.gruende.push('Fehler: ' + String(err.message).slice(0, 200)); }
-  out.begleitfrage = bf;
+  if (!opt.ohneBegleitfrage) out.begleitfrage = bf;
 
   /* Maschinen (KataGo), nur zur Dokumentation */
   out.maschinen = Object.entries(roh.maschine || {}).map(([nr, m]) => ({nr: +nr, modell: m.modell, abbild: m.abbild, runner: m.runner}));
@@ -257,6 +300,13 @@ function auswerten(E, E1, zeilen, roh, mech, opt = {}) {
     'Kategorien und Wirkung': teil(!n1, n1 || []),
     'Mechanismus': mitNr1(pr.mech), 'Begleitfrage': mitNr1(pr.begleit)
   };
+  if (opt.ohneBegleitfrage) delete out.teile.Begleitfrage;
+  /* Ausweitung (§6 Nr. 3): Die Punktrechnung ist ein eigener Teil; scheitert sie allein, bleiben die gültigen Statusurteile auswertbar */
+  if (opt.wirkungPruefung) {
+    delete out.teile['Kategorien und Wirkung'];
+    out.teile['Kategorien'] = teil(!n1, n1 || []);
+    out.teile['Wirkung'] = mitNr1(opt.wirkungPruefung);
+  }
   out.ungueltigeTeile = Object.entries(out.teile).filter(([, v]) => !v.gueltig).map(([k]) => k);
   out.gueltig = out.ungueltigeTeile.length === 0;
   return out;
@@ -270,9 +320,9 @@ const vtext = v => `n=${v.n}, Minimum ${v.min}, Median ${v.median}, Maximum ${v.
 
 function bericht(o) {
   const t = [];
-  t.push('# Todeserkennung der App: Einstufungen an der Auswahl (Fuego, KataGo, GNU Go)', '');
-  t.push('Vorabfestlegung: `docs/todeserkennung-untersuchung-vorabfestlegung.md`. Urteile von Programmen (Ausgangsurteil auf dem gespeicherten Brett), kein menschliches Regelurteil.');
-  t.push(`Commit \`${o.kopf.commit}\`; verwendete \`index.html\` (nur Begleitfrage): SHA-256 \`${o.kopf.htmlSha256}\`.`, '');
+  t.push('# ' + (o.kopf.titel || 'Todeserkennung der App: Einstufungen an der Auswahl (Fuego, KataGo, GNU Go)'), '');
+  t.push(`Vorabfestlegung: \`${o.kopf.doc || 'docs/todeserkennung-untersuchung-vorabfestlegung.md'}\`. Urteile von Programmen (Ausgangsurteil auf dem gespeicherten Brett), kein menschliches Regelurteil.`);
+  t.push(`Commit \`${o.kopf.commit}\`; verwendete \`index.html\` (${o.kopf.htmlText || 'nur Begleitfrage'}): SHA-256 \`${o.kopf.htmlSha256}\`.`, '');
   t.push('## Gültigkeit je Teil', '');
   t.push(tab(['Teil', 'Zustand', 'Grund'], Object.entries(o.teile).map(([k, v]) => [k, v.gueltig ? 'gültig' : 'KEIN URTEIL', v.gueltig ? '' : esc(v.gruende.join(' | '))])), '');
   t.push(o.gueltig ? 'Alle Teile gültig.' : `**KEIN URTEIL für:** ${o.ungueltigeTeile.join(', ')}. Der Lauf endet mit Exit 1.`, '');
@@ -285,20 +335,25 @@ function bericht(o) {
     for (const f of u.fehlend) t.push(`  - Stellung ${f.nr} (${f.schluessel}): ${f.zustand}, ${f.grund}`);
   }
   if (o.maschinen.length) t.push('', `KataGo-Jobs mit Maschinenprotokoll: ${o.maschinen.length}; CPU-Modelle: ${[...new Set(o.maschinen.map(m => m.modell))].join('; ')}.`);
+  const wirkungOk = !(o.teile.Wirkung && !o.teile.Wirkung.gueltig);
   t.push('', '### Einzelurteile je Kette (tot = alle Steine in der Tot-Liste, sonst lebend)', '');
-  t.push(tab(['Einheit', 'Typ', 'Eckpunkt', 'Steine', 'App', 'GNU Go', 'Fuego', 'KataGo', 'Kategorie', 'App folgt', 'Δ_Kette gegenüber GNU Go, Lauf 1', 'Schutzgrund'],
+  t.push(tab(['Einheit', 'Typ', 'Eckpunkt', 'Steine', 'App', 'GNU Go', 'Fuego', 'KataGo', 'Kategorie', 'App folgt', wirkungOk ? 'Δ_Kette gegenüber GNU Go' + (o.wirkung.quelle ? '' : ', Lauf 1') : 'Δ_Kette (kein Urteil)', 'Schutzgrund'],
     o.ketten.map(k => [esc(k.einheit), k.typ, k.ecke, k.steine, k.app, k.gnugo, k.fuego || ('kein Urteil (' + esc(k.fehlt.fuego || '–') + ')'), k.katago || ('kein Urteil (' + esc(k.fehlt.katago || '–') + ')'),
-      k.kat, k.appFolgt.map(p => NAME[p]).join(', ') || 'keinem', k.deltaKette, esc(k.schutz)])), '');
+      k.kat, k.appFolgt.map(p => NAME[p]).join(', ') || 'keinem', wirkungOk ? k.deltaKette : '–', esc(k.schutz)])), '');
   t.push('## Vergleich', '');
   t.push(tab(['Typ', ...KATEGORIEN], ['A', 'B'].map(ty => [ty, ...KATEGORIEN.map(k => `${o.vergleich[ty][k].ketten} Ketten / ${o.vergleich[ty][k].steine} Steine`)])), '');
   t.push(`Ketten nach Zahl der belegten Programmurteile: ${JSON.stringify(o.vergleich.programmzahl)}. Ketten nach Zahl der Programme, denen die App folgt: ${JSON.stringify(o.vergleich.folgt)}.`, '');
   t.push('## Wirkung', '');
-  t.push(`Spalte „${o.wirkung.spalte}“: Änderung des Schwarzvorsprungs, wenn allein diese Kette von der App-Einstufung auf die GNU-Go-Einstufung umgestellt wird (aus Lauf 1 übernommen, nicht neu gerechnet).`, '');
-  t.push(tab(['Kategorie', 'Ketten', 'Δ = 0', 'positiv', 'negativ', 'Minimum', 'Median', 'Maximum', 'Summe'],
-    KATEGORIEN.map(k => { const v = o.wirkung.jeKategorie[k]; return [k, v.n, v.nullen, v.positiv, v.negativ, v.min, v.median, v.max, v.summe]; })), '');
-  t.push(`Alle Ketten: ${vtext(o.wirkung.alle)}. K2b: ${o.wirkung.k2bNull} Ketten mit Δ = 0, ${o.wirkung.k2bNichtNull} mit Δ ≠ 0.`, '');
+  if (!wirkungOk) t.push('**KEIN URTEIL für die Wirkung** (Gründe in der Gültigkeitstabelle); die Statusurteile oben bleiben auswertbar.', '');
+  else {
+    t.push(`Spalte „${o.wirkung.spalte}“: Änderung des Schwarzvorsprungs${o.wirkung.quelle ? ' in ganzen Punkten' : ''}, wenn allein diese Kette von der App-Einstufung auf die GNU-Go-Einstufung umgestellt wird (${o.wirkung.quelle || 'aus Lauf 1 übernommen, nicht neu gerechnet'}).`, '');
+    t.push(tab(['Kategorie', 'Ketten', 'Δ = 0', 'positiv', 'negativ', 'Minimum', 'Median', 'Maximum', 'Summe'],
+      KATEGORIEN.map(k => { const v = o.wirkung.jeKategorie[k]; return [k, v.n, v.nullen, v.positiv, v.negativ, v.min, v.median, v.max, v.summe]; })), '');
+    t.push(`Alle Ketten: ${vtext(o.wirkung.alle)}. K2b: ${o.wirkung.k2bNull} Ketten mit Δ = 0, ${o.wirkung.k2bNichtNull} mit Δ ≠ 0.`, '');
+  }
   t.push('## Mechanismus (Schutzgrund × Kategorie, beschreibend)', '');
   t.push(tab(['Schutzgrund', ...KATEGORIEN], Object.entries(o.mechanismus.kreuztabelle).map(([g, m]) => [esc(g), ...KATEGORIEN.map(k => m[k] || 0)])), '');
+  if (o.begleitfrage) {
   t.push('## Begleitfrage (getrennt berichtet)', '');
   t.push('### (a) Die Gruppen in Ketten, die nicht Typ A sind', '');
   t.push(o.begleitfrage.gruppen.length ? tab(['Einheit', 'Steine der Gruppe', 'Kette (Steine)', 'App', 'GNU Go', 'Vorschau', 'Variante', 'Steine, die Vorschau und App verschieden einstufen'],
@@ -308,6 +363,7 @@ function bericht(o) {
     o.begleitfrage.abweichungD.map(a => [esc(a.schluessel), a.deltaGesKI, a.D, a.luecke, a.steine.join(' ') || '–', a.standVorschau, a.standApp, a.unterschiedKI, a.erklaert ? 'ja' : 'NEIN'])) : 'Keine.', '');
   t.push('Je Einheit (Stein- und Punktunterschied zwischen der Liste der Vorschau und `toteSteineAmEnde`):', '');
   t.push(tab(['Einheit', 'Variante', 'Steine verschieden', 'Stand Vorschau', 'Stand App', 'Unterschied'], o.begleitfrage.einheiten.map(e => [esc(e.schluessel), e.variante, e.steineVerschieden, e.standVorschau, e.standApp, e.unterschied])), '');
+  }
   t.push('## Lesart', '');
   t.push('Eine Aussage der Form „die Programme sind einig gegen die App“ beschreibt Übereinstimmung der Programme, nicht Richtigkeit. Fuego läuft mit schwacher Suche, KataGo mit 1000 Visits; die Stellungen sind Archivstellungen. Wo die Programme uneinig sind (K3), bleibt das Regelurteil offen. Eine Folge für Zählvorschau oder Todeserkennung braucht eine eigene Vorabfestlegung und ein Go.', '');
   return t.join('\n');
@@ -363,4 +419,4 @@ async function main() {
   console.error('Befehl: stellung oder bericht'); process.exit(2);
 }
 if (require.main === module) main().catch(e => { console.error(e.stack || e.message); process.exit(1); });
-module.exports = {einheiten, fuegoLauf, kataLauf, stellung, kategorie, schutzgrund, auswerten, bericht, ladeRoh, pruefeEingaben, KATEGORIEN, EINGABEN, ERWARTET, SCHWELLE, SEED0_FUEGO};
+module.exports = {aufbauBefehle, naechsterSpielerAus, zugrechtAusLog, einheiten, fuegoLauf, kataLauf, stellung, kategorie, schutzgrund, auswerten, bericht, ladeRoh, pruefeEingaben, KATEGORIEN, EINGABEN, ERWARTET, SCHWELLE, SEED0_FUEGO};
