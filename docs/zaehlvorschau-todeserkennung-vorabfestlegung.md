@@ -213,3 +213,67 @@ von Fuego und KataGo) kommen aus dem Repository und werden gegen die Prüfsummen
    übereinstimmende Doppelläufe steht als „kein Urteil dieses Programms“. Der Bericht nennt den Zustand je Teil.
 
 **Noch nicht geschehen:** Rechenlauf. Das Go dafür ist an die Bedingungen oben geknüpft.
+
+## 12. Nachtrag: Ergebnis Lauf 1 (08.12.2026)
+
+Lauf: [Run 48010600859](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/48010600859) (`zaehlvorschau-todeserkennung.yml`, Lauf 1) auf `main`
+mit der `index.html` von Commit `e6ba1c74d3d7a4419fd3667a864c8e7deb18706a`, SHA-256
+`05a04a9a4041b1eea307c3bd7af4322eba44e96b4d0197a901ed38470d505ede` (zu Beginn festgehalten, am Ende unverändert). Rohdaten:
+`docs/daten/zaehlvorschau-todeserkennung/lauf1/` (`ergebnis.json`, `bericht.md`, unverändert aus dem Ergebnisbranch
+`ergebnisse/zaehlvorschau-todeserkennung-lauf1`, Kopf `987b3b23342549ac5893f31abe38684c142f5200`). Das Spiel ist unverändert; Umsetzung und Lauf
+stehen unter §11.
+
+**Gültigkeit.** Alle fünf Teile gültig (F1, F2, F3, beide Zusatzeinheiten); alle fünf Eingabe-Prüfsummen gleich den festgelegten;
+28 Programmbretter von Fuego und KataGo Stein für Stein gleich den Stufe-C-Brettern, 0 ungleich.
+
+**Reproduktion (§6 Nr. 2).** 563 Stellungen, 18 in V; Typ A 98 Ketten in 31 Stellungen (71 in V), Typ B 21 Ketten in 13 Stellungen
+(10 in V), wie früher. Alle 563 Stellungen haben dieselben Ketten (Farbe, Größe, Eckpunkt) wie in `mech.json`, obwohl die
+`index.html` eine andere SHA-256 hat (früher `d3bcb1cc…`).
+
+**F1 Auswahl.** 18 Einheiten, 81 Ketten: Typ A 71 (362 Steine), Typ B 10 (80 Steine). Gruppenzahlen 76 und 8 reproduziert.
+Typ A: 71 Gruppen deckungsgleich mit je einer Kette, jede der 71 Ketten hat genau eine Gruppe; **5 Gruppen liegen in Ketten, die
+nicht Typ A sind** (Vorschau-Liste ≠ `toteSteineAmEnde`); der Grund ist nicht untersucht, sie bleiben „nicht abgeglichen“. Typ B: alle
+8 Gruppen deckungsgleich mit einer Kette; 2 der 10 Ketten haben keine Gruppe.
+
+**F2 Vergleich.** Für alle 81 Ketten liegt nur das Urteil von GNU Go vor (Fuego und KataGo haben keine Urteile für Stellungen der
+Hauptauswahl). Typ A 71 × K2, Typ B 10 × K2; K1 und K3 gibt es nicht. K2 heißt hier „weicht von einem Programm ab“; eine Kette mit
+nur einem Urteil kann nicht K3 sein.
+
+**F3 Auswirkung** (Δ in ganzen Punkten, Schwarzvorsprung mit App-Liste minus mit GNU-Liste, Fläche, Komi 7,5).
+- Δ_ges je Einheit (n = 18): Minimum −104, Median −27,5, Maximum +122, Summe −83; 8 positiv, 10 negativ, keine Null. Das Vorzeichen
+  des Stands wechselt bei allen 18 Einheiten.
+- Δ_Kette (n = 81): Minimum −47, Median 0, Maximum +33; **9 Ketten mit Δ = 0** (alle Typ A), 38 positiv, 34 negativ. Typ A (n = 71)
+  Summe +25, Typ B (n = 10) Summe −163.
+- Wechselwirkung (Δ_ges − Σ Δ_Kette), nicht verteilt: Minimum −47, Median +5,5, Maximum +58, Summe +55.
+- Summe D wie früher 1135. Δ_ges (KI-Sicht) ≠ D bei 2 Einheiten: 903|306 (54 gegen 52) und 179|366 (64 gegen 62); Ursache nicht
+  untersucht (Vermutung: Zusammenhang mit den 5 nicht deckungsgleichen Gruppen, nicht geprüft).
+
+**Zusatzeinheiten** (außerhalb der Hauptsummen, beide K3, das Regelurteil bleibt offen).
+- **41|312 Anfang, A18** (keine V-Einheit): App lebend, Fuego lebend, GNU Go tot, KataGo tot. Δ der App gegen GNU Go +8, gegen
+  KataGo +8, gegen Fuego 0.
+- **212|337 Ende:** Im Bericht ist nur die Dreierkette mit Eckpunkt S4 ausgewiesen (`gleichGegebeneSteine`: falsch). Die Überschrift
+  „S4, T4, S3, T2“ meint **zwei Ketten**, siehe die lokale Kontrolle unten. Δ der App gegen GNU Go +30, gegen Fuego +47, gegen
+  KataGo +47.
+
+**Lokale Kontrolle der Endstellung 212|337 (08.12.2026, nach dem Lauf, nicht Teil des Laufs).** An dieser einen Stellung
+(`diagnose.ende.brett` der Stufe-C-Zeile) mit derselben `index.html` wie in Lauf 1 (SHA-256 `05a04a9a…`, geprüft):
+`toteSteineAmEnde` für die App, Tot-Liste von GNU Go aus der Stufe-C-Zeile, Fuego und KataGo aus den Rohdaten (Endstellung). Status
+je Kette (tot = alle Steine in der Tot-Liste):
+
+| Kette | Koordinaten | App | GNU Go | Fuego | KataGo |
+| --- | --- | --- | --- | --- | --- |
+| Dreierkette (im Bericht ausgewertet) | S3, S4, T4 | tot | lebend | tot | tot |
+| Kette des vierten Steins | T2 (1 Stein) | tot | lebend | tot | tot |
+
+**Die vier schwarzen Steine bilden zwei Ketten: S3–S4–T4 und den Einzelstein T2. App, Fuego und KataGo stufen beide Ketten als tot
+ein, GNU Go beide als lebend.** Der ursprüngliche Bericht weist nur die Dreierkette aus.
+
+**Zu den Punktedifferenzen der Zusatzeinheiten.** Alle Δ der Zusatzeinheiten vergleichen **vollständige Tot-Listen**. Die +47 Punkte
+gegenüber Fuego bei 212|337 entstehen **trotz gleicher Einstufung** beider genannten Ketten; sie lassen sich diesen Ketten nicht
+zuschreiben. Bei den +30 Punkten gegenüber GNU Go (212|337) und den +8 Punkten gegenüber GNU Go bzw. KataGo bei A18 kann die jeweils
+strittige Einstufung beitragen; ihr **Einzelbeitrag wurde hier nicht bestimmt**.
+
+**Lesart.** Δ beschreibt, wie sich die **Anzeige** der Zählvorschau änderte, wenn nur die Tot-Liste wechselte, nicht, welche
+Einstufung richtig ist. Wo die Programme uneinig sind (K3, hier nur die beiden Zusatzeinheiten), bleibt das Regelurteil offen.
+Archivstellungen, Suchstärken der Messungen. Eine Folge für Zählvorschau oder Todeserkennung braucht eine eigene Vorabfestlegung und
+ein Go; dieses Doc und dieser Nachtrag erteilen keines.
