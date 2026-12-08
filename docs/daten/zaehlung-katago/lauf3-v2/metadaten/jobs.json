@@ -9,10 +9,11 @@
   "run_attempt": 2,
   "started_at": "2026-12-07T16:08:51Z",
   "completed_at": "2026-12-07T16:14:41Z",
-  "cloud": null,
-  "region": null,
-  "joblog": null,
-  "fehler": "Command failed: gh api repos/Hazeberry/Go-html-Game-MoE/actions/jobs/146780928465/logs\nthe response contains terminal es"
+  "cloud": "AWS",
+  "region": "us-west-2",
+  "joblog": "stufe-a_0-146780928465.log.txt",
+  "fehler": null,
+  "hinweis": null
  },
  {
   "id": 146780928821,
@@ -24,10 +25,11 @@
   "run_attempt": 2,
   "started_at": "2026-12-07T16:08:50Z",
   "completed_at": "2026-12-07T16:13:27Z",
-  "cloud": null,
-  "region": null,
-  "joblog": null,
-  "fehler": "Command failed: gh api repos/Hazeberry/Go-html-Game-MoE/actions/jobs/146780928821/logs\nthe response contains terminal es"
+  "cloud": "Azure",
+  "region": "westus3",
+  "joblog": "stufe-a_7-146780928821.log.txt",
+  "fehler": null,
+  "hinweis": null
  },
  {
   "id": 146780929063,
@@ -39,10 +41,11 @@
   "run_attempt": 2,
   "started_at": "2026-12-07T16:08:51Z",
   "completed_at": "2026-12-07T16:15:11Z",
-  "cloud": null,
-  "region": null,
-  "joblog": null,
-  "fehler": "Command failed: gh api repos/Hazeberry/Go-html-Game-MoE/actions/jobs/146780929063/logs\nthe response contains terminal es"
+  "cloud": "AWS",
+  "region": "us-west-2",
+  "joblog": "stufe-a_3-146780929063.log.txt",
+  "fehler": null,
+  "hinweis": null
  },
  {
   "id": 146780929076,
@@ -54,10 +57,11 @@
   "run_attempt": 2,
   "started_at": "2026-12-07T16:08:50Z",
   "completed_at": "2026-12-07T16:17:45Z",
-  "cloud": null,
-  "region": null,
-  "joblog": null,
-  "fehler": "Command failed: gh api repos/Hazeberry/Go-html-Game-MoE/actions/jobs/146780929076/logs\nthe response contains terminal es"
+  "cloud": "Azure",
+  "region": "westus2",
+  "joblog": "stufe-a_5-146780929076.log.txt",
+  "fehler": null,
+  "hinweis": null
  },
  {
   "id": 146780929080,
@@ -69,10 +73,11 @@
   "run_attempt": 2,
   "started_at": "2026-12-07T16:08:51Z",
   "completed_at": "2026-12-07T16:30:35Z",
-  "cloud": null,
-  "region": null,
-  "joblog": null,
-  "fehler": "Command failed: gh api repos/Hazeberry/Go-html-Game-MoE/actions/jobs/146780929080/logs\nthe response contains terminal es"
+  "cloud": "AWS",
+  "region": "us-west-2",
+  "joblog": "stufe-b_4_3_2-146780929080.log.txt",
+  "fehler": null,
+  "hinweis": null
  },
  {
   "id": 146780929105,
@@ -84,10 +89,11 @@
   "run_attempt": 2,
   "started_at": "2026-12-07T16:08:50Z",
   "completed_at": "2026-12-07T16:14:34Z",
-  "cloud": null,
-  "region": null,
-  "joblog": null,
-  "fehler": "Command failed: gh api repos/Hazeberry/Go-html-Game-MoE/actions/jobs/146780929105/logs\nthe response contains terminal es"
+  "cloud": "Azure",
+  "region": "westus2",
+  "joblog": "stufe-a_1-146780929105.log.txt",
+  "fehler": null,
+  "hinweis": null
  },
  {
   "id": 146780929109,
@@ -99,10 +105,11 @@
   "run_attempt": 2,
   "started_at": "2026-12-07T16:08:51Z",
   "completed_at": "2026-12-07T16:15:36Z",
-  "cloud": null,
-  "region": null,
-  "joblog": null,
-  "fehler": "Command failed: gh api repos/Hazeberry/Go-html-Game-MoE/actions/jobs/146780929109/logs\nthe response contains terminal es"
+  "cloud": "AWS",
+  "region": "us-west-2",
+  "joblog": "stufe-a_4-146780929109.log.txt",
+  "fehler": null,
+  "hinweis": null
  },
  {
   "id": 146780929122,
@@ -114,10 +121,11 @@
   "run_attempt": 2,
   "started_at": "2026-12-07T16:08:50Z",
   "completed_at": "2026-12-07T16:26:37Z",
-  "cloud": null,
-  "region": null,
-  "joblog": null,
-  "fehler": "Command failed: gh api repos/Hazeberry/Go-html-Game-MoE/actions/jobs/146780929122/logs\nthe response contains terminal es"
+  "cloud": "AWS",
+  "region": "us-east-1",
+  "joblog": "stufe-b_4_1_2-146780929122.log.txt",
+  "fehler": null,
+  "hinweis": null
  },
  {
   "id": 146780929125,
@@ -129,10 +137,11 @@
   "run_attempt": 2,
   "started_at": "2026-12-07T16:08:51Z",
   "completed_at": "2026-12-07T16:14:46Z",
-  "cloud": null,
-  "region": null,
-  "joblog": null,
-  "fehler": "Command failed: gh api repos/Hazeberry/Go-html-Game-MoE/actions/jobs/146780929125/logs\nthe response contains terminal es"
+  "cloud": "AWS",
+  "region": "us-west-2",
+  "joblog": "stufe-a_8-146780929125.log.txt",
+  "fehler": null,
+  "hinweis": null
  },
  {
   "id": 146780929157,
@@ -144,10 +153,11 @@
   "run_attempt": 2,
   "started_at": "2026-12-07T16:08:50Z",
   "completed_at": "2026-12-07T16:25:26Z",
-  "cloud": null,
-  "region": null,
-  "joblog": null,
-  "fehler": "Command failed: gh api repos/Hazeberry/Go-html-Game-MoE/actions/jobs/146780929157/logs\nthe response contains terminal es"
+  "cloud": "Azure",
+  "region": "centralus",
+  "joblog": "stufe-b_4_0_2-146780929157.log.txt",
+  "fehler": null,
+  "hinweis": null
  },
  {
   "id": 146780929168,
@@ -159,10 +169,11 @@
   "run_attempt": 2,
   "started_at": "2026-12-07T16:14:37Z",
   "completed_at": "2026-12-07T16:32:29Z",
-  "cloud": null,
-  "region": null,
-  "joblog": null,
-  "fehler": "Command failed: gh api repos/Hazeberry/Go-html-Game-MoE/actions/jobs/146780929168/logs\nthe response contains terminal es"
+  "cloud": "AWS",
+  "region": "us-west-2",
+  "joblog": "stufe-b_4_1_1-146780929168.log.txt",
+  "fehler": null,
+  "hinweis": null
  },
  {
   "id": 146780929185,
@@ -174,10 +185,11 @@
   "run_attempt": 2,
   "started_at": "2026-12-07T16:08:51Z",
   "completed_at": "2026-12-07T16:17:04Z",
-  "cloud": null,
-  "region": null,
-  "joblog": null,
-  "fehler": "Command failed: gh api repos/Hazeberry/Go-html-Game-MoE/actions/jobs/146780929185/logs\nthe response contains terminal es"
+  "cloud": "AWS",
+  "region": "us-west-2",
+  "joblog": "stufe-a_11-146780929185.log.txt",
+  "fehler": null,
+  "hinweis": null
  },
  {
   "id": 146780929202,
@@ -189,10 +201,11 @@
   "run_attempt": 2,
   "started_at": "2026-12-07T16:08:50Z",
   "completed_at": "2026-12-07T16:15:43Z",
-  "cloud": null,
-  "region": null,
-  "joblog": null,
-  "fehler": "Command failed: gh api repos/Hazeberry/Go-html-Game-MoE/actions/jobs/146780929202/logs\nthe response contains terminal es"
+  "cloud": "Azure",
+  "region": "westus3",
+  "joblog": "stufe-a_12-146780929202.log.txt",
+  "fehler": null,
+  "hinweis": null
  },
  {
   "id": 146780929236,
@@ -204,10 +217,11 @@
   "run_attempt": 2,
   "started_at": "2026-12-07T16:08:51Z",
   "completed_at": "2026-12-07T16:15:38Z",
-  "cloud": null,
-  "region": null,
-  "joblog": null,
-  "fehler": "Command failed: gh api repos/Hazeberry/Go-html-Game-MoE/actions/jobs/146780929236/logs\nthe response contains terminal es"
+  "cloud": "AWS",
+  "region": "us-west-2",
+  "joblog": "stufe-a_6-146780929236.log.txt",
+  "fehler": null,
+  "hinweis": null
  },
  {
   "id": 146780929263,
@@ -219,10 +233,11 @@
   "run_attempt": 2,
   "started_at": "2026-12-07T16:08:50Z",
   "completed_at": "2026-12-07T16:14:45Z",
-  "cloud": null,
-  "region": null,
-  "joblog": null,
-  "fehler": "Command failed: gh api repos/Hazeberry/Go-html-Game-MoE/actions/jobs/146780929263/logs\nthe response contains terminal es"
+  "cloud": "AWS",
+  "region": "us-east-1",
+  "joblog": "stufe-a_10-146780929263.log.txt",
+  "fehler": null,
+  "hinweis": null
  },
  {
   "id": 146780929286,
@@ -234,10 +249,11 @@
   "run_attempt": 2,
   "started_at": "2026-12-07T16:08:51Z",
   "completed_at": "2026-12-07T16:15:34Z",
-  "cloud": null,
-  "region": null,
-  "joblog": null,
-  "fehler": "Command failed: gh api repos/Hazeberry/Go-html-Game-MoE/actions/jobs/146780929286/logs\nthe response contains terminal es"
+  "cloud": "AWS",
+  "region": "us-west-2",
+  "joblog": "stufe-b_5_0_2-146780929286.log.txt",
+  "fehler": null,
+  "hinweis": null
  },
  {
   "id": 146780929291,
@@ -249,10 +265,11 @@
   "run_attempt": 2,
   "started_at": "2026-12-07T16:15:12Z",
   "completed_at": "2026-12-07T16:20:29Z",
-  "cloud": null,
-  "region": null,
-  "joblog": null,
-  "fehler": "Command failed: gh api repos/Hazeberry/Go-html-Game-MoE/actions/jobs/146780929291/logs\nthe response contains terminal es"
+  "cloud": "Azure",
+  "region": "eastus2",
+  "joblog": "stufe-a_2-146780929291.log.txt",
+  "fehler": null,
+  "hinweis": null
  },
  {
   "id": 146780929327,
@@ -264,10 +281,11 @@
   "run_attempt": 2,
   "started_at": "2026-12-07T16:08:51Z",
   "completed_at": "2026-12-07T16:30:19Z",
-  "cloud": null,
-  "region": null,
-  "joblog": null,
-  "fehler": "Command failed: gh api repos/Hazeberry/Go-html-Game-MoE/actions/jobs/146780929327/logs\nthe response contains terminal es"
+  "cloud": "AWS",
+  "region": "us-west-2",
+  "joblog": "stufe-b_4_0_1-146780929327.log.txt",
+  "fehler": null,
+  "hinweis": null
  },
  {
   "id": 146780929378,
@@ -279,10 +297,11 @@
   "run_attempt": 2,
   "started_at": "2026-12-07T16:14:48Z",
   "completed_at": "2026-12-07T16:21:24Z",
-  "cloud": null,
-  "region": null,
-  "joblog": null,
-  "fehler": "Command failed: gh api repos/Hazeberry/Go-html-Game-MoE/actions/jobs/146780929378/logs\nthe response contains terminal es"
+  "cloud": "AWS",
+  "region": "us-east-1",
+  "joblog": "stufe-b_5_1_2-146780929378.log.txt",
+  "fehler": null,
+  "hinweis": null
  },
  {
   "id": 146780929419,
@@ -294,10 +313,11 @@
   "run_attempt": 2,
   "started_at": "2026-12-07T16:08:50Z",
   "completed_at": "2026-12-07T16:15:29Z",
-  "cloud": null,
-  "region": null,
-  "joblog": null,
-  "fehler": "Command failed: gh api repos/Hazeberry/Go-html-Game-MoE/actions/jobs/146780929419/logs\nthe response contains terminal es"
+  "cloud": "Azure",
+  "region": "eastus2",
+  "joblog": "stufe-a_9-146780929419.log.txt",
+  "fehler": null,
+  "hinweis": null
  },
  {
   "id": 146780929425,
@@ -309,10 +329,11 @@
   "run_attempt": 2,
   "started_at": "2026-12-07T16:08:51Z",
   "completed_at": "2026-12-07T16:14:35Z",
-  "cloud": null,
-  "region": null,
-  "joblog": null,
-  "fehler": "Command failed: gh api repos/Hazeberry/Go-html-Game-MoE/actions/jobs/146780929425/logs\nthe response contains terminal es"
+  "cloud": "AWS",
+  "region": "us-west-2",
+  "joblog": "stufe-a_13-146780929425.log.txt",
+  "fehler": null,
+  "hinweis": null
  },
  {
   "id": 146780929436,
@@ -324,10 +345,11 @@
   "run_attempt": 2,
   "started_at": "2026-12-07T16:08:51Z",
   "completed_at": "2026-12-07T16:15:36Z",
-  "cloud": null,
-  "region": null,
-  "joblog": null,
-  "fehler": "Command failed: gh api repos/Hazeberry/Go-html-Game-MoE/actions/jobs/146780929436/logs\nthe response contains terminal es"
+  "cloud": "AWS",
+  "region": "us-west-2",
+  "joblog": "stufe-b_5_3_1-146780929436.log.txt",
+  "fehler": null,
+  "hinweis": null
  },
  {
   "id": 146780929481,
@@ -339,10 +361,11 @@
   "run_attempt": 2,
   "started_at": "2026-12-07T16:15:36Z",
   "completed_at": "2026-12-07T16:22:20Z",
-  "cloud": null,
-  "region": null,
-  "joblog": null,
-  "fehler": "Command failed: gh api repos/Hazeberry/Go-html-Game-MoE/actions/jobs/146780929481/logs\nthe response contains terminal es"
+  "cloud": "AWS",
+  "region": "us-west-2",
+  "joblog": "stufe-b_5_0_1-146780929481.log.txt",
+  "fehler": null,
+  "hinweis": null
  },
  {
   "id": 146780929533,
@@ -354,10 +377,11 @@
   "run_attempt": 2,
   "started_at": "2026-12-07T16:08:51Z",
   "completed_at": "2026-12-07T16:30:41Z",
-  "cloud": null,
-  "region": null,
-  "joblog": null,
-  "fehler": "Command failed: gh api repos/Hazeberry/Go-html-Game-MoE/actions/jobs/146780929533/logs\nthe response contains terminal es"
+  "cloud": "AWS",
+  "region": "us-west-2",
+  "joblog": "stufe-b_4_3_1-146780929533.log.txt",
+  "fehler": null,
+  "hinweis": null
  },
  {
   "id": 146780929614,
@@ -369,10 +393,11 @@
   "run_attempt": 2,
   "started_at": "2026-12-07T16:14:37Z",
   "completed_at": "2026-12-07T16:21:10Z",
-  "cloud": null,
-  "region": null,
-  "joblog": null,
-  "fehler": "Command failed: gh api repos/Hazeberry/Go-html-Game-MoE/actions/jobs/146780929614/logs\nthe response contains terminal es"
+  "cloud": "Azure",
+  "region": "eastus2",
+  "joblog": "stufe-b_5_3_2-146780929614.log.txt",
+  "fehler": null,
+  "hinweis": null
  },
  {
   "id": 146780929660,
@@ -384,10 +409,11 @@
   "run_attempt": 2,
   "started_at": "2026-12-07T16:14:43Z",
   "completed_at": "2026-12-07T16:21:11Z",
-  "cloud": null,
-  "region": null,
-  "joblog": null,
-  "fehler": "Command failed: gh api repos/Hazeberry/Go-html-Game-MoE/actions/jobs/146780929660/logs\nthe response contains terminal es"
+  "cloud": "Azure",
+  "region": "westus3",
+  "joblog": "stufe-b_5_2_2-146780929660.log.txt",
+  "fehler": null,
+  "hinweis": null
  },
  {
   "id": 146780929700,
@@ -399,10 +425,11 @@
   "run_attempt": 2,
   "started_at": "2026-12-07T16:15:31Z",
   "completed_at": "2026-12-07T16:35:11Z",
-  "cloud": null,
-  "region": null,
-  "joblog": null,
-  "fehler": "Command failed: gh api repos/Hazeberry/Go-html-Game-MoE/actions/jobs/146780929700/logs\nthe response contains terminal es"
+  "cloud": "Azure",
+  "region": "eastus",
+  "joblog": "stufe-b_4_2_1-146780929700.log.txt",
+  "fehler": null,
+  "hinweis": null
  },
  {
   "id": 146780929737,
@@ -414,10 +441,11 @@
   "run_attempt": 2,
   "started_at": "2026-12-07T16:14:47Z",
   "completed_at": "2026-12-07T16:34:01Z",
-  "cloud": null,
-  "region": null,
-  "joblog": null,
-  "fehler": "Command failed: gh api repos/Hazeberry/Go-html-Game-MoE/actions/jobs/146780929737/logs\nthe response contains terminal es"
+  "cloud": "Azure",
+  "region": "eastus2",
+  "joblog": "stufe-b_4_2_2-146780929737.log.txt",
+  "fehler": null,
+  "hinweis": null
  },
  {
   "id": 146780929739,
@@ -429,10 +457,11 @@
   "run_attempt": 2,
   "started_at": "2026-12-07T16:13:30Z",
   "completed_at": "2026-12-07T16:20:27Z",
-  "cloud": null,
-  "region": null,
-  "joblog": null,
-  "fehler": "Command failed: gh api repos/Hazeberry/Go-html-Game-MoE/actions/jobs/146780929739/logs\nthe response contains terminal es"
+  "cloud": "Azure",
+  "region": "southcentralus",
+  "joblog": "stufe-b_5_2_1-146780929739.log.txt",
+  "fehler": null,
+  "hinweis": null
  },
  {
   "id": 146780929790,
@@ -444,10 +473,11 @@
   "run_attempt": 2,
   "started_at": "2026-12-07T16:15:39Z",
   "completed_at": "2026-12-07T16:22:25Z",
-  "cloud": null,
-  "region": null,
-  "joblog": null,
-  "fehler": "Command failed: gh api repos/Hazeberry/Go-html-Game-MoE/actions/jobs/146780929790/logs\nthe response contains terminal es"
+  "cloud": "AWS",
+  "region": "us-west-2",
+  "joblog": "stufe-b_5_1_1-146780929790.log.txt",
+  "fehler": null,
+  "hinweis": null
  },
  {
   "id": 146780931922,
@@ -462,7 +492,8 @@
   "cloud": null,
   "region": null,
   "joblog": null,
-  "fehler": "Command failed: gh api repos/Hazeberry/Go-html-Game-MoE/actions/jobs/146780931922/logs\ngh: HTTP 404\n"
+  "fehler": null,
+  "hinweis": "übersprungen, kein Joblog vorhanden"
  },
  {
   "id": 146800414640,
@@ -474,9 +505,10 @@
   "run_attempt": 2,
   "started_at": "2026-12-07T16:35:14Z",
   "completed_at": "2026-12-07T16:35:29Z",
-  "cloud": null,
-  "region": null,
-  "joblog": null,
-  "fehler": "Command failed: gh api repos/Hazeberry/Go-html-Game-MoE/actions/jobs/146800414640/logs\nthe response contains terminal es"
+  "cloud": "Azure",
+  "region": "westus2",
+  "joblog": "bericht-146800414640.log.txt",
+  "fehler": null,
+  "hinweis": null
  }
 ]
