@@ -216,10 +216,25 @@ test('Regression: Eine Kontrollabweichung wird nicht als „fehlende Daten“ au
   pruefe(w.wechselDurchKontrollabweichung.length === 1 && w.wechselDurchKontrollabweichung[0].von === 'K3' && w.wechselDurchKontrollabweichung[0].nach === 'K2b'
     && w.wechselDurchKontrollabweichung[0].programmeMitKontrollabweichung.join() === 'fuego', 'sondern als Wechsel durch Kontrollabweichung (K3 → K2b), mit dem Programm genannt');
   const b = S.bericht(o);
-  pruefe(/durch Kontrollabweichung \(Fuego\)/.test(b) && !/durch fehlende Einzelurteile: /.test(b), 'der Bericht nennt den richtigen Grund');
+  pruefe(/durch Kontrollabweichung: .*Kontrolle abweichend: Fuego\)/.test(b) && !/durch fehlende Einzelurteile: /.test(b), 'der Bericht nennt den richtigen Grund');
   const echt = lauf(daten({fuego: {0: {'Z-KI': {tot: []}, 'Z-KI-2': {tot: null, fehler: 'Attrappe'}}}}));
   const f = echt.einstufung.wechsel.find(x => x.name === 'Seedwechsel');
   pruefe(f.wechselDurchFehlendeDaten.length === 1 && f.wechselDurchKontrollabweichung.length === 0 && f.wechselDurchFehlendeDaten[0].programmeNurEinseitig.join() === 'fuego', 'fehlt dagegen ein Einzelurteil wirklich, bleibt es „fehlende Einzelurteile“');
+});
+
+test('Bericht: das Programm mit der Kontrollabweichung steht je Kette, nicht einmal vor der ganzen Liste', () => {
+  /* Stellung 0: Fuegos Archivkontrolle scheitert, Fuego urteilt in Z-KI „lebend“, in Z-KI-2 „tot“.
+     Stellung 1: Die Kontrollvariante ist dort Z-KI selbst; KataGos Z-KI weicht vom Archiv ab, KataGo urteilt in Z-KI-2 „tot“. Die jeweils anderen Programme bleiben gleich und kontrolliert. */
+  const o = lauf(daten({fuego: {0: {'Z-KI': {tot: []}}}, katago: {1: {'Z-KI': {tot: []}}}}, {fuego: {0: {tot: []}}}));
+  pruefeGleich(o.kontrolle.fuego[0].zustand + '|' + o.kontrolle.katago[1].zustand, 'abweichend|abweichend', 'beide Kontrollen scheitern, je in einer anderen Stellung');
+  const w = o.einstufung.wechsel.find(x => x.name === 'Seedwechsel');
+  pruefeGleich(w.wechselDurchKontrollabweichung.map(x => x.programmeMitKontrollabweichung.join()).join('|'), 'fuego|katago', 'zwei Ketten, je ein anderes Programm betroffen');
+  pruefeGleich(w.wechselDurchFehlendeDaten.length + w.einstufungswechsel.length, 0, 'sonst kein Wechsel');
+  const zeilen = S.bericht(o).split('\n').filter(l => /^- Z-KI gegen Z-KI-2, durch Kontrollabweichung:/.test(l));
+  pruefeGleich(zeilen.length, 1, 'eine Berichtszeile');
+  const teile = zeilen[0].split('; ');
+  pruefe(teile.length === 2 && /Kontrolle abweichend: Fuego\)$/.test(teile[0]) && /Kontrolle abweichend: KataGo\)$/.test(teile[1]), 'Fuego steht bei der ersten, KataGo bei der zweiten Kette');
+  pruefe(!/Kontrollabweichung \(/.test(zeilen[0]) && !/Fuego.*Fuego/.test(zeilen[0]), 'keine Sammelbeschriftung vor der Liste');
 });
 
 test('Maschinenübersicht: die Stellungsnummer bleibt erhalten (kein NaN, nicht null im ergebnis.json)', () => {
