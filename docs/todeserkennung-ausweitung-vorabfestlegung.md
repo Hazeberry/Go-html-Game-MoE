@@ -64,9 +64,10 @@ ab, gilt §6 Nr. 1.
 
 **Ausgangsstellung (§9 Nr. 2):** Brettbelegung **und Seite am Zug** sind für beide Programme dieselben und festgelegt: das Brett der Stufe-C-Zeile (`diagnose.anfang.brett`)
 mit der **KI-Farbe am Zug** (Auslösestellung: Der Gegner hat unmittelbar davor gepasst, die KI ist am Zug). Der Aufbau erfolgt über die Belegung (erst Schwarz, dann
-Weiß); hinterlässt er nicht die KI-Farbe am Zug, folgt ein Pass der Gegenfarbe (`play <Gegenfarbe> pass`). Die Seite am Zug wird geprüft, soweit das Programm sie
-ausgibt (KataGo: die Zeile „Next player“ aus `showboard`); ob Fuego sie abfragbar macht, ist in der Umsetzung zu klären, sonst gilt sie über den Aufbau als festgelegt und
-steht so im Bericht. Das gilt für alle Stellungen, auch für die der alten PWA, deren Zugfolge im Archiv nicht benutzt wird. Der Status einer Kette je Programm ist **tot**, wenn alle
+Weiß); hinterlässt er nicht die KI-Farbe am Zug, folgt ein Pass der Gegenfarbe (`play <Gegenfarbe> pass`). Entscheidend ist, dass der Aufbau das vorgesehene Zugrecht **zuverlässig herstellt**; eine direkte Abfrage
+ist dafür nur eine mögliche Kontrolle (KataGo: die Zeile „Next player“ aus `showboard`; ob Fuego sie abfragbar macht, bleibt der Umsetzung überlassen). Lässt sich das Zugrecht für eine
+Stellung bei einem Programm **nicht verlässlich herstellen oder belegen**, wird dessen Urteil dort als **fehlend** behandelt (kein Urteil dieses Programms, mit Grund; die Stellung zählt zur
+Ausfallschwelle, §6 Nr. 2). Das gilt für alle Stellungen, auch für die der alten PWA, deren Zugfolge im Archiv nicht benutzt wird. Der Status einer Kette je Programm ist **tot**, wenn alle
 Steine in der Tot-Liste stehen, sonst **lebend**. Die Programme laufen nur in GitHub Actions.
 
 ## 4. Begriffe
@@ -89,10 +90,9 @@ bei der nur diese Kette das Urteil von GNU Go bekommt (Typ A in der Vergleichsli
 
 Je Teil nur gültig oder KEIN URTEIL mit Grund; ist ein Teil ungültig, endet der Lauf mit Exit 1, der Bericht entsteht trotzdem.
 1. **Eingaben und Bretter (ganzer Lauf):** Prüfsumme falsch; ein Brett der Programme nicht Stein für Stein gleich der Stufe-C-Belegung; die 27 Typ-A- und
-   11 Typ-B-Ketten außerhalb von V nicht reproduziert (Eckpunkt, Größe, Typ je Stellung); die Seite am Zug eines Programms entspricht nicht der festgelegten
-   Ausgangsstellung (soweit prüfbar, §3).
+   11 Typ-B-Ketten außerhalb von V nicht reproduziert (Eckpunkt, Größe, Typ je Stellung).
 2. **Doppelläufe und Ausfallschwelle je Programm (§9 Nr. 3):** wie in der Untersuchung (§6 Nr. 2 dort): Gezählt wird je **unterschiedliche Stellung**, auch wenn sie
-   mehrere Ketten enthält; Stellungen ohne belegtes Urteil (ungleiche Doppelläufe, technischer Ausfall, fehlende Datei) verlieren das Urteil des Programms. Die
+   mehrere Ketten enthält; Stellungen ohne belegtes Urteil (ungleiche Doppelläufe, technischer Ausfall, fehlende Datei, nicht verlässlich herstellbares oder belegbares Zugrecht nach §3) verlieren das Urteil des Programms. Die
    Schwelle ist **mehr als ein Viertel** der Stellungen: bei 13 bis 15 Stellungen ab 4 Ausfällen, bei 16 oder 17 ab 5 (vier von 16 sind genau ein Viertel und
    zulässig); ab der Schwelle entfällt das Programm für die gesamte Auswertung. **Nach Ausschluss eines Programms wird jede Kette anhand der verbleibenden belegten Einzelurteile nach §4 eingestuft.** Der Bericht weist
    das fehlende Programm mit Grund aus.
@@ -120,8 +120,8 @@ Je Teil nur gültig oder KEIN URTEIL mit Grund; ist ein Teil ungültig, endet de
 - Die Herkunft ist gemischt (alte PWA, „GNU Go ohne Vorgabe“); sie ist mit den V-Stellungen (Fuego-Fortsetzungen) nicht vergleichbar, ein Unterschied
   der Ergebnisse kann an der Herkunft liegen (Hypothese, nicht prüfbar mit dieser Auswahl).
 - Das Ausgangsurteil auf dem gespeicherten Brett ist kein Urteil nach gespieltem Ende.
-- **Seite am Zug:** Die Untersuchung der 81 Ketten lief mit der Seite am Zug, die der Aufbau hinterließ (§11 Nr. 2 dort), die Ausweitung läuft mit der KI-Farbe am Zug (§3). Ob
-  das die Urteile ändert, ist nicht bekannt; ein Unterschied zwischen beiden Auswahlen kann auch daran liegen (Hypothese, mit diesen Daten nicht prüfbar).
+- **Zugrecht:** Bei den 81 Ketten war durch den Aufbau immer Schwarz am Zug (§11 Nr. 2 der Untersuchung). Bei den neuen Stellungen mit Weiß als KI-Farbe unterscheidet sich also auch
+  das Zugrecht (§3). Ob das ein Statusurteil verändert, ist offen; ein Unterschied zwischen beiden Auswahlen kann auch daran liegen (Hypothese, mit diesen Daten nicht prüfbar).
 - Kein Urteil über die Regel: Wo die Programme uneinig sind, bleibt das Regelurteil offen.
 
 ## 9. Entscheidungen (Hazeberry, 08.12.2026)
@@ -129,7 +129,8 @@ Je Teil nur gültig oder KEIN URTEIL mit Grund; ist ein Teil ungültig, endet de
 1. **Umfang:** alle 38 Ketten aufnehmen und Typ A (27) sowie Typ B (11) getrennt ausweisen. Die vier Häufigkeiten der Schutzgründe (13, 4, 9, 1) summieren sich auf 27 und beziehen
    sich auf die 27 Typ-A-Ketten außerhalb von V (§1).
 2. **Erhebung:** Fuego und KataGo einheitlich neu erheben. Brettbelegung und Seite am Zug müssen für beide Programme der festgelegten Ausgangsstellung entsprechen (§3); gerade bei der
-   alten PWA ist die Seite am Zug entscheidend dafür, ob die Urteile vergleichbar sind.
+   alten PWA ist die Seite am Zug entscheidend dafür, ob die Urteile vergleichbar sind. Lässt sich das Zugrecht für eine Stellung nicht verlässlich herstellen oder belegen, gilt das
+   Urteil des Programms dort als fehlend; für Fuego darf die technische Frage (direkte Abfrage oder Nachweis über den Aufbau) bis zur Umsetzung offenbleiben.
 3. **Ausfallschwelle je Programm:** mehr als ein Viertel der unterschiedlichen Stellungen. Jede Stellung zählt einmal, auch wenn sie mehrere Ketten enthält. Bei 13 bis 15 Stellungen
    greift die Schwelle ab 4 Ausfällen, bei 16 oder 17 ab 5; vier von 16 sind genau ein Viertel und damit zulässig.
 4. **Wirkung:** Δ_Kette gegenüber GNU Go neu rechnen und in ganzen Punkten angeben. Scheitert allein die Punktrechnung, bleiben die gültigen Statusurteile auswertbar.
