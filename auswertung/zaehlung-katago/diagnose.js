@@ -13,7 +13,8 @@
      node auswertung/zaehlung-katago/diagnose.js bericht --roh <verz mit einem Unterverz. je Job> --aus <verz> --commit <40-hex>
    Exit 0 gültig, 1 KEIN URTEIL, 2 Bedienfehler. */
 'use strict';
-const fs = require('fs'), path = require('path'), os = require('os'), {spawnSync} = require('child_process');
+const fs = require('fs'), path = require('path'), os = require('os');
+const {ghApi} = require('./gh.js');
 
 const NR = 4, SEED = 'zaehlung-katago-29300018', SOLL_JOBS = 24, MERKMALE = ['fma', 'avx2', 'avx512f'];
 /* Zugfolgen aus Lauf 3, Versuch 1 (Actions-Lauf 47793883745, Ergebnisbranch ergebnisse/zaehlung-katago-lauf3):
@@ -58,7 +59,7 @@ function sammleAnbieter(jobs, logFn) {
   return aus;
 }
 function anbieterAusGh(repo, lauf, versuch) {
-  const gh = a => { const r = spawnSync('gh', ['api', ...a], {encoding: 'utf8', maxBuffer: 256 * 1024 * 1024}); if (r.status !== 0) throw new Error((r.stderr || 'gh api fehlgeschlagen').slice(0, 200)); return r.stdout; };
+  const gh = a => ghApi(a, 'utf8');
   const jobs = [];
   for (let seite = 1; seite <= 5; seite++) {
     const s = JSON.parse(gh([`repos/${repo}/actions/runs/${lauf}/attempts/${versuch}/jobs?per_page=100&page=${seite}`])).jobs;

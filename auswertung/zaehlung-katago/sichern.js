@@ -13,8 +13,9 @@
    trotzdem abgelegt), 2 Bedienfehler. */
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto');
-const {spawnSync, execFileSync} = require('child_process');
+const {spawnSync} = require('child_process');
 const Dg = require('./diagnose.js');
+const {ghApi} = require('./gh.js');
 
 const WORKFLOW = '.github/workflows/zaehlung-katago.yml';
 const ERWARTET = [...Array.from({length: 14}, (_, i) => `katago-a-${i}`),
@@ -59,22 +60,28 @@ function sichere(opt, io) {
     display_title: vm.display_title, status: vm.status, conclusion: vm.conclusion, run_started_at: vm.run_started_at, updated_at: vm.updated_at,
     triggering_actor: vm.triggering_actor && vm.triggering_actor.login};
   schreibe('versuch.json', meta);
-  probleme.push(...pruefeVersuch(lauf, vm));
-  if (vm.run_attempt !== Number(versuch)) probleme.push(`Versuch ${vm.run_attempt} statt ${versuch}`);
+  /* blockierend = alles, was den Bericht aus den Rohdaten unzulässig macht; Joblog-Probleme blockieren ihn nicht (er braucht nur die Rohdaten) */
+  const blockierend = [...pruefeVersuch(lauf, vm)];
+  if (vm.run_attempt !== Number(versuch)) blockierend.push(`Versuch ${vm.run_attempt} statt ${versuch}`);
+  probleme.push(...blockierend);
 
   /* Jobs und Joblogs */
   const jobs = io.seiten(`${R}/runs/${lauf}/attempts/${versuch}/jobs`, 'jobs');
   fs.mkdirSync(path.join(aus, 'joblogs'), {recursive: true});
   const uebersicht = [];
   for (const j of jobs) {
-    let angaben = {cloud: null, region: null}, fehler = null;
-    try {
-      const log = io.text(`${R}/jobs/${j.id}/logs`);
-      fs.writeFileSync(path.join(aus, 'joblogs', dateiName(j.name, j.id)), log);
-      angaben = Dg.parseSetupLog(log);
-    } catch (e) { fehler = String(e.message || e).slice(0, 120); probleme.push(`Joblog ${j.name} (${j.id}): ${fehler}`); }
+    let angaben = {cloud: null, region: null}, fehler = null, hinweis = null;
+    if (j.conclusion === 'skipped') hinweis = 'übersprungen, kein Joblog vorhanden';   /* übersprungene Jobs haben nie ein Log */
+    else {
+      try {
+        const log = io.text(`${R}/jobs/${j.id}/logs`);
+        fs.writeFileSync(path.join(aus, 'joblogs', dateiName(j.name, j.id)), log);
+        angaben = Dg.parseSetupLog(log);
+      } catch (e) { fehler = String(e.message || e).slice(0, 160); probleme.push(`Joblog ${j.name} (${j.id}): ${fehler}`); }
+    }
     uebersicht.push({id: j.id, name: j.name, status: j.status, conclusion: j.conclusion, runner_name: j.runner_name, runner_id: j.runner_id,
-      run_attempt: j.run_attempt, started_at: j.started_at, completed_at: j.completed_at, cloud: angaben.cloud, region: angaben.region, joblog: fehler ? null : dateiName(j.name, j.id), fehler});
+      run_attempt: j.run_attempt, started_at: j.started_at, completed_at: j.completed_at, cloud: angaben.cloud, region: angaben.region,
+      joblog: fehler || hinweis ? null : dateiName(j.name, j.id), fehler, hinweis});
   }
   schreibe('jobs.json', uebersicht);
   if (!uebersicht.length) probleme.push('keine Jobs');
@@ -82,13 +89,13 @@ function sichere(opt, io) {
   /* Artefakte dieses Versuchs */
   const alle = io.seiten(`${R}/runs/${lauf}/artifacts`, 'artifacts');
   const {gewaehlt, probleme: ap} = waehleArtefakte(alle, vm);
-  probleme.push(...ap);
+  probleme.push(...ap); blockierend.push(...ap);
   const roh = path.join(aus, 'roh'); fs.mkdirSync(roh, {recursive: true});
   const artefakte = [];
   for (const a of gewaehlt) {
     const zip = io.binaer(`${R}/artifacts/${a.id}/zip`), ist = 'sha256:' + sha256(zip);
     const ok = ist === a.digest;
-    if (!ok) probleme.push(`${a.name}: Prüfsumme ${ist} statt ${a.digest}`);
+    if (!ok) { probleme.push(`${a.name}: Prüfsumme ${ist} statt ${a.digest}`); blockierend.push('Prüfsumme'); }
     else io.entpacke(zip, roh);
     artefakte.push({id: a.id, name: a.name, created_at: a.created_at, digest: a.digest, geprueft: ok});
   }
@@ -96,10 +103,10 @@ function sichere(opt, io) {
 
   /* Bericht aus den gesicherten Rohdaten, mit der Prüfung des Messlaufs (lauf.js bericht) */
   let berichtExit = null;
-  if (!probleme.length) {
+  if (!blockierend.length) {
     berichtExit = io.bericht(roh, aus, vm.head_sha, opt.netz);
     if (berichtExit !== 0) probleme.push(`lauf.js bericht: Exit ${berichtExit} (Bericht ungültig oder fehlgeschlagen; er wird trotzdem abgelegt)`);
-  } else probleme.push('Bericht nicht erzeugt (Sicherung unvollständig)');
+  } else probleme.push('Bericht nicht erzeugt (Versuch oder Rohdaten nicht in Ordnung)');
   io.tar(roh, path.join(aus, 'rohdaten.tar.gz')); fs.rmSync(roh, {recursive: true, force: true});
 
   const zweig = `ergebnisse/zaehlung-katago-lauf${vm.run_number}-v${vm.run_attempt}`, ziel = `docs/daten/zaehlung-katago/lauf${vm.run_number}-v${vm.run_attempt}`;
@@ -108,13 +115,13 @@ function sichere(opt, io) {
     `Actions-Lauf ${vm.id} (Lauf ${vm.run_number}), **Versuch ${vm.run_attempt}**, Commit ${vm.head_sha}. Gestartet ${vm.run_started_at} von ${meta.triggering_actor}; Ergebnis des Versuchs: ${vm.conclusion}.`, '',
     probleme.length ? `**UNVOLLSTÄNDIG.** ${probleme.join(' | ')}` : `**Vollständig.** ${uebersicht.length} Jobs mit Joblog, ${artefakte.length} Artefakte mit geprüfter SHA-256, Bericht neu erzeugt (Exit 0).`, '',
     '| Job | Runner | Cloud | Region | Ergebnis |', '|---|---|---|---|---|',
-    ...uebersicht.map(j => `| ${j.name} | ${j.runner_name} | ${j.cloud || '–'} | ${j.region || '–'} | ${j.conclusion} |`), ''].join('\n');
+    ...uebersicht.map(j => `| ${j.name} | ${j.runner_name} | ${j.cloud || '–'} | ${j.region || '–'} | ${j.conclusion}${j.hinweis ? ' (' + j.hinweis + ')' : ''} |`), ''].join('\n');
   fs.writeFileSync(path.join(aus, 'sicherung.md'), md);
   return {probleme, meta, uebersicht, artefakte, zweig, ziel};
 }
 
 /* ── echte Ein-/Ausgabe über gh, unzip, tar, lauf.js ── */
-const gh = (a, enc) => execFileSync('gh', ['api', ...a], {maxBuffer: 512 * 1024 * 1024, encoding: enc || null});
+const gh = (a, enc) => ghApi(a, enc);
 const echt = {
   json: p => JSON.parse(gh([p], 'utf8')),
   text: p => gh([p], 'utf8'),

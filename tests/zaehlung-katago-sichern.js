@@ -30,12 +30,13 @@ const LOG = (cloud, region) => `2026-12-07T16:15:32Z ##[group]Runner Image Provi
 function io(opt = {}) {
   const vm = opt.vm || VM(), artefakte = opt.artefakte || alle();
   const jobs = [{id: 1, name: 'stufe-b (4, 2, 1)', status: 'completed', conclusion: 'success', runner_name: 'GitHub Actions 7', runner_id: 7, run_attempt: 2, started_at: 'a', completed_at: 'b'},
-    {id: 2, name: 'bericht', status: 'completed', conclusion: 'failure', runner_name: 'GitHub Actions 8', runner_id: 8, run_attempt: 2, started_at: 'a', completed_at: 'b'}];
+    {id: 2, name: 'bericht', status: 'completed', conclusion: 'failure', runner_name: 'GitHub Actions 8', runner_id: 8, run_attempt: 2, started_at: 'a', completed_at: 'b'},
+    {id: 3, name: 'vorbereiten', status: 'completed', conclusion: 'skipped', runner_name: null, runner_id: null, run_attempt: 2, started_at: 'a', completed_at: 'a'}];
   const aufrufe = {bericht: null, tar: null, entpackt: []};
   return {aufrufe,
     json: p => { if (p.endsWith(`/attempts/${vm.run_attempt}`) || p.includes('/attempts/')) return vm; throw new Error('unbekannt ' + p); },
     seiten: (p, feld) => (feld === 'jobs' ? jobs : artefakte),
-    text: p => { const id = Number(/jobs\/(\d+)\/logs/.exec(p)[1]); if (opt.logAusfall === id) throw new Error('Log abgelaufen'); return LOG(id === 1 ? 'AWS' : 'Azure', id === 1 ? 'us-east-1' : 'eastus'); },
+    text: p => { const id = Number(/jobs\/(\d+)\/logs/.exec(p)[1]); if (id === 3) throw new Error('HTTP 404 (übersprungener Job hat kein Log)'); if (opt.logAusfall === id) throw new Error('Log abgelaufen'); return LOG(id === 1 ? 'AWS' : 'Azure', id === 1 ? 'us-east-1' : 'eastus'); },
     binaer: p => { const id = Number(/artifacts\/(\d+)\/zip/.exec(p)[1]); const a = artefakte.find(x => x.id === id); return zipVon(a.name); },
     entpacke: (zip, verz) => { const n = zip.toString().replace('ZIP:', ''); fs.writeFileSync(path.join(verz, n + '.json'), '{}'); aufrufe.entpackt.push(n); },
     bericht: (roh, aus, commit, netz) => { aufrufe.bericht = {roh, commit, netz, dateien: fs.readdirSync(roh).length}; fs.writeFileSync(path.join(aus, 'bericht.md'), 'Bericht\n'); return opt.berichtExit || 0; },
@@ -83,7 +84,8 @@ test('Sicherung vollständig: Metadaten, Joblogs mit Run-ID, Rohdaten, Bericht, 
   pruefe(meta.run_id === LAUF && meta.run_attempt === 2 && meta.head_sha === 'b'.repeat(40) && meta.triggering_actor === 'Hazeberry', 'versuch.json mit Run-ID, Versuch, Commit');
   const jobs = JSON.parse(fs.readFileSync(path.join(aus, 'metadaten/jobs.json'), 'utf8'));
   pruefe(jobs[0].cloud === 'AWS' && jobs[0].region === 'us-east-1' && jobs[0].runner_name === 'GitHub Actions 7' && jobs[1].cloud === 'Azure', 'Jobs mit Runner, Cloud und Region');
-  pruefeGleich(fs.readdirSync(path.join(aus, 'joblogs')).sort().join(','), 'bericht-2.log.txt,stufe-b_4_2_1-1.log.txt', 'Joblogs je Job mit Job-ID');
+  pruefeGleich(fs.readdirSync(path.join(aus, 'joblogs')).sort().join(','), 'bericht-2.log.txt,stufe-b_4_2_1-1.log.txt', 'Joblogs je Job mit Job-ID, kein Log für den übersprungenen Job');
+  pruefe(jobs[2].hinweis === 'übersprungen, kein Joblog vorhanden' && jobs[2].joblog === null && /übersprungen, kein Joblog/.test(fs.readFileSync(path.join(aus, 'sicherung.md'), 'utf8')), 'übersprungener Job: Hinweis statt Fehler');
   const a = JSON.parse(fs.readFileSync(path.join(aus, 'metadaten/artefakte.json'), 'utf8'));
   pruefe(a.gesichert.length === 30 && a.gesichert.every(x => x.geprueft && /^sha256:/.test(x.digest)), '30 Artefakte mit geprüfter SHA-256');
   pruefeGleich(k.aufrufe.entpackt.length, 30, '30 Artefakte entpackt');
@@ -104,7 +106,8 @@ test('Unvollständig: falsche Prüfsumme, fehlendes Artefakt, Joblog nicht lesba
   s = sichere({}, {artefakte: mitDigest(alle().slice(1))});
   pruefe(s.r.probleme.some(p => /katago-a-0: fehlt/.test(p)), 'fehlendes Artefakt');
   s = sichere({}, {artefakte: mitDigest(alle()), logAusfall: 2});
-  pruefe(s.r.probleme.some(p => /Joblog bericht \(2\): Log abgelaufen/.test(p)) && fs.readdirSync(path.join(s.aus, 'joblogs')).length === 1, 'Joblog nicht lesbar');
+  pruefe(s.r.probleme.some(p => /Joblog bericht \(2\): Log abgelaufen/.test(p)) && fs.readdirSync(path.join(s.aus, 'joblogs')).length === 1, 'Joblog nicht lesbar: Grund, übrige Logs abgelegt');
+  pruefe(s.k.aufrufe.bericht !== null && s.k.aufrufe.bericht.dateien === 30 && /\*\*UNVOLLSTÄNDIG\.\*\*/.test(fs.readFileSync(path.join(s.aus, 'sicherung.md'), 'utf8')), 'Joblog-Problem blockiert den Bericht nicht, die Sicherung bleibt unvollständig');
   s = sichere({}, {artefakte: mitDigest(alle()), berichtExit: 1});
   pruefe(s.r.probleme.some(p => /lauf\.js bericht: Exit 1/.test(p)) && fs.existsSync(path.join(s.aus, 'bericht.md')), 'ungültiger Bericht: Grund, Bericht trotzdem abgelegt');
   s = sichere({versuch: 1}, {artefakte: mitDigest(alle()), vm: VM({run_attempt: 2})});
@@ -119,6 +122,7 @@ test('Workflow: Auftrag sichern mit Eingaben, Rechten, Branch aus ziel.json', ()
   pruefe(w.includes('sichern.js --repo "$GITHUB_REPOSITORY" --lauf "$LAUF_ID" --versuch "$VERSUCH" --aus ergebnisse'), 'ruft sichern.js mit Lauf und Versuch auf');
   pruefe(w.includes("zweig=$(node -p \"require('./ergebnisse/ziel.json').zweig\")"), 'Branchname aus ziel.json (je Versuch)');
   pruefe(/Sicherung unvollständig/.test(w), 'rot bei unvollständiger Sicherung, nach dem Ablegen');
+  pruefe(/git ls-remote --exit-code --heads origin "\$zweig"[\s\S]*?git checkout -q -B "\$zweig" "origin\/\$zweig"/.test(w), 'ein bestehender Ergebnisbranch wird fortgeschrieben, nicht abgelehnt');
 });
 
 laufeTests('Zählung: KataGo, Sicherung eines Versuchs').then(ok => process.exit(ok ? 0 : 1));
