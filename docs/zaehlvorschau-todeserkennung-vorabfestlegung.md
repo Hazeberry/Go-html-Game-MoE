@@ -206,7 +206,10 @@ von Fuego und KataGo) kommen aus dem Repository und werden gegen die Prüfsummen
    `index.html` neu und stellt Δ_ges (aus Sicht der KI) neben D; Abweichungen und die Summe (früher 1135) stehen im Bericht und machen den
    Lauf nicht ungültig. Vorzeichenwechsel: Schwarzvorsprung < 0 gegen ≥ 0, Komi 7,5 benannt.
 6. **Gültigkeit je Teil (§6).** Nr. 1: ganzer Lauf. Nr. 2: F1, F2, F3. Nr. 3: nur F3. Nr. 4: nur die betroffene Zusatzeinheit. Die
-   Zusatzeinheiten hängen nicht an Nr. 2; ihre Spalte „in der Auswahl“ beruht aber auf den Ketten und ist bei verletzter Nr. 2 mit
-   Vorsicht zu lesen. Der Bericht nennt den Zustand je Teil.
+   Zusatzeinheiten bleiben bei einem Fehler in Nr. 2 eigenständig auswertbar: Statusurteile und Punktedifferenzen bleiben gültig,
+   wenn die Eingaben und die jeweilige Zusatzeinheit ihre Prüfungen bestehen. Die Spalte „in der Auswahl“ steht auf „nicht bestimmbar –
+   Kettenreproduktion fehlgeschlagen“, wenn der Kettenabgleich für diese Stellung gescheitert ist (Hazeberry, 08.12.2026); eine
+   Endstellung ist unabhängig davon „nein“. Die Zusatzzeile bleibt außerhalb der Hauptsummen. Ein Urteil von KataGo ohne
+   übereinstimmende Doppelläufe steht als „kein Urteil dieses Programms“. Der Bericht nennt den Zustand je Teil.
 
 **Noch nicht geschehen:** Rechenlauf. Das Go dafür ist an die Bedingungen oben geknüpft.

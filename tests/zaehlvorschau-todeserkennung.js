@@ -141,6 +141,14 @@ test('Nr. 2 (Kettenreproduktion): Auswahl, Vergleich und Auswirkung ohne Urteil,
   pruefe(o.reproduktion.zahlen.every(x => x.gleich), 'die Summen sind gleich');
   pruefe(o.reproduktion.abweichend.length === 1 && o.reproduktion.abweichend[0].schluessel === z.schluessel, 'der Bericht nennt die abweichende Stellung');
   pruefe(/Ketten oder V verschieden/.test(Z.bericht(o)), 'und den Grund');
+  pruefeGleich(o.zusatz[0].inAuswahl, 'nicht bestimmbar – Kettenreproduktion fehlgeschlagen', 'Auswahlspalte: weder Ja noch Nein, wenn der Kettenabgleich dieser Stellung scheitert');
+  pruefe(o.zusatz[0].programme.gnugo.stand !== undefined && o.zusatz[0].programme.katago.delta === 361, 'Statusurteile und Punktedifferenzen der Zusatzeinheit bleiben gültig');
+  pruefe(Z.bericht(o).includes('nicht bestimmbar – Kettenreproduktion fehlgeschlagen'), 'und der Bericht nennt es');
+  const sonst = lauf([z], q, mechAus(z), {erwartet: {...ERW, typA: {ketten: 2, stellungen: 1, inV: 2}}});
+  pruefe(sonst.zusatz[0].inAuswahl.startsWith('ja'), 'scheitert nur eine Summe, nicht die Ketten dieser Stellung: Antwort bleibt bestimmbar');
+  const ende = lauf([z], {fuego: new Map([[z.schluessel + '||ende', quelle(z, 'ende', [])]]), katago: new Map([[z.schluessel + '||ende', quelle(z, 'ende', gnuIdx)]])}, m,
+                    {zusatz: [{id: 'Z1', schluessel: z.schluessel, wo: 'ende', steine: KETTE_GTP, farbe: 1}]});
+  pruefe(ende.zusatz[0].inAuswahl.startsWith('nein: Endstellung'), 'Endstellung: auch bei fehlgeschlagenem Abgleich eindeutig Nein');
   const falscheZahl = lauf([z], q, mechAus(z), {erwartet: {...ERW, typA: {ketten: 2, stellungen: 1, inV: 2}}});
   pruefe(!falscheZahl.teile.F1.gueltig, 'abweichende Summe: ebenfalls ungültig');
 });

@@ -355,7 +355,9 @@ function auswerten(E, zeilen, quellen, mech, opt = {}) {
       je[p] = l ? {urteil: urteilVon(kette, l), stand: stand(E, board, caps, l), delta: standApp - stand(E, board, caps, l)} : {urteil: null, grund: listen[p].grund};
     }
     pr.nr4[z.id] = g;
+    const abgleichFehlt = rep.abweichend.some(a => a.schluessel === z.schluessel);
     const inAuswahl = z.wo !== 'anfang' ? 'nein: Endstellung, die Auswahl enthält nur Anfangsstellungen'
+      : abgleichFehlt ? 'nicht bestimmbar – Kettenreproduktion fehlgeschlagen'
       : !proStellung.get(z.schluessel).V ? 'nein: Stellung ist keine V-Einheit'
       : ketteListe.some(k => k.einheit === z.schluessel && von[L.vonGtp(k.ecke)] === von[idx[0]]) ? 'ja: gehört zur Hauptauswahl (Ergebniszeile dort)' : 'nein: Kette ist weder Typ A noch Typ B';
     out.zusatz.push({...eintrag, gueltig: g.ok, gruende: g.gruende, kette: {steine: kette.length, ecke: L.zuGtp(kette[0]), gleichGegebeneSteine: gleichKette},
@@ -471,7 +473,7 @@ function bericht(o) {
     t.push(`Stellung \`${z.schluessel}\`, ${z.wo}. In der Auswahl: ${z.inAuswahl}. Kette: ${z.kette.steine} Stein(e), Eckpunkt ${z.kette.ecke}${z.kette.gleichGegebeneSteine ? '' : ' (weicht von den genannten Steinen ab)'}. Kategorie: ${z.kat}.`);
     t.push('');
     t.push(tab(['Tot-Liste', 'Urteil der Kette', 'Schwarzvorsprung', 'Δ (App gegen Programm)'], [['App', z.app.urteil + (z.app.art === 'gemischt' ? ' (gemischt)' : ''), z.app.stand, '–'],
-      ...PROGRAMME.map(p => [NAME[p], z.programme[p].urteil === null ? 'kein Urteil (' + z.programme[p].grund + ')' : z.programme[p].urteil, z.programme[p].stand === undefined ? '–' : z.programme[p].stand, z.programme[p].delta === undefined ? '–' : z.programme[p].delta])]));
+      ...PROGRAMME.map(p => [NAME[p], z.programme[p].urteil === null ? 'kein Urteil dieses Programms (' + z.programme[p].grund + ')' : z.programme[p].urteil, z.programme[p].stand === undefined ? '–' : z.programme[p].stand, z.programme[p].delta === undefined ? '–' : z.programme[p].delta])]));
     t.push('');
   }
   t.push('## Lesart');
