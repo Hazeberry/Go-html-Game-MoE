@@ -1,0 +1,1755 @@
+{
+ "kopf": {
+  "commit": "fb9908f8290d2c1a0086d93a1f7887c996696e27",
+  "htmlSha256": "05a04a9a4041b1eea307c3bd7af4322eba44e96b4d0197a901ed38470d505ede",
+  "eingaben": [
+   {
+    "name": "Stufe-C-Rohdaten (bericht.zip)",
+    "soll": "0d9ca865d424251c57a3c9d424cd290e0206a86fe4d6fdd37bd13b8be4720e08",
+    "ist": "0d9ca865d424251c57a3c9d424cd290e0206a86fe4d6fdd37bd13b8be4720e08",
+    "ok": true
+   },
+   {
+    "name": "Ketten und Schutzgründe der Mechanismus-Untersuchung (mech.json)",
+    "soll": "3ae6535320f151254d1a2d5b3986a41e9a6d4616cc08e31d5ae25a1b32405e78",
+    "ist": "3ae6535320f151254d1a2d5b3986a41e9a6d4616cc08e31d5ae25a1b32405e78",
+    "ok": true
+   },
+   {
+    "name": "Ergebnis der Untersuchung der Todeserkennung (ergebnis.json, 81 Ketten)",
+    "soll": "6cf9aa8ca093a7fdae7ec9dc8313b6ca4995502458b4e3aee75423a823041012",
+    "ist": "6cf9aa8ca093a7fdae7ec9dc8313b6ca4995502458b4e3aee75423a823041012",
+    "ok": true
+   }
+  ],
+  "titel": "Todeserkennung der App: Ausweitung der Auswahl auf die Stellungen außerhalb von V",
+  "doc": "docs/todeserkennung-ausweitung-vorabfestlegung.md",
+  "htmlText": "Kettenreproduktion und Wirkung"
+ },
+ "urteile": {
+  "fuego": {
+   "schwelle": 5,
+   "ausgefallen": false,
+   "belegt": 16,
+   "stellungen": 17,
+   "fehlend": [
+    {
+     "nr": 16,
+     "schluessel": "alte PWA|m1.jsonl.gz|324|335",
+     "zustand": "fehlt",
+     "grund": "keine Ergebnisdatei"
+    }
+   ]
+  },
+  "katago": {
+   "schwelle": 5,
+   "ausgefallen": false,
+   "belegt": 17,
+   "stellungen": 17,
+   "fehlend": []
+  }
+ },
+ "ketten": [
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|214|325",
+   "nr": 0,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 16,
+   "ecke": "D17",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "lebend",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "lebend",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K3",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [
+    "fuego"
+   ],
+   "appGegen": [
+    "gnugo",
+    "katago"
+   ],
+   "deltaKette": -23,
+   "schutz": "großes Auge"
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|214|325",
+   "nr": 0,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "A15",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "lebend",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "lebend",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K3",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [
+    "fuego"
+   ],
+   "appGegen": [
+    "gnugo",
+    "katago"
+   ],
+   "deltaKette": -8,
+   "schutz": "großes Auge"
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|296|315",
+   "nr": 1,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 8,
+   "ecke": "D19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -15,
+   "schutz": "großes Auge"
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|296|315",
+   "nr": 1,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "A17",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -8,
+   "schutz": "großes Auge"
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|41|312",
+   "nr": 2,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "A18",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "lebend",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "lebend",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K3",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [
+    "fuego"
+   ],
+   "appGegen": [
+    "gnugo",
+    "katago"
+   ],
+   "deltaKette": 8,
+   "schutz": "Benson + zwei Augen + großes Auge"
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|43|292",
+   "nr": 3,
+   "typ": "B",
+   "farbe": "W",
+   "steine": 12,
+   "ecke": "S9",
+   "app": "tot",
+   "gnugo": "lebend",
+   "fuego": "tot",
+   "katago": "lebend",
+   "art": {
+    "gnugo": "lebend",
+    "fuego": "tot",
+    "katago": "lebend"
+   },
+   "fehlt": {},
+   "kat": "K3",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [
+    "fuego"
+   ],
+   "appGegen": [
+    "gnugo",
+    "katago"
+   ],
+   "deltaKette": 30,
+   "schutz": "Typ B (App tot, kein Verband)"
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|339|314",
+   "nr": 4,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "A18",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -2,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|339|314",
+   "nr": 4,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 14,
+   "ecke": "B17",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -16,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "GNU Go ohne Vorgabe|g-D.jsonl.gz|155|224",
+   "nr": 5,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 14,
+   "ecke": "H3",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "lebend",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "lebend",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K3",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [
+    "fuego"
+   ],
+   "appGegen": [
+    "gnugo",
+    "katago"
+   ],
+   "deltaKette": -40,
+   "schutz": "zwei Augen + großes Auge"
+  },
+  {
+   "einheit": "GNU Go ohne Vorgabe|g-D.jsonl.gz|155|224",
+   "nr": 5,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "L2",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "lebend",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "lebend",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K3",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [
+    "fuego"
+   ],
+   "appGegen": [
+    "gnugo",
+    "katago"
+   ],
+   "deltaKette": -1,
+   "schutz": "zwei Augen + großes Auge"
+  },
+  {
+   "einheit": "GNU Go ohne Vorgabe|g-D.jsonl.gz|155|224",
+   "nr": 5,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "N2",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "lebend",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "lebend",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K3",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [
+    "fuego"
+   ],
+   "appGegen": [
+    "gnugo",
+    "katago"
+   ],
+   "deltaKette": -1,
+   "schutz": "zwei Augen + großes Auge"
+  },
+  {
+   "einheit": "GNU Go ohne Vorgabe|g-D.jsonl.gz|155|224",
+   "nr": 5,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "B1",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "lebend",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "lebend",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K3",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [
+    "fuego"
+   ],
+   "appGegen": [
+    "gnugo",
+    "katago"
+   ],
+   "deltaKette": 0,
+   "schutz": "zwei Augen + großes Auge"
+  },
+  {
+   "einheit": "GNU Go ohne Vorgabe|g-D.jsonl.gz|155|224",
+   "nr": 5,
+   "typ": "B",
+   "farbe": "W",
+   "steine": 11,
+   "ecke": "T9",
+   "app": "tot",
+   "gnugo": "lebend",
+   "fuego": "lebend",
+   "katago": "lebend",
+   "art": {
+    "gnugo": "lebend",
+    "fuego": "lebend",
+    "katago": "lebend"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 31,
+   "schutz": "Typ B (App tot, kein Verband)"
+  },
+  {
+   "einheit": "GNU Go ohne Vorgabe|g-D.jsonl.gz|155|224",
+   "nr": 5,
+   "typ": "B",
+   "farbe": "S",
+   "steine": 6,
+   "ecke": "C7",
+   "app": "tot",
+   "gnugo": "lebend",
+   "fuego": "lebend",
+   "katago": "lebend",
+   "art": {
+    "gnugo": "lebend",
+    "fuego": "lebend",
+    "katago": "lebend"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -30,
+   "schutz": "Typ B (App tot, kein Verband)"
+  },
+  {
+   "einheit": "GNU Go ohne Vorgabe|g-D.jsonl.gz|155|224",
+   "nr": 5,
+   "typ": "B",
+   "farbe": "W",
+   "steine": 5,
+   "ecke": "Q5",
+   "app": "tot",
+   "gnugo": "lebend",
+   "fuego": "lebend",
+   "katago": "lebend",
+   "art": {
+    "gnugo": "lebend",
+    "fuego": "lebend",
+    "katago": "lebend"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 25,
+   "schutz": "Typ B (App tot, kein Verband)"
+  },
+  {
+   "einheit": "GNU Go ohne Vorgabe|g-D.jsonl.gz|155|224",
+   "nr": 5,
+   "typ": "B",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "B4",
+   "app": "tot",
+   "gnugo": "lebend",
+   "fuego": "lebend",
+   "katago": "lebend",
+   "art": {
+    "gnugo": "lebend",
+    "fuego": "lebend",
+    "katago": "lebend"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -25,
+   "schutz": "Typ B (App tot, kein Verband)"
+  },
+  {
+   "einheit": "GNU Go ohne Vorgabe|g-D.jsonl.gz|155|224",
+   "nr": 5,
+   "typ": "B",
+   "farbe": "S",
+   "steine": 8,
+   "ecke": "D4",
+   "app": "tot",
+   "gnugo": "lebend",
+   "fuego": "lebend",
+   "katago": "lebend",
+   "art": {
+    "gnugo": "lebend",
+    "fuego": "lebend",
+    "katago": "lebend"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -32,
+   "schutz": "Typ B (App tot, kein Verband)"
+  },
+  {
+   "einheit": "GNU Go ohne Vorgabe|g-D.jsonl.gz|155|224",
+   "nr": 5,
+   "typ": "B",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "B2",
+   "app": "tot",
+   "gnugo": "lebend",
+   "fuego": "lebend",
+   "katago": "lebend",
+   "art": {
+    "gnugo": "lebend",
+    "fuego": "lebend",
+    "katago": "lebend"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -25,
+   "schutz": "Typ B (App tot, kein Verband)"
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|223|308",
+   "nr": 6,
+   "typ": "B",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "M1",
+   "app": "tot",
+   "gnugo": "lebend",
+   "fuego": "lebend",
+   "katago": "lebend",
+   "art": {
+    "gnugo": "lebend",
+    "fuego": "lebend",
+    "katago": "lebend"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 0,
+   "schutz": "Typ B (App tot, kein Verband)"
+  },
+  {
+   "einheit": "GNU Go ohne Vorgabe|g-D.jsonl.gz|416|259",
+   "nr": 7,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 3,
+   "ecke": "M19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 4,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "GNU Go ohne Vorgabe|g-D.jsonl.gz|416|259",
+   "nr": 7,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 11,
+   "ecke": "Q19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 15,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "GNU Go ohne Vorgabe|g-D.jsonl.gz|416|259",
+   "nr": 7,
+   "typ": "B",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "S19",
+   "app": "tot",
+   "gnugo": "lebend",
+   "fuego": "lebend",
+   "katago": "lebend",
+   "art": {
+    "gnugo": "lebend",
+    "fuego": "lebend",
+    "katago": "lebend"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 4,
+   "schutz": "Typ B (App tot, kein Verband)"
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|261|332",
+   "nr": 8,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 8,
+   "ecke": "R4",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "lebend",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "lebend",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K3",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [
+    "fuego"
+   ],
+   "appGegen": [
+    "gnugo",
+    "katago"
+   ],
+   "deltaKette": 28,
+   "schutz": "großes Auge"
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|262|315",
+   "nr": 9,
+   "typ": "B",
+   "farbe": "S",
+   "steine": 4,
+   "ecke": "L18",
+   "app": "tot",
+   "gnugo": "lebend",
+   "fuego": "lebend",
+   "katago": "lebend",
+   "art": {
+    "gnugo": "lebend",
+    "fuego": "lebend",
+    "katago": "lebend"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -14,
+   "schutz": "Typ B (App tot, kein Verband)"
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|80|293",
+   "nr": 10,
+   "typ": "B",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "B1",
+   "app": "tot",
+   "gnugo": "lebend",
+   "fuego": "lebend",
+   "katago": "lebend",
+   "art": {
+    "gnugo": "lebend",
+    "fuego": "lebend",
+    "katago": "lebend"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 0,
+   "schutz": "Typ B (App tot, kein Verband)"
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|264|317",
+   "nr": 11,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 6,
+   "ecke": "N16",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "lebend",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "lebend",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K3",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [
+    "fuego"
+   ],
+   "appGegen": [
+    "gnugo",
+    "katago"
+   ],
+   "deltaKette": -12,
+   "schutz": "großes Auge"
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|264|317",
+   "nr": 11,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 7,
+   "ecke": "P16",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "lebend",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "lebend",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K3",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [
+    "fuego"
+   ],
+   "appGegen": [
+    "gnugo",
+    "katago"
+   ],
+   "deltaKette": -13,
+   "schutz": "großes Auge"
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|264|317",
+   "nr": 11,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 5,
+   "ecke": "P13",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "lebend",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "lebend",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K3",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [
+    "fuego"
+   ],
+   "appGegen": [
+    "gnugo",
+    "katago"
+   ],
+   "deltaKette": -11,
+   "schutz": "großes Auge"
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|57|304",
+   "nr": 12,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 12,
+   "ecke": "N5",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "lebend",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "lebend",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K3",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [
+    "fuego"
+   ],
+   "appGegen": [
+    "gnugo",
+    "katago"
+   ],
+   "deltaKette": 19,
+   "schutz": "großes Auge"
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|57|304",
+   "nr": 12,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "P1",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "lebend",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "lebend",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K3",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [
+    "fuego"
+   ],
+   "appGegen": [
+    "gnugo",
+    "katago"
+   ],
+   "deltaKette": 8,
+   "schutz": "großes Auge"
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|11|336",
+   "nr": 13,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 13,
+   "ecke": "A5",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "lebend",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "lebend",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K3",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [
+    "fuego"
+   ],
+   "appGegen": [
+    "gnugo",
+    "katago"
+   ],
+   "deltaKette": 38,
+   "schutz": "großes Auge"
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|27|308",
+   "nr": 14,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 7,
+   "ecke": "K5",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "lebend",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "lebend",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K3",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [
+    "fuego"
+   ],
+   "appGegen": [
+    "gnugo",
+    "katago"
+   ],
+   "deltaKette": 13,
+   "schutz": "großes Auge"
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|27|308",
+   "nr": 14,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 4,
+   "ecke": "H3",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "lebend",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "lebend",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K3",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [
+    "fuego"
+   ],
+   "appGegen": [
+    "gnugo",
+    "katago"
+   ],
+   "deltaKette": 10,
+   "schutz": "großes Auge"
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|206|341",
+   "nr": 15,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 13,
+   "ecke": "Q12",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -15,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|206|341",
+   "nr": 15,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "T6",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -2,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|324|335",
+   "nr": 16,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 11,
+   "ecke": "E5",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {
+    "fuego": "keine Ergebnisdatei"
+   },
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "katago"
+   ],
+   "deltaKette": -14,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|324|335",
+   "nr": 16,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 3,
+   "ecke": "B2",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {
+    "fuego": "keine Ergebnisdatei"
+   },
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "katago"
+   ],
+   "deltaKette": -4,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "alte PWA|m1.jsonl.gz|324|335",
+   "nr": 16,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "D1",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": null,
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {
+    "fuego": "keine Ergebnisdatei"
+   },
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "katago"
+   ],
+   "deltaKette": -5,
+   "schutz": "zwei Augen"
+  }
+ ],
+ "vergleich": {
+  "A": {
+   "K1": {
+    "ketten": 0,
+    "steine": 0
+   },
+   "K2a": {
+    "ketten": 0,
+    "steine": 0
+   },
+   "K2b": {
+    "ketten": 11,
+    "steine": 67
+   },
+   "K3": {
+    "ketten": 16,
+    "steine": 98
+   },
+   "App gemischt": {
+    "ketten": 0,
+    "steine": 0
+   },
+   "kein Urteil": {
+    "ketten": 0,
+    "steine": 0
+   }
+  },
+  "B": {
+   "K1": {
+    "ketten": 0,
+    "steine": 0
+   },
+   "K2a": {
+    "ketten": 0,
+    "steine": 0
+   },
+   "K2b": {
+    "ketten": 10,
+    "steine": 39
+   },
+   "K3": {
+    "ketten": 1,
+    "steine": 12
+   },
+   "App gemischt": {
+    "ketten": 0,
+    "steine": 0
+   },
+   "kein Urteil": {
+    "ketten": 0,
+    "steine": 0
+   }
+  },
+  "folgt": {
+   "0": 21,
+   "1": 17
+  },
+  "programmzahl": {
+   "2": 3,
+   "3": 35
+  }
+ },
+ "wirkung": {
+  "spalte": "Δ_Kette gegenüber GNU Go, Lauf 1",
+  "quelle": "neu gerechnet mit der index.html von main, Methode wie in Lauf 1 der Zählvorschau-Untersuchung",
+  "jeKategorie": {
+   "K1": {
+    "n": 0,
+    "min": null,
+    "median": null,
+    "max": null,
+    "nullen": 0,
+    "positiv": 0,
+    "negativ": 0,
+    "summe": 0
+   },
+   "K2a": {
+    "n": 0,
+    "min": null,
+    "median": null,
+    "max": null,
+    "nullen": 0,
+    "positiv": 0,
+    "negativ": 0,
+    "summe": 0
+   },
+   "K2b": {
+    "n": 21,
+    "min": -32,
+    "median": -5,
+    "max": 31,
+    "nullen": 2,
+    "positiv": 5,
+    "negativ": 14,
+    "summe": -128
+   },
+   "K3": {
+    "n": 17,
+    "min": -40,
+    "median": 0,
+    "max": 38,
+    "nullen": 1,
+    "positiv": 8,
+    "negativ": 8,
+    "summe": 45
+   },
+   "App gemischt": {
+    "n": 0,
+    "min": null,
+    "median": null,
+    "max": null,
+    "nullen": 0,
+    "positiv": 0,
+    "negativ": 0,
+    "summe": 0
+   },
+   "kein Urteil": {
+    "n": 0,
+    "min": null,
+    "median": null,
+    "max": null,
+    "nullen": 0,
+    "positiv": 0,
+    "negativ": 0,
+    "summe": 0
+   }
+  },
+  "alle": {
+   "n": 38,
+   "min": -40,
+   "median": -2,
+   "max": 38,
+   "nullen": 3,
+   "positiv": 13,
+   "negativ": 22,
+   "summe": -83
+  },
+  "k2bNull": 2,
+  "k2bNichtNull": 19
+ },
+ "mechanismus": {
+  "kreuztabelle": {
+   "großes Auge": {
+    "K3": 11,
+    "K2b": 2
+   },
+   "Benson + zwei Augen + großes Auge": {
+    "K3": 1
+   },
+   "Typ B (App tot, kein Verband)": {
+    "K3": 1,
+    "K2b": 10
+   },
+   "zwei Augen": {
+    "K2b": 9
+   },
+   "zwei Augen + großes Auge": {
+    "K3": 4
+   }
+  },
+  "ohneVerband": 0
+ },
+ "maschinen": [
+  {
+   "nr": 0,
+   "modell": "AMD EPYC 7763 64-Core Processor",
+   "abbild": "20261129.29.1",
+   "runner": "GitHub Actions 1000010997"
+  },
+  {
+   "nr": 1,
+   "modell": "Intel(R) Xeon(R) 6975P-C",
+   "abbild": "20261129.29.1",
+   "runner": "GitHub Actions 1000011006"
+  },
+  {
+   "nr": 2,
+   "modell": "Intel(R) Xeon(R) 6975P-C",
+   "abbild": "20261129.29.1",
+   "runner": "GitHub Actions 1000011028"
+  },
+  {
+   "nr": 3,
+   "modell": "AMD EPYC 7763 64-Core Processor",
+   "abbild": "20261129.29.1",
+   "runner": "GitHub Actions 1000010998"
+  },
+  {
+   "nr": 4,
+   "modell": "AMD EPYC 9V74 80-Core Processor",
+   "abbild": "20261129.29.1",
+   "runner": "GitHub Actions 1000011029"
+  },
+  {
+   "nr": 5,
+   "modell": "Intel(R) Xeon(R) 6975P-C",
+   "abbild": "20261129.29.1",
+   "runner": "GitHub Actions 1000011017"
+  },
+  {
+   "nr": 6,
+   "modell": "Intel(R) Xeon(R) 6975P-C",
+   "abbild": "20261129.29.1",
+   "runner": "GitHub Actions 1000011022"
+  },
+  {
+   "nr": 7,
+   "modell": "Intel(R) Xeon(R) 6975P-C",
+   "abbild": "20261129.29.1",
+   "runner": "GitHub Actions 1000011018"
+  },
+  {
+   "nr": 8,
+   "modell": "Intel(R) Xeon(R) 6975P-C",
+   "abbild": "20261129.29.1",
+   "runner": "GitHub Actions 1000011008"
+  },
+  {
+   "nr": 9,
+   "modell": "Intel(R) Xeon(R) 6975P-C",
+   "abbild": "20261129.29.1",
+   "runner": "GitHub Actions 1000011020"
+  },
+  {
+   "nr": 10,
+   "modell": "Intel(R) Xeon(R) 6975P-C",
+   "abbild": "20261129.29.1",
+   "runner": "GitHub Actions 1000011007"
+  },
+  {
+   "nr": 11,
+   "modell": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "abbild": "20261129.29.1",
+   "runner": "GitHub Actions 1000011023"
+  },
+  {
+   "nr": 12,
+   "modell": "AMD EPYC 9V45 96-Core Processor",
+   "abbild": "20261129.29.1",
+   "runner": "GitHub Actions 1000011019"
+  },
+  {
+   "nr": 13,
+   "modell": "Intel(R) Xeon(R) 6975P-C",
+   "abbild": "20261129.29.1",
+   "runner": "GitHub Actions 1000011009"
+  },
+  {
+   "nr": 14,
+   "modell": "AMD EPYC 7763 64-Core Processor",
+   "abbild": "20261129.29.1",
+   "runner": "GitHub Actions 1000011021"
+  },
+  {
+   "nr": 15,
+   "modell": "AMD EPYC 7763 64-Core Processor",
+   "abbild": "20261129.29.1",
+   "runner": "GitHub Actions 1000011026"
+  },
+  {
+   "nr": 16,
+   "modell": "AMD EPYC 9V74 80-Core Processor",
+   "abbild": "20261129.29.1",
+   "runner": "GitHub Actions 1000011005"
+  }
+ ],
+ "pruefungen": {
+  "nr1": {
+   "ok": true,
+   "gruende": []
+  },
+  "programm": {
+   "fuego": {
+    "ok": true,
+    "gruende": []
+   },
+   "katago": {
+    "ok": true,
+    "gruende": []
+   }
+  },
+  "mech": {
+   "ok": true,
+   "gruende": []
+  },
+  "begleit": {
+   "ok": true,
+   "gruende": []
+  }
+ },
+ "teile": {
+  "Eingaben und Bretter": {
+   "gueltig": true,
+   "gruende": []
+  },
+  "Urteile Fuego": {
+   "gueltig": true,
+   "gruende": []
+  },
+  "Urteile KataGo": {
+   "gueltig": true,
+   "gruende": []
+  },
+  "Mechanismus": {
+   "gueltig": true,
+   "gruende": []
+  },
+  "Kategorien": {
+   "gueltig": true,
+   "gruende": []
+  },
+  "Wirkung": {
+   "gueltig": false,
+   "gruende": [
+    "alte PWA|m1.jsonl.gz|41|312: Stand mit der Tot-Liste von GNU Go -83.5 ≠ Referenzstand -54.5",
+    "alte PWA|m1.jsonl.gz|206|341: Stand mit der Tot-Liste von GNU Go 136.5 ≠ Referenzstand 139.5"
+   ]
+  }
+ },
+ "ungueltigeTeile": [
+  "Wirkung"
+ ],
+ "gueltig": false,
+ "auswahl": {
+  "stellungen": 17,
+  "schwelle": 5,
+  "typA": 27,
+  "typB": 11,
+  "ketten": 38,
+  "einheiten": [
+   {
+    "nr": 0,
+    "schluessel": "alte PWA|m1.jsonl.gz|214|325",
+    "kiFarbe": "S"
+   },
+   {
+    "nr": 1,
+    "schluessel": "alte PWA|m1.jsonl.gz|296|315",
+    "kiFarbe": "S"
+   },
+   {
+    "nr": 2,
+    "schluessel": "alte PWA|m1.jsonl.gz|41|312",
+    "kiFarbe": "W"
+   },
+   {
+    "nr": 3,
+    "schluessel": "alte PWA|m1.jsonl.gz|43|292",
+    "kiFarbe": "W"
+   },
+   {
+    "nr": 4,
+    "schluessel": "alte PWA|m1.jsonl.gz|339|314",
+    "kiFarbe": "W"
+   },
+   {
+    "nr": 5,
+    "schluessel": "GNU Go ohne Vorgabe|g-D.jsonl.gz|155|224",
+    "kiFarbe": "W"
+   },
+   {
+    "nr": 6,
+    "schluessel": "alte PWA|m1.jsonl.gz|223|308",
+    "kiFarbe": "W"
+   },
+   {
+    "nr": 7,
+    "schluessel": "GNU Go ohne Vorgabe|g-D.jsonl.gz|416|259",
+    "kiFarbe": "S"
+   },
+   {
+    "nr": 8,
+    "schluessel": "alte PWA|m1.jsonl.gz|261|332",
+    "kiFarbe": "W"
+   },
+   {
+    "nr": 9,
+    "schluessel": "alte PWA|m1.jsonl.gz|262|315",
+    "kiFarbe": "S"
+   },
+   {
+    "nr": 10,
+    "schluessel": "alte PWA|m1.jsonl.gz|80|293",
+    "kiFarbe": "S"
+   },
+   {
+    "nr": 11,
+    "schluessel": "alte PWA|m1.jsonl.gz|264|317",
+    "kiFarbe": "S"
+   },
+   {
+    "nr": 12,
+    "schluessel": "alte PWA|m1.jsonl.gz|57|304",
+    "kiFarbe": "W"
+   },
+   {
+    "nr": 13,
+    "schluessel": "alte PWA|m1.jsonl.gz|11|336",
+    "kiFarbe": "W"
+   },
+   {
+    "nr": 14,
+    "schluessel": "alte PWA|m1.jsonl.gz|27|308",
+    "kiFarbe": "W"
+   },
+   {
+    "nr": 15,
+    "schluessel": "alte PWA|m1.jsonl.gz|206|341",
+    "kiFarbe": "S"
+   },
+   {
+    "nr": 16,
+    "schluessel": "alte PWA|m1.jsonl.gz|324|335",
+    "kiFarbe": "S"
+   }
+  ]
+ },
+ "zusammenstellung": {
+  "ausweitung": {
+   "A": {
+    "ketten": 27,
+    "stellungen": 13,
+    "kat": {
+     "K3": {
+      "ketten": 16,
+      "stellungen": 8
+     },
+     "K2b": {
+      "ketten": 11,
+      "stellungen": 5
+     }
+    }
+   },
+   "B": {
+    "ketten": 11,
+    "stellungen": 6,
+    "kat": {
+     "K3": {
+      "ketten": 1,
+      "stellungen": 1
+     },
+     "K2b": {
+      "ketten": 10,
+      "stellungen": 5
+     }
+    }
+   }
+  },
+  "untersuchung": {
+   "A": {
+    "ketten": 71,
+    "stellungen": 18,
+    "kat": {
+     "K2b": {
+      "ketten": 71,
+      "stellungen": 18
+     }
+    }
+   },
+   "B": {
+    "ketten": 10,
+    "stellungen": 7,
+    "kat": {
+     "K2b": {
+      "ketten": 10,
+      "stellungen": 7
+     }
+    }
+   }
+  }
+ }
+}
