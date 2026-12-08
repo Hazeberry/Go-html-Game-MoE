@@ -152,8 +152,8 @@ trotzdem. Je Teil gilt:
 6. **Begleitfrage:** Die 5 Gruppen und die 2 D-Abweichungen kommen als eigener Teil in die Untersuchung; beide Fragen werden getrennt
    berichtet, damit nachvollziehbar bleibt, ob sich die frühere Gruppenzuordnung und die Abweichungen beim Punktestand jeweils
    erklären lassen.
-7. **Zusatzeinheiten aus Lauf 1:** getrennt und unverändert lassen. (Der Satz zu Nr. 7 war in der Mitteilung von Hazeberry nach „Für
-   `41“ abgeschnitten; hier gilt der Vorschlag aus dem Entwurf. Bitte vor dem Merge bestätigen.)
+7. **Zusatzeinheiten aus Lauf 1:** Für die Zusatzeinheiten 41|312 und 212|337 verweist der Bericht auf Lauf 1 und dessen Nachtrag. Beide
+   bleiben separat dokumentiert und gehen nicht in die Hauptsumme von 81 Ketten ein. (Ausdrücklich bestätigt von Hazeberry, 08.12.2026.)
 
 ## 10. Freigaben
 
@@ -210,8 +210,53 @@ nacheinander im selben Job. Danach ein Berichtsjob (`bericht`), der die Rohdaten
    verschieden einstufen; erwartet sind 5. (b) Die zwei Einheiten mit Abweichung von D: die Steine mit verschiedener Einstufung, Stand
    mit der Vorschau-Liste und mit der Liste der App; „erklärt“ heißt: Der Punktunterschied (KI-Sicht) ist gleich der Lücke D − Δ_ges aus
    Lauf 1. Weichen die Zahlen von Lauf 1 ab, ist der Teil ungültig. Zusätzlich je Einheit Steinzahl und Punktunterschied.
-8. **Zusatzeinheiten (§9 Nr. 7).** Nicht Teil; die Bestätigung des abgeschnittenen Satzes aus der Mitteilung steht weiter aus.
+8. **Zusatzeinheiten (§9 Nr. 7).** Nicht Teil; die Entscheidung ist von Hazeberry bestätigt (Wortlaut in §9 Nr. 7).
 9. **Gültigkeit je Teil (§6).** Teile: „Eingaben und Bretter“ (ganzer Lauf), „Urteile Fuego“, „Urteile KataGo“, „Kategorien und
    Wirkung“, „Mechanismus“, „Begleitfrage“. Der Bericht nennt den Zustand je Teil; ist einer ungültig, endet der Lauf mit Exit 1.
 
 **Noch nicht geschehen:** Rechenlauf. Das Go dafür ist getrennt.
+
+## 12. Nachtrag: Ergebnis Lauf 1 (08.12.2026)
+
+Lauf: [Run 48037413521](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/48037413521) (`todeserkennung-untersuchung.yml`, Lauf 1) auf `main` mit
+Commit `e0f9640124211cc81b68b5decfd1c144d5be0a63`, `index.html` mit SHA-256 `05a04a9a4041b1eea307c3bd7af4322eba44e96b4d0197a901ed38470d505ede`
+(dieselbe wie in Lauf 1 der Zählvorschau-Untersuchung). Veröffentlicht sind der **unveränderte** Laufbericht und die zugehörigen Rohdaten
+aus dem Ergebnisbranch `ergebnisse/todeserkennung-untersuchung-lauf1` (Kopf `e35824f324d6be95127d7bf347a03a672a72b884`) unter
+`docs/daten/todeserkennung-untersuchung/lauf1/`: `bericht.md`, `ergebnis.json`, `rohdaten.tar.gz` (Urteile von Fuego und KataGo je
+Stellung mit beiden Läufen, Maschinenprotokolle). Das Spiel ist unverändert; Umsetzung und Lauf stehen unter §11.
+
+**Gültigkeit.** Alle sechs Teile gültig (Eingaben und Bretter, Urteile Fuego, Urteile KataGo, Kategorien und Wirkung, Mechanismus,
+Begleitfrage); alle drei Eingabe-Prüfsummen gleich den festgelegten. Fuego und KataGo haben für alle 18 Stellungen ein belegtes Urteil,
+keine ungleichen Doppelläufe, die Ausfallschwelle kam nicht ins Spiel. KataGo-Jobs auf fünf CPU-Modellen (AMD EPYC 9V74 und 7763, Intel Xeon
+6975P-C und 6973P-C, Platinum 8573C).
+
+**Vergleich.** Alle 81 Ketten sind K2b: Typ A 71 Ketten (362 Steine), Typ B 10 Ketten (80 Steine). Bei jeder Kette sind GNU Go, Fuego
+und KataGo einig und die App steht allein gegen alle drei (Typ A: die Programme tot, die App lebend; Typ B: die Programme lebend, die
+App tot). K1, K2a und K3 kommen nicht vor; die App folgt bei keiner Kette einem Programm. Eine Uneinigkeit der Programme, bei der das
+Regelurteil offen bliebe, gibt es an diesen 81 Ketten nicht.
+
+**Wirkung** („Δ_Kette gegenüber GNU Go, Lauf 1“, aus Lauf 1 übernommen, nicht neu gerechnet). Da alle 81 Ketten in K2b liegen, ist die
+Verteilung die von Lauf 1: Minimum −47, Median 0, Maximum +33, Summe −138; 9 Ketten mit Δ = 0, 38 positiv, 34 negativ. Die 9 folgenlosen
+Ketten haben dieselbe Einstufung gegen alle drei Programme, ändern die angezeigte Zahl aber nicht.
+
+**Mechanismus** (beschreibend). Schutzgrund der Typ-A-Ketten: „zwei Augen“ 56, „Benson + zwei Augen + großes Auge“ 15; die 10
+Typ-B-Ketten haben keinen Verband. Programme, die der App bei einem Schutzgrund folgen, gibt es nicht.
+
+**Begleitfrage** (getrennt).
+- **(a) Die 5 Gruppen** in Ketten, die nicht Typ A sind: In 903|306 (2 Gruppen) und 179|366 (3 Gruppen) halten App und GNU Go die ganze
+  Kette für tot, die Vorschau führt sie als lebend; beide Einheiten haben die Vorschau-Variante „nur“.
+- **(b) Die 2 Abweichungen von D** sind genau diese beiden Einheiten (903|306: 54 gegen 52; 179|366: 64 gegen 62). Vorschau-Liste und
+  `toteSteineAmEnde` stufen dort 15 bzw. 39 Steine verschieden ein; der Punktunterschied von je 2 (KI-Sicht) ist gleich der Lücke
+  D − Δ_ges aus Lauf 1, die Lücken sind damit erklärt. In den übrigen 16 Einheiten ist die Variante „mit“ und der Unterschied 0.
+  Warum die Vorschau in den beiden Einheiten die Variante „nur“ nimmt, ist nicht untersucht.
+
+**Zusatzeinheiten.** Für 41|312 (A18) und 212|337 (S3–S4–T4 und T2) gilt der Nachtrag „Ergebnis Lauf 1“ in
+[`zaehlvorschau-todeserkennung-vorabfestlegung.md`](zaehlvorschau-todeserkennung-vorabfestlegung.md) §12 samt der lokalen Kontrolle der
+Endstellung 212|337. Beide bleiben separat dokumentiert und gehen nicht in die Hauptsumme von 81 Ketten ein (§9 Nr. 7). Der unveränderte
+Laufbericht dieser Untersuchung führt sie nicht auf; der Verweis steht in §9 Nr. 7 und hier.
+
+**Lesart.** Eine Aussage der Form „die Programme sind einig gegen die App“ beschreibt Übereinstimmung der Programme, nicht Richtigkeit.
+Das Ergebnis ist einheitlich (81 von 81 Ketten mit denselben drei Urteilen); es besagt, dass die Programme bei diesen Ausgangsurteilen
+übereinstimmen, nicht, dass die App falsch liegt. Zu beachten sind die Auslegungen aus §11 (Aufbau über die Belegung, Seite am Zug, KataGo
+nur Tot- und Seki-Liste), die schwache Suche von Fuego und die Archivstellungen. Eine Folge für Zählvorschau oder Todeserkennung braucht
+eine eigene Vorabfestlegung und ein Go; dieses Doc und dieser Nachtrag erteilen keines.
