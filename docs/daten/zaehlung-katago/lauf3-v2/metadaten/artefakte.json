@@ -1,0 +1,396 @@
+{
+ "alle_im_lauf": [
+  {
+   "id": 16082645059,
+   "name": "katago-b-4-2-2",
+   "created_at": "2026-12-07T16:33:59Z",
+   "expired": false
+  },
+  {
+   "id": 16082125621,
+   "name": "katago-b-4-1-1",
+   "created_at": "2026-12-07T16:32:26Z",
+   "expired": false
+  },
+  {
+   "id": 16081950019,
+   "name": "katago-b-4-1-2",
+   "created_at": "2026-12-07T16:26:36Z",
+   "expired": false
+  },
+  {
+   "id": 16081680713,
+   "name": "katago-b-4-0-2",
+   "created_at": "2026-12-07T16:25:23Z",
+   "expired": false
+  },
+  {
+   "id": 16081526083,
+   "name": "katago-b-4-0-1",
+   "created_at": "2026-12-07T16:30:15Z",
+   "expired": false
+  },
+  {
+   "id": 16081366484,
+   "name": "katago-b-4-3-1",
+   "created_at": "2026-12-07T16:30:37Z",
+   "expired": false
+  },
+  {
+   "id": 16081350628,
+   "name": "katago-b-5-3-2",
+   "created_at": "2026-12-07T16:21:08Z",
+   "expired": false
+  },
+  {
+   "id": 16081011133,
+   "name": "katago-b-5-1-2",
+   "created_at": "2026-12-07T16:21:22Z",
+   "expired": false
+  },
+  {
+   "id": 16080900626,
+   "name": "katago-b-5-0-1",
+   "created_at": "2026-12-07T16:22:17Z",
+   "expired": false
+  },
+  {
+   "id": 16080708580,
+   "name": "katago-b-4-3-2",
+   "created_at": "2026-12-07T16:30:32Z",
+   "expired": false
+  },
+  {
+   "id": 16080620320,
+   "name": "katago-a-13",
+   "created_at": "2026-12-07T16:14:31Z",
+   "expired": false
+  },
+  {
+   "id": 16080448563,
+   "name": "katago-b-4-2-1",
+   "created_at": "2026-12-07T16:35:09Z",
+   "expired": false
+  },
+  {
+   "id": 16080387014,
+   "name": "katago-b-5-2-1",
+   "created_at": "2026-12-07T16:20:24Z",
+   "expired": false
+  },
+  {
+   "id": 16080366302,
+   "name": "katago-a-2",
+   "created_at": "2026-12-07T16:20:27Z",
+   "expired": false
+  },
+  {
+   "id": 16080303095,
+   "name": "katago-b-5-1-1",
+   "created_at": "2026-12-07T16:22:22Z",
+   "expired": false
+  },
+  {
+   "id": 16080186338,
+   "name": "katago-a-4",
+   "created_at": "2026-12-07T16:15:33Z",
+   "expired": false
+  },
+  {
+   "id": 16080070806,
+   "name": "katago-b-5-0-2",
+   "created_at": "2026-12-07T16:15:30Z",
+   "expired": false
+  },
+  {
+   "id": 16079991275,
+   "name": "katago-a-5",
+   "created_at": "2026-12-07T16:17:41Z",
+   "expired": false
+  },
+  {
+   "id": 16079962432,
+   "name": "katago-a-11",
+   "created_at": "2026-12-07T16:17:00Z",
+   "expired": false
+  },
+  {
+   "id": 16079777013,
+   "name": "katago-a-0",
+   "created_at": "2026-12-07T16:14:38Z",
+   "expired": false
+  },
+  {
+   "id": 16079766091,
+   "name": "katago-a-9",
+   "created_at": "2026-12-07T16:15:26Z",
+   "expired": false
+  },
+  {
+   "id": 16079548883,
+   "name": "katago-a-8",
+   "created_at": "2026-12-07T16:14:43Z",
+   "expired": false
+  },
+  {
+   "id": 16079363516,
+   "name": "katago-a-12",
+   "created_at": "2026-12-07T16:15:40Z",
+   "expired": false
+  },
+  {
+   "id": 16079333748,
+   "name": "katago-a-7",
+   "created_at": "2026-12-07T16:13:24Z",
+   "expired": false
+  },
+  {
+   "id": 16078807572,
+   "name": "katago-a-1",
+   "created_at": "2026-12-07T16:14:31Z",
+   "expired": false
+  },
+  {
+   "id": 16078559726,
+   "name": "katago-b-5-2-2",
+   "created_at": "2026-12-07T16:21:08Z",
+   "expired": false
+  },
+  {
+   "id": 16078358992,
+   "name": "katago-a-10",
+   "created_at": "2026-12-07T16:14:43Z",
+   "expired": false
+  },
+  {
+   "id": 16078169829,
+   "name": "katago-a-6",
+   "created_at": "2026-12-07T16:15:34Z",
+   "expired": false
+  },
+  {
+   "id": 16077994906,
+   "name": "katago-a-3",
+   "created_at": "2026-12-07T16:15:07Z",
+   "expired": false
+  },
+  {
+   "id": 16077739406,
+   "name": "katago-b-5-3-1",
+   "created_at": "2026-12-07T16:15:33Z",
+   "expired": false
+  }
+ ],
+ "gesichert": [
+  {
+   "id": 16082645059,
+   "name": "katago-b-4-2-2",
+   "created_at": "2026-12-07T16:33:59Z",
+   "digest": "sha256:670267fe2074927dad8bb2fca38586c2443b1f87573ec36aa36a48a6bd6560c6",
+   "geprueft": true
+  },
+  {
+   "id": 16082125621,
+   "name": "katago-b-4-1-1",
+   "created_at": "2026-12-07T16:32:26Z",
+   "digest": "sha256:8e9647a6e72b279ebd29985f27ef76f2c3c26496b0011319b4278076222f3226",
+   "geprueft": true
+  },
+  {
+   "id": 16081950019,
+   "name": "katago-b-4-1-2",
+   "created_at": "2026-12-07T16:26:36Z",
+   "digest": "sha256:6de33e03dfa097b388e0802fefe2bc048f9573101f40c3eb09e04d9dfc6b294e",
+   "geprueft": true
+  },
+  {
+   "id": 16081680713,
+   "name": "katago-b-4-0-2",
+   "created_at": "2026-12-07T16:25:23Z",
+   "digest": "sha256:4457f3b3b80b8b7310f0335497d5ab7fe22bb32976cd3e0590d23cc78facdbee",
+   "geprueft": true
+  },
+  {
+   "id": 16081526083,
+   "name": "katago-b-4-0-1",
+   "created_at": "2026-12-07T16:30:15Z",
+   "digest": "sha256:485b4decc80e6a02efba538e9c5f7043616f601430b8b2f259f980cf973a635d",
+   "geprueft": true
+  },
+  {
+   "id": 16081366484,
+   "name": "katago-b-4-3-1",
+   "created_at": "2026-12-07T16:30:37Z",
+   "digest": "sha256:38b6bcda50d61ddff2fb071e1e06b13fb7412c51cfb357c54ee57a640be7e9b1",
+   "geprueft": true
+  },
+  {
+   "id": 16081350628,
+   "name": "katago-b-5-3-2",
+   "created_at": "2026-12-07T16:21:08Z",
+   "digest": "sha256:323b873d939305500434e3934072c412de8737c18619fa8350d480bb3164d1f7",
+   "geprueft": true
+  },
+  {
+   "id": 16081011133,
+   "name": "katago-b-5-1-2",
+   "created_at": "2026-12-07T16:21:22Z",
+   "digest": "sha256:be66bc7dd226febc2e5b50f1f1269db9476e7bbf581b41a95227196de31bfcbe",
+   "geprueft": true
+  },
+  {
+   "id": 16080900626,
+   "name": "katago-b-5-0-1",
+   "created_at": "2026-12-07T16:22:17Z",
+   "digest": "sha256:ada9ff97293ca95732cb001077202f0604daee86c4aec1e863730be80ed96f47",
+   "geprueft": true
+  },
+  {
+   "id": 16080708580,
+   "name": "katago-b-4-3-2",
+   "created_at": "2026-12-07T16:30:32Z",
+   "digest": "sha256:36f3d40ff27e8839db14fdfed80c5a2f013bb52f24b9465863566d7c86261132",
+   "geprueft": true
+  },
+  {
+   "id": 16080620320,
+   "name": "katago-a-13",
+   "created_at": "2026-12-07T16:14:31Z",
+   "digest": "sha256:7ca4f992e57071b8e7344f66e04f1bd4ba1956f342d8c5e124a99678a8cae688",
+   "geprueft": true
+  },
+  {
+   "id": 16080448563,
+   "name": "katago-b-4-2-1",
+   "created_at": "2026-12-07T16:35:09Z",
+   "digest": "sha256:3c2cf0f879a98dc56d681f9f7321ca6dfe8dc035c18adf149401a393150a642d",
+   "geprueft": true
+  },
+  {
+   "id": 16080387014,
+   "name": "katago-b-5-2-1",
+   "created_at": "2026-12-07T16:20:24Z",
+   "digest": "sha256:a1fe5f0356551c0cdca4d9d433dbfef0cf735ecde988d5b296110bef66d39596",
+   "geprueft": true
+  },
+  {
+   "id": 16080366302,
+   "name": "katago-a-2",
+   "created_at": "2026-12-07T16:20:27Z",
+   "digest": "sha256:0460a95b9a1ec35746d89c1703a14c48bcd3f494276c6bff05963d7015bf0d9f",
+   "geprueft": true
+  },
+  {
+   "id": 16080303095,
+   "name": "katago-b-5-1-1",
+   "created_at": "2026-12-07T16:22:22Z",
+   "digest": "sha256:38f626e77a3f12ff41b02678b530834ba6f5ebecbdf44b94aafc8851a38f720f",
+   "geprueft": true
+  },
+  {
+   "id": 16080186338,
+   "name": "katago-a-4",
+   "created_at": "2026-12-07T16:15:33Z",
+   "digest": "sha256:e11e33edb84cc8b7f3425aabddd89e4dadfbd9ecf0ee1133af2924537a809974",
+   "geprueft": true
+  },
+  {
+   "id": 16080070806,
+   "name": "katago-b-5-0-2",
+   "created_at": "2026-12-07T16:15:30Z",
+   "digest": "sha256:af24c8f9e937c8850d049eee2a39fd9a389f456bd406ca5d55fa10bf07d46626",
+   "geprueft": true
+  },
+  {
+   "id": 16079991275,
+   "name": "katago-a-5",
+   "created_at": "2026-12-07T16:17:41Z",
+   "digest": "sha256:ed6d8a91fef09abbc33d3258041559d0368791bb5a6181657a0837319933f936",
+   "geprueft": true
+  },
+  {
+   "id": 16079962432,
+   "name": "katago-a-11",
+   "created_at": "2026-12-07T16:17:00Z",
+   "digest": "sha256:4eff9486e76dee953b7081b7a8c08e6ce1c465ec6592784501bc1d86052442f5",
+   "geprueft": true
+  },
+  {
+   "id": 16079777013,
+   "name": "katago-a-0",
+   "created_at": "2026-12-07T16:14:38Z",
+   "digest": "sha256:6b2e41cbdfed58e432f054601ded501db4e2e921dde0bb63f1ad7d73a75cc088",
+   "geprueft": true
+  },
+  {
+   "id": 16079766091,
+   "name": "katago-a-9",
+   "created_at": "2026-12-07T16:15:26Z",
+   "digest": "sha256:413718290c616b27db9a74831f1576691ad7c48faab5ea7c34922a6740295a10",
+   "geprueft": true
+  },
+  {
+   "id": 16079548883,
+   "name": "katago-a-8",
+   "created_at": "2026-12-07T16:14:43Z",
+   "digest": "sha256:66b7f19fe8fb713d5538f2d8b0ff5c26351c5ce9d054e28041301db0bed94c26",
+   "geprueft": true
+  },
+  {
+   "id": 16079363516,
+   "name": "katago-a-12",
+   "created_at": "2026-12-07T16:15:40Z",
+   "digest": "sha256:941e008af2b347cf1508c271e329a302bdcdd765eef04d9545603e82da7cb69b",
+   "geprueft": true
+  },
+  {
+   "id": 16079333748,
+   "name": "katago-a-7",
+   "created_at": "2026-12-07T16:13:24Z",
+   "digest": "sha256:e722f8322451dc4115364e48caf67c974a488804c1548142115d90b7d3c7cd23",
+   "geprueft": true
+  },
+  {
+   "id": 16078807572,
+   "name": "katago-a-1",
+   "created_at": "2026-12-07T16:14:31Z",
+   "digest": "sha256:f0f25810a5e2c3b69c9bbf9065798498998b36b8665eba426753c1620a161dd8",
+   "geprueft": true
+  },
+  {
+   "id": 16078559726,
+   "name": "katago-b-5-2-2",
+   "created_at": "2026-12-07T16:21:08Z",
+   "digest": "sha256:8303d6e68cc6bb1eeb6811514fb6df312d181cca63bad70b3a84a0c936801f2a",
+   "geprueft": true
+  },
+  {
+   "id": 16078358992,
+   "name": "katago-a-10",
+   "created_at": "2026-12-07T16:14:43Z",
+   "digest": "sha256:da0339bba263e0c15b5a1fede7be97129b33c19a10985b81c2a94570544ef4b4",
+   "geprueft": true
+  },
+  {
+   "id": 16078169829,
+   "name": "katago-a-6",
+   "created_at": "2026-12-07T16:15:34Z",
+   "digest": "sha256:6912d8ad1c5a4c37ff04be1ff9e032a8d1d545c211568ca92d9679e820688df9",
+   "geprueft": true
+  },
+  {
+   "id": 16077994906,
+   "name": "katago-a-3",
+   "created_at": "2026-12-07T16:15:07Z",
+   "digest": "sha256:59145808b9c0ee52ea5b3b3e0419fe33bc9c65a3b5fb97544e812f98527ade28",
+   "geprueft": true
+  },
+  {
+   "id": 16077739406,
+   "name": "katago-b-5-3-1",
+   "created_at": "2026-12-07T16:15:33Z",
+   "digest": "sha256:a978c99143d17302800179eae3f2029592b47adaa333bb6f9cf16ad8f2814f03",
+   "geprueft": true
+  }
+ ]
+}
