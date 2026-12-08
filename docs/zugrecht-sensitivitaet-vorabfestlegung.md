@@ -4,8 +4,8 @@
 
 **Stand: 08.12.2026, vor jeder Umsetzung und Rechnung. Status: Entwurf, nicht umgesetzt, nicht gerechnet.**
 Hazeberry hat am 08.12.2026 das Go für diese Vorabfestlegung gegeben und das Thema „Zugrecht-Sensitivität“ gewählt. Dieses Doc enthält Vorgaben für die
-KI-Assistenten; Hazeberry liest es vor dem Merge. Der Merge ist kein Go für die Umsetzung und keines für die Rechnung. Punkte mit **Vorschlag** sind vor dem Merge
-zu entscheiden (§9). Ergebnisse kommen als Nachtrag darunter. Das Spiel bleibt unverändert.
+KI-Assistenten; Hazeberry liest es vor dem Merge. Der Merge ist kein Go für die Umsetzung und keines für die Rechnung. Die Entscheidungen vom
+08.12.2026 stehen in §9. Ergebnisse kommen als Nachtrag darunter. Das Spiel bleibt unverändert.
 
 ## 1. Anlass
 
@@ -52,12 +52,24 @@ des Programms stehen, sonst **lebend**.
 | **S-KI** | erst Schwarz, dann Weiß (wie die Ausweitung) | KI-Farbe am Zug | wie die Untersuchung |
 | **Z-KI-2** | Punktreihenfolge | KI-Farbe am Zug | zweiter Seed (Fuego + 1000, KataGo `todeserkennung-katago-<Nr>-s2`) |
 
-Gegenüberstellungen: **Z-KI gegen Z-Gegner** (nur das Zugrecht, Frage 1); **Z-KI gegen S-KI** (nur die Zugreihenfolge, Frage 2); **Z-KI gegen Z-KI-2** (nur der Seed, Frage 3). Zusätzlich
-jede Variante gegen die vorhandenen Urteile der Untersuchung (**Referenz A**, Punktreihenfolge, Zugrecht wie hinterlassen, nicht neu erhoben).
+**Was sich je Vergleich ändert (§9 Nr. 2).** Zugreihenfolge, Zugrecht und Seed sind die drei Faktoren; Referenz A ist die Untersuchung (Punktreihenfolge, Zugrecht wie der Aufbau es hinterlässt, nicht neu erhoben):
 
-**Kontrolle (§9 Nr. 4).** In den Stellungen, in denen die Befehlsfolge von **Z-KI** oder **Z-Gegner** (ohne angehängten Pass) gleich der der Untersuchung ist, müssen die Tot-Listen **gleich** der
-Referenz A sein (gleiche Seeds, gleiche Programme). Das belegt, dass der Aufbau und die Umgebung reproduzierbar sind; ein Unterschied dort ist Rauschen oder eine Veränderung der Umgebung und
-macht Vergleiche mit A unbrauchbar (§6 Nr. 3).
+| Vergleich | Setzreihenfolge | Zugrecht | Seed | Frage |
+| --- | --- | --- | --- | --- |
+| Z-KI gegen Z-Gegner | gleich | **ändert sich** | gleich | 1 (nur das Zugrecht) |
+| Z-KI gegen S-KI | **ändert sich** | gleich (KI am Zug) | gleich | 2 (nur die Setzreihenfolge) |
+| Z-KI gegen Z-KI-2 | gleich | gleich | **ändert sich** | 3 (nur der Seed, Rauschniveau) |
+| Referenz A gegen Z-KI | gleich | ändert sich nur in den Stellungen, in denen A nicht die KI am Zug hatte | gleich | Kontrolle und Zugrecht |
+| Referenz A gegen Z-Gegner | gleich | ändert sich nur in den Stellungen, in denen A nicht den Gegner am Zug hatte | gleich | Kontrolle und Zugrecht |
+| Referenz A gegen S-KI | **ändert sich** | ändert sich nur in den Stellungen, in denen A nicht die KI am Zug hatte | gleich | beides |
+| Referenz A gegen Z-KI-2 | gleich | ändert sich nur in den Stellungen, in denen A nicht die KI am Zug hatte | **ändert sich** | Zugrecht und Seed |
+
+Die Vergleiche mit Referenz A sind abgeleitet und nur dort eindeutig einem Faktor zuzuschreiben, wo die Kontrolle (unten) belegt, dass bei gleichem Aufbau nichts abweicht. Der Bericht nennt je Vergleich, welcher
+Faktor sich ändert, in dieser Form.
+
+**Kontrolle: Reproduktion der ursprünglichen Variante (§9 Nr. 4).** Nach dem Aufbau der Untersuchung ist in jeder Stellung entweder die KI oder der Gegner am Zug. Damit hat in **jeder** der 18 Stellungen genau eine der Varianten
+Z-KI (wenn die KI am Zug ist) oder Z-Gegner (sonst) **dieselbe Befehlsfolge wie die Untersuchung**, ohne angehängten Pass, mit denselben Seeds und denselben Programmen. Dort müssen die Tot-Listen und damit die **Kettenurteile je
+Programm und Stellung gleich dem Archiv** (Referenz A) sein. Eine Abweichung bereits bei gleichem Aufbau wird **gesondert und zuerst** ausgewiesen, bevor Änderungen einer anderen Variante einem Faktor zugeschrieben werden (§6 Nr. 3, §7).
 
 **Zugrecht je Programm (wie in der Ausweitung, §3 dort).** KataGo: „Next player“ aus `showboard` muss die vorgesehene Farbe sein. Fuego: Abfrage, wenn `showboard` eine Zugfarbe liefert, sonst der Nachweis
 über die bestätigten `play`-Befehle. Weicht es ab oder fehlt der Nachweis, fehlt das Urteil dieses Programms für die Stellung in dieser Variante (zählt zur Ausfallschwelle). Die Programme werden unabhängig beurteilt.
@@ -70,11 +82,13 @@ macht Vergleiche mit A unbrauchbar (§6 Nr. 3).
 
 ## 4. Begriffe
 
-- **Statuswechsel** einer Kette zwischen zwei Varianten oder zwischen einer Variante und Referenz A: Das Programm stuft sie in der einen tot, in der anderen lebend ein. Je Programm und Gegenüberstellung wird die
-  **Zahl der Ketten mit Statuswechsel** (von 81) und die Liste berichtet; zusätzlich je Stellung die Zahl der Steine, die in der Tot-Liste anders stehen (beschreibend, damit auch Änderungen unterhalb der Kette sichtbar sind).
+- **Statuswechsel** einer Kette zwischen zwei Varianten (oder einer Variante und Referenz A): Das Programm stuft sie in der einen tot, in der anderen lebend ein. Die Auswertung ist **gepaart** (dieselbe Kette in beiden Bedingungen).
+  Je Programm und Vergleich werden berichtet (§9 Nr. 3): die **Zahl der Ketten** mit Statuswechsel und die **Zahl der Stellungen** mit mindestens einem Statuswechsel (mehrere Ketten können zur selben Stellung gehören), jeweils mit
+  **Richtung** (tot → lebend und lebend → tot, von der ersten zur zweiten Variante in der Schreibweise des Vergleichs) und **Nenner** (Ketten und Stellungen mit belegtem Urteil auf beiden Seiten, von 81 und 18). Dazu je Stellung die Zahl
+  der Steine, die in der Tot-Liste anders stehen (beschreibend, damit auch Änderungen unterhalb der Kette sichtbar sind).
 - **Kategorien** K1, K2a, K2b, K3 wie in der Untersuchung (§4 dort); **Einstufungswechsel**: eine Kette hat in zwei Varianten verschiedene Kategorie.
-- **Rauschniveau**: die Zahl der Statuswechsel zwischen Z-KI und Z-KI-2. Ein Faktor „wirkt“ in diesem Doc nicht ab einer Schwelle; berichtet werden die Zahlen nebeneinander, die Lesart nennt, ob sie über dem Rauschniveau liegen
-  (ohne Test, beschreibend).
+- **Rauschniveau**: die Zahlen des Vergleichs Z-KI gegen Z-KI-2 (anderer Seed, sonst gleiche Bedingung). Stimmen beide Wiederholungen überein (null Statuswechsel), belegt das die Reproduzierbarkeit **in diesem Versuch**, nicht allgemein.
+  Ein Faktor „wirkt“ in diesem Doc nicht ab einer Schwelle; die Zahlen stehen nebeneinander und die Lesart nennt, ob sie über dem Rauschniveau liegen (ohne Test, beschreibend).
 
 ## 5. Ablauf
 
@@ -88,22 +102,24 @@ macht Vergleiche mit A unbrauchbar (§6 Nr. 3).
 
 Je Teil nur gültig oder KEIN URTEIL mit Grund; ist ein Teil ungültig, endet der Lauf mit Exit 1, der Bericht entsteht trotzdem.
 1. **Eingaben und Bretter (ganzer Lauf):** Prüfsumme falsch; ein Brett eines Programms nicht Stein für Stein gleich der Stufe-C-Belegung; die 18 Stellungen und 81 Ketten der Untersuchung nicht gefunden.
-2. **Doppelläufe und Ausfallschwelle (je Programm und Variante):** Gezählt wird je unterschiedliche Stellung; Stellungen ohne belegtes Urteil (ungleiche Doppelläufe, technischer Ausfall, fehlende Datei,
-   nicht verlässliches Zugrecht) verlieren das Urteil des Programms in dieser Variante. Mehr als ein Viertel der 18 Stellungen (ab 5) lässt das Programm in dieser Variante entfallen; Gegenüberstellungen mit
-   dieser Variante erhalten für dieses Programm KEIN URTEIL, die übrigen bleiben gültig. Ein fehlendes Urteil macht die betroffene Kette in der Gegenüberstellung zu „kein Vergleich“ (nicht zu Wechsel oder Nicht-Wechsel).
-3. **Kontrolle (je Programm):** Ist eine Tot-Liste in einer Stellung mit gleicher Befehlsfolge **nicht** gleich Referenz A, erhält die **Kontrolle** dieses Programms KEIN URTEIL; dann gibt es für dieses Programm kein
-   Urteil über Vergleiche mit Referenz A (Vergleiche der neuen Varianten untereinander bleiben gültig, im Bericht mit dem Vermerk, dass die Reproduktion nicht belegt ist).
+2. **Doppelläufe und Ausfallschwelle (je Programm und Variante, §9 Nr. 5):** Gezählt wird je unterschiedliche Stellung; Stellungen ohne belegtes Urteil (ungleiche Doppelläufe, technischer Ausfall, fehlende Datei,
+   nicht verlässliches Zugrecht) verlieren das Urteil des Programms in dieser Variante. **Unterhalb der Schwelle** (weniger als 5 von 18) zählen für jeden Vergleich nur Stellungen mit belegtem Urteil auf **beiden** Seiten; der Nenner
+   steht dabei. **Ab der Schwelle** (5 von 18) entfällt diese Kombination aus Programm und Variante: Die Vergleiche, die genau sie benötigen, erhalten für dieses Programm KEIN URTEIL, die übrigen bleiben gültig. Der Bericht
+   zeigt je Vergleich und Programm den Zustand und den Nenner, damit erkennbar bleibt, welche Aussagen die Daten noch tragen.
+3. **Kontrolle (Befund, kein Abbruch):** Die Abweichungen der Kontrolle (Kettenurteil bei gleicher Befehlsfolge nicht gleich dem Archiv) werden **gesondert und vor den Vergleichen** ausgewiesen, je Programm und Stellung. Die Vergleiche dieser
+   Stellung für dieses Programm sind dann **nicht einem Faktor zuschreibbar** und werden getrennt gezählt (nicht in den Statuswechseln des Faktors). Die Kontrolle ist damit Ergebnis, nicht Gültigkeit; ist sie in einer Stellung
+   nicht durchführbar (fehlendes Urteil in der Referenz-Variante), steht das ebenfalls dort.
 4. **Einstufung (eigener Teil):** hängt an Nr. 1 und an den beteiligten Programmurteilen; nach Ausschluss eines Programms wird jede Kette anhand der verbleibenden belegten Einzelurteile nach §4 der Untersuchung eingestuft.
 
 ## 7. Bericht und Lesart
 
 - **Urteile:** je Programm und Variante Zahl der Stellungen mit belegtem Urteil; fehlende mit Grund; Zugrecht je Stellung (Beleg, Farbe).
-- **Gegenüberstellungen:** je Programm Zahl der Ketten mit Statuswechsel (von 81) für Z-KI/Z-Gegner (Zugrecht), Z-KI/S-KI (Reihenfolge), Z-KI/Z-KI-2 (Seed, Rauschniveau) und jede Variante gegen Referenz A; Liste der Wechsel mit Stellung und
-  Kette; Steinunterschiede je Stellung; Einstufungswechsel.
-- **Kontrolle:** Stellungen mit gleicher Befehlsfolge und ihr Ergebnis.
-- **Lesart:** Statuswechsel zeigen, dass das Ausgangsurteil eines Programms vom Aufbau abhängt; sie sagen nicht, welcher Aufbau „richtig“ ist, und nichts über das Spiel. Liegen die Wechsel von Zugrecht oder Reihenfolge
-  nicht über dem Rauschniveau, gibt es keine Anzeichen für einen Einfluss (kein Beweis der Abwesenheit, nur 18 Stellungen). Liegen sie darüber, sind Vergleiche zwischen Auswahlen mit verschiedenem Aufbau (81 gegen 38 Ketten) nur mit
-  diesem Vorbehalt zu lesen. Ob ein Statuswechsel das Regelurteil berührt, ist nicht Gegenstand.
+- **Kontrolle zuerst:** je Programm und Stellung, ob das Kettenurteil bei gleicher Befehlsfolge gleich dem Archiv ist; Abweichungen gesondert.
+- **Vergleiche:** je Programm und Vergleich (Tabelle in §3) die Zahl der Ketten und der Stellungen mit Statuswechsel, Richtung, Nenner (Ketten und Stellungen mit belegtem Urteil auf beiden Seiten), Liste der Wechsel mit Stellung und
+  Kette, Steinunterschiede je Stellung, Einstufungswechsel; dazu, welcher Faktor sich ändert (nur die Setzreihenfolge, nur das Zugrecht, nur der Seed, beides). Je Vergleich und Programm der Zustand (gültig oder KEIN URTEIL mit Grund).
+- **Lesart:** Statuswechsel zeigen, dass das Ausgangsurteil eines Programms vom Aufbau abhängt; sie sagen nicht, welcher Aufbau „richtig“ ist, und nichts über das Spiel. Liegen die Wechsel von Zugrecht oder Reihenfolge nicht über
+  dem Rauschniveau, gibt es keine Anzeichen für einen Einfluss (kein Beweis der Abwesenheit, nur 18 Stellungen). Liegen sie darüber, sind Vergleiche zwischen Auswahlen mit verschiedenem Aufbau (81 gegen 38 Ketten) nur mit diesem Vorbehalt
+  zu lesen. Ob ein Statuswechsel das Regelurteil berührt, ist nicht Gegenstand.
 
 ## 8. Grenzen
 
@@ -112,15 +128,19 @@ Je Teil nur gültig oder KEIN URTEIL mit Grund; ist ein Teil ungültig, endet de
 - Zwei Läufe je Variante belegen Reproduzierbarkeit innerhalb eines Jobs, nicht über Maschinen hinweg (in Lauf 3 der KataGo-Messung trat je beobachteter Maschinenvariante genau eine Zugfolge auf, die Ursache blieb offen); die Seed-Kontrolle fängt das nur teilweise auf.
 - „Gegner am Zug“ ist keine Stellung der Praxis (die KI wäre nach einem Zug des Gegners dran); sie dient nur als Gegenprobe zum Zugrecht.
 
-## 9. Vor dem Merge zu entscheiden
+## 9. Entscheidungen (Hazeberry, 08.12.2026)
 
-1. **Umfang (Vorschlag: die 81 Ketten der 18 V-Stellungen).** Alternative: zusätzlich die 38 Ketten außerhalb von V (17 Stellungen), dort mindestens die Zugreihenfolge-Variante (S-KI gegen Z-KI); mehr Jobs, Herkunft gemischt.
-2. **Varianten (Vorschlag: Z-KI, Z-Gegner, S-KI, Z-KI-2).** Alternative: ohne Z-KI-2 (dann keine Aussage über Rauschen, der Abstand zu Null bliebe allein maßgeblich), oder ohne Z-Gegner (dann nur Reihenfolge und Seed).
-3. **Vergleichsmaß (Vorschlag: Zahl der Ketten mit Statuswechsel, Liste und Steinunterschied, beschreibend, ohne Schwelle und ohne Test).** Alternative: zusätzlich ein exakter Vorzeichentest der Wechsel gegen das Rauschniveau (bei 18 Stellungen schwach).
-4. **Kontrolle (Vorschlag: Reproduktion gegen Referenz A in Stellungen mit gleicher Befehlsfolge, bei Abweichung KEIN URTEIL für den Vergleich mit A).** Alternative: ohne Kontrolle.
-5. **Ausfallschwelle (Vorschlag: ab 5 von 18 je Programm und Variante, Gegenüberstellungen mit dieser Variante entfallen für das Programm).** Alternative: wie die Untersuchung, das Programm entfällt für den ganzen Lauf.
+1. **Umfang:** nur die 81 Ketten in den 18 ursprünglichen Stellungen. Die offene Frage ist, ob deren Einstufung vom Aufbau oder vom Zugrecht abhängt; dieselben Bretter unter mehreren Bedingungen zu vergleichen beantwortet sie direkt.
+2. **Varianten:** alle vier (Z-KI, Z-Gegner, S-KI, Z-KI-2). Z-Gegner ermöglicht den Zugrechtsvergleich; Z-KI-2 zeigt, ob sich ein Urteil schon bei der Wiederholung derselben Bedingung ändert. Für jeden Vergleich steht im Entwurf, ob sich nur die
+   Setzreihenfolge, nur das Zugrecht oder beides ändert (§3).
+3. **Auswertung:** beschreibend und gepaart. Je Vergleich die Zahl der Ketten und der Stellungen mit geändertem Urteil, dazu Richtung und Nenner; mehrere betroffene Ketten können zur selben Stellung gehören. Bei 18 Stellungen wird auf den
+   Vorzeichentest verzichtet.
+4. **Kontrolle:** Reproduktion der ursprünglichen Variante. Je Programm und Stellung das Kettenurteil mit dem Archiv vergleichen. Eine Abweichung bereits bei gleichem Aufbau wird gesondert ausgewiesen, bevor Änderungen einer anderen Variante
+   zugeschrieben werden.
+5. **Ausfallschwelle:** ab fünf von 18 Stellungen je Programm und Variante. Unterhalb der Schwelle zählen für jeden Vergleich nur Stellungen mit belegtem Urteil auf beiden Seiten. Ab der Schwelle entfallen die Vergleiche, die genau diese
+   Kombination aus Programm und Variante benötigen. So bleibt erkennbar, welche Aussagen die Daten noch tragen.
 
 ## 10. Freigaben
 
-Dieses Doc enthält Vorgaben für die KI-Assistenten; Hazeberry liest es vor dem Merge. Das Go (08.12.2026) gilt für die Vorabfestlegung. Es erteilt kein Go für die Umsetzung (Werkzeug, Tests, Workflow), keines für die Rechnung in GitHub
+Dieses Doc enthält Vorgaben für die KI-Assistenten; Hazeberry liest es vor dem Merge. Das Go (08.12.2026) gilt für die Vorabfestlegung (Entwurf). Es erteilt kein Go für die Umsetzung (Werkzeug, Tests, Workflow), keines für die Rechnung in GitHub
 Actions und keines für eine Änderung an Zählvorschau, Todeserkennung oder Spiel.
