@@ -73,22 +73,22 @@ function zugrechtAusLog(log) {
 }
 
 /* ── Programme: ein Ausgangsurteil je Stellung, Doppellauf ──────────── */
-async function fuegoLauf(pfad, seed, brettText, kiFarbe = null) {
+async function fuegoLauf(pfad, seed, brettText, kiFarbe = null, vorgabe = null) {
   const prog = Z.gtpRoh(pfad, ['--nobook', '--quiet']), log = [], erg = {};
   const q = async b => { const a = await prog.frage(b); log.push({befehl: b, antwort: a.roh}); if (!a.ok) throw new Error(`„${b}“: ${String(a.roh).slice(0, 120)}`); return a.roh; };
   try {
-    const aufbau = aufbauBefehle(brettText, kiFarbe);
+    const aufbau = vorgabe || aufbauBefehle(brettText, kiFarbe);   /* vorgabe: Aufbau mit eigener Setzreihenfolge und Zugrecht (zugrecht-sensitivitaet) */
     for (const b of [...R.KOPF(seed), ...aufbau.befehle]) await q(b);
     const b = brettAus(brettText);
     for (const [farbe, f] of [['black', 1], ['white', 2]]) {
       const bei = Z.punkte(await q('list_stones ' + farbe));
       for (let i = 0; i < N; i++) if ((b[i] === f) !== bei.has(i)) { erg.brettAbweichung = true; throw new Error(`Brett nach dem Aufbau weicht bei ${zuGtp(i)} ab`); }
     }
-    if (kiFarbe) {
+    if (aufbau.soll) {
       /* Zugrecht: direkte Abfrage, wenn Fuego sie liefert (showboard), sonst Nachweis über den Aufbau */
       const sb = await prog.frage('showboard'); log.push({befehl: 'showboard', antwort: sb.roh});
       const direkt = sb.ok ? naechsterSpielerAus(sb.roh) : null, ist = direkt || zugrechtAusLog(log.filter(l => l.befehl !== 'showboard'));
-      erg.zugrecht = {soll: kiFarbe, beleg: direkt ? 'showboard' : 'Aufbau', ist, pass: aufbau.pass, ok: ist === kiFarbe};
+      erg.zugrecht = {soll: aufbau.soll, beleg: direkt ? 'showboard' : 'Aufbau', ist, pass: aufbau.pass, ok: ist === aufbau.soll};
       if (!erg.zugrecht.ok) erg.zugrechtFehlt = true;
     }
     erg.tot = sortiert(Z.punkte(await q('final_status_list dead')));
@@ -96,17 +96,17 @@ async function fuegoLauf(pfad, seed, brettText, kiFarbe = null) {
   erg.log = log;
   return erg;
 }
-async function kataLauf(pfad, modell, konfig, seed, brettText, kiFarbe = null) {
+async function kataLauf(pfad, modell, konfig, seed, brettText, kiFarbe = null, vorgabe = null) {
   const prog = Z.gtpRoh(pfad, ['gtp', '-model', modell, '-config', konfig, '-override-config', `nnRandSeed=${seed},searchRandSeed=${seed}`]), log = [], erg = {};
   const q = async b => { const a = await prog.frage(b); log.push({befehl: b, antwort: a.roh}); if (!a.ok) throw new Error(`„${b}“: ${String(a.roh).slice(0, 120)}`); return a.roh; };
   try {
-    const aufbau = aufbauBefehle(brettText, kiFarbe);
+    const aufbau = vorgabe || aufbauBefehle(brettText, kiFarbe);
     for (const b of ['boardsize 19', 'clear_board', 'komi ' + KOMI, ...aufbau.befehle]) await q(b);
     const soll = brettAus(brettText), sbRoh = await q('showboard'), ist = K.brettAusShowboard(sbRoh);
     for (let i = 0; i < N; i++) if (ist[i] !== soll[i]) { erg.brettAbweichung = true; throw new Error(`Brett nach dem Aufbau weicht bei ${zuGtp(i)} ab`); }
-    if (kiFarbe) {
+    if (aufbau.soll) {
       const ns = naechsterSpielerAus(sbRoh);
-      erg.zugrecht = {soll: kiFarbe, beleg: 'showboard', ist: ns, pass: aufbau.pass, ok: ns === kiFarbe};
+      erg.zugrecht = {soll: aufbau.soll, beleg: 'showboard', ist: ns, pass: aufbau.pass, ok: ns === aufbau.soll};
       if (!erg.zugrecht.ok) erg.zugrechtFehlt = true;
     }
     erg.tot = sortiert(Z.punkte(await q('final_status_list dead')));
