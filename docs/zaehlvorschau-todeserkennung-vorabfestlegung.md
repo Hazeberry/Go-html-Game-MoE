@@ -169,3 +169,44 @@ Kette mit nur einem Urteil kann nicht „Programme uneinig“ (K3) sein (§4). D
 Dieses Doc enthält Vorgaben für die KI-Assistenten; Hazeberry liest es vor dem Merge. Das Go (08.12.2026) gilt für die
 Vorabfestlegung, also den Untersuchungsplan; über die Rechnung und über eine mögliche Änderung am Spiel wird getrennt entschieden. Es erteilt kein Go für Umsetzung (Werkzeug,
 Tests, Workflow), keines für die Rechnung in GitHub Actions und keines für eine Änderung an Zählvorschau, Todeserkennung oder Spiel.
+
+## 11. Nachtrag: Umsetzung (08.12.2026)
+
+Hazeberry hat am 08.12.2026 das Go für die Umsetzung gegeben (Werkzeug, Tests, Workflow), nach dem Merge von #469. Das Go für den
+Rechenlauf ist **getrennt** und gilt erst, wenn die Umsetzung geprüft, die CI grün und der Stand auf `main` gemergt ist; dann ist
+keine weitere Rückfrage nötig. Umgesetzt, nicht gerechnet. Das Spiel (`index.html`) ist unverändert.
+
+**Dateien.** Werkzeug `auswertung/zaehlvorschau-todeserkennung/lauf.js`, Workflow `.github/workflows/zaehlvorschau-todeserkennung.yml`,
+Tests `tests/zaehlvorschau-todeserkennung.js` (17 Tests, an künstlichen Stellungen; in `tests/run.js` und `tests/README.md`).
+
+**Ablauf des Workflows.** Nur von `main` aus startbar. Zu Beginn werden der **vollständige Commit** (muss der Kopf von `origin/main`
+sein) und die **SHA-256 der `index.html`** festgehalten und in die Zusammenfassung geschrieben; der Lauf benutzt genau diese Datei,
+am Ende wird erneut geprüft, dass sie unverändert ist und der Bericht dieselbe SHA-256 nennt. Eingaben (Stufe-C-Rohdaten, Rohdaten
+von Fuego und KataGo) kommen aus dem Repository und werden gegen die Prüfsummen aus §3 geprüft. Ergebnisse: Branch
+`ergebnisse/zaehlvorschau-todeserkennung-lauf<N>`, Verzeichnis `docs/daten/zaehlvorschau-todeserkennung/lauf<N>/` (`ergebnis.json`,
+`bericht.md`). Ist ein Teil ungültig, wird der Job nach dem Sichern rot.
+
+**Wie die Festlegungen umgesetzt sind** (wo etwas auszulegen war, steht es hier):
+1. **Einheit und Zuordnung.** Ketten Typ A/B wie in `mechanismus.js` (Typ A: GNU Go ganz tot, App lebend; Typ B umgekehrt; teilweise
+   abweichende Ketten werden als „gemischt“ gezählt). Die Gruppen werden wie in `passregel-vorsprung.js` gebildet (Vorschau-Variante
+   „mit“ oder „nur“ gegen die Tot-Liste von GNU Go) und je Richtung getrennt den Ketten zugeordnet; der Bericht schlüsselt auf,
+   welche Gruppen deckungsgleich mit einer Kette sind und warum die übrigen es nicht sind.
+2. **Reproduktion (§6 Nr. 2).** Verglichen wird je Stellung mit `mech.json` (Farbe, Größe und Eckpunkt jeder Kette, V), dazu die
+   Summen aus §6. `mech.json` ist als fünfte Eingabe mit SHA-256 `3ae6535320f151254d1a2d5b3986a41e9a6d4616cc08e31d5ae25a1b32405e78`
+   festgelegt. Gemischte Ketten, die es in `mech.json` nicht gibt, gelten als Abweichung.
+3. **Engine-Urteile (§3).** Fuego: Ausgangsurteil Z0 des ersten Seeds (`tot0`); KataGo: Tot-Liste des Laufs 7, nur wenn beide
+   Durchläufe gleich sind. Ein Urteil zählt nur bei gleicher Partie, gleichem Zeitpunkt und Stein für Stein gleichem Brett. Eine
+   Kette ist „tot“, wenn alle Steine in der Liste stehen, sonst „lebend“ (§4). Zusätzlich gilt §6 Nr. 1 für diese Daten: ist eines
+   ihrer Bretter ungleich der Belegung der Stufe-C-Daten, erhält der ganze Lauf kein Urteil. Ein kurzer Funktionstest vor der
+   Rechnung: alle 14 Bretter von Fuego und von KataGo sind gleich den Stufe-C-Brettern.
+4. **`ergebnis.json` der Punktklassen (§3).** Wird nur auf die Prüfsumme geprüft, nicht gelesen: Die Rohdaten der Programme tragen
+   ihre Bretter selbst.
+5. **Maß (§5).** Schwarzvorsprung ist `zaehlbestandteile(...).flaeche.stand` (Fläche, Komi 7,5) mit der jeweiligen Tot-Liste. Δ_ges,
+   Δ_Kette und die Zusatztabelle nutzen das Vorzeichen aus §5. Die Kontrolle gegen D rechnet die Zählvorschau der verwendeten
+   `index.html` neu und stellt Δ_ges (aus Sicht der KI) neben D; Abweichungen und die Summe (früher 1135) stehen im Bericht und machen den
+   Lauf nicht ungültig. Vorzeichenwechsel: Schwarzvorsprung < 0 gegen ≥ 0, Komi 7,5 benannt.
+6. **Gültigkeit je Teil (§6).** Nr. 1: ganzer Lauf. Nr. 2: F1, F2, F3. Nr. 3: nur F3. Nr. 4: nur die betroffene Zusatzeinheit. Die
+   Zusatzeinheiten hängen nicht an Nr. 2; ihre Spalte „in der Auswahl“ beruht aber auf den Ketten und ist bei verletzter Nr. 2 mit
+   Vorsicht zu lesen. Der Bericht nennt den Zustand je Teil.
+
+**Noch nicht geschehen:** Rechenlauf. Das Go dafür ist an die Bedingungen oben geknüpft.

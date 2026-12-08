@@ -1,0 +1,102 @@
+# Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+name: Zählvorschau – Todeserkennung und Auswirkung
+run-name: Zählvorschau Todeserkennung
+
+# Manueller Lauf aus docs/zaehlvorschau-todeserkennung-vorabfestlegung.md: Status der App (`toteSteineAmEnde`) je Kette der
+# 18 V-Einheiten gegen die vorhandenen Engine-Urteile, und Δ in ganzen Punkten (Fläche), wenn nur die Tot-Liste wechselt.
+# Reine Rechnung auf Archivdaten, kein GNU Go, keine Partie, keine Änderung am Spiel. Ein Job; Ergebnisse auf
+# ergebnisse/zaehlvorschau-todeserkennung-lauf<N>. Zu Beginn werden Commit und SHA-256 der `index.html` von `main` festgehalten
+# und der Lauf benutzt diesen Stand durchgehend. Ist ein Teil ungültig (KEIN URTEIL), wird der Job nach dem Sichern rot.
+# Start nur nach Hazeberrys Go.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: zaehlvorschau-todeserkennung
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  rechnen:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Stand von main festhalten
+        id: stand
+        run: |
+          set -euo pipefail
+          git fetch -q origin main
+          commit=$(git rev-parse HEAD)
+          if [ "$commit" != "$(git rev-parse origin/main)" ]; then
+            echo "::error::Der Checkout ist nicht der Kopf von main (HEAD $commit)"; exit 1
+          fi
+          sha=$(sha256sum index.html | cut -d' ' -f1)
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "index.html von main: Commit \`$commit\`, SHA-256 \`$sha\`" >> "$GITHUB_STEP_SUMMARY"
+      - name: Eingaben entpacken
+        run: |
+          set -euo pipefail
+          arbeit="$RUNNER_TEMP/todeserkennung"
+          mkdir -p "$arbeit/stufe-c" "$arbeit/fuego" "$arbeit/katago"
+          unzip -q docs/daten/passregel-vergleich/stufe-c-42331033107/bericht.zip -d "$arbeit/stufe-c"
+          tar -xzf docs/daten/zaehlung-regelurteil/lauf1/rohdaten.tar.gz -C "$arbeit/fuego"
+          tar -xzf docs/daten/zaehlung-katago/lauf7/rohdaten.tar.gz -C "$arbeit/katago"
+      - name: Rechnung und Bericht
+        id: bericht
+        env:
+          COMMIT: ${{ steps.stand.outputs.commit }}
+        run: |
+          status=0
+          arbeit="$RUNNER_TEMP/todeserkennung"
+          mkdir -p ergebnisse
+          node auswertung/zaehlvorschau-todeserkennung/lauf.js \
+            --html index.html --commit "$COMMIT" \
+            --zip docs/daten/passregel-vergleich/stufe-c-42331033107/bericht.zip --daten "$arbeit/stufe-c" \
+            --fuego-tar docs/daten/zaehlung-regelurteil/lauf1/rohdaten.tar.gz --fuego "$arbeit/fuego" \
+            --katago-tar docs/daten/zaehlung-katago/lauf7/rohdaten.tar.gz --katago "$arbeit/katago" \
+            --punkte docs/daten/zaehlung-punkte/lauf1/ergebnis.json \
+            --mech docs/daten/zaehlung-mechanismus/mech.json --aus ergebnisse || status=$?
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+      - name: Stand der index.html unverändert
+        env:
+          SHA: ${{ steps.stand.outputs.sha }}
+        run: |
+          set -euo pipefail
+          ist=$(sha256sum index.html | cut -d' ' -f1)
+          [ "$ist" = "$SHA" ] || { echo "::error::index.html hat sich im Lauf verändert"; exit 1; }
+          gemeldet=$(jq -r .kopf.htmlSha256 ergebnisse/ergebnis.json)
+          [ "$gemeldet" = "$SHA" ] || { echo "::error::Der Bericht nennt eine andere SHA-256 ($gemeldet)"; exit 1; }
+      - name: Ergebnisbranch
+        env:
+          LAUF: ${{ github.run_number }}
+          LAUF_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          zweig="ergebnisse/zaehlvorschau-todeserkennung-lauf${LAUF}"
+          ziel="docs/daten/zaehlvorschau-todeserkennung/lauf${LAUF}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$zweig"
+          mkdir -p "$ziel"
+          cp -r ergebnisse/. "$ziel/"
+          git add "$ziel"
+          git commit -q -m "Zählvorschau Todeserkennung: Ergebnisse von Lauf ${LAUF}" \
+                     -m "Workflow-Lauf ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${LAUF_ID}"
+          git push origin "$zweig"
+          echo "Ergebnisse auf Branch \`$zweig\` unter \`$ziel\`" >> "$GITHUB_STEP_SUMMARY"
+          [ -f ergebnisse/bericht.md ] && cat ergebnisse/bericht.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Gültigkeit
+        env:
+          STATUS: ${{ steps.bericht.outputs.status }}
+        run: |
+          if [ "$STATUS" != 0 ]; then echo "::error::KEIN URTEIL (Exit $STATUS, Gründe in bericht.md)"; exit 1; fi
