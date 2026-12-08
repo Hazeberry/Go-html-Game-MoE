@@ -9,13 +9,16 @@
      ATTRAPPE_SEKI             Seki-Steine (nur KataGo-Abfrage)
      ATTRAPPE_UNRUHIG=<datei>  jeder zweite Prozessstart (Zähler in <datei>) nennt zusätzlich den ersten besetzten Punkt als tot
      ATTRAPPE_FEHLER=1         final_status_list dead wird mit „?“ beantwortet
-     ATTRAPPE_BRETT_FALSCH=1   der erste play-Befehl wird verschluckt (Brett weicht ab) */
+     ATTRAPPE_BRETT_FALSCH=1   der erste play-Befehl wird verschluckt (Brett weicht ab)
+     ATTRAPPE_NEXT=falsch      showboard nennt den falschen nächsten Spieler
+     ATTRAPPE_NEXT=aus         showboard wird nicht verstanden („?“), wie bei einem Fuego ohne diesen Befehl
+     ohne ATTRAPPE_NEXT: showboard nennt als nächsten Spieler die Gegenfarbe des letzten play-Befehls (Schwarz, wenn noch keiner kam) */
 'use strict';
 const SP = 'ABCDEFGHJKLMNOPQRST';
 const zu = i => SP[i % 19] + (19 - Math.floor(i / 19));
 const von = s => (19 - Number(s.slice(1))) * 19 + SP.indexOf(s[0].toUpperCase());
 const NB = i => { const x = i % 19, y = Math.floor(i / 19), n = []; if (x > 0) n.push(i - 1); if (x < 18) n.push(i + 1); if (y > 0) n.push(i - 19); if (y < 18) n.push(i + 19); return n; };
-let b = new Uint8Array(361), ungerade = false, plays = 0;
+let b = new Uint8Array(361), ungerade = false, plays = 0, letzter = 0;
 if (process.env.ATTRAPPE_UNRUHIG) {
   const f = process.env.ATTRAPPE_UNRUHIG, fs = require('fs');
   const n = fs.existsSync(f) ? Number(fs.readFileSync(f, 'utf8')) || 0 : 0;
@@ -29,21 +32,23 @@ const listeF = f => [...b.keys()].filter(i => b[i] === f).map(zu).join(' ');
 function showboard() {
   const z = ['MoveNum: 0 HASH: 0', '   ' + SP.split('').join(' ')];
   for (let y = 0; y < 19; y++) z.push(String(19 - y).padStart(2) + ' ' + Array.from({length: 19}, (_, x) => '.XO'[b[y * 19 + x]] + ' ').join(''));
-  z.push('Next player: Black');
+  const richtig = letzter === 1 ? 'White' : 'Black', falsch = richtig === 'Black' ? 'White' : 'Black';
+  z.push('Next player: ' + (process.env.ATTRAPPE_NEXT === 'falsch' ? falsch : richtig));
   return z.join('\n');
 }
 require('readline').createInterface({input: process.stdin}).on('line', l => {
   const t = l.trim().split(/\s+/);
   switch (t[0]) {
-    case 'clear_board': b = new Uint8Array(361); return out('=');
+    case 'clear_board': b = new Uint8Array(361); letzter = 0; return out('=');
     case 'play': {
       plays++;
+      letzter = /^b/i.test(t[1]) ? 1 : 2;
       if (process.env.ATTRAPPE_BRETT_FALSCH === '1' && plays === 1) return out('=');
       if (!/^pass$/i.test(t[2])) { const i = von(t[2]); if (b[i]) return out('? illegal move'); setze(i, /^b/i.test(t[1]) ? 1 : 2); }
       return out('=');
     }
     case 'list_stones': return out('= ' + listeF(/^b/i.test(t[1]) ? 1 : 2));
-    case 'showboard': return out('= ' + showboard());
+    case 'showboard': return process.env.ATTRAPPE_NEXT === 'aus' ? out('? unknown command') : out('= ' + showboard());
     case 'final_status_list': {
       if (t[1] === 'seki') return out('= ' + liste('ATTRAPPE_SEKI').join(' '));
       if (process.env.ATTRAPPE_FEHLER === '1') return out('? Attrappe: Fehler');

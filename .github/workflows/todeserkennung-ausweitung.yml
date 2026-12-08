@@ -1,0 +1,239 @@
+# Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+name: Todeserkennung – Ausweitung
+run-name: Todeserkennung Ausweitung (Fuego, KataGo)
+
+# Manueller Lauf aus docs/todeserkennung-ausweitung-vorabfestlegung.md: Ausgangsurteile von Fuego (r2038) und KataGo (v1.18.1, b18c384nbt,
+# 1000 Visits) in den Anfangsstellungen der Stellungen außerhalb von V mit Typ A oder Typ B (38 Ketten), mit der KI-Farbe am Zug nach dem
+# Gegnerpass, je zweimal in frischen Prozessen im selben Job; danach der Bericht (Einzelurteile, K1/K2a/K2b/K3, „Δ_Kette gegenüber GNU Go“
+# neu gerechnet, Schutzgründe, Zusammenstellung neben den 81 Ketten). Reine Auswertung auf Archivdaten, keine Änderung am Spiel. Die Stellungen
+# bestimmt der Job „einheiten“ aus mech.json und den Stufe-C-Daten. Ergebnisse auf ergebnisse/todeserkennung-ausweitung-lauf<N>; bei KEIN URTEIL
+# wird der Lauf nach dem Sichern rot. Start nur nach Hazeberrys Go.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: todeserkennung-ausweitung
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  FUEGO_ARTEFAKT: '12808728260'
+  FUEGO_ZIP_DIGEST: sha256:4099ad82255e0d38802b04502aba4a59f74a5fcff23daca3a485191ae7be292a
+  FUEGO_SHA: 1f207cc6fe6a099b830d1788d25ead360018b266a5ceab0f1e32dfa69c38115e
+  KATAGO_URL: https://github.com/lightvector/KataGo/releases/download/v1.18.1/katago-v1.18.1-eigenavx2-linux-x64.zip
+  KATAGO_ZIP_SHA: 33e79780dbe3bf6ee859e16f64952cdfc90f7210c8f71ad978ffcba85ad20d79
+  KATAGO_SHA: 05c3450274bb8008e57e3011a7c80eb6e370ea395d29ab49c400bda9473766b1
+  LIZENZ_URL: https://katagotraining.org/network_license/
+  NETZ_DATEI: 'kata1-b18c384nbt-s9996604416-d4316597426.bin.gz'
+  NETZ_URL: 'https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-b18c384nbt-s9996604416-d4316597426.bin.gz'
+  NETZ_SHA: '9d7a6afed8ff5b74894727e156f04f0cd36060a24824892008fbb6e0cba51f1d'
+  MECH: docs/daten/zaehlung-mechanismus/mech.json
+  UNTERSUCHUNG: docs/daten/todeserkennung-untersuchung/lauf1/ergebnis.json
+  STUFE_C: docs/daten/passregel-vergleich/stufe-c-42331033107/bericht.zip
+
+jobs:
+  einheiten:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      nr: ${{ steps.e.outputs.nr }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Einheiten bestimmen
+        id: e
+        run: |
+          set -euo pipefail
+          mkdir -p einheiten "$RUNNER_TEMP/stufe-c"
+          unzip -q "$STUFE_C" -d "$RUNNER_TEMP/stufe-c"
+          node auswertung/todeserkennung-ausweitung/lauf.js einheiten --mech "$MECH" --daten "$RUNNER_TEMP/stufe-c" --aus einheiten
+          echo "nr=$(jq -c '[.einheiten[].nr]' einheiten/einheiten.json)" >> "$GITHUB_OUTPUT"
+          jq -r '"Stellungen: \(.n), Ausfallschwelle ab \(.schwelle)"' einheiten/einheiten.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ausweitung-einheiten
+          path: einheiten/
+          retention-days: 90
+  fuego:
+    needs: einheiten
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        nr: ${{ fromJson(needs.einheiten.outputs.nr) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Bibliotheken für Fuego
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libboost-all-dev
+      - name: Fuego holen und prüfen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$FUEGO_ARTEFAKT/zip" > "$RUNNER_TEMP/fuego.zip"
+          ist="sha256:$(sha256sum "$RUNNER_TEMP/fuego.zip" | cut -d' ' -f1)"
+          [ "$ist" = "$FUEGO_ZIP_DIGEST" ] || { echo "::error::Fuego-Artefakt: $ist"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/fuego"
+          unzip -q "$RUNNER_TEMP/fuego.zip" -d "$RUNNER_TEMP/fuego"
+          echo "$FUEGO_SHA  $RUNNER_TEMP/fuego/fuego" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/fuego/fuego"
+      - uses: actions/download-artifact@v7
+        with:
+          name: ausweitung-einheiten
+          path: einheiten
+      - name: Stellung (beide Läufe nacheinander in diesem Job)
+        id: stellung
+        env:
+          NR: ${{ matrix.nr }}
+        run: |
+          status=0
+          mkdir -p roh "$RUNNER_TEMP/stufe-c"
+          unzip -q "$STUFE_C" -d "$RUNNER_TEMP/stufe-c" || status=$?
+          if [ "$status" = 0 ]; then
+            node auswertung/todeserkennung-ausweitung/lauf.js stellung --programm fuego --nr "$NR" --einheiten einheiten/einheiten.json \
+              --pfad "$RUNNER_TEMP/fuego/fuego" --aus roh || status=$?
+          fi
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ausweitung-roh-fuego-${{ matrix.nr }}
+          path: roh/
+          if-no-files-found: ignore
+          retention-days: 90
+      - name: Status
+        env:
+          STATUS: ${{ steps.stellung.outputs.status }}
+        run: |
+          if [ "$STATUS" != 0 ]; then echo "::error::Stellung ohne Ergebnis (Exit $STATUS); der Bericht behandelt sie als fehlendes Urteil"; exit 1; fi
+
+  katago:
+    needs: einheiten
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        nr: ${{ fromJson(needs.einheiten.outputs.nr) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: KataGo, Netz und Lizenz
+        run: bash auswertung/zaehlung-katago/einrichten.sh
+      - name: Maschine protokollieren
+        env:
+          NR: ${{ matrix.nr }}
+        run: node auswertung/zaehlung-katago/diagnose.js maschine --aus "roh/maschine-$NR.json"
+      - uses: actions/download-artifact@v7
+        with:
+          name: ausweitung-einheiten
+          path: einheiten
+      - name: Stellung (beide Läufe nacheinander in diesem Job)
+        id: stellung
+        env:
+          NR: ${{ matrix.nr }}
+        run: |
+          status=0
+          mkdir -p roh "$RUNNER_TEMP/stufe-c"
+          unzip -q "$STUFE_C" -d "$RUNNER_TEMP/stufe-c" || status=$?
+          if [ "$status" = 0 ]; then
+            node auswertung/todeserkennung-ausweitung/lauf.js stellung --programm katago --nr "$NR" --einheiten einheiten/einheiten.json \
+              --pfad "$RUNNER_TEMP/katago/squashfs-root/AppRun" --modell "$RUNNER_TEMP/netz/$NETZ_DATEI" --aus roh || status=$?
+          fi
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ausweitung-roh-katago-${{ matrix.nr }}
+          path: roh/
+          if-no-files-found: ignore
+          retention-days: 90
+      - name: Status
+        env:
+          STATUS: ${{ steps.stellung.outputs.status }}
+        run: |
+          if [ "$STATUS" != 0 ]; then echo "::error::Stellung ohne Ergebnis (Exit $STATUS); der Bericht behandelt sie als fehlendes Urteil"; exit 1; fi
+
+  bericht:
+    needs: [einheiten, fuego, katago]
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: actions/download-artifact@v7
+        continue-on-error: true
+        with:
+          name: ausweitung-einheiten
+          path: ergebnisse
+      - uses: actions/download-artifact@v7
+        continue-on-error: true
+        with:
+          pattern: ausweitung-roh-*
+          path: roh
+          merge-multiple: true
+      - name: Bericht
+        id: bericht
+        run: |
+          status=0
+          mkdir -p roh ergebnisse "$RUNNER_TEMP/stufe-c"
+          sha=$(sha256sum index.html | cut -d' ' -f1)
+          echo "index.html: Commit \`$GITHUB_SHA\`, SHA-256 \`$sha\`" >> "$GITHUB_STEP_SUMMARY"
+          unzip -q "$STUFE_C" -d "$RUNNER_TEMP/stufe-c" || status=$?
+          if [ "$status" = 0 ]; then
+            node auswertung/todeserkennung-ausweitung/lauf.js bericht --roh roh --aus ergebnisse --commit "$GITHUB_SHA" --html index.html \
+              --daten "$RUNNER_TEMP/stufe-c" --zip "$STUFE_C" --mech "$MECH" --untersuchung "$UNTERSUCHUNG" || status=$?
+          fi
+          tar -czf ergebnisse/rohdaten.tar.gz roh
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+      - name: Ergebnisbranch
+        env:
+          LAUF: ${{ github.run_number }}
+          LAUF_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          zweig="ergebnisse/todeserkennung-ausweitung-lauf${LAUF}"
+          ziel="docs/daten/todeserkennung-ausweitung/lauf${LAUF}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$zweig"
+          mkdir -p "$ziel"
+          cp -r ergebnisse/. "$ziel/"
+          git add "$ziel"
+          git commit -q -m "Todeserkennung Ausweitung: Ergebnisse von Lauf ${LAUF}" \
+                     -m "Workflow-Lauf ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${LAUF_ID}"
+          git push origin "$zweig"
+          echo "Ergebnisse auf Branch \`$zweig\` unter \`$ziel\`" >> "$GITHUB_STEP_SUMMARY"
+          [ -f ergebnisse/bericht.md ] && cat ergebnisse/bericht.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Gültigkeit
+        env:
+          STATUS: ${{ steps.bericht.outputs.status }}
+        run: |
+          if [ "$STATUS" != 0 ]; then echo "::error::KEIN URTEIL (Exit $STATUS, Gründe in bericht.md)"; exit 1; fi
