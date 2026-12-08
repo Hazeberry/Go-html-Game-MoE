@@ -87,21 +87,30 @@ test('Stufe B: Pass, Füllen, endlos (Zuggrenze), Seed aus -override-config', as
   pruefe(g.zuege.join() !== u.zuege.join(), 'Seed wirkt (gerader Seed füllt, ungerader nicht)');
 });
 
+const DIAGNOSE = path.join(wurzel, 'auswertung/zaehlung-katago/diagnose.js');
+/* Ein „Job“ wie im Workflow: Maschine protokollieren, dann beide Durchläufe nacheinander, alles mit demselben RUNNER_NAME */
 function ganzerLauf(env, roh) {
-  const e = {...process.env, ...env};
+  const e0 = {...process.env, ImageVersion: '20261129.29.1', ...env};
+  const maschine = (e, datei) => spawnSync(process.execPath, [DIAGNOSE, 'maschine', '--aus', path.join(roh, datei)], {env: e, encoding: 'utf8'});
   for (let nr = 0; nr < 14; nr++) {
+    const e = {...e0, RUNNER_NAME: `runner-a-${nr}`};
+    maschine(e, `maschine-a-${nr}.json`);
     const r = spawnSync(process.execPath, [WERKZEUG, 'stufe-a', '--nr', String(nr), '--daten', daten(), '--katago', ATTRAPPE, '--modell', 'netz', '--aus', roh], {env: e, encoding: 'utf8', timeout: 300000});
     if (r.status !== 0) return `Stufe A ${nr}: ${r.stdout}${r.stderr}`.slice(0, 300);
   }
-  for (const nr of K.nrStufeB(ST)) for (let j = 0; j < 4; j++) for (const d of [1, 2]) {
-    const r = spawnSync(process.execPath, [WERKZEUG, 'stufe-b', '--nr', String(nr), '--seed', String(j), '--durchlauf', String(d), '--daten', daten(), '--katago', ATTRAPPE, '--modell', 'netz', '--aus', roh], {env: e, encoding: 'utf8', timeout: 300000});
-    if (r.status !== 0) return `Stufe B ${nr}/${j}/${d}: ${r.stderr}`.slice(0, 300);
+  for (const nr of K.nrStufeB(ST)) for (let j = 0; j < 4; j++) {
+    const e = {...e0, RUNNER_NAME: `runner-b-${nr}-${j}`};
+    maschine(e, `maschine-b-${nr}-${j}.json`);
+    for (const d of [1, 2]) {
+      const r = spawnSync(process.execPath, [WERKZEUG, 'stufe-b', '--nr', String(nr), '--seed', String(j), '--durchlauf', String(d), '--daten', daten(), '--katago', ATTRAPPE, '--modell', 'netz', '--aus', roh], {env: e, encoding: 'utf8', timeout: 300000});
+      if (r.status !== 0) return `Stufe B ${nr}/${j}/${d}: ${r.stderr}`.slice(0, 300);
+    }
   }
   return null;
 }
-const berichtAus = roh => {
+const berichtAus = (roh, extra = []) => {
   const aus = fs.mkdtempSync(path.join(os.tmpdir(), 'katago-aus-'));
-  const r = spawnSync(process.execPath, [WERKZEUG, 'bericht', '--roh', roh, '--aus', aus, '--commit', 'e'.repeat(40)], {encoding: 'utf8'});
+  const r = spawnSync(process.execPath, [WERKZEUG, 'bericht', '--roh', roh, '--aus', aus, '--commit', 'e'.repeat(40), ...extra], {encoding: 'utf8'});
   return {status: r.status, md: fs.readFileSync(path.join(aus, 'bericht.md'), 'utf8'), j: JSON.parse(fs.readFileSync(path.join(aus, 'katago.json'), 'utf8'))};
 };
 
@@ -114,6 +123,21 @@ test('Bericht: 14 Stellungen, 16 Fortsetzungen gültig; unruhige Besitzwerte und
   pruefeGleich(B.j.f2.length, 19, 'F2: 19 Regionen');
   pruefe(B.j.f3.length >= 2 && B.j.f3.every(r => R.KATEGORIEN.includes(r.kat)), 'F3 mit Kategorien');
   pruefe(B.j.f1.filter(r => r.einheit.endsWith('|212|337')).every(r => r.katago === 'tot'), 'F1: 212|337 nach Attrappe tot');
+  /* Nachtrag „Verfahren der Doppelläufe“: Maschine je Job im Ergebnis, Doppelläufe im selben Job */
+  pruefeGleich(B.j.verfahren, 'neu', 'Verfahren neu'); pruefeGleich(B.j.maschinen.length, 22, '14 + 8 Maschinenprotokolle');
+  pruefe(B.j.maschinen.every(m => m.modell && m.abbild === '20261129.29.1' && m.runner), 'CPU-Modell, Abbild und Runner je Job gespeichert');
+  pruefe(/## Maschinen \(je Job\)/.test(B.md) && /Abbild/.test(B.md) && /beide Läufe eines Seeds nacheinander im selben Job/.test(B.md) && /hängen laut Diagnose \(Lauf 6\) vom CPU-Modell ab/.test(B.md), 'Bericht nennt Maschinen, Verfahren und die Reichweite');
+  pruefe(B.j.f3.every(r => r.fortsetzungen.every(f => f.maschine && f.maschine.modell && f.maschine.abbild)), 'F3: Maschine je Seed');
+  const kopie = f => { const k = fs.mkdtempSync(path.join(os.tmpdir(), 'katago-roh-')); fs.cpSync(roh, k, {recursive: true}); f(k); return k; };
+  let X = berichtAus(kopie(k => fs.unlinkSync(path.join(k, `maschine-b-${NR212}-2.json`))));
+  pruefe(X.status === 1 && X.j.gruende.some(g => new RegExp(`Stufe B, Stellung ${NR212}, Seed 2: Maschine nicht protokolliert`).test(g)), 'Maschine fehlt → KEIN URTEIL');
+  X = berichtAus(kopie(k => { const f = path.join(k, `maschine-a-3.json`), m = JSON.parse(fs.readFileSync(f)); m.abbild = null; fs.writeFileSync(f, JSON.stringify(m)); }));
+  pruefe(X.status === 1 && X.j.gruende.some(g => /Stellung 3: Maschinenprotokoll ohne CPU-Modell oder Abbild/.test(g)), 'Abbild fehlt → KEIN URTEIL');
+  X = berichtAus(kopie(k => { const f = path.join(k, `stufe-b-${NR212}-1-2.json`), l = JSON.parse(fs.readFileSync(f)); l.runner = 'anderer-runner'; fs.writeFileSync(f, JSON.stringify(l)); }));
+  pruefe(X.status === 1 && X.j.gruende.some(g => /Seed 1: Durchläufe nicht im selben Job/.test(g)), 'Doppellauf auf verschiedenen Runnern → KEIN URTEIL');
+  X = berichtAus(kopie(k => { for (const f of fs.readdirSync(k)) if (/^maschine-/.test(f)) fs.unlinkSync(path.join(k, f)); }), ['--verfahren', 'alt']);
+  pruefe(X.status === 0 && X.j.verfahren === 'alt' && /Verfahren der Doppelläufe: alt/.test(X.md) && !/## Maschinen/.test(X.md), 'altes Verfahren (Lauf 3) ohne Maschinendateien bleibt lesbar');
+  pruefe(berichtAus(kopie(k => { for (const f of fs.readdirSync(k)) if (/^maschine-/.test(f)) fs.unlinkSync(path.join(k, f)); })).status === 1, 'ohne --verfahren alt verlangt der Bericht die Maschinen');
   fs.unlinkSync(path.join(roh, 'stufe-b-' + NR212 + '-2-2.json'));
   B = berichtAus(roh);
   pruefe(B.status === 1 && B.j.gruende.some(g => /Seed 2: 1 Läufe statt 2/.test(g)), 'fehlende Datei → KEIN URTEIL');
@@ -127,6 +151,10 @@ test('Bericht: 14 Stellungen, 16 Fortsetzungen gültig; unruhige Besitzwerte und
 test('Workflow passt zum Werkzeug: Stufe-B-Matrix, Prüfsummen, Netz leer oder passend zum Nachtrag „Netz“', () => {
   const w = fs.readFileSync(path.join(wurzel, '.github/workflows/zaehlung-katago.yml'), 'utf8');
   pruefe(w.includes(`nr: [${K.nrStufeB(ST).join(', ')}]`), 'Matrix der Stufe B = Stellungen 212|337 und 41|312');
+  pruefe(/stufe-b:[\s\S]*?matrix:\s+nr: \[4, 5\]\s+seed: \[0, 1, 2, 3\]/.test(w) && !/durchlauf: \[1, 2\]/.test(w), 'Stufe B: ein Job je Stellung und Seed (8 Jobs), keine Durchlauf-Matrix');
+  pruefe(/for d in 1 2; do\s+node auswertung\/zaehlung-katago\/lauf\.js stufe-b --nr "\$NR" --seed "\$SEED" --durchlauf "\$d"/.test(w.slice(w.indexOf('  stufe-b:'), w.indexOf('  sichern:'))), 'Stufe B: beide Durchläufe nacheinander im selben Job');
+  pruefe(w.includes('diagnose.js maschine --aus "roh/maschine-a-$NR.json"') && w.includes('diagnose.js maschine --aus "roh/maschine-b-$NR-$SEED.json"'), 'Maschine je Job protokolliert (Stufe A und B)');
+  pruefe(w.includes('name: katago-b-${{ matrix.nr }}-${{ matrix.seed }}') && !w.includes('katago-b-${{ matrix.nr }}-${{ matrix.seed }}-${{ matrix.durchlauf }}'), 'Artefakt je Stellung und Seed');
   pruefe(w.includes('KATAGO_ZIP_SHA: 33e79780dbe3bf6ee859e16f64952cdfc90f7210c8f71ad978ffcba85ad20d79'), 'Digest des Zips wie in §4');
   /* Netz: entweder alle drei leer (vor dem Nachtrag „Netz“) oder alle drei gesetzt, zueinander passend und mit Dateiname
      und SHA-256 genau so im Nachtrag „Netz“ der Vorabfestlegung */

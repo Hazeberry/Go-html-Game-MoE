@@ -10,6 +10,11 @@
    Bericht: F1 Status der strittigen Steine (GNU Go, Fuego, KataGo), F2 je Region KataGos Z0 gegen App und Fuego,
    F3 Kategorie nach dem Fuego-Verfahren mit KataGo. Gültigkeit §6; Vergleich der Doppelläufe nach §5 Stufe A Nr. 4.
 
+   Verfahren der Doppelläufe (Nachtrag „Verfahren der Doppelläufe“ der Vorabfestlegung): Beide Läufe eines Seeds laufen
+   nacheinander im selben Job, je in einem frischen Prozess; die Maschine (CPU-Modell, Merkmale, glibc, Runner-Abbild, Runner)
+   wird je Job protokolliert (maschine-*.json) und steht mit dem Ergebnis. `bericht --verfahren alt` liest Läufe nach dem
+   früheren Verfahren (Doppelläufe in getrennten Jobs, keine Maschinendateien), zum Beispiel Lauf 3; Standard ist `neu`.
+
    Aufruf (nur in GitHub Actions, nach Go):
      node auswertung/zaehlung-katago/lauf.js stufe-a --nr N --daten <verz> --katago <bin> --modell <netz> --aus <verz>
      node auswertung/zaehlung-katago/lauf.js stufe-b --nr N --seed J --durchlauf D --daten … --katago … --modell … --aus … [--frist min]
@@ -181,8 +186,17 @@ function fuegoDaten() {
 }
 
 /* ── Bericht ── */
-function bericht(roh, E, fuego) {
-  const gruende = [], ST = R.regionen(E), nrB = nrStufeB(ST);
+/* Maschinenprüfung (Verfahren neu): je Job eine Maschinendatei mit CPU-Modell und Abbild; beide Läufe eines Paares nennen denselben
+   Runner wie diese Datei (belegt „im selben Job“) */
+function pruefeMaschine(m, paar, wo, gruende) {
+  if (!m) { gruende.push(`${wo}: Maschine nicht protokolliert`); return; }
+  if (!m.modell || !m.abbild) gruende.push(`${wo}: Maschinenprotokoll ohne CPU-Modell oder Abbild`);
+  for (const l of paar) if (!l.runner || l.runner !== m.runner) gruende.push(`${wo}: Durchlauf ${l.durchlauf} nicht auf dem Runner des Maschinenprotokolls (${l.runner} statt ${m.runner})`);
+  if (paar.length === 2 && paar[0].runner !== paar[1].runner) gruende.push(`${wo}: Durchläufe nicht im selben Job (${paar[0].runner} und ${paar[1].runner})`);
+}
+function bericht(roh, E, fuego, verfahren = 'neu') {
+  const gruende = [], ST = R.regionen(E), nrB = nrStufeB(ST), neu = verfahren === 'neu', masch = roh.maschine || {a: {}, b: {}}, maschinen = [];
+  if (verfahren !== 'neu' && verfahren !== 'alt') gruende.push(`unbekanntes Verfahren ${verfahren}`);
   for (const [datei, soll] of Object.entries(EINGABEN)) { const ist = sha256(fs.readFileSync(path.join(WURZEL, datei))); if (ist !== soll) gruende.push(`${datei}: SHA-256 ${ist}`); }
   if (ST.length !== 14) gruende.push(`${ST.length} Stellungen statt 14`);
   if (ST.reduce((s, x) => s + x.regionen.length, 0) !== 19) gruende.push('nicht 19 Regionen');
@@ -194,6 +208,7 @@ function bericht(roh, E, fuego) {
     for (const l of a) if (l.brettAbweichung) gruende.push(`Stufe A, Stellung ${nr}: ${l.fehler}`);
     const v = vergleicheA(a[0], a[1]);
     if (v.length) { gruende.push(`Stufe A, Stellung ${nr}: ${v.join('; ')}`); continue; }
+    if (neu) { pruefeMaschine(masch.a[nr], a, `Stufe A, Stellung ${nr}`, gruende); if (masch.a[nr]) maschinen.push({job: `Stufe A, Stellung ${nr}`, ...masch.a[nr]}); }
     const k = a[0];
     const brettStr = roh.brett[nr], bb = Uint8Array.from(brettStr, c => (c === 'X' ? 1 : c === 'O' ? 2 : 0));
     const zu = R.zuordnungen(brettStr, st.gnugoTote, st.stellen), zk = R.zaehle(bb, k.tot);
@@ -221,25 +236,29 @@ function bericht(roh, E, fuego) {
           for (const l of b) if (l.brettAbweichung) gruende.push(`Stufe B, Stellung ${nr}, Seed ${j}: ${l.fehler}`);
           const vb = vergleicheB(b[0], b[1]);
           if (vb.length) gruende.push(`Stufe B, Stellung ${nr}, Seed ${j}: ${vb.join('; ')}`);
+          if (neu) pruefeMaschine((masch.b[nr] || {})[j], b, `Stufe B, Stellung ${nr}, Seed ${j}`, gruende);
+          if (neu && ((masch.b[nr] || {})[j]) && !maschinen.some(m => m.job === `Stufe B, Stellung ${nr}, Seed ${j}`)) maschinen.push({job: `Stufe B, Stellung ${nr}, Seed ${j}`, ...masch.b[nr][j]});
           seeds.push(b[0].fehler ? b[0] : b[1].fehler ? b[1] : b[0]);
+          seeds[seeds.length - 1].maschine = (masch.b[nr] || {})[j] ? {modell: masch.b[nr][j].modell, abbild: masch.b[nr][j].abbild} : null;
         }
         if (seeds.length === SEEDS) {
           const kat = R.kategorie({...reg, app: zu.app, gnu: zu.gnu}, seeds);
           const zfE = idx.map(i => (fu.wertEnde || fu.wert0)[i]), erg = kat.z1 || kat.z0;
           f3.push({einheit: st.schluessel, punkte: reg.punkte, ...kat, wieFuego: erg ? erg.join() === zfE.join() : null,
-            fortsetzungen: seeds.map(s => ({seed: s.seed, halbzuege: s.zuege ? s.zuege.length : null, zuggrenze: !!s.zuggrenze, fehler: s.fehler || null}))});
+            fortsetzungen: seeds.map(s => ({seed: s.seed, halbzuege: s.zuege ? s.zuege.length : null, zuggrenze: !!s.zuggrenze, fehler: s.fehler || null, maschine: s.maschine || null}))});
         }
       }
     }
   }
   if (f2.length !== 19) gruende.push(`${f2.length} Regionen in F2 statt 19`);
   if (f1.length !== 5) gruende.push(`${f1.length} strittige Steine statt 5`);
-  return {gueltig: gruende.length === 0, gruende: [...new Set(gruende)], f1, f2, f3};
+  if (neu && maschinen.length !== 14 + 2 * SEEDS) gruende.push(`${maschinen.length} Maschinenprotokolle statt ${14 + 2 * SEEDS}`);
+  return {gueltig: gruende.length === 0, gruende: [...new Set(gruende)], verfahren, f1, f2, f3, maschinen};
 }
 function berichtMd(B, kopf) {
   const k = s => s.split('|').slice(2).join('|').replace(/\|/g, '\\|'), z = [];
   z.push('# KataGo als dritte Engine an den strittigen Regionen', '', 'Vorabfestlegung: docs/zaehlung-katago-vorabfestlegung.md. Drei Programmurteile nebeneinander, keine Mehrheitsentscheidung.',
-    `Commit ${kopf.commit}. ${kopf.netz ? 'Netz ' + kopf.netz + '.' : ''}`, '', B.gueltig ? '**Gültig.**' : `**KEIN URTEIL.** ${B.gruende.join(' | ')}`, '',
+    `Commit ${kopf.commit}. ${kopf.netz ? 'Netz ' + kopf.netz + '.' : ''} Verfahren der Doppelläufe: ${B.verfahren === 'neu' ? 'beide Läufe eines Seeds nacheinander im selben Job (je frischer Prozess), Maschine je Job protokolliert' : 'alt (Doppelläufe in getrennten Jobs, keine Maschinenprotokolle)'}.`, '', B.gueltig ? '**Gültig.**' : `**KEIN URTEIL.** ${B.gruende.join(' | ')}`, '',
     '## F1 Status der strittigen Steine', '', '| Einheit | Stein | Farbe | GNU Go | Fuego | KataGo | Besitz (Schwarz +) | Vermerk |', '|---|---|---|---|---|---|---:|---|');
   for (const r of B.f1) z.push(`| ${k(r.einheit)} | ${r.stein} | ${r.farbe} | ${r.gnugo} | ${r.fuego} | ${r.katago} | ${r.besitzSchwarz} | ${r.vermerk} |`);
   z.push('', '## F2 Zählung nach §4 mit KataGos Tot-Liste', '', '| Einheit | Lage | Punkte | Rand | KataGo = App | KataGo = Fuego | Tot-Status anders als GNU Go | anders als Fuego |', '|---|---|---:|---|---|---|---|---|');
@@ -251,13 +270,22 @@ function berichtMd(B, kopf) {
   z.push('', '## F3 Fortsetzung (Stufe B)', '', '| Einheit | Punkte | Kategorie | Grund / Vermerk | wie Fuego | Halbzüge je Seed |', '|---|---:|---|---|---|---|');
   for (const r of B.f3) z.push(`| ${k(r.einheit)} | ${r.punkte.length} | ${r.kat} | ${r.grund || (r.kat === 'N' ? `App ${r.appGleichZ1 ? 'gleich' : 'ungleich'}, GNU Go ${r.gnuGleichZ1 ? 'gleich' : 'ungleich'}` : '')} | ${r.wieFuego === null ? '–' : r.wieFuego ? 'ja' : 'nein'} | ${r.fortsetzungen.map(f => `${f.halbzuege ?? '–'}${f.zuggrenze ? '!' : ''}`).join(', ')} |`);
   z.push('', '„!“ = Zuggrenze erreicht. Seki zählt in F1 gegenüber den Tot-Listen von GNU Go und Fuego als lebend.');
+  if (B.maschinen && B.maschinen.length) {
+    z.push('', '## Maschinen (je Job)', '', 'Die Reproduzierbarkeit der Doppelläufe gilt für die hier protokollierte Maschine; die Fortsetzungen (F3) hängen laut Diagnose (Lauf 6) vom CPU-Modell ab. Ergebnisse von Jobs mit verschiedenen CPU-Modellen sind nicht gleichzusetzen.', '',
+      '| Job | CPU | FMA | AVX2 | AVX-512 | glibc | Abbild | Runner |', '|---|---|---|---|---|---|---|---|');
+    for (const m of B.maschinen) z.push(`| ${m.job} | ${m.modell} | ${m.merkmale && m.merkmale.fma ? 'ja' : 'nein'} | ${m.merkmale && m.merkmale.avx2 ? 'ja' : 'nein'} | ${m.merkmale && m.merkmale.avx512f ? 'ja' : 'nein'} | ${m.glibc} | ${m.abbild} | ${m.runner} |`);
+    const modelle = [...new Set(B.maschinen.filter(m => /^Stufe B/.test(m.job)).map(m => m.modell))];
+    z.push('', `CPU-Modelle in Stufe B (F3): ${modelle.length ? modelle.join('; ') : '–'}.`);
+  }
   return z.join('\n') + '\n';
 }
 function ladeRoh(verz) {
-  const roh = {a: {}, b: {}, brett: {}};
+  const roh = {a: {}, b: {}, brett: {}, maschine: {a: {}, b: {}}};
   for (const f of fs.readdirSync(verz)) {
     let m;
     if ((m = /^stufe-a-(\d+)-(\d)\.json$/.exec(f))) { const r = JSON.parse(fs.readFileSync(path.join(verz, f), 'utf8')); (roh.a[+m[1]] = roh.a[+m[1]] || [])[+m[2] - 1] = r; roh.brett[+m[1]] = r.brett; }
+    else if ((m = /^maschine-a-(\d+)\.json$/.exec(f))) roh.maschine.a[+m[1]] = JSON.parse(fs.readFileSync(path.join(verz, f), 'utf8'));
+    else if ((m = /^maschine-b-(\d+)-(\d)\.json$/.exec(f))) { const n = +m[1]; roh.maschine.b[n] = roh.maschine.b[n] || {}; roh.maschine.b[n][+m[2]] = JSON.parse(fs.readFileSync(path.join(verz, f), 'utf8')); }
     else if ((m = /^stufe-b-(\d+)-(\d)-(\d)\.json$/.exec(f))) { const r = JSON.parse(fs.readFileSync(path.join(verz, f), 'utf8')); const n = +m[1], j = +m[2]; roh.b[n] = roh.b[n] || {}; (roh.b[n][j] = roh.b[n][j] || [])[+m[3] - 1] = r; }
   }
   for (const n of Object.keys(roh.a)) roh.a[n] = roh.a[n].filter(Boolean);
@@ -268,7 +296,7 @@ function ladeRoh(verz) {
 async function main() {
   const a = process.argv.slice(2), befehl = a.shift(), o = {};
   for (let i = 0; i < a.length; i += 2) {
-    if (!/^--(nr|seed|durchlauf|daten|katago|modell|konfig|aus|roh|commit|netz|frist)$/.test(a[i]) || a[i + 1] === undefined) { console.error('Unbekannte oder unvollständige Option ' + a[i]); process.exit(2); }
+    if (!/^--(nr|seed|durchlauf|daten|katago|modell|konfig|aus|roh|commit|netz|frist|verfahren)$/.test(a[i]) || a[i + 1] === undefined) { console.error('Unbekannte oder unvollständige Option ' + a[i]); process.exit(2); }
     o[a[i].slice(2)] = a[i + 1];
   }
   if (befehl === 'stufe-a' || befehl === 'stufe-b') {
@@ -280,7 +308,7 @@ async function main() {
     let ok = true;
     for (const d of laeufe) {
       const r = befehl === 'stufe-a' ? await stufeA(opt) : await stufeB(opt);
-      r.nr = opt.nr; r.schluessel = A.st.schluessel; r.wo = A.st.wo; r.brett = A.brett; r.amZug = A.amZug; r.durchlauf = d;
+      r.nr = opt.nr; r.schluessel = A.st.schluessel; r.wo = A.st.wo; r.brett = A.brett; r.amZug = A.amZug; r.durchlauf = d; r.runner = process.env.RUNNER_NAME || null;
       const datei = befehl === 'stufe-a' ? `stufe-a-${opt.nr}-${d}.json` : `stufe-b-${opt.nr}-${opt.seed}-${d}.json`;
       fs.writeFileSync(path.join(o.aus, datei), JSON.stringify(r) + '\n');
       console.log(`${datei}: ${r.fehler ? 'Fehler ' + r.fehler : 'ok'}${r.zuege ? `, ${r.zuege.length} Halbzüge${r.zuggrenze ? ' (Zuggrenze)' : ''}` : ''}`);
@@ -291,7 +319,7 @@ async function main() {
   if (befehl === 'bericht') {
     if (!o.roh || !o.aus || !/^[0-9a-f]{40}$/.test(o.commit || '')) { console.error('Aufruf: bericht --roh verz --aus verz --commit <40-hex>'); process.exit(2); }
     const E = JSON.parse(fs.readFileSync(path.join(WURZEL, ERGEBNIS), 'utf8'));
-    const B = bericht(ladeRoh(o.roh), E, fuegoDaten());
+    const B = bericht(ladeRoh(o.roh), E, fuegoDaten(), o.verfahren || 'neu');
     fs.mkdirSync(o.aus, {recursive: true});
     fs.writeFileSync(path.join(o.aus, 'katago.json'), JSON.stringify({commit: o.commit, netz: o.netz || null, ...B}, null, 1) + '\n');
     const md = berichtMd(B, {commit: o.commit, netz: o.netz});

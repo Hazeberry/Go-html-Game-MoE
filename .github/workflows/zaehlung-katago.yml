@@ -110,7 +110,11 @@ jobs:
           package-manager-cache: false
       - name: KataGo, Netz und Lizenz
         run: bash auswertung/zaehlung-katago/einrichten.sh
-      - name: Stufe A
+      - name: Maschine protokollieren
+        env:
+          NR: ${{ matrix.nr }}
+        run: node auswertung/zaehlung-katago/diagnose.js maschine --aus "roh/maschine-a-$NR.json"
+      - name: Stufe A (beide Läufe nacheinander in diesem Job)
         env:
           NR: ${{ matrix.nr }}
         run: |
@@ -129,13 +133,12 @@ jobs:
   stufe-b:
     if: inputs.auftrag == 'lauf'
     runs-on: ubuntu-24.04
-    timeout-minutes: 350
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
         nr: [4, 5]
         seed: [0, 1, 2, 3]
-        durchlauf: [1, 2]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -144,21 +147,27 @@ jobs:
           package-manager-cache: false
       - name: KataGo, Netz und Lizenz
         run: bash auswertung/zaehlung-katago/einrichten.sh
-      - name: Stufe B
+      - name: Maschine protokollieren
         env:
           NR: ${{ matrix.nr }}
           SEED: ${{ matrix.seed }}
-          DURCHLAUF: ${{ matrix.durchlauf }}
+        run: node auswertung/zaehlung-katago/diagnose.js maschine --aus "roh/maschine-b-$NR-$SEED.json"
+      - name: Stufe B (beide Durchläufe nacheinander in diesem Job, je frischer Prozess)
+        env:
+          NR: ${{ matrix.nr }}
+          SEED: ${{ matrix.seed }}
         run: |
           mkdir -p roh "$RUNNER_TEMP/stufe-c"
           unzip -q docs/daten/passregel-vergleich/stufe-c-42331033107/bericht.zip -d "$RUNNER_TEMP/stufe-c"
-          node auswertung/zaehlung-katago/lauf.js stufe-b --nr "$NR" --seed "$SEED" --durchlauf "$DURCHLAUF" \
-            --daten "$RUNNER_TEMP/stufe-c" --katago "$RUNNER_TEMP/katago/squashfs-root/AppRun" \
-            --modell "$RUNNER_TEMP/netz/$NETZ_DATEI" --aus roh --frist 320
+          for d in 1 2; do
+            node auswertung/zaehlung-katago/lauf.js stufe-b --nr "$NR" --seed "$SEED" --durchlauf "$d" \
+              --daten "$RUNNER_TEMP/stufe-c" --katago "$RUNNER_TEMP/katago/squashfs-root/AppRun" \
+              --modell "$RUNNER_TEMP/netz/$NETZ_DATEI" --aus roh --frist 50
+          done
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: katago-b-${{ matrix.nr }}-${{ matrix.seed }}-${{ matrix.durchlauf }}
+          name: katago-b-${{ matrix.nr }}-${{ matrix.seed }}
           path: roh/
           if-no-files-found: ignore
           retention-days: 90
