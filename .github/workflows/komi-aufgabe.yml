@@ -1,0 +1,172 @@
+# Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+name: Komi und strukturelle Aufgabe
+run-name: Komi und strukturelle Aufgabe (Häufigkeit und Klassen)
+
+# Manueller Lauf aus docs/komi-aufgabe-vorabfestlegung.md: Wie oft endet eine Partie mit einer strukturellen Aufgabe („alle Züge todgeboren“), und lag der
+# Aufgebende dabei mit Komi 7,5 vorn? 1 000 Partien im Standardmodus von ab-harness.js (Selbstspiel, zwei identische Arme mit mctsFixedSims=120, Aufgabe an,
+# Komi 7,5, ohne Vorgabe), je Partie ein eigener Aufruf `--games 1 --seed <Seed>` in einem frischen Prozess; 25 Jobs mit je 40 Partien. Dazu ein Job mit den
+# 20 Wiederholungen der ersten Seeds (zählen im Nenner nicht). Danach der Bericht: Aufgabestellungen nachspielen, Zuordnung unabhängig kontrollieren, GNU Go
+# 3.8 bewertet zweimal (Komi 7,5 und 0), Klassen K-A, K-G, K-B, K-C. Keine Änderung am Spiel. Ergebnisse auf ergebnisse/komi-aufgabe-lauf<N>; bei KEIN URTEIL
+# wird der Lauf nach dem Sichern rot. Start nur nach Hazeberrys Go.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: komi-aufgabe
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  spiele:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Partien (je Seed ein frischer Prozess)
+        id: spiele
+        env:
+          TEIL: ${{ matrix.teil }}
+        run: |
+          fehler=0
+          mkdir -p roh
+          for s in $(node auswertung/komi-aufgabe/lauf.js seeds --teil "$TEIL"); do
+            node ab-harness.js --games 1 --seed "$s" --budget 250 --maxmoves 400 --A mctsFixedSims=120 --B mctsFixedSims=120 \
+              --json "roh/ab-${s}.json" --roh "roh/roh-${s}.jsonl" > "roh/log-${s}.txt" 2>&1 || { echo "::warning::Seed $s fehlgeschlagen"; fehler=$((fehler + 1)); }
+          done
+          echo "fehler=$fehler" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: komi-roh-${{ matrix.teil }}
+          path: roh
+      - name: Fehler im Teil
+        env:
+          FEHLER: ${{ steps.spiele.outputs.fehler }}
+        run: |
+          if [ "${FEHLER:-1}" != 0 ]; then echo "::error::${FEHLER:-?} Partien dieses Teils sind fehlgeschlagen"; exit 1; fi
+
+  wiederholung:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: 20 Wiederholungen mit dem ursprünglichen Seed (frischer Prozess je Partie)
+        id: wiederholung
+        run: |
+          fehler=0
+          mkdir -p roh
+          for s in $(node auswertung/komi-aufgabe/lauf.js seeds --wiederholung); do
+            node ab-harness.js --games 1 --seed "$s" --budget 250 --maxmoves 400 --A mctsFixedSims=120 --B mctsFixedSims=120 \
+              --json "roh/ab-w-${s}.json" --roh "roh/roh-w-${s}.jsonl" > "roh/log-w-${s}.txt" 2>&1 || { echo "::warning::Wiederholung $s fehlgeschlagen"; fehler=$((fehler + 1)); }
+          done
+          echo "fehler=$fehler" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: komi-roh-w
+          path: roh
+      - name: Fehler bei den Wiederholungen
+        env:
+          FEHLER: ${{ steps.wiederholung.outputs.fehler }}
+        run: |
+          if [ "${FEHLER:-1}" != 0 ]; then echo "::error::${FEHLER:-?} Wiederholungen sind fehlgeschlagen"; exit 1; fi
+
+  bericht:
+    needs: [spiele, wiederholung]
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: GNU Go installieren
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gnugo
+          /usr/games/gnugo --version | head -n 1
+      - name: Stand von main festhalten
+        id: stand
+        run: |
+          set -euo pipefail
+          git fetch -q origin main
+          commit=$(git rev-parse HEAD)
+          if [ "$commit" != "$(git rev-parse origin/main)" ]; then
+            echo "::error::Der Checkout ist nicht der Kopf von main (HEAD $commit)"; exit 1
+          fi
+          sha=$(sha256sum index.html | cut -d' ' -f1)
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "index.html von main: Commit \`$commit\`, SHA-256 \`$sha\`" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/download-artifact@v7
+        continue-on-error: true
+        with:
+          pattern: komi-roh-*
+          path: roh
+          merge-multiple: true
+      - name: Bericht
+        id: bericht
+        env:
+          COMMIT: ${{ steps.stand.outputs.commit }}
+        run: |
+          status=0
+          mkdir -p roh ergebnisse
+          node auswertung/komi-aufgabe/lauf.js bericht --html index.html --commit "$COMMIT" --roh roh --gnugo /usr/games/gnugo --aus ergebnisse || status=$?
+          gzip -9 -f ergebnisse/partien.jsonl || true
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+      - name: Stand der index.html unverändert
+        env:
+          SHA: ${{ steps.stand.outputs.sha }}
+        run: |
+          set -euo pipefail
+          ist=$(sha256sum index.html | cut -d' ' -f1)
+          [ "$ist" = "$SHA" ] || { echo "::error::index.html hat sich im Lauf verändert"; exit 1; }
+          gemeldet=$(jq -r .kopf.htmlSha256 ergebnisse/ergebnis.json)
+          [ "$gemeldet" = "$SHA" ] || { echo "::error::Der Bericht nennt eine andere SHA-256 ($gemeldet)"; exit 1; }
+      - name: Ergebnisbranch
+        env:
+          LAUF: ${{ github.run_number }}
+          LAUF_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          zweig="ergebnisse/komi-aufgabe-lauf${LAUF}"
+          ziel="docs/daten/komi-aufgabe/lauf${LAUF}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$zweig"
+          mkdir -p "$ziel"
+          cp -r ergebnisse/. "$ziel/"
+          git add "$ziel"
+          git commit -q -m "Komi und strukturelle Aufgabe: Ergebnisse von Lauf ${LAUF}" \
+                     -m "Workflow-Lauf ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${LAUF_ID}"
+          git push origin "$zweig"
+          echo "Ergebnisse auf Branch \`$zweig\` unter \`$ziel\`" >> "$GITHUB_STEP_SUMMARY"
+          [ -f ergebnisse/bericht.md ] && cat ergebnisse/bericht.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Gültigkeit
+        env:
+          STATUS: ${{ steps.bericht.outputs.status }}
+        run: |
+          if [ "$STATUS" != 0 ]; then echo "::error::KEIN URTEIL (Exit $STATUS, Gründe in bericht.md)"; exit 1; fi
