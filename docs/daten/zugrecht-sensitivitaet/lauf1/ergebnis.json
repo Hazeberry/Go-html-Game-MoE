@@ -1,0 +1,7447 @@
+{
+ "kopf": {
+  "commit": "8f8174a7e1d650d3b0984041d45a95dbcef52768",
+  "eingaben": [
+   {
+    "name": "Stufe-C-Rohdaten (bericht.zip)",
+    "soll": "0d9ca865d424251c57a3c9d424cd290e0206a86fe4d6fdd37bd13b8be4720e08",
+    "ist": "0d9ca865d424251c57a3c9d424cd290e0206a86fe4d6fdd37bd13b8be4720e08",
+    "ok": true
+   },
+   {
+    "name": "Ergebnis der Untersuchung der Todeserkennung (ergebnis.json, 81 Ketten)",
+    "soll": "6cf9aa8ca093a7fdae7ec9dc8313b6ca4995502458b4e3aee75423a823041012",
+    "ist": "6cf9aa8ca093a7fdae7ec9dc8313b6ca4995502458b4e3aee75423a823041012",
+    "ok": true
+   },
+   {
+    "name": "Rohdaten der Untersuchung (Referenz A)",
+    "soll": "c4c9484b59269b65d8dff37f40887491e7096d904a38a2afd9f7489b40012c94",
+    "ist": "c4c9484b59269b65d8dff37f40887491e7096d904a38a2afd9f7489b40012c94",
+    "ok": true
+   }
+  ]
+ },
+ "urteile": {
+  "fuego": {
+   "Z-KI": {
+    "belegt": 18,
+    "stellungen": 18,
+    "entfaellt": false,
+    "fehlend": []
+   },
+   "Z-Gegner": {
+    "belegt": 18,
+    "stellungen": 18,
+    "entfaellt": false,
+    "fehlend": []
+   },
+   "S-KI": {
+    "belegt": 18,
+    "stellungen": 18,
+    "entfaellt": false,
+    "fehlend": []
+   },
+   "Z-KI-2": {
+    "belegt": 18,
+    "stellungen": 18,
+    "entfaellt": false,
+    "fehlend": []
+   },
+   "A": {
+    "belegt": 18,
+    "stellungen": 18,
+    "entfaellt": false,
+    "fehlend": []
+   }
+  },
+  "katago": {
+   "Z-KI": {
+    "belegt": 18,
+    "stellungen": 18,
+    "entfaellt": false,
+    "fehlend": []
+   },
+   "Z-Gegner": {
+    "belegt": 18,
+    "stellungen": 18,
+    "entfaellt": false,
+    "fehlend": []
+   },
+   "S-KI": {
+    "belegt": 18,
+    "stellungen": 18,
+    "entfaellt": false,
+    "fehlend": []
+   },
+   "Z-KI-2": {
+    "belegt": 18,
+    "stellungen": 18,
+    "entfaellt": false,
+    "fehlend": []
+   },
+   "A": {
+    "belegt": 18,
+    "stellungen": 18,
+    "entfaellt": false,
+    "fehlend": []
+   }
+  }
+ },
+ "protokoll": [
+  {
+   "programm": "fuego",
+   "nr": 0,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 2
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400000,
+   "runner": "GitHub Actions 1000011142"
+  },
+  {
+   "programm": "fuego",
+   "nr": 0,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400000,
+   "runner": "GitHub Actions 1000011142"
+  },
+  {
+   "programm": "fuego",
+   "nr": 0,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "S1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400000,
+   "runner": "GitHub Actions 1000011142"
+  },
+  {
+   "programm": "fuego",
+   "nr": 0,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 2
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "Aufbau"
+   },
+   "seed": 29401000,
+   "runner": "GitHub Actions 1000011142"
+  },
+  {
+   "programm": "fuego",
+   "nr": 1,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400001,
+   "runner": "GitHub Actions 1000011131"
+  },
+  {
+   "programm": "fuego",
+   "nr": 1,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400001,
+   "runner": "GitHub Actions 1000011131"
+  },
+  {
+   "programm": "fuego",
+   "nr": 1,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400001,
+   "runner": "GitHub Actions 1000011131"
+  },
+  {
+   "programm": "fuego",
+   "nr": 1,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29401001,
+   "runner": "GitHub Actions 1000011131"
+  },
+  {
+   "programm": "fuego",
+   "nr": 2,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "Q1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400002,
+   "runner": "GitHub Actions 1000011115"
+  },
+  {
+   "programm": "fuego",
+   "nr": 2,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "Q1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400002,
+   "runner": "GitHub Actions 1000011115"
+  },
+  {
+   "programm": "fuego",
+   "nr": 2,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "Q1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400002,
+   "runner": "GitHub Actions 1000011115"
+  },
+  {
+   "programm": "fuego",
+   "nr": 2,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "Q1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29401002,
+   "runner": "GitHub Actions 1000011115"
+  },
+  {
+   "programm": "fuego",
+   "nr": 3,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400003,
+   "runner": "GitHub Actions 1000011117"
+  },
+  {
+   "programm": "fuego",
+   "nr": 3,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400003,
+   "runner": "GitHub Actions 1000011117"
+  },
+  {
+   "programm": "fuego",
+   "nr": 3,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400003,
+   "runner": "GitHub Actions 1000011117"
+  },
+  {
+   "programm": "fuego",
+   "nr": 3,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29401003,
+   "runner": "GitHub Actions 1000011117"
+  },
+  {
+   "programm": "fuego",
+   "nr": 4,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "O1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400004,
+   "runner": "GitHub Actions 1000011121"
+  },
+  {
+   "programm": "fuego",
+   "nr": 4,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "O1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 2
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400004,
+   "runner": "GitHub Actions 1000011121"
+  },
+  {
+   "programm": "fuego",
+   "nr": 4,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "K1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400004,
+   "runner": "GitHub Actions 1000011121"
+  },
+  {
+   "programm": "fuego",
+   "nr": 4,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "O1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29401004,
+   "runner": "GitHub Actions 1000011121"
+  },
+  {
+   "programm": "fuego",
+   "nr": 5,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "S1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400005,
+   "runner": "GitHub Actions 1000011135"
+  },
+  {
+   "programm": "fuego",
+   "nr": 5,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "S1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400005,
+   "runner": "GitHub Actions 1000011135"
+  },
+  {
+   "programm": "fuego",
+   "nr": 5,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "S1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400005,
+   "runner": "GitHub Actions 1000011135"
+  },
+  {
+   "programm": "fuego",
+   "nr": 5,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "S1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "Aufbau"
+   },
+   "seed": 29401005,
+   "runner": "GitHub Actions 1000011135"
+  },
+  {
+   "programm": "fuego",
+   "nr": 6,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 2
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400006,
+   "runner": "GitHub Actions 1000011120"
+  },
+  {
+   "programm": "fuego",
+   "nr": 6,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400006,
+   "runner": "GitHub Actions 1000011120"
+  },
+  {
+   "programm": "fuego",
+   "nr": 6,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "J1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400006,
+   "runner": "GitHub Actions 1000011120"
+  },
+  {
+   "programm": "fuego",
+   "nr": 6,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 2
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "Aufbau"
+   },
+   "seed": 29401006,
+   "runner": "GitHub Actions 1000011120"
+  },
+  {
+   "programm": "fuego",
+   "nr": 7,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "Q1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400007,
+   "runner": "GitHub Actions 1000011134"
+  },
+  {
+   "programm": "fuego",
+   "nr": 7,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "Q1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 2
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400007,
+   "runner": "GitHub Actions 1000011134"
+  },
+  {
+   "programm": "fuego",
+   "nr": 7,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "P1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400007,
+   "runner": "GitHub Actions 1000011134"
+  },
+  {
+   "programm": "fuego",
+   "nr": 7,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "Q1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29401007,
+   "runner": "GitHub Actions 1000011134"
+  },
+  {
+   "programm": "fuego",
+   "nr": 8,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "S1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400008,
+   "runner": "GitHub Actions 1000011137"
+  },
+  {
+   "programm": "fuego",
+   "nr": 8,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "S1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400008,
+   "runner": "GitHub Actions 1000011137"
+  },
+  {
+   "programm": "fuego",
+   "nr": 8,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "S1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400008,
+   "runner": "GitHub Actions 1000011137"
+  },
+  {
+   "programm": "fuego",
+   "nr": 8,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "S1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29401008,
+   "runner": "GitHub Actions 1000011137"
+  },
+  {
+   "programm": "fuego",
+   "nr": 9,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400009,
+   "runner": "GitHub Actions 1000011138"
+  },
+  {
+   "programm": "fuego",
+   "nr": 9,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400009,
+   "runner": "GitHub Actions 1000011138"
+  },
+  {
+   "programm": "fuego",
+   "nr": 9,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400009,
+   "runner": "GitHub Actions 1000011138"
+  },
+  {
+   "programm": "fuego",
+   "nr": 9,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29401009,
+   "runner": "GitHub Actions 1000011138"
+  },
+  {
+   "programm": "fuego",
+   "nr": 10,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "R1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400010,
+   "runner": "GitHub Actions 1000011118"
+  },
+  {
+   "programm": "fuego",
+   "nr": 10,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "R1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400010,
+   "runner": "GitHub Actions 1000011118"
+  },
+  {
+   "programm": "fuego",
+   "nr": 10,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "R1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400010,
+   "runner": "GitHub Actions 1000011118"
+  },
+  {
+   "programm": "fuego",
+   "nr": 10,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "R1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "Aufbau"
+   },
+   "seed": 29401010,
+   "runner": "GitHub Actions 1000011118"
+  },
+  {
+   "programm": "fuego",
+   "nr": 11,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "S1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 2
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400011,
+   "runner": "GitHub Actions 1000011133"
+  },
+  {
+   "programm": "fuego",
+   "nr": 11,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "S1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400011,
+   "runner": "GitHub Actions 1000011133"
+  },
+  {
+   "programm": "fuego",
+   "nr": 11,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "Q1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400011,
+   "runner": "GitHub Actions 1000011133"
+  },
+  {
+   "programm": "fuego",
+   "nr": 11,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "S1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 2
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "Aufbau"
+   },
+   "seed": 29401011,
+   "runner": "GitHub Actions 1000011133"
+  },
+  {
+   "programm": "fuego",
+   "nr": 12,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "M1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400012,
+   "runner": "GitHub Actions 1000011132"
+  },
+  {
+   "programm": "fuego",
+   "nr": 12,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "M1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400012,
+   "runner": "GitHub Actions 1000011132"
+  },
+  {
+   "programm": "fuego",
+   "nr": 12,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "M1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400012,
+   "runner": "GitHub Actions 1000011132"
+  },
+  {
+   "programm": "fuego",
+   "nr": 12,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "M1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "Aufbau"
+   },
+   "seed": 29401012,
+   "runner": "GitHub Actions 1000011132"
+  },
+  {
+   "programm": "fuego",
+   "nr": 13,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "R1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400013,
+   "runner": "GitHub Actions 1000011140"
+  },
+  {
+   "programm": "fuego",
+   "nr": 13,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "R1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400013,
+   "runner": "GitHub Actions 1000011140"
+  },
+  {
+   "programm": "fuego",
+   "nr": 13,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "R1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400013,
+   "runner": "GitHub Actions 1000011140"
+  },
+  {
+   "programm": "fuego",
+   "nr": 13,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "R1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "Aufbau"
+   },
+   "seed": 29401013,
+   "runner": "GitHub Actions 1000011140"
+  },
+  {
+   "programm": "fuego",
+   "nr": 14,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "S1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400014,
+   "runner": "GitHub Actions 1000011122"
+  },
+  {
+   "programm": "fuego",
+   "nr": 14,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "S1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 2
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400014,
+   "runner": "GitHub Actions 1000011122"
+  },
+  {
+   "programm": "fuego",
+   "nr": 14,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "R1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400014,
+   "runner": "GitHub Actions 1000011122"
+  },
+  {
+   "programm": "fuego",
+   "nr": 14,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "S1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29401014,
+   "runner": "GitHub Actions 1000011122"
+  },
+  {
+   "programm": "fuego",
+   "nr": 15,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400015,
+   "runner": "GitHub Actions 1000011130"
+  },
+  {
+   "programm": "fuego",
+   "nr": 15,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 2
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400015,
+   "runner": "GitHub Actions 1000011130"
+  },
+  {
+   "programm": "fuego",
+   "nr": 15,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "S1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400015,
+   "runner": "GitHub Actions 1000011130"
+  },
+  {
+   "programm": "fuego",
+   "nr": 15,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29401015,
+   "runner": "GitHub Actions 1000011130"
+  },
+  {
+   "programm": "fuego",
+   "nr": 16,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "O1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400016,
+   "runner": "GitHub Actions 1000011139"
+  },
+  {
+   "programm": "fuego",
+   "nr": 16,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "O1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 2
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400016,
+   "runner": "GitHub Actions 1000011139"
+  },
+  {
+   "programm": "fuego",
+   "nr": 16,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "N1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400016,
+   "runner": "GitHub Actions 1000011139"
+  },
+  {
+   "programm": "fuego",
+   "nr": 16,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "O1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29401016,
+   "runner": "GitHub Actions 1000011139"
+  },
+  {
+   "programm": "fuego",
+   "nr": 17,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 2
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400017,
+   "runner": "GitHub Actions 1000011141"
+  },
+  {
+   "programm": "fuego",
+   "nr": 17,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400017,
+   "runner": "GitHub Actions 1000011141"
+  },
+  {
+   "programm": "fuego",
+   "nr": 17,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "Q1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "Aufbau"
+   },
+   "seed": 29400017,
+   "runner": "GitHub Actions 1000011141"
+  },
+  {
+   "programm": "fuego",
+   "nr": 17,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 2
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "Aufbau"
+   },
+   "seed": 29401017,
+   "runner": "GitHub Actions 1000011141"
+  },
+  {
+   "programm": "katago",
+   "nr": 0,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 2
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-0",
+   "runner": "GitHub Actions 1000011125"
+  },
+  {
+   "programm": "katago",
+   "nr": 0,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-0",
+   "runner": "GitHub Actions 1000011125"
+  },
+  {
+   "programm": "katago",
+   "nr": 0,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "S1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-0",
+   "runner": "GitHub Actions 1000011125"
+  },
+  {
+   "programm": "katago",
+   "nr": 0,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 2
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-0-s2",
+   "runner": "GitHub Actions 1000011125"
+  },
+  {
+   "programm": "katago",
+   "nr": 1,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-1",
+   "runner": "GitHub Actions 1000011127"
+  },
+  {
+   "programm": "katago",
+   "nr": 1,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-1",
+   "runner": "GitHub Actions 1000011127"
+  },
+  {
+   "programm": "katago",
+   "nr": 1,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-1",
+   "runner": "GitHub Actions 1000011127"
+  },
+  {
+   "programm": "katago",
+   "nr": 1,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-1-s2",
+   "runner": "GitHub Actions 1000011127"
+  },
+  {
+   "programm": "katago",
+   "nr": 2,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "Q1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-2",
+   "runner": "GitHub Actions 1000011123"
+  },
+  {
+   "programm": "katago",
+   "nr": 2,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "Q1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-2",
+   "runner": "GitHub Actions 1000011123"
+  },
+  {
+   "programm": "katago",
+   "nr": 2,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "Q1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-2",
+   "runner": "GitHub Actions 1000011123"
+  },
+  {
+   "programm": "katago",
+   "nr": 2,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "Q1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-2-s2",
+   "runner": "GitHub Actions 1000011123"
+  },
+  {
+   "programm": "katago",
+   "nr": 3,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-3",
+   "runner": "GitHub Actions 1000011119"
+  },
+  {
+   "programm": "katago",
+   "nr": 3,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-3",
+   "runner": "GitHub Actions 1000011119"
+  },
+  {
+   "programm": "katago",
+   "nr": 3,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-3",
+   "runner": "GitHub Actions 1000011119"
+  },
+  {
+   "programm": "katago",
+   "nr": 3,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-3-s2",
+   "runner": "GitHub Actions 1000011119"
+  },
+  {
+   "programm": "katago",
+   "nr": 4,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "O1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-4",
+   "runner": "GitHub Actions 1000011136"
+  },
+  {
+   "programm": "katago",
+   "nr": 4,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "O1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 2
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-4",
+   "runner": "GitHub Actions 1000011136"
+  },
+  {
+   "programm": "katago",
+   "nr": 4,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "K1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-4",
+   "runner": "GitHub Actions 1000011136"
+  },
+  {
+   "programm": "katago",
+   "nr": 4,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "O1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-4-s2",
+   "runner": "GitHub Actions 1000011136"
+  },
+  {
+   "programm": "katago",
+   "nr": 5,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "S1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-5",
+   "runner": "GitHub Actions 1000011150"
+  },
+  {
+   "programm": "katago",
+   "nr": 5,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "S1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-5",
+   "runner": "GitHub Actions 1000011150"
+  },
+  {
+   "programm": "katago",
+   "nr": 5,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "S1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-5",
+   "runner": "GitHub Actions 1000011150"
+  },
+  {
+   "programm": "katago",
+   "nr": 5,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "S1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-5-s2",
+   "runner": "GitHub Actions 1000011150"
+  },
+  {
+   "programm": "katago",
+   "nr": 6,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 2
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-6",
+   "runner": "GitHub Actions 1000011124"
+  },
+  {
+   "programm": "katago",
+   "nr": 6,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-6",
+   "runner": "GitHub Actions 1000011124"
+  },
+  {
+   "programm": "katago",
+   "nr": 6,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "J1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-6",
+   "runner": "GitHub Actions 1000011124"
+  },
+  {
+   "programm": "katago",
+   "nr": 6,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 2
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-6-s2",
+   "runner": "GitHub Actions 1000011124"
+  },
+  {
+   "programm": "katago",
+   "nr": 7,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "Q1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-7",
+   "runner": "GitHub Actions 1000011116"
+  },
+  {
+   "programm": "katago",
+   "nr": 7,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "Q1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 2
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-7",
+   "runner": "GitHub Actions 1000011116"
+  },
+  {
+   "programm": "katago",
+   "nr": 7,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "P1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-7",
+   "runner": "GitHub Actions 1000011116"
+  },
+  {
+   "programm": "katago",
+   "nr": 7,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "Q1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-7-s2",
+   "runner": "GitHub Actions 1000011116"
+  },
+  {
+   "programm": "katago",
+   "nr": 8,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "S1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-8",
+   "runner": "GitHub Actions 1000011149"
+  },
+  {
+   "programm": "katago",
+   "nr": 8,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "S1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-8",
+   "runner": "GitHub Actions 1000011149"
+  },
+  {
+   "programm": "katago",
+   "nr": 8,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "S1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-8",
+   "runner": "GitHub Actions 1000011149"
+  },
+  {
+   "programm": "katago",
+   "nr": 8,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "S1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-8-s2",
+   "runner": "GitHub Actions 1000011149"
+  },
+  {
+   "programm": "katago",
+   "nr": 9,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-9",
+   "runner": "GitHub Actions 1000011143"
+  },
+  {
+   "programm": "katago",
+   "nr": 9,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-9",
+   "runner": "GitHub Actions 1000011143"
+  },
+  {
+   "programm": "katago",
+   "nr": 9,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-9",
+   "runner": "GitHub Actions 1000011143"
+  },
+  {
+   "programm": "katago",
+   "nr": 9,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-9-s2",
+   "runner": "GitHub Actions 1000011143"
+  },
+  {
+   "programm": "katago",
+   "nr": 10,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "R1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-10",
+   "runner": "GitHub Actions 1000011129"
+  },
+  {
+   "programm": "katago",
+   "nr": 10,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "R1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-10",
+   "runner": "GitHub Actions 1000011129"
+  },
+  {
+   "programm": "katago",
+   "nr": 10,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "R1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-10",
+   "runner": "GitHub Actions 1000011129"
+  },
+  {
+   "programm": "katago",
+   "nr": 10,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "R1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-10-s2",
+   "runner": "GitHub Actions 1000011129"
+  },
+  {
+   "programm": "katago",
+   "nr": 11,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "S1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 2
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-11",
+   "runner": "GitHub Actions 1000011128"
+  },
+  {
+   "programm": "katago",
+   "nr": 11,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "S1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-11",
+   "runner": "GitHub Actions 1000011128"
+  },
+  {
+   "programm": "katago",
+   "nr": 11,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "Q1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-11",
+   "runner": "GitHub Actions 1000011128"
+  },
+  {
+   "programm": "katago",
+   "nr": 11,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "S1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 2
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-11-s2",
+   "runner": "GitHub Actions 1000011128"
+  },
+  {
+   "programm": "katago",
+   "nr": 12,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "M1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-12",
+   "runner": "GitHub Actions 1000011145"
+  },
+  {
+   "programm": "katago",
+   "nr": 12,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "M1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-12",
+   "runner": "GitHub Actions 1000011145"
+  },
+  {
+   "programm": "katago",
+   "nr": 12,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "M1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-12",
+   "runner": "GitHub Actions 1000011145"
+  },
+  {
+   "programm": "katago",
+   "nr": 12,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "M1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-12-s2",
+   "runner": "GitHub Actions 1000011145"
+  },
+  {
+   "programm": "katago",
+   "nr": 13,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "R1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-13",
+   "runner": "GitHub Actions 1000011126"
+  },
+  {
+   "programm": "katago",
+   "nr": 13,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "R1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-13",
+   "runner": "GitHub Actions 1000011126"
+  },
+  {
+   "programm": "katago",
+   "nr": 13,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "R1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-13",
+   "runner": "GitHub Actions 1000011126"
+  },
+  {
+   "programm": "katago",
+   "nr": 13,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "R1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-13-s2",
+   "runner": "GitHub Actions 1000011126"
+  },
+  {
+   "programm": "katago",
+   "nr": 14,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "S1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-14",
+   "runner": "GitHub Actions 1000011144"
+  },
+  {
+   "programm": "katago",
+   "nr": 14,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "S1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 2
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-14",
+   "runner": "GitHub Actions 1000011144"
+  },
+  {
+   "programm": "katago",
+   "nr": 14,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "R1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-14",
+   "runner": "GitHub Actions 1000011144"
+  },
+  {
+   "programm": "katago",
+   "nr": 14,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "S1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-14-s2",
+   "runner": "GitHub Actions 1000011144"
+  },
+  {
+   "programm": "katago",
+   "nr": 15,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-15",
+   "runner": "GitHub Actions 1000011146"
+  },
+  {
+   "programm": "katago",
+   "nr": 15,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 2
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-15",
+   "runner": "GitHub Actions 1000011146"
+  },
+  {
+   "programm": "katago",
+   "nr": 15,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "S1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-15",
+   "runner": "GitHub Actions 1000011146"
+  },
+  {
+   "programm": "katago",
+   "nr": 15,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-15-s2",
+   "runner": "GitHub Actions 1000011146"
+  },
+  {
+   "programm": "katago",
+   "nr": 16,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "O1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-16",
+   "runner": "GitHub Actions 1000011147"
+  },
+  {
+   "programm": "katago",
+   "nr": 16,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "O1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 2
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-16",
+   "runner": "GitHub Actions 1000011147"
+  },
+  {
+   "programm": "katago",
+   "nr": 16,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "N1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 1
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-16",
+   "runner": "GitHub Actions 1000011147"
+  },
+  {
+   "programm": "katago",
+   "nr": 16,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "O1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-16-s2",
+   "runner": "GitHub Actions 1000011147"
+  },
+  {
+   "programm": "katago",
+   "nr": 17,
+   "variante": "Z-KI",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 2
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-17",
+   "runner": "GitHub Actions 1000011148"
+  },
+  {
+   "programm": "katago",
+   "nr": 17,
+   "variante": "Z-Gegner",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 2,
+    "ist": 2,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-17",
+   "runner": "GitHub Actions 1000011148"
+  },
+  {
+   "programm": "katago",
+   "nr": 17,
+   "variante": "S-KI",
+   "letzterStein": {
+    "farbe": 2,
+    "punkt": "Q1"
+   },
+   "pass": {
+    "angehaengt": false,
+    "farbe": null
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-17",
+   "runner": "GitHub Actions 1000011148"
+  },
+  {
+   "programm": "katago",
+   "nr": 17,
+   "variante": "Z-KI-2",
+   "letzterStein": {
+    "farbe": 1,
+    "punkt": "T1"
+   },
+   "pass": {
+    "angehaengt": true,
+    "farbe": 2
+   },
+   "zugfarbe": {
+    "soll": 1,
+    "ist": 1,
+    "beleg": "showboard"
+   },
+   "seed": "todeserkennung-katago-17-s2",
+   "runner": "GitHub Actions 1000011148"
+  }
+ ],
+ "kontrolle": {
+  "fuego": [
+   {
+    "nr": 0,
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|390|357",
+    "variante": "Z-Gegner",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   },
+   {
+    "nr": 1,
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|523|354",
+    "variante": "Z-Gegner",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   },
+   {
+    "nr": 2,
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|889|372",
+    "variante": "Z-Gegner",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   },
+   {
+    "nr": 3,
+    "schluessel": "Fuego 100 Spiele|f-D.jsonl.gz|21|428",
+    "variante": "Z-Gegner",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   },
+   {
+    "nr": 4,
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|401|346",
+    "variante": "Z-KI",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   },
+   {
+    "nr": 5,
+    "schluessel": "Fuego 100 Spiele|f-D.jsonl.gz|480|319",
+    "variante": "Z-KI",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   },
+   {
+    "nr": 6,
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|270|449",
+    "variante": "Z-Gegner",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   },
+   {
+    "nr": 7,
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|599|330",
+    "variante": "Z-KI",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   },
+   {
+    "nr": 8,
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|533|354",
+    "variante": "Z-Gegner",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   },
+   {
+    "nr": 9,
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|903|306",
+    "variante": "Z-Gegner",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   },
+   {
+    "nr": 10,
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|212|337",
+    "variante": "Z-KI",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   },
+   {
+    "nr": 11,
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|808|403",
+    "variante": "Z-Gegner",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   },
+   {
+    "nr": 12,
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|622|307",
+    "variante": "Z-KI",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   },
+   {
+    "nr": 13,
+    "schluessel": "Fuego 100 Spiele|f-D.jsonl.gz|172|333",
+    "variante": "Z-KI",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   },
+   {
+    "nr": 14,
+    "schluessel": "Fuego 100 Spiele|f-D.jsonl.gz|175|344",
+    "variante": "Z-KI",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   },
+   {
+    "nr": 15,
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|179|366",
+    "variante": "Z-KI",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   },
+   {
+    "nr": 16,
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|23|340",
+    "variante": "Z-KI",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   },
+   {
+    "nr": 17,
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|566|379",
+    "variante": "Z-Gegner",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   }
+  ],
+  "katago": [
+   {
+    "nr": 0,
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|390|357",
+    "variante": "Z-Gegner",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   },
+   {
+    "nr": 1,
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|523|354",
+    "variante": "Z-Gegner",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   },
+   {
+    "nr": 2,
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|889|372",
+    "variante": "Z-Gegner",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   },
+   {
+    "nr": 3,
+    "schluessel": "Fuego 100 Spiele|f-D.jsonl.gz|21|428",
+    "variante": "Z-Gegner",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   },
+   {
+    "nr": 4,
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|401|346",
+    "variante": "Z-KI",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   },
+   {
+    "nr": 5,
+    "schluessel": "Fuego 100 Spiele|f-D.jsonl.gz|480|319",
+    "variante": "Z-KI",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   },
+   {
+    "nr": 6,
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|270|449",
+    "variante": "Z-Gegner",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   },
+   {
+    "nr": 7,
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|599|330",
+    "variante": "Z-KI",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   },
+   {
+    "nr": 8,
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|533|354",
+    "variante": "Z-Gegner",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   },
+   {
+    "nr": 9,
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|903|306",
+    "variante": "Z-Gegner",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   },
+   {
+    "nr": 10,
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|212|337",
+    "variante": "Z-KI",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   },
+   {
+    "nr": 11,
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|808|403",
+    "variante": "Z-Gegner",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   },
+   {
+    "nr": 12,
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|622|307",
+    "variante": "Z-KI",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   },
+   {
+    "nr": 13,
+    "schluessel": "Fuego 100 Spiele|f-D.jsonl.gz|172|333",
+    "variante": "Z-KI",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   },
+   {
+    "nr": 14,
+    "schluessel": "Fuego 100 Spiele|f-D.jsonl.gz|175|344",
+    "variante": "Z-KI",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   },
+   {
+    "nr": 15,
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|179|366",
+    "variante": "Z-KI",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   },
+   {
+    "nr": 16,
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|23|340",
+    "variante": "Z-KI",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   },
+   {
+    "nr": 17,
+    "schluessel": "Fuego 50 Spiele|D.jsonl.gz|566|379",
+    "variante": "Z-Gegner",
+    "steineVerschieden": 0,
+    "davonAusserhalbDerKetten": 0,
+    "zustand": "bestanden",
+    "abweichendeKetten": []
+   }
+  ]
+ },
+ "vergleiche": [
+  {
+   "vergleich": "Z-KI gegen Z-Gegner",
+   "name": "Zugrecht-Aufbau",
+   "unterschied": "gleiche gesetzte Steine; genau eine der beiden Varianten hat einen angehängten Pass (Passhistorie und Zugfarbe unterscheiden sich)",
+   "programm": "fuego",
+   "zustand": "gültig",
+   "nenner": {
+    "ketten": 81,
+    "stellungen": 18
+   },
+   "ausgeschlossen": [],
+   "wechsel": {
+    "ketten": 0,
+    "stellungen": 0,
+    "totLebend": 0,
+    "lebendTot": 0,
+    "liste": []
+   },
+   "steinunterschiede": [
+    {
+     "nr": 0,
+     "anzahl": 0
+    },
+    {
+     "nr": 1,
+     "anzahl": 0
+    },
+    {
+     "nr": 2,
+     "anzahl": 0
+    },
+    {
+     "nr": 3,
+     "anzahl": 0
+    },
+    {
+     "nr": 4,
+     "anzahl": 0
+    },
+    {
+     "nr": 5,
+     "anzahl": 0
+    },
+    {
+     "nr": 6,
+     "anzahl": 0
+    },
+    {
+     "nr": 7,
+     "anzahl": 0
+    },
+    {
+     "nr": 8,
+     "anzahl": 0
+    },
+    {
+     "nr": 9,
+     "anzahl": 0
+    },
+    {
+     "nr": 10,
+     "anzahl": 0
+    },
+    {
+     "nr": 11,
+     "anzahl": 0
+    },
+    {
+     "nr": 12,
+     "anzahl": 0
+    },
+    {
+     "nr": 13,
+     "anzahl": 0
+    },
+    {
+     "nr": 14,
+     "anzahl": 0
+    },
+    {
+     "nr": 15,
+     "anzahl": 0
+    },
+    {
+     "nr": 16,
+     "anzahl": 0
+    },
+    {
+     "nr": 17,
+     "anzahl": 0
+    }
+   ]
+  },
+  {
+   "vergleich": "Z-KI gegen Z-Gegner",
+   "name": "Zugrecht-Aufbau",
+   "unterschied": "gleiche gesetzte Steine; genau eine der beiden Varianten hat einen angehängten Pass (Passhistorie und Zugfarbe unterscheiden sich)",
+   "programm": "katago",
+   "zustand": "gültig",
+   "nenner": {
+    "ketten": 81,
+    "stellungen": 18
+   },
+   "ausgeschlossen": [],
+   "wechsel": {
+    "ketten": 0,
+    "stellungen": 0,
+    "totLebend": 0,
+    "lebendTot": 0,
+    "liste": []
+   },
+   "steinunterschiede": [
+    {
+     "nr": 0,
+     "anzahl": 0
+    },
+    {
+     "nr": 1,
+     "anzahl": 0
+    },
+    {
+     "nr": 2,
+     "anzahl": 0
+    },
+    {
+     "nr": 3,
+     "anzahl": 0
+    },
+    {
+     "nr": 4,
+     "anzahl": 0
+    },
+    {
+     "nr": 5,
+     "anzahl": 0
+    },
+    {
+     "nr": 6,
+     "anzahl": 0
+    },
+    {
+     "nr": 7,
+     "anzahl": 0
+    },
+    {
+     "nr": 8,
+     "anzahl": 0
+    },
+    {
+     "nr": 9,
+     "anzahl": 0
+    },
+    {
+     "nr": 10,
+     "anzahl": 0
+    },
+    {
+     "nr": 11,
+     "anzahl": 0
+    },
+    {
+     "nr": 12,
+     "anzahl": 0
+    },
+    {
+     "nr": 13,
+     "anzahl": 0
+    },
+    {
+     "nr": 14,
+     "anzahl": 0
+    },
+    {
+     "nr": 15,
+     "anzahl": 0
+    },
+    {
+     "nr": 16,
+     "anzahl": 0
+    },
+    {
+     "nr": 17,
+     "anzahl": 0
+    }
+   ]
+  },
+  {
+   "vergleich": "Z-KI gegen S-KI",
+   "name": "Reihenfolge-Aufbau",
+   "unterschied": "andere Setzreihenfolge; ob ein Pass nötig ist, kann sich durch den letzten gesetzten Stein unterscheiden",
+   "programm": "fuego",
+   "zustand": "gültig",
+   "nenner": {
+    "ketten": 81,
+    "stellungen": 18
+   },
+   "ausgeschlossen": [],
+   "wechsel": {
+    "ketten": 0,
+    "stellungen": 0,
+    "totLebend": 0,
+    "lebendTot": 0,
+    "liste": []
+   },
+   "steinunterschiede": [
+    {
+     "nr": 0,
+     "anzahl": 0
+    },
+    {
+     "nr": 1,
+     "anzahl": 0
+    },
+    {
+     "nr": 2,
+     "anzahl": 0
+    },
+    {
+     "nr": 3,
+     "anzahl": 0
+    },
+    {
+     "nr": 4,
+     "anzahl": 0
+    },
+    {
+     "nr": 5,
+     "anzahl": 0
+    },
+    {
+     "nr": 6,
+     "anzahl": 0
+    },
+    {
+     "nr": 7,
+     "anzahl": 0
+    },
+    {
+     "nr": 8,
+     "anzahl": 0
+    },
+    {
+     "nr": 9,
+     "anzahl": 0
+    },
+    {
+     "nr": 10,
+     "anzahl": 0
+    },
+    {
+     "nr": 11,
+     "anzahl": 0
+    },
+    {
+     "nr": 12,
+     "anzahl": 0
+    },
+    {
+     "nr": 13,
+     "anzahl": 0
+    },
+    {
+     "nr": 14,
+     "anzahl": 0
+    },
+    {
+     "nr": 15,
+     "anzahl": 0
+    },
+    {
+     "nr": 16,
+     "anzahl": 0
+    },
+    {
+     "nr": 17,
+     "anzahl": 0
+    }
+   ]
+  },
+  {
+   "vergleich": "Z-KI gegen S-KI",
+   "name": "Reihenfolge-Aufbau",
+   "unterschied": "andere Setzreihenfolge; ob ein Pass nötig ist, kann sich durch den letzten gesetzten Stein unterscheiden",
+   "programm": "katago",
+   "zustand": "gültig",
+   "nenner": {
+    "ketten": 81,
+    "stellungen": 18
+   },
+   "ausgeschlossen": [],
+   "wechsel": {
+    "ketten": 0,
+    "stellungen": 0,
+    "totLebend": 0,
+    "lebendTot": 0,
+    "liste": []
+   },
+   "steinunterschiede": [
+    {
+     "nr": 0,
+     "anzahl": 0
+    },
+    {
+     "nr": 1,
+     "anzahl": 0
+    },
+    {
+     "nr": 2,
+     "anzahl": 0
+    },
+    {
+     "nr": 3,
+     "anzahl": 0
+    },
+    {
+     "nr": 4,
+     "anzahl": 0
+    },
+    {
+     "nr": 5,
+     "anzahl": 0
+    },
+    {
+     "nr": 6,
+     "anzahl": 0
+    },
+    {
+     "nr": 7,
+     "anzahl": 0
+    },
+    {
+     "nr": 8,
+     "anzahl": 0
+    },
+    {
+     "nr": 9,
+     "anzahl": 0
+    },
+    {
+     "nr": 10,
+     "anzahl": 0
+    },
+    {
+     "nr": 11,
+     "anzahl": 0
+    },
+    {
+     "nr": 12,
+     "anzahl": 0
+    },
+    {
+     "nr": 13,
+     "anzahl": 0
+    },
+    {
+     "nr": 14,
+     "anzahl": 0
+    },
+    {
+     "nr": 15,
+     "anzahl": 0
+    },
+    {
+     "nr": 16,
+     "anzahl": 0
+    },
+    {
+     "nr": 17,
+     "anzahl": 0
+    }
+   ]
+  },
+  {
+   "vergleich": "Z-KI gegen Z-KI-2",
+   "name": "Seedwechsel",
+   "unterschied": "anderer Seed, sonst gleiche Befehlsfolge",
+   "programm": "fuego",
+   "zustand": "gültig",
+   "nenner": {
+    "ketten": 81,
+    "stellungen": 18
+   },
+   "ausgeschlossen": [],
+   "wechsel": {
+    "ketten": 0,
+    "stellungen": 0,
+    "totLebend": 0,
+    "lebendTot": 0,
+    "liste": []
+   },
+   "steinunterschiede": [
+    {
+     "nr": 0,
+     "anzahl": 0
+    },
+    {
+     "nr": 1,
+     "anzahl": 0
+    },
+    {
+     "nr": 2,
+     "anzahl": 0
+    },
+    {
+     "nr": 3,
+     "anzahl": 0
+    },
+    {
+     "nr": 4,
+     "anzahl": 0
+    },
+    {
+     "nr": 5,
+     "anzahl": 0
+    },
+    {
+     "nr": 6,
+     "anzahl": 0
+    },
+    {
+     "nr": 7,
+     "anzahl": 0
+    },
+    {
+     "nr": 8,
+     "anzahl": 0
+    },
+    {
+     "nr": 9,
+     "anzahl": 0
+    },
+    {
+     "nr": 10,
+     "anzahl": 0
+    },
+    {
+     "nr": 11,
+     "anzahl": 0
+    },
+    {
+     "nr": 12,
+     "anzahl": 0
+    },
+    {
+     "nr": 13,
+     "anzahl": 0
+    },
+    {
+     "nr": 14,
+     "anzahl": 0
+    },
+    {
+     "nr": 15,
+     "anzahl": 0
+    },
+    {
+     "nr": 16,
+     "anzahl": 0
+    },
+    {
+     "nr": 17,
+     "anzahl": 0
+    }
+   ]
+  },
+  {
+   "vergleich": "Z-KI gegen Z-KI-2",
+   "name": "Seedwechsel",
+   "unterschied": "anderer Seed, sonst gleiche Befehlsfolge",
+   "programm": "katago",
+   "zustand": "gültig",
+   "nenner": {
+    "ketten": 81,
+    "stellungen": 18
+   },
+   "ausgeschlossen": [],
+   "wechsel": {
+    "ketten": 0,
+    "stellungen": 0,
+    "totLebend": 0,
+    "lebendTot": 0,
+    "liste": []
+   },
+   "steinunterschiede": [
+    {
+     "nr": 0,
+     "anzahl": 0
+    },
+    {
+     "nr": 1,
+     "anzahl": 0
+    },
+    {
+     "nr": 2,
+     "anzahl": 0
+    },
+    {
+     "nr": 3,
+     "anzahl": 0
+    },
+    {
+     "nr": 4,
+     "anzahl": 0
+    },
+    {
+     "nr": 5,
+     "anzahl": 0
+    },
+    {
+     "nr": 6,
+     "anzahl": 0
+    },
+    {
+     "nr": 7,
+     "anzahl": 0
+    },
+    {
+     "nr": 8,
+     "anzahl": 0
+    },
+    {
+     "nr": 9,
+     "anzahl": 0
+    },
+    {
+     "nr": 10,
+     "anzahl": 0
+    },
+    {
+     "nr": 11,
+     "anzahl": 0
+    },
+    {
+     "nr": 12,
+     "anzahl": 0
+    },
+    {
+     "nr": 13,
+     "anzahl": 0
+    },
+    {
+     "nr": 14,
+     "anzahl": 0
+    },
+    {
+     "nr": 15,
+     "anzahl": 0
+    },
+    {
+     "nr": 16,
+     "anzahl": 0
+    },
+    {
+     "nr": 17,
+     "anzahl": 0
+    }
+   ]
+  },
+  {
+   "vergleich": "A gegen Z-KI",
+   "name": "Archiv gegen Z-KI",
+   "unterschied": "gleiche Setzreihenfolge; Z-KI hat nur dort einen Pass, wo die Untersuchung nicht die KI am Zug hatte",
+   "programm": "fuego",
+   "zustand": "gültig",
+   "nenner": {
+    "ketten": 81,
+    "stellungen": 18
+   },
+   "ausgeschlossen": [],
+   "wechsel": {
+    "ketten": 0,
+    "stellungen": 0,
+    "totLebend": 0,
+    "lebendTot": 0,
+    "liste": []
+   },
+   "steinunterschiede": [
+    {
+     "nr": 0,
+     "anzahl": 0
+    },
+    {
+     "nr": 1,
+     "anzahl": 0
+    },
+    {
+     "nr": 2,
+     "anzahl": 0
+    },
+    {
+     "nr": 3,
+     "anzahl": 0
+    },
+    {
+     "nr": 4,
+     "anzahl": 0
+    },
+    {
+     "nr": 5,
+     "anzahl": 0
+    },
+    {
+     "nr": 6,
+     "anzahl": 0
+    },
+    {
+     "nr": 7,
+     "anzahl": 0
+    },
+    {
+     "nr": 8,
+     "anzahl": 0
+    },
+    {
+     "nr": 9,
+     "anzahl": 0
+    },
+    {
+     "nr": 10,
+     "anzahl": 0
+    },
+    {
+     "nr": 11,
+     "anzahl": 0
+    },
+    {
+     "nr": 12,
+     "anzahl": 0
+    },
+    {
+     "nr": 13,
+     "anzahl": 0
+    },
+    {
+     "nr": 14,
+     "anzahl": 0
+    },
+    {
+     "nr": 15,
+     "anzahl": 0
+    },
+    {
+     "nr": 16,
+     "anzahl": 0
+    },
+    {
+     "nr": 17,
+     "anzahl": 0
+    }
+   ]
+  },
+  {
+   "vergleich": "A gegen Z-KI",
+   "name": "Archiv gegen Z-KI",
+   "unterschied": "gleiche Setzreihenfolge; Z-KI hat nur dort einen Pass, wo die Untersuchung nicht die KI am Zug hatte",
+   "programm": "katago",
+   "zustand": "gültig",
+   "nenner": {
+    "ketten": 81,
+    "stellungen": 18
+   },
+   "ausgeschlossen": [],
+   "wechsel": {
+    "ketten": 0,
+    "stellungen": 0,
+    "totLebend": 0,
+    "lebendTot": 0,
+    "liste": []
+   },
+   "steinunterschiede": [
+    {
+     "nr": 0,
+     "anzahl": 0
+    },
+    {
+     "nr": 1,
+     "anzahl": 0
+    },
+    {
+     "nr": 2,
+     "anzahl": 0
+    },
+    {
+     "nr": 3,
+     "anzahl": 0
+    },
+    {
+     "nr": 4,
+     "anzahl": 0
+    },
+    {
+     "nr": 5,
+     "anzahl": 0
+    },
+    {
+     "nr": 6,
+     "anzahl": 0
+    },
+    {
+     "nr": 7,
+     "anzahl": 0
+    },
+    {
+     "nr": 8,
+     "anzahl": 0
+    },
+    {
+     "nr": 9,
+     "anzahl": 0
+    },
+    {
+     "nr": 10,
+     "anzahl": 0
+    },
+    {
+     "nr": 11,
+     "anzahl": 0
+    },
+    {
+     "nr": 12,
+     "anzahl": 0
+    },
+    {
+     "nr": 13,
+     "anzahl": 0
+    },
+    {
+     "nr": 14,
+     "anzahl": 0
+    },
+    {
+     "nr": 15,
+     "anzahl": 0
+    },
+    {
+     "nr": 16,
+     "anzahl": 0
+    },
+    {
+     "nr": 17,
+     "anzahl": 0
+    }
+   ]
+  },
+  {
+   "vergleich": "A gegen Z-Gegner",
+   "name": "Archiv gegen Z-Gegner",
+   "unterschied": "gleiche Setzreihenfolge; Z-Gegner hat nur dort einen Pass, wo die Untersuchung nicht den Gegner am Zug hatte",
+   "programm": "fuego",
+   "zustand": "gültig",
+   "nenner": {
+    "ketten": 81,
+    "stellungen": 18
+   },
+   "ausgeschlossen": [],
+   "wechsel": {
+    "ketten": 0,
+    "stellungen": 0,
+    "totLebend": 0,
+    "lebendTot": 0,
+    "liste": []
+   },
+   "steinunterschiede": [
+    {
+     "nr": 0,
+     "anzahl": 0
+    },
+    {
+     "nr": 1,
+     "anzahl": 0
+    },
+    {
+     "nr": 2,
+     "anzahl": 0
+    },
+    {
+     "nr": 3,
+     "anzahl": 0
+    },
+    {
+     "nr": 4,
+     "anzahl": 0
+    },
+    {
+     "nr": 5,
+     "anzahl": 0
+    },
+    {
+     "nr": 6,
+     "anzahl": 0
+    },
+    {
+     "nr": 7,
+     "anzahl": 0
+    },
+    {
+     "nr": 8,
+     "anzahl": 0
+    },
+    {
+     "nr": 9,
+     "anzahl": 0
+    },
+    {
+     "nr": 10,
+     "anzahl": 0
+    },
+    {
+     "nr": 11,
+     "anzahl": 0
+    },
+    {
+     "nr": 12,
+     "anzahl": 0
+    },
+    {
+     "nr": 13,
+     "anzahl": 0
+    },
+    {
+     "nr": 14,
+     "anzahl": 0
+    },
+    {
+     "nr": 15,
+     "anzahl": 0
+    },
+    {
+     "nr": 16,
+     "anzahl": 0
+    },
+    {
+     "nr": 17,
+     "anzahl": 0
+    }
+   ]
+  },
+  {
+   "vergleich": "A gegen Z-Gegner",
+   "name": "Archiv gegen Z-Gegner",
+   "unterschied": "gleiche Setzreihenfolge; Z-Gegner hat nur dort einen Pass, wo die Untersuchung nicht den Gegner am Zug hatte",
+   "programm": "katago",
+   "zustand": "gültig",
+   "nenner": {
+    "ketten": 81,
+    "stellungen": 18
+   },
+   "ausgeschlossen": [],
+   "wechsel": {
+    "ketten": 0,
+    "stellungen": 0,
+    "totLebend": 0,
+    "lebendTot": 0,
+    "liste": []
+   },
+   "steinunterschiede": [
+    {
+     "nr": 0,
+     "anzahl": 0
+    },
+    {
+     "nr": 1,
+     "anzahl": 0
+    },
+    {
+     "nr": 2,
+     "anzahl": 0
+    },
+    {
+     "nr": 3,
+     "anzahl": 0
+    },
+    {
+     "nr": 4,
+     "anzahl": 0
+    },
+    {
+     "nr": 5,
+     "anzahl": 0
+    },
+    {
+     "nr": 6,
+     "anzahl": 0
+    },
+    {
+     "nr": 7,
+     "anzahl": 0
+    },
+    {
+     "nr": 8,
+     "anzahl": 0
+    },
+    {
+     "nr": 9,
+     "anzahl": 0
+    },
+    {
+     "nr": 10,
+     "anzahl": 0
+    },
+    {
+     "nr": 11,
+     "anzahl": 0
+    },
+    {
+     "nr": 12,
+     "anzahl": 0
+    },
+    {
+     "nr": 13,
+     "anzahl": 0
+    },
+    {
+     "nr": 14,
+     "anzahl": 0
+    },
+    {
+     "nr": 15,
+     "anzahl": 0
+    },
+    {
+     "nr": 16,
+     "anzahl": 0
+    },
+    {
+     "nr": 17,
+     "anzahl": 0
+    }
+   ]
+  },
+  {
+   "vergleich": "A gegen S-KI",
+   "name": "Archiv gegen S-KI",
+   "unterschied": "andere Setzreihenfolge; möglicher Passunterschied",
+   "programm": "fuego",
+   "zustand": "gültig",
+   "nenner": {
+    "ketten": 81,
+    "stellungen": 18
+   },
+   "ausgeschlossen": [],
+   "wechsel": {
+    "ketten": 0,
+    "stellungen": 0,
+    "totLebend": 0,
+    "lebendTot": 0,
+    "liste": []
+   },
+   "steinunterschiede": [
+    {
+     "nr": 0,
+     "anzahl": 0
+    },
+    {
+     "nr": 1,
+     "anzahl": 0
+    },
+    {
+     "nr": 2,
+     "anzahl": 0
+    },
+    {
+     "nr": 3,
+     "anzahl": 0
+    },
+    {
+     "nr": 4,
+     "anzahl": 0
+    },
+    {
+     "nr": 5,
+     "anzahl": 0
+    },
+    {
+     "nr": 6,
+     "anzahl": 0
+    },
+    {
+     "nr": 7,
+     "anzahl": 0
+    },
+    {
+     "nr": 8,
+     "anzahl": 0
+    },
+    {
+     "nr": 9,
+     "anzahl": 0
+    },
+    {
+     "nr": 10,
+     "anzahl": 0
+    },
+    {
+     "nr": 11,
+     "anzahl": 0
+    },
+    {
+     "nr": 12,
+     "anzahl": 0
+    },
+    {
+     "nr": 13,
+     "anzahl": 0
+    },
+    {
+     "nr": 14,
+     "anzahl": 0
+    },
+    {
+     "nr": 15,
+     "anzahl": 0
+    },
+    {
+     "nr": 16,
+     "anzahl": 0
+    },
+    {
+     "nr": 17,
+     "anzahl": 0
+    }
+   ]
+  },
+  {
+   "vergleich": "A gegen S-KI",
+   "name": "Archiv gegen S-KI",
+   "unterschied": "andere Setzreihenfolge; möglicher Passunterschied",
+   "programm": "katago",
+   "zustand": "gültig",
+   "nenner": {
+    "ketten": 81,
+    "stellungen": 18
+   },
+   "ausgeschlossen": [],
+   "wechsel": {
+    "ketten": 0,
+    "stellungen": 0,
+    "totLebend": 0,
+    "lebendTot": 0,
+    "liste": []
+   },
+   "steinunterschiede": [
+    {
+     "nr": 0,
+     "anzahl": 0
+    },
+    {
+     "nr": 1,
+     "anzahl": 0
+    },
+    {
+     "nr": 2,
+     "anzahl": 0
+    },
+    {
+     "nr": 3,
+     "anzahl": 0
+    },
+    {
+     "nr": 4,
+     "anzahl": 0
+    },
+    {
+     "nr": 5,
+     "anzahl": 0
+    },
+    {
+     "nr": 6,
+     "anzahl": 0
+    },
+    {
+     "nr": 7,
+     "anzahl": 0
+    },
+    {
+     "nr": 8,
+     "anzahl": 0
+    },
+    {
+     "nr": 9,
+     "anzahl": 0
+    },
+    {
+     "nr": 10,
+     "anzahl": 0
+    },
+    {
+     "nr": 11,
+     "anzahl": 0
+    },
+    {
+     "nr": 12,
+     "anzahl": 0
+    },
+    {
+     "nr": 13,
+     "anzahl": 0
+    },
+    {
+     "nr": 14,
+     "anzahl": 0
+    },
+    {
+     "nr": 15,
+     "anzahl": 0
+    },
+    {
+     "nr": 16,
+     "anzahl": 0
+    },
+    {
+     "nr": 17,
+     "anzahl": 0
+    }
+   ]
+  },
+  {
+   "vergleich": "A gegen Z-KI-2",
+   "name": "Archiv gegen Z-KI-2",
+   "unterschied": "gleiche Setzreihenfolge; anderer Seed; Pass nur dort, wo die Untersuchung nicht die KI am Zug hatte",
+   "programm": "fuego",
+   "zustand": "gültig",
+   "nenner": {
+    "ketten": 81,
+    "stellungen": 18
+   },
+   "ausgeschlossen": [],
+   "wechsel": {
+    "ketten": 0,
+    "stellungen": 0,
+    "totLebend": 0,
+    "lebendTot": 0,
+    "liste": []
+   },
+   "steinunterschiede": [
+    {
+     "nr": 0,
+     "anzahl": 0
+    },
+    {
+     "nr": 1,
+     "anzahl": 0
+    },
+    {
+     "nr": 2,
+     "anzahl": 0
+    },
+    {
+     "nr": 3,
+     "anzahl": 0
+    },
+    {
+     "nr": 4,
+     "anzahl": 0
+    },
+    {
+     "nr": 5,
+     "anzahl": 0
+    },
+    {
+     "nr": 6,
+     "anzahl": 0
+    },
+    {
+     "nr": 7,
+     "anzahl": 0
+    },
+    {
+     "nr": 8,
+     "anzahl": 0
+    },
+    {
+     "nr": 9,
+     "anzahl": 0
+    },
+    {
+     "nr": 10,
+     "anzahl": 0
+    },
+    {
+     "nr": 11,
+     "anzahl": 0
+    },
+    {
+     "nr": 12,
+     "anzahl": 0
+    },
+    {
+     "nr": 13,
+     "anzahl": 0
+    },
+    {
+     "nr": 14,
+     "anzahl": 0
+    },
+    {
+     "nr": 15,
+     "anzahl": 0
+    },
+    {
+     "nr": 16,
+     "anzahl": 0
+    },
+    {
+     "nr": 17,
+     "anzahl": 0
+    }
+   ]
+  },
+  {
+   "vergleich": "A gegen Z-KI-2",
+   "name": "Archiv gegen Z-KI-2",
+   "unterschied": "gleiche Setzreihenfolge; anderer Seed; Pass nur dort, wo die Untersuchung nicht die KI am Zug hatte",
+   "programm": "katago",
+   "zustand": "gültig",
+   "nenner": {
+    "ketten": 81,
+    "stellungen": 18
+   },
+   "ausgeschlossen": [],
+   "wechsel": {
+    "ketten": 0,
+    "stellungen": 0,
+    "totLebend": 0,
+    "lebendTot": 0,
+    "liste": []
+   },
+   "steinunterschiede": [
+    {
+     "nr": 0,
+     "anzahl": 0
+    },
+    {
+     "nr": 1,
+     "anzahl": 0
+    },
+    {
+     "nr": 2,
+     "anzahl": 0
+    },
+    {
+     "nr": 3,
+     "anzahl": 0
+    },
+    {
+     "nr": 4,
+     "anzahl": 0
+    },
+    {
+     "nr": 5,
+     "anzahl": 0
+    },
+    {
+     "nr": 6,
+     "anzahl": 0
+    },
+    {
+     "nr": 7,
+     "anzahl": 0
+    },
+    {
+     "nr": 8,
+     "anzahl": 0
+    },
+    {
+     "nr": 9,
+     "anzahl": 0
+    },
+    {
+     "nr": 10,
+     "anzahl": 0
+    },
+    {
+     "nr": 11,
+     "anzahl": 0
+    },
+    {
+     "nr": 12,
+     "anzahl": 0
+    },
+    {
+     "nr": 13,
+     "anzahl": 0
+    },
+    {
+     "nr": 14,
+     "anzahl": 0
+    },
+    {
+     "nr": 15,
+     "anzahl": 0
+    },
+    {
+     "nr": 16,
+     "anzahl": 0
+    },
+    {
+     "nr": 17,
+     "anzahl": 0
+    }
+   ]
+  }
+ ],
+ "einstufung": {
+  "jeVariante": {
+   "Z-KI": {
+    "A": {
+     "K2b": 71
+    },
+    "B": {
+     "K2b": 10
+    }
+   },
+   "Z-Gegner": {
+    "A": {
+     "K2b": 71
+    },
+    "B": {
+     "K2b": 10
+    }
+   },
+   "S-KI": {
+    "A": {
+     "K2b": 71
+    },
+    "B": {
+     "K2b": 10
+    }
+   },
+   "Z-KI-2": {
+    "A": {
+     "K2b": 71
+    },
+    "B": {
+     "K2b": 10
+    }
+   },
+   "A": {
+    "A": {
+     "K2b": 71
+    },
+    "B": {
+     "K2b": 10
+    }
+   }
+  },
+  "wechsel": [
+   {
+    "vergleich": "Z-KI gegen Z-Gegner",
+    "name": "Zugrecht-Aufbau",
+    "einstufungswechsel": [],
+    "wechselDurchKontrollabweichung": [],
+    "wechselDurchFehlendeDaten": []
+   },
+   {
+    "vergleich": "Z-KI gegen S-KI",
+    "name": "Reihenfolge-Aufbau",
+    "einstufungswechsel": [],
+    "wechselDurchKontrollabweichung": [],
+    "wechselDurchFehlendeDaten": []
+   },
+   {
+    "vergleich": "Z-KI gegen Z-KI-2",
+    "name": "Seedwechsel",
+    "einstufungswechsel": [],
+    "wechselDurchKontrollabweichung": [],
+    "wechselDurchFehlendeDaten": []
+   },
+   {
+    "vergleich": "A gegen Z-KI",
+    "name": "Archiv gegen Z-KI",
+    "einstufungswechsel": [],
+    "wechselDurchKontrollabweichung": [],
+    "wechselDurchFehlendeDaten": []
+   },
+   {
+    "vergleich": "A gegen Z-Gegner",
+    "name": "Archiv gegen Z-Gegner",
+    "einstufungswechsel": [],
+    "wechselDurchKontrollabweichung": [],
+    "wechselDurchFehlendeDaten": []
+   },
+   {
+    "vergleich": "A gegen S-KI",
+    "name": "Archiv gegen S-KI",
+    "einstufungswechsel": [],
+    "wechselDurchKontrollabweichung": [],
+    "wechselDurchFehlendeDaten": []
+   },
+   {
+    "vergleich": "A gegen Z-KI-2",
+    "name": "Archiv gegen Z-KI-2",
+    "einstufungswechsel": [],
+    "wechselDurchKontrollabweichung": [],
+    "wechselDurchFehlendeDaten": []
+   }
+  ]
+ },
+ "kettenJeVergleich": {
+  "fuego": {
+   "zustand": "gültig",
+   "stellungen": 18,
+   "ketten": 81,
+   "jeKombination": {
+    "keiner": 81
+   },
+   "liste": []
+  },
+  "katago": {
+   "zustand": "gültig",
+   "stellungen": 18,
+   "ketten": 81,
+   "jeKombination": {
+    "keiner": 81
+   },
+   "liste": []
+  }
+ },
+ "teile": {
+  "Eingaben und Bretter": {
+   "gueltig": true,
+   "gruende": []
+  },
+  "Urteile Fuego": {
+   "gueltig": true,
+   "gruende": []
+  },
+  "Urteile KataGo": {
+   "gueltig": true,
+   "gruende": []
+  }
+ },
+ "maschinen": [
+  {
+   "nr": 0,
+   "programm": "katago",
+   "modell": "AMD EPYC 7763 64-Core Processor",
+   "runner": "GitHub Actions 1000011125"
+  },
+  {
+   "nr": 1,
+   "programm": "katago",
+   "modell": "AMD EPYC 7763 64-Core Processor",
+   "runner": "GitHub Actions 1000011127"
+  },
+  {
+   "nr": 10,
+   "programm": "katago",
+   "modell": "Intel(R) Xeon(R) 6975P-C",
+   "runner": "GitHub Actions 1000011129"
+  },
+  {
+   "nr": 11,
+   "programm": "katago",
+   "modell": "Intel(R) Xeon(R) 6975P-C",
+   "runner": "GitHub Actions 1000011128"
+  },
+  {
+   "nr": 12,
+   "programm": "katago",
+   "modell": "Intel(R) Xeon(R) 6975P-C",
+   "runner": "GitHub Actions 1000011145"
+  },
+  {
+   "nr": 13,
+   "programm": "katago",
+   "modell": "AMD EPYC 7763 64-Core Processor",
+   "runner": "GitHub Actions 1000011126"
+  },
+  {
+   "nr": 14,
+   "programm": "katago",
+   "modell": "AMD EPYC 7763 64-Core Processor",
+   "runner": "GitHub Actions 1000011144"
+  },
+  {
+   "nr": 15,
+   "programm": "katago",
+   "modell": "Intel(R) Xeon(R) 6975P-C",
+   "runner": "GitHub Actions 1000011146"
+  },
+  {
+   "nr": 16,
+   "programm": "katago",
+   "modell": "Intel(R) Xeon(R) 6975P-C",
+   "runner": "GitHub Actions 1000011147"
+  },
+  {
+   "nr": 17,
+   "programm": "katago",
+   "modell": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+   "runner": "GitHub Actions 1000011148"
+  },
+  {
+   "nr": 2,
+   "programm": "katago",
+   "modell": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "runner": "GitHub Actions 1000011123"
+  },
+  {
+   "nr": 3,
+   "programm": "katago",
+   "modell": "AMD EPYC 7763 64-Core Processor",
+   "runner": "GitHub Actions 1000011119"
+  },
+  {
+   "nr": 4,
+   "programm": "katago",
+   "modell": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "runner": "GitHub Actions 1000011136"
+  },
+  {
+   "nr": 5,
+   "programm": "katago",
+   "modell": "Intel(R) Xeon(R) 6975P-C",
+   "runner": "GitHub Actions 1000011150"
+  },
+  {
+   "nr": 6,
+   "programm": "katago",
+   "modell": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "runner": "GitHub Actions 1000011124"
+  },
+  {
+   "nr": 7,
+   "programm": "katago",
+   "modell": "AMD EPYC 7763 64-Core Processor",
+   "runner": "GitHub Actions 1000011116"
+  },
+  {
+   "nr": 8,
+   "programm": "katago",
+   "modell": "AMD EPYC 9V45 96-Core Processor",
+   "runner": "GitHub Actions 1000011149"
+  },
+  {
+   "nr": 9,
+   "programm": "katago",
+   "modell": "AMD EPYC 7763 64-Core Processor",
+   "runner": "GitHub Actions 1000011143"
+  }
+ ],
+ "auswahl": {
+  "stellungen": 18,
+  "ketten": 81,
+  "schwelle": 5
+ },
+ "ketten": [
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|390|357",
+   "nr": 0,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "A7",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 2,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|390|357",
+   "nr": 0,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 12,
+   "ecke": "B6",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 15,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|523|354",
+   "nr": 1,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "R19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 0,
+   "schutz": "Benson + zwei Augen + großes Auge"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|523|354",
+   "nr": 1,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "T19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 0,
+   "schutz": "Benson + zwei Augen + großes Auge"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|523|354",
+   "nr": 1,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 7,
+   "ecke": "S18",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 0,
+   "schutz": "Benson + zwei Augen + großes Auge"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|523|354",
+   "nr": 1,
+   "typ": "B",
+   "farbe": "S",
+   "steine": 6,
+   "ecke": "N19",
+   "app": "tot",
+   "gnugo": "lebend",
+   "fuego": "lebend",
+   "katago": "lebend",
+   "art": {
+    "gnugo": "lebend",
+    "fuego": "lebend",
+    "katago": "lebend"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -36,
+   "schutz": "Typ B (App tot, kein Verband)"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|523|354",
+   "nr": 1,
+   "typ": "B",
+   "farbe": "S",
+   "steine": 17,
+   "ecke": "Q18",
+   "app": "tot",
+   "gnugo": "lebend",
+   "fuego": "lebend",
+   "katago": "lebend",
+   "art": {
+    "gnugo": "lebend",
+    "fuego": "lebend",
+    "katago": "lebend"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -47,
+   "schutz": "Typ B (App tot, kein Verband)"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|889|372",
+   "nr": 2,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 9,
+   "ecke": "T10",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -30,
+   "schutz": "Benson + zwei Augen + großes Auge"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|889|372",
+   "nr": 2,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 4,
+   "ecke": "Q6",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -24,
+   "schutz": "Benson + zwei Augen + großes Auge"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|889|372",
+   "nr": 2,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "T5",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 0,
+   "schutz": "Benson + zwei Augen + großes Auge"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|889|372",
+   "nr": 2,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 4,
+   "ecke": "N4",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -23,
+   "schutz": "Benson + zwei Augen + großes Auge"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|889|372",
+   "nr": 2,
+   "typ": "B",
+   "farbe": "S",
+   "steine": 3,
+   "ecke": "S5",
+   "app": "tot",
+   "gnugo": "lebend",
+   "fuego": "lebend",
+   "katago": "lebend",
+   "art": {
+    "gnugo": "lebend",
+    "fuego": "lebend",
+    "katago": "lebend"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -22,
+   "schutz": "Typ B (App tot, kein Verband)"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|889|372",
+   "nr": 2,
+   "typ": "B",
+   "farbe": "S",
+   "steine": 7,
+   "ecke": "Q4",
+   "app": "tot",
+   "gnugo": "lebend",
+   "fuego": "lebend",
+   "katago": "lebend",
+   "art": {
+    "gnugo": "lebend",
+    "fuego": "lebend",
+    "katago": "lebend"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -26,
+   "schutz": "Typ B (App tot, kein Verband)"
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|21|428",
+   "nr": 3,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "B19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -2,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|21|428",
+   "nr": 3,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 4,
+   "ecke": "Q19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -6,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|21|428",
+   "nr": 3,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 17,
+   "ecke": "A18",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -19,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|21|428",
+   "nr": 3,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "T18",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -3,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|21|428",
+   "nr": 3,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "S17",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -2,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|21|428",
+   "nr": 3,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 20,
+   "ecke": "Q7",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -23,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|21|428",
+   "nr": 3,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "S5",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -2,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|401|346",
+   "nr": 4,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 5,
+   "ecke": "B19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -7,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|401|346",
+   "nr": 4,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "D19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -3,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|401|346",
+   "nr": 4,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 8,
+   "ecke": "Q19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -10,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|401|346",
+   "nr": 4,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "E18",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -2,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|401|346",
+   "nr": 4,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "P18",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -2,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|401|346",
+   "nr": 4,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "Q17",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -2,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|480|319",
+   "nr": 5,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 5,
+   "ecke": "P19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 6,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|480|319",
+   "nr": 5,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 8,
+   "ecke": "S19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 10,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|270|449",
+   "nr": 6,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "P19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 2,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|270|449",
+   "nr": 6,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 8,
+   "ecke": "R19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 11,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|270|449",
+   "nr": 6,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "T15",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 2,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|270|449",
+   "nr": 6,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "S14",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 2,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|270|449",
+   "nr": 6,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 18,
+   "ecke": "T13",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 20,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|270|449",
+   "nr": 6,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 22,
+   "ecke": "O4",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 25,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|270|449",
+   "nr": 6,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "T1",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 2,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|599|330",
+   "nr": 7,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "C19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -2,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|599|330",
+   "nr": 7,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 11,
+   "ecke": "E19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -13,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|599|330",
+   "nr": 7,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "F16",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -2,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|533|354",
+   "nr": 8,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 5,
+   "ecke": "C19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -8,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|533|354",
+   "nr": 8,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "E19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -2,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|903|306",
+   "nr": 9,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 8,
+   "ecke": "Q3",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -25,
+   "schutz": "Benson + zwei Augen + großes Auge"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|903|306",
+   "nr": 9,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "T3",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 0,
+   "schutz": "Benson + zwei Augen + großes Auge"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|903|306",
+   "nr": 9,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "P1",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -2,
+   "schutz": "Benson + zwei Augen + großes Auge"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|903|306",
+   "nr": 9,
+   "typ": "B",
+   "farbe": "S",
+   "steine": 11,
+   "ecke": "Q7",
+   "app": "tot",
+   "gnugo": "lebend",
+   "fuego": "lebend",
+   "katago": "lebend",
+   "art": {
+    "gnugo": "lebend",
+    "fuego": "lebend",
+    "katago": "lebend"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -26,
+   "schutz": "Typ B (App tot, kein Verband)"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|212|337",
+   "nr": 10,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "B19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 2,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|212|337",
+   "nr": 10,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 15,
+   "ecke": "D19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 20,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|212|337",
+   "nr": 10,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "C18",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 2,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|212|337",
+   "nr": 10,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 6,
+   "ecke": "B3",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 8,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|212|337",
+   "nr": 10,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "D2",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 3,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|212|337",
+   "nr": 10,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "E1",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 2,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|212|337",
+   "nr": 10,
+   "typ": "B",
+   "farbe": "W",
+   "steine": 2,
+   "ecke": "J19",
+   "app": "tot",
+   "gnugo": "lebend",
+   "fuego": "lebend",
+   "katago": "lebend",
+   "art": {
+    "gnugo": "lebend",
+    "fuego": "lebend",
+    "katago": "lebend"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 6,
+   "schutz": "Typ B (App tot, kein Verband)"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|808|403",
+   "nr": 11,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "N19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 2,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|808|403",
+   "nr": 11,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 11,
+   "ecke": "P19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 13,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|808|403",
+   "nr": 11,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "O18",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 2,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|808|403",
+   "nr": 11,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "S5",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 2,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|808|403",
+   "nr": 11,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "R4",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 2,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|808|403",
+   "nr": 11,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 6,
+   "ecke": "T4",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 8,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|622|307",
+   "nr": 12,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 15,
+   "ecke": "D12",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 28,
+   "schutz": "Benson + zwei Augen + großes Auge"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|622|307",
+   "nr": 12,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 18,
+   "ecke": "J7",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 33,
+   "schutz": "Benson + zwei Augen + großes Auge"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|622|307",
+   "nr": 12,
+   "typ": "B",
+   "farbe": "W",
+   "steine": 11,
+   "ecke": "F12",
+   "app": "tot",
+   "gnugo": "lebend",
+   "fuego": "lebend",
+   "katago": "lebend",
+   "art": {
+    "gnugo": "lebend",
+    "fuego": "lebend",
+    "katago": "lebend"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 24,
+   "schutz": "Typ B (App tot, kein Verband)"
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|172|333",
+   "nr": 13,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 14,
+   "ecke": "S19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 17,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|172|333",
+   "nr": 13,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "Q15",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 2,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|172|333",
+   "nr": 13,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 7,
+   "ecke": "A4",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 12,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|172|333",
+   "nr": 13,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 4,
+   "ecke": "G3",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 5,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|172|333",
+   "nr": 13,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "E2",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 2,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|172|333",
+   "nr": 13,
+   "typ": "B",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "A2",
+   "app": "tot",
+   "gnugo": "lebend",
+   "fuego": "lebend",
+   "katago": "lebend",
+   "art": {
+    "gnugo": "lebend",
+    "fuego": "lebend",
+    "katago": "lebend"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 5,
+   "schutz": "Typ B (App tot, kein Verband)"
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|172|333",
+   "nr": 13,
+   "typ": "B",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "B1",
+   "app": "tot",
+   "gnugo": "lebend",
+   "fuego": "lebend",
+   "katago": "lebend",
+   "art": {
+    "gnugo": "lebend",
+    "fuego": "lebend",
+    "katago": "lebend"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 5,
+   "schutz": "Typ B (App tot, kein Verband)"
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|175|344",
+   "nr": 14,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 20,
+   "ecke": "T16",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -22,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|175|344",
+   "nr": 14,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "O7",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -2,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 100 Spiele|f-D.jsonl.gz|175|344",
+   "nr": 14,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 4,
+   "ecke": "P6",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -5,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|179|366",
+   "nr": 15,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "B19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 0,
+   "schutz": "Benson + zwei Augen + großes Auge"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|179|366",
+   "nr": 15,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 4,
+   "ecke": "D19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 0,
+   "schutz": "Benson + zwei Augen + großes Auge"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|179|366",
+   "nr": 15,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "F19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 0,
+   "schutz": "Benson + zwei Augen + großes Auge"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|179|366",
+   "nr": 15,
+   "typ": "B",
+   "farbe": "S",
+   "steine": 21,
+   "ecke": "G19",
+   "app": "tot",
+   "gnugo": "lebend",
+   "fuego": "lebend",
+   "katago": "lebend",
+   "art": {
+    "gnugo": "lebend",
+    "fuego": "lebend",
+    "katago": "lebend"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -46,
+   "schutz": "Typ B (App tot, kein Verband)"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|23|340",
+   "nr": 16,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 12,
+   "ecke": "A14",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -14,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|23|340",
+   "nr": 16,
+   "typ": "A",
+   "farbe": "W",
+   "steine": 1,
+   "ecke": "A8",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": -2,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|566|379",
+   "nr": 17,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 5,
+   "ecke": "N19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 6,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|566|379",
+   "nr": 17,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 5,
+   "ecke": "S19",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 8,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|566|379",
+   "nr": 17,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 4,
+   "ecke": "R3",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 6,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|566|379",
+   "nr": 17,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "R1",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 2,
+   "schutz": "zwei Augen"
+  },
+  {
+   "einheit": "Fuego 50 Spiele|D.jsonl.gz|566|379",
+   "nr": 17,
+   "typ": "A",
+   "farbe": "S",
+   "steine": 1,
+   "ecke": "T1",
+   "app": "lebend",
+   "gnugo": "tot",
+   "fuego": "tot",
+   "katago": "tot",
+   "art": {
+    "gnugo": "tot",
+    "fuego": "tot",
+    "katago": "tot"
+   },
+   "fehlt": {},
+   "kat": "K2b",
+   "belegt": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "appFolgt": [],
+   "appGegen": [
+    "gnugo",
+    "fuego",
+    "katago"
+   ],
+   "deltaKette": 0,
+   "schutz": "zwei Augen"
+  }
+ ],
+ "ungueltigeTeile": [],
+ "gueltig": true
+}

@@ -192,3 +192,18 @@ Untersuchung (Referenz A), prüft die Eingaben und sichert auf `ergebnisse/zugre
 9. **Gültigkeit je Teil.** „Eingaben und Bretter“ (Prüfsummen von Stufe-C, Ergebnis und Rohdaten der Untersuchung, 18 Stellungen, 81 Ketten, Bretter), „Urteile Fuego“, „Urteile KataGo“. Die `index.html` wird nicht benötigt.
 
 **Noch nicht geschehen:** Messlauf. Das Go dafür ist getrennt.
+
+## 12. Ergebnis von Lauf 1 (10.12.2026)
+
+Lauf 1 (Workflow-Lauf 48498725699, 36 Jobs und Bericht, alle erfolgreich) lief auf Stand `8f8174a` (main nach #483) mit Fuego r2038 und KataGo v1.18.1 (b18c384nbt, 1000 Visits). Rohdaten, `ergebnis.json` und `bericht.md` liegen unter `docs/daten/zugrecht-sensitivitaet/lauf1/`.
+Die drei Teile „Eingaben und Bretter“, „Urteile Fuego“ und „Urteile KataGo“ sind gültig; die Prüfsummen der Eingaben stimmen mit den festgelegten überein.
+
+**Belegung und Kontrolle.** Alle fünf Urteile je Programm (Z-KI, Z-Gegner, S-KI, Z-KI-2, Archiv) liegen für 18 von 18 Stellungen vor; kein Zugrecht wich ab. Die Archivkontrolle ist in allen 36 Programm-Stellungs-Paaren bestanden (Kettenurteil gleich, 0 Steine Unterschied in den Tot-Listen). Der Nenner ist je Programm voll (81 Ketten, 18 Stellungen), nichts ist ausgeschlossen.
+
+**Statuswechsel.** In allen 14 Vergleichen (je Programm Zugrecht-Aufbau, Reihenfolge-Aufbau, Seedwechsel und Archiv gegen jede der vier Varianten) wechselt keine Kette und keine Stellung, in keiner Richtung; die Tot-Listen unterscheiden sich in keinem Stein.
+
+**Einstufung.** In jeder Variante ergeben sich 71 Ketten K2b (Typ A) und 10 K2b (Typ B), kein K1, K2a, K3, „App gemischt“ oder „kein Urteil“. Einstufungswechsel, Wechsel durch Kontrollabweichung und Wechsel durch fehlende Einzelurteile: je 0. Ketten je Vergleich: Bei beiden Programmen wechselt keine der 81 Ketten in irgendeinem Faktorvergleich.
+
+**Lesart (wie in §7 festgelegt).** Bei diesen 18 Stellungen und diesen Seeds hing das Ausgangsurteil beider Programme nicht vom Aufbau ab. Das ist ein Befund über die verglichenen Befehlsfolgen. Ob Zugfarbe oder Setzreihenfolge selbst ohne Einfluss sind, ist damit nicht gezeigt; bei 18 Stellungen und einem Seed je Variante ist ein fehlender Wechsel kein Beleg für fehlenden Einfluss. Eine Rauschgrenze wurde nicht festgelegt und nicht angewandt. Das Ergebnis sagt nichts darüber, welcher Aufbau „richtig“ ist, nichts über das Spiel und nichts über das Regelurteil. Es bestätigt nur, dass der Aufbau die K2b-Einstufung der Untersuchung (§1) in dieser Messung nicht verändert hat.
+
+**Nicht geschehen:** keine Änderung an Zählvorschau, Todeserkennung oder Spiel; kein weiterer Lauf.
