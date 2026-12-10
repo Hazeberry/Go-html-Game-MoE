@@ -177,7 +177,7 @@ definiert“), bei den übrigen 52 ist sie größer als null. Die Zeile „Nur B
 
 (Stand Sicht Schwarz; „−75,5“ heißt Weiß +75,5.) Die Referenzabweichung war kein Ausschlussgrund, U_K ist für diese Ketten nach der Zählregel der App gerechnet. Ob GNU Gos abweichende Zählweise in den gemischt berandeten Regionen die Differenz bei A18 erklärt, ist nicht untersucht.
 
-**P3 (GNU Go, Befund).** 12 Ketten bestätigt (10 Typ A, 2 Typ B), 9 abweichend (alle Typ A), 98 nicht prüfbar (79 Typ A, 19 Typ B), jeweils weil GNU Go auf einem der bereinigten Bbretter Steine für tot erklärt. Die Abweichungen (U_GNU gegen U_K, Differenz): `889|372` T10 (16 gegen 30, −14), Q6 (8 gegen 24, −16), N4 (16 gegen 23, −7); `622|307` J7 (−40 gegen −33, −7); `41|312` A18 (−2 gegen −8, +6);
+**P3 (GNU Go, Befund).** 12 Ketten bestätigt (10 Typ A, 2 Typ B), 9 abweichend (alle Typ A), 98 nicht prüfbar (79 Typ A, 19 Typ B), jeweils weil GNU Go auf einem der bereinigten Bretter Steine für tot erklärt. Die Abweichungen (U_GNU gegen U_K, Differenz): `889|372` T10 (16 gegen 30, −14), Q6 (8 gegen 24, −16), N4 (16 gegen 23, −7); `622|307` J7 (−40 gegen −33, −7); `41|312` A18 (−2 gegen −8, +6);
 `155|224` L2 und N2 (je 6 gegen 1, +5); `416|259` M19 (−6 gegen −4, −2); `57|304` P1 (−6 gegen −8, +2). „Abweichend“ widerlegt U_K nicht (§5): Die Zählweisen unterscheiden sich in gemischt berandeten Regionen bekanntermaßen. Dass bei „nicht prüfbar“ Steine stehen bleiben, die GNU Go für tot hält, aber nicht zur umgestuften Kette gehören, ist eine **Vermutung**, nicht geprüft.
 Die unabhängige Bestätigung durch GNU Go gilt damit für 12 von 119 Ketten; die Gültigkeit von U_K beruht auf P1 und P2, nicht auf P3.
 
