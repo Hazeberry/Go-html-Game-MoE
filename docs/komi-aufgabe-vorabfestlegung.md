@@ -134,3 +134,33 @@ Hazeberry hat am 10.12.2026 das Go für die Umsetzung gegeben (nicht für den Me
 - **Zeitprobe** `.github/workflows/komi-aufgabe-zeitprobe.yml` (manuell, nur von `main`, ohne Schreibrechte): fünf Partien mit den vorgesehenen 120 Simulationen und eigenen Seeds (29609000 bis 29609004, nicht Teil der Messung) in frischen Prozessen; sie nennt Zeit je Partie, Mittel, längste Partie und die Schätzung für 40 serielle Partien. Hintergrund: Ein Job hat 300 Minuten für 40 Partien, im Mittel also höchstens 7,5 Minuten je Partie einschließlich Overhead. Die Formatprobe mit einer Simulation liefert dafür keine Schätzung. Ein Lauf der Zeitprobe braucht ein eigenes Go. Fünf Partien sind eine Stichprobe; reicht die Schätzung nicht, wird die Aufteilung (mehr Jobs mit weniger Partien) vor dem Messlauf geändert.
 
 **Noch nicht geschehen:** Messlauf. Das Go dafür ist getrennt.
+
+## 12. Nachtrag: Ergebnis Lauf 1 (10.12.2026)
+
+Lauf: [Run 48661042502](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/48661042502) (`komi-aufgabe.yml`, Lauf 1, Go von Hazeberry am 10.12.2026) auf `main` bei `ec417085a1f5f9ed5911099210384cfacdb950e5` (Merge von #491), `index.html` SHA-256 `05a04a9a4041b1eea307c3bd7af4322eba44e96b4d0197a901ed38470d505ede`, GNU Go aus dem Paket der Ubuntu-24.04-Runner. Rohdaten: `docs/daten/komi-aufgabe/lauf1/` (`bericht.md`, `ergebnis.json`, `partien.jsonl.gz`, unverändert aus dem Ergebnisbranch `ergebnisse/komi-aufgabe-lauf1`, Kopf `7263b5e593c56555da37bf6dd1d72563222597b4`). Die vollständigen Rohdumps je Partie bleiben als Artefakte des Workflow-Laufs und sind nicht im Repository.
+Das Spiel ist unverändert. Davor lief die **Zeitprobe** ([Run 48659112904](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/48659112904), fünf eigene Seeds 29609000 bis 29609004, nicht Teil der Messung): 0,3 bis 0,4 Minuten je Partie bei 120 Simulationen auf einem Runner mit 4 Kernen; sie hat die Aufteilung (25 Jobs mit je 40 Partien, 300 Minuten Zeitlimit) nicht in Frage gestellt.
+
+**Gültigkeit.** Alle vier Teile gültig („Eingaben und Stand“, „Zuordnung“, „Schiedsrichter“, „Reproduzierbarkeit“). 1 000 Partien mit den erwarteten Seeds `29600000` bis `29600999`, identische Arme `mctsFixedSims=120`, Komi 7,5, Standardmodus, einheitlicher `params_hash`.
+
+**Hauptergebnis.** In 1 000 Selbstspielpartien mit 120 Simulationen, ohne Vorgabe und mit aktivierter Aufgabe gab es **0 strukturelle Aufgaben** und **0 protokollierte Pässe mit dem Grund „alle legalen Züge todgeboren“**. Damit sind n / N und K-A / N je null; für K-A / N beträgt die **einseitige exakte obere 95-%-Grenze unter der festgelegten Modellannahme (unabhängige Partien unter denselben Bedingungen) 0,299 % je Partie** (zweiseitiges Intervall [0,00 %; 0,37 %]; Schwarz und Weiß je 1 000 Beobachtungen, getrennt gerechnet). K-A / n und die übrigen Quoten mit n im Nenner entfallen einschließlich Intervall (Nenner 0). Die Klassen K-A, K-G, K-B und K-C sind leer, es gab keine Aufgabe ohne Urteil.
+**Das gilt für die untersuchten Bedingungen.** Warum die Partien vor einem solchen Ereignis endeten, bleibt offen; eine Vermutung (die Aufgabe nach Q oder ein anderes Ende kommt zuvor) ist nicht geprüft. „Keine gefunden“ heißt nicht „kommt nicht vor“.
+
+| | Schwarz | Weiß | gesamt |
+| --- | ---: | ---: | ---: |
+| Partien (N) | 1 000 | 1 000 | 1 000 |
+| Aufgaben insgesamt | 234 | 388 | 622 |
+| davon nach Q (nicht Gegenstand) | 234 | 388 | 622 |
+| strukturelle Aufgaben (n) | 0 | 0 | 0 |
+| „alle Züge todgeboren“-Pässe | 0 | 0 | 0 |
+| K-A, K-G, K-B, K-C, ohne Urteil | 0 | 0 | 0 |
+
+Von den 1 000 Partien enden 622 mit einer Aufgabe und 378 ohne; davon liegen 21 am Zug-Limit von 400. Ein Unterschied zwischen den Farben war keine vorab festgelegte Untersuchungsfrage und wird hier nicht ausgewertet; die Zahlen stehen in der Tabelle.
+
+**Reproduzierbarkeit.** Alle 20 getrennt ausgewerteten Wiederholungen (die ersten 20 Seeds, frischer Prozess, ursprünglicher Seed) stimmen mit ihrer Hauptpartie in Zugzahl, Aufgabe, Begründung, Endbrett-Hash, Zugfolge, Sieger und `params_hash` überein. Sie zählen im Nenner nicht.
+
+**Nachträgliche Kontrolle der Rohdaten (einmalige Auskunft am 10.12.2026, nicht Teil des Werkzeugs).** Aus `partien.jsonl.gz` für die 1 000 Hauptpartien, ohne die Wiederholungen: **1 000 verschiedene Seeds, 1 000 verschiedene gespeicherte Endbrett-Hashes (`final_board_hash`) und 1 000 verschiedene geordnete Zugfolgen** (mit Pässen). Kein Hash kommt mehrfach vor; ein Vergleich von Zugfolge und Partieende bei gleichem Hash war deshalb nicht nötig. **Einschränkung:** Bei den 622 Partien mit Aufgabe hat das Werkzeug den Hash durch Nachspielen bestätigt (Teil „Zuordnung“); bei den übrigen 378 stammt er aus dem Harness und wurde nicht nachgerechnet.
+
+**Lesart und Grenzen.**
+- Das Ergebnis betrifft Selbstspiel mit 120 Simulationen und zufälligen Eröffnungen, nicht Menschen gegen die KI auf dem Handy. Handpartien bleiben Referenz für Bedienprobleme.
+- Der Befund aus PR #489 (Weiß gibt bei Komi 7,5 trotz Führung auf) beruht auf einer konstruierten Zugfolge; dass er unter Selbstspielbedingungen in 1 000 Partien nicht auftritt, widerlegt ihn nicht. Die Häufigkeit in anderen Spielsituationen ist nicht gemessen.
+- Eine Aussage zu Siegquote, Spielstärke oder Spielgefühl folgt nicht. Eine Änderung am Spiel (§6) braucht eine eigene Vorabfestlegung und ein Go; dieses Doc und dieser Nachtrag erteilen keines.
