@@ -165,6 +165,7 @@ function auswerten(E, roh, opt = {}) {
     if (!p.grund) g[TEIL_NAMEN[1]].push(`Seed ${p.seed}: Aufgabe ohne Begründung`);
     if (p.letzteFarbe !== p.aufgabe || p.letzterIdx !== -1) g[TEIL_NAMEN[1]].push(`Seed ${p.seed}: letztes Ereignis ist nicht die Aufgabe von ${p.aufgabe}`);
     const folge = zugfolgeAus(p.zugfolge), sp = spiele(E, folge);
+    if (folge.length !== p.zuege) g[TEIL_NAMEN[1]].push(`Seed ${p.seed}: ${folge.length} Züge in der Zugfolge, der Harness zählt ${p.zuege}`);
     if (sp.fehler) { g[TEIL_NAMEN[1]].push(`Seed ${p.seed}: Nachspielen: ${sp.fehler}`); a.fehler = sp.fehler; aufgaben.push(a); continue; }
     const hash = sha256(Buffer.from(sp.board.buffer, sp.board.byteOffset, N));
     a.brettGleich = hash === p.hash;

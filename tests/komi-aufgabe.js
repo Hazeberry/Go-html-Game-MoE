@@ -51,7 +51,7 @@ function partie(seed, opt = {}) {
              hash: 'f'.repeat(64), gefangene: {S: 0, W: 0}, passBenson: {S: 0, W: 0}, zugfolge: '', letzteFarbe: null, letzterIdx: null};
   if (opt.dom) {
     const {folge, aufgebender} = folgeBesitz(opt.dom, opt.leer || []), sp = K.spiele(E, folge);
-    k.aufgabe = aufgebender; k.zuege = folge.length + 1; k.zugfolge = text(folge); k.letzteFarbe = aufgebender; k.letzterIdx = -1;
+    k.aufgabe = aufgebender; k.zuege = folge.length; k.zugfolge = text(folge); k.letzteFarbe = aufgebender; k.letzterIdx = -1;
     k.grund = opt.grund === undefined ? 'alle Züge todgeboren, 3× in Folge, Rückstand' : opt.grund;
     k.sieger = opt.dom; k.hash = opt.hash || G.sha256(Buffer.from(sp.board.buffer, sp.board.byteOffset, N));
   }
@@ -113,13 +113,15 @@ test('Zuordnung: Text und Stellung widersprechen sich, falscher Hash, unlegaler 
   pruefe(K.auswerten(E, roh([q]), {...basis, ...spezOpt(1, 0), gnu: null}).teile.Zuordnung.gruende.some(g => /Reihenfolge/.test(g)), 'zwei Züge derselben Farbe hintereinander');
   const r = partie(100, {dom: 'S', grund: null});
   pruefe(K.auswerten(E, roh([r]), {...basis, ...spezOpt(1, 0), gnu: null}).teile.Zuordnung.gruende.some(g => /ohne Begründung/.test(g)), 'Aufgabe ohne Begründung');
+  const z = partie(100, {dom: 'S', felder: {zuege: 7}});
+  pruefe(K.auswerten(E, roh([z]), {...basis, ...spezOpt(1, 0), gnu: null}).teile.Zuordnung.gruende.some(g => /Züge in der Zugfolge/.test(g)), 'Zugzahl des Harness ≠ Länge der Zugfolge');
   const s = partie(100, {dom: 'S', felder: {letzteFarbe: 'S'}});
   pruefe(K.auswerten(E, roh([s]), {...basis, ...spezOpt(1, 0), gnu: null}).teile.Zuordnung.gruende.some(g => /letztes Ereignis/.test(g)), 'letztes Ereignis ist nicht die Aufgabe');
 });
 test('Zuordnung: eine Aufgabe nach Q in einer Stellung, in der nicht alle Züge todgeboren sind, ist stimmig; „strukturell“ dort wäre ein Widerspruch', () => {
   const folge = [{farbe: 'S', idx: 180}, {farbe: 'W', idx: 181}], sp = K.spiele(E, folge);
   pruefe(!K.allTodgeboren(E, sp, 'S').allTot, 'offene Stellung: nicht alle Züge todgeboren');
-  const mk = grund => ({...partie(100), aufgabe: 'S', grund, zuege: 3, zugfolge: text(folge), letzteFarbe: 'S', letzterIdx: -1, hash: G.sha256(Buffer.from(sp.board.buffer, sp.board.byteOffset, N))});
+  const mk = grund => ({...partie(100), aufgabe: 'S', grund, zuege: 2, zugfolge: text(folge), letzteFarbe: 'S', letzterIdx: -1, hash: G.sha256(Buffer.from(sp.board.buffer, sp.board.byteOffset, N))});
   pruefe(teilOk(K.auswerten(E, roh([mk('Q −0,99 über 5 Züge in Folge')]), {...basis, ...spezOpt(1, 0), gnu: null}), 'Zuordnung'), 'Q-Aufgabe in offener Stellung: stimmig');
   const o = K.auswerten(E, roh([mk('alle Züge todgeboren, 3× in Folge, Rückstand')]), {...basis, ...spezOpt(1, 0), gnu: null});
   pruefe(!teilOk(o, 'Zuordnung') && o.teile.Zuordnung.gruende.some(g => /Stellung nicht alle Züge todgeboren/.test(g)), 'Text strukturell, Stellung nicht: ungültig');
@@ -256,6 +258,14 @@ test('Workflow: nur von main, 25 Jobs mit je 40 Partien im Standardmodus, frisch
   pruefe(/apt-get install -y -qq gnugo/.test(w) && /--gnugo \/usr\/games\/gnugo/.test(w), 'GNU Go aus dem Paket im Berichtsjob');
   pruefe(/ergebnisse\/komi-aufgabe-lauf/.test(w) && /docs\/daten\/komi-aufgabe\/lauf/.test(w) && /index\.html hat sich im Lauf verändert/.test(w), 'Ergebnisbranch, Zielordner, Stand der index.html');
   pruefe(/\|\| status=\$\?/.test(w) && /KEIN URTEIL/.test(w) && !/tests\/komi-aufgabe/.test(w), 'Exit-Status abgefangen, KEIN URTEIL rot, keine einzelne Testdatei');
+});
+test('Zeitprobe-Workflow: nur von main, 5 Partien mit den vorgesehenen 120 Simulationen und eigenen Seeds außerhalb der Messung, keine Schreibrechte', () => {
+  const w = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'komi-aufgabe-zeitprobe.yml'), 'utf8');
+  pruefe(/workflow_dispatch/.test(w) && /github\.ref == 'refs\/heads\/main'/.test(w) && /runs-on: ubuntu-24\.04/.test(w) && /contents: read/.test(w) && !/contents: write/.test(w), 'manuell, nur von main, ohne Schreibrechte');
+  pruefe(/--games 1 --seed "\$s"/.test(w) && /--A mctsFixedSims=120 --B mctsFixedSims=120/.test(w) && /--maxmoves 400/.test(w) && !/--paired/.test(w), 'wie der Messlauf: Standardmodus, eine Partie je Aufruf, 120 Simulationen, Zug-Limit 400');
+  const seeds = (w.match(/for s in ([0-9 ]+); do/) || [])[1].split(' ').map(Number);
+  pruefe(seeds.length === 5 && seeds.every(x => x >= 29609000 && x < 29610000 && !K.seedListe().includes(x)), 'fünf eigene Seeds, nicht in der Seedliste der Messung');
+  pruefe(/7,5 min/.test(w) && /300/.test(w) && /Sie schreibt nichts ins Repository/.test(w), 'nennt das Zeitlimit und den Mittelwert von 7,5 Minuten');
 });
 
 laufeTests('Komi und strukturelle Aufgabe').then(ok => { fs.rmSync(tmp, {recursive: true, force: true}); process.exit(ok ? 0 : 1); });
