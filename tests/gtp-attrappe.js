@@ -120,7 +120,8 @@ rl.on('line', zeile => {
     }
     case 'list_stones': return antwort(true, liste(/^b/i.test(a[0]) ? 1 : 2));
     case 'final_score': case 'estimate_score': return antwort(true, stand());
-    case 'quit': antwort(true); return process.exit(0);
+    case 'quit':   /* erst beenden, wenn die Antwort (und alles davor) auf der Pipe ist: process.exit() direkt nach write kann Ausgabe abschneiden */
+      return process.stdout.write('= \n\n', () => process.exit(0));
     default: return antwort(false, 'unknown command');
   }
 });

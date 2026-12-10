@@ -185,3 +185,11 @@ Sicht der Seite mit 5200, Mittel über die Stellungen mit 95-%-t-Intervall:
   Messpunkten der Verlauf kippte, bleibt offen. Ein Vergleich der Schichten mit Test ist nicht vorgesehen und nicht
   gerechnet.
 - 12 Stellungen je Schicht sind wenig; die Intervalle sind entsprechend breit.
+
+## Nachtrag: Rotfall der Attrappe (10.12.2026)
+
+Der Test „Messen an der GTP-Attrappe“ in `tests/k3-punktverlauf.js` schlug sporadisch fehl (zuletzt auf main am Merge-Commit von #483, grün beim ersten Neustart). In dem Lauf fehlten bei Zug 300 und am Ende Brett und Schätzung (`brettOk: false`, Schätzung `null`), die Messpunkte davor stimmten.
+
+**Ursache (gemessen).** `tests/gtp-attrappe.js` beendete sich bei `quit` mit `process.exit(0)` direkt nach `process.stdout.write`. Liest der Elternprozess langsam, kann dabei der Schwanz der Ausgabe verloren gehen. Mit der neuen Prüfung (Antworten je Partie zählen) schlug der Test mit der alten Attrappe in 7 von 25 lokalen Läufen fehl, etwa mit „Partie 25: 242 von 382 GTP-Antworten angekommen“; mit der Korrektur in 0 von 25. Dass dies auch die Ursache des Rotfalls in der CI war, ist damit sehr wahrscheinlich, aber nicht an diesem Lauf nachgewiesen.
+
+**Änderung.** Die Attrappe endet bei `quit` erst im Rückruf von `stdout.write`. `tests/k3-punktverlauf.js` prüft je Partie, dass auf jeden Befehl (auch `quit`) genau eine Antwort kam, und meldet sonst „n von m GTP-Antworten angekommen“. Ein weiterer Test liest die Attrappe über eine echte Pipe mit 0,4 s Verspätung (1203 Antworten) und zeigt, dass abgeschnittene Ausgabe weniger Antworten liefert. Betroffen sind nur Testhilfe und Test; Messwerkzeuge, Messungen und Spiel sind unverändert.

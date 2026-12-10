@@ -41,7 +41,11 @@ test('Messen an der GTP-Attrappe: Brett stimmt an jedem Messpunkt, Schätzung le
   fs.chmodSync(starter, 0o755);
   const M = await P.messen(starter, undefined, 2, [0, 25]);
   assert.equal(M.partien.length, 2);
+  const zuege = new Map(P.partien().map(q => [q.partie, q.zuege]));
   for (const p of M.partien) {
+    /* jeder Befehl (auch quit) bekommt genau eine Antwort; weniger heißt: Ausgabe der Attrappe abgeschnitten */
+    const erwartet = P.befehle(zuege.get(p.partie)).befehle.length;
+    assert.equal(p.antworten, erwartet, 'Partie ' + p.partie + ': ' + p.antworten + ' von ' + erwartet + ' GTP-Antworten angekommen (Ausgabe abgeschnitten?)');
     assert.equal(p.abgelehnt, null);
     assert.ok(p.werte.length >= 2 && p.werte.every(w => w.brettOk && Number.isFinite(w.schwarz)), JSON.stringify(p.werte));
     assert.equal(p.werte[p.werte.length - 1].zug, p.zuege);
@@ -124,6 +128,24 @@ test('Workflow: GNU Go, Bericht, Ergebnisbranch', () => {
   assert.match(yml, /node auswertung\/k3-punktverlauf\.js messen \/usr\/games\/gnugo/);
   assert.match(yml, /node auswertung\/k3-punktverlauf\.js bericht/);
   assert.match(yml, /ergebnisse\/k3-punktverlauf-lauf\$\{LAUF\}/);
+});
+
+test('Attrappe: bei quit ist die Ausgabe vollständig geschrieben, auch wenn der Leser spät liest; fehlende Antworten fallen auf', async () => {
+  const {spawnSync} = require('node:child_process');
+  const befehle = ['boardsize 19', 'clear_board'];
+  for (let i = 0; i < 400; i++) befehle.push('list_stones black', 'list_stones white', 'estimate_score');
+  befehle.push('quit');
+  /* langsamer Leser an einer echten Pipe: die Attrappe schreibt in eine Pipe, `cat` liest erst nach 0,4 s */
+  const eingabe = path.join(tmp, 'attrappe-eingabe.txt');
+  fs.writeFileSync(eingabe, befehle.join('\n') + '\n');
+  const r = spawnSync('sh', ['-c', '"$0" "$1" < "$2" | (sleep 0.4; cat)', process.execPath, path.join(__dirname, 'gtp-attrappe.js'), eingabe], {encoding: 'utf8', maxBuffer: 1 << 24});
+  const out = String(r.stdout);
+  const antworten = out.split('\n').filter(z => z.startsWith('=') || z.startsWith('?')).length;
+  assert.equal(antworten, befehle.length, antworten + ' von ' + befehle.length + ' Antworten');
+  /* und die Auswertung zählt abgeschnittene Ausgabe sichtbar mit weniger Antworten */
+  const z = Array.from({length: 120}, (_, k) => k), b = P.befehle(z);
+  const gekuerzt = out.split('\n').slice(0, 40).join('\n');
+  assert.ok(P.auswerten(gekuerzt, b, z).antworten < b.befehle.length, 'abgeschnittene Ausgabe liefert weniger Antworten als Befehle');
 });
 
 laufeTests('K3 – Punktverlauf').then(ok => { fs.rmSync(tmp, {recursive: true, force: true}); process.exit(ok ? 0 : 1); });
