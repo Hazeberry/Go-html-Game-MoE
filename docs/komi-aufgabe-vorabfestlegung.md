@@ -60,7 +60,7 @@ beschrieben, ein Komi-Fehler darin trifft also nicht nur die schwache Schätzung
 **Berichtet** (beschreibend, ohne Test), **je Farbe getrennt** (die beiden Farbquoten werden nicht zusammengelegt; eine Gesamtzeile steht zusätzlich), mit **zwei Nennern**:
 - **N** = gespielte vollständige Partien (je Farbe gleich), **n** = Partien, die durch eine strukturelle Aufgabe **dieser Farbe** enden; die Quote **n / N**. Eine Partie endet höchstens durch eine Aufgabe.
 - Darunter K-A, K-G, K-B, K-C und „ohne Urteil“ als **Anzahlen**.
-- **K-A / N**: Häufigkeit des Komi-Fehlers je Partie (die Hauptzahl für die Frage, wie oft der Fehler vorkommt). **K-A / n**: Anteil der strukturellen Aufgaben, der auf diesen Fall entfällt. **Bei n = 0 ist nur n / N bestimmbar**, K-A / n steht dann als „nicht bestimmbar“.
+- **K-A / N**: Häufigkeit des Komi-Fehlers je Partie (die Hauptzahl für die Frage, wie oft der Fehler vorkommt). **K-A / n**: Anteil der strukturellen Aufgaben, der auf diesen Fall entfällt. **Bei n = 0 und N > 0 sind n / N und K-A / N beide null** (ohne strukturelle Aufgabe gab es auch keinen K-A-Fall), mit einseitiger Obergrenze (siehe unten). **K-A / n entfällt einschließlich Intervall.**
 - Dieselben beiden Quoten für K-A + K-G (komi-abhängig) und für K-A + K-G + K-B (alle Aufgaben mit Führung laut Zählung).
 - Aufgaben nach Q getrennt ausgewiesen (nicht Gegenstand). Je K-A-, K-G- und K-B-Aufgabe: Partie und Seed, Zugzahl, Stände der Zählvorschau und GNU-Go-Werte mit und ohne Komi.
 
