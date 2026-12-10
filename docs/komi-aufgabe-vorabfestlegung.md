@@ -31,10 +31,11 @@ beschrieben, ein Komi-Fehler darin trifft also nicht nur die schwache Schätzung
 
 ## 3. Daten, Bedingungen und Umfang
 
-- **Partien:** neu gespielt in GitHub Actions mit dem vorhandenen Messrahmen. **Vorschlag:** `ab-harness.js` im Selbstspiel mit zwei **identischen** Armen (Standard), weil es `resignInfo` je Partie führt und die Rohdumps von `auswertung/aufgabe-gnugo.js` gelesen werden können. Archivierte Aufgabepositionen mit Begründung habe ich im Repository nicht gefunden (§1; nicht durchsucht wurden die `.jsonl.gz`-Archive).
+- **Partien:** neu gespielt in GitHub Actions mit dem vorhandenen Messrahmen. **Vorschlag:** `ab-harness.js` im **Standardmodus** (`--games 1 --roh <Datei> --seed <Seed>`) mit zwei **identischen** Armen (Standard). Der Standardmodus startet jede Partie ohne vorgegebene Eröffnung, führt `resignInfo` je Partie (`aufgabe` S oder W, `aufgabeGrund`) und schreibt den Rohdump, den `auswertung/aufgabe-gnugo.js` liest. `--paired` wird **nicht** benutzt (kein Rohdump im Paarmodus, `--roh` und `--paired` schließen sich aus). Bei `--games 1` ist Arm A immer Schwarz; bei identischen Armen hat das keine Folge, die Farbe der Aufgabe steht in `aufgabe`.
+  Archivierte Aufgabepositionen mit Begründung habe ich im Repository nicht gefunden (§1; nicht durchsucht wurden die `.jsonl.gz`-Archive).
 - **Standardbedingungen mit einer Abweichung:** `mctsFixedSims` 120, Komi 7,5, **ohne Vorgabe**, Fläche, Zugrechenzeit wie in den Messungen. **Abweichung: Aufgabe an** (`resignEnabled` 1), weil sie der Gegenstand ist; die übrigen Parameter bleiben Standard, `resignMinMoves` 60 und `resignAllDeadStreak` 3 unverändert.
-- **Umfang (Vorschlag):** 1 000 Partien, feste Seeds, in Blöcken. Dauer und Kosten sind nicht gemessen; Hazeberry kann den Umfang ändern (§9).
-- **Einheit der Auswertung.** Ausgewertet wird je **unabhängige Einheit**: eine Partie mit eigenem Seed, oder, wenn der Messrahmen jede Eröffnung mit getauschten Rollen zweimal spielt, das **Paar**. Wie `ab-harness.js` hier paart, wird bei der Umsetzung geklärt und im Werkzeug festgeschrieben; die Intervalle (§4) beziehen sich auf die Einheit und der Bericht nennt, wie viele Partien eine Einheit hat. 1 000 unabhängige Partien und 500 Paare sind nicht dasselbe: Die Obergrenze bei null Funden wäre 0,299 % je Einheit bei 1 000 Einheiten, aber 0,597 % bei 500 Paaren (einseitig, §4).
+- **Umfang (Vorschlag):** 1 000 Partien als **1 000 Aufrufe** mit je eigenem Seed (`--games 1 --seed <Seed>`), verteilt auf **wenige Actions-Jobs** (Zahl und Aufteilung bei der Umsetzung festgelegt; 1 000 Jobs sind dafür nicht nötig). Die Seeds stehen vorab als injektive Liste im Werkzeug, ohne Überschneidung mit früheren Messungen. Dauer und Kosten sind nicht gemessen; Hazeberry kann den Umfang ändern (§9).
+- **Einheit der Auswertung ist die Partie.** Bei identischen Armen entsteht durch den Farbwechsel allein kein Paar, und jeder Aufruf hat einen eigenen Seed; die Partien gelten als unabhängig (Annahme, vom Messrahmen so angelegt; die Reproduzierbarkeit prüft §5 Nr. 4). Jede vollständige Partie liefert **eine Beobachtung für Schwarz und eine für Weiß**; die Nenner sind je Farbe gleich der Zahl der Partien (bei 1 000 Partien 1 000 je Farbe).
 - **Schiedsrichter:** GNU Go 3.8 Stufe 1, Fläche, `estimate_score` an der Aufgabestellung (so wie `aufgabe-gnugo.js`). Zusätzlich die Zählung der App an derselben Stellung (§4), nur als Gegenprobe.
 - **Keine Änderung am Spiel:** Der Lauf verwendet die `index.html` von `main` zu Beginn des Laufs (Commit und SHA-256 festgehalten, durchgehend benutzt).
 
@@ -56,14 +57,14 @@ beschrieben, ein Komi-Fehler darin trifft also nicht nur die schwache Schätzung
 
 **Plausibilitätskontrolle (Teil der Gültigkeit, §5):** Bei positivem Komi für Weiß kann **K-A und K-G nur bei Weiß** auftreten: Ein Schwarzer, der mit Komi vorn liegt, liegt auch ohne Komi vorn. Kommt K-A oder K-G bei Schwarz vor, ist das ein Fehler der Zählung oder der Zuordnung und kein Befund.
 
-**Berichtet** (beschreibend, ohne Test), je Farbe des Aufgebenden und insgesamt, mit **zwei Nennern**:
-- **N** = gespielte Partien (Einheiten, §3), **n** = Partien mit struktureller Aufgabe dieser Farbe; die Quote **n / N**.
+**Berichtet** (beschreibend, ohne Test), **je Farbe getrennt** (die beiden Farbquoten werden nicht zusammengelegt; eine Gesamtzeile steht zusätzlich), mit **zwei Nennern**:
+- **N** = gespielte vollständige Partien (je Farbe gleich), **n** = Partien, die durch eine strukturelle Aufgabe **dieser Farbe** enden; die Quote **n / N**. Eine Partie endet höchstens durch eine Aufgabe.
 - Darunter K-A, K-G, K-B, K-C und „ohne Urteil“ als **Anzahlen**.
 - **K-A / N**: Häufigkeit des Komi-Fehlers je Partie (die Hauptzahl für die Frage, wie oft der Fehler vorkommt). **K-A / n**: Anteil der strukturellen Aufgaben, der auf diesen Fall entfällt. **Bei n = 0 ist nur n / N bestimmbar**, K-A / n steht dann als „nicht bestimmbar“.
 - Dieselben beiden Quoten für K-A + K-G (komi-abhängig) und für K-A + K-G + K-B (alle Aufgaben mit Führung laut Zählung).
-- Aufgaben nach Q getrennt ausgewiesen (nicht Gegenstand). Je K-A-, K-G- und K-B-Aufgabe: Zugzahl, Stände der Zählvorschau und GNU-Go-Werte mit und ohne Komi.
+- Aufgaben nach Q getrennt ausgewiesen (nicht Gegenstand). Je K-A-, K-G- und K-B-Aufgabe: Partie und Seed, Zugzahl, Stände der Zählvorschau und GNU-Go-Werte mit und ohne Komi.
 
-**Intervalle, vorab festgelegt.** Alle Quoten mit **zweiseitigem exaktem Clopper-Pearson-95-%-Intervall** über die Einheiten. **Ausnahme Nullfall:** Treten bei einer Quote 0 Ereignisse auf, wird zusätzlich die **einseitige exakte obere 95-%-Grenze** 1 − 0,05^(1/N) angegeben (bei 1 000 Einheiten 0,299 %); das zweiseitige Intervall hätte dort die obere Grenze 1 − 0,025^(1/N) (0,368 %) und wird im Bericht **nicht** als „obere Grenze“ bezeichnet, damit die Zahlen nicht verwechselt werden. „Keine gefunden“ heißt nicht „kommt nicht vor“. Sind die Einheiten Paare, rechnet die Auswertung auf Paarebene (ein Paar zählt als Treffer, wenn mindestens eine seiner Partien trifft); die Zahlen je Partie stehen zusätzlich, aber ohne Intervall.
+**Intervalle, vorab festgelegt.** Alle Quoten mit **zweiseitigem exaktem Clopper-Pearson-95-%-Intervall** über die Partien, je Farbe getrennt gerechnet. **Ausnahme Nullfall:** Treten bei einer Quote 0 Ereignisse auf, wird zusätzlich die **einseitige exakte obere 95-%-Grenze** 1 − 0,05^(1/N) angegeben (bei 1 000 Partien 0,299 % je Partie und Farbe); das zweiseitige Intervall hätte dort die obere Grenze 1 − 0,025^(1/N) (0,368 %) und wird im Bericht **nicht** als „obere Grenze“ bezeichnet, damit die Zahlen nicht verwechselt werden. „Keine gefunden“ heißt nicht „kommt nicht vor“.
 
 ## 5. Gültigkeit
 
@@ -100,7 +101,7 @@ Das Skript aus PR #489 (Komi 0 und 7,5) wäre dann der erste Regressionstest (Ei
 1. **Partienquelle:** neu gespielt (Selbstspiel, `ab-harness.js`, identische Arme, Aufgabe an) statt Archivauswertung (Empfehlung; Archivpositionen mit Begründung habe ich nicht gefunden). Alternative: Partien gegen GNU Go Stufe 1 (Fläche).
 2. **Umfang:** 1 000 Partien (Empfehlung); größer, wenn die Häufigkeit klein ist und eine engere obere Grenze gewünscht wird.
 3. **Maß:** Klassen K-A, K-G, K-B und K-C, beschreibend, mit den zwei Nennern n / N und K-A / N bzw. K-A / n (Empfehlung); keine Schwelle, ab der eine Änderung „fällig“ ist. **Intervall:** zweiseitig exakt Clopper-Pearson 95 %, im Nullfall zusätzlich einseitig exakt (Empfehlung, Hinweis Hazeberry vom 10.12.2026).
-   Zusatz: **Einheit:** Partie mit eigenem Seed oder Paar mit Rollentausch, je nachdem, wie der Messrahmen paart; im Werkzeug festschreiben (Empfehlung).
+   Zusatz: **Einheit und Nenner:** die Partie; 1 000 Aufrufe `--games 1 --seed <Seed>` auf wenige Jobs; je Farbe 1 000 Beobachtungen, die Farbquoten getrennt (Empfehlung, Hinweis Hazeberry vom 10.12.2026 nach Prüfung des Codepfads von `ab-harness.js`; ich habe den Codepfad nur gelesen: Standardmodus mit `g % 2` für die Farbe des Arms A, `--roh` nur im Standardmodus).
 4. **Gegenrichtung (Frage B):** nur die Zahl der „alle Züge todgeboren“-Pässe je Farbe, keine Aussage über verpasste Aufgaben (Empfehlung).
 5. **Änderung (Frage C):** erst nach dem Ergebnis, mit eigener Vorabfestlegung und Go (Empfehlung).
 
