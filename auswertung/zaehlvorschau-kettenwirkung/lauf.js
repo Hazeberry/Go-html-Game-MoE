@@ -123,17 +123,21 @@ function auswerten(E, zeilen, daten, opt = {}) {
       const zb1 = L.zaehlbestandteile(board, caps, nach, KOMI, NBE);
       const u = zb1.flaeche.stand - standApp;
       const wk = []; for (let p = 0; p < N; p++) if (zb0.besitzer[p] !== zb1.besitzer[p]) wk.push(p);
+      /* Zerlegung im Messkern: Steine (Schwarz − Weiß) und leere Punkte im Besitz einer Farbe (Schwarz − Weiß), nachher gegen vorher */
+      const steinK = (zb1.steine[1] - zb1.steine[2]) - (zb0.steine[1] - zb0.steine[2]), gebietK = (zb1.gebiet[1] - zb1.gebiet[2]) - (zb0.gebiet[1] - zb0.gebiet[2]);
       /* Zweitrechnung */
       const zw = W.kettenwirkung(board, totApp, kette, ak.typ, KOMI);
       const wkZ = new Set(zw.wechsel), gleichWk = wk.length === wkZ.size && wk.every(p => wkZ.has(p));
       const gleichKarte = zb0.besitzer.every((x, i) => x === zw.karteVor[i]) && zb1.besitzer.every((x, i) => x === zw.karteNach[i]);
-      const p2 = {u: zw.u, gleichU: zw.u === u, gleichWechsel: gleichWk, gleichKarte, erhalten: zw.erhalten, zerlegungGleichU: zw.zerlegungGleichU, lokal: zw.lokal, standVor: zw.vor, standNach: zw.nach};
+      const p2 = {u: zw.u, gleichU: zw.u === u, gleichWechsel: gleichWk, gleichKarte, erhalten: zw.erhalten, zerlegungGleichU: zw.zerlegungGleichU, gleichZerlegung: steinK === zw.steine && gebietK === zw.gebiet, steineGleichKette: zw.steineGleichKette, lokal: zw.lokal, standVor: zw.vor, standNach: zw.nach};
       const wo = `${schl} ${ak.ecke}`;
       if (!p2.gleichU) g['Zweitrechnung'].push(`${wo}: U_K ${u} (Messkern) ≠ ${zw.u} (Zweitrechnung)`);
       if (!gleichWk) g['Zweitrechnung'].push(`${wo}: Besitzwechselpunkte verschieden`);
       if (!gleichKarte) g['Zweitrechnung'].push(`${wo}: Besitzkarten verschieden`);
       if (!zw.erhalten) g['Zweitrechnung'].push(`${wo}: Punkte gehen nicht auf (Schwarz + Weiß + neutral ≠ 361)`);
-      if (!zw.zerlegungGleichU) g['Zweitrechnung'].push(`${wo}: Zerlegung ≠ U_K`);
+      if (!zw.zerlegungGleichU || steinK + gebietK !== u) g['Zweitrechnung'].push(`${wo}: Zerlegung ≠ U_K`);
+      if (!p2.gleichZerlegung) g['Zweitrechnung'].push(`${wo}: Zerlegung verschieden (Messkern ${steinK} / ${gebietK}, Zweitrechnung ${zw.steine} / ${zw.gebiet})`);
+      if (!zw.steineGleichKette) g['Zweitrechnung'].push(`${wo}: Steinbeitrag ${zw.steine} ≠ ${zw.steineAusKette} (aus Farbe, Größe und Richtung)`);
       if (!zw.lokal) g['Zweitrechnung'].push(`${wo}: Besitzwechsel außerhalb der Kette und ihrer Region`);
       /* Reproduktion Lauf 1 und Vergleich mit der Ausweitung */
       const key = schl + '#' + ak.ecke;
@@ -154,7 +158,7 @@ function auswerten(E, zeilen, daten, opt = {}) {
       const gemischt = [...kandidaten].some(p => sw.has(p) || swNach.has(p));
       const standNur = kernNur, spanne = Math.abs(standApp - standNur);
       const k = {einheit: schl, quelle: ak.quelle, typ: ak.typ, farbe: ak.farbe, steine: kette.length, ecke: ak.ecke, app: art, benson, beweiswiderspruch: widerspruch, u, deltaKette: -u,
-                 steinbeitrag: zw.steine, gebietsbeitrag: zw.gebiet, wechselPunkte: wk.map(zuGtp), standMit: standApp, standMitNach: standApp + u, standNur,
+                 steinbeitrag: steinK, gebietsbeitrag: gebietK, wechselPunkte: wk.map(zuGtp), standMit: standApp, standMitNach: standApp + u, standNur,
                  spanne, verhaeltnis: spanne === 0 ? null : Math.abs(u) / spanne, vorzeichenwechsel: (standApp > 0) !== (standApp + u > 0),
                  gemischtBerandet: gemischt, bekannteStellung: BEKANNT.includes(schl), zweit: p2, reproduktion: repro, gnu: null};
       ketten.push(k); st.ketten++;
@@ -293,7 +297,7 @@ function bericht(o) {
   }
   t.push('## Prüfungen', '');
   t.push('**P1 Anzeigebindung:** ' + (o.stellungen || []).filter(s => s.anzeige.mit.gleich && s.anzeige.nur.gleich).length + ' von ' + (o.stellungen || []).length + ' Stellungen: `zaehlVorschau` aus der index.html gleich dem Messkern (beide Zeilen).');
-  t.push('', '**P2 Zweitrechnung:** ' + (o.ketten || []).filter(k => k.zweit.gleichU && k.zweit.gleichWechsel && k.zweit.gleichKarte && k.zweit.erhalten && k.zweit.zerlegungGleichU && k.zweit.lokal).length + ' von ' + (o.ketten || []).length + ' Ketten: U_K, Besitzwechselpunkte, Besitzkarten, Erhaltung, Zerlegung und Lokalität gleich.');
+  t.push('', '**P2 Zweitrechnung:** ' + (o.ketten || []).filter(k => k.zweit.gleichU && k.zweit.gleichWechsel && k.zweit.gleichKarte && k.zweit.erhalten && k.zweit.zerlegungGleichU && k.zweit.gleichZerlegung && k.zweit.steineGleichKette && k.zweit.lokal).length + ' von ' + (o.ketten || []).length + ' Ketten: U_K, Besitzwechselpunkte, Besitzkarten, Erhaltung, Zerlegung (Steine und Gebiet getrennt, Steinbeitrag auch aus Farbe, Größe und Richtung) und Lokalität gleich.');
   if (o.gnuZahlen) {
     t.push('', `**P3 GNU Go (Befund):** bestätigt ${o.gnuZahlen.bestaetigt}, abweichend ${o.gnuZahlen.abweichend}, nicht prüfbar ${o.gnuZahlen.nichtPruefbar}. „Abweichend“ widerlegt U_K nicht (Zählweisen unterscheiden sich in gemischt berandeten Regionen; \`final_score\` kann vom Weg der Belegung abhängen).`, '');
     t.push(tab(['Einheit', 'Eckpunkt', 'U_K', 'GNU Go', 'Zustand'], o.ketten.filter(k => k.gnu && k.gnu.zustand !== 'bestätigt').map(k => [esc(k.einheit), k.ecke, k.u, k.gnu.uGnu === undefined ? '–' : k.gnu.uGnu, k.gnu.zustand + (k.gnu.grund ? ': ' + esc(k.gnu.grund) : k.gnu.differenz !== undefined ? ` (Differenz ${k.gnu.differenz})` : '')])), '');

@@ -38,11 +38,13 @@ function besitz(brett, tot, komi) {
   }
   const karte = new Int8Array(N);
   let schwarz = 0, weiss = 0, neutral = 0;
+  const steine = {1: 0, 2: 0}, gebiet = {1: 0, 2: 0};   /* Steine auf dem Brett (ohne die toten) und leere Punkte, die einer Farbe gehören */
   for (let p = 0; p < N; p++) {
     karte[p] = b[p] ? b[p] : (rand.get(wurzel(p)) === 1 ? 1 : rand.get(wurzel(p)) === 2 ? 2 : 0);
     if (karte[p] === 1) schwarz++; else if (karte[p] === 2) weiss++; else neutral++;
+    if (b[p]) steine[b[p]]++; else if (karte[p]) gebiet[karte[p]]++;
   }
-  return {karte, schwarz, weiss, neutral, stand: schwarz - weiss - komi, erhalten: schwarz + weiss + neutral === N, region: p => (b[p] ? null : wurzel(p)), brett: b};
+  return {karte, schwarz, weiss, neutral, steine, gebiet, stand: schwarz - weiss - komi, erhalten: schwarz + weiss + neutral === N, region: p => (b[p] ? null : wurzel(p)), brett: b};
 }
 const wert = f => (f === 1 ? 1 : f === 2 ? -1 : 0);
 
@@ -52,18 +54,18 @@ function kettenwirkung(brett, totApp, kette, typ, komi) {
   for (const p of kette) { if (typ === 'A') nach.add(p); else nach.delete(p); }
   const vor = besitz(brett, totApp, komi), nachher = besitz(brett, nach, komi);
   const wechsel = [];
-  let steine = 0, gebiet = 0;
-  for (let p = 0; p < N; p++) {
-    if (vor.karte[p] === nachher.karte[p]) continue;
-    const d = wert(nachher.karte[p]) - wert(vor.karte[p]);
-    wechsel.push(p);
-    if (k.has(p)) steine += d; else gebiet += d;
-  }
+  for (let p = 0; p < N; p++) if (vor.karte[p] !== nachher.karte[p]) wechsel.push(p);
+  /* Zerlegung nach §4: Steinbeitrag = Änderung (Schwarz − Weiß) der Steine auf dem Brett, Gebietsbeitrag = Änderung (Schwarz − Weiß) der leeren Punkte, die
+     einer Farbe gehören (auch die frei gewordenen Punkte der Kette). Der Besitzwechsel auf derselben Koordinate wird also nicht doppelt verbucht. */
+  const steine = (nachher.steine[1] - nachher.steine[2]) - (vor.steine[1] - vor.steine[2]);
+  const gebiet = (nachher.gebiet[1] - nachher.gebiet[2]) - (vor.gebiet[1] - vor.gebiet[2]);
+  /* Gegenprobe aus Farbe, Größe und Richtung: Typ A: die Steine der Kette zählen nicht mehr, Typ B: sie zählen wieder */
+  const steineAusKette = (typ === 'A' ? -1 : 1) * kette.length * wert(brett[kette[0]]);
   /* Lokalität: Wechsel nur auf Punkten der Kette oder in der leeren Region (im Brett mit entfernter Kette), die die Kette enthält */
   const ohneK = typ === 'A' ? nachher : vor;
   const regionK = ohneK.region(kette[0]);
   const lokal = wechsel.every(p => k.has(p) || ohneK.region(p) === regionK);
-  return {vor: vor.stand, nach: nachher.stand, u: nachher.stand - vor.stand, wechsel, steine, gebiet, zerlegungGleichU: steine + gebiet === nachher.stand - vor.stand,
+  return {vor: vor.stand, nach: nachher.stand, u: nachher.stand - vor.stand, wechsel, steine, gebiet, steineAusKette, steineGleichKette: steine === steineAusKette, zerlegungGleichU: steine + gebiet === nachher.stand - vor.stand,
           erhalten: vor.erhalten && nachher.erhalten, lokal, karteVor: vor.karte, karteNach: nachher.karte};
 }
 

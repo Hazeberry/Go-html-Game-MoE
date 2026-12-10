@@ -97,6 +97,31 @@ test('Zweitrechnung: Besitzkarte, Regionen mit zwei Randfarben sind neutral, tot
   pruefe(wk.steine === -6 && wk.gebiet === -355 && wk.zerlegungGleichU && wk.lokal && wk.erhalten, 'Zerlegung −6 Steine, −355 Gebiet; lokal; Punkte gehen auf');
 });
 
+test('Zerlegung nach §4: Steinbeitrag aus den Steinen, Gebietsbeitrag aus den Gebietspunkten (Ein-Stein-Beispiel: −1 und −1, nicht −2 und 0)', () => {
+  /* Ein schwarzer Stein auf (5,5), vier weiße Steine um ihn; der Rest des Bretts gehört Weiß. Wird der Stein als tot gezählt, entfällt sein Punkt für Schwarz (−1),
+     und der freie Punkt zählt als weißes Gebiet (−1): U_K = −2. Eine Buchung nach Koordinate (Besitzwechsel auf dem Punkt des Steins) ergäbe −2 / 0. */
+  const b = new Uint8Array(N); b[5 * 19 + 5] = 1;
+  for (const [x, y] of [[4, 5], [6, 5], [5, 4], [5, 6]]) b[y * 19 + x] = 2;
+  const stein = [5 * 19 + 5];
+  const a = W.kettenwirkung(b, new Set(), stein, 'A', 7.5);
+  pruefe(a.u === -2 && a.steine === -1 && a.gebiet === -1, `Typ A: U_K ${a.u}, Steine ${a.steine}, Gebiet ${a.gebiet} (erwartet −2, −1, −1)`);
+  pruefe(a.steineAusKette === -1 && a.steineGleichKette && a.zerlegungGleichU, 'Gegenprobe aus Farbe, Größe und Richtung: −1; Steine + Gebiet = U_K');
+  const r = W.kettenwirkung(b, new Set(stein), stein, 'B', 7.5);
+  pruefe(r.u === 2 && r.steine === 1 && r.gebiet === 1 && r.steineAusKette === 1, `Typ B (Kette wieder lebend): U_K ${r.u}, Steine ${r.steine}, Gebiet ${r.gebiet} (erwartet +2, +1, +1)`);
+  /* weiße Kette: das Vorzeichen folgt der Farbe */
+  const w = new Uint8Array(N); w[5 * 19 + 5] = 2;
+  for (const [x, y] of [[4, 5], [6, 5], [5, 4], [5, 6]]) w[y * 19 + x] = 1;
+  const c = W.kettenwirkung(w, new Set(), stein, 'A', 7.5);
+  pruefe(c.u === 2 && c.steine === 1 && c.gebiet === 1 && c.steineAusKette === 1, `weißer Stein tot: U_K ${c.u}, Steine ${c.steine}, Gebiet ${c.gebiet} (erwartet +2, +1, +1)`);
+});
+test('Zerlegung im Messkern: weicht sie von der Zweitrechnung ab, ist der Teil „Zweitrechnung“ ungültig', () => {
+  const orig = L.zaehlbestandteile;
+  L.zaehlbestandteile = (b, c, t, k, n) => { const r = orig(b, c, t, k, n); return t.size ? {...r, steine: {1: r.steine[1] + 1, 2: r.steine[2]}} : r; };
+  let o;
+  try { o = lauf(); } finally { L.zaehlbestandteile = orig; }
+  pruefe(!teil(o, 'Zweitrechnung').gueltig && teil(o, 'Zweitrechnung').gruende.some(g => /Zerlegung verschieden/.test(g)), 'verschobene Steinzahl im Messkern wird erkannt');
+});
+
 /* ── 2. Maß und Anzeige ─────────────────────────────────────────── */
 test('U_K = −Δ_Kette, Zerlegung, Stände vorher und nachher, „Nur Bewiesenes“ unverändert', () => {
   const o = lauf();
