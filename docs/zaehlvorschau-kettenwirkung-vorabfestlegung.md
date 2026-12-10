@@ -139,3 +139,46 @@ Hazeberry hat am 10.12.2026 das Go für die Umsetzung gegeben (nicht für die Re
 
 **Noch nicht geschehen:** Messlauf. Das Go dafür ist getrennt.
 
+
+## 12. Nachtrag: Ergebnis Lauf 1 (10.12.2026)
+
+Lauf: [Run 48525721228](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/48525721228) (`zaehlvorschau-kettenwirkung.yml`, Lauf 1, Go von Hazeberry am 10.12.2026) auf `main` bei `299f32b869384187aca335dba3a4b76380b0b1b7` (Merge von #487), `index.html` SHA-256
+`05a04a9a4041b1eea307c3bd7af4322eba44e96b4d0197a901ed38470d505ede`, GNU Go aus dem Paket der Ubuntu-24.04-Runner. Rohdaten: `docs/daten/zaehlvorschau-kettenwirkung/lauf1/` (`ergebnis.json`, `bericht.md`, unverändert aus dem Ergebnisbranch
+`ergebnisse/zaehlvorschau-kettenwirkung-lauf1`, Kopf `bb3d0c7f93969d588b958b9d443174fd7449eac9`). Das Spiel ist unverändert. Das „KEIN URTEIL“ der Wirkung in der Ausweitung (§12 dort) bleibt, wie es war.
+
+**Gültigkeit.** Alle sechs Teile gültig; alle fünf Eingabe-Prüfsummen gleich den festgelegten. 119 Ketten (Untersuchung 81, Ausweitung 38) in 35 Stellungen, alle Ketten mit `toteSteineAmEnde` gegen die Archive reproduziert. P1: Die Anzeige („Mit Annahmen“ und „Nur Bewiesenes“) ist in allen 35 Stellungen gleich dem Messkern. P2: Messkern und Zweitrechnung stimmen bei U_K,
+Besitzwechselpunkten, Besitzkarten, Erhaltung, Zerlegung (Steine und Gebiet getrennt) und Lokalität für alle 119 Ketten überein. Reproduktion: 0 von 81 Ketten weichen von −Δ_Kette aus Lauf 1 ab; die 38 Ketten der Ausweitung weichen von den damals (ungültig) berechneten Werten ebenfalls nicht ab (0 von 38).
+
+**Benson-Zugehörigkeit.** Alle 98 Typ-A-Ketten sind „unbewiesen lebend“, alle 21 Typ-B-Ketten „geschätzt tot“. **Kein Beweiswiderspruch** (Teilmenge (e) leer, (f) gleich (a)); in keiner Stellung liegen Benson-tote Steine außerhalb der Tot-Liste der App. Die Erwartung aus §4 (A18 in `41|312` mit Benson-Lebendschutz) trifft für die Kette selbst nicht zu: Sie ist unbewiesen lebend. Das Doc sprach nur vom Verband mit einer Benson-lebenden Kette.
+
+**U_K (Zeile „Mit Annahmen“, Sicht Schwarz, ganze Punkte).**
+
+| Teilmenge | Ketten | Minimum | Median | Maximum | U_K = 0 | positiv | negativ | Summe | Vorzeichenwechsel der Anzeige |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| (a) alle | 119 | −38 | 0 | +47 | 12 | 56 | 51 | +221 | 0 |
+| davon Typ A | 98 | −38 | 0 | +40 | 10 | 45 | 43 | +22 | 0 |
+| davon Typ B | 21 | −31 | +14 | +47 | 2 | 11 | 8 | +199 | 0 |
+| (b) Stellungen `41|312` und `206|341` | 3 | −8 | +2 | +15 | 0 | 2 | 1 | +9 | 0 |
+| (c) ohne diese beiden Stellungen | 116 | −38 | 0 | +47 | 12 | 54 | 50 | +212 | 0 |
+| (d) gemischt berandete Region berührt | 104 | −33 | +2 | +47 | 0 | 56 | 48 | +317 | 0 |
+| (e) Beweiswiderspruch | 0 | – | – | – | – | – | – | – | – |
+| (f) ohne Beweiswiderspruch | 119 | wie (a) | | | | | | | 0 |
+
+Alle 12 Ketten mit U_K = 0 (10 Typ A, 2 Typ B) berühren keine gemischt berandete Region; unter den 104 Ketten, die sie berühren, ist keine mit U_K = 0. Das **Vorzeichen der angezeigten Zahl ändert sich bei keiner der 119 Umstufungen**; der geringste Abstand zwischen |Stand| und |U_K| beträgt 0,5 Punkte. Bei 67 von 119 Ketten ist die Spanne zwischen „Mit Annahmen“ und „Nur Bewiesenes“ null („Verhältnis nicht
+definiert“), bei den übrigen 52 ist sie größer als null. Die Zeile „Nur Bewiesenes“ bleibt in jeder Rechnung gleich (§4).
+
+**Die beiden bekannten Referenzabweichungen (P4, §6).** `41|312`: −29 (Stand mit Tot-Liste von GNU Go nach der Zählregel der App gegen den Referenzstand), `206|341`: −3; sonst keine Abweichung in 33 Stellungen. Die drei Ketten in diesen Stellungen sind „gemischt berandet“:
+
+| Kette | Typ | Steine | Benson | U_K | Steine / Gebiet | „Mit Annahmen“ vorher → nachher | „Nur Bewiesenes“ | Spanne | GNU Go (P3) |
+| --- | --- | ---: | --- | ---: | --- | --- | ---: | ---: | --- |
+| `41|312` A18 | A | 1 | unbewiesen lebend | −8 | −1 / −7 | −75,5 → −83,5 | −76,5 | 1 | abweichend (U_GNU −2, Differenz +6) |
+| `206|341` Q12 | A | 13 | unbewiesen lebend | +15 | +13 / +2 | +103,5 → +118,5 | +103,5 | 0 | nicht prüfbar |
+| `206|341` T6 | A | 1 | unbewiesen lebend | +2 | +1 / +1 | +103,5 → +105,5 | +103,5 | 0 | nicht prüfbar |
+
+(Stand Sicht Schwarz; „−75,5“ heißt Weiß +75,5.) Die Referenzabweichung war kein Ausschlussgrund, U_K ist für diese Ketten nach der Zählregel der App gerechnet. Ob GNU Gos abweichende Zählweise in den gemischt berandeten Regionen die Differenz bei A18 erklärt, ist nicht untersucht.
+
+**P3 (GNU Go, Befund).** 12 Ketten bestätigt (10 Typ A, 2 Typ B), 9 abweichend (alle Typ A), 98 nicht prüfbar (79 Typ A, 19 Typ B), jeweils weil GNU Go auf einem der bereinigten Bretter Steine für tot erklärt. Die Abweichungen (U_GNU gegen U_K, Differenz): `889|372` T10 (16 gegen 30, −14), Q6 (8 gegen 24, −16), N4 (16 gegen 23, −7); `622|307` J7 (−40 gegen −33, −7); `41|312` A18 (−2 gegen −8, +6);
+`155|224` L2 und N2 (je 6 gegen 1, +5); `416|259` M19 (−6 gegen −4, −2); `57|304` P1 (−6 gegen −8, +2). „Abweichend“ widerlegt U_K nicht (§5): Die Zählweisen unterscheiden sich in gemischt berandeten Regionen bekanntermaßen. Dass bei „nicht prüfbar“ Steine stehen bleiben, die GNU Go für tot hält, aber nicht zur umgestuften Kette gehören, ist eine **Vermutung**, nicht geprüft.
+Die unabhängige Bestätigung durch GNU Go gilt damit für 12 von 119 Ketten; die Gültigkeit von U_K beruht auf P1 und P2, nicht auf P3.
+
+**Lesart.** U_K beschreibt, wie sich die **Anzeige** („Mit Annahmen“) änderte, wenn nur diese Kette anders eingestuft würde: in diesen 35 Stellungen um bis zu 47 Punkte, bei 12 Ketten um null, ohne dass das angezeigte Vorzeichen kippte. Es sagt nicht, welche Einstufung richtig ist, nichts über die Spielstärke und nichts über das Spielgefühl (Hypothese, bis gemessen). Es ist eine Aussage über 35 nach Abweichung ausgewählte Stellungen aus alten Partien, nicht über Partien allgemein; die Wechselwirkung mehrerer Ketten ist nicht Gegenstand. Eine Folge für Zählvorschau oder Todeserkennung braucht eine eigene Vorabfestlegung und ein Go; dieses Doc und dieser Nachtrag erteilen keines.
