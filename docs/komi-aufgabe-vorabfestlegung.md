@@ -21,7 +21,7 @@ beschrieben, ein Komi-Fehler darin trifft also nicht nur die schwache Schätzung
 
 ## 2. Fragen
 
-**A (Hauptfrage, Häufigkeit und Art).** Wie oft endet eine Partie mit einer **strukturellen Aufgabe** („alle Züge todgeboren“), und in wie vielen dieser Aufgaben lag der Aufgebende nach der Flächenzählung mit Komi 7,5 **vorn**? Zerlegung nach Farbe und nach der Ursache (§4).
+**A (Hauptfrage, Häufigkeit und Art).** Wie oft endet eine Partie mit einer **strukturellen Aufgabe** („alle Züge todgeboren“), und in wie vielen dieser Aufgaben lag der Aufgebende nach der Flächenzählung mit Komi 7,5 **vorn**? Zerlegung nach Farbe und nach der Ursache (§4). Die Frage hat **zwei Nenner** (§4): K-A / N (Häufigkeit des Komi-Fehlers je Partie) und K-A / n (Anteil der strukturellen Aufgaben, der auf diesen Fall entfällt).
 
 **B (Gegenrichtung, beschreibend).** Wie oft passt die KI als Schwarz in einer „alle Züge todgeboren“-Stellung, obwohl sie mit Komi zurückliegt (zu späte Aufgabe)? Das ist aus Partien ohne Aufgabe **nicht** erkennbar; der Bericht gibt hierzu nur die Zahl der „alle Züge todgeboren“-Pässe je Farbe an und trifft keine Aussage über verpasste Aufgaben.
 
@@ -34,6 +34,7 @@ beschrieben, ein Komi-Fehler darin trifft also nicht nur die schwache Schätzung
 - **Partien:** neu gespielt in GitHub Actions mit dem vorhandenen Messrahmen. **Vorschlag:** `ab-harness.js` im Selbstspiel mit zwei **identischen** Armen (Standard), weil es `resignInfo` je Partie führt und die Rohdumps von `auswertung/aufgabe-gnugo.js` gelesen werden können. Archivierte Aufgabepositionen mit Begründung habe ich im Repository nicht gefunden (§1; nicht durchsucht wurden die `.jsonl.gz`-Archive).
 - **Standardbedingungen mit einer Abweichung:** `mctsFixedSims` 120, Komi 7,5, **ohne Vorgabe**, Fläche, Zugrechenzeit wie in den Messungen. **Abweichung: Aufgabe an** (`resignEnabled` 1), weil sie der Gegenstand ist; die übrigen Parameter bleiben Standard, `resignMinMoves` 60 und `resignAllDeadStreak` 3 unverändert.
 - **Umfang (Vorschlag):** 1 000 Partien, feste Seeds, in Blöcken. Dauer und Kosten sind nicht gemessen; Hazeberry kann den Umfang ändern (§9).
+- **Einheit der Auswertung.** Ausgewertet wird je **unabhängige Einheit**: eine Partie mit eigenem Seed, oder, wenn der Messrahmen jede Eröffnung mit getauschten Rollen zweimal spielt, das **Paar**. Wie `ab-harness.js` hier paart, wird bei der Umsetzung geklärt und im Werkzeug festgeschrieben; die Intervalle (§4) beziehen sich auf die Einheit und der Bericht nennt, wie viele Partien eine Einheit hat. 1 000 unabhängige Partien und 500 Paare sind nicht dasselbe: Die Obergrenze bei null Funden wäre 0,299 % je Einheit bei 1 000 Einheiten, aber 0,597 % bei 500 Paaren (einseitig, §4).
 - **Schiedsrichter:** GNU Go 3.8 Stufe 1, Fläche, `estimate_score` an der Aufgabestellung (so wie `aufgabe-gnugo.js`). Zusätzlich die Zählung der App an derselben Stellung (§4), nur als Gegenprobe.
 - **Keine Änderung am Spiel:** Der Lauf verwendet die `index.html` von `main` zu Beginn des Laufs (Commit und SHA-256 festgehalten, durchgehend benutzt).
 
@@ -41,24 +42,35 @@ beschrieben, ein Komi-Fehler darin trifft also nicht nur die schwache Schätzung
 
 **Strukturelle Aufgabe.** Eine Aufgabe, deren `resignInfo` „todgeboren“ enthält. **Unabhängige Kontrolle (Teil der Gültigkeit):** An der Aufgabestellung werden alle legalen Züge des Aufgebenden mit der Engine bestimmt; **alle** müssen nach `bensonClassify` todgeboren sein. Weicht eine Aufgabe ab (Text sagt strukturell, Stellung nicht, oder umgekehrt), steht sie mit Grund im Bericht und der Teil „Zuordnung“ ist ungültig.
 
-**Klassen** je strukturelle Aufgabe (Stand Sicht des Aufgebenden, Fläche, Komi 7,5, GNU Go `estimate_score`; „ohne Komi“ heißt: für Weiß den GNU-Go-Wert minus 7,5, für Schwarz plus 7,5):
+**Feste Referenz.** Das Brett **unmittelbar vor der Aufgabe** (die Stellung, in der die KI aufgibt) wird **zweimal mit derselben Flächenzählung** bewertet: GNU Go 3.8 Stufe 1, `estimate_score`, chinesische Regeln, einmal mit Komi 7,5 und einmal mit Komi 0 (zwei Sitzungen, sonst gleich; keine Umrechnung von Hand). Zusätzlich die Zählvorschau der App (Fläche, Komi 7,5 und 0, „Mit Annahmen“ und „Nur Bewiesenes“) als Gegenprobe. Stand jeweils aus Sicht des Aufgebenden. Mit 7,5 Komi gibt es keinen Gleichstand; mit Komi 0 ist Gleichstand möglich.
 
-| Klasse | Bedeutung |
-| --- | --- |
-| **K-A** | Aufgebender liegt mit Komi **vorn**, ohne Komi **hinten**: komi-bedingt falsch |
-| **K-B** | Aufgebender liegt mit **und** ohne Komi vorn: falsch, aber nicht durch Komi bedingt (z. B. Rohfläche `estimateArea` zählt tote Steine mit) |
-| **K-C** | Aufgebender liegt mit Komi hinten: Aufgabe berechtigt |
-| ohne Urteil | GNU Go liefert keine Schätzung oder das Brett stimmt nicht (§5) |
+**Klassen** je strukturelle Aufgabe:
 
-**Berichtet** (beschreibend, ohne Test): je Farbe Zahl der Partien, der Aufgaben insgesamt, der strukturellen Aufgaben und davon je Klasse; Anteil der Klasse K-A (und K-A + K-B) an allen Partien und an allen strukturellen Aufgaben mit Clopper-Pearson-95-%-Intervall; Aufgaben nach Q getrennt ausgewiesen (nicht Gegenstand). Je K-A- und K-B-Aufgabe: Zugzahl, Stand der Zählvorschau („Mit Annahmen“, „Nur Bewiesenes“) und GNU-Go-Wert.
-**Null-Ergebnis:** Treten in N Partien **keine** K-A-Aufgaben auf, wird die obere 95-%-Grenze des Anteils je Partie angegeben (bei 1 000 Partien rund 0,3 %; die Dreierregel ist eine Näherung). „Keine gefunden“ heißt dann nicht „kommt nicht vor“.
+| Klasse | Stand mit Komi 7,5 | Stand ohne Komi | Bedeutung |
+| --- | --- | --- | --- |
+| **K-A** | vorn | hinten | komi-bedingt falsch: Die Führung entsteht erst durch das Komi |
+| **K-G** | vorn | genau 0 (Gleichstand) | vorn nur durch das Komi, **separat ausgewiesen**, nicht in K-A |
+| **K-B** | vorn | vorn | auch ohne Komi vorn: nicht komi-bedingt (z. B. Rohfläche `estimateArea` zählt tote Steine mit) |
+| **K-C** | hinten | beliebig | **laut Flächenwertung zum Aufgabezeitpunkt hinten**; das belegt keine berechtigte Aufgabe, sondern nur, dass die Zählung keinen Widerspruch zeigt |
+| ohne Urteil | – | – | GNU Go liefert keine Schätzung oder das Brett stimmt nicht (§5) |
+
+**Plausibilitätskontrolle (Teil der Gültigkeit, §5):** Bei positivem Komi für Weiß kann **K-A und K-G nur bei Weiß** auftreten: Ein Schwarzer, der mit Komi vorn liegt, liegt auch ohne Komi vorn. Kommt K-A oder K-G bei Schwarz vor, ist das ein Fehler der Zählung oder der Zuordnung und kein Befund.
+
+**Berichtet** (beschreibend, ohne Test), je Farbe des Aufgebenden und insgesamt, mit **zwei Nennern**:
+- **N** = gespielte Partien (Einheiten, §3), **n** = Partien mit struktureller Aufgabe dieser Farbe; die Quote **n / N**.
+- Darunter K-A, K-G, K-B, K-C und „ohne Urteil“ als **Anzahlen**.
+- **K-A / N**: Häufigkeit des Komi-Fehlers je Partie (die Hauptzahl für die Frage, wie oft der Fehler vorkommt). **K-A / n**: Anteil der strukturellen Aufgaben, der auf diesen Fall entfällt. **Bei n = 0 ist nur n / N bestimmbar**, K-A / n steht dann als „nicht bestimmbar“.
+- Dieselben beiden Quoten für K-A + K-G (komi-abhängig) und für K-A + K-G + K-B (alle Aufgaben mit Führung laut Zählung).
+- Aufgaben nach Q getrennt ausgewiesen (nicht Gegenstand). Je K-A-, K-G- und K-B-Aufgabe: Zugzahl, Stände der Zählvorschau und GNU-Go-Werte mit und ohne Komi.
+
+**Intervalle, vorab festgelegt.** Alle Quoten mit **zweiseitigem exaktem Clopper-Pearson-95-%-Intervall** über die Einheiten. **Ausnahme Nullfall:** Treten bei einer Quote 0 Ereignisse auf, wird zusätzlich die **einseitige exakte obere 95-%-Grenze** 1 − 0,05^(1/N) angegeben (bei 1 000 Einheiten 0,299 %); das zweiseitige Intervall hätte dort die obere Grenze 1 − 0,025^(1/N) (0,368 %) und wird im Bericht **nicht** als „obere Grenze“ bezeichnet, damit die Zahlen nicht verwechselt werden. „Keine gefunden“ heißt nicht „kommt nicht vor“. Sind die Einheiten Paare, rechnet die Auswertung auf Paarebene (ein Paar zählt als Treffer, wenn mindestens eine seiner Partien trifft); die Zahlen je Partie stehen zusätzlich, aber ohne Intervall.
 
 ## 5. Gültigkeit
 
 Je Teil nur zwei Zustände: gültig oder KEIN URTEIL mit Grund; ein ungültiger Teil macht den Lauf rot (nach dem Sichern der Ergebnisse).
 1. **Eingaben und Stand:** Commit, SHA-256 der `index.html` und der Werkzeuge festgehalten; Partien und Aufgaben vollständig (jede Partie hat ein Ergebnis oder einen dokumentierten Abbruch; Anzahl wie festgelegt). **Ganzer Lauf.**
 2. **Zuordnung:** Die Kontrolle aus §4 gilt für jede strukturelle Aufgabe. **Teile ab §4 (Klassen) und der Bericht über strukturelle Aufgaben.**
-3. **Schiedsrichter:** GNU Go 3.8 mit den festgelegten Optionen; das Brett nach dem Nachspielen stimmt mit der Aufgabestellung überein. Eine einzelne Aufgabe ohne Urteil steht als „ohne Urteil“ im Bericht (Zahl und Grund); **ab 5 % der strukturellen Aufgaben ohne Urteil ist der Teil Klassen ungültig.**
+3. **Schiedsrichter:** GNU Go 3.8 mit den festgelegten Optionen, beide Sitzungen (Komi 7,5 und 0) mit demselben Brett; das Brett nach dem Nachspielen stimmt mit der Aufgabestellung überein; die Plausibilitätskontrolle aus §4 (K-A und K-G nur bei Weiß) ist erfüllt. Eine einzelne Aufgabe ohne Urteil steht als „ohne Urteil“ im Bericht (Zahl und Grund); **ab 5 % der strukturellen Aufgaben ohne Urteil ist der Teil Klassen ungültig.**
 4. **Reproduzierbarkeit der Partien:** Wiederholte Läufe mit denselben Seeds liefern dieselben Aufgaben (gleicher Zug und gleiche Begründung); eine Stichprobe von 20 Partien wird wiederholt; ein Unterschied macht den Teil „Häufigkeit“ ungültig (die Zählung wäre dann nicht belastbar).
 
 ## 6. Mögliche Änderung (Entwurf, nicht Gegenstand dieses Go)
@@ -87,7 +99,8 @@ Das Skript aus PR #489 (Komi 0 und 7,5) wäre dann der erste Regressionstest (Ei
 
 1. **Partienquelle:** neu gespielt (Selbstspiel, `ab-harness.js`, identische Arme, Aufgabe an) statt Archivauswertung (Empfehlung; Archivpositionen mit Begründung habe ich nicht gefunden). Alternative: Partien gegen GNU Go Stufe 1 (Fläche).
 2. **Umfang:** 1 000 Partien (Empfehlung); größer, wenn die Häufigkeit klein ist und eine engere obere Grenze gewünscht wird.
-3. **Maß:** Klassen K-A bis K-C, beschreibend, mit Clopper-Pearson (Empfehlung); keine Schwelle, ab der eine Änderung „fällig“ ist.
+3. **Maß:** Klassen K-A, K-G, K-B und K-C, beschreibend, mit den zwei Nennern n / N und K-A / N bzw. K-A / n (Empfehlung); keine Schwelle, ab der eine Änderung „fällig“ ist. **Intervall:** zweiseitig exakt Clopper-Pearson 95 %, im Nullfall zusätzlich einseitig exakt (Empfehlung, Hinweis Hazeberry vom 10.12.2026).
+   Zusatz: **Einheit:** Partie mit eigenem Seed oder Paar mit Rollentausch, je nachdem, wie der Messrahmen paart; im Werkzeug festschreiben (Empfehlung).
 4. **Gegenrichtung (Frage B):** nur die Zahl der „alle Züge todgeboren“-Pässe je Farbe, keine Aussage über verpasste Aufgaben (Empfehlung).
 5. **Änderung (Frage C):** erst nach dem Ergebnis, mit eigener Vorabfestlegung und Go (Empfehlung).
 
