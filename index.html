@@ -3028,6 +3028,11 @@ globalThis.PARAMS = {
      todgeboren wäre. Anders als resignQ ist das bewiesen, nicht geschätzt —
      daher genügt eine kürzere Serie, und es wirkt auf allen Stufen. */
   resignAllDeadStreak: 3,
+  /* VERSUCH, Standard 0 = aus (Verhalten bit-gleich zu vorher, docs/komi-aufgabe-schalter-vorabfestlegung.md).
+     1 = im Zweig „alle legalen Züge todgeboren“ gibt die KI nur auf, wenn sie auch mit dem eingestellten Komi
+     hinten liegt (Rohfläche estimateArea, Flächenwertung). Gleichstand oder Führung: Pass. Das Komi kommt aus
+     extra.komi (passExtra); fehlt es oder gilt die Territory-Wertung, bleibt das bisherige Verhalten. */
+  resignKomi: 0,
 };
 globalThis.PARAMS_DEFAULT = Object.freeze({...PARAMS});
 
@@ -3044,6 +3049,7 @@ let _lastMsPerSim = null;
 let _lastMoveIdx  = -1;   /* letzter gegnerischer Zug, für Lokalitätsterm */
 let _hopelessStreak = 0;  /* aufeinanderfolgende KI-Züge mit Q ≤ -resignQ (für Aufgabe) */
 let _allDeadStreak  = 0;  /* aufeinanderfolgende Züge, in denen JEDER legale Zug todgeboren wäre */
+let _aufgabeKomi    = null; /* Komi für den Zweig „alle Züge todgeboren“ (nur bei resignKomi=1); jeder getAIMove-Aufruf setzt es neu */
 
 /* Stufenlose Zeitbudget-Skalierung nach freien Feldern ALS BASIS, plus
    Feedback-Korrektur aus der tatsächlich gemessenen letzten Simulation.
@@ -5369,8 +5375,17 @@ function passNachGegnerpassPruefung(board, aiColor, captures, extra) {
   return {pass: grund === null, grund, mit, nur, spanne, gemischt, wertung};
 }
 
+/* Komi für die Aufgabe im Zweig „alle Züge todgeboren“ (PARAMS.resignKomi): eine endliche Zahl aus extra.komi, sonst null.
+   Das Komi 0 ist ein gültiger Wert. Null (= bisheriges Verhalten) bei fehlendem extra, fehlendem, nicht endlichem oder
+   nicht numerischem Komi und bei der Territory-Wertung. */
+function aufgabeKomiAus(extra) {
+  if (!extra || typeof extra.komi !== 'number' || !Number.isFinite(extra.komi)) return null;
+  if (extra.wertung === 'territory') return null;
+  return extra.komi;
+}
+
 /* Merkt sich den eigenen Zug je Farbe für das Endspiel-Netz; sonst unverändert.
-   extra (optional): {gegnerPasste, wertung, komi} für die Versuchsregel. */
+   extra (optional): {gegnerPasste, wertung, komi} für die Versuchsregel und für resignKomi. */
 function getAIMove(board, aiColor, histHashes, captures, mc, diff, reqId, koPoint, lastMove, extra) {
   let r;
   const _t0 = Date.now();
@@ -5383,6 +5398,7 @@ function getAIMove(board, aiColor, histHashes, captures, mc, diff, reqId, koPoin
   _musterGegnerPasste = extra?.gegnerPasste === true;
   _musterOhneAnker = PARAMS.musterAnkerPass >= 1 && _musterGegnerPasste;
   _musterAnkerDiagnose = extra?.musterAnkerDiagnose || null;
+  _aufgabeKomi = aufgabeKomiAus(extra);
   try {
     if (vp && vp.pass) {
       r = {type: 'pass', requestId: reqId,
@@ -5398,6 +5414,7 @@ function getAIMove(board, aiColor, histHashes, captures, mc, diff, reqId, koPoin
     _musterGegnerPasste = false;
     _musterOhneAnker = false;
     _musterAnkerDiagnose = null;
+    _aufgabeKomi = null;
   }
   _zeit.tEnde = Date.now();
   endspielNetzMerke(aiColor, r && r.type === 'stone' ? r.y * 19 + r.x : -1, mc);
@@ -5434,13 +5451,19 @@ function _getAIMoveKern(board, aiColor, histHashes, captures, mc, diff, reqId, k
       /* Fläche allein: Gefangene zählen bei Flächenzählung nicht (vorher
          doppelt, Code-Review 13.10.). Komi bleibt draußen wie überall in
          der Engine. */
-      const zurueck = estimateArea(board, aiColor) < estimateArea(board, opp);
-      if (PARAMS.resignEnabled >= 1 && mc >= PARAMS.resignMinMoves &&
-          zurueck && _allDeadStreak >= PARAMS.resignAllDeadStreak)
+      const eigen = estimateArea(board, aiColor), fremd = estimateArea(board, opp);
+      const zurueck = eigen < fremd;
+      /* resignKomi: zusätzlich muss die aufgebende Farbe auch mit dem eingestellten Komi hinten liegen
+         (Weiß bekommt es gutgeschrieben, Schwarz muss es aufholen). Gleichstand oder Führung: Pass. */
+      const komiHalt = PARAMS.resignKomi >= 1 && _aufgabeKomi !== null && zurueck
+        && !(eigen + (aiColor === 2 ? _aufgabeKomi : 0) < fremd + (aiColor === 1 ? _aufgabeKomi : 0));
+      const aufgabeMoeglich = PARAMS.resignEnabled >= 1 && mc >= PARAMS.resignMinMoves &&
+          zurueck && _allDeadStreak >= PARAMS.resignAllDeadStreak;
+      if (aufgabeMoeglich && !komiHalt)
         return {type:'resign', requestId:reqId,
           info:`alle Züge todgeboren, ${_allDeadStreak}× in Folge, Rückstand`};
       return {type:'pass', requestId:reqId,
-        info:`Pass — alle ${legal.length} legalen Züge wären todgeboren (Benson)`};
+        info:`Pass — alle ${legal.length} legalen Züge wären todgeboren (Benson)` + (aufgabeMoeglich && komiHalt ? ', Rückstand nur ohne Komi' : '')};
     }
     _allDeadStreak = 0;
     legal = kept;
@@ -7984,6 +8007,8 @@ console.info(`Go – 囲碁 · © 2026 Hazeberry · PolyForm Noncommercial 1.0.0
          tip:'Q-Schwelle (aus KI-Sicht negativ) für die Aufgabe-Serie'},
         {key:'resignStreak', label:'Aufgabe-Serie', step:1, min:2, max:20,
          tip:'So viele KI-Züge in Folge mit Q ≤ -Schwelle → KI gibt auf. resignEnabled=0 in PARAMS schaltet ab.'},
+        {key:'resignKomi', label:'Aufgabe mit Komi (alle Züge todgeboren)', step:1, min:0, max:1,
+         tip:'VERSUCH, Standard 0 = aus (Verhalten bit-gleich zu vorher). 1 = im Zweig alle legalen Züge todgeboren gibt die KI nur auf, wenn sie auch mit dem eingestellten Komi hinten liegt (Rohfläche, Flächenwertung); bei Gleichstand oder Führung passt sie. Ohne Komi-Angabe oder bei Territory-Wertung gilt das bisherige Verhalten. Kein Nachweis einer besseren Spielstärke (docs/komi-aufgabe-schalter-vorabfestlegung.md).'},
         {key:'passNachGegnerpass', label:'Pass nach Gegnerpass', step:1, min:0, max:1,
          tip:'VERSUCH, Standard 0 = aus. 1 = die KI passt, wenn der Gegner gerade gepasst hat und die Zählvorschau in der eingestellten Wertung einen klaren, geklärten Vorsprung zeigt. Kein Sicherheitsnachweis (Seki/Ko, unbewiesene Gruppen) und keine Aussage, ob weitere Züge sinnvoll wären. docs/passregel-versuch.md'},
         {key:'passMarge', label:'Pass-Marge (Punkte)', step:5, min:5, max:200,

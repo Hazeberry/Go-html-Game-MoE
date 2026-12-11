@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # Komi im Zweig „alle legalen Züge todgeboren“: Schalter `resignKomi` (Vorabfestlegung einer Spieländerung)
 
-**Stand: 10.12.2026, vor jeder Umsetzung. Status: Entwurf, nicht umgesetzt, nicht gemessen.**
+**Stand: 10.12.2026, Entwurf der Vorabfestlegung; Umsetzung am 11.12.2026 (§11, Standard 0, nicht gemessen).**
 Dieses Doc legt eine **Änderung am Spiel** vorab fest, als Schalter mit Standard „aus“. Es erteilt **kein Go für die Umsetzung** und **keines für die Aktivierung im normalen Spiel**; beides sind eigene Entscheidungen von Hazeberry. Es enthält Vorgaben für die KI-Assistenten; Hazeberry liest es vor dem Merge.
 Die Zielregel und die Entscheidungen in §9 stammen von Hazeberry (10.12.2026).
 
@@ -81,3 +81,27 @@ Keine Spielstärkemessung. Die Begründung ist die **Regelkonsistenz** (die Aufg
 Hazeberry hat am 11.12.2026 das Go für die **Umsetzung und die lokalen Regressionstests** gegeben. Es erteilt weder Push noch PR noch Merge, keinen Engine-Vergleich in Actions und keine Aktivierung des Schalters im normalen Spiel.
 
 Dieses Doc enthält Vorgaben für die KI-Assistenten; Hazeberry liest es vor dem Merge. Der Merge ist **kein** Go für die Umsetzung, **keines** für einen Lauf in GitHub Actions (Engine-Vergleich) und **keines** für die Aktivierung des Schalters im normalen Spiel. Das Spiel (`index.html`) bleibt mit diesem Doc unverändert.
+
+## 11. Nachtrag: Umsetzung (11.12.2026)
+
+Hazeberry hat am 11.12.2026 das Go für die Umsetzung und die lokalen Regressionstests gegeben (nicht für Push, PR, Merge, Engine-Vergleich oder die Aktivierung). Umgesetzt mit **Standard 0**: Im normalen Spiel ändert sich nichts, solange der Schalter nicht gesetzt wird. **Nicht gemessen, nichts über Spielstärke.**
+
+**Änderungen.**
+- `index.html`: `PARAMS.resignKomi: 0` (Eintrag mit Kommentar; Dashboard-Feld mit Tooltip ohne Anführungszeichen), `let _aufgabeKomi = null`, die reine Funktion `aufgabeKomiAus(extra)` (endliche Zahl aus `extra.komi`, sonst `null`; Komi 0 gültig; Territory `null`), in `getAIMove` **bei jedem Aufruf** `_aufgabeKomi = aufgabeKomiAus(extra)` und im `finally` `null`, und im Zweig „alle legalen Züge todgeboren“ die Einschränkung (`eigen` und `fremd` aus `estimateArea`, `komiHalt` nur bei `resignKomi ≥ 1`, endlichem Komi und `zurueck`).
+  Der Zusatz „, Rückstand nur ohne Komi“ steht im Pass genau dann, wenn Aufgabe nach den bisherigen Bedingungen (inklusive der Serie) möglich wäre und allein die Komiprüfung sie verhindert. Die Signatur von `_getAIMoveKern` ist unverändert.
+- `ab-harness.js`: bricht bei `resignKomi=1` in einem Arm ab (wie bei `passNachGegnerpass`), die Hilfe nennt den Wächter. Die Kennung `params_hash` der Rohdumps lässt `resignKomi` bei Wert 0 weg (wie `musterAnkerPass`), damit Läufe mit ausgeschaltetem Schalter dieselbe Kennung tragen wie vor der Änderung. Das hat `tests/muster-anker-pass.js` aufgedeckt: Ohne diese Zeile änderte allein der neue Eintrag in `PARAMS_DEFAULT` den `params_hash` aller künftigen Läufe.
+- `tests/rahmen.js`: `aufgabeKomiAus` in der Liste der herausgereichten Namen.
+
+**Tests** (`tests/resign-komi.js`, 11 Tests, `tests/resign-komi-stellungen.js` und `tests/resign-komi-szenarien.js` als Hilfen; `tests/browser-resign-komi.js`, 2 Tests; Einträge in `tests/run.js` und `tests/README.md`):
+- Stellungen: eine Seite mit zwei Zwei-Punkt-Augen, die andere mit einem Ein-Punkt-Auge (ein zweites wäre ein legaler Zug), die Grenzspalte feint die Rohfläche auf 2 Punkte genau ein; die Rückstände 5 und 1 werden mit `estimateArea` nachgerechnet, und alle legalen Züge der ziehenden Farbe sind todgeboren. Die Stellung des #489 selbst (2 141 Halbzüge) ist nicht im Repository; der Fall „Weiß 5 Punkte hinten“ bildet seine Rohfläche nach.
+- **Weiß** (Rückstand 5): Komi 0, 3 und 4,5 Aufgabe; 5 (Gleichstand), 5,5 und 7,5 Pass mit Zusatz. Rückstand 1: Komi 0 und 0,5 Aufgabe; 1 und 2 Pass. **Schwarz** (farbvertauscht): Aufgabe bei Komi 0, 3 und 7,5, mit Schalter an wie aus. **Grenze des Eingriffs (Umkehrung):** Führt die ziehende Farbe ohne Komi um 5 Punkte, ist `zurueck` nicht erfüllt, und sie passt bei allen Komi-Angaben, Schwarz (führt ohne Komi um 5, läge mit 7,5 hinten) ebenso wie Weiß, mit Schalter an wie aus. Dieser Test ist der einzige, der eine versehentliche Ausweitung des Aufgabekriteriums (Rückstand mit Komi allein genügt) erkennt; ein absichtlich eingebauter Fehler dieser Art ließ nur ihn fehlschlagen. Diese Fälle sichern die gewählte Einschränkung ab.
+- **Schalter aus:** immer Aufgabe wie bisher, Text ohne Komi-Zusatz. **Fehlende oder unbrauchbare Angabe** (kein `extra`, leer, `NaN`, unendlich, Zeichenkette, Territory): bisheriges Verhalten auch mit Schalter an. Komi 0 ist gültig (Prüffunktion).
+- **Keine Übernahme:** Die Folge Komi 7,5, ohne Komi, Komi 0, 7,5, leeres `extra`, 7,5, 5, 4,5 liefert Pass, Aufgabe, Aufgabe, Pass, Aufgabe, Pass, Pass, Aufgabe. Ein absichtlich eingebauter Fehler (Komi nur setzen, wenn `extra` da ist, ohne Rücksetzen im `finally`) lässt genau diesen Test und den zur fehlenden Angabe fehlschlagen.
+- **Serie und Passgrund:** Bei `resignAllDeadStreak` 3 zwei Pässe ohne Zusatz, der dritte mit Zusatz („todgeboren“ bleibt erkennbar), der vierte Aufruf mit Komi 0 gibt auf (die Serie hat weitergezählt).
+- **Ausgeschaltet, auf den geprüften Stellungen identisch:** In je einem eigenen Prozess werden die sechs Stellungen (Weiß 5 und 1 hinten, Schwarz 5 und 1 hinten, Weiß und Schwarz 5 vorn) mit sieben Komi-Angaben (keine, 0, 3, 4,5, 5, 5,5, 7,5), also 42 Entscheidungen, am Stand vor der Änderung (`ff34a94`) und an der Arbeitskopie mit `resignKomi` 0 und mit dem Standard durchgespielt: Typ und Text sind gleich, und `PARAMS_DEFAULT` unterscheidet sich nur um `resignKomi: 0`. **Das ist ein lokaler Vergleich an diesen wenigen Stellungen und kein allgemeiner Beleg für Bitgleichheit.** Ein solcher Beleg wäre ein Engine-Vergleich an Archivstellungen in GitHub Actions und braucht ein eigenes Go.
+- **Browser:** Mit `resignKomi` 1 passt Weiß (Stufe schwer, also über den Worker, `state.aiWorker` vorhanden) bei Komi 7,5 aus `passExtra()`, und das Protokoll nennt „Rückstand nur ohne Komi“; mit 0 gibt Weiß auf.
+- **Kennung `params_hash` (historische Kompatibilität):** `tests/korrektur-gruppe1.js` hält eine feste Referenz: Mit der Konfiguration `--games 2 --maxmoves 8 --komi 7.5 --A/--B mctsFixedSims=4,resignEnabled=0 --seed 5` liefert der Stand vor `resignKomi` (`ff34a94`, dortiges Harness und dortige `index.html`) `762a2680b96412ed0cbebc9b9c8dd247deb946fb5a9512948b43890cf3125256`. Der Test verlangt dieselbe Kennung vom heutigen Harness mit der alten `index.html` und mit der heutigen, solange sich die Standardwerte nur um `resignKomi` unterscheiden (kommen später weitere Standardwerte hinzu, entfällt nur der zweite Teil, mit Grund als skip). Entfernt man das Weglassen bei Wert 0 oder ändert die Formel, schlägt der Test an.
+- **Harness:** Abbruch bei `resignKomi=1` in `--A` und `--B` mit Meldung; mit `resignKomi=0` läuft er durch.
+
+**Nicht geschehen:** Push, PR, Merge, Engine-Vergleich in Actions, Aktivierung im normalen Spiel, jede Messung.
+

@@ -52,7 +52,9 @@
                        Damit das so bleibt, gibt dieses Werkzeug der Engine
                        kein extra mit und bricht ab, wenn ein Arm
                        passNachGegnerpass=1 setzt (die Regel würde sonst
-                       still ausfallen; docs/passregel-wege-vorabfestlegung.md).
+                       still ausfallen; docs/passregel-wege-vorabfestlegung.md)
+                       oder resignKomi=1 (derselbe Grund;
+                       docs/komi-aufgabe-schalter-vorabfestlegung.md).
      --A k=v,k=v       PARAMS für Konfiguration A (Baseline)
      --B k=v,k=v       PARAMS für Konfiguration B (Kandidat)
                        Phasenabhängig: k@N=v setzt k AB Zug N. Beispiel
@@ -1011,6 +1013,8 @@ const driver = `
         {aiTimeBudget: AB.budget, adaptiveBudgetEnabled: 0}, cfgAt(cfg, 0));
       /* Aus entspricht dem Verhalten alter Rohdumps samt Kennung. */
       if (params.musterAnkerPass === 0) delete params.musterAnkerPass;
+      /* resignKomi: ausgeschaltet dieselbe Kennung wie vor dem Schalter (der Harness bricht bei 1 ohnehin ab). */
+      if (params.resignKomi === 0) delete params.resignKomi;
       return params;
     };
     const kennung = {A: eff(AB.A), B: eff(AB.B),
@@ -1220,6 +1224,11 @@ const driver = `
       if (PARAMS.passNachGegnerpass >= 1)
         throw new Error('passNachGegnerpass: dieses Werkzeug versorgt extra nicht, die Regel wuerde '
           + 'still ausfallen (docs/passregel-wege-vorabfestlegung.md)');
+      /* resignKomi liest extra.komi: ohne extra fiele der Schalter hier still aus und der Lauf saehe aus
+         wie einer mit Schalter (docs/komi-aufgabe-schalter-vorabfestlegung.md §5). */
+      if (PARAMS.resignKomi >= 1)
+        throw new Error('resignKomi: dieses Werkzeug versorgt extra nicht, der Schalter wuerde '
+          + 'still ausfallen (docs/komi-aufgabe-schalter-vorabfestlegung.md)');
 
       const ms = modState[color];
       /* Phasenwechsel: gespeicherten Baum verwerfen. Ein wiederverwendeter

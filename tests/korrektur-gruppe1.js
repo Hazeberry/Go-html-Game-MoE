@@ -19,7 +19,7 @@
 const fs = require('fs'), os = require('os'), path = require('path');
 const crypto = require('crypto');
 const {spawnSync} = require('child_process');
-const {test, pruefe, pruefeGleich, laufeTests, ladeKI, STANDARD_HTML} = require('./rahmen');
+const {test, pruefe, pruefeGleich, laufeTests, ladeKI, STANDARD_HTML, engineOderSkip} = require('./rahmen');
 
 const HTML = process.argv[2] || STANDARD_HTML;
 const wurzel = path.join(__dirname, '..');
@@ -70,9 +70,9 @@ test('Koordinaten streng nach GTP: gebrochene Zeilen, führende Nullen und Zahls
 
 /* ───── Harness-Läufe ───── */
 let zaehler = 0;
-function harness(args) {
+function harness(args, html = HTML) {
   const n = ++zaehler, roh = path.join(ordner, `roh-${n}.jsonl`), json = path.join(ordner, `lauf-${n}.json`);
-  const p = spawnSync(process.execPath, [path.join(wurzel, 'ab-harness.js'), '--html', HTML, '--seed', '5',
+  const p = spawnSync(process.execPath, [path.join(wurzel, 'ab-harness.js'), '--html', html, '--seed', '5',
     '--roh', roh, '--json', json, ...args], {encoding: 'utf8', timeout: 240000});
   pruefeGleich(p.status, 0, 'Harness läuft: ' + (p.stderr || '').slice(-300));
   const zeilen = fs.readFileSync(roh, 'utf8').trim().split('\n').map(z => JSON.parse(z));
@@ -91,7 +91,7 @@ function kanonisch(o) {
 }
 function alteKennung(komi, maxMoves, a, b) {
   const K = ladeKI({htmlPfad: HTML, mitNetz: false});
-  const {musterAnkerPass, ...alterDefault} = K.PARAMS_DEFAULT;
+  const {musterAnkerPass, resignKomi, ...alterDefault} = K.PARAMS_DEFAULT;
   const eff = plain => Object.assign({}, alterDefault, {aiTimeBudget: 250, adaptiveBudgetEnabled: 0}, plain);
   return crypto.createHash('sha256').update(kanonisch({A: eff(a), B: eff(b), budget: 250, maxMoves, komi,
     modus: 'standard', opening: 20})).digest('hex');
@@ -102,6 +102,27 @@ test('params_hash ohne Umschaltzug: Zeichen für Zeichen die frühere Kennung (B
   pruefeGleich(r.hash.length, 1, 'eine Kennung je Lauf');
   const plain = {mctsFixedSims: 4, resignEnabled: 0};
   pruefeGleich(r.hash[0], alteKennung(7.5, 8, plain, plain), 'gleich der früheren Formel');
+});
+
+/* Feste Referenz: die Kennung der festen Testkonfiguration (--games 2 --maxmoves 8 --komi 7.5, beide Arme mctsFixedSims=4,resignEnabled=0, Seed 5) mit dem
+   Stand VOR Einführung von resignKomi (ff34a94: dortiges ab-harness.js mit dortiger index.html, in einem eigenen Prozess, einmal bestimmt am 11.12.2026).
+   Sie ändert sich nur, wenn sich die Formel oder die Standardwerte ändern; ein neuer Eintrag in PARAMS_DEFAULT, der die Kennung bisheriger Läufe verändert,
+   fällt damit auf (so wie resignKomi und musterAnkerPass: Wert 0 bleibt aus der Kennung). */
+const REFERENZ = {commit: 'ff34a942aad8376bf30cdfad67847f1147e9038d', hash: '762a2680b96412ed0cbebc9b9c8dd247deb946fb5a9512948b43890cf3125256'};
+const standardwerte = html => {
+  const r = spawnSync(process.execPath, [path.join(__dirname, 'resign-komi-szenarien.js'), html], {encoding: 'utf8', maxBuffer: 1 << 26});
+  if (r.status !== 0) throw new Error('Standardwerte nicht lesbar: ' + (r.stderr || '').slice(0, 200));
+  return JSON.parse(r.stdout).paramsDefault;
+};
+test('params_hash: feste Referenz aus dem Stand vor resignKomi; das heutige Harness rechnet mit dem alten Stand dieselbe Kennung, und mit den heutigen Standardwerten, solange sie sich nur um resignKomi unterscheiden', () => {
+  const e = engineOderSkip(REFERENZ.commit);
+  if (e.skip) return {skip: e.skip};
+  const basis = [...GRUND, '--komi', '7.5', '--A', KI, '--B', KI];
+  pruefeGleich(harness(basis, e.datei).hash[0], REFERENZ.hash, 'heutiges ab-harness.js mit der alten index.html: dieselbe Kennung wie damals (die Formel ist unverändert)');
+  const alt = standardwerte(e.datei), neu = standardwerte(HTML), {resignKomi, ...neuOhne} = neu;
+  pruefe(resignKomi === 0 || resignKomi === undefined, 'resignKomi steht auf 0 (oder fehlt)');
+  if (JSON.stringify(neuOhne) !== JSON.stringify(alt)) return {skip: 'Standardwerte seit ' + REFERENZ.commit.slice(0, 7) + ' geändert: die Referenz gilt nur für den Lauf mit der alten index.html'};
+  pruefeGleich(harness(basis).hash[0], REFERENZ.hash, 'heutiges Harness mit der heutigen index.html (resignKomi 0): dieselbe Kennung wie vor Einführung von resignKomi');
 });
 
 test('params_hash: ein Umschaltzug ab Zug 3 oder 5 ändert die Kennung, ein anderer Wert ebenfalls (Befund 2)', () => {
