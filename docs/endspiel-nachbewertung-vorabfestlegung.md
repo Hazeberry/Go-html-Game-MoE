@@ -32,8 +32,15 @@ Schritt mit eigener Vorabfestlegung und eigenem Go (Schalter, Standard „aus“
   `git show 8555d646…:index.html`; Prüfsumme der Datei im Bericht. Standardwerte dieses Stands, insbesondere
   `resignKomi` 0.
 - **Bedingungen wie in den Messungen:** Stufe „hard“ (`diff = 'hard'`), `mctsFixedSims` 120, `resignEnabled` 0,
-  ohne `extra` (die Engine kennt kein Komi; `passNachGegnerpass` und `resignKomi` greifen nicht), ohne `policyNet`
-  (im Node-Prozess nicht geladen, wie im Harness). **Nicht abgedeckt:** die Bedingungen im Browser auf „Schwer“
+  `extra` **nur mit `zugKontext`** (§4), ohne `policyNet` (im Node-Prozess nicht geladen, wie im Harness).
+- **Warum `zugKontext` übergeben wird:** Am Messstand setzt `getAIMove` `_zugKontext` nur aus `extra.zugKontext`
+  (`netzZugKontext` 1, Standard); ohne Übergabe ist er `null`, und das Endspiel-Netz nimmt für die Ebenen 11 und 12
+  stattdessen `lastMove` und das Gedächtnis der Engine (`endspielNetzWurzel`). Das Netz bestimmt die Startgewichte mit
+  (Anteil `endspielNetz` 0,8) und kann Kandidaten unter die 16 bringen; ein fehlender oder falscher Kontext verändert also
+  genau die Größe, nach der Baseline und Antwort sortiert werden.
+- **Was draußen bleibt:** Komi, `wertung`, `gegnerPasste` und der Orakelzug (`kandidatenOrakel`) werden bei keinem Aufruf
+  übergeben. Bei den Standardwerten des Messstands (`passNachGegnerpass` 0, `musterAnkerPass` 0, `resignKomi` 0) hingen
+  daran ohnehin keine Entscheidungen; das Werkzeug prüft diese drei Werte und bricht sonst ab. **Nicht abgedeckt:** die Bedingungen im Browser auf „Schwer“
   (Zeitbudget statt fester Simulationen, `policyNet`-Stub im Worker); ob das die Rangfolge ändert, ist nicht geprüft.
 - `mctsFixedSims` wirkt hier nicht auf die Nachbewertung (es wird nicht gesucht); es zählt nur für die Referenzzeit
   einer vollen Suche (§6).
@@ -48,8 +55,10 @@ Rangfolge und Kandidaten werden am Messstand neu bestimmt (§4).
 **Brett und Zugkontext** kommen nicht aus einem Nachspielen mit der Engine, sondern aus der **archivierten Zugfolge**
 (`zuege` in `docs/daten/leeres-brett/lauf1/g-D.jsonl.gz`, `docs/daten/muster-ohne-vorgabe/lauf1/g-D.jsonl.gz`,
 `…/f-D.jsonl.gz`, `docs/daten/fuego-siege/lauf1/D.jsonl.gz`, zugeordnet über Archiv und Nummer): Die Züge 1 bis `mc`
-werden nach den Regeln (`shared-go-logic`) gesetzt. Daraus folgen Brett, Gefangene, Ko-Punkt, Positionshashes (Superko),
-letzter Zug und der vorletzte eigene Zug (Ebenen 11 und 12 des Endspiel-Netzes). Damit hängt das Brett nicht davon ab,
+werden nach den Regeln (`shared-go-logic`) gesetzt. Daraus folgen Brett, Gefangene, Ko-Punkt, Positionshashes (Superko)
+und der **Zugkontext** wie im Browser (`zugKontext()`): `gegnerzug` = `zuege[mc − 1]`, `eigenerVorzug` = `zuege[mc − 2]`,
+ein Pass jeweils als −1; `lastMove` ist der letzte gesetzte Stein (ein Pass ändert ihn nicht, wie `state.lastMove`).
+In 15 der 4 800 Stellungen ist `gegnerzug` ein Pass (lokal nachgezählt, alle in den GNU-Go-Archiven, ab Zug 177). Damit hängt das Brett nicht davon ab,
 ob der Messstand die alten Partien reproduziert.
 
 **Prüfungen beim Aufbau** (Verstoß = Partie ungültig, mit Grund im Bericht, unabhängig vom Ergebnis der
@@ -81,8 +90,9 @@ Archiv.
 **Gemeinsame Grundlage.** Baseline und Variante bekommen **dieselbe** rekonstruierte Stellung, **denselben** Zugkontext
 und **dieselben** 16 Wurzelkandidaten mit ihren Startgewichten. Diese entstehen so: Vor dem Aufruf werden die
 Zustände, die die Engine über Züge hinweg trägt, auf einen festen Ausgangswert gesetzt (kein übernommener Baum,
-Aufgabe- und Pass-Serien 0, Netz-Eigenzug aus der Zugfolge, Krisendauer über die vorhandene Setzfunktion aus der
-Zugfolge oder 0, die Festlegung trifft die Umsetzung und nennt sie im Doc), `Math.random` wird auf
+Aufgabe- und Pass-Serien 0, Netz-Gedächtnis leer, das mit übergebenem `zugKontext` nicht gelesen wird, Krisendauer über
+die vorhandene Setzfunktion aus der Zugfolge oder 0, die Festlegung trifft die Umsetzung und nennt sie im Doc),
+`extra` = `{zugKontext}` aus §3 und `lastMove` aus §3, `Math.random` wird auf
 `mulberry32(s)` mit `s` = die ersten 32 Bit von SHA-256(`archiv/nr/mc`) gesetzt, und `getAIMove` läuft für die Farbe am
 Zug bis zur Bildung der Wurzel. Ein Messanker liest dort die Wurzelkinder in Listenreihenfolge und ihre Priors
 (**Startgewichte**, nach Softmax und Netz-Anteil, vor der ersten Simulation) und beendet den Aufruf; es wird nicht
@@ -95,18 +105,23 @@ zuerst geht. Wie oft sie von der Listenreihenfolge abweicht (durch den Netz-Ante
 
 **Variante – genau eine Nachbewertung.** Für jedes Kind *c*:
 
-1. *c* setzen (legal, sonst wäre es kein Kind) und den Zugkontext für die Gegenseite fortschreiben (Brett nach
-   Schlägen, Gefangene, Ko-Punkt, Hashes, letzter Zug *c*, `mc` + 1).
+1. *c* setzen (legal, sonst wäre es kein Kind) und den Zugkontext für die Gegenseite fortschreiben: Brett nach
+   Schlägen, Gefangene, Ko-Punkt, Hashes, `mc` + 1, `lastMove` = *c* und `extra` = `{zugKontext: {gegnerzug: c,
+   eigenerVorzug: zuege[mc − 1]}}` (Pass als −1).
 2. **Gegnerische Antwort:** Engine-Zustände wieder auf den Ausgangswert, `Math.random = mulberry32(s′)` mit `s′` aus
    SHA-256(`archiv/nr/mc/c`), `getAIMove` für die Gegenseite bis zur Wurzelbildung; gewählt wird das Kind mit dem
    **höchsten Startgewicht**; bei exakt gleichem Startgewicht das mit der früheren Listenposition.
-3. **Pass und Partieende:**
-   - Endet der Aufruf für die Gegenseite **vor** der Wurzelbildung, ist die Antwort **Pass**. Das sind am Messstand
-     genau diese Ausgänge: keine legalen Züge; der Benson-Filter verwirft alle Züge (bei `resignEnabled` 0 Pass);
-     „frei sind nur noch eigene Augen“; die Pass-Prüfung der Engine (kein Atari und kein großer Gegnerzug, oder der
-     Gegnerzug ist nicht abwendbar); `mctsPUCT` ohne Kinder. Der Grund wird je Fall gezählt.
-   - Eine **Aufgabe** kann bei `resignEnabled` 0 nicht auftreten. Tritt sie doch auf, gilt sie als Pass, wird gezählt,
-     und die Stellung wird im Bericht genannt.
+3. **Pass, Fehler und Partieende:**
+   - Gibt die Engine für die Gegenseite **vor** der Wurzelbildung ausdrücklich `{type: 'pass'}` zurück, ist die Antwort
+     **Pass**, und bewertet wird das Brett nach *c*. Am Messstand sind das diese Ausgänge: keine legalen Züge; der
+     Benson-Filter verwirft alle Züge (bei `resignEnabled` 0 Pass); „frei sind nur noch eigene Augen“; die Pass-Prüfung der
+     Engine (kein Atari und kein großer Gegnerzug, oder der Gegnerzug ist nicht abwendbar); `mctsPUCT` ohne Kinder. Der
+     Grund (Rückgabetext `info`, sonst die Fundstelle) wird je Fall gezählt.
+   - **Jede andere Rückgabe vor der Wurzelbildung ist ein Fehler**, insbesondere ein unerwartetes `resign` bei
+     `resignEnabled` 0 oder ein Stein ohne Wurzel. Erfasst werden Archiv, Nummer, `mc`, der Kandidat *c*, Typ und
+     Rückgabegrund. *c* bekommt **keinen** Nachwert; die Stellung geht nicht in die Auswertung ein und zählt als
+     Werkzeugfehler (§8). Sie wird **nicht** als Pass gewertet, denn das wäre eine Antwort, die die Engine nicht gegeben
+     hat.
    - **Partieende:** *c* ist immer ein Brettzug, also kann eine Pass-Antwort nie der zweite Pass in Folge sein. Die
      Partie endet in der Nachbewertung nicht; nach einem Pass wird die Stellung nach *c* bewertet. Es gibt keinen
      weiteren Halbzug.
@@ -122,8 +137,9 @@ Bewertung verwenden es.
 
 ## 5. Stellungen ohne Wurzel
 
-Endet bereits der Aufruf für die Farbe am Zug vor der Wurzelbildung (etwa weil die Engine dort passt), gibt es keine
-Kandidaten. Die Stellung zählt als „keine Wurzel“, mit Grund wie in §4 Punkt 3, und geht nicht in die Auswertung ein.
+Gibt bereits der Aufruf für die Farbe am Zug vor der Wurzelbildung ausdrücklich `pass` zurück, gibt es keine Kandidaten.
+Die Stellung zählt als „keine Wurzel“, mit Grund wie in §4 Punkt 3, und geht nicht in die Auswertung ein. Jede andere
+Rückgabe vor der Wurzelbildung (etwa `resign`) ist wie in §4 Punkt 3 ein Fehler mit Stellung und Rückgabegrund.
 
 ## 6. Rechenzeit
 
@@ -160,8 +176,9 @@ und der Lauf wird rot:
 
 - Messstand nach Commit und Prüfsumme belegt; Teilung nach §3 belegt (Hash-Reihenfolge, 20 + 20 je Archiv, keine Partie
   in beiden Teilen).
-- Mindestens 95 % der Stellungen des Prüfsatzes ausgewertet (Aufbau- und Werkzeugfehler zählen dagegen; „keine Wurzel“
-  und „fehlt“ zählen als ausgewertet).
+- Mindestens 95 % der Stellungen des Prüfsatzes ausgewertet (Aufbau- und Werkzeugfehler zählen dagegen, auch jede
+  unerwartete Rückgabe nach §4 Punkt 3; „keine Wurzel“ und „fehlt“ zählen als ausgewertet). Jeder Fehler steht mit
+  Stellung und Grund im Bericht.
 - Alle Startgewichte endlich, Summe je Wurzel |Σ − 1| ≤ 10⁻⁹.
 - **Wiederholbarkeit:** 20 vorab nach Hash bestimmte Stellungen des Prüfsatzes werden im selben Lauf ein zweites Mal
   in einem eigenen Prozess gerechnet; Kinder, Startgewichte, Antworten und *d(c)* müssen bitgleich sein.
@@ -171,7 +188,15 @@ und der Lauf wird rot:
 
 1. Hazeberry liest dieses Doc → **Go für die Umsetzung**: Werkzeug unter `auswertung/endspiel-nachbewertung/`, Workflow
    nur `workflow_dispatch` von `main`, Tests (Aufbau aus der Zugfolge, Pass-Regeln an gebauten Stellungen,
-   Gleichstandsregeln, Wiederholbarkeit, Messanker greifen genau einmal, `index.html` unverändert). Der Entwicklungsteil
+   Gleichstandsregeln, Wiederholbarkeit, Messanker greifen genau einmal, `index.html` unverändert). Pflicht sind außerdem:
+   - **Zugkontext mit archiviertem Pass:** An einer der 15 Stellungen mit `gegnerzug` = Pass (§3) muss der Netzpfad am
+     Messstand für den letzten Zug tatsächlich −1 erhalten (Messanker liest den Wert in `endspielNetzWurzel`), beim
+     Antwortaufruf derselben Stellung den Kandidaten *c* und als Vorzug −1. Gegenprobe: Ohne `zugKontext` erhält der
+     Netzpfad dort einen anderen Wert, der Test kann also anschlagen.
+   - **Was nicht übergeben wird:** In beiden Aufrufen enthält `extra` nur `zugKontext`, also weder Komi noch `wertung`,
+     `gegnerPasste` oder `kandidatenOrakel`.
+   - **Unerwartete Rückgabe:** Ein künstlich erzwungenes `resign` vor der Wurzelbildung erscheint als Fehler mit Stellung
+     und Grund und nicht als Pass. Der Entwicklungsteil
    darf dafür lokal nur in einzelnen Stellungen benutzt werden.
 2. **Go für eine Zeitprobe** in Actions an 20 Stellungen des Entwicklungsteils; danach Paketgröße und Zeitbudget im Doc.
 3. **Go für den Prüfsatz-Lauf**; Auswertung genau einmal; Nachtrag mit Rohdaten unter `docs/daten/endspiel-nachbewertung/`.
@@ -195,7 +220,12 @@ und der Lauf wird rot:
 - Gegnerische Antwort: legaler Antwortkandidat mit dem höchsten Startgewicht vor der ersten Simulation, ohne
   MCTS-Suche; danach Flächenstand aus Sicht des ursprünglichen Spielers; reproduzierbare Gleichstandsregel; ausdrückliche
   Regeln für Pass und Partieende.
+- Durchsicht von #495: Beim ersten Aufruf wird der rekonstruierte `extra.zugKontext` übergeben, beim Antwortaufruf der um
+  den Kandidatenzug fortgeschriebene; Komi und Orakelzug bleiben bei beiden draußen; ein Test mit archiviertem Pass prüft,
+  dass der Netzpfad −1 erhält. Ein ausdrückliches `pass` vor der Wurzelbildung führt zur Bewertung nach dem
+  Kandidatenzug; ein unerwartetes `resign` bei `resignEnabled` 0 ist ein Fehler mit Stellung und Rückgabegrund und kein
+  Pass.
 
 **Von mir vorgeschlagen, zur Bestätigung:** Baseline-Ordnung nach Startgewicht statt nach Listenposition (§4); Antwort
-Pass genau bei Ende vor der Wurzelbildung (§4 Punkt 3); Brett aus der archivierten Zugfolge statt aus einem Nachspielen
+Brett aus der archivierten Zugfolge statt aus einem Nachspielen
 (§3); Teilung 20 + 20 je Archiv; Primärtest auf Partieebene, zusätzlich ohne `fuego-siege-D`; Zeit ohne Schwelle.
