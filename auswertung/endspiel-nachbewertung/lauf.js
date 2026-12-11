@@ -116,7 +116,8 @@ function setze(E, board, i, f) {
 const idxVon = z => (z === undefined || z === null) ? -1 : L.vonGtp(z);   /* Pass = −1 */
 /* Spielt die Zugfolge nach den Regeln und hält vor jedem Zug aus `mcs` die Stellung fest. Legalität: bis zum jeweiligen
    Zug leer, nicht der Ko-Punkt, kein Selbstmord; an den festgehaltenen Stellungen zusätzlich getLegalMoves (mit Superko)
-   für den gespielten Zug und den Orakelzug. Verstöße sind Datenfehler (die Partie wird ungültig). */
+   für den gespielten Zug und den Orakelzug. Verstöße in der Zugfolge sind Datenfehler der ganzen Partie (danach stimmt das Brett nicht
+   mehr); ein nicht legaler Orakelzug betrifft nur seine Stellung (`datenfehler`, im Lauf als Fehler dieser Stellung geschrieben). */
 function rekonstruiere(E, p, mcs) {
   if (p.vorgabe >= 2) throw daten(`${p.archiv} ${p.nr}: Partie mit Vorgabe`);
   const wollen = new Map(p.stellungen.filter(s => mcs.has(s.mc)).map(s => [s.mc, s]));
@@ -131,8 +132,8 @@ function rekonstruiere(E, p, mcs) {
       const legal = new Set(E.getLegalMoves(board, f, hist, ko).map(m => m.idx));
       if (i !== s.gespielt) throw daten(`${p.archiv} ${p.nr} mc ${mc}: Zugfolge (${i}) und gespielt (${s.gespielt}) weichen ab`);
       if (i >= 0 && !legal.has(i)) throw daten(`${p.archiv} ${p.nr} mc ${mc}: gespielter Zug ${i} nicht legal`);
-      if (s.g >= 0 && !legal.has(s.g)) throw daten(`${p.archiv} ${p.nr} mc ${mc}: Orakelzug ${s.g} nicht legal`);
-      aus.set(mc, {archiv: p.archiv, nr: p.nr, mc, farbe: f, g: s.g, gespielt: s.gespielt, ki: p.ki, board: board.slice(), caps: {...caps}, ko, hist: new Set(hist),
+      const datenfehler = s.g >= 0 && !legal.has(s.g) ? `Orakelzug ${s.g} nicht legal` : null;
+      aus.set(mc, {datenfehler, archiv: p.archiv, nr: p.nr, mc, farbe: f, g: s.g, gespielt: s.gespielt, ki: p.ki, board: board.slice(), caps: {...caps}, ko, hist: new Set(hist),
                    last, zk: {gegnerzug: mc >= 1 ? idxVon(p.zuege[mc - 1]) : -1, eigenerVorzug: mc >= 2 ? idxVon(p.zuege[mc - 2]) : -1}});
     }
     if (i < 0) { ko = null; continue; }
@@ -192,6 +193,7 @@ function bewerte(E, st, opt = {}) {
   const f = st.farbe, key = `${st.archiv}/${st.nr}/${st.mc}`;
   const out = {archiv: st.archiv, nr: st.nr, mc: st.mc, farbe: f, g: st.g, gespielt: st.gespielt, art: null, grund: null, kids: null, netz: null,
                basis: null, antworten: null, d: null, neu: null, orakel: null, rangAlt: null, rangNeu: null, zeitMs: {basis: 0, nach: 0, suche: null}};
+  if (st.datenfehler) { out.art = 'fehler'; out.grund = 'Aufbau: ' + st.datenfehler; return out; }
   const a1 = aufruf(E, st, key);
   out.zeitMs.basis = a1.ms; out.netz = a1.netz || null;
   if (a1.art === 'pass') { out.art = 'keine-wurzel'; out.grund = a1.grund; out.orakel = 'keineWurzel'; return out; }
@@ -356,13 +358,17 @@ function cmdLauf(argv) {
   console.log(`${n} Stellungen geschrieben nach ${o.aus}`);
 }
 
+/* Die 20 Stellungen mit Wurzel mit den kleinsten SHA-256-Werten von wdh/archiv/nr/mc (§8) */
+function waehleWiederholung(roh) {
+  return roh.filter(z => z.art === 'wurzel').map(z => ({z, h: sha(`wdh/${z.archiv}/${z.nr}/${z.mc}`)})).sort((a, b) => a.h < b.h ? -1 : 1).slice(0, WIEDERHOLUNGEN).map(x => x.z);
+}
 function cmdWiederhole(argv) {
   const o = optionen(argv, ['html', 'commit', 'roh', 'aus'], ['html', 'commit', 'roh', 'aus']);
   const htmlSha = pruefeMessstand(o.html, o.commit);
   const E = ladeEngine(o.html);
   const roh = [];
   for (const f of fs.readdirSync(o.roh).filter(x => /^pruefsatz-.*\.jsonl$/.test(x))) roh.push(...lesen(path.join(o.roh, f)));
-  const kand = roh.filter(z => z.art === 'wurzel').map(z => ({z, h: sha(`wdh/${z.archiv}/${z.nr}/${z.mc}`)})).sort((a, b) => a.h < b.h ? -1 : 1).slice(0, WIEDERHOLUNGEN);
+  const kand = waehleWiederholung(roh).map(z => ({z}));
   const partien = new Map();
   for (const name of new Set(kand.map(k => k.z.archiv))) for (const p of ladeArchiv(name)) partien.set(name + '/' + p.nr, p);
   if (fs.existsSync(o.aus)) throw new Error(o.aus + ' existiert');
@@ -439,7 +445,7 @@ function cmdBericht(argv) {
     '## Verdrängung', '',
     `Baseline-Spitzenzug nicht mehr Rang 1: ${z.verdraengung.spitzeVerdraengt} von ${z.verdraengung.von}; davon ist der Orakelzug die neue Spitze: ${z.verdraengung.davonOrakelNeueSpitze}; Orakelzug von Rang 1 verdrängt: ${z.verdraengung.orakelVonRang1Verdraengt}. Gespielter Zug war Baseline-Rang 1 in ${z.verdraengung.gespieltWarRang1}, davon nicht mehr Rang 1: ${z.verdraengung.gespieltNichtMehrRang1}.`, '',
     '## Nachwert', '',
-    `Alle 16 Nachwerte gleich: ${z.nachwert.alleGleich} von ${z.nachwert.von}; mittlere Zahl verschiedener Werte ${pr(z.nachwert.mittlereZahlVerschiedener, 2)}. Pass-Antworten nach Grund: ${JSON.stringify(z.nachwert.passAntworten)}.`, '',
+    `Alle Nachwerte einer Stellung gleich (die Variante ändert dort nichts): ${z.nachwert.alleGleich} von ${z.nachwert.von}; mittlere Zahl verschiedener Werte ${pr(z.nachwert.mittlereZahlVerschiedener, 2)}. Pass-Antworten nach Grund: ${JSON.stringify(z.nachwert.passAntworten)}.`, '',
     '## Rechenzeit (Actions-Runner, ms je Stellung)', '',
     `Baseline: Median ${pr(z.zeit.basis.median)}, p90 ${pr(z.zeit.basis.p90)}, Max ${pr(z.zeit.basis.max)}. Nachbewertung: Median ${pr(z.zeit.nach.median)}, p90 ${pr(z.zeit.nach.p90)}, Max ${pr(z.zeit.nach.max)}. ` +
       `Volle Suche (120 Sim.): Median ${pr(z.zeit.suche.median)}, p90 ${pr(z.zeit.suche.p90)}, Max ${pr(z.zeit.suche.max)}. Faktor Nachbewertung / volle Suche (Median): ${pr(z.zeit.faktorMedian)}.`, '',
@@ -454,7 +460,7 @@ function cmdBericht(argv) {
 }
 
 module.exports = {MESSSTAND, ARCHIVE, JE_TEIL, ladeArchiv, teilung, alleTeilungen, ladeEngine, rekonstruiere, aufruf, bewerte, waehleAntwort, auswerte, partieTest,
-                  stellungsTest, richtung, kern, setze, pruefeStandard, pruefeGewichte, seed32, sha};
+                  stellungsTest, richtung, kern, setze, pruefeStandard, pruefeGewichte, seed32, sha, waehleWiederholung, WIEDERHOLUNGEN};
 
 if (require.main === module) {
   const [cmd, ...rest] = process.argv.slice(2);

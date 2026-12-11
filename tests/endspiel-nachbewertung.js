@@ -62,6 +62,11 @@ test('Aufbau aus der Zugfolge: gebaute Verstöße sind Datenfehler (besetzt, Ko,
   const suizid = [[0, 1], [5, 5], [1, 0], [6, 6], [2, 1], [7, 7], [1, 2], [1, 1], [10, 10]].map(([x, y]) => g(idx(x, y)));
   pruefeGleich(wirft(p(suizid, [{mc: 8, g: -1, gespielt: idx(10, 10)}]), 8, 'Selbstmord'), 'ok', 'Selbstmord');
   pruefeGleich(wirft(p([g(idx(3, 3)), g(idx(4, 4)), g(idx(5, 5))], [{mc: 2, g: -1, gespielt: idx(6, 6)}]), 2, 'weichen ab'), 'ok', 'gespielt weicht von der Zugfolge ab');
+  /* Nicht legaler Orakelzug: betrifft nur seine Stellung, die andere Stellung derselben Partie bleibt */
+  const zwei = p([g(idx(3, 3)), g(idx(4, 4)), g(idx(5, 5)), g(idx(6, 6)), g(idx(7, 7))], [{mc: 2, g: idx(3, 3), gespielt: idx(5, 5)}, {mc: 4, g: idx(9, 9), gespielt: idx(7, 7)}]);
+  const m = T.rekonstruiere(E(), zwei, new Set([2, 4]));
+  pruefe(/Orakelzug .* nicht legal/.test(m.get(2).datenfehler || '') && m.get(4).datenfehler === null, 'Orakelzug auf besetztem Punkt: Datenfehler nur dieser Stellung');
+  pruefe(T.bewerte(E(), m.get(2), {suche: false}).art === 'fehler', 'diese Stellung wird als Fehler geschrieben, ohne Engine-Aufruf');
 });
 
 test('Messanker: genau einmal je Anker, index.html bleibt unverändert, fehlender Anker bricht ab, Standardwerte werden geprüft', () => {
@@ -139,9 +144,12 @@ test('Pass und Fehler: ausdrückliches pass → Bewertung nach c; resign oder St
 
 test('Wiederholbarkeit: dieselbe Stellung zweimal gerechnet ist bitgleich; Orakelfälle werden getrennt benannt', () => {
   if (skip) return skip;
+  /* Im Lauf und in der Wiederholung gehen einer Stellung andere Aufrufe voraus (im Lauf auch eine volle Suche): das darf nichts ändern */
   const st = stellung('muster-ohne-vorgabe-g-D', 108, 180);
-  const a = T.bewerte(E(), st, {suche: false}), b = T.bewerte(E(), stellung('muster-ohne-vorgabe-g-D', 108, 180), {suche: false});
-  pruefeGleich(T.kern(a), T.kern(b), 'Kinder, Startgewichte, Netzwerte, Antworten, Nachwerte und neue Rangfolge bitgleich');
+  const a = T.bewerte(E(), st, {suche: true});
+  T.bewerte(E(), stellung('leeres-brett-g-D', 60, 180), {suche: true});
+  const b = T.bewerte(E(), stellung('muster-ohne-vorgabe-g-D', 108, 180), {suche: false});
+  pruefeGleich(T.kern(a), T.kern(b), 'Kinder, Startgewichte, Netzwerte, Antworten, Nachwerte und neue Rangfolge bitgleich, auch mit anderem Vorgänger und ohne Suche dazwischen');
   pruefe(['drin', 'fehlt', 'gnugoPasst'].includes(a.orakel), 'Orakelfall: ' + a.orakel);
   pruefeGleich(a.basis.length, a.neu.length, 'Baseline und neue Rangfolge enthalten dieselben Kinder');
   pruefeGleich([...a.basis].sort().join(), [...a.neu].sort().join(), 'dieselbe Menge');
@@ -178,6 +186,36 @@ test('Bericht: ohne Rohdaten ungültig (rot), mit Grund; Aufruf verlangt die vol
   pruefe(kurz.status !== 0 && /40-stellige/.test(kurz.stderr), 'kurze SHA wird abgelehnt');
   const falsch = lauf('0'.repeat(40));
   pruefe(falsch.status !== 0 && /Messstand ist/.test(falsch.stderr), 'anderer Commit wird abgelehnt');
+});
+
+test('Bericht mit vollständigen Rohdaten: gültig mit Lesart; abweichende Wiederholung, Partie aus dem Entwicklungsteil oder fremder Commit machen ihn ungültig', () => {
+  if (skip) return skip;
+  const htmlSha = crypto.createHash('sha256').update(fs.readFileSync(eng.datei)).digest('hex'), commit = MESSSTAND.endspielNachbewertung;
+  const t = T.alleTeilungen(), zeilen = [];
+  for (const p of t.pruefsatz) for (const s of p.stellungen)   /* gebaut: der Orakelzug (2) steigt überall von Rang 2 auf Rang 1 */
+    zeilen.push({archiv: p.archiv, nr: p.nr, mc: s.mc, art: 'wurzel', orakel: 'drin', g: 2, gespielt: 1, rangAlt: 2, rangNeu: 1, kids: [[1, 0.5], [2, 0.5]], netz: null,
+                 basis: [1, 2], neu: [2, 1], d: {1: 0, 2: 1}, antworten: {1: {art: 'zug', idx: 3, netz: null}, 2: {art: 'pass', grund: 'x'}}, zeitMs: {basis: 1, nach: 2, suche: 3}, commit, htmlSha});
+  const fall = (name, zs, wdh) => {
+    const d = path.join(tmp, 'b-' + name); fs.mkdirSync(path.join(d, 'roh'), {recursive: true});
+    fs.writeFileSync(path.join(d, 'roh', 'pruefsatz-a.jsonl'), zs.map(z => JSON.stringify(z)).join('\n') + '\n');
+    fs.writeFileSync(path.join(d, 'wdh.jsonl'), wdh.map(z => JSON.stringify(z)).join('\n') + '\n');
+    const r = spawnSync(process.execPath, [path.join(__dirname, '..', 'auswertung', 'endspiel-nachbewertung', 'lauf.js'), 'bericht', '--html', eng.datei, '--commit', commit,
+      '--roh', path.join(d, 'roh'), '--wiederholung', path.join(d, 'wdh.jsonl'), '--aus', path.join(d, 'aus')], {encoding: 'utf8'});
+    return {status: r.status, erg: JSON.parse(fs.readFileSync(path.join(d, 'aus', 'ergebnis.json'), 'utf8')), md: fs.readFileSync(path.join(d, 'aus', 'bericht.md'), 'utf8')};
+  };
+  const wdh = T.waehleWiederholung(zeilen);
+  pruefeGleich(wdh.length, T.WIEDERHOLUNGEN, '20 Stellungen für die Wiederholung');
+  const gut = fall('gut', zeilen, wdh);
+  pruefe(gut.status === 0 && gut.erg.gueltig === true && /Gültigkeit: gültig/.test(gut.md), 'vollständig und bitgleich: gültig (' + gut.erg.gruende.join('; ') + ')');
+  pruefe(gut.erg.auswertung.primaer.urteil === 'positiv' && gut.erg.auswertung.primaer.positiv === 80, 'Lesart positiv, 80 Partien mit Aufstieg');
+  const abw = fall('abw', zeilen, wdh.map((z, i) => i === 0 ? {...z, d: {1: 1, 2: 0}} : z));
+  pruefe(abw.status === 1 && abw.erg.gruende.some(g => /nicht bitgleich/.test(g)), 'eine abweichende Wiederholung: ungültig, rot');
+  const e = t.entwicklung[0], fremd = fall('entw', [...zeilen, {...zeilen[0], nr: e.nr, archiv: e.archiv, mc: e.stellungen[0].mc}], wdh);
+  pruefe(fremd.status === 1 && fremd.erg.gruende.some(g => /Entwicklungsteil/.test(g)), 'eine Partie aus dem Entwicklungsteil: ungültig');
+  const commitFalsch = fall('commit', zeilen.map((z, i) => i === 5 ? {...z, commit: '1'.repeat(40)} : z), wdh);
+  pruefe(commitFalsch.status === 1 && commitFalsch.erg.gruende.some(g => /Messstand/.test(g)), 'eine Zeile mit anderem Commit: ungültig');
+  const luecke = fall('luecke', zeilen.slice(0, Math.floor(zeilen.length * 0.9)), wdh.filter(w => zeilen.slice(0, Math.floor(zeilen.length * 0.9)).includes(w)));
+  pruefe(luecke.status === 1 && luecke.erg.gruende.some(g => /ausgewertet/.test(g)), 'weniger als 95 % ausgewertet: ungültig');
 });
 
 test('Workflow: nur workflow_dispatch von main, nennt keine einzelne Testdatei', () => {
