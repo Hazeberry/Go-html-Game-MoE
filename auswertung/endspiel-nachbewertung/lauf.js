@@ -400,7 +400,8 @@ function cmdZeit(argv) {
   fs.mkdirSync(o.aus, {recursive: true}); fs.writeFileSync(path.join(o.aus, 'zeitprobe.md'), t + '\n'); console.log(t);
 }
 
-function pr(x, d = 3) { return x === null || x === undefined ? '–' : (typeof x === 'number' ? (Number.isInteger(x) ? String(x) : x.toFixed(d)) : String(x)); }
+/* Zahlen im Bericht mit Dezimalkomma (die Zeitprobe zeigte „56.500“ für 56,5 ms) */
+function pr(x, d = 3) { return x === null || x === undefined ? '–' : (typeof x === 'number' ? (Number.isInteger(x) ? String(x) : String(+x.toFixed(d)).replace('.', ',')) : String(x)); }
 function cmdBericht(argv) {
   const o = optionen(argv, ['html', 'commit', 'roh', 'wiederholung', 'aus'], ['html', 'commit', 'roh', 'wiederholung', 'aus']);
   const htmlSha = pruefeMessstand(o.html, o.commit);
