@@ -39,22 +39,23 @@ Wenn der Benson-Filter alle legalen Züge verwirft, darf die KI (Weiß oder Schw
 
 ## 5. Umsetzung (Vorgaben)
 
-1. **Komi bis zur Entscheidung.** `getAIMove` bekommt `extra` (mit `komi`, `wertung`) schon heute, reicht es aber nicht an `_getAIMoveKern` weiter. Vorschlag: eine Modulvariable im Muster von `_zugKontext` und `_musterGegnerPasste` (in `getAIMove` setzen, im `finally` zurücksetzen), damit die Signatur von `_getAIMoveKern` und seine Aufrufer unverändert bleiben.
-2. **Der Streak.** `_allDeadStreak` zählt unverändert weiter, auch wenn wegen des Komis gepasst wird; die Pass-Entscheidung im neuen Fall ändert ihn nicht.
-3. **Info-Text.** Im neuen Fall bleibt der Pass-Text wie bisher („Pass — alle N legalen Züge wären todgeboren (Benson)“) mit einem Zusatz „, Rückstand nur ohne Komi“; er enthält weiter „todgeboren“, damit `passBenson` und die Erkennung der strukturellen Aufgabe im Harness unverändert greifen.
+1. **Komi bis zur Entscheidung.** `getAIMove` bekommt `extra` (mit `komi`, `wertung`) schon heute, reicht es aber nicht an `_getAIMoveKern` weiter. Vorschlag: eine Modulvariable im Muster von `_zugKontext` und `_musterGegnerPasste` (in `getAIMove` setzen, im `finally` zurücksetzen), damit die Signatur von `_getAIMoveKern` und seine Aufrufer unverändert bleiben. **Das Muster passt nur, wenn jeder Aufruf den Wert neu setzt.** Ein Test führt deshalb direkt nach einem Aufruf mit Komi 7,5 einen Aufruf ohne Komi aus, damit auffällt, wenn der zweite das vorige Komi übernimmt. **Das Komi 0 ist ein gültiger Wert** und darf nicht wie „fehlt“ behandelt werden (die Prüfung ist `Number.isFinite`, keine Wahrheitsprüfung).
+2. **Die Serie.** `_allDeadStreak` zählt wie bisher weiter, auch wenn wegen des Komis gepasst wird; die Pass-Entscheidung im neuen Fall ändert ihn nicht.
+3. **Passgrund.** Der Zusatz „, Rückstand nur ohne Komi“ steht **genau dann**, wenn die bisherigen Voraussetzungen zur Aufgabe erfüllt sind (`resignEnabled`, `mc ≥ resignMinMoves`, `zurueck`, Serie ≥ `resignAllDeadStreak`) und **allein die Komiprüfung** sie verhindert. In allen anderen Pass-Fällen bleibt der Text wie bisher („Pass — alle N legalen Züge wären todgeboren (Benson)“). Er enthält weiter „todgeboren“, damit `passBenson` und die Erkennung der strukturellen Aufgabe im Harness unverändert greifen.
 4. **Harness (`ab-harness.js`).** Er gibt der Engine kein `extra`, der Schalter wäre dort **still wirkungslos**, wie es bei `passNachGegnerpass` war (`docs/passregel-wege-vorabfestlegung.md`). Deshalb bricht der Harness ab, wenn ein Arm `resignKomi=1` setzt, mit klarer Meldung; die Hilfe nennt es. Ein A/B mit dem Schalter braucht eine eigene Vorabfestlegung.
 5. **Weg zur Entscheidung im Browser.** Die Umsetzung prüft, dass das Komi aus `passExtra()` bis in den Worker und die Entscheidung gelangt (Browser-Test), nicht nur im Node-Test.
 
 ## 6. Prüfung (vorab festgelegt)
 
 Alle Tests laufen lokal und in der CI; Läufe über Archivdaten und Engine-Vergleiche nur in GitHub Actions und nur nach Go.
-1. **Bitgleich bei „aus“.** Mit `resignKomi` 0 liefert `getAIMove` an den Stellungen der Tests dieselben Antworten (Typ, Zug, `info`) wie der Stand vor der Änderung; `PARAMS_DEFAULT` unterscheidet sich nur um den neuen Eintrag. Der **Beleg „bitgleich“** an Archivstellungen ist ein Engine-Vergleich (`engine-vergleich.yml`, je Stand ein eigener Prozess) mit **eigenem Go**; gleich gilt erst nach der Vorprüfung (Priors, Abdeckung), sonst KEIN URTEIL.
+1. **Ausgeschaltet: auf den geprüften Stellungen identisch.** Mit `resignKomi` 0 liefert `getAIMove` an den Stellungen und Komi-Werten der Tests dieselben Antworten (Typ, `info`) wie der Stand vor der Änderung (`ff34a94`, in einem eigenen Prozess geladen); `PARAMS_DEFAULT` unterscheidet sich nur um den neuen Eintrag. **Das ist ein lokaler Vergleich an wenigen Stellungen und ausdrücklich kein allgemeiner Beleg für Bitgleichheit.** Ein solcher Beleg wäre ein Engine-Vergleich an Archivstellungen (`engine-vergleich.yml`, je Stand ein eigener Prozess) mit **eigenem Go**; gleich gilt erst nach der Vorprüfung (Priors, Abdeckung), sonst KEIN URTEIL.
 2. **Fehlende Angabe.** Auch mit `resignKomi` 1 gilt das bisherige Verhalten ohne `extra`, ohne `komi`, bei `NaN` oder unendlichem Komi und bei Territory-Wertung.
-3. **Regression aus #489.** Mit `resignKomi` 1: Komi 0 gibt Pass, Pass, Aufgabe; Komi 7,5 gibt Pass, Pass, Pass.
+3. **Weiß-Fälle aus #489.** Mit `resignKomi` 1: Komi 0 gibt Pass, Pass, Aufgabe; Komi 7,5 gibt Pass, Pass, Pass. Diese beiden Fälle und der Schwarz-Fall (Nr. 5) **sichern die gewählte Einschränkung ab**.
 4. **Grenzen des Rückstands.** An derselben Stellung (Weiß hinten, Rückstand ohne Komi 5): Komi 4,5 gibt Aufgabe (hinten mit Komi), Komi 5 gibt Pass (**Gleichstand**), Komi 5,5 gibt Pass (Führung); Komi 0 und Komi 3 geben Aufgabe.
 5. **Schwarz.** An der farbvertauschten Stellung (Schwarz hinten): Aufgabe wie bisher, unabhängig vom Komi (0, 3, 7,5).
 6. **Komi 0 mit Schalter an** gleicht dem Schalter aus (an einer Reihe von Stellungen).
-7. **Streak und Info.** Der Streak zählt im neuen Fall weiter; der Pass-Text enthält „todgeboren“; der Harness bricht bei `resignKomi=1` ab (Test).
+7. **Serie und Passgrund.** Die Serie zählt im neuen Fall weiter (drei Pässe wegen des Komis, dann Aufgabe bei Komi 0 im vierten Aufruf); der Zusatz steht nur im Pass, den allein die Komiprüfung verhindert hat (nicht bei Serie 1 und 2); der Pass-Text enthält „todgeboren“; der Harness bricht bei `resignKomi=1` ab (Test).
+7a. **Keine Übernahme des Komis.** Direkt nach einem Aufruf mit Komi 7,5 gilt ein Aufruf ohne Komi wie ohne Schalter; Komi 0 wird als gültiger Wert erkannt (Test der Prüffunktion), `NaN`, unendliche Werte, Zeichenketten und Territory nicht.
 8. **Die vorhandenen Suiten** bleiben grün (`node tests/run.js`); neue Testdateien kommen in `ALLE` in `tests/run.js` und in `tests/README.md`. Das Skript aus PR #489 wird als Regressionstest übernommen (mit `Required Notice:` und SPDX-Zeile), sobald #489 gemergt ist; vorher als eigene Testdatei.
 
 ## 7. Messung
@@ -76,5 +77,7 @@ Keine Spielstärkemessung. Die Begründung ist die **Regelkonsistenz** (die Aufg
 **Vorschläge des Entwurfs** (Hazeberry entscheidet): Territory-Wertung bleibt unverändert (§3); Modulvariable statt neuer Signatur (§5 Nr. 1); Info-Zusatz „, Rückstand nur ohne Komi“ (§5 Nr. 3); Abbruch im Harness bei `resignKomi=1` (§5 Nr. 4); der Beleg „bitgleich“ per Engine-Vergleich in Actions (§6 Nr. 1).
 
 ## 10. Freigaben
+
+Hazeberry hat am 11.12.2026 das Go für die **Umsetzung und die lokalen Regressionstests** gegeben. Es erteilt weder Push noch PR noch Merge, keinen Engine-Vergleich in Actions und keine Aktivierung des Schalters im normalen Spiel.
 
 Dieses Doc enthält Vorgaben für die KI-Assistenten; Hazeberry liest es vor dem Merge. Der Merge ist **kein** Go für die Umsetzung, **keines** für einen Lauf in GitHub Actions (Engine-Vergleich) und **keines** für die Aktivierung des Schalters im normalen Spiel. Das Spiel (`index.html`) bleibt mit diesem Doc unverändert.
