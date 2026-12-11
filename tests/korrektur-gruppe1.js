@@ -91,7 +91,7 @@ function kanonisch(o) {
 }
 function alteKennung(komi, maxMoves, a, b) {
   const K = ladeKI({htmlPfad: HTML, mitNetz: false});
-  const {musterAnkerPass, ...alterDefault} = K.PARAMS_DEFAULT;
+  const {musterAnkerPass, resignKomi, ...alterDefault} = K.PARAMS_DEFAULT;
   const eff = plain => Object.assign({}, alterDefault, {aiTimeBudget: 250, adaptiveBudgetEnabled: 0}, plain);
   return crypto.createHash('sha256').update(kanonisch({A: eff(a), B: eff(b), budget: 250, maxMoves, komi,
     modus: 'standard', opening: 20})).digest('hex');
