@@ -229,3 +229,29 @@ und der Lauf wird rot:
 **Von mir vorgeschlagen, zur Bestätigung:** Baseline-Ordnung nach Startgewicht statt nach Listenposition (§4); Antwort
 Brett aus der archivierten Zugfolge statt aus einem Nachspielen
 (§3); Teilung 20 + 20 je Archiv; Primärtest auf Partieebene, zusätzlich ohne `fuego-siege-D`; Zeit ohne Schwelle.
+
+## 12. Nachtrag: Umsetzung (11.12.2026)
+
+Hazeberry hat am 11.12.2026 „Go bitte“ gesagt; ich habe das als Go für **Schritt 1** (Umsetzung, §9) gelesen, nicht für Zeitprobe oder Prüfsatz-Lauf. Es ist **nichts gelaufen**
+außer lokalen Tests und einer Funktionsprobe an **einer** Stellung (Befehlszeile, `--teil probe --probe 1`, zwei Sekunden; das ist keine Zeitaussage). `index.html` ist unverändert.
+
+**Neu.**
+- `auswertung/endspiel-nachbewertung/lauf.js`: `teilung`, `lauf` (Teil `entwicklung`, `pruefsatz` oder `probe`), `wiederhole`, `zeit`, `bericht`.
+- `.github/workflows/endspiel-nachbewertung.yml`: nur `workflow_dispatch`, jeder Job nur auf `main`. Modus `zeitprobe` (20 Stellungen des Entwicklungsteils, ein Job) oder
+  `pruefsatz` (16 Pakete zu je 5 Partien, danach ein Job mit der Wiederholung von 20 Stellungen in eigenem Prozess und dem Bericht). Der Messstand kommt per `git show 8555d646…:index.html`.
+- `tests/endspiel-nachbewertung.js` (10 Tests; Eintrag in `tests/run.js`, `tests/README.md`; `endspielNachbewertung` in `MESSSTAND` von `tests/rahmen.js`).
+
+**Festlegungen der Umsetzung** (die §4 offen gelassen hat):
+- **Krisendauer:** `setzeKrisenDauer(null)`, also kein Zustand, in beiden Aufrufen; `tsumegoSunkCost` steht im Standard auf 0, die Krisendauer hat dort ohnehin keine Wirkung.
+- **Zustände der Engine:** vor jedem Aufruf `neuePartie()` (kein übernommener Baum, Serien 0), das Netz-Gedächtnis wird mit übergebenem `zugKontext` nicht gelesen.
+- **Legalität (§3):** Bis zum jeweiligen Zug wird geprüft, dass der Punkt leer ist, nicht der Ko-Punkt und kein Selbstmord; **Superko** wird nur an den Stellungen selbst über `getLegalMoves` geprüft (gespielter Zug und Orakelzug). Verstöße sind Datenfehler.
+- **Standardwerte:** `ki` der Partie muss `{mctsFixedSims: 120, resignEnabled: 0}` sein, und `passNachGegnerpass`, `musterAnkerPass`, `resignKomi` müssen 0 sein; sonst Abbruch.
+- **Ein Stand je Prozess:** `ladeEngine` liefert für dieselbe Datei dieselbe Engine und bricht bei einer anderen ab (Test).
+- **Auswahl der Zeitprobe:** die 20 Stellungen mit den kleinsten SHA-256-Werten von `probe/archiv/nr/mc` über den Entwicklungsteil aller vier Archive. **Wiederholung:** die 20 Stellungen mit Wurzel mit den kleinsten Werten von `wdh/archiv/nr/mc`.
+- **Referenzsuche (§6):** Die volle Suche mit 120 Simulationen wird in jedem Lauf mitgemessen (`--suche an`, Standard). Ob sie im Prüfsatz-Lauf nur an einem Teil der Stellungen läuft, wäre ein Nachtrag nach der Zeitprobe.
+- **Zeilen** tragen `commit` und die Prüfsumme der `index.html`; der Bericht verlangt sie in allen Zeilen gleich und gleich dem Messstand.
+
+**Tests, die deine Durchsicht-Punkte absichern.** Eine Stellung mit archiviertem Pass (`leeres-brett-g-D`, Partie 60, Zug 181): Der Netzpfad bekommt im ersten Aufruf −1 als letzten Zug und den Vorzug aus der Zugfolge, im Antwortaufruf den Kandidaten und −1; ohne `zugKontext` bekommt er einen anderen Wert (die Gegenprobe). `extra` enthält in jedem Aufruf nur `zugKontext`. Ein erzwungenes `resign` ist ein Fehler ohne Nachwert; ein ausdrückliches `pass` der Antwort wird bewertet. Vier absichtlich eingebaute Fehler (kein Kontext, `resign` als Pass, Komi in `extra`, falscher Vorzug im Antwortaufruf) lassen jeweils genau den zuständigen Test fehlschlagen.
+
+**Nicht geschehen:** Push, PR, Zeitprobe, Entwicklungs- oder Prüfsatz-Lauf, Merge. Offen für die Zeitprobe: das Paketmaß (5 Partien je Paket) ist eine Annahme und wird nach der Probe bestätigt oder geändert.
+
