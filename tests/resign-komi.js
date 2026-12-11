@@ -5,7 +5,7 @@
    eingestellten Komi hinten liegt. Nur künstliche Stellungen (tests/resign-komi-stellungen.js), keine Partie, keine Messung.
      1. Prüffunktion aufgabeKomiAus: Komi 0 ist gültig; fehlend, NaN, unendlich, Zeichenkette und Territory sind es nicht.
      2. Weiß-Fälle und Grenzen: Komi 0 und 4,5 Aufgabe, 5 (Gleichstand), 5,5 und 7,5 Pass mit Zusatz; mit Schalter aus immer Aufgabe.
-     3. Schwarz-Fall: Aufgabe unabhängig vom Komi.
+     3. Schwarz-Fälle: Schwarz hinten ohne Komi gibt unabhängig vom Komi auf; Schwarz (und Weiß), die ohne Komi um 5 führen, geben nie auf (Grenze des Eingriffs).
      4. Fehlende Angabe: bisheriges Verhalten auch mit Schalter an.
      5. Keine Übernahme des Komis vom vorigen Aufruf.
      6. Serie und Passgrund: Die Serie zählt weiter, der Zusatz steht nur im Pass, den allein die Komiprüfung verhindert hat.
@@ -21,6 +21,7 @@ const VORHER = 'ff34a942aad8376bf30cdfad67847f1147e9038d';
 const E = ladeKI({mitNetz: false});
 const st = Object.fromEntries(R.stellungen(E).map(s => [s.name, s]));
 const W5 = st['Weiß 5 hinten'], W1 = st['Weiß 1 hinten'], S5 = st['Schwarz 5 hinten (farbvertauscht)'], S1 = st['Schwarz 1 hinten (farbvertauscht)'];
+const WV5 = st['Weiß 5 vorn'], SV5 = st['Schwarz 5 vorn (farbvertauscht)'];
 const extra = komi => ({komi, wertung: 'flaeche', gegnerPasste: false});
 const entscheide = (s, ex) => E.getAIMove(s.board, s.farbe, new Set(), {1: 0, 2: 0}, 100, 'easy', 1, null, -1, ex);
 /* Eine Stellung, in der nicht alle Züge todgeboren sind, setzt die Serie zurück (leeres Brett: Stufe leicht, kein Aufwand) */
@@ -32,12 +33,13 @@ const mitSchalter = (wert, serie, fn) => {
 };
 
 test('Die Stellungen sind wie vorgesehen: Rückstand 5 und 1 (Rohfläche), alle legalen Züge der ziehenden Farbe todgeboren', () => {
-  pruefeGleich(Object.keys(st).length, 4, 'vier Stellungen');
+  pruefeGleich(Object.keys(st).length, 6, 'sechs Stellungen');
   for (const s of Object.values(st)) {
     const legal = E.getLegalMoves(s.board, s.farbe, new Set(), null), ep = E.bensonClassify(s.board);
     pruefe(legal.length > 0 && legal.every(m => E._bnBornDead[s.farbe][m.idx] === ep), `${s.name}: ${legal.length} legale Züge, alle todgeboren`);
   }
   pruefe(R.rueckstand(E, W5.board, 2) === 5 && R.rueckstand(E, W1.board, 2) === 1 && R.rueckstand(E, S5.board, 1) === 5 && R.rueckstand(E, S1.board, 1) === 1, 'Rückstand 5, 1, 5, 1');
+  pruefe(R.rueckstand(E, WV5.board, 2) === -5 && R.rueckstand(E, SV5.board, 1) === -5, 'Weiß und Schwarz führen ohne Komi um 5 (Rückstand −5)');
   pruefeGleich(E.PARAMS_DEFAULT.resignKomi, 0, 'Standard 0 (aus)');
 });
 
@@ -66,6 +68,20 @@ test('Schwarz hinten: Aufgabe unabhängig vom Komi (Komi hilft Schwarz nicht), m
   for (const an of [0, 1]) mitSchalter(an, 1, () => {
     for (const s of [S5, S1]) for (const k of [undefined, 0, 3, 7.5]) pruefeGleich(entscheide(s, k === undefined ? undefined : extra(k)).type, 'resign', `${s.name}, Schalter ${an}, Komi ${k}`);
   });
+});
+test('Schwarz führt ohne Komi um 5 (liegt mit Komi 7,5 hinten): Pass, keine Aufgabe, bei jedem Komi und mit Schalter an wie aus; Weiß ebenso (Grenze des Eingriffs)', () => {
+  /* Der Eingriff schränkt nur ein: Wer ohne Komi vorn liegt, gibt nie auf, auch wenn das Komi ihn nach hinten bringt. Das erkennt eine versehentliche Ausweitung
+     des Aufgabekriteriums (Aufgabe allein wegen des Komis). */
+  pruefeGleich(R.rueckstand(E, SV5.board, 1), -5, 'Schwarz führt ohne Komi um 5 (mit 7,5 Komi läge Schwarz um 2,5 hinten)');
+  const plain = 'Pass — alle ';
+  for (const an of [0, 1]) mitSchalter(an, 1, () => {
+    for (const s of [SV5, WV5]) for (const k of [undefined, 0, 3, 4.5, 5, 7.5, 10, 20]) {
+      const r = entscheide(s, k === undefined ? undefined : extra(k));
+      pruefe(r.type === 'pass' && r.info.startsWith(plain) && /todgeboren/.test(r.info) && !/Komi/.test(r.info), `${s.name}, Schalter ${an}, Komi ${k}: Pass ohne Zusatz („${r.info}“)`);
+    }
+  });
+  /* mit Schalter an und Komi 7,5 bleibt Schwarz im Rückstand-ohne-Komi-Fall unverändert (Aufgabe), der Schwarz-Fall mit Führung passt */
+  mitSchalter(1, 1, () => { pruefeGleich(entscheide(S5, extra(7.5)).type + '/' + entscheide(SV5, extra(7.5)).type, 'resign/pass', 'Schwarz 5 hinten: Aufgabe; Schwarz 5 vorn: Pass (gleiches Komi 7,5)'); });
 });
 test('Fehlende oder unbrauchbare Komi-Angabe: bisheriges Verhalten auch mit Schalter an', () => mitSchalter(1, 1, () => {
   for (const [name, ex] of [['kein extra', undefined], ['leeres extra', {}], ['NaN', {komi: NaN, wertung: 'flaeche'}], ['unendlich', {komi: Infinity}], ['Zeichenkette', {komi: '7.5'}], ['Territory', {komi: 7.5, wertung: 'territory'}]])
@@ -97,7 +113,7 @@ test('Ausgeschaltet: auf den geprüften Stellungen identisch zum Stand vor der �
     return JSON.parse(r.stdout);
   };
   const vorher = lauf(alt), nachherAus = lauf(path.join(__dirname, '..', 'index.html'), 0), nachherStandard = lauf(path.join(__dirname, '..', 'index.html'));
-  pruefe(vorher.entscheidungen.length >= 4 * 7, `${vorher.entscheidungen.length} Entscheidungen verglichen (4 Stellungen, 7 Komi-Angaben)`);
+  pruefe(vorher.entscheidungen.length >= 6 * 7, `${vorher.entscheidungen.length} Entscheidungen verglichen (6 Stellungen, 7 Komi-Angaben)`);
   pruefeGleich(JSON.stringify(nachherAus.entscheidungen), JSON.stringify(vorher.entscheidungen), 'resignKomi 0: Typ und Text gleich dem Stand vor der Änderung');
   pruefeGleich(JSON.stringify(nachherStandard.entscheidungen), JSON.stringify(vorher.entscheidungen), 'Standard (ohne Angabe): ebenso');
   const ohne = {...nachherStandard.paramsDefault}; pruefe(ohne.resignKomi === 0, 'neuer Eintrag mit Wert 0'); delete ohne.resignKomi;

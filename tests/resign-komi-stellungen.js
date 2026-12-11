@@ -26,12 +26,15 @@ function weissHinten(E, d) {
   return null;
 }
 function stellungen(E) {
-  const w5 = weissHinten(E, 5), w1 = weissHinten(E, 1);
+  const w5 = weissHinten(E, 5), w1 = weissHinten(E, 1), v5 = weissHinten(E, -5);   /* v5: Weiß führt ohne Komi um 5 */
   const aus = [];
   if (w5) aus.push({name: 'Weiß 5 hinten', board: w5, farbe: 2});
   if (w1) aus.push({name: 'Weiß 1 hinten', board: w1, farbe: 2});
   if (w5) aus.push({name: 'Schwarz 5 hinten (farbvertauscht)', board: tausche(w5), farbe: 1});
   if (w1) aus.push({name: 'Schwarz 1 hinten (farbvertauscht)', board: tausche(w1), farbe: 1});
+  /* Führung ohne Komi (zurueck ist falsch): die Grenze des Eingriffs. Schwarz führt um 5 und liegt mit Komi 7,5 hinten, gibt aber nicht auf. */
+  if (v5) aus.push({name: 'Weiß 5 vorn', board: v5, farbe: 2});
+  if (v5) aus.push({name: 'Schwarz 5 vorn (farbvertauscht)', board: tausche(v5), farbe: 1});
   return aus;
 }
 module.exports = {schwarzLinks, tausche, rueckstand, weissHinten, stellungen, idx, N};
