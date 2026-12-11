@@ -151,7 +151,9 @@ function rekonstruiere(E, p, mcs) {
 function pruefeStandard(E, ki) {
   if (JSON.stringify(ki) !== JSON.stringify(KI_ERWARTET)) throw daten('ki der Partie weicht von ' + JSON.stringify(KI_ERWARTET) + ' ab: ' + JSON.stringify(ki));
   Object.assign(E.PARAMS, E.STANDARD, {adaptiveBudgetEnabled: 0, vorgabeSteine: 0}, ki);
-  for (const k of ['passNachGegnerpass', 'musterAnkerPass', 'resignKomi'])
+  /* Wächter (tests/passregel-versuch.js, T-PR1, Klasse waechter): extra trägt nur zugKontext, die Versuchsregel fiele still aus */
+  if (E.PARAMS.passNachGegnerpass !== 0) throw daten(`passNachGegnerpass ist ${E.PARAMS.passNachGegnerpass} statt 0: dieses Werkzeug versorgt extra nur mit zugKontext`);
+  for (const k of ['musterAnkerPass', 'resignKomi'])
     if (E.PARAMS[k] !== 0) throw daten(`${k} ist ${E.PARAMS[k]} statt 0: dieses Werkzeug versorgt extra nur mit zugKontext`);
 }
 /* st: {board, caps, ko, hist, last, mc, farbe, zk}. Liefert {art: 'wurzel', kids, netz} | {art: 'pass', grund} | {art: 'fehler', typ, grund}.
