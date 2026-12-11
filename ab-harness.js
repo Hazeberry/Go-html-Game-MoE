@@ -1013,6 +1013,8 @@ const driver = `
         {aiTimeBudget: AB.budget, adaptiveBudgetEnabled: 0}, cfgAt(cfg, 0));
       /* Aus entspricht dem Verhalten alter Rohdumps samt Kennung. */
       if (params.musterAnkerPass === 0) delete params.musterAnkerPass;
+      /* resignKomi: ausgeschaltet dieselbe Kennung wie vor dem Schalter (der Harness bricht bei 1 ohnehin ab). */
+      if (params.resignKomi === 0) delete params.resignKomi;
       return params;
     };
     const kennung = {A: eff(AB.A), B: eff(AB.B),

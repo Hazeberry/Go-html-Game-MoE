@@ -89,7 +89,7 @@ Hazeberry hat am 11.12.2026 das Go für die Umsetzung und die lokalen Regression
 **Änderungen.**
 - `index.html`: `PARAMS.resignKomi: 0` (Eintrag mit Kommentar; Dashboard-Feld mit Tooltip ohne Anführungszeichen), `let _aufgabeKomi = null`, die reine Funktion `aufgabeKomiAus(extra)` (endliche Zahl aus `extra.komi`, sonst `null`; Komi 0 gültig; Territory `null`), in `getAIMove` **bei jedem Aufruf** `_aufgabeKomi = aufgabeKomiAus(extra)` und im `finally` `null`, und im Zweig „alle legalen Züge todgeboren“ die Einschränkung (`eigen` und `fremd` aus `estimateArea`, `komiHalt` nur bei `resignKomi ≥ 1`, endlichem Komi und `zurueck`).
   Der Zusatz „, Rückstand nur ohne Komi“ steht im Pass genau dann, wenn Aufgabe nach den bisherigen Bedingungen (inklusive der Serie) möglich wäre und allein die Komiprüfung sie verhindert. Die Signatur von `_getAIMoveKern` ist unverändert.
-- `ab-harness.js`: bricht bei `resignKomi=1` in einem Arm ab (wie bei `passNachGegnerpass`), die Hilfe nennt den Wächter.
+- `ab-harness.js`: bricht bei `resignKomi=1` in einem Arm ab (wie bei `passNachGegnerpass`), die Hilfe nennt den Wächter. Die Kennung `params_hash` der Rohdumps lässt `resignKomi` bei Wert 0 weg (wie `musterAnkerPass`), damit Läufe mit ausgeschaltetem Schalter dieselbe Kennung tragen wie vor der Änderung. Das hat `tests/muster-anker-pass.js` aufgedeckt: Ohne diese Zeile änderte allein der neue Eintrag in `PARAMS_DEFAULT` den `params_hash` aller künftigen Läufe.
 - `tests/rahmen.js`: `aufgabeKomiAus` in der Liste der herausgereichten Namen.
 
 **Tests** (`tests/resign-komi.js`, 10 Tests, `tests/resign-komi-stellungen.js` und `tests/resign-komi-szenarien.js` als Hilfen; `tests/browser-resign-komi.js`, 2 Tests; Einträge in `tests/run.js` und `tests/README.md`):
