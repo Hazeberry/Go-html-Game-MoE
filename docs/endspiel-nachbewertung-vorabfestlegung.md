@@ -299,3 +299,47 @@ eine eigene Vorabfestlegung. Dass der Befund beim Schreiben von §1 fehlte, ist 
 
 **Nicht geschehen:** Prüfsatz-Lauf. Er braucht ein eigenes Go (§9 Schritt 3).
 
+## 14. Nachtrag: Ergebnis des Prüfsatz-Laufs (Lauf 48769521662, 11.12.2026)
+
+Hazeberry hat am 11.12.2026 das Go für den Prüfsatz-Lauf gegeben (§9 Schritt 3). Lauf 48769521662, Workflow auf `main` bei `584dcda`, Messstand
+`8555d646` (`index.html` SHA-256 `89c81af8…`), 16 Pakete und Bericht grün. Der Prüfsatz ist damit **einmal** ausgewertet. Rohdaten, Bericht und
+Prüfsummen: [`docs/daten/endspiel-nachbewertung/pruefsatz/`](daten/endspiel-nachbewertung/pruefsatz/). Das Artefakt hat Hazeberry hochgeladen
+(aus der Sitzung war sein Speicher-Host gesperrt); seine SHA-256 stimmt mit dem Digest von GitHub überein.
+
+**Gültigkeit: gültig.** 2 400 von 2 400 Stellungen ausgewertet, 0 Fehler, 0 ohne Wurzel; Messstand in allen Zeilen gleich; Teilung eingehalten;
+die 20 Wiederholungen im eigenen Prozess bitgleich; 963 Stellungen mit Orakelzug unter den 16 (verlangt ≥ 100).
+
+**Orakelfälle:** drin 963, fehlt 1 415, GNU Go passt 22.
+
+**Primär (Partieebene, §7):** Von 79 Partien mit Orakelzug unter den 16 hatten 16 mehr Aufstiege als Abstiege, 53 mehr Abstiege, 10 keine Differenz.
+Exakter Vorzeichentest p = 9,1 · 10⁻⁶; Anteil der Partien mit Aufstiegsüberhang 0,232 [0,139; 0,349]. **Lesart nach §7: negativ** — die Nachbewertung
+bringt den Orakelzug in mehr Partien nach hinten als nach vorn. Ohne `fuego-siege-D`: 11 gegen 39, p = 9,0 · 10⁻⁵, ebenfalls negativ.
+
+**Beschreibend (Stellungsebene, kein Signifikanzurteil):** Aufstieg 153, gleich 481, Abstieg 329; mittlere Rangänderung −1,06 Plätze.
+
+| nach | Aufstieg | gleich | Abstieg |
+|---|---:|---:|---:|
+| Ausgangsrang 1 | 0 | 162 | 148 |
+| Ausgangsrang 2–8 | 102 | 249 | 167 |
+| Ausgangsrang 9–16 | 51 | 70 | 14 |
+| Zug 81–120 | 44 | 177 | 68 |
+| Zug 121–160 | 50 | 170 | 105 |
+| Zug 161–200 | 59 | 134 | 156 |
+
+Je Archiv überwiegen die Abstiege in allen vier (Bericht). Von den 310 Orakelzügen auf Rang 1 verlor fast die Hälfte (148) die Spitze. Auf den hinteren
+Rängen 9–16 stiegen mehr auf als ab; dort ist nur Aufstieg oder Gleich naheliegend (§7), das ist kein Hinweis auf einen Nutzen.
+
+**Verdrängung:** Der Baseline-Spitzenzug verlor Rang 1 in 1 067 von 2 400 Stellungen (44 %); nur 40-mal war der Orakelzug die neue Spitze.
+
+**Nachwert:** In 637 Stellungen (27 %) waren alle Nachwerte gleich, im Mittel gab es nur 2,5 verschiedene Werte je Stellung. Die Rohfläche nach zwei
+Halbzügen unterscheidet die Kandidaten also grob; die Umordnung entsteht aus wenigen Stufen. Pass-Antworten: keine.
+
+**Rechenzeit (Actions-Runner):** Nachbewertung im Median 831 ms, volle Suche mit 120 Simulationen 91 ms, Faktor 9,1; Baseline 51 ms. Bestätigt die
+Zeitprobe (§13); keine Handyzeiten.
+
+**Was das heißt und was nicht.** Unter diesen Bedingungen (Messstand `8555d646`, KI als Schwarz, Messbedingungen, diese eine Variante: Antwort nach
+Startgewicht ohne Suche, Rohfläche) ordnet die Nachbewertung die 16 Kandidaten **vom Orakelzug weg**. Das ist keine Aussage über Spielstärke und kein
+Beleg, dass jede Nachbewertung schadet (§10): Tiefere Antworten, Antworten mit Suche, andere Bewertungen und Mischungen sind nicht geprüft. Zusammen mit
+der verwandten Spielmessung in codex (§13, H − A deutlich negativ) spricht nichts dafür, diese Variante ins Spiel zu bringen. **Keine Folge für das
+Spiel, kein Schalter.** Ein weiterer Schritt in diese Richtung wäre eine eigene Vorabfestlegung mit eigenem Go.
+
