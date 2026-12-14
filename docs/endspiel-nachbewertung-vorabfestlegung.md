@@ -303,7 +303,7 @@ eine eigene Vorabfestlegung. Dass der Befund beim Schreiben von §1 fehlte, ist 
 
 Hazeberry hat am 11.12.2026 das Go für den Prüfsatz-Lauf gegeben (§9 Schritt 3). Lauf 48769521662, Workflow auf `main` bei `584dcda`, Messstand
 `8555d646` (`index.html` SHA-256 `89c81af8…`), 16 Pakete und Bericht grün. Der Prüfsatz ist damit **einmal** ausgewertet. Rohdaten, Bericht und
-Prüfsummen: [`docs/daten/endspiel-nachbewertung/pruefsatz/`](daten/endspiel-nachbewertung/pruefsatz/). Das Artefakt hat Hazeberry hochgeladen
+Prüfsummen: [`docs/daten/endspiel-nachbewertung/pruefsatz/`](daten/endspiel-nachbewertung/pruefsatz/). Der dort abgelegte `bericht.md` ist die unveränderte Ausgabe des Laufs; sein „p = 0.0000“ ist auf vier Stellen gerundet, die Werte unten stammen ungerundet aus `ergebnis.json`. Das Werkzeug gibt kleine p-Werte seitdem wissenschaftlich aus. Das Artefakt hat Hazeberry hochgeladen
 (aus der Sitzung war sein Speicher-Host gesperrt); seine SHA-256 stimmt mit dem Digest von GitHub überein.
 
 **Gültigkeit: gültig.** 2 400 von 2 400 Stellungen ausgewertet, 0 Fehler, 0 ohne Wurzel; Messstand in allen Zeilen gleich; Teilung eingehalten;

@@ -171,6 +171,8 @@ test('Auswertung: Richtung, Partieebene, Ausgangsrang, Verdrängung und Lesart a
   pruefeGleich(b.nachAusgangsrang['9–16'], {auf: 1, gleich: 1, ab: 0}, 'Ausgangsrang 9–16');
   pruefeGleich(b.nachwert.passAntworten, {x: 4}, 'Pass-Antworten nach Grund');
   pruefeGleich(T.partieTest([]).urteil, 'kein nachgewiesener Unterschied', 'leer: kein Urteil');
+  pruefeGleich([T.prP(9.09506305518594e-06), T.prP(9.021490107130752e-05), T.prP(7.5e-16), T.prP(0.0625), T.prP(0.03), T.prP(1)], ['9,1 · 10⁻⁶', '9,0 · 10⁻⁵', '7,5 · 10⁻¹⁶', '0,0625', '0,03', '1'],
+    'p-Werte: klein wissenschaftlich, nie als 0 (Prüfsatz-Bericht zeigte „0.0000“)');
 });
 
 test('Bericht: ohne Rohdaten ungültig (rot), mit Grund; Aufruf verlangt die volle Commit-SHA', () => {
