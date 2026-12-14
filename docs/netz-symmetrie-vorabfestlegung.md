@@ -82,9 +82,12 @@ entscheidet). Die Wirkung des Netzes ist der Unterschied zwischen N und K.
 Je Stellung, über die acht Ausrichtungen:
 
 - **Primär: Spitze stabil**, gemessen nach Kandidatenauswahl und Mischung der Startgewichte, also an der Stelle, an der die Engine ihre Suche beginnt.
-  Je Stellung: Der Zug mit dem höchsten Startgewicht (Gleichstand: frühere Listenposition) ist in allen acht Ausrichtungen derselbe (zurückgerechnet),
-  ja/nein, in N und in K. Eine Stellung heißt **„nur in N instabil“**, wenn die Spitze in K stabil ist und in N nicht, und **„nur in K instabil“**
-  umgekehrt.
+  Je Stellung: Die **Spitze** einer Ausrichtung ist die Menge der Züge mit dem höchsten Startgewicht (zurückgerechnet). Zwei Startgewichte gelten als
+  gleich, wenn sie sich relativ um höchstens 10⁻¹² unterscheiden; so zählt ein Rundungsunterschied der Softmax-Summe, die je Ausrichtung in anderer
+  Reihenfolge addiert wird, nicht als Wechsel. Die Spitze ist **stabil**, wenn diese Menge in allen acht Ausrichtungen dieselbe ist, in N und in K.
+  Damit entscheidet bei einem echten Gleichstand nicht die Listenposition (die vom Brettindex und damit von der Ausrichtung abhängt). Gibt der Aufruf
+  in einigen Ausrichtungen „keine Wurzel“ zurück und in anderen nicht, ist die Spitze dieser Stellung **nicht stabil**; der Bericht zählt solche
+  Fälle getrennt. Eine Stellung heißt **„nur in N instabil“**, wenn die Spitze in K stabil ist und in N nicht, und **„nur in K instabil“** umgekehrt.
   - **Test auf Partieebene** (die Stellungen einer Partie sind nicht unabhängig): je Partie *D* = (Zahl „nur in N instabil“) − (Zahl „nur in K
     instabil“). **Partien mit *D* = 0 gehen nicht in den Test ein** (Gleichstände des Vorzeichentests); ihre Zahl wird getrennt ausgewiesen, ebenso
     die Zahl der Partien ohne auswertbare Stellung. Exakter Vorzeichentest über die Partien mit *D* ≠ 0 gegen 0,5, zweiseitig, α = 0,05.
@@ -94,14 +97,17 @@ Je Stellung, über die acht Ausrichtungen:
   - **Sensitivitätsanalyse ohne `fuego-siege-D`** (nach Sieg ausgewählt): derselbe Test mit denselben Regeln, im Bericht als Sensitivitätsanalyse
     gekennzeichnet. Sie ändert die primäre Lesart nicht; weicht sie ab, nennt der Bericht beide.
   - Beschreibend dazu: die Zahlen auf Stellungsebene (McNemar ohne Signifikanzurteil) und Clopper-Pearson für den Anteil „Spitze nicht stabil“ je Arm.
-- **Sekundär: Netz-Verteilung (zur Ursache).** Sie zeigt anschließend, ob eine instabile Spitze aus dem Netz selbst kommt oder erst aus Auswahl und
-  Mischung; beschreibend, ohne Signifikanzurteil.
-- **Sekundär, beschreibend (ohne Signifikanzurteil):**
+- **Sekundär, beschreibend (ohne Signifikanzurteil).** Die Netz-Verteilung zeigt anschließend, ob eine instabile Spitze aus dem Netz selbst kommt oder
+  erst aus Auswahl und Mischung:
   - **Netz direkt:** größte Gesamtvariationsdistanz der Netz-Verteilung *q* zwischen der Identität und einer anderen Ausrichtung (½ Σ |*q*₁ − *q*_g|
     über die legalen Punkte), als Median, p90 und Maximum über die Stellungen; Anteil der Stellungen, in denen der Punkt mit dem höchsten *q* nicht in
     allen Ausrichtungen derselbe ist; Anteil, in denen die vier besten Netzpunkte (`endspielNetzTop`) nicht dieselbe Menge sind.
-  - **Wurzel:** Anteil der Stellungen, in denen die Menge der 16 Wurzelkinder nicht in allen Ausrichtungen gleich ist (N und K); für den Spitzenzug der
-    Identität das Verhältnis seines größten zu seinem kleinsten Startgewicht über die acht Ausrichtungen (Median, p90, Maximum; N und K).
+  - **Wurzel:** Anteil der Stellungen, in denen die Menge der 16 Wurzelkinder nicht in allen Ausrichtungen gleich ist (N und K), getrennt danach, ob
+    an der Grenze zu Rang 16 ein Gleichstand der Scores lag (dann entscheidet die Listenposition); für die Züge der Spitze der Identität das Verhältnis
+    ihres größten zu ihrem kleinsten Startgewicht über die acht Ausrichtungen (Median, p90, Maximum; N und K).
+  - **Symmetrie der übrigen Engine:** In K (ohne Netz, ohne Rauschen) sollten die Scores der Kandidatenliste nach Zurückrechnen in allen Ausrichtungen
+    gleich sein. Gezählt wird, in wie vielen Stellungen das nicht so ist, mit den betroffenen Zügen; ein Treffer zeigt eine Abhängigkeit der Heuristik
+    von der Ausrichtung (etwa in Mustern oder am Rand) und erklärt K-Instabilität, die nicht aus Gleichständen kommt.
   - **Zuordnung je instabiler Spitze in N:** Wechselt auch der Punkt mit dem höchsten *q* zwischen den Ausrichtungen, oder nur die Mischung? Wechselt
     die Menge der 16 Kinder (Aufnahme über die vier Netzpunkte) oder nur ihre Gewichte?
   - **Robustheit:** dieselben Endpunkte für N′ gegen K′, beschreibend, auf Partieebene (mit denselben Regeln für *D* = 0) und als
@@ -124,12 +130,14 @@ Zwei Zustände. **Gültig**, wenn alle folgenden Bedingungen erfüllt sind; sons
 ## 7. Ablauf und Aufwand
 
 1. Hazeberry liest dieses Doc → **Go für die Umsetzung**: Werkzeug unter `auswertung/netz-symmetrie/` (es kann Rekonstruktion, Messanker und Wächter
-   aus `auswertung/endspiel-nachbewertung/lauf.js` mitbenutzen), Workflow nur `workflow_dispatch` von `main`, Tests: die acht Abbildungen und ihre
+   aus `auswertung/endspiel-nachbewertung/lauf.js` mitbenutzen; neu ist ein lesender Anker, der die Netz-Verteilung *q* nach
+   `endspielNetzWahrscheinlichkeiten` festhält, und die beiden Zähler aus §2), Workflow nur `workflow_dispatch` von `main`, Tests: die acht Abbildungen und ihre
    Umkehrungen, Aufbau abgebildeter Partien (auch mit Ko und Pass), Rückrechnung, Gültigkeitsprüfungen, die beiden Zähler der unerreichbaren Zweige
-   (an einer gebauten Eingabe, die den Zweig direkt erreicht, muss der Zähler anschlagen), Statistik mit Partien mit *D* = 0, Bericht mit gebauten Zeilen; Eintrag im
+   (an einer gebauten Eingabe, die den Zweig direkt erreicht, muss der Zähler anschlagen), Statistik mit Partien mit *D* = 0, Spitze als Menge mit Toleranz (ein gebauter
+   Gleichstand darf nicht als Wechsel zählen), Bericht mit gebauten Zeilen; Eintrag im
    Bestand der Engine-Aufrufer (`tests/passregel-versuch.js`).
 2. **Go für den Lauf**. Aufwand nach der Zeitprobe der Nachbewertung (Baseline im Median 51 ms je Aufruf): 4 800 Stellungen × 8 Ausrichtungen × 2 Arme
-   × 2 Arme = 76 800 Aufrufe für N und K, ebenso viele für N′ und K′, zusammen 153 600 Aufrufe, rund 2,2 Stunden Rechenzeit, auf 16 Pakete verteilt
+   = 76 800 Aufrufe für N und K, ebenso viele für N′ und K′, zusammen 153 600 Aufrufe, rund 2,2 Stunden Rechenzeit, auf 16 Pakete verteilt
    rund 8 Minuten je Paket. Eine eigene Zeitprobe ist dafür nicht vorgesehen.
 3. Nachtrag mit Rohdaten unter `docs/daten/netz-symmetrie/`.
 
@@ -140,7 +148,8 @@ Zwei Zustände. **Gültig**, wenn alle folgenden Bedingungen erfüllt sind; sons
   aus); die Mittelung kostet etwa das Achtfache der Netzzeit.
 - **Kein nachgewiesener Unterschied:** heißt nicht, dass das Netz symmetrisch ist; die beschreibenden Größen zeigen, wie groß die Abweichungen sind.
 - Die gebaute Stellung der lokalen Probe (§1) ist kein Teil der Messung; ihr Faktor 2 ist keine Prognose.
-- Nur KI als Schwarz, nur `evalStreuung` 0, nur dieser Messstand.
+- Nur KI als Schwarz und nur dieser Messstand. Das primäre Urteil gilt für `evalStreuung` 0; unter dem Standardrauschen gibt es nur die
+  beschreibende Robustheitsprüfung (N′, K′).
 
 ## 9. Entscheidungen von Hazeberry (14.12.2026)
 
@@ -150,8 +159,12 @@ Zwei Zustände. **Gültig**, wenn alle folgenden Bedingungen erfüllt sind; sons
    Die beiden Zufallsterme, die der Schalter nicht erfasst (index.html:3772, 3926), sind unerreichbar (index.html:3183, 5500) und gehen als
    Konsistenzprüfung mit erwartetem Zählerstand 0 ein; jeder Treffer ist untersuchungsbedürftig. Der Hinweis auf `quickEval` ist für diese Diagnose
    ohne Bedeutung (Aufruf erst nach der Wurzelbildung).
+3. **Alle 4 800 Stellungen ohne Teilung**, als vorab vollständig definierte Diagnose. Voraussetzung: Es werden **keine Parameter oder Schwellen anhand
+   der Ergebnisse nachjustiert**. Die statistische Auswertung erfolgt auf **Partieebene**, zusätzlich ohne das siegselektierte Archiv `fuego-siege-D`.
 4. **Statistik:** Partien mit Differenz 0 gehen nicht in den Vorzeichentest ein und werden getrennt ausgewiesen; das Clopper-Pearson-Intervall gilt
    für den Anteil positiver Differenzen unter den Partien mit von 0 verschiedener Differenz; der Vergleich ohne `fuego-siege-D` ist eine
    Sensitivitätsanalyse.
-3. **Alle 4 800 Stellungen ohne Teilung**, als vorab vollständig definierte Diagnose. Voraussetzung: Es werden **keine Parameter oder Schwellen anhand
-   der Ergebnisse nachjustiert**. Die statistische Auswertung erfolgt auf **Partieebene**, zusätzlich ohne das siegselektierte Archiv `fuego-siege-D`.
+
+**Vorschläge von mir (14.12.2026), zur Bestätigung:** Spitze als Menge der Züge mit höchstem Startgewicht mit relativer Toleranz 10⁻¹² (statt
+Gleichstandsregel über die Listenposition); „keine Wurzel“ in nur einem Teil der Ausrichtungen zählt als instabile Spitze; Gleichstände an der Grenze zu
+Rang 16 und eine Abhängigkeit der Heuristik von der Ausrichtung (in K) werden getrennt ausgewiesen.
