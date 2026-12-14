@@ -36,8 +36,14 @@ Gegenmaßnahme (etwa das Netz über die acht Symmetrien zu mitteln) hilft, ist n
   geladen per `git show`, wie in der Endspiel-Nachbewertung.
 - Stufe „hard“, `mctsFixedSims` 120 (für die Wurzelbildung ohne Bedeutung, es wird nicht gesucht), `resignEnabled` 0, `extra` nur mit `zugKontext`,
   ohne `policyNet`. `passNachGegnerpass`, `musterAnkerPass` und `resignKomi` müssen 0 sein (Wächter, wie im Werkzeug der Nachbewertung).
-- **`evalStreuung` 0 in allen Armen**, damit die Rechnung deterministisch ist und nur die Ausrichtung variiert. Die Wirkung unter dem Standardrauschen
-  ist damit nicht gemessen; nach #502 ist der Zufall an der Wurzel klein.
+- **`evalStreuung` 0 in den Hauptarmen** (N, K), damit die Rechnung nur von der Ausrichtung abhängt. Das Standardrauschen (`evalStreuung` 1,00)
+  kommt als **ergänzende Robustheitsprüfung** in zwei weiteren Armen mit festgelegten Seeds dazu (§4).
+- **Was `evalStreuung` nicht erfasst**, im Code am Messstand nachgesehen:
+  - `quickEval` hat einen eigenen Zufallsterm (`Math.random() * 5`). `quickEval` wird nur in Rollouts und beim Ausbau innerer Knoten aufgerufen
+    (index.html:4433 und 4798), also erst nach der Wurzelbildung. Für diese Diagnose bis zur Wurzel spielt er keine Rolle.
+  - Zwei Bewertungen geben für Züge ohne Freiheit und ohne Schlag `-10000 + Math.random()` zurück (index.html:3772 und 3926). Diese Züge stehen am Ende
+    der Kandidatenliste; sie können die 16 Wurzelkinder nur erreichen, wenn es weniger als 16 bessere Züge gibt. Der Bericht zählt, in wie vielen
+    Stellungen ein solcher Zug Wurzelkind ist.
 - Je Aufruf `neuePartie()` und `Math.random = mulberry32(s)` mit `s` aus SHA-256(`archiv/nr/mc/g`); falls außer dem Rauschterm noch Zufall vor der
   Wurzel verbraucht wird, ist er damit wiederholbar.
 
@@ -61,6 +67,11 @@ konsistent abgebildet. Alle Ergebnisse werden mit *g*⁻¹ in die ursprüngliche
 |---|---|---|
 | **N** | 0,8 (Standard) | Netz-Wahrscheinlichkeit *q* aller Punkte, die 16 Wurzelkinder und ihre Startgewichte |
 | **K** | 0 (Kontrolle) | die 16 Wurzelkinder und ihre Startgewichte ohne Netz |
+| **N′** | 0,8 | wie N, aber `evalStreuung` 1,00 (Robustheitsprüfung) |
+| **K′** | 0 | wie K, aber `evalStreuung` 1,00 (Robustheitsprüfung) |
+
+N und K laufen mit `evalStreuung` 0, N′ und K′ mit dem Standardrauschen; die Seeds sind in allen Armen dieselben (§2). In N′ und K′ wirkt neben der
+Ausrichtung auch das Rauschen, das in jeder Ausrichtung in anderer Reihenfolge verbraucht wird; deshalb sind sie nur Robustheitsprüfung.
 
 K misst, wie viel Abhängigkeit von der Ausrichtung die übrige Engine ohne Netz schon hat (etwa durch Gleichstände, die die Sortierung nach Brettindex
 entscheidet). Die Wirkung des Netzes ist der Unterschied zwischen N und K.
@@ -69,17 +80,29 @@ entscheidet). Die Wirkung des Netzes ist der Unterschied zwischen N und K.
 
 Je Stellung, über die acht Ausrichtungen:
 
-- **Primär: Spitze stabil.** Der Zug mit dem höchsten Startgewicht (Gleichstand: frühere Listenposition) ist in allen acht Ausrichtungen derselbe
-  (zurückgerechnet): ja/nein, in N und in K. Gepaart je Stellung, exakter McNemar-Test (zweiseitig, α = 0,05) auf die diskordanten Paare
-  (stabil in K, nicht in N, gegen stabil in N, nicht in K), Clopper-Pearson (95 %) für den Anteil „nicht stabil“ je Arm.
-  **Lesart:** p < 0,05 und mehr Stellungen „nur in N instabil“ als „nur in K instabil“ heißt: **Das Netz macht die Spitze der Wurzel von der
-  Ausrichtung abhängig.** Sonst: kein nachgewiesener Unterschied. Eine Zahl über die Größe folgt nur aus den beschreibenden Endpunkten.
+- **Primär: Spitze stabil**, gemessen nach Kandidatenauswahl und Mischung der Startgewichte, also an der Stelle, an der die Engine ihre Suche beginnt.
+  Je Stellung: Der Zug mit dem höchsten Startgewicht (Gleichstand: frühere Listenposition) ist in allen acht Ausrichtungen derselbe (zurückgerechnet),
+  ja/nein, in N und in K. Eine Stellung heißt **„nur in N instabil“**, wenn die Spitze in K stabil ist und in N nicht, und **„nur in K instabil“**
+  umgekehrt.
+  - **Test auf Partieebene** (die Stellungen einer Partie sind nicht unabhängig): je Partie *D* = (Zahl „nur in N instabil“) − (Zahl „nur in K
+    instabil“); exakter Vorzeichentest über die Partien mit *D* ≠ 0, zweiseitig, α = 0,05; Clopper-Pearson (95 %) für den Anteil der Partien mit
+    *D* > 0.
+  - **Lesart:** p < 0,05 und mehr Partien mit *D* > 0 als mit *D* < 0 heißt: **Das Netz macht die Spitze der Wurzel von der Ausrichtung abhängig.**
+    Spiegelbildlich: Das Netz macht sie stabiler. Sonst: kein nachgewiesener Unterschied.
+  - **Derselbe Test ohne `fuego-siege-D`** (nach Sieg ausgewählt) als Zweitangabe; weicht die Lesart ab, nennt der Bericht beide, ohne eine zu
+    bevorzugen.
+  - Beschreibend dazu: die Zahlen auf Stellungsebene (McNemar ohne Signifikanzurteil) und Clopper-Pearson für den Anteil „Spitze nicht stabil“ je Arm.
+- **Sekundär: Netz-Verteilung (zur Ursache).** Sie zeigt anschließend, ob eine instabile Spitze aus dem Netz selbst kommt oder erst aus Auswahl und
+  Mischung; beschreibend, ohne Signifikanzurteil.
 - **Sekundär, beschreibend (ohne Signifikanzurteil):**
   - **Netz direkt:** größte Gesamtvariationsdistanz der Netz-Verteilung *q* zwischen der Identität und einer anderen Ausrichtung (½ Σ |*q*₁ − *q*_g|
     über die legalen Punkte), als Median, p90 und Maximum über die Stellungen; Anteil der Stellungen, in denen der Punkt mit dem höchsten *q* nicht in
     allen Ausrichtungen derselbe ist; Anteil, in denen die vier besten Netzpunkte (`endspielNetzTop`) nicht dieselbe Menge sind.
   - **Wurzel:** Anteil der Stellungen, in denen die Menge der 16 Wurzelkinder nicht in allen Ausrichtungen gleich ist (N und K); für den Spitzenzug der
     Identität das Verhältnis seines größten zu seinem kleinsten Startgewicht über die acht Ausrichtungen (Median, p90, Maximum; N und K).
+  - **Zuordnung je instabiler Spitze in N:** Wechselt auch der Punkt mit dem höchsten *q* zwischen den Ausrichtungen, oder nur die Mischung? Wechselt
+    die Menge der 16 Kinder (Aufnahme über die vier Netzpunkte) oder nur ihre Gewichte?
+  - **Robustheit:** dieselben Endpunkte für N′ gegen K′, beschreibend, mit Partieebene und ohne `fuego-siege-D`.
   - Aufteilung nach Archiv und nach Phase (Zug 81–120, 121–160, 161–200).
 
 ## 6. Gültigkeit
@@ -101,7 +124,8 @@ Zwei Zustände. **Gültig**, wenn alle folgenden Bedingungen erfüllt sind; sons
    Umkehrungen, Aufbau abgebildeter Partien (auch mit Ko und Pass), Rückrechnung, Gültigkeitsprüfungen, Bericht mit gebauten Zeilen; Eintrag im
    Bestand der Engine-Aufrufer (`tests/passregel-versuch.js`).
 2. **Go für den Lauf**. Aufwand nach der Zeitprobe der Nachbewertung (Baseline im Median 51 ms je Aufruf): 4 800 Stellungen × 8 Ausrichtungen × 2 Arme
-   = 76 800 Aufrufe, rund 1,1 Stunden Rechenzeit, auf 16 Pakete verteilt wenige Minuten je Paket. Eine eigene Zeitprobe ist dafür nicht vorgesehen.
+   × 2 Arme = 76 800 Aufrufe für N und K, ebenso viele für N′ und K′, zusammen 153 600 Aufrufe, rund 2,2 Stunden Rechenzeit, auf 16 Pakete verteilt
+   rund 8 Minuten je Paket. Eine eigene Zeitprobe ist dafür nicht vorgesehen.
 3. Nachtrag mit Rohdaten unter `docs/daten/netz-symmetrie/`.
 
 ## 8. Was ein Ergebnis nicht aussagt
@@ -113,9 +137,11 @@ Zwei Zustände. **Gültig**, wenn alle folgenden Bedingungen erfüllt sind; sons
 - Die gebaute Stellung der lokalen Probe (§1) ist kein Teil der Messung; ihr Faktor 2 ist keine Prognose.
 - Nur KI als Schwarz, nur `evalStreuung` 0, nur dieser Messstand.
 
-## 9. Offene Punkte zur Entscheidung durch Hazeberry
+## 9. Entscheidungen von Hazeberry (14.12.2026)
 
-1. **Primärer Endpunkt:** „Spitze stabil über alle acht Ausrichtungen“ (McNemar N gegen K). Alternative wäre ein Endpunkt auf der Netz-Verteilung allein;
-   der gewählte misst die Wirkung an der Stelle, an der sie die Zugwahl erreichen kann.
-2. **`evalStreuung` 0** in beiden Armen (deterministisch) statt Standardrauschen.
-3. **Alle 4 800 Stellungen** ohne Teilung, weil kein Parameter gewählt wird.
+1. **Primärer Endpunkt „Spitze stabil“**: Entscheidend für die Engine ist, ob sich die Spitze nach Kandidatenauswahl und Mischung der Startgewichte
+   verändert. Die reine Netz-Verteilung wird sekundär ausgewertet; sie hilft anschließend, die Ursache zu bestimmen.
+2. **`evalStreuung` 0** für die isolierte Diagnose. Das Standardrauschen kommt als ergänzende Robustheitsprüfung mit festgelegten Seeds dazu (N′, K′).
+   `quickEval` besitzt einen eigenen Zufallsterm, den dieser Schalter nicht erfasst (§2: er wirkt erst nach der Wurzelbildung).
+3. **Alle 4 800 Stellungen ohne Teilung**, als vorab vollständig definierte Diagnose. Voraussetzung: Es werden **keine Parameter oder Schwellen anhand
+   der Ergebnisse nachjustiert**. Die statistische Auswertung erfolgt auf **Partieebene**, zusätzlich ohne das siegselektierte Archiv `fuego-siege-D`.
