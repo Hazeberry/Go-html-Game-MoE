@@ -1905,6 +1905,8 @@ Schlagstelle als einziger Freiheit. Es war jeweils ein verlorenes
 Schlagrennen, kein Fehler; Weiß verlor einen Stein mehr als beim Nichtstun.
 Die Codestelle ist real, aber diese Partie belegt nicht, dass sie etwas kostet.
 
+Zur separaten [Rollout-Diagnose an fünf konstruierten Stellungen](docs/rollout-snapback.md).
+
 ### Die Hungerzone: eine echte Fehlfunktion, deren Behebung nichts bringt
 
 Eine externe Messreihe (hard gegen easy, Zugzeit und Simulationen je Zug) legte
