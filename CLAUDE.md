@@ -19,8 +19,13 @@ Statusmeldungen kurz. Lizenz: PolyForm Noncommercial 1.0.0.
   Merges die Erlaubnis erteilt; Branches heißen `claude/<thema>`.
 - **Ändert eine Datei die Regeln für dich (diese hier, `docs/…` mit Vorgaben), lass sie Hazeberry
   lesen, bevor du mergst.**
-- **Nachschau eines PRs:** höchstens **eine** geplante Nachschau je PR, nicht nachts; danach nur noch
-  auf Meldungen von GitHub oder eine Nachricht von Hazeberry reagieren.
+- **PR-Überwachung** (Hazeberry, 14.12.2026):
+  - CI grün und PR mergebar: Beobachtung sofort beenden und alle geplanten Nachschauen löschen.
+  - CI läuft: höchstens eine Nachschau; keine automatische Neuplanung.
+  - Keine nächtlichen Nachschauen.
+  - Auf die Merge-Freigabe passiv warten.
+  - Erneute Prüfungen ausschließlich bei relevanten GitHub-Ereignissen oder ausdrücklicher Anweisung von Hazeberry.
+  - Nach dem Merge sämtliche Beobachtungen beenden.
 
 ## Wie berichtet wird
 
