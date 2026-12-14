@@ -125,6 +125,9 @@ Abschnitt sie noch als nächsten Schritt nennt.
   getestet. Der Default bleibt 1 nach der vorab festgelegten Regel;
   ein Vorteil bei 600 ist nicht gesichert, die Browser-Laufzeit war kein
   Endpunkt ([`baum-uebernahme.md`](docs/baum-uebernahme.md) §9).
+- **Zufall in inneren Suchknoten.** In der [Archivdiagnose](docs/zufall-startgewichte.md)
+  änderte das Entfernen des Zufallsanteils allein aus den inneren Startgewichten
+  die Zugwahl in 6 von 160 Vergleichen. Die Spielstärke blieb offen.
 - **Der Zufallsterm der Bewertung ist nachgemessen, ohne Befund.** Die vier
   Bewertungsexperten addieren ein Rauschen, das der Schalter `evalStreuung`
   (Standard 1,00) skaliert. Im Selbstspiel bei 120 Simulationen, je 360
