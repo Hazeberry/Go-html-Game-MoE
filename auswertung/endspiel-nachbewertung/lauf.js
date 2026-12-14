@@ -402,6 +402,14 @@ function cmdZeit(argv) {
 
 /* Zahlen im Bericht mit Dezimalkomma (die Zeitprobe zeigte „56.500“ für 56,5 ms) */
 function pr(x, d = 3) { return x === null || x === undefined ? '–' : (typeof x === 'number' ? (Number.isInteger(x) ? String(x) : String(+x.toFixed(d)).replace('.', ',')) : String(x)); }
+/* p-Werte: unter 0,0001 wissenschaftlich (9,1 · 10⁻⁶), nie als 0 gerundet (der Prüfsatz-Bericht zeigte „0.0000“) */
+const HOCH = {'-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹'};
+function prP(p) {
+  if (p === null || p === undefined || !Number.isFinite(p)) return '–';
+  if (p === 0 || p >= 1e-4) return pr(p, 4);
+  const [m, e] = p.toExponential(1).split('e');
+  return m.replace('.', ',') + ' · 10' + String(+e).split('').map(c => HOCH[c]).join('');
+}
 function cmdBericht(argv) {
   const o = optionen(argv, ['html', 'commit', 'roh', 'wiederholung', 'aus'], ['html', 'commit', 'roh', 'wiederholung', 'aus']);
   const htmlSha = pruefeMessstand(o.html, o.commit);
@@ -436,11 +444,11 @@ function cmdBericht(argv) {
     `Messstand \`${MESSSTAND}\` (index.html SHA-256 \`${htmlSha}\`). Stellungen erwartet ${erwartet.size}, Zeilen ${zeilen.length}, ausgewertet ${z.ausgewertet}, Fehler ${z.fehler}, keine Wurzel ${z.keineWurzel}.`, '',
     `Orakelzug: drin ${z.orakel.drin}, fehlt ${z.orakel.fehlt}, GNU Go passt ${z.orakel.gnugoPasst}.`, '',
     '## Primär (Partieebene)', '',
-    `Partien mit Aufstiegen > Abstiegen: ${P.positiv}, mit Abstiegen > Aufstiegen: ${P.negativ}, ohne Differenz: ${P.null}. Exakter Vorzeichentest p = ${pr(P.p, 4)}; ` +
+    `Partien mit Aufstiegen > Abstiegen: ${P.positiv}, mit Abstiegen > Aufstiegen: ${P.negativ}, ohne Differenz: ${P.null}. Exakter Vorzeichentest p = ${prP(P.p)}; ` +
       (P.ci ? `Anteil positiv ${pr(P.ci.anteil)} [${pr(P.ci.unten)}; ${pr(P.ci.oben)}]` : 'Anteil entfällt') + `. **Lesart: ${P.urteil}.**`, '',
-    `Ohne \`fuego-siege-D\`: positiv ${z.primaerOhneFuego.positiv}, negativ ${z.primaerOhneFuego.negativ}, p = ${pr(z.primaerOhneFuego.p, 4)}, Lesart: ${z.primaerOhneFuego.urteil}.`, '',
+    `Ohne \`fuego-siege-D\`: positiv ${z.primaerOhneFuego.positiv}, negativ ${z.primaerOhneFuego.negativ}, p = ${prP(z.primaerOhneFuego.p)}, Lesart: ${z.primaerOhneFuego.urteil}.`, '',
     '## Beschreibend (Stellungsebene, kein Signifikanzurteil)', '',
-    `Aufstieg ${E.auf}, gleich ${E.gleich}, Abstieg ${E.ab}; Vorzeichentest p = ${pr(E.p, 4)}; mittlere Rangänderung ${pr(E.mittlereRangaenderung)} (positiv = Aufstieg).`, '',
+    `Aufstieg ${E.auf}, gleich ${E.gleich}, Abstieg ${E.ab}; Vorzeichentest p = ${prP(E.p)}; mittlere Rangänderung ${pr(E.mittlereRangaenderung)} (positiv = Aufstieg).`, '',
     '| nach | Aufstieg | gleich | Abstieg |', '|---|---|---|---|',
     ...Object.entries(z.nachAusgangsrang).map(([k, c]) => `| Ausgangsrang ${k} | ${c.auf} | ${c.gleich} | ${c.ab} |`),
     ...Object.entries(z.nachArchiv).map(([k, c]) => `| ${k} | ${c.auf} | ${c.gleich} | ${c.ab} |`),
@@ -463,7 +471,7 @@ function cmdBericht(argv) {
 }
 
 module.exports = {MESSSTAND, ARCHIVE, JE_TEIL, ladeArchiv, teilung, alleTeilungen, ladeEngine, rekonstruiere, aufruf, bewerte, waehleAntwort, auswerte, partieTest,
-                  stellungsTest, richtung, kern, setze, pruefeStandard, pruefeGewichte, seed32, sha, waehleWiederholung, WIEDERHOLUNGEN};
+                  stellungsTest, richtung, kern, setze, prP, pruefeStandard, pruefeGewichte, seed32, sha, waehleWiederholung, WIEDERHOLUNGEN};
 
 if (require.main === module) {
   const [cmd, ...rest] = process.argv.slice(2);
