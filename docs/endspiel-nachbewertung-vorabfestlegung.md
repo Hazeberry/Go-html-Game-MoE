@@ -22,6 +22,8 @@ der Orakelzug nach vorn kommt.
 Engine ohne Suche gewählte gegnerische Antwort, dann der Flächenstand) die Kandidaten so um, dass der Orakelzug
 **öfter aufsteigt als absteigt**? Und wie oft verdrängt sie den bisherigen Spitzenzug, was kostet sie an Rechenzeit?
 
+**Nachtrag zu §1 (11.12.2026):** Eine verwandte Regel ohne Orakel ist bereits im Spiel gemessen und hat dort geschadet (Prior-Anhebung des Kindes mit dem besten `quickEval`, in `Hazeberry/codex`). Beim Schreiben dieses Abschnitts war das nicht berücksichtigt; Einzelheiten und Abgrenzung in §13.
+
 **Grenze der Aussage.** Eine Rangverbesserung des Orakelzugs ist **kein Spielstärkegewinn**. Gemessen wird kein
 Endstand und keine Partie, und es wird nichts über das Spielgefühl behauptet. Ein Versuch im Spiel wäre ein eigener
 Schritt mit eigener Vorabfestlegung und eigenem Go (Schalter, Standard „aus“).
@@ -256,4 +258,44 @@ außer lokalen Tests und einer Funktionsprobe an **einer** Stellung (Befehlszeil
 **Durchsicht der Umsetzung (11.12.2026, eigene).** Drei Lücken behoben: (1) Ein nicht legaler Orakelzug machte die ganze Partie ungültig, jetzt nur seine Stellung. (2) Die Wiederholbarkeit war nur mit demselben Vorgänger geprüft; der Test rechnet die Stellung jetzt erneut nach einer anderen Stellung mit voller Suche (im Lauf und in der Wiederholung gehen ihr verschiedene Aufrufe voraus). (3) Der gültige Weg des Berichts war ungetestet; ein Test füttert jetzt 2 400 gebaute Zeilen ein (gültig, Lesart positiv) und je eine Verletzung (Wiederholung abweichend, Partie aus dem Entwicklungsteil, fremder Commit, unter 95 %), die den Bericht ungültig und rot macht.
 
 **Nicht geschehen:** Push, PR, Zeitprobe, Entwicklungs- oder Prüfsatz-Lauf, Merge. Offen für die Zeitprobe: das Paketmaß (5 Partien je Paket) ist eine Annahme und wird nach der Probe bestätigt oder geändert.
+
+## 13. Nachtrag: Zeitprobe, Paketmaß, verwandte Messung in codex (11.12.2026)
+
+**Zeitprobe.** Hazeberry hat am 11.12.2026 das Go für die Zeitprobe gegeben (§9 Schritt 2). Lauf 48712801016, Workflow auf `main` bei `584dcda`,
+Messstand `8555d646`, Runner mit 4 Kernen (AMD EPYC 7763), Node v22.23.5. Die 20 Stellungen des Entwicklungsteils (Auswahl nach §12) hatten alle eine
+Wurzel; 0 Fehler, 0 ohne Wurzel. Zeiten je Stellung in ms:
+
+| | Median | p90 | Max |
+|---|---:|---:|---:|
+| Baseline (ein Aufruf bis zur Wurzel) | 56,5 | 64 | 168 |
+| Nachbewertung (16 Antworten, Flächen) | 957 | 1 149 | 1 212 |
+| volle Suche, 120 Simulationen | 103,5 | 124 | 175 |
+
+Die Nachbewertung kostet im Median rund das **9,2-Fache** einer vollen Suche mit 120 Simulationen. Die Erwartung aus §6 („deutlich mehr als die
+Baseline“) trifft zu; ob mehr oder weniger als eine volle Suche, war offen: mehr. Hochgerechnet auf die 2 400 Prüfstellungen sind es mit allen drei Teilen
+rund 0,76 Stunden seriell (Mittel 1 137 ms je Stellung, aus 20 Stellungen, nicht ausgemessen). Actions-Zeiten, keine Handyzeiten. Auszug aus dem Joblog:
+[`docs/daten/endspiel-nachbewertung/zeitprobe/zeitprobe.md`](daten/endspiel-nachbewertung/zeitprobe/zeitprobe.md). Die Rohzeilen liegen nur im
+Actions-Artefakt (ID 16486363073, `sha256:7193eae8…`, läuft am 11.03.2027 ab); aus der Sitzung war der Speicher-Host der Artefakte nicht erreichbar.
+
+**Paketmaß.** Es bleibt bei 16 Paketen zu je 5 Prüfpartien (§12). Je Paket rund 150 Stellungen, also nach der Probe einige Minuten; das Zeitlimit von
+340 Minuten ist weit entfernt. Die volle Referenzsuche läuft in jeder Stellung mit. Workflow und Werkzeug bleiben dafür unverändert. Geändert ist nur die
+Zahlendarstellung im Bericht (Dezimalkomma; im Log der Probe stand „56.500“ für 56,5 ms).
+
+**Verwandte Messung in `Hazeberry/codex` (gelesen am 11.12.2026, `main` bei `d465996`).** `docs/prior-anhebung-ohne-orakel.md` geht von derselben
+Grundlage aus (Vierarm-Versuch §14) und prüft eine Regel ohne Orakel **im Spiel**: Ab Zug 81 bekommt das Wurzelkind mit dem höchsten `quickEval` den
+Spitzenprior (Arm H), gegen den Default (A) und eine zufällige Wahl (R). Ergebnis des Containerlaufs vom 28.11.2026 (dort §14; 120 Simulationen, Aufgabe
+aus, 480 Paare je Vergleich, 98,75-%-Intervalle):
+
+| Gegner | H − A | H − R |
+|---|---|---|
+| GNU Go Stufe 1 | −27,58 [−33,24; −21,92] | +5,25 [−0,78; +11,28] |
+| Fuego (100 Spiele je Zug) | −22,41 [−29,20; −15,62] | +2,00 [−4,31; +8,31] |
+
+**Einordnung.** Die dort gemessene Anhebung hat den Endstand deutlich verschlechtert, und gegenüber einer zufälligen Wahl ist kein Vorteil nachgewiesen.
+Die Frage hier ist eine andere: Diese Prüfung greift nicht ins Spiel ein und misst nur, ob eine Nachbewertung mit Antwortzug den Orakelzug in der
+Rangfolge hebt; die Auswahlregel ist eine andere (`quickEval` des eigenen Zuges dort, Flächenstand nach einer Antwort hier). Ein positives Ergebnis hier
+wäre deshalb erst recht **kein** Hinweis auf einen Gewinn im Spiel; ein späterer Spielversuch müsste sich an dieser codex-Messung messen lassen und braucht
+eine eigene Vorabfestlegung. Dass der Befund beim Schreiben von §1 fehlte, ist ein Versäumnis der Vorabfestlegung (codex war nicht gelesen).
+
+**Nicht geschehen:** Prüfsatz-Lauf. Er braucht ein eigenes Go (§9 Schritt 3).
 
