@@ -1,0 +1,91 @@
+# Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+name: Endspiel-Netz und Brettsymmetrie
+run-name: "Endspiel-Netz und Brettsymmetrie (Archivdiagnose)"
+
+# Reine Archivdiagnose aus docs/netz-symmetrie-vorabfestlegung.md: Je Archivstellung (4 800, Zug 81 bis 200) wird die Zugfolge in den acht Ausrichtungen
+# des Bretts neu aufgebaut und die Engine des Messstands bis zur Wurzelbildung aufgerufen (Arme N, K, N′, K′). 16 Pakete zu je 10 Partien, danach die
+# Wiederholung von 20 Stellungen in eigenem Prozess und der Bericht. Keine Partie, keine Änderung am Spiel. Start nur nach Hazeberrys Go.
+# Messstand ist der Commit 8555d646… (index.html per git show), nicht der Stand des Laufs.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: netz-symmetrie
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  MESSSTAND: 8555d646bfd98243e03d07f4ba0692199dbce328
+
+jobs:
+  pakete:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        archiv: [leeres-brett-g-D, muster-ohne-vorgabe-g-D, muster-ohne-vorgabe-f-D, fuego-siege-D]
+        paket: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Paket ${{ matrix.paket }} von ${{ matrix.archiv }} (je 10 der 40 Partien)
+        run: |
+          set -euo pipefail
+          mkdir -p roh
+          git show "$MESSSTAND:index.html" > messstand.html
+          von=$(( ${{ matrix.paket }} * 10 ))
+          node auswertung/netz-symmetrie/lauf.js lauf --html messstand.html --commit "$MESSSTAND" --archiv "${{ matrix.archiv }}" \
+            --von "$von" --bis $(( von + 10 )) --aus "roh/symmetrie-${{ matrix.archiv }}-${{ matrix.paket }}.jsonl"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: symmetrie-${{ matrix.archiv }}-${{ matrix.paket }}
+          path: roh/
+          if-no-files-found: warn
+
+  bericht:
+    if: always() && github.ref == 'refs/heads/main'
+    needs: pakete
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: symmetrie-*
+          path: roh
+          merge-multiple: true
+      - name: Wiederholung von 20 Stellungen in eigenem Prozess, dann Bericht
+        run: |
+          set -euo pipefail
+          mkdir -p bericht
+          git show "$MESSSTAND:index.html" > messstand.html
+          node auswertung/netz-symmetrie/lauf.js wiederhole --html messstand.html --commit "$MESSSTAND" --roh roh --aus bericht/wiederholung.jsonl
+          status=0
+          node auswertung/netz-symmetrie/lauf.js bericht --html messstand.html --commit "$MESSSTAND" --roh roh --wiederholung bericht/wiederholung.jsonl --aus bericht || status=$?
+          cat bericht/bericht.md >> "$GITHUB_STEP_SUMMARY" || true
+          exit "$status"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: netz-symmetrie-bericht
+          path: |
+            bericht/
+            roh/
+          if-no-files-found: warn

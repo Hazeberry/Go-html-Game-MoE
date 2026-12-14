@@ -168,3 +168,33 @@ Zwei Zustände. **Gültig**, wenn alle folgenden Bedingungen erfüllt sind; sons
 **Vorschläge von mir (14.12.2026), zur Bestätigung:** Spitze als Menge der Züge mit höchstem Startgewicht mit relativer Toleranz 10⁻¹² (statt
 Gleichstandsregel über die Listenposition); „keine Wurzel“ in nur einem Teil der Ausrichtungen zählt als instabile Spitze; Gleichstände an der Grenze zu
 Rang 16 und eine Abhängigkeit der Heuristik von der Ausrichtung (in K) werden getrennt ausgewiesen.
+
+## 10. Nachtrag: Umsetzung (14.12.2026)
+
+Hazeberry hat am 14.12.2026 das Go für die Umsetzung gegeben (§7 Schritt 1). **Nichts gelaufen** außer lokalen Tests und einer Funktionsprobe an einer
+Stellung (1,4 s für 8 Ausrichtungen × 4 Arme; keine Zeitaussage). `index.html` ist unverändert.
+
+**Neu.**
+- `auswertung/netz-symmetrie/lauf.js` mit den Befehlen `lauf` (je Archiv und Partiebereich), `wiederhole` und `bericht`. Aufbau aus der Zugfolge und
+  das Material kommen aus `auswertung/endspiel-nachbewertung/lauf.js`; deren Engine-Lader wird nicht benutzt (ein Stand je Prozess). Eigene, nur
+  lesende Messanker: Wurzelkinder mit Startgewichten und die Kandidatenliste mit Scores (dann Ende vor der ersten Simulation), die Netz-Verteilung
+  nach `endspielNetzWahrscheinlichkeiten`, und je ein Zähler in den beiden unerreichbaren Zweigen von `evalEndgame` und `evalTsumego`.
+- `.github/workflows/netz-symmetrie.yml`: nur `workflow_dispatch`, jeder Job nur auf `main`; 16 Pakete (je Archiv 4 × 10 Partien, nach Nummer
+  sortiert), danach Wiederholung von 20 Stellungen in eigenem Prozess und Bericht.
+- `tests/netz-symmetrie.js` (8 Tests; Einträge in `tests/run.js`, `tests/README.md`, `netzSymmetrie` in `MESSSTAND` von `tests/rahmen.js`) und der
+  Eintrag als `waechter` im Bestand der Engine-Aufrufer (`tests/passregel-versuch.js`, jetzt 25 Aufrufer, 7 Wächter).
+
+**Festlegungen der Umsetzung.**
+- Die Ausrichtungen 0 bis 7: Identität, Drehungen um 90°, 180°, 270°, Spiegelung an der Senkrechten, der Waagerechten, der Haupt- und der
+  Nebendiagonalen.
+- **Abbildung richtig** (§6) prüft Brett, Gefangene, Ko-Punkt, letzten Stein, Zugkontext und die Größe der Positionsgeschichte.
+- Die **Spitze** der Identität wird für das Verhältnis der Startgewichte über ihren ersten Zug (kleinster Index) verfolgt; fehlt er in einer
+  Ausrichtung unter den Kindern, ist das Verhältnis nicht definiert und wird nicht gezählt (die Menge der Kinder ist dann ohnehin ungleich).
+- Der **Kern** für die Wiederholung ist die SHA-256 über die zurückgerechneten Kinder, Kandidatenlisten und Netz-Verteilungen aller vier Arme und
+  acht Ausrichtungen.
+
+**Tests.** Die Rückrechnung der Koordinaten, die Toleranz der Spitze, die Regel für *D* = 0, die Meldung eines Zweigtreffers und die Erkennung eines
+fehlenden Ko-Punkts haben je einen Test, den ein absichtlich eingebauter Fehler rot macht (geprüft). Zwei dieser Fehler (Zähler nicht ausgewertet,
+Ko-Prüfung entfernt) blieben im ersten Testentwurf grün; die Tests sind daraufhin ergänzt.
+
+**Nicht geschehen:** Push, PR, Lauf, Merge.
