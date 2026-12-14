@@ -1,0 +1,121 @@
+<!--
+Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+-->
+# Endspiel-Netz und Brettsymmetrie: Wie stark weichen die Startgewichte gleichwertiger Züge ab? (Vorabfestlegung, Entwurf)
+
+**Stand: 14.12.2026, Entwurf. Nichts umgesetzt, nichts gerechnet.** Umsetzung (Werkzeug, Workflow, Tests) und Lauf beginnen **jeweils** erst nach eigenem
+„Go“ von Hazeberry; der Lauf nur in GitHub Actions von `main`. **Das Spiel bleibt unverändert**; `index.html` wird nicht geändert. Es gibt keine
+automatische Folgeentscheidung. Dieses Doc enthält Vorgaben für die Arbeit; Hazeberry liest es vor dem Merge.
+
+## 1. Anlass und Frage
+
+Go ist unter den acht Symmetrien des Bretts (vier Drehungen, jeweils mit und ohne Spiegelung) invariant: Dreht oder spiegelt man eine Stellung samt
+Zugfolge, sind die gedrehten Züge genau so gut wie die ursprünglichen. Eine Engine sollte gleichwertigen Zügen deshalb gleiche Startgewichte geben.
+
+- **Zufall** (`docs/zufall-startgewichte.md`, #502): An der Wurzel verschiebt das Rauschen der Bewertung die Startgewichte kaum (größte Änderung eines
+  gemeinsamen Wurzelzugs 0,56 Prozentpunkte); in inneren Knoten ist die Verzerrung groß, ihre Wirkung auf die Zugwahl ließ sich dort nicht von
+  allgemeiner Unruhe trennen. Dieser Teil ist nicht Gegenstand dieses Doc.
+- **Endspiel-Netz** (lokale Probe am 14.12.2026, einzelne gebaute Stellung, keine Messung): In einer links-rechts-symmetrischen Stellung mit
+  symmetrischem Zugkontext hatten spiegelgleiche Wurzelkinder bei Zug 101 Startgewichte im Verhältnis von im Median 2,04 (40 Paare, 10 Seeds, über die
+  Seeds fast gleich); mit `endspielNetz` 0 war das Verhältnis 1,00. Das Netz (`docs/endspiel-netz.md`, `docs/endspiel-lerner.md`) ist ein
+  Faltungsnetz; es wurde mit zufälligen Drehungen und Spiegelungen **trainiert**, rechnet aber nicht symmetrisch. Ab Zug 81 trägt es 80 % des
+  Startgewichts der Wurzelkinder (`endspielNetz` 0,8) und bringt seine vier besten Punkte unter die 16 Kandidaten (`endspielNetzTop` 4).
+
+**Frage:** Wie stark hängen die Netz-Wahrscheinlichkeiten und die daraus folgenden Startgewichte der Wurzel in echten Stellungen davon ab, in welcher der
+acht gleichwertigen Ausrichtungen die Stellung vorliegt? Und wie oft ändert das, welcher Zug an der Wurzel das höchste Startgewicht hat und welche Züge
+überhaupt Wurzelkind werden?
+
+**Grenze der Aussage.** Gemessen wird eine **Abhängigkeit von der Ausrichtung**, keine Spielstärke. Ein Zug, dessen Gewicht je nach Ausrichtung
+schwankt, ist nicht deshalb schlecht gespielt; ob die Asymmetrie Punkte kostet, wäre eine eigene Messung mit eigener Vorabfestlegung. Ob eine
+Gegenmaßnahme (etwa das Netz über die acht Symmetrien zu mitteln) hilft, ist nicht Teil dieses Doc.
+
+## 2. Messstand und Bedingungen
+
+- **Messstand:** `8555d646bfd98243e03d07f4ba0692199dbce328` (`index.html` SHA-256 `89c81af8…`; seitdem auf `main` unverändert, geprüft am 14.12.2026),
+  geladen per `git show`, wie in der Endspiel-Nachbewertung.
+- Stufe „hard“, `mctsFixedSims` 120 (für die Wurzelbildung ohne Bedeutung, es wird nicht gesucht), `resignEnabled` 0, `extra` nur mit `zugKontext`,
+  ohne `policyNet`. `passNachGegnerpass`, `musterAnkerPass` und `resignKomi` müssen 0 sein (Wächter, wie im Werkzeug der Nachbewertung).
+- **`evalStreuung` 0 in allen Armen**, damit die Rechnung deterministisch ist und nur die Ausrichtung variiert. Die Wirkung unter dem Standardrauschen
+  ist damit nicht gemessen; nach #502 ist der Zufall an der Wurzel klein.
+- Je Aufruf `neuePartie()` und `Math.random = mulberry32(s)` mit `s` aus SHA-256(`archiv/nr/mc/g`); falls außer dem Rauschterm noch Zufall vor der
+  Wurzel verbraucht wird, ist er damit wiederholbar.
+
+## 3. Material
+
+Die 4 800 Stellungen der P2-Daten (`docs/daten/diagnose-p1p2/rohdaten/<archiv>/p2.jsonl.gz`, vier Archive, 160 Partien, Zug 81 bis 200, jeder zweite
+KI-Zug, KI immer Schwarz), aufgebaut aus der archivierten Zugfolge wie in `docs/endspiel-nachbewertung-vorabfestlegung.md` §3. Alle liegen im
+Bereich des Netzes (`mc` ≥ 80). Es wird kein Parameter gewählt; deshalb gibt es keinen Entwicklungsteil, und alle 4 800 Stellungen werden einmal
+ausgewertet. `fuego-siege-D` (nach Sieg ausgewählt) wird getrennt ausgewiesen.
+
+## 4. Symmetrien und Arme
+
+**Symmetrien.** Die acht Abbildungen *g* der Koordinaten (x, y) auf dem 19×19-Brett: Identität, Drehung um 90°, 180°, 270°, Spiegelung an der
+Senkrechten, an der Waagerechten und an beiden Diagonalen. Je Stellung und *g* wird die **ganze Zugfolge** abgebildet und neu aufgebaut; damit sind
+Brett, Gefangene, Ko-Punkt, Positionsgeschichte (Superko), letzter Stein und Zugkontext (`gegnerzug`, `eigenerVorzug`; ein Pass bleibt −1)
+konsistent abgebildet. Alle Ergebnisse werden mit *g*⁻¹ in die ursprünglichen Koordinaten zurückgerechnet.
+
+**Arme** (je Stellung und *g* ein Aufruf bis zur Wurzelbildung, Messanker wie in der Nachbewertung, keine Suche):
+
+| Arm | `endspielNetz` | erfasst |
+|---|---|---|
+| **N** | 0,8 (Standard) | Netz-Wahrscheinlichkeit *q* aller Punkte, die 16 Wurzelkinder und ihre Startgewichte |
+| **K** | 0 (Kontrolle) | die 16 Wurzelkinder und ihre Startgewichte ohne Netz |
+
+K misst, wie viel Abhängigkeit von der Ausrichtung die übrige Engine ohne Netz schon hat (etwa durch Gleichstände, die die Sortierung nach Brettindex
+entscheidet). Die Wirkung des Netzes ist der Unterschied zwischen N und K.
+
+## 5. Endpunkte (vorab festgelegt)
+
+Je Stellung, über die acht Ausrichtungen:
+
+- **Primär: Spitze stabil.** Der Zug mit dem höchsten Startgewicht (Gleichstand: frühere Listenposition) ist in allen acht Ausrichtungen derselbe
+  (zurückgerechnet): ja/nein, in N und in K. Gepaart je Stellung, exakter McNemar-Test (zweiseitig, α = 0,05) auf die diskordanten Paare
+  (stabil in K, nicht in N, gegen stabil in N, nicht in K), Clopper-Pearson (95 %) für den Anteil „nicht stabil“ je Arm.
+  **Lesart:** p < 0,05 und mehr Stellungen „nur in N instabil“ als „nur in K instabil“ heißt: **Das Netz macht die Spitze der Wurzel von der
+  Ausrichtung abhängig.** Sonst: kein nachgewiesener Unterschied. Eine Zahl über die Größe folgt nur aus den beschreibenden Endpunkten.
+- **Sekundär, beschreibend (ohne Signifikanzurteil):**
+  - **Netz direkt:** größte Gesamtvariationsdistanz der Netz-Verteilung *q* zwischen der Identität und einer anderen Ausrichtung (½ Σ |*q*₁ − *q*_g|
+    über die legalen Punkte), als Median, p90 und Maximum über die Stellungen; Anteil der Stellungen, in denen der Punkt mit dem höchsten *q* nicht in
+    allen Ausrichtungen derselbe ist; Anteil, in denen die vier besten Netzpunkte (`endspielNetzTop`) nicht dieselbe Menge sind.
+  - **Wurzel:** Anteil der Stellungen, in denen die Menge der 16 Wurzelkinder nicht in allen Ausrichtungen gleich ist (N und K); für den Spitzenzug der
+    Identität das Verhältnis seines größten zu seinem kleinsten Startgewicht über die acht Ausrichtungen (Median, p90, Maximum; N und K).
+  - Aufteilung nach Archiv und nach Phase (Zug 81–120, 121–160, 161–200).
+
+## 6. Gültigkeit
+
+Zwei Zustände. **Gültig**, wenn alle folgenden Bedingungen erfüllt sind; sonst **ungültig**, „kein Urteil“ mit Grund, und der Lauf wird rot.
+
+- **Abbildung richtig:** Für jede Stellung und jedes *g* ist das neu aufgebaute Brett Punkt für Punkt gleich dem abgebildeten Brett der Identität, die
+  Gefangenen sind gleich, und Ko-Punkt sowie Zugkontext sind die abgebildeten. Eine einzige Abweichung macht den Lauf ungültig.
+- **Deterministisch:** 20 vorab per Hash gewählte Stellungen werden in einem eigenen Prozess wiederholt; alle Größen beider Arme sind bitgleich.
+- **Startgewichte** endlich, Summe je Wurzel |Σ − 1| ≤ 10⁻⁹; **Netz-Verteilung** *q* endlich, Summe |Σ − 1| ≤ 10⁻⁹, und das Netz rechnet in N in
+  jeder Stellung (Messanker in `endspielNetzWurzel`).
+- Mindestens 95 % der Stellungen ausgewertet (Aufbaufehler und unerwartete Rückgaben zählen dagegen, „keine Wurzel“ zählt als ausgewertet und
+  geht nicht in die Endpunkte ein).
+
+## 7. Ablauf und Aufwand
+
+1. Hazeberry liest dieses Doc → **Go für die Umsetzung**: Werkzeug unter `auswertung/netz-symmetrie/` (es kann Rekonstruktion, Messanker und Wächter
+   aus `auswertung/endspiel-nachbewertung/lauf.js` mitbenutzen), Workflow nur `workflow_dispatch` von `main`, Tests: die acht Abbildungen und ihre
+   Umkehrungen, Aufbau abgebildeter Partien (auch mit Ko und Pass), Rückrechnung, Gültigkeitsprüfungen, Bericht mit gebauten Zeilen; Eintrag im
+   Bestand der Engine-Aufrufer (`tests/passregel-versuch.js`).
+2. **Go für den Lauf**. Aufwand nach der Zeitprobe der Nachbewertung (Baseline im Median 51 ms je Aufruf): 4 800 Stellungen × 8 Ausrichtungen × 2 Arme
+   = 76 800 Aufrufe, rund 1,1 Stunden Rechenzeit, auf 16 Pakete verteilt wenige Minuten je Paket. Eine eigene Zeitprobe ist dafür nicht vorgesehen.
+3. Nachtrag mit Rohdaten unter `docs/daten/netz-symmetrie/`.
+
+## 8. Was ein Ergebnis nicht aussagt
+
+- **Positiv** (das Netz macht die Spitze abhängig von der Ausrichtung): Das ist eine Inkonsistenz der Engine, kein Nachweis eines Spielstärkeverlusts.
+  Ob ein über die Symmetrien gemitteltes Netz besser spielt, bräuchte eine eigene Vorabfestlegung und eine gepaarte Spielmessung (Schalter, Standard
+  aus); die Mittelung kostet etwa das Achtfache der Netzzeit.
+- **Kein nachgewiesener Unterschied:** heißt nicht, dass das Netz symmetrisch ist; die beschreibenden Größen zeigen, wie groß die Abweichungen sind.
+- Die gebaute Stellung der lokalen Probe (§1) ist kein Teil der Messung; ihr Faktor 2 ist keine Prognose.
+- Nur KI als Schwarz, nur `evalStreuung` 0, nur dieser Messstand.
+
+## 9. Offene Punkte zur Entscheidung durch Hazeberry
+
+1. **Primärer Endpunkt:** „Spitze stabil über alle acht Ausrichtungen“ (McNemar N gegen K). Alternative wäre ein Endpunkt auf der Netz-Verteilung allein;
+   der gewählte misst die Wirkung an der Stelle, an der sie die Zugwahl erreichen kann.
+2. **`evalStreuung` 0** in beiden Armen (deterministisch) statt Standardrauschen.
+3. **Alle 4 800 Stellungen** ohne Teilung, weil kein Parameter gewählt wird.
