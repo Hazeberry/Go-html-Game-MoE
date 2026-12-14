@@ -198,3 +198,42 @@ fehlenden Ko-Punkts haben je einen Test, den ein absichtlich eingebauter Fehler 
 Ko-Prüfung entfernt) blieben im ersten Testentwurf grün; die Tests sind daraufhin ergänzt.
 
 **Nicht geschehen:** Push, PR, Lauf, Merge.
+
+## 11. Nachtrag: Ergebnis des Laufs (Lauf 49273437345, 14.12.2026)
+
+Hazeberry hat am 14.12.2026 das Go für den Lauf gegeben (§7 Schritt 2). Lauf 49273437345, Workflow auf `main` bei `17553e0`, Messstand `8555d646`;
+16 Pakete (je 4 bis 7 Minuten) und Bericht grün. Bericht: [`docs/daten/netz-symmetrie/lauf1/bericht.md`](daten/netz-symmetrie/lauf1/bericht.md)
+(aus dem Joblog; das Artefakt mit den Rohzeilen war aus der Sitzung nicht ladbar, ID, Prüfsumme und Ablaufdatum stehen dort).
+
+**Gültigkeit: gültig.** 4 800 von 4 800 Stellungen ausgewertet, 0 Fehler, keine Stellung ohne Wurzel (auch nicht in einem Teil der Ausrichtungen);
+jede Abbildung richtig; die 20 Wiederholungen im eigenen Prozess bitgleich; die beiden unerreichbaren Zweige 0- und 0-mal erreicht.
+
+**Primär (Partieebene, N gegen K, `evalStreuung` 0):** In **allen 160 Partien** gab es mehr Stellungen „nur in N instabil“ als „nur in K instabil“
+(*D* > 0: 160, *D* < 0: 0, *D* = 0: 0; keine Partie ohne auswertbare Stellung). Exakter Vorzeichentest p = 1,4 · 10⁻⁴⁸; Anteil *D* > 0 unter
+*D* ≠ 0: 1 [0,977; 1]. **Lesart nach §5: Das Netz macht die Spitze der Wurzel von der Ausrichtung abhängig.**
+**Sensitivitätsanalyse ohne `fuego-siege-D`:** 120 von 120 Partien, p = 1,5 · 10⁻³⁶, dieselbe Lesart.
+
+**Beschreibend (Stellungsebene):** Die Spitze war mit Netz in 3 572 von 4 800 Stellungen nicht in allen acht Ausrichtungen dieselbe (74,4 %
+[73,2; 75,6]); ohne Netz in einer (0,02 %). In allen vier Archiven und allen drei Phasen ähnlich (Bericht).
+
+**Sekundär, zur Ursache (beschreibend):**
+- **Netz direkt:** Die Netz-Verteilung *q* weicht zwischen den Ausrichtungen stark ab: größte Gesamtvariationsdistanz gegenüber der Identität im
+  Median 0,364 (p90 0,446, Max 0,627). Der Punkt mit dem höchsten *q* war in 3 703 Stellungen nicht in allen Ausrichtungen derselbe, die vier besten
+  Netzpunkte in 4 755.
+- **Zuordnung:** Von den 3 572 instabilen Spitzen in N wechselte in 3 528 auch der Netz-Spitzenpunkt, in 3 449 die Menge der 16 Kinder. Die
+  Instabilität kommt damit aus dem Netz selbst und wird über Aufnahme (die vier Netzpunkte) und Gewichtung an die Wurzel weitergegeben.
+- **Wurzel:** Die Menge der 16 Kinder war mit Netz in 4 626 Stellungen nicht gleich, ohne Netz in 420, davon 393 mit Gleichstand an Rang 16 (dort
+  entscheidet die Listenposition). Das Startgewicht des Spitzenzugs der Identität schwankte über die acht Ausrichtungen mit Netz im Median um den
+  Faktor 2,38 (p90 4,37, Max 16,0), ohne Netz um 1 (p90 1, Max 1,54).
+- **Symmetrie der Heuristik:** Ohne Netz waren die Scores der Kandidatenliste in 500 Stellungen nicht in allen Ausrichtungen gleich, ohne dass das die
+  Spitze änderte (K instabil nur in einer Stellung). Woher diese Abweichung kommt, ist nicht untersucht (Hypothese: richtungsabhängige Teile der
+  Heuristik, etwa Muster oder Randbehandlung).
+- **Robustheit (Standardrauschen, N′ gegen K′):** dieselbe Lesart, 160 von 160 Partien (p = 1,4 · 10⁻⁴⁸), ohne `fuego-siege-D` 120 von 120; auf
+  Stellungsebene nur N′ instabil 3 476, nur K′ 24, beide 96.
+
+**Was das heißt und was nicht.** Unter diesen Bedingungen (Messstand `8555d646`, KI als Schwarz, Archivstellungen ab Zug 81) hängt in rund drei
+Vierteln der Stellungen von der bloßen Ausrichtung des Bretts ab, welcher Zug an der Wurzel das höchste Startgewicht hat; Ursache ist das
+Endspiel-Netz, das gleichwertige Stellungen in verschiedenen Ausrichtungen verschieden bewertet. Das ist eine Inkonsistenz der Engine, **kein
+Nachweis eines Spielstärkeverlusts** (§8): Die Suche mit 120 Simulationen kann die Unterschiede teilweise ausgleichen, und ob ein über die acht
+Ausrichtungen gemitteltes Netz besser spielt, ist nicht gemessen. **Keine Folge für das Spiel.** Eine Gegenmaßnahme (Mittelung, etwa 8-fache
+Netzzeit) bräuchte eine eigene Vorabfestlegung und eine gepaarte Spielmessung mit Schalter (Standard aus).
