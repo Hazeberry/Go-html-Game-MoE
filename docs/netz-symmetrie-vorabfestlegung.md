@@ -38,12 +38,13 @@ Gegenmaßnahme (etwa das Netz über die acht Symmetrien zu mitteln) hilft, ist n
   ohne `policyNet`. `passNachGegnerpass`, `musterAnkerPass` und `resignKomi` müssen 0 sein (Wächter, wie im Werkzeug der Nachbewertung).
 - **`evalStreuung` 0 in den Hauptarmen** (N, K), damit die Rechnung nur von der Ausrichtung abhängt. Das Standardrauschen (`evalStreuung` 1,00)
   kommt als **ergänzende Robustheitsprüfung** in zwei weiteren Armen mit festgelegten Seeds dazu (§4).
-- **Was `evalStreuung` nicht erfasst**, im Code am Messstand nachgesehen:
-  - `quickEval` hat einen eigenen Zufallsterm (`Math.random() * 5`). `quickEval` wird nur in Rollouts und beim Ausbau innerer Knoten aufgerufen
-    (index.html:4433 und 4798), also erst nach der Wurzelbildung. Für diese Diagnose bis zur Wurzel spielt er keine Rolle.
-  - Zwei Bewertungen geben für Züge ohne Freiheit und ohne Schlag `-10000 + Math.random()` zurück (index.html:3772 und 3926). Diese Züge stehen am Ende
-    der Kandidatenliste; sie können die 16 Wurzelkinder nur erreichen, wenn es weniger als 16 bessere Züge gibt. Der Bericht zählt, in wie vielen
-    Stellungen ein solcher Zug Wurzelkind ist.
+- **Zufall, den `evalStreuung` nicht erfasst**, im Code am Messstand nachgesehen:
+  - `quickEval` hat einen eigenen Zufallsterm; es wird nur in Rollouts und beim Ausbau innerer Knoten aufgerufen (index.html:4433 und 4798), also erst
+    nach der Wurzelbildung. Für diese Diagnose ist es ohne Bedeutung.
+  - Zwei Bewertungen geben für Züge ohne Freiheit und ohne Schlag `-10000 + Math.random()` zurück (index.html:3772 und 3926). Diese Zweige sind
+    **nicht erreichbar**: `getLegalMoves` verwirft jeden solchen Zug (index.html:3183), und die Bewertung bekommt nur die gefilterten legalen Züge
+    (index.html:5500). Sie gehen deshalb als **Konsistenzprüfung** ein: Je ein lesender Messanker zählt, wie oft einer der beiden Zweige in einem
+    Aufruf erreicht wird; **erwartet ist 0**. Jeder Treffer wird mit Stellung, Arm, Ausrichtung und Zug gemeldet und ist untersuchungsbedürftig (§6).
 - Je Aufruf `neuePartie()` und `Math.random = mulberry32(s)` mit `s` aus SHA-256(`archiv/nr/mc/g`); falls außer dem Rauschterm noch Zufall vor der
   Wurzel verbraucht wird, ist er damit wiederholbar.
 
@@ -85,12 +86,13 @@ Je Stellung, über die acht Ausrichtungen:
   ja/nein, in N und in K. Eine Stellung heißt **„nur in N instabil“**, wenn die Spitze in K stabil ist und in N nicht, und **„nur in K instabil“**
   umgekehrt.
   - **Test auf Partieebene** (die Stellungen einer Partie sind nicht unabhängig): je Partie *D* = (Zahl „nur in N instabil“) − (Zahl „nur in K
-    instabil“); exakter Vorzeichentest über die Partien mit *D* ≠ 0, zweiseitig, α = 0,05; Clopper-Pearson (95 %) für den Anteil der Partien mit
-    *D* > 0.
+    instabil“). **Partien mit *D* = 0 gehen nicht in den Test ein** (Gleichstände des Vorzeichentests); ihre Zahl wird getrennt ausgewiesen, ebenso
+    die Zahl der Partien ohne auswertbare Stellung. Exakter Vorzeichentest über die Partien mit *D* ≠ 0 gegen 0,5, zweiseitig, α = 0,05.
+    Clopper-Pearson (95 %) für den **Anteil der Partien mit *D* > 0 unter den Partien mit *D* ≠ 0**.
   - **Lesart:** p < 0,05 und mehr Partien mit *D* > 0 als mit *D* < 0 heißt: **Das Netz macht die Spitze der Wurzel von der Ausrichtung abhängig.**
     Spiegelbildlich: Das Netz macht sie stabiler. Sonst: kein nachgewiesener Unterschied.
-  - **Derselbe Test ohne `fuego-siege-D`** (nach Sieg ausgewählt) als Zweitangabe; weicht die Lesart ab, nennt der Bericht beide, ohne eine zu
-    bevorzugen.
+  - **Sensitivitätsanalyse ohne `fuego-siege-D`** (nach Sieg ausgewählt): derselbe Test mit denselben Regeln, im Bericht als Sensitivitätsanalyse
+    gekennzeichnet. Sie ändert die primäre Lesart nicht; weicht sie ab, nennt der Bericht beide.
   - Beschreibend dazu: die Zahlen auf Stellungsebene (McNemar ohne Signifikanzurteil) und Clopper-Pearson für den Anteil „Spitze nicht stabil“ je Arm.
 - **Sekundär: Netz-Verteilung (zur Ursache).** Sie zeigt anschließend, ob eine instabile Spitze aus dem Netz selbst kommt oder erst aus Auswahl und
   Mischung; beschreibend, ohne Signifikanzurteil.
@@ -102,7 +104,8 @@ Je Stellung, über die acht Ausrichtungen:
     Identität das Verhältnis seines größten zu seinem kleinsten Startgewicht über die acht Ausrichtungen (Median, p90, Maximum; N und K).
   - **Zuordnung je instabiler Spitze in N:** Wechselt auch der Punkt mit dem höchsten *q* zwischen den Ausrichtungen, oder nur die Mischung? Wechselt
     die Menge der 16 Kinder (Aufnahme über die vier Netzpunkte) oder nur ihre Gewichte?
-  - **Robustheit:** dieselben Endpunkte für N′ gegen K′, beschreibend, mit Partieebene und ohne `fuego-siege-D`.
+  - **Robustheit:** dieselben Endpunkte für N′ gegen K′, beschreibend, auf Partieebene (mit denselben Regeln für *D* = 0) und als
+    Sensitivitätsanalyse ohne `fuego-siege-D`.
   - Aufteilung nach Archiv und nach Phase (Zug 81–120, 121–160, 161–200).
 
 ## 6. Gültigkeit
@@ -114,6 +117,7 @@ Zwei Zustände. **Gültig**, wenn alle folgenden Bedingungen erfüllt sind; sons
 - **Deterministisch:** 20 vorab per Hash gewählte Stellungen werden in einem eigenen Prozess wiederholt; alle Größen aller vier Arme sind bitgleich (auch N′ und K′, deren Rauschen über die festen Seeds wiederholbar ist).
 - **Startgewichte** endlich, Summe je Wurzel |Σ − 1| ≤ 10⁻⁹; **Netz-Verteilung** *q* endlich, Summe |Σ − 1| ≤ 10⁻⁹, und das Netz rechnet in N in
   jeder Stellung (Messanker in `endspielNetzWurzel`).
+- **Konsistenz:** Die beiden Zähler der unerreichbaren Zweige (§2) stehen am Ende auf 0. Ein Treffer macht den Lauf ungültig, bis er untersucht ist.
 - Mindestens 95 % der Stellungen ausgewertet (Aufbaufehler und unerwartete Rückgaben zählen dagegen, „keine Wurzel“ zählt als ausgewertet und
   geht nicht in die Endpunkte ein).
 
@@ -121,7 +125,8 @@ Zwei Zustände. **Gültig**, wenn alle folgenden Bedingungen erfüllt sind; sons
 
 1. Hazeberry liest dieses Doc → **Go für die Umsetzung**: Werkzeug unter `auswertung/netz-symmetrie/` (es kann Rekonstruktion, Messanker und Wächter
    aus `auswertung/endspiel-nachbewertung/lauf.js` mitbenutzen), Workflow nur `workflow_dispatch` von `main`, Tests: die acht Abbildungen und ihre
-   Umkehrungen, Aufbau abgebildeter Partien (auch mit Ko und Pass), Rückrechnung, Gültigkeitsprüfungen, Bericht mit gebauten Zeilen; Eintrag im
+   Umkehrungen, Aufbau abgebildeter Partien (auch mit Ko und Pass), Rückrechnung, Gültigkeitsprüfungen, die beiden Zähler der unerreichbaren Zweige
+   (an einer gebauten Eingabe, die den Zweig direkt erreicht, muss der Zähler anschlagen), Statistik mit Partien mit *D* = 0, Bericht mit gebauten Zeilen; Eintrag im
    Bestand der Engine-Aufrufer (`tests/passregel-versuch.js`).
 2. **Go für den Lauf**. Aufwand nach der Zeitprobe der Nachbewertung (Baseline im Median 51 ms je Aufruf): 4 800 Stellungen × 8 Ausrichtungen × 2 Arme
    × 2 Arme = 76 800 Aufrufe für N und K, ebenso viele für N′ und K′, zusammen 153 600 Aufrufe, rund 2,2 Stunden Rechenzeit, auf 16 Pakete verteilt
@@ -142,6 +147,11 @@ Zwei Zustände. **Gültig**, wenn alle folgenden Bedingungen erfüllt sind; sons
 1. **Primärer Endpunkt „Spitze stabil“**: Entscheidend für die Engine ist, ob sich die Spitze nach Kandidatenauswahl und Mischung der Startgewichte
    verändert. Die reine Netz-Verteilung wird sekundär ausgewertet; sie hilft anschließend, die Ursache zu bestimmen.
 2. **`evalStreuung` 0** für die isolierte Diagnose. Das Standardrauschen kommt als ergänzende Robustheitsprüfung mit festgelegten Seeds dazu (N′, K′).
-   `quickEval` besitzt einen eigenen Zufallsterm, den dieser Schalter nicht erfasst (§2: er wirkt erst nach der Wurzelbildung).
+   Die beiden Zufallsterme, die der Schalter nicht erfasst (index.html:3772, 3926), sind unerreichbar (index.html:3183, 5500) und gehen als
+   Konsistenzprüfung mit erwartetem Zählerstand 0 ein; jeder Treffer ist untersuchungsbedürftig. Der Hinweis auf `quickEval` ist für diese Diagnose
+   ohne Bedeutung (Aufruf erst nach der Wurzelbildung).
+4. **Statistik:** Partien mit Differenz 0 gehen nicht in den Vorzeichentest ein und werden getrennt ausgewiesen; das Clopper-Pearson-Intervall gilt
+   für den Anteil positiver Differenzen unter den Partien mit von 0 verschiedener Differenz; der Vergleich ohne `fuego-siege-D` ist eine
+   Sensitivitätsanalyse.
 3. **Alle 4 800 Stellungen ohne Teilung**, als vorab vollständig definierte Diagnose. Voraussetzung: Es werden **keine Parameter oder Schwellen anhand
    der Ergebnisse nachjustiert**. Die statistische Auswertung erfolgt auf **Partieebene**, zusätzlich ohne das siegselektierte Archiv `fuego-siege-D`.
