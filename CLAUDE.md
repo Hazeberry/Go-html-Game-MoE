@@ -19,9 +19,12 @@ Statusmeldungen kurz. Lizenz: PolyForm Noncommercial 1.0.0.
   Merges die Erlaubnis erteilt; Branches heißen `claude/<thema>`.
 - **Ändert eine Datei die Regeln für dich (diese hier, `docs/…` mit Vorgaben), lass sie Hazeberry
   lesen, bevor du mergst.**
+- **Nachschau eines PRs:** höchstens **eine** geplante Nachschau je PR, nicht nachts; danach nur noch
+  auf Meldungen von GitHub oder eine Nachricht von Hazeberry reagieren.
 
 ## Wie berichtet wird
 
+- **Zeitangaben in MEZ** (deutsche Ortszeit), nicht in UTC; bei Zeiten aus GitHub oder Actions umrechnen.
 - Nüchtern. Was gemessen ist, mit Zahl und Quelle; was Hypothese ist, als Hypothese.
 - „Keine tragfähige Kalibrierung“ heißt nicht „wirkungslos“. Eine Folge für das Spielgefühl ist
   eine Hypothese, bis sie gemessen ist. Ein Fehler in der eigenen Aussage wird offen korrigiert.
