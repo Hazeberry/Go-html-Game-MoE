@@ -111,7 +111,7 @@ Zwei Zustände. **Gültig**, wenn alle folgenden Bedingungen erfüllt sind; sons
 
 - **Abbildung richtig:** Für jede Stellung und jedes *g* ist das neu aufgebaute Brett Punkt für Punkt gleich dem abgebildeten Brett der Identität, die
   Gefangenen sind gleich, und Ko-Punkt sowie Zugkontext sind die abgebildeten. Eine einzige Abweichung macht den Lauf ungültig.
-- **Deterministisch:** 20 vorab per Hash gewählte Stellungen werden in einem eigenen Prozess wiederholt; alle Größen beider Arme sind bitgleich.
+- **Deterministisch:** 20 vorab per Hash gewählte Stellungen werden in einem eigenen Prozess wiederholt; alle Größen aller vier Arme sind bitgleich (auch N′ und K′, deren Rauschen über die festen Seeds wiederholbar ist).
 - **Startgewichte** endlich, Summe je Wurzel |Σ − 1| ≤ 10⁻⁹; **Netz-Verteilung** *q* endlich, Summe |Σ − 1| ≤ 10⁻⁹, und das Netz rechnet in N in
   jeder Stellung (Messanker in `endspielNetzWurzel`).
 - Mindestens 95 % der Stellungen ausgewertet (Aufbaufehler und unerwartete Rückgaben zählen dagegen, „keine Wurzel“ zählt als ausgewertet und
