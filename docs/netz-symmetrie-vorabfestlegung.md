@@ -234,6 +234,6 @@ jede Abbildung richtig; die 20 Wiederholungen im eigenen Prozess bitgleich; die 
 **Was das heißt und was nicht.** Unter diesen Bedingungen (Messstand `8555d646`, KI als Schwarz, Archivstellungen ab Zug 81) hängt in rund drei
 Vierteln der Stellungen von der bloßen Ausrichtung des Bretts ab, welcher Zug an der Wurzel das höchste Startgewicht hat; Ursache ist das
 Endspiel-Netz, das gleichwertige Stellungen in verschiedenen Ausrichtungen verschieden bewertet. Das ist eine Inkonsistenz der Engine, **kein
-Nachweis eines Spielstärkeverlusts** (§8): Die Suche mit 120 Simulationen kann die Unterschiede teilweise ausgleichen, und ob ein über die acht
+Nachweis eines Spielstärkeverlusts** (§8): Ob die Suche mit 120 Simulationen die Unterschiede ausgleicht, ist nicht gemessen, und ob ein über die acht
 Ausrichtungen gemitteltes Netz besser spielt, ist nicht gemessen. **Keine Folge für das Spiel.** Eine Gegenmaßnahme (Mittelung, etwa 8-fache
 Netzzeit) bräuchte eine eigene Vorabfestlegung und eine gepaarte Spielmessung mit Schalter (Standard aus).
