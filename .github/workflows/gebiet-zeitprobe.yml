@@ -2,9 +2,7 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 name: KataGo Gebiet Zeitprobe
 on:
-  push:
-    branches: [claude/katago-gebiet-probe]
-    paths: [.github/workflows/gebiet-zeitprobe.yml, auswertung/gebiet-zeitprobe.py]
+  workflow_dispatch:
 permissions:
   contents: read
 env:

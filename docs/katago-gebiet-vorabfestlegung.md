@@ -46,8 +46,8 @@ Deskriptive 95-%-Perzentilintervalle aus 10 000 Bootstrap-Ziehungen
 zusammen ziehen, dieselben Nummern für beide Gegner und alle Zeitpunkte.
 Die Intervalle bilden die Streuung zwischen Partiepaaren ab. Sie erfassen
 keinen systematischen Fehler des Bewerters. Für jede Richtung getrennt
-angeben, ob das Intervall vollständig unter null, über null oder über
-beiden Seiten liegt. Keine Gleichwertigkeitsaussage bei Einschluss der Null.
+angeben, ob das Intervall vollständig unter null, über null oder die
+Null einschließt. Keine Gleichwertigkeitsaussage bei Einschluss der Null.
 
 ## 5. Ergänzende Beschreibung
 
@@ -75,4 +75,67 @@ Fehlende, doppelte, fehlerhafte oder falsch zugeordnete Antworten,
 abweichende Zugzahl, Farbe oder ungültige Zahlen machen die Probe ungültig.
 Im Hauptlauf zusätzlich Archivprüfsummen, vollständige Schlüsselmenge,
 legales Nachspiel und P1-Zuordnung prüfen. Bei Fehlern keine Hochrechnung
-aus einer verkleinerten Stichprobe. Kein Eingriff ins Spiel.
+aus einer verkleinerten Stichprobe. Ungültig bedeutet „kein Urteil“ mit Grund und rotem Lauf.
+Kein Eingriff ins Spiel.
+
+## 7. Bezugswerte und Kontrolle der Eingaben
+
+Die [ursprüngliche Diagnose](diagnose-p1p2.md) nennt für die Änderung von
+100 bis 200 im Mittel −36,8 Punkte gegen GNU Go Stufe 1 und −5,7 gegen
+Fuego mit 100 Spielen je Zug. Die [Partien](muster-ohne-vorgabe.md)
+verwenden denselben Basis-Seed 226. Gleiche Nummern verbinden die
+Auswertung über die Gegner hinweg, auch wenn die Zugfolgen abweichen.
+
+SHA-256 der komprimierten Eingaben am Stand df6f5a9
+
+| Datei | SHA-256 |
+| --- | --- |
+| g-D | `07513291511199d98b2574496c9ace176321cc5ff928b69545dcad8b4b19157b` |
+| f-D | `aa988bd338b792b805c8998439e2c204e60541a6557f1b1dad1b63ba214d44df` |
+| P1 g-D | `15e972a42c7dfcbf018b07445f6b530aed56b001d06d8f2a7e4032562b75bb29` |
+| P1 f-D | `4b0fe23c761f059714679583927a07c4ed0e1f0aa51a3c1cc235562d48845ba6` |
+
+## 8. Nachtrag zur Zeitprobe und Vorschlag für Stufe A
+
+[Actions 49455121087](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/49455121087),
+Commit 3a30a66, Intel Xeon 6975P-C mit vier logischen CPUs. Gültig,
+viermal 20 vollständige Antworten. Der einmalige Start über den Branch
+wurde anschließend durch manuellen Start ersetzt.
+
+| Besuche | Sekunden je 20 Stellungen | Hochrechnung in Jobstunden |
+| --- | ---: | ---: |
+| 16 | 31,91 | 2,13 |
+| 64 | 116,48 | 7,77 |
+| 64 erneut | 117,43 | 7,83 |
+| 128 | 229,86 | 15,32 |
+
+Absolute Differenzen von d in Punkten für vier Partien, jeweils im
+Vergleich zum ersten Durchgang mit 64 Besuchen
+
+| Vergleich | Mittel | Maximum |
+| --- | ---: | ---: |
+| 16 | 0,603 | 1,342 |
+| 64 erneut | 0,867 | 3,121 |
+| 128 | 0,557 | 0,729 |
+
+Bei gleichem Budget schwankt die Schätzung. Die Ursache ist offen.
+Vier Partien belegen weder die Gleichwertigkeit der Budgets noch die
+Genauigkeit gegenüber dem tatsächlichen Spielwert. Zur Stabilität der
+Besitzkarten wurde hier nur das Ausgabeformat geprüft.
+
+**Vorschlag vor Freigabe** — 64 Besuche, 240 Blöcke wie in der Probe
+(je zwei aufeinanderfolgende Nummern gegen beide Gegner), 20 Jobs mit
+je zwölf Blöcken. Jeden zehnten Block ab Block 10 im selben Job in einem
+frischen Prozess wiederholen. Die 24 Wiederholungsblöcke zählen separat.
+Das ergibt 4 800 Haupt- und 480 Kontrollstellungen, rund 8,6 Jobstunden
+reine Analyse. Bei 20 gleichzeitig verfügbaren gleich schnellen Runnern
+braucht der längste Job mit 14 Blöcken etwa 27 Minuten zuzüglich Einrichtung.
+Die Schätzung beruht auf einem Runner.
+
+Je Gegner für die 48 wiederholten Partien die mittlere, mittlere absolute
+und maximale absolute Abweichung von d sowie die Änderung des Hauptkontrasts
+bei Ersatz der ersten durch die zweiten Werte berichten. Wechselt dabei
+die Richtung eines Mittelwerts oder des Kontrasts, die jeweilige Richtung
+als instabil bezeichnen. Für Besitzwerte die mittlere absolute Abweichung
+je Feld und Zeitpunkt angeben. Unvollständige Kontrollen machen den Lauf
+ungültig. Die Zeitprobe allein gibt den Hauptlauf nicht frei.
