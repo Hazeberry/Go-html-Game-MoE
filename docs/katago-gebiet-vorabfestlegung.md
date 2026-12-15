@@ -139,3 +139,45 @@ die Richtung eines Mittelwerts oder des Kontrasts, die jeweilige Richtung
 als instabil bezeichnen. Für Besitzwerte die mittlere absolute Abweichung
 je Feld und Zeitpunkt angeben. Unvollständige Kontrollen machen den Lauf
 ungültig. Die Zeitprobe allein gibt den Hauptlauf nicht frei.
+
+## 9. Umsetzung vor dem Hauptlauf
+
+[Messung](../auswertung/katago-gebiet/messung.py),
+[Bericht](../auswertung/katago-gebiet/bericht.py) und
+[Workflow](../.github/workflows/katago-gebiet.yml) setzen §8 mit 64 Besuchen
+um. Die Kostenannahme bleibt bei 8,6 Jobstunden für die Analyse. Der Workflow
+ist nur manuell auf main ausführbar. Der Messlauf braucht ein eigenes Go.
+
+- Die 20 Jobs bekommen jeweils zwölf aufeinanderfolgende Blöcke.
+  Block b umfasst die Nummern 2b−1 und 2b beider Gegner. Nach jedem
+  zehnten Block folgt sofort die Wiederholung im selben Job. Jeder Block
+  und jede Wiederholung startet einen eigenen KataGo-Prozess.
+- Die Messung prüft die vier Archivdateien, Partieparameter, P1-Zuordnung
+  und Zählidentität. Vor der Anfrage spielt sie bis 200 nach und prüft
+  Belegung, Schläge, Selbstmord und positionelles Superko. Pässe sind von
+  der Wiederholungsprüfung ausgenommen. Der Bericht erzeugt dieselben
+  Anfragen erneut und prüft deren SHA-256, Lauf, Commit und alle Antworten.
+- Die 10 000 Bootstrap-Stichproben verwenden Python random.Random mit
+  choices und jeweils 240 gezogenen Farbpaaren mit Zurücklegen. Für
+  jeden Vergleich startet die gleiche Folge neu. Die Grenzen sind linear
+  interpolierte Quantile an den Positionen 0,025 und 0,975 der sortierten
+  Werte (Index 0 bis 9 999). Der Kontrast wird vor dem Ziehen paarweise
+  gebildet. Für die Abschnitte werden ebenfalls Intervalle ausgegeben.
+- Die Besitzsummen gelten je Gegner über alle Partien. Zusätzlich steht
+  die mittlere Summe je Partie daneben. Die Kontrolle mittelt die absoluten
+  Besitzabweichungen je Zeitpunkt über alle 48 × 361 Feldvergleiche pro
+  Gegner. Auch ein Wechsel von oder zu genau null gilt für den Ersatz
+  der d-Mittelwerte und des Kontrasts als instabil.
+- Der Bericht sichert ergebnis.json, bericht.md und rohdaten.tar mit
+  komprimierten Blockdateien als Actions-Artefakt und auf
+  `ergebnisse/katago-gebiet-lauf<N>` unter `docs/daten/katago-gebiet/lauf<N>/`.
+  Erneute Versuche erhalten den Zusatz `-versuch<M>`. Jeder Block nennt
+  den Versuch seiner Erhebung. Die Dateien enthalten die für die Auswertung
+  nötigen KataGo-Antwortfelder aus Sicht von Schwarz. Das Netz bleibt
+  auf dem Runner. Bei unvollständigen Daten entfällt die Auswertung,
+  der Bericht nennt den Grund und der Lauf wird rot.
+
+Der Integrationstest verwendet echte Zugfolgen und künstliche Antworten
+für 264 Prozessaufrufe. Er verkürzt die Bootstrap-Rechnung. Die Zeitprobe
+aus §8 hat das echte KataGo verwendet. Sie prüft weder den Transport
+der Artefakte noch die Ergebnissicherung des neuen Workflows.
