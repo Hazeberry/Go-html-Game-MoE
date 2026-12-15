@@ -181,3 +181,76 @@ Der Integrationstest verwendet echte Zugfolgen und künstliche Antworten
 für 264 Prozessaufrufe. Er verkürzt die Bootstrap-Rechnung. Die Zeitprobe
 aus §8 hat das echte KataGo verwendet. Sie prüft weder den Transport
 der Artefakte noch die Ergebnissicherung des neuen Workflows.
+
+## 10. Ergebnis von Lauf 1
+
+[Gültiger Lauf 49472614935](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/49472614935)
+auf `1de7e7453ab1229e4f16a6cf067199e04a8adb2f`. Alle 20 Analysejobs und der
+Berichtsjob waren erfolgreich. Die Spielzüge stammen vom historischen
+Stand [e40d82e](muster-ohne-vorgabe.md), die Auswertung von #510.
+480 Partien je Gegner, je 240 mit der KI als Schwarz und Weiß, ergeben
+4 800 Hauptstellungen. Die 480 Kontrollstellungen zählen getrennt.
+
+[Bericht](daten/katago-gebiet/lauf1/bericht.md) ·
+[Zahlen in voller Genauigkeit](daten/katago-gebiet/lauf1/ergebnis.json) ·
+[264 Rohdatenblöcke](daten/katago-gebiet/lauf1/rohdaten.tar).
+Alle drei Dateien stammen unverändert aus
+`ergebnisse/katago-gebiet-lauf1` (Commit `a993053fedf97fefa18b2d5c21a2717d97504d7d`).
+
+### Änderung des Vorsprungs von Halbzug 100 bis 200
+
+Mittelwerte in Punkten aus Sicht der KI, in Klammern die deskriptiven
+95-%-Intervalle aus §4. P1 bezeichnet GNU Gos Zählung in beiden Partiebeständen.
+
+| Gegner | KataGo | P1 | Gepaarte Differenz KataGo − P1 |
+| --- | ---: | ---: | ---: |
+| GNU Go | −36,77 [−39,42 bis −34,18] | −36,80 | +0,03 [−2,65 bis +2,67] |
+| Fuego | −8,08 [−11,42 bis −4,59] | −5,67 | −2,41 [−5,39 bis +0,58] |
+
+KataGo bestätigt den Rückgang gegen beide Gegner. Gegen GNU Go fällt er um
+28,69 Punkte größer aus (Kontrast −28,69 [−33,31 bis −24,22]). Auch in
+allen vier Gruppen aus Gegner und KI-Farbe liegt das Intervall für KataGo
+unter null. Beide Intervalle der Differenz zu P1 schließen null ein.
+Das belegt weder Gleichwertigkeit noch Übereinstimmung in einzelnen Partien.
+
+### Zeitlicher Verlauf und Besitz
+
+| Halbzüge | Gegen GNU Go je 10 Halbzüge | Gegen Fuego je 10 Halbzüge |
+| --- | ---: | ---: |
+| 80–100 | −1,61 | −1,05 |
+| 100–120 | −3,26 | −0,60 |
+| 120–160 | −3,50 | −0,45 |
+| 160–200 | −4,06 | −1,27 |
+
+Den stärksten mittleren Rückgang pro zehn Halbzüge zeigt bei beiden Gegnern
+der letzte untersuchte Abschnitt. Gegen Fuego schließen die Intervalle für
+100–120 und 120–160 null ein. Unterschiede zwischen Abschnitten wurden
+nicht eigens getestet. Der Verlauf nach 200 ist hier offen.
+
+Die folgende Zusammenfassung addiert je Lage die drei Ausgangsklassen
+aus dem Bericht. Sie entstand nach dem Lauf. Einheit ist die Summe der
+Änderungen von KataGos Besitzwerten je Partie von 100 bis 200.
+
+| Lage | Felder je Brett | Gegen GNU Go | Gegen Fuego |
+| --- | ---: | ---: | ---: |
+| Rand (Linien 1–3) | 192 | −23,98 | −16,93 |
+| Innenraum | 169 | −11,73 | +10,42 |
+
+Der Rand verliert in beiden Beständen an geschätztem Besitz. Im Innenraum
+gehen die Richtungen auseinander, besonders bei anfangs unsicheren Feldern
+(−5,90 gegen GNU Go und +8,97 gegen Fuego). Zahl und Ausgangslage dieser
+Felder unterscheiden sich. Die Summen sind keine Gebietspunkte. Auch ein
+Zug im Innenraum kann den Rand sichern. Aus dem Ort der Veränderung folgt
+daher keine Empfehlung, öfter am Rand zu spielen.
+
+### Wiederholung und Reichweite
+
+Je 48 Partien wurden pro Gegner nochmals bewertet. Die absolute Abweichung
+von d betrug im Mittel 0,12 Punkte gegen GNU Go und 0,23 gegen Fuego,
+maximal 0,72 und 4,11. Beim Ersatz der Erstwerte wechselte keine der
+geprüften Richtungen. Der Kontrast änderte sich um −0,009 Punkte.
+
+Die Ergebnisse sprechen gegen GNU Gos Zählweise als alleinige Erklärung
+für den großen Rückgang. Sie messen ganze Verläufe mit Zügen beider Seiten.
+Offen bleiben der Beitrag einzelner KI-Entscheidungen, die Ursache in der
+Suche und die Übertragbarkeit auf den heutigen Spielstand.
