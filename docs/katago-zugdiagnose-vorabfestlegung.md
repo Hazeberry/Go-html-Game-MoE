@@ -4,7 +4,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 -->
 # Stufe B – Welche KI-Züge bewertet KataGo günstiger?
 
-Entwurf zur Prüfung. Nur die Vorabfestlegung. Umsetzung, Zeitprobe und
+Vorabfestlegung aus #512. Die Umsetzung steht in §8. Zeitprobe und
 Hauptlauf brauchen jeweils ein eigenes Go. Messungen laufen in GitHub
 Actions auf `main`. Das Spiel bleibt unverändert.
 
@@ -227,3 +227,75 @@ verbleiben auf dem Runner.
 Diese Diagnose betrifft die historische KI gegen zwei konkrete Gegner.
 Ein Vergleich mit dem heutigen Browser, eine Messung der Spielstärke
 und Änderungen an der Engine liegen außerhalb dieses Entwurfs.
+
+## 8. Umsetzung vor der Zeitprobe
+
+Der [Workflow](../.github/workflows/katago-zugdiagnose.yml) läuft nur manuell
+auf `main`. Beide Aufträge haben einen eigenen Berichtsjob. Nach der Probe
+sind Laufzeit, Budget und Jobaufteilung vor der Freigabe des Hauptlaufs
+zu prüfen. Der Workflow startet keinen Folgeauftrag.
+
+| Auftrag | Analysejobs | Umfang | Ausgabe |
+| --- | ---: | --- | --- |
+| `zeitprobe` (Vorauswahl) | 1 | Block 181 zweimal, je vier Partien mit und ohne Messanker | Zeiten, Prüfstatus und Actions-Artefakte |
+| `hauptlauf` | 24 | je ein Block, die ersten drei mit Wiederholung im selben Job | Bericht, JSON, Rohdaten und Ergebnisbranch |
+
+Die Zeitprobe nennt für jeden Durchgang die Sekunden für das Nachspiel
+mit und ohne Anker und für die drei Gruppen von KataGo-Anfragen. Sie
+veröffentlicht keine Klassenrangfolge. Gemessen wird ab dem jeweiligen
+Prozessstart einschließlich Laden. Checkout, Installation, Prüfung und
+Artefakttransport kommen zur Jobdauer hinzu. Ein leeres Anfragepaket
+startet keinen KataGo-Prozess.
+
+### Nachspiel und Zuordnung
+
+[replay.js](../auswertung/katago-zugdiagnose/replay.js) lädt per Git die
+beiden in §3 festgelegten Dateien. Die Messanker lesen die legale Liste
+vor den Filtern, die Reihenfolge beiderseits des Netzeingriffs sowie die
+Wurzelwerte vor und nach den Simulationen. Als Nachweis dienen die
+KI-Züge bis einschließlich 200 und für die fünf Messpunkte die
+Brettbelegung und Messwerte. Beim Lauf ohne Anker werden nur die Züge
+verglichen. Der historische Code kann vor der Suche passen.
+Fehlt bei einem Steinzug die erwartete Wurzel, ist das auf diesem
+Stand ein Fehler. Die Klasse „Ohne Suche“ bleibt im Bericht ausgewiesen.
+
+[diagnose.py](../auswertung/katago-zugdiagnose/diagnose.py) verwendet
+die Archiv-, Prüfsummen- und Nachspielfunktionen von Stufe A. Es prüft
+die Legalität des KataGo-Vorschlags anhand der ungefilterten legalen
+Liste und spielt die Züge einschließlich der Alternativen unabhängig
+auf dem Brett nach. Die Anfragen an KataGo sind nach Block, Durchgang,
+Gegner, Nummer, Halbzug und Rolle benannt. Die Rolle v bezeichnet den
+Vorschlag, K und A die Folgestellungen. Die Reihenfolge der Antworten
+darf abweichen. Bei Gleichheit fehlt beiden Folgestellungen ein eigener
+Wert, Δ ist null. Bei Partieende fehlt auch Δ.
+
+### Kontrolle und Ausgabe
+
+[lauf.py](../auswertung/katago-zugdiagnose/lauf.py) sichert pro Block und
+Durchgang eine komprimierte JSON-Datei mit den archivierten Präfixen,
+Protokollen, KataGo-Anfragen und Antworten sowie Zeit- und Herkunftsdaten.
+Der Berichtsjob erzeugt die erwartete Auswahl und sämtliche Anfragen
+erneut, prüft die gespeicherten Antworten und vergleicht bei Wiederholung
+die vollständigen Replay-Protokolle einschließlich der übernommenen
+Statistik. Die Kontrollen gehen nur in den Ersatzvergleich ein.
+
+[auswertung_b.py](../auswertung/katago-zugdiagnose/auswertung_b.py) zieht
+für jedes Intervall die gleichen Blocknummern mit der Funktion aus Stufe A.
+`bericht.md` zeigt die wichtigsten Tabellen. `ergebnis.json` enthält im
+Hauptlauf zusätzlich die Einzelentscheidungen mit K und A nebeneinander
+und alle Klassenzahlen je Teilgruppe. Anteile sind Bruchteile von 0 bis 1.
+Q fehlt bei null Besuchen. Die Beispiele umfassen höchstens zehn positive
+Differenzen je Gegner, auch bei weniger als zehn Treffern.
+
+Der Hauptlauf sichert die Dateien einschließlich `rohdaten.tar` unter
+`docs/daten/katago-zugdiagnose/lauf<N>/` auf
+`ergebnisse/katago-zugdiagnose-lauf<N>`. N ist die Workflow-Nummer und
+zählt Zeitproben mit. Bei erneutem Versuch kommt `-versuch<M>` hinzu.
+Bei ungültigen Daten sichert der Berichtsjob den Grund und die verfügbaren
+Teildaten, anschließend wird er rot.
+
+Die [Tests](../auswertung/katago-zugdiagnose/test_diagnose.py) prüfen einen
+historischen Einzelzug mit und ohne Anker. Der vollständige Ablauf wird
+mit künstlichen Zügen, Replay-Protokollen und KataGo-Antworten geprüft.
+Das belegt weder die Reproduktion vollständiger Archivpartien noch die
+Funktion des neuen Workflows mit echtem KataGo auf Actions.
