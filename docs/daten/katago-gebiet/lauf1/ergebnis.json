@@ -1,0 +1,311 @@
+{
+  "gueltig": true,
+  "paare": 240,
+  "ziehungen": 10000,
+  "haupt": {
+    "GNU Go alle d": {
+      "mittel": -36.769136094047916,
+      "unten": -39.420425587280675,
+      "oben": -34.18392297329698,
+      "richtung": "negativ"
+    },
+    "GNU Go alle P1": {
+      "mittel": -36.797916666666666,
+      "unten": -40.43338541666667,
+      "oben": -33.137395833333336,
+      "richtung": "negativ"
+    },
+    "GNU Go alle d − P1": {
+      "mittel": 0.028780572618749518,
+      "unten": -2.647251812559428,
+      "oben": 2.6673433484393225,
+      "richtung": "enthält 0"
+    },
+    "GNU Go alle 80–100 je 10": {
+      "mittel": -1.612544463723125,
+      "unten": -2.264104242809828,
+      "oben": -0.9437286092505416,
+      "richtung": "negativ"
+    },
+    "GNU Go alle 100–120 je 10": {
+      "mittel": -3.2639308514552083,
+      "unten": -3.959891412241589,
+      "oben": -2.586417296406771,
+      "richtung": "negativ"
+    },
+    "GNU Go alle 120–160 je 10": {
+      "mittel": -3.503571645014583,
+      "unten": -4.00227008859168,
+      "oben": -3.0057826404685937,
+      "richtung": "negativ"
+    },
+    "GNU Go alle 160–200 je 10": {
+      "mittel": -4.0567469527697915,
+      "unten": -4.522959684080091,
+      "oben": -3.5924770252289067,
+      "richtung": "negativ"
+    },
+    "GNU Go S d": {
+      "mittel": -34.2940664624125,
+      "unten": -38.0987483652676,
+      "oben": -30.52094412718417,
+      "richtung": "negativ"
+    },
+    "GNU Go S P1": {
+      "mittel": -33.291666666666664,
+      "unten": -37.579479166666665,
+      "oben": -28.970625000000005,
+      "richtung": "negativ"
+    },
+    "GNU Go S d − P1": {
+      "mittel": -1.002399795745834,
+      "unten": -4.103324284358438,
+      "oben": 2.1146525744479154,
+      "richtung": "enthält 0"
+    },
+    "GNU Go W d": {
+      "mittel": -39.24420572568333,
+      "unten": -43.091166282812296,
+      "oben": -35.42358903694562,
+      "richtung": "negativ"
+    },
+    "GNU Go W P1": {
+      "mittel": -40.30416666666667,
+      "unten": -46.06729166666667,
+      "oben": -34.670625,
+      "richtung": "negativ"
+    },
+    "GNU Go W d − P1": {
+      "mittel": 1.059960940983333,
+      "unten": -3.155066414085,
+      "oben": 5.309110533406875,
+      "richtung": "enthält 0"
+    },
+    "Fuego alle d": {
+      "mittel": -8.07670633587625,
+      "unten": -11.4223671622708,
+      "oben": -4.5926199201581355,
+      "richtung": "negativ"
+    },
+    "Fuego alle P1": {
+      "mittel": -5.666666666666667,
+      "unten": -10.0625,
+      "oben": -1.1353645833333341,
+      "richtung": "negativ"
+    },
+    "Fuego alle d − P1": {
+      "mittel": -2.410039669209583,
+      "unten": -5.387750946161073,
+      "oben": 0.5797988404226869,
+      "richtung": "enthält 0"
+    },
+    "Fuego alle 80–100 je 10": {
+      "mittel": -1.053270221371875,
+      "unten": -1.7982147106341668,
+      "oben": -0.2992389750375782,
+      "richtung": "negativ"
+    },
+    "Fuego alle 100–120 je 10": {
+      "mittel": -0.602838302865625,
+      "unten": -1.3941694893245051,
+      "oben": 0.19709866601570245,
+      "richtung": "enthält 0"
+    },
+    "Fuego alle 120–160 je 10": {
+      "mittel": -0.44602979863437503,
+      "unten": -1.06844393275418,
+      "oben": 0.20941168137617183,
+      "richtung": "enthält 0"
+    },
+    "Fuego alle 160–200 je 10": {
+      "mittel": -1.2717276339018748,
+      "unten": -1.9289666056465808,
+      "oben": -0.6326812723135026,
+      "richtung": "negativ"
+    },
+    "Fuego S d": {
+      "mittel": -8.0692734643375,
+      "unten": -12.8393349434375,
+      "oben": -3.3715464764592733,
+      "richtung": "negativ"
+    },
+    "Fuego S P1": {
+      "mittel": -7.0,
+      "unten": -13.0125,
+      "oben": -0.9372916666666697,
+      "richtung": "negativ"
+    },
+    "Fuego S d − P1": {
+      "mittel": -1.0692734643374997,
+      "unten": -5.0715342853625,
+      "oben": 2.898838047388541,
+      "richtung": "enthält 0"
+    },
+    "Fuego W d": {
+      "mittel": -8.084139207415,
+      "unten": -13.13971178066375,
+      "oben": -2.7926585380539395,
+      "richtung": "negativ"
+    },
+    "Fuego W P1": {
+      "mittel": -4.333333333333333,
+      "unten": -10.533541666666666,
+      "oben": 1.9916666666666667,
+      "richtung": "enthält 0"
+    },
+    "Fuego W d − P1": {
+      "mittel": -3.7508058740816668,
+      "unten": -7.901520347800209,
+      "oben": 0.5150321316256662,
+      "richtung": "enthält 0"
+    },
+    "Kontrast": {
+      "mittel": -28.692429758171667,
+      "unten": -33.310163872734506,
+      "oben": -24.218617872558575,
+      "richtung": "negativ"
+    }
+  },
+  "besitz": {
+    "GNU Go": {
+      "gegnerisch Rand": {
+        "felder": 50260,
+        "summe": -4653.766057,
+        "jePartie": -9.695345952083333
+      },
+      "gegnerisch Innenraum": {
+        "felder": 29783,
+        "summe": -1838.033782,
+        "jePartie": -3.829237045833333
+      },
+      "unsicher Rand": {
+        "felder": 11774,
+        "summe": -3820.746874,
+        "jePartie": -7.959889320833333
+      },
+      "unsicher Innenraum": {
+        "felder": 25078,
+        "summe": -2831.364044,
+        "jePartie": -5.898675091666666
+      },
+      "eigen Rand": {
+        "felder": 30126,
+        "summe": -3037.626014,
+        "jePartie": -6.328387529166666
+      },
+      "eigen Innenraum": {
+        "felder": 26259,
+        "summe": -960.526731,
+        "jePartie": -2.0010973562500003
+      }
+    },
+    "Fuego": {
+      "gegnerisch Rand": {
+        "felder": 44552,
+        "summe": -4617.407484,
+        "jePartie": -9.619598925
+      },
+      "gegnerisch Innenraum": {
+        "felder": 25577,
+        "summe": 483.6478889999999,
+        "jePartie": 1.0075997687499998
+      },
+      "unsicher Rand": {
+        "felder": 24678,
+        "summe": -3109.226266,
+        "jePartie": -6.477554720833334
+      },
+      "unsicher Innenraum": {
+        "felder": 30115,
+        "summe": 4303.2708649999995,
+        "jePartie": 8.965147635416665
+      },
+      "eigen Rand": {
+        "felder": 22930,
+        "summe": -397.483474,
+        "jePartie": -0.8280905708333334
+      },
+      "eigen Innenraum": {
+        "felder": 25428,
+        "summe": 214.634113,
+        "jePartie": 0.44715440208333335
+      }
+    }
+  },
+  "kontrolle": {
+    "GNU Go": {
+      "anzahl": 48,
+      "mittel": -0.015923627291666593,
+      "absolut": 0.12287406854166716,
+      "maximum": 0.7234457000000063,
+      "besitz": {
+        "80": 0.005918823003231763,
+        "100": 0.005409953024007387,
+        "120": 0.005522838988919668,
+        "160": 0.004047443905817175,
+        "200": 0.002264676015697138
+      },
+      "ersatz": {
+        "alle": {
+          "erst": -36.769136094047916,
+          "ersetzt": -36.770728456777086,
+          "aenderung": -0.0015923627291698494,
+          "instabil": false
+        },
+        "S": {
+          "erst": -34.2940664624125,
+          "ersetzt": -34.300280826829166,
+          "aenderung": -0.006214364416663898,
+          "instabil": false
+        },
+        "W": {
+          "erst": -39.24420572568333,
+          "ersetzt": -39.241176086725,
+          "aenderung": 0.0030296389583313044,
+          "instabil": false
+        }
+      }
+    },
+    "Fuego": {
+      "anzahl": 48,
+      "mittel": 0.07248142958333288,
+      "absolut": 0.23252395166666606,
+      "maximum": 4.111862699999989,
+      "besitz": {
+        "80": 0.005150798245614035,
+        "100": 0.0062644900161588175,
+        "120": 0.00572765102723915,
+        "160": 0.004257929939981533,
+        "200": 0.0047018939289012
+      },
+      "ersatz": {
+        "alle": {
+          "erst": -8.07670633587625,
+          "ersetzt": -8.069458192917917,
+          "aenderung": 0.007248142958331982,
+          "instabil": false
+        },
+        "S": {
+          "erst": -8.0692734643375,
+          "ersetzt": -8.069840071295832,
+          "aenderung": -0.0005666069583316613,
+          "instabil": false
+        },
+        "W": {
+          "erst": -8.084139207415,
+          "ersetzt": -8.06907631454,
+          "aenderung": 0.015062892874999179,
+          "instabil": false
+        }
+      }
+    },
+    "Kontrast": {
+      "erst": -28.692429758171667,
+      "ersetzt": -28.70127026385917,
+      "aenderung": -0.008840505687501832,
+      "instabil": false
+    }
+  },
+  "commit": "1de7e7453ab1229e4f16a6cf067199e04a8adb2f",
+  "lauf": "49472614935"
+}
