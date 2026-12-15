@@ -5,8 +5,9 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 # Stufe C – Wie weit hinter Rang 16 liegen KataGos Vorschläge?
 
 Vorabfestlegung zur [Zugdiagnose aus Lauf 2](katago-zugdiagnose-vorabfestlegung.md#9-ergebnis-von-lauf-2).
-Die Umsetzung steht in [§9](#9-umsetzung). Für die Archivrechnung in
-GitHub Actions steht die eigene Freigabe aus. Das Spiel bleibt unverändert.
+Die Umsetzung steht in [§9](#9-umsetzung). Die Archivrechnung ist
+abgeschlossen. [Lauf 1](#10-ergebnis-von-lauf-1) gibt bei beiden Gegnern
+den Vorschlägen ab Rang 33 Vorrang für die weitere Untersuchung.
 
 ## 1. Welche Entscheidung soll die Diagnose vorbereiten?
 
@@ -265,3 +266,67 @@ KataGo-Antworten kommen in umgekehrter Reihenfolge. Die Vergleichsdaten
 erzeugt die Zuordnung von Stufe B. Die Breitenprüfung verwendet außerdem
 eine direkte Listenbildung mit bekannten Netzvorschlägen. Die Tests
 führen keine Rechnung auf den Entscheidungen aus Lauf 2 aus.
+
+## 10. Ergebnis von Lauf 1
+
+**Bei beiden Gegnern trugen die Vorschläge ab Rang 33 mehr zur geschätzten
+Punktdifferenz bei als die Ränge 17–32.** Nach der Regel aus §5 hat daher
+die Frage Vorrang, warum die historische KI diese Züge so weit hinten
+einordnete. Der Median des Rangs lag bei 56
+gegen GNU Go und 61 gegen Fuego.
+
+[Actions-Lauf 49537407061](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/49537407061)
+· [Bericht](daten/katago-rangdiagnose/lauf1/bericht.md)
+· [Ergebnis-JSON](daten/katago-rangdiagnose/lauf1/ergebnis.json)
+· [Falltabelle](daten/katago-rangdiagnose/lauf1/faelle.csv)
+
+Der Lauf auf `c8e6371` ist gültig. Beide Prüfsummen aus §2 stimmen.
+Grundlage sind die 480 Entscheidungen aus 96 Archivpartien der KI auf
+`e40d82e` mit 120 Simulationen ohne Vorgabe. Die Auswahl umfasst 316
+Vorschläge von KataGo, die vor dem Endspielnetz hinter Rang 16 standen
+und nach dem Netzeingriff unter den Wurzelkindern fehlten. Die Rechnung
+verwendet die gespeicherten Bewertungen aus Stufe B.
+
+### Hauptvergleich
+
+| Gegner | Fälle 17–32 / ab 33 | Beitrag 17–32 | Beitrag ab 33 | D mit 95-%-Intervall | D mit Ersatz |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| GNU Go | 45 / 114 | 1,1491 | 4,0106 | −2,8615 [−5,0738 bis −1,1701] | −3,0245 |
+| Fuego | 36 / 121 | 1,9258 | 6,1730 | −4,2472 [−6,2576 bis −2,2465] | −4,1947 |
+
+D ist der Beitrag der Ränge 17–32 abzüglich des Beitrags ab Rang 33.
+Die Beiträge sind Punkte je Entscheidung über **alle 240 Entscheidungen
+je Gegner**. Die deskriptiven Intervalle beruhen auf 10 000 Ziehungen
+über die 24 vollständigen Blöcke. Beide Intervalle für D liegen ganz
+unter null. Die Intervalle für den Beitrag ab Rang 33 liegen ganz über
+null, gegen GNU Go bei [2,5149 bis 6,0486] und gegen Fuego bei
+[4,6614 bis 7,8730].
+
+Beim Ersatz der jeweils 30 Entscheidungen aus den drei Kontrollblöcken
+blieben 158 bzw. 156 Vorschläge in der Auswahl. Der Beitrag ab Rang 33
+blieb positiv (4,0704 bzw. 6,1228), D jeweils negativ. Damit ist die
+Richtung bei beiden Gegnern bestätigt.
+
+Der Beitrag hängt auch von der Häufigkeit ab. Gegen Fuego betrug das
+mittlere Δ innerhalb der Ränge 17–32 sogar 12,8383 Punkte. Keine der
+drei einzelnen Ranggruppen ab 33 erreichte dort diesen Mittelwert.
+Die Priorität gilt für den Gesamtbeitrag der Gruppe.
+
+### Was würde eine breitere Liste aufnehmen?
+
+| Breite | GNU Go, von 159 | Fuego, von 157 | Insgesamt, von 316 |
+| --- | ---: | ---: | ---: |
+| 24 | 17 | 15 | 32 |
+| 32 | 43 | 32 | 75 |
+
+Vor dem Netz lagen 81 Vorschläge auf den Rängen 17–32. Bei 32 Plätzen
+würden nach der historischen Netzregel zwei davon gegen GNU Go und
+vier gegen Fuego verdrängt. Zusammen mit den 235 Vorschlägen ab Rang 33
+blieben damit 241 von 316 (76,3 %) außerhalb der Liste.
+
+Diese Rechnung hält die Ausgangsstellung, die Rangfolge vor dem Netz
+und die Netzvorschläge fest. Sie zeigt, welche Züge die Suche an dieser
+Wurzel berücksichtigen könnte. Wie oft sie diese Züge besuchen oder
+spielen würde und ob sich die Spielstärke änderte, bleibt offen.
+Die gespeicherten Ränge erklären weder die Beiträge einzelner Merkmale
+zur Zugbewertung noch einen Gebietsverlust in einer bestimmten Region.
