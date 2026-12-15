@@ -4,9 +4,10 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 -->
 # Stufe B – Welche KI-Züge bewertet KataGo günstiger?
 
-Vorabfestlegung aus #512. Die Umsetzung steht in §8. Zeitprobe und
-Hauptlauf brauchen jeweils ein eigenes Go. Messungen laufen in GitHub
-Actions auf `main`. Das Spiel bleibt unverändert.
+Vorabfestlegung aus #512, Umsetzung aus #513 (§8). Die Zeitprobe und
+der Hauptlauf sind abgeschlossen. [Lauf 2](#9-ergebnis-von-lauf-2)
+spricht bei beiden Gegnern dafür, zuerst die Aufnahme der Züge in die
+Kandidatenliste zu untersuchen. Das Spiel bleibt unverändert.
 
 ## 1. Was soll die Diagnose entscheiden?
 
@@ -303,3 +304,78 @@ historischen Einzelzug mit und ohne Anker. Der vollständige Ablauf wird
 mit künstlichen Zügen, Replay-Protokollen und KataGo-Antworten geprüft.
 Das belegt weder die Reproduktion vollständiger Archivpartien noch die
 Funktion des neuen Workflows mit echtem KataGo auf Actions.
+
+## 9. Ergebnis von Lauf 2
+
+**Bei beiden Gegnern hat die Kandidatenaufnahme Vorrang für die weitere
+Untersuchung.** In 337 der 480 Entscheidungen fehlte KataGos Vorschlag
+unter den Wurzelkandidaten der historischen KI. In 316 dieser 337 Fälle
+stand der Zug schon vor dem Netzeingriff hinter Rang 16.
+
+[Hauptlauf 49513404365](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/49513404365)
+auf `f471a60` · [Bericht](daten/katago-zugdiagnose/lauf2/bericht.md) ·
+[Einzelergebnisse](daten/katago-zugdiagnose/lauf2/ergebnis.json) ·
+[Rohdaten](daten/katago-zugdiagnose/lauf2/rohdaten.tar)
+
+### Umfang und Kontrolle
+
+Die [Zeitprobe](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/49510184818)
+auf demselben Stand spielte Block 181 zweimal mit und ohne Messanker
+nach. Die KI-Züge stimmten bis Halbzug 200 mit dem Archiv überein.
+Der Analysejob dauerte 14 Minuten und 10 Sekunden. Für den Hauptlauf
+blieb es bei 64 Besuchen je KataGo-Anfrage und 24 Analysejobs mit je
+einem Block. Block 181 wurde neu erhoben.
+
+Der Hauptlauf ist gültig. Er umfasst 96 Archivpartien der KI auf
+`e40d82e` mit 120 Simulationen ohne Vorgabe. Aus den Halbzügen 101 bis
+200 gingen je Partie fünf Entscheidungen ein, je Gegner 120 mit Schwarz
+und 120 mit Weiß. Die 60 Wiederholungen aus drei Blöcken zählen separat.
+
+### Wo fehlte der Vorschlag?
+
+| Gegner | Fehlt | Vorhanden, anderer Zug gespielt | Gleich | Gesamt |
+| --- | ---: | ---: | ---: | ---: |
+| GNU Go | 170 | 55 | 15 | 240 |
+| Fuego | 167 | 48 | 25 | 240 |
+
+Die übrigen Klassen aus §5 blieben leer. Bei den fehlenden Vorschlägen
+zeigt die Liste vor dem Netzeingriff, wo sich die Auswahl verengte.
+
+| Gegner | Hinter Rang 16 | Gar nicht gelistet | Erst durch das Netz herausgefallen |
+| --- | ---: | ---: | ---: |
+| GNU Go | 159 | 8 | 3 |
+| Fuego | 157 | 6 | 4 |
+
+### Wie groß waren die Beiträge?
+
+Δ ist der von KataGo geschätzte Vorsprung der KI nach dem Vorschlag K
+abzüglich des Vorsprungs nach dem gespielten Zug A. Beide Folgestellungen
+erhielten dasselbe Suchbudget. Bei gleichem Zug gilt Δ = 0. Die Beiträge
+enthalten auch negative Δ und beziehen sich jeweils auf **alle 240
+Entscheidungen je Gegner**. Die deskriptiven 95-%-Intervalle beruhen auf
+10 000 Bootstrap-Ziehungen über die 24 Blöcke (§5).
+
+| Gegner | Fehlt | Vorhanden | Fehlt minus Vorhanden |
+| --- | ---: | ---: | ---: |
+| GNU Go | 5,6964 [3,9451 bis 7,8673] | 1,8375 [0,9274 bis 2,9762] | +3,8589 [1,7588 bis 6,1833] |
+| Fuego | 8,6028 [6,6107 bis 10,7018] | 2,1087 [1,2472 bis 3,0868] | +6,4941 [3,9149 bis 9,0788] |
+
+Gegen GNU Go erklärt vor allem die Häufigkeit den größeren Beitrag.
+Innerhalb der jeweiligen Klasse betrug das mittlere Δ fast gleich viel
+(8,0420 Punkte bei „Fehlt“ und 8,0183 bei „Vorhanden“). Gegen Fuego
+fehlte der Vorschlag ebenfalls häufiger und das mittlere Δ war in diesen
+Fällen größer (12,3633 gegenüber 10,5436 Punkten).
+
+In den Wiederholungen blieben die historischen KI-Züge und die Messwerte
+der Wurzel gleich. KataGo wechselte seinen Vorschlag gegen GNU Go in 7
+von 30 Fällen, gegen Fuego in 1 von 30. Die Klasse wechselte dabei viermal
+bzw. einmal. Ersetzt man die Erstwerte durch die Kontrollen, bleibt die
+Differenz positiv (+3,8288 bzw. +6,4007 Punkte). Auch der Beitrag „Fehlt“
+bleibt jeweils positiv. Damit ist die Priorität nach §§5 und 7 stabil.
+
+Die naheliegende Anschlussfrage ist, weshalb so viele Vorschläge bereits
+vor dem Netz hinter Rang 16 liegen. Ob eine andere Rangfolge oder eine
+breitere Suche die KI bei gleichem Budget stärkt, bleibt offen. Die
+Punktunterschiede lassen sich weder zu einem Partieverlust addieren noch
+einer bestimmten Gebietsänderung aus Stufe A zuordnen. Der Befund gilt
+für die historische KI und die untersuchten Archivstellungen.
