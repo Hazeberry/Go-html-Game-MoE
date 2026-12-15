@@ -250,7 +250,11 @@ startet keinen KataGo-Prozess.
 ### Nachspiel und Zuordnung
 
 [replay.js](../auswertung/katago-zugdiagnose/replay.js) lädt per Git die
-beiden in §3 festgelegten Dateien. Die Messanker lesen die legale Liste
+beiden in §3 festgelegten Dateien. Da das historische Duell keinen
+Zugkontext übergibt, prüft das Replay vor dem ersten Zug, ob
+`passNachGegnerpass` fehlt oder auf 0 steht. Das Replay ist damit als
+Aufrufer mit Wächter im Passregeltest T-PR1 eingetragen.
+Die Messanker lesen die legale Liste
 vor den Filtern, die Reihenfolge beiderseits des Netzeingriffs sowie die
 Wurzelwerte vor und nach den Simulationen. Als Nachweis dienen die
 KI-Züge bis einschließlich 200 und für die fünf Messpunkte die

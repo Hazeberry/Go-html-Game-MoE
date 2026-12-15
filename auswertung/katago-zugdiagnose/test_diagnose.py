@@ -82,6 +82,14 @@ class TestDiagnose(unittest.TestCase):
         with self.assertRaises(ValueError):
             d.replay_pruefen({'g2': p}, {'g2': r})
 
+    def test_passregel_waechter(self):
+        p = dict(self.material['g', 2], zuege=['C3'], zeiten=[1])
+        p['ki'] = dict(p['ki'], passNachGegnerpass=1)
+        for ohne in (False, True):
+            with self.subTest(ohne=ohne):
+                with self.assertRaisesRegex(ValueError, 'passNachGegnerpass muss'):
+                    lauf.replay(p, ohne)
+
     def test_wurzel(self):
         kinder = d.wurzel(spur(), 'A19', 'ok')
         self.assertEqual(kinder['A19']['neu'], 120)

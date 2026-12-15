@@ -53,6 +53,11 @@ function laden(anker) {
 function nachspielen(p, anker) {
   const E = laden(anker);
   const params = {...E.PARAMS, adaptiveBudgetEnabled: 0, vorgabeSteine: 0, ...p.ki};
+  // Am historischen Stand gibt es den Schalter noch nicht. Der Aufruf
+  // verwendet wie das damalige Duell keinen zusätzlichen Zugkontext.
+  const {passNachGegnerpass = 0} = params;
+  if (passNachGegnerpass !== 0)
+    throw Error('passNachGegnerpass muss beim historischen Nachspiel aus sein');
   E.setzeLebensurteil(null);
   Math.random = mulberry32(p.seed);
   E.neuePartie();
