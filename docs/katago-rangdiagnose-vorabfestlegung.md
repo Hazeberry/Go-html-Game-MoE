@@ -5,8 +5,8 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 # Stufe C – Wie weit hinter Rang 16 liegen KataGos Vorschläge?
 
 Vorabfestlegung zur [Zugdiagnose aus Lauf 2](katago-zugdiagnose-vorabfestlegung.md#9-ergebnis-von-lauf-2).
-Dieser Entwurf legt die Archivrechnung fest. Umsetzung und Lauf in GitHub
-Actions brauchen jeweils eine eigene Freigabe. Das Spiel bleibt unverändert.
+Die Umsetzung steht in [§9](#9-umsetzung). Für die Archivrechnung in
+GitHub Actions steht die eigene Freigabe aus. Das Spiel bleibt unverändert.
 
 ## 1. Welche Entscheidung soll die Diagnose vorbereiten?
 
@@ -229,3 +229,39 @@ Die Diagnose lokalisiert die Rangabweichung in diesem Archiv. Sie
 erklärt weder den Einfluss einzelner Bewertungsmerkmale noch einen
 Gebietsverlust in einer bestimmten Region. Ein Eingriff in die Engine
 oder ein Spielstärkevergleich benötigt eine eigene Vorabfestlegung.
+
+## 9. Umsetzung
+
+Der [Workflow](../.github/workflows/katago-rangdiagnose.yml) läuft nur bei
+manuellem Start auf `main`. Ein Job mit zehn Minuten Zeitlimit ruft
+[das Werkzeug](../auswertung/katago-rangdiagnose/ranglauf.py) mit Python 3
+auf. Es benötigt weder ein Netz noch einen Spielprozess.
+
+[Die Eingabeprüfung](../auswertung/katago-rangdiagnose/archiv.py) prüft
+beide Dateien aus §2 vor dem Einlesen. Sie liest das Tar-Archiv direkt.
+Für Auswahl, Koordinaten, Wurzelprüfung und gespeicherte Anfragen und
+Antworten verwendet sie Funktionen aus [Stufe B](../auswertung/katago-zugdiagnose/diagnose.py).
+Sie bestimmt den Fehlgrund aus der Position in der Liste vor dem Netz und
+der tatsächlichen Kinderliste. Die Fallzuordnung aus dem JSON dient zum
+Abgleich. Der Vergleich der beiden Listen für Breite 16 gilt für alle
+Wurzeln. Für die ausgewählten Vorschläge werden die Breiten 24 und 32
+jeweils aus der ursprünglichen Reihenfolge und den Nachrückern bestimmt.
+
+[Die Auswertung](../auswertung/katago-rangdiagnose/auswertung_c.py) trennt
+die Gegner. Der Bericht zeigt gerundete Werte, das JSON zusätzlich die
+Blockwerte und Beiträge der beiden anderen Fehlgründe. Die CSV-Datei
+`faelle.csv` enthält alle 480 Hauptentscheidungen (`art=h`) und die 60
+Kontrollen (`art=w`). Die Auswahl ergibt sich aus `grund=außerhalb`.
+`r` gibt für jeden gelisteten Zug K seinen tatsächlichen Rang an.
+`bei24` und `bei32` sind nur für die Auswahl belegt. `NA` steht für
+fehlende oder nicht anwendbare Werte. Bei einem Prüffehler enthalten
+Bericht und JSON den Grund. Die Tabelle entfällt. Der Workflow sichert
+die Ausgabe als Artefakt und auf dem Ergebnisbranch, bevor er den
+Fehlerstatus weitergibt.
+
+Die [Tests](../auswertung/katago-rangdiagnose/test_rang.py) erzeugen
+ein künstliches Archiv mit 24 Hauptblöcken und drei Kontrollen. Die
+KataGo-Antworten kommen in umgekehrter Reihenfolge. Die Vergleichsdaten
+erzeugt die Zuordnung von Stufe B. Die Breitenprüfung verwendet außerdem
+eine direkte Listenbildung mit bekannten Netzvorschlägen. Die Tests
+führen keine Rechnung auf den Entscheidungen aus Lauf 2 aus.
