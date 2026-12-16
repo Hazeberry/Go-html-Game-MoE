@@ -86,8 +86,8 @@ Die beiden Gegner werden getrennt beurteilt. Eine gemeinsame Aussage verlangt di
 
 Zwei Zustände. **Gültig**, wenn alle folgenden Bedingungen erfüllt sind; sonst **ungültig**, „kein Urteil“ mit Grund, und der Lauf wird rot.
 
-- Die Eingaben stammen aus dem genannten Commit, ihre Prüfsummen stimmen mit `ergebnis.json` von Stufe E bzw. Stufe F überein, und es sind
-  genau 235 Hauptentscheidungen und 28 Wiederholungen.
+- Die Eingaben werden per `git show` aus Commit `0f7de7b` gelesen, ihre SHA-256 stehen im Bericht, `ergebnis.json` von Stufe E ist gültig mit
+  Lauf 49767529483, und es sind genau 235 Hauptentscheidungen und 28 Wiederholungen.
 - **Bretter folgen den Regeln:** B1 = S + B, K1 = S + K, B2 = B1 + Antwort und K2 = K1 + Antwort, jeweils mit Schlagen, nachgerechnet mit einer
   eigenen Regelprüfung. Eine einzige Abweichung macht den Lauf ungültig.
 - KI-Farbe und Zugnummer passen zu `faelle.csv`.
