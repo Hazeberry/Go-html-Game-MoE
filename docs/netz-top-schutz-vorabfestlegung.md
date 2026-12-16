@@ -259,3 +259,48 @@ Ich erwarte eine kleine Wirkung, eher zugunsten von TS (Hypothese).
 - **Entartetes Netz:** Hat das Netz keinen legalen Punkt, ist die Summe z in `endspielNetzWahrscheinlichkeiten` 0, und
   p wird NaN. Ob das erreichbar ist, ist ungeprüft; es ist eine eigene Frage.
 - Die explorativen Zahlen aus §1 werden durch die Häufigkeiten des Laufs ersetzt (§4), nicht bestätigt oder widerlegt.
+
+---
+
+## Nachtrag 1: Umsetzung (§8 Schritt 1, 16.12.2026)
+
+Nach Hazeberrys Go („Go für die Umsetzung“). Kein Messlauf. Die drei offenen Punkte aus §9 sind so umgesetzt, wie dort
+vorgeschlagen: Punkt 1 (b) ist eine Regel für den Default nach dem Lauf; das Selbstspiel bleibt; `lerner-pruefung.js`
+bekommt die Option.
+
+**Engine** (`index.html`):
+- `PARAMS.netzTopSchutz`, Standard 0, nicht in der Oberfläche.
+- Die Listenoperation steht jetzt in `_enNachruecken(scored, p, K, top, schutz)` und gibt `s` zurück; `endspielNetzWurzel` ruft
+  sie auf.
+- Das Protokoll trägt `s` je Netzaufruf, unabhängig vom Schalter.
+- Geändert ist nur der Block `worker-ai`: Prüfsumme `a3d2e015…` → `38f9954b…`. `shared-go-logic` und `policy-net` bleiben.
+- `tests/rahmen.js` reicht `_enNachruecken` und `endspielNetzWurzel` heraus.
+
+**Werkzeuge:**
+- `auswertung/lerner-pruefung.js`: Die Listenoperation steht in `nachruecken` (exportiert), ohne Schutz Zeichen für Zeichen wie
+  bisher. Dazu kommen ein Kommentar zum Fehler und die Option `--top-schutz` (Standard aus).
+- `auswertung/komponenten/arme-ts.sh` (D, TS).
+- Workflow `netz-top-schutz.yml` nach dem Muster von `netz-zugkontext.yml`: Seed 243, Selbstspiel 20263001 ff., Kontrolljob D
+  gegen GNU Go mit Seed 241, Partien 1 bis 20. Der Ergebnisjob holt Teil `g-D-1` aus
+  `docs/daten/netz-zugkontext/lauf1/rohdaten.tar.gz` als Archiv der Kontrolle.
+- `auswertung/netz-top-schutz/bericht.js` nach §4 und §6. Exit 0 heißt gültig, 1 KEIN URTEIL, 2 Aufruffehler. Die Kennung je Teil
+  liefert `auswertung/netz-zugkontext/meta.js` unverändert.
+
+**Tests:** `tests/netz-top-schutz.js`, eingetragen in `tests/run.js` und `tests/README.md`. Das Bitgleich-Prüfen gegen `d414894`
+läuft je Stand in einem eigenen Prozess. Die Stellungen 105, 111, 125, 151 und 215 stammen aus der ersten Partie von
+`muster-endspiel-pruef.jsonl.gz`; 105, 125 und 215 sind Schutzfälle.
+
+**Gegenprobe:** Mit abgeschaltetem Schutzzweig werden zwei Tests rot (Beispiel aus §1 und Garantie).
+
+**Anpassung:** In `tests/netz-zugkontext.js` vergleichen drei Prüfungen das Protokoll jetzt ohne `s`, weil das Feld neu ist. Sonst
+ist dort nichts geändert.
+
+**Korrektur meiner Festlegung:** §4 und §5 nennen „s = 1, 2, 3“. Mit `endspielNetzTop` 4 ist s höchstens 2. Ein Schutzfall braucht
+f fehlende Netzpunkte und s geschützte unter den letzten f des Kopfs; beide zusammen sind höchstens `top`, also
+s ≤ min(f, 4 − f) ≤ 2. Der Bericht zählt `s` trotzdem ohne Obergrenze. Der Test prüft s = 3 bei `top` 6.
+
+**Beobachtet beim Bau der Tests, keine Messung:** In den ersten beiden Partien von `muster-endspiel-pruef.jsonl.gz` waren 6 von 110
+und 1 von 94 Stellungen ab Zug 80 Schutzfälle, alle mit s = 1. Das ist ein einzelner Zug je Stellung mit 30 Simulationen und
+festem Zufall, gerechnet nur, um Teststellungen zu finden. Es ist keine Schätzung der Häufigkeit; die liefert der Lauf (§4).
+
+**Nächster Schritt:** Der Messlauf (§8 Schritt 2) braucht ein eigenes Go.

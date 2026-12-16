@@ -48,6 +48,8 @@ function kiZug(s, {lastMove, extra, netzZugKontext = 1, protokoll = false, mc = 
   Object.assign(K.PARAMS, DEFAULT);
   return {zug: r.type === 'stone' ? r.y * 19 + r.x : r.type, puffer: Uint8Array.from(K._enPuffer), prot};
 }
+/* Das Feld s (docs/netz-top-schutz-vorabfestlegung.md §2) prüft tests/netz-top-schutz.js; hier nur mc, f, v, zk */
+const ohneS = prot => (prot || []).map(({mc, f, v, zk}) => ({mc, f, v, zk}));
 const gleich = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 const nachPass = s => ({gegnerPasste: true, wertung: 'flaeche', komi: 7.5, zugKontext: {gegnerzug: -1, eigenerVorzug: s.vorletzt}});
 const ohnePass = s => ({zugKontext: {gegnerzug: s.letzt, eigenerVorzug: s.vorletzt}});
@@ -65,12 +67,12 @@ test('R5-Fall „verschieden“ unabhängig vom Schalter, ohne Pass „gleich“
   for (const s of STELLUNGEN) {
     for (const nzk of [0, 1]) {
       const r = kiZug(s, {lastMove: s.vorletzt, extra: nachPass(s), netzZugKontext: nzk, protokoll: true});
-      pruefeGleich(JSON.stringify(r.prot), JSON.stringify([{mc: s.k, f: s.c, v: 1, zk: 1}]), `Zug ${s.k}, netzZugKontext ${nzk}: verschieden`);
+      pruefeGleich(JSON.stringify(ohneS(r.prot)), JSON.stringify([{mc: s.k, f: s.c, v: 1, zk: 1}]), `Zug ${s.k}, netzZugKontext ${nzk}: verschieden`);
     }
     const g = kiZug(s, {lastMove: s.letzt, extra: ohnePass(s), protokoll: true});
-    pruefeGleich(JSON.stringify(g.prot), JSON.stringify([{mc: s.k, f: s.c, v: 0, zk: 1}]), `Zug ${s.k}: ohne Pass gleich`);
+    pruefeGleich(JSON.stringify(ohneS(g.prot)), JSON.stringify([{mc: s.k, f: s.c, v: 0, zk: 1}]), `Zug ${s.k}: ohne Pass gleich`);
     const o = kiZug(s, {lastMove: s.letzt, extra: undefined, protokoll: true});
-    pruefeGleich(JSON.stringify(o.prot), JSON.stringify([{mc: s.k, f: s.c, v: 0, zk: 0}]), `Zug ${s.k}: ohne zugKontext zk 0`);
+    pruefeGleich(JSON.stringify(ohneS(o.prot)), JSON.stringify([{mc: s.k, f: s.c, v: 0, zk: 0}]), `Zug ${s.k}: ohne zugKontext zk 0`);
   }
   const s = STELLUNGEN[0];
   const frueh = kiZug(s, {lastMove: s.vorletzt, extra: nachPass(s), protokoll: true, mc: 60});
