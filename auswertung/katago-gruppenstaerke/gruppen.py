@@ -271,7 +271,7 @@ def fall(zeile, d):
     S, B1, K1, B2, K2 = (m[r]["brett"] for r in ("S", "B1", "K1", "B2", "K2"))
     for rolle in ("B1", "K1", "B2", "K2"):
         z = d["gruppen"][rolle]["fragen"][f"{key}-{ort}-{rolle}"]["moves"][t - 1]
-        if z[1].upper() != zeile[rolle[0]].upper() or z[0] != zeile["farbe"]:
+        if z[1].upper() != zeile[rolle[0]].upper() or z[0] != ("B" if ki == 1 else "W"):   # KataGo: B/W, faelle.csv: S/W
             raise Ungueltig(f"{key} {ort} {rolle}: Zug {z} passt nicht zu faelle.csv ({zeile[rolle[0]]}, {zeile['farbe']})")
     aB, aK = antwort(d, key, ort, "B2", t, ki), antwort(d, key, ort, "K2", t, ki)
     for name, soll, ist in (("B1", setze(S, idx(zeile["B"]), ki), B1), ("K1", setze(S, idx(zeile["K"]), ki), K1),

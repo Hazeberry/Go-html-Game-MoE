@@ -102,7 +102,7 @@ def baue_archiv(faelle, kaputt=False):
             B2[i(18, 18)] = 3 - ki                      # gebaute Abweichung
         t = 3
         vor = [["B", "A1"], ["W", "B1"]]
-        zug = lambda z: [farbe, gtp(z)]
+        zug = lambda z: ["B" if ki == 1 else "W", gtp(z)]   # wie KataGo: B/W, nicht S/W
         antw = lambda z: ["B" if ki == 2 else "W", gtp(z)]
         key = f"{blk}-{art}"
         d = bloecke.setdefault(key, {"key": key, "kopf": {"lauf": G.LAUF}, "karten": {}, "gruppen": {r: {"fragen": {}, "roh": []} for r in ("B1", "K1", "B2", "K2")}})
@@ -172,6 +172,15 @@ class Archiv(unittest.TestCase):
         faelle = [eckfall("1", "h", n) for n in range(1, 4)] + [eckfall("1", "w", 1)]
         with self.assertRaises(G.Ungueltig):
             G.auswerten(*G.lade(baue_archiv(faelle)))
+
+    def test_farbe_der_kataGo_zuege(self):
+        # Lauf 49893490338: KataGo schreibt B/W, faelle.csv S/W; die Prüfung darf beide nicht direkt vergleichen
+        S = [0] * 361
+        S[i(0, 0)] = 1
+        weiss = ("1", "h", "g7-100", "g7", "W", [2 if v == 1 else v for v in S], i(15, 15), i(1, 0), i(0, 1), i(15, 3))
+        faelle = [eckfall("1", "h", n) for n in range(1, 6)] + [weiss, eckfall("1", "w", 1)]
+        aus, _ = G.auswerten(*G.lade(baue_archiv(faelle)))
+        self.assertEqual(aus["gegner"]["g"]["faelle"], 6, "Schwarz und Weiß bestehen die Zugprüfung")
 
     def test_kein_urteil_im_bericht(self):
         self.assertIn("KEIN URTEIL", G.bericht({}, "Brett B2 folgt nicht den Regeln"))
