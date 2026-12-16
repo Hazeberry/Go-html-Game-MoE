@@ -1,0 +1,106 @@
+{
+  "modus": "zeitprobe",
+  "commit": "e86ca5a98db4e46bc980e01fa67dc34e79a5d768",
+  "lauf": "49760821600",
+  "stand": "e40d82eb140099701d7fc4f275be275e06c374d6",
+  "html": "790872377c9107d151d67ba496397599be44c76220de2477a085c9efabaf2cc5",
+  "quelleD": {
+    "commit": "d5fefa82be859552e8f1435c9511da68cd4d5ea3",
+    "lauf": "49738074111",
+    "versuch": 1
+  },
+  "shaD": {
+    "faelle.csv": "46215a36fb54a576b68944ca84c70d9e6ffb2414f643ed0a446e0004f4986396",
+    "ergebnis.json": "932fd8afe4ef645c5694856a591f9e0fe02e5b6c94d9190399833a818b42a884",
+    "rohdaten.tar": "50773cca46dac039a210038bdb677686d4f739d9bc67bd78c6e46beaa5199303"
+  },
+  "archiv": {
+    "g": "07513291511199d98b2574496c9ace176321cc5ff928b69545dcad8b4b19157b",
+    "f": "aa988bd338b792b805c8998439e2c204e60541a6557f1b1dad1b63ba214d44df",
+    "cfg": "9c7c925bec4314408ec924527a0554bea30509f1753a12c043542ce7cfb37b22"
+  },
+  "programm": "05c3450274bb8008e57e3011a7c80eb6e370ea395d29ab49c400bda9473766b1",
+  "netz": "9d7a6afed8ff5b74894727e156f04f0cd36060a24824892008fbb6e0cba51f1d",
+  "versuch": 1,
+  "gueltig": true,
+  "plan": {
+    "probe": 76,
+    "kontrollen": [
+      181,
+      155,
+      98
+    ],
+    "proBlock": {
+      "181": 8,
+      "155": 10,
+      "98": 10,
+      "130": 13,
+      "90": 5,
+      "30": 9,
+      "170": 12,
+      "224": 14,
+      "144": 7,
+      "133": 12,
+      "140": 11,
+      "39": 10,
+      "76": 15,
+      "105": 3,
+      "139": 13,
+      "157": 11,
+      "218": 10,
+      "199": 11,
+      "80": 15,
+      "63": 7,
+      "128": 7,
+      "78": 4,
+      "231": 8,
+      "230": 10
+    },
+    "anfragenProbe": 120,
+    "anfragenHaupt": 940,
+    "anfragenKontrolle": 112
+  },
+  "zeiten": {
+    "76-h": {
+      "karten1": 0.13119787600000166,
+      "B1": 106.105098126,
+      "K1": 102.128464882,
+      "karten2": 0.15092302200000063,
+      "B2": 103.65410663399999,
+      "K2": 104.79447220899999,
+      "eingaben": 0.3232081639999933,
+      "einrichtung": 7.0
+    },
+    "76-w": {
+      "karten1": 0.12897320600001194,
+      "B1": 103.415374627,
+      "K1": 103.15835918300002,
+      "karten2": 0.15134419200001048,
+      "B2": 103.53383701999996,
+      "K2": 103.39060875999996,
+      "eingaben": 0.3232081639999933,
+      "einrichtung": 7.0
+    }
+  },
+  "systeme": {
+    "76-h": {
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "python": "3.12.3",
+      "node": "v22.23.5",
+      "katago": "1.18.1",
+      "versuch": "1",
+      "job": "analyse",
+      "runner": "GitHub Actions 1000011780"
+    },
+    "76-w": {
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "python": "3.12.3",
+      "node": "v22.23.5",
+      "katago": "1.18.1",
+      "versuch": "1",
+      "job": "analyse",
+      "runner": "GitHub Actions 1000011780"
+    }
+  },
+  "jobstunden": 3.16410673677375
+}
