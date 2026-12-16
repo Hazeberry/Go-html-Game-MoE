@@ -1,0 +1,261 @@
+<!-- Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE) -->
+<!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
+# `netzTopSchutz`: Das Endspiel-Netz verdrängt seine eigenen besten Züge (Vorabfestlegung)
+
+**Stand: 16.12.2026, vor jeder Umsetzung und jedem Lauf. Status: festgelegt, nicht umgesetzt, nicht gelaufen.**
+Hazeberry hat am 16.12.2026 „Vorabfestlegung zu netzTopSchutz schreiben“ gesagt. Dieses Doc enthält Vorgaben für Code,
+Tests, Workflow und Auswertung, deshalb liest Hazeberry es vor dem Merge. Der Merge ist kein Go für die Umsetzung und
+keines für einen Lauf. Danach braucht es zwei weitere Worte von Hazeberry: eines für die Umsetzung (§8 Schritt 1) und
+eines für den Messlauf (§8 Schritt 2). Ergebnisse kommen als Nachtrag darunter; §1 bis §9 werden danach nicht mehr
+geändert.
+
+## 1. Anlass und Befund
+
+Ein Bughunt-Report vom 16.12.2026 hat gezeigt, dass `endspielNetzWurzel` (index.html, Block `worker-ai`, Stand
+`bdf1eed`) eine Zusage verletzt, die im Code-Kommentar und in `docs/endspiel-netz.md` §2 steht: „die 4 besten
+Netzpunkte unter die 16 Kandidaten der Wurzel“.
+
+**Mechanismus** (am Code nachvollzogen). Ab Zug 80 rechnet das Netz die Wahrscheinlichkeiten p. Danach:
+1. `kopf` sind die ersten K = 16 Kandidaten der Heuristik (`mctsRootChildren`), `beste` die `endspielNetzTop` = 4
+   Kandidaten mit dem höchsten p.
+2. `fehlt` sind die Netzpunkte aus `beste`, die nicht im `kopf` stehen. Es sind f davon.
+3. Die neue Liste ist `kopf[0 … K−f−1]`, dann `fehlt`, dann `kopf[K−f … K−1]`, dann der Rest. Die Wurzel nimmt nur
+   die ersten K, also fallen `kopf[K−f … K−1]` heraus.
+4. **Der Fehler:** Steht unter diesen f verdrängten Kandidaten selbst ein Netzpunkt aus `beste`, fällt er heraus.
+   Am Ende stehen weniger als 4 Netz-Favoriten unter den Kindern, im ungünstigsten Fall fehlt der beste.
+
+**Selbst geprüft:** Ich habe die Listenoperation mit gebauten Daten nachgebaut: Heuristikränge 0 bis 49, Netz-Top-4 auf
+den Rängen 13, 46, 33 und 45. Die Kinder sind dann 0 bis 12 sowie 46, 33 und 45. **Rang 13, der beste Netzpunkt,
+fehlt.** `auswertung/lerner-pruefung.js` (Funktion `haken`) enthält dieselbe Logik.
+
+**Nur aus dem Report, nicht von mir nachgerechnet:** Häufigkeiten von 10,2 % bzw. 12,3 % der Netzentscheidungen und
+11 geänderte Züge bei einer Gegenprobe mit 120 Simulationen. Diese Zahlen sind im Container entstanden. Sie sind
+explorativ und keine Messung (CLAUDE.md). Hier dienen sie nur als Planungsannahme.
+
+**Eigene Fehleinschätzung, offen korrigiert:** Bei einer früheren Prüfung derselben Stelle hatte ich die
+Listenoperation als korrekt bezeichnet. Übersehen hatte ich, dass die verdrängten Kandidaten selbst Netz-Favoriten
+sein können.
+
+**Folge für frühere Messungen:** Alle Messungen mit dem Endspiel-Netz liefen mit diesem Fehler. Das betrifft die
+Netz-Messung (`endspiel-netz.md` §8), die Dosis-Messungen (λ 0,8 gegen 0,5, Top 8 gegen 4, `netz-dosis.md` §8,
+`netz-hoch.md` §8), `netzZugKontext`, die Netz-Symmetrie und die KataGo-Stufen B bis E. Ihre Ergebnisse gelten für
+den damaligen Stand. Sie beschreiben eine Engine mit diesem Fehler, und die Einstellungen λ = 0,8 und Top = 4 sind
+mit ihm abgestimmt.
+
+**Frage:** Spielt die Engine anders stark, wenn das Nachrücken die Zusage einhält?
+
+## 2. Der Schalter (Vorgabe für die Umsetzung)
+
+Neuer Parameter `netzTopSchutz` in `PARAMS`, **Standard 0**. Er erscheint nicht in der Oberfläche.
+
+Die Listenoperation wird in eine reine Funktion ausgelagert: `_enNachruecken(scored, p, K, top, schutz)`.
+`endspielNetzWurzel` ruft sie auf, und `tests/rahmen.js` reicht sie heraus. Sie ändert `scored` an Ort und Stelle und
+gibt die Zahl der verdrängten Netz-Favoriten zurück (siehe Protokoll unten).
+
+**Bei `schutz` 0:** genau das heutige Verhalten, auch in der Reihenfolge.
+
+**Bei `schutz` 1**, wenn f > 0:
+1. `geschuetzt` ist die Menge der Punkte aus `beste`.
+2. `verdraengt` sind die f letzten Einträge des `kopf`, die nicht geschützt sind, von hinten gesucht.
+3. `behalten` ist der `kopf` ohne `verdraengt`, in der ursprünglichen Reihenfolge.
+4. Die neue Liste ist `behalten`, dann `fehlt` (in Netzreihenfolge wie heute), dann `verdraengt` (in der
+   ursprünglichen Reihenfolge), dann der Rest ohne `fehlt` (wie heute).
+
+**Folgerungen** (werden getestet, §5):
+- Für 0 ≤ `top` ≤ K stehen danach alle Punkte aus `beste` unter den ersten K. Es gibt immer genug ungeschützte
+  Einträge: Der `kopf` enthält top − f geschützte, also K − top + f ≥ f ungeschützte.
+- Steht kein Punkt aus `beste` unter `kopf[K−f … K−1]`, ist die Liste bei 1 **dieselbe wie bei 0**. Die beiden
+  Einstellungen unterscheiden sich also nur im Fehlerfall; ich nenne ihn **Schutzfall**.
+- Bei `top` > K gilt die Zusage nicht; heute entsteht dann eine verkürzte Liste. Dieser Fall kommt nicht vor, weil
+  `endspielNetzTop` nicht in der Oberfläche steht. Bei 1 bleibt er wie bei 0, und ein Test hält das fest.
+
+**Was gleich bleibt:**
+- Die Startgewichte hängen am Score des Kandidaten, nicht an seiner Position (`_mctsKids`: Softmax über die ersten
+  K mit T aus deren Spanne, dann die Netzmischung).
+- Die Position zählt nur beim Rückfall auf den Rang-Prior und für die Reihenfolge der Kinder. Deshalb ist die
+  Reihenfolge oben vollständig festgelegt.
+- Dass eingefügte Netzpunkte mit niedrigem Score die Spanne vergrößern und die Heuristik-Priors abflachen, ändert
+  der Schalter nicht. Das ist eine eigene Frage (§9).
+
+**Protokoll (Messmittel, ändert keinen Zug):** Der Eintrag in `_enProtokoll` bekommt das Feld `s`. Es zählt die
+Netz-Favoriten, die die Regel von Schalter 0 an dieser Stelle verdrängen würde (0 = kein Schutzfall), und wird
+unabhängig vom Schalter gerechnet. Damit ändert sich die Prüfsumme des Blocks `worker-ai`. Gemessen wird auf dem
+Commit, auf dem der Lauf startet. Die Prüfsummen der Messwerkzeuge bleiben die gemessenen (CLAUDE.md).
+
+**`auswertung/lerner-pruefung.js`:** Mit diesem Werkzeug sind die archivierten Offline-Prüfungen gerechnet
+(`docs/endspiel-lerner.md` §8). Es wird deshalb nicht stillschweigend geändert. Es bekommt die Option `--top-schutz`
+(Standard aus, bei aus bitgleich, Test) und einen Kommentar zum Fehler mit Verweis auf dieses Doc.
+
+## 3. Arme und Bedingungen (Messlauf)
+
+| Arm | `--ki` | Partien je Gegner |
+|---|---|---:|
+| **D** | – (Default, `netzTopSchutz` 0) | 480 |
+| **TS** | `netzTopSchutz=1` | 480 |
+
+Die Bedingungen folgen `docs/netz-zugkontext-messung-vorabfestlegung.md` §4, mit eigenem Seed:
+- Ohne Vorgabe, Komi 7,5, die Farben wechseln je Partie (gerade Nummer: KI Schwarz).
+- 120 Simulationen (`mctsFixedSims`), Aufgabe der KI aus, der Gegner gibt nicht auf, höchstens 600 Züge.
+- GNU Go Stufe 1 zählt am Ende nach Fläche.
+- **Gegner g:** GNU Go Stufe 1, 16 Teile zu 30 Partien.
+- **Gegner f:** Fuego (SVN r2038) mit 100 Spielen je Zug; GNU Go spielt mit und zählt. 8 Teile zu 60 Partien.
+- **Seed 243**, noch nie benutzt (geprüft: vergeben sind bis 242). Gleicher Seed heißt je Partienummer derselbe Zufall
+  der KI. Gegen denselben Gegner sind D und TS deshalb bis zum ersten Schutzfall Zug für Zug gleich (§2).
+- **Selbstspiel, beschreibend:** TS gegen D mit `ab-harness.js`, beide mit 120 Simulationen, ohne Aufgabe, höchstens
+  600 Züge, Farben im Wechsel. 360 Partien in 12 Teilen zu 30, Seeds 20263001 + k − 1 (noch nie benutzt).
+- **Engine:** die `index.html` des Commits, auf dem der Lauf startet. Der Workflow schreibt Commit und Prüfsummen der
+  Engine-Blöcke in jedes Teilergebnis. Der Bericht verlangt den Commit mit `--commit` für jeden Teil
+  (`docs/korrektur-gruppe2-vorabfestlegung.md` §5).
+- Duell und Harness laufen mit `--netz-protokoll` und schreiben das Protokoll samt `s` je Partie in die Rohdaten.
+
+## 4. Endpunkt und Entscheidung, vorab festgelegt
+
+**Hauptwert: die gepaarte Siegbilanz** je Gegner, gepaart nach Partienummer.
+- d₁ = Paare, in denen TS gewinnt und D verliert; d₀ = Paare, in denen D gewinnt und TS verliert.
+- Exakter McNemar-Test: zweiseitiger Binomialtest von d₁ gegen d₀ mit p = ½.
+- Zwei Gegner, also **α = 0,025 je Gegner** (Bonferroni).
+- Dazu Clopper-Pearson (97,5 %) für d₁ / (d₁ + d₀) und die Zahl der konkordanten Paare.
+
+| Ergebnis | Folge |
+|---|---|
+| TS gegen mindestens einen Gegner signifikant besser und gegen keinen signifikant schlechter | „Schutz ist stärker“ belegt; Vorschlag: Default 1 (eigener PR, Hazeberry entscheidet) |
+| TS gegen mindestens einen Gegner signifikant schlechter | „Schutz kostet Spielstärke“; Default bleibt 0. Die Zusage in Code-Kommentar und `endspiel-netz.md` wird richtiggestellt: Der Code tut dann bewusst etwas anderes, als dort steht |
+| sonst | „keine Wirkung nachgewiesen“; das Intervall nennt, welche Anteile ausgeschlossen sind. Kein „wirkungslos“. Default nach §9 Punkt 1 |
+
+**Nebenwerte, beschreibend, ohne Urteil:**
+- Endstand TS − D nach GNU Gos Zählung je Gegner: Mittel, SD, 97,5-%-t-Intervall und exakter Vorzeichentest der von 0
+  verschiedenen Differenzen; dasselbe je Farbe der KI.
+- Siege beider Arme.
+- Selbstspiel: Siegrate von TS gegen D mit Clopper-Pearson (95 %).
+- **Häufigkeit:**
+  - Netzaufrufe und Schutzfälle je Arm und Gegner;
+  - Anteil der Aufrufe mit Schutzfall;
+  - Verteilung von `s` (1, 2, 3);
+  - die Zugzahl des ersten Schutzfalls je Paar;
+  - Anteil der Paare mit Schutzfall, mit verschiedenem Zug, mit verschiedenem Endstand und mit verschiedenem Ergebnis.
+
+  Diese Zahlen ersetzen die explorativen Häufigkeiten aus §1.
+
+## 5. Tests (Vorgaben für die Umsetzung)
+
+1. **Bitgleich bei 0:** Mit `netzTopSchutz` 0 sind Züge und Netzeingaben bitgleich zum Stand vor der Umsetzung. Das
+   gilt an echten Stellungen ab Zug 80 mit festen Simulationen und festem Seed, auch an einer Stellung mit Schutzfall.
+   Ebenso bitgleich mit und ohne Protokoll.
+2. **`_enNachruecken` an gebauten Daten:**
+   - das Beispiel aus §1: bei 0 fehlt Rang 13, bei 1 sind alle vier dabei, und die Liste entspricht §2 Punkt für Punkt;
+   - f = 0;
+   - Schutzfall mit s = 1, 2 und 3;
+   - ein Fall ohne Schutzfall, in dem 0 und 1 dieselbe Liste liefern;
+   - `top` = K und `top` > K (bei 1 wie bei 0);
+   - Rückgabe = s.
+3. **Garantie bei 1:** Über viele zufällige Listen und p (fester Seed) stehen alle Punkte aus `beste` unter den ersten K.
+   Die Länge und die Menge der Einträge bleiben erhalten. Die Liste bei 1 weicht von der bei 0 genau dann ab, wenn
+   s > 0.
+4. **Protokoll:** `s` stimmt mit der Rückgabe überein und ist bei Schalter 0 und 1 gleich. Unter Zug 80 und bei Pass vor
+   dem Netz gibt es keinen Eintrag (wie bisher).
+5. **`lerner-pruefung.js`:** ohne `--top-schutz` bitgleich, mit der Option gilt die Garantie.
+6. **Bericht** an Attrappen der Rohdaten: jede Regel aus §6 mit Fall gültig und ungültig, dazu das Urteil nach §4.
+   Beispiele mit 16 zu 4 (p = 0,0118, „Schutz ist stärker“) und 10 zu 10 (keine Wirkung nachgewiesen).
+7. Neue Testdateien kommen in `ALLE` in `tests/run.js` und in `tests/README.md`. Neue Engine-Aufrufer kommen in den
+   BESTAND von `tests/passregel-versuch.js`.
+
+## 6. Gültigkeit
+
+Nur zwei Zustände. **Ungültig** heißt Bericht „KEIN URTEIL“ mit Grund, und der Lauf wird rot. Das gilt, wenn:
+
+1. ein Teil fehlt, doppelt ist oder einen anderen Seed, ein anderes `--ki` oder einen anderen Commit trägt. Dasselbe
+   gilt für Selbstspiel und Kontrolle. Ebenso ungültig ist ein regulärer Datensatz ohne Zugfolge oder ohne Protokoll,
+   oder ein Datensatz, dessen Endstand, Zugzahl und `gewonnen` nicht stimmig sind (Prüfung wie
+   `auswertung/muster-anker-stufe2.js`, siehe `netz-zugkontext`-Doc Nachtrag 5). Jedes vorhandene Paar muss
+   ausgewertet sein oder als ausgefallen zählen.
+2. **Probe:** Ungültig ist der Lauf, wenn eine der folgenden Bedingungen verletzt ist. Sonst unterscheiden sich die
+   Arme anders als in §2 hergeleitet, oder der Lauf ist nicht reproduzierbar.
+   - In einem Paar unterscheiden sich die Zugfolgen von D und TS vor dem ersten Schutzfall.
+   - Ein Paar ohne Schutzfall ist nicht Zug für Zug und im Endstand gleich.
+   - Die Protokolle beider Arme unterscheiden sich vor dem ersten verschiedenen Zug. Bis dahin müssen die Netzaufrufe
+     samt `s` übereinstimmen.
+3. mehr als 5 % der Paare eines Gegners abgebrochen sind oder am Zuglimit enden. Sie fallen samt Partner heraus; bis
+   5 % nennt der Bericht die Zahl und jeden Abbruch mit Grund.
+
+Sonst ist der Lauf gültig. Kein Teil wird nachgespielt, um ein Ergebnis zu ändern; ein technischer Abbruch darf einmal
+identisch wiederholt werden.
+
+**Kontrolle, beschreibend:**
+- D gegen GNU Go mit Seed 241, Partien 1 bis 20, verglichen mit Arm D von `netz-zugkontext` Lauf 1
+  (`docs/daten/netz-zugkontext/lauf1/`).
+- Erwartet: Zug für Zug gleich, außer wo seit `17ef4a5` geänderte Teile greifen.
+- Eine Abweichung macht die Messung nicht ungültig; der Nachtrag nennt sie.
+
+## 7. Auflösung, vorab gerechnet
+
+Die Teststärke hängt nur an der Zahl der diskordanten Paare n_d = d₁ + d₀. Der zweiseitige exakte Test zu α = 0,025
+braucht mindestens:
+
+| n_d | Bilanz | Anteil | p |
+|---:|---|---:|---:|
+| 20 | 16 zu 4 | 80 % | 0,0118 |
+| 40 | 28 zu 12 | 70 % | 0,0166 |
+| 80 | 51 zu 29 | 64 % | 0,0183 |
+| 160 | 95 zu 65 | 59 % | 0,0216 |
+
+Exakt gerechnet am 16.12.2026.
+
+Zum Vergleich: Bei `netzZugKontext` waren 453 und 446 von 480 Zügen verschieden, aber nur 3 und 22 Ergebnisse
+(Nachtrag 4 dort). Wenn der Schutzfall in rund jeder zehnten Netzentscheidung auftritt, unterscheiden sich
+vermutlich fast alle Paare (Hypothese, gestützt nur auf die explorative Zahl aus §1). Wie viele Ergebnisse dann
+verschieden sind, ist offen. Eine feste Obergrenze gibt erst der Lauf selbst: Ein Paar ohne Schutzfall kann nicht
+diskordant sein (Probe, §6). Der Bericht nennt diese Zahl.
+
+**Erwartung vorab, ohne Wirkung auf die Lesart:**
+- *Für einen Vorteil von TS spricht:* Ein verdrängter Netz-Favorit stand zugleich unter den 16 besten der Heuristik,
+  beide Bewertungen mochten ihn also.
+- *Dagegen spricht:* λ = 0,8 und Top = 4 sind mit dem Fehler abgestimmt.
+
+Ich erwarte eine kleine Wirkung, eher zugunsten von TS (Hypothese).
+
+## 8. Ablauf und Dauer
+
+1. **Umsetzung**, nach eigenem Go, eigener PR:
+   - Schalter, `_enNachruecken` und Protokollfeld `s` in `index.html`;
+   - `tests/rahmen.js` und die Tests aus §5;
+   - Option `--top-schutz` in `lerner-pruefung.js`;
+   - `auswertung/komponenten/arme-ts.sh` (D, TS);
+   - Workflow `netz-top-schutz.yml` nach dem Muster von `netz-zugkontext.yml` (Seed 243, Kontrolle, Selbstspiel);
+   - Bericht `auswertung/netz-top-schutz/bericht.js` nach §4 bis §6 (Exit 0 gültig, 1 KEIN URTEIL, 2 Aufruffehler).
+
+   Das Spiel ändert sich bei Standard 0 nicht (Test 1).
+2. **Messlauf**, nach eigenem Go, in GitHub Actions auf dem Merge-Commit von `main`. Die Ergebnisse kommen auf den
+   Branch `ergebnisse/netz-top-schutz-lauf<N>`. Zur Dauer:
+   - *Gemessen:* Lauf 1 von `netz-zugkontext` hatte denselben Umfang (zwei Arme, zwei Gegner, Selbstspiel, Kontrolle)
+     und brauchte 76 Minuten Wandzeit (00:04 bis 01:20 MEZ).
+   - *Annahme:* Ähnliches erwarte ich hier, nicht gemessen.
+3. **Nachtrag** mit Ergebnis und Rohdaten unter `docs/daten/netz-top-schutz/lauf<N>/`. Bei „Schutz ist stärker“ folgt
+   der Vorschlag zum Default als eigener PR.
+
+## 9. Offene Punkte zur Entscheidung durch Hazeberry (vor dem Merge)
+
+1. **Default bei „keine Wirkung nachgewiesen“.** Zwei Lesarten sind möglich:
+   - *(a)* Die Spielstärke entscheidet, also bleibt 0. Der Code-Kommentar und `endspiel-netz.md` bekommen dann einen
+     Hinweis, dass die Zusage bei 0 nicht immer gilt.
+   - *(b)* Der Schutz ist eine Korrektur zur dokumentierten Zusage; dann wird 1 Default, sofern TS gegen keinen
+     Gegner signifikant schlechter ist.
+
+   Ich schlage (b) vor. Begründung: Bei `netzZugKontext` galt dieselbe Logik (Angleichung an die Spezifikation, die
+   Messung prüft nur auf Schaden), und ein Fehler, der nicht nachweislich hilft, sollte nicht bestehen bleiben.
+   Dagegen spricht, dass die Netz-Einstellungen mit dem Fehler abgestimmt sind.
+2. **Selbstspiel** als beschreibender Teil (360 Partien) – behalten oder streichen? Mein Vorschlag: behalten. Es kostet
+   wenig, und das Selbstspiel zeigte bei den Prior-Nachmessungen Dinge, die die Gegnerpartien nicht zeigten.
+3. **`lerner-pruefung.js`:** Option `--top-schutz` (wie §2) oder nur ein Kommentar? Mein Vorschlag: die Option, damit
+   eine spätere Offline-Prüfung mit Schutz möglich ist, ohne die archivierten Zahlen zu berühren.
+
+## 10. Was ein Ergebnis nicht aussagt, und was nicht Teil dieser Festlegung ist
+
+- 120 Simulationen, ohne Vorgabe, zwei Gegner. Im Browser rechnet die KI mehr; ob die Wirkung dort gleich ist, sagt die
+  Messung nicht.
+- Eine Neuabstimmung von λ, `endspielNetzTop` oder `endspielNetzAb` mit Schutz bräuchte eine eigene Festlegung.
+- **Spanne der Startgewichte:** Eingefügte Netzpunkte mit niedrigem Score vergrößern die Spanne der ersten K und
+  flachen die Priors der Heuristik ab. In einem früher geprüften Beispiel wuchs die Spanne von 544 auf 3 027. Das ist
+  eine eigene Frage.
+- **Entartetes Netz:** Hat das Netz keinen legalen Punkt, ist die Summe z in `endspielNetzWahrscheinlichkeiten` 0, und
+  p wird NaN. Ob das erreichbar ist, ist ungeprüft; es ist eine eigene Frage.
+- Die explorativen Zahlen aus §1 werden durch die Häufigkeiten des Laufs ersetzt (§4), nicht bestätigt oder widerlegt.
