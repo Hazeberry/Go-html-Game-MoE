@@ -429,3 +429,50 @@ Die [Tests](../auswertung/katago-bouzy/test_e.py) laufen über
 `node tests/katago-bouzy.js` mit konstruierten Stellungen, künstlichen
 Eingaben und simulierten Antworten. Der Abgleich mit den echten
 Archivstellungen und dem KataGo-Prozess steht für die Zeitprobe aus.
+
+## 11. Nachtrag: Zeitprobe und Festlegungen für den Hauptlauf
+
+Hazeberry gab am 16.12.2026 das Go für die Zeitprobe. [Lauf 49760821600](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/49760821600)
+lief auf `main` bei `e86ca5a98db4e46bc980e01fa67dc34e79a5d768`, von 10:10 bis 10:25 MEZ, Versuch 1. Analysejob und Berichtsjob waren erfolgreich,
+der Bericht ist **gültig**. Er liefert keine inhaltliche Richtung (§8).
+
+[Bericht](daten/katago-bouzy/lauf1/bericht.md) · [Zahlen](daten/katago-bouzy/lauf1/ergebnis.json) ·
+[Rohdaten](daten/katago-bouzy/lauf1/rohdaten.tar). Die drei Dateien stammen unverändert vom Ergebnisbranch `ergebnisse/katago-bouzy-lauf1`
+(Commit `3db4d82`). Das Verzeichnis `lauf1` ist die **Zeitprobe** (`modus: zeitprobe` in `ergebnis.json`). Der Workflow vergibt die Nummer nach
+`GITHUB_RUN_NUMBER`; der Hauptlauf bekommt deshalb eine andere Nummer.
+
+**Probe.**
+- Probeblock nach §8: Block 76, 15 Fälle, einschließlich Wiederholung, also 120 Anfragen.
+- Abgleich mit den echten Archivstellungen und dem KataGo-Prozess: bestanden. Die Wiederholung lief im selben Job, auf demselben Runner, im
+  selben Versuch.
+- Umgebung: AMD EPYC 7763, Python 3.12.3, Node.js 22.23.5, KataGo 1.18.1.
+
+| Block und Durchgang | Fälle | Einrichtung | Eingaben | Karten (2 Aufrufe) | B₁ | K₁ | B₂ | K₂ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 76-h | 15 | 7,0 s | 0,32 s | 0,28 s | 106,1 s | 102,1 s | 103,7 s | 104,8 s |
+| 76-w | 15 | – | – | 0,28 s | 103,4 s | 103,2 s | 103,5 s | 103,4 s |
+
+Die Anfragezeiten enthalten den Prozessstart. Ein Durchgang mit 15 Fällen dauerte rund 7 Minuten (etwa 27,7 s je Fall für die vier Anfragen).
+
+**Sollzahlen für den Hauptlauf** (aus `plan` in `ergebnis.json`):
+- 235 Fälle in 24 Blöcken, also 940 neue Anfragen. Dazu kommen 112 Kontrollanfragen in den Kontrollblöcken 181, 155 und 98 (8, 10 und 10 Fälle).
+- Fälle je Block:
+
+| Block | 181 | 155 | 98 | 130 | 90 | 30 | 170 | 224 | 144 | 133 | 140 | 39 | 76 | 105 | 139 | 157 | 218 | 199 | 80 | 63 | 128 | 78 | 231 | 230 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fälle | 8 | 10 | 10 | 13 | 5 | 9 | 12 | 14 | 7 | 12 | 11 | 10 | 15 | 3 | 13 | 11 | 10 | 11 | 15 | 7 | 7 | 4 | 8 | 10 |
+
+**Erwartete Jobstunden.** Grob 3,16 Jobstunden für die 24 Analysejobs, im Mittel rund 8 Minuten je Job. Die Rechnung überträgt die mittlere Zeit
+je Durchgang des Probeblocks auf alle Durchgänge, Einrichtung und Eingabeprüfung einmal je Job. Checkout, Berichtsjob und Wartezeiten sind
+ausgenommen. Der längste Job ist ein Kontrollblock mit zwei Durchgängen (155 oder 98, je 10 Fälle): rund 9 bis 10 Minuten, oder ein Block mit
+15 Fällen (76, 80): rund 7 Minuten.
+
+**Zeitgrenzen.** Die vorläufigen Grenzen aus §10 bleiben unverändert: 120 Minuten je Analysejob, 20 Minuten je KataGo-Prozess, drei Minuten je
+Kartenaufruf, 20 Minuten für den Berichtsjob. Der längste Prozess der Probe brauchte 106 s, der längste Job rund 14 Minuten. Der Abstand zu den
+Grenzen ist groß, deshalb werden sie nicht verschärft. Eine Grenze, die nach dem Lauf gesetzt würde, wäre keine Vorabfestlegung.
+
+**Endgültige Aufteilung.** Wie im Workflow: 24 Analysejobs mit je einem Block in der Reihenfolge der Matrix (181, 155, 98, 130, 90, 30, 170, 224,
+144, 133, 140, 39, 76, 105, 139, 157, 218, 199, 80, 63, 128, 78, 231, 230), danach ein Berichtsjob. Die Kontrollblöcke 181, 155 und 98 werden im
+selben Job wiederholt. Der Probeblock 76 wird im Hauptlauf neu erhoben; Antworten aus der Probe werden nicht übernommen (§8).
+
+**Keine Änderung** an Budget oder Verfahren gegenüber §3 bis §8 und §10. Der Hauptlauf braucht ein eigenes Go.
