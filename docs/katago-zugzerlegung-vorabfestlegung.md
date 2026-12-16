@@ -1,0 +1,298 @@
+<!--
+Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+-->
+# Stufe D – Welche Teile der Zugbewertung halten KataGos Vorschläge zurück?
+
+Vorabfestlegung im Anschluss an die [Rangdiagnose, Stufe C §10](katago-rangdiagnose-vorabfestlegung.md#10-ergebnis-von-lauf-1).
+Gegenstand ist die historische KI auf `e40d82e`. Umsetzung und Messlauf
+in GitHub Actions brauchen jeweils eine eigene Freigabe. Das Spiel bleibt
+unverändert.
+
+## 1. Hauptfrage
+
+Bei 235 Entscheidungen lag KataGos Vorschlag K vor dem Endspielnetz auf
+Rang 33 oder weiter hinten und fehlte anschließend unter den 16 Kindern
+der Suche. Bei beiden Gegnern trug diese Gruppe mehr zur geschätzten
+Punktdifferenz bei als die Ränge 17–32.
+
+**Welcher Bestandteil der Bewertung erklärt im Mittel den größten Teil
+des Rückstands von K gegenüber dem Zug auf Rang 16 vor dem Netz?**
+
+Rang 16 markiert die ursprüngliche Auswahlgrenze. Der später gespielte
+Zug A kann weit davor liegen oder erst durch das Netz in die Auswahl
+kommen. Daher dienen K und der Zug auf Rang 16 als Hauptvergleich.
+Ergänzend prüfen wir, ob K nach Weglassen eines einzelnen Beitrags für
+alle Kandidaten tatsächlich unter die ersten 16 käme und dort nach der
+Netzauswahl bliebe.
+
+Der Abstand wird in **Bewertungseinheiten der KI** gemessen. KataGos
+Punktdifferenz Δ aus Stufe B vergleicht K mit A. Für den Zug auf Rang 16
+liegt keine systematische KataGo-Bewertung vor. Die Zerlegung verteilt
+deshalb keine verlorenen Spielpunkte auf einzelne Merkmale.
+
+## 2. Auswahl und Quellen
+
+Die beiden folgenden Dateien aus [Stufe C, Lauf 1](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/49537407061)
+sowie die beiden Dateien aus [Stufe C §2](katago-rangdiagnose-vorabfestlegung.md#2-feststehende-eingaben)
+mit den dort festgelegten SHA-256 verwenden. Alle Prüfsummen gelten für
+die Dateibytes vor dem Einlesen.
+
+| Datei aus Stufe C | SHA-256 |
+| --- | --- |
+| [faelle.csv](daten/katago-rangdiagnose/lauf1/faelle.csv) | `0455f601f855250f76114294cfae9b0dd85beeed1b0dff95dc57b94419cac639` |
+| [ergebnis.json](daten/katago-rangdiagnose/lauf1/ergebnis.json) | `6f25c6619d027a4e72b08f092825c99455ea8611db67fe83d377c5283f7cd8d8` |
+
+Vollständiger Schlüssel ist Block, Durchgang, Gegner, Partienummer und
+Halbzug. Die 480 Hauptentscheidungen und 60 Kontrollen mit Stufe B
+verbinden. Herkunft, Gültigkeit, Schlüssel und Auswahl nach
+[Stufe C §3](katago-rangdiagnose-vorabfestlegung.md#3-auswahl-und-rang)
+erneut prüfen. Für die Hauptfrage gilt genau `art=h`, `grund=außerhalb`,
+`r >= 33`. Der Rang zählt ab 1. Alle Vorzeichen von Δ bleiben enthalten.
+
+| Gegner | Alle Hauptentscheidungen | Hauptfrage ab 33 | Vergleich 17–32 |
+| --- | ---: | ---: | ---: |
+| GNU Go | 240 | 114 | 45 |
+| Fuego | 240 | 121 | 36 |
+
+Die 81 Fälle der letzten Spalte erfüllen dieselben Bedingungen bis auf
+den Rang. Sie dienen nur dem beschreibenden Vergleich. Kein Austausch
+von Stellungen, keine Auswahl nach Partieausgang oder Höhe von Δ.
+
+## 3. Historische Bewertung erfassen
+
+Die Archive enthalten die Reihenfolge der Züge, aber keine Einzelbeiträge.
+Deshalb die 96 Partien aus `kopf.auswahl` der 24 Hauptblöcke von Stufe B
+von Anfang an bis einschließlich Halbzug 200 nachspielen. Pro Partie ein
+frischer Prozess nach [Stufe B §3](katago-zugdiagnose-vorabfestlegung.md#3-historische-engine-und-nachspiel)
+mit unveränderten Prüfsummen für `index.html` und `gnugo-duell.js` auf
+`e40d82eb140099701d7fc4f275be275e06c374d6`. Grundlage ist das
+[bisherige Nachspiel](../auswertung/katago-zugdiagnose/replay.js).
+
+Die damaligen Einstellungen gelten einschließlich 120 Simulationen,
+ohne Vorgabe, Aufgabe aus und ohne externes Policy-Netz. Gegnerzüge
+aus dem Archiv übernehmen. Den Zufallsgenerator einmal je Partie mit
+dem archivierten Seed starten. Baum, letzter gesetzter Stein, Pässe,
+Ko, Historie und Netzgedächtnis wie in Stufe B fortführen. Für jeden
+KI-Zug Übereinstimmung mit dem Archiv verlangen. Keine neue Partie
+und keine Anfrage an KataGo, GNU Go oder Fuego.
+
+Die Messstellen nur in einer Kopie des historischen Codes einfügen.
+Jede Textstelle muss eindeutig sein. An allen 480 Entscheidungen für
+**jeden Zug der gefilterten Liste** vor der ersten Sortierung Index,
+ursprüngliche Position, Rohterme, Gewichte, bereits gezogene Zufallswerte
+und den tatsächlichen Gesamtscore S sichern. Die Erfassung dieser Terme
+auf den Aufruf aus `legal.map` für die KI begrenzen. Auch die
+[Passprüfung](https://github.com/Hazeberry/Go-html-Game-MoE/blob/e40d82eb140099701d7fc4f275be275e06c374d6/index.html#L5141-L5150)
+kann `evaluateMove` für die Gegenfarbe aufrufen. Diese Aufrufe dürfen
+keine Messwerte überschreiben. Unmittelbar vor und nach
+`endspielNetzWurzel` die Listen kopieren. Bei aktivem Netz außerdem die
+bereits berechneten Netzwahrscheinlichkeiten für diese Kandidaten
+kopieren. Die Beobachtung darf weder einen weiteren Zufallswert ziehen
+noch Bewertungsfunktionen erneut aufrufen oder die Rechenreihenfolge
+der Engine ändern. Zahl und Folge der Zufallsziehungen je KI-Zug
+müssen in der Kontrolle aus §8 übereinstimmen.
+
+## 4. Acht Bestandteile des Scores
+
+Maßgeblich sind [die historische Bewertung](https://github.com/Hazeberry/Go-html-Game-MoE/blob/e40d82eb140099701d7fc4f275be275e06c374d6/index.html#L3861-L3930)
+und [die Addition an der Wurzel](https://github.com/Hazeberry/Go-html-Game-MoE/blob/e40d82eb140099701d7fc4f275be275e06c374d6/index.html#L5024-L5030).
+An den Halbzügen 101–200 gilt `mc = Halbzug − 1`. Mit
+`endgameMoves = 80` und `phaseBlendWidth = 8` liefert die Phasenmischung
+hier durchgehend Gewicht 1 für den Endspielexperten. Das ist eine
+Eigenschaft der Implementierung, keine Aussage über die Brettlage.
+
+Für jeden Kandidaten x sei w sein tatsächliches `getCrisisWeight(x)`.
+Jeder Eintrag der Tabelle ist ein **bereits gewichteter** Beitrag Xⱼ(x).
+Rohwerte und Vorzeichen vor der Gewichtung separat ausgeben.
+
+| Bestandteil | Rechnung |
+| --- | --- |
+| Fläche | (1 − w) × `endAreaGain` × (eigener Flächengewinn + gegnerischer Flächenverlust) aus `evalEndgame` |
+| Endspieltaktik | (1 − w) × Summe aus Schlagbonus, eigener Atari-Strafe einschließlich Größenfaktor, Freiheitsdruck und gegnerischem Atari-Bonus, jeweils mit dem Vorzeichen im Code |
+| Gebiet nach Bouzy | (1 − w) × Summe aus dem begrenzten `endTieBreak` in `evalEndgame` und dem zusätzlichen Gebietsterm `gz` in `evaluateMove`. Beide separat sichern |
+| Krisentaktik | w × deterministischer Teil von `evalTsumego` nach `safetyMul`. Bei w = 0 beträgt der Beitrag null und der Experte wird nicht aufgerufen |
+| Lokales Muster | `mg` × Tabellenwert für den symmetriekanonischen 3×3-Schlüssel `m:` |
+| Abstand | `mg` × Tabellenwert `l:` zum historischen `_lastMoveIdx` |
+| Brettlinie | `mg` × Tabellenwert `z:` für die Linie, ab Linie 5 zusammengefasst |
+| Zufall | (1 − w) × Zufallsanteil aus `evalEndgame` plus w × Zufallsanteil aus `evalTsumego`. Der zweite Summand liegt außerhalb von `safetyMul` |
+
+Die Zufallsanteile enthalten bereits die Faktoren 0,5 im Endspiel und
+3 im Krisenexperten. Bei w = 0 entfällt auch die zweite Zufallsziehung.
+Für die Krise gilt w = max(eigene Karte, gegnerische Karte) / 100.
+
+Die Beiträge aus `evalTsumego` vor dem Sicherheitsfaktor zusätzlich nach
+Schlag, Angriff, Rettung, Freiheiten, Augen nach Deckelung, Nakade und
+Schwächung protokollieren. Die Kontaktzählung des historischen Codes
+beibehalten. Bei übersprungenem Experten die Rohwerte als fehlend
+kennzeichnen. Je Kandidat beide Krisenkartenwerte und w sichern.
+
+Die drei Musterschlüssel, Treffer und Tabellenwerte getrennt aufzeichnen.
+Ein fehlender Schlüssel trägt null bei. `mg = 200` gilt hier für beide
+Farben. Die Muster werden nach der Krisenmischung addiert. Nach einem
+Pass bleibt der historische Anker am letzten gesetzten Stein. Der
+separate `localityBonus` ist null. Das erlaubt weiterhin einen Beitrag
+des Abstands aus der Mustertabelle.
+
+An jedem Messpunkt die Annahmen prüfen. Dazu gehören die Phasengewichte,
+`gebietZug = 80`, `gebietFreiheit = 0`, `endTieBreak = 1`,
+`tsumegoSunkCost = 0` und inaktive Zusatzterme für Raum, Einfluss,
+Gegnerwert und Gegnergebiet. Weder `krisenKandidaten`, `leseRettung` noch
+eine Mischung mit externen Netzprioren dürfen den Score ändern. Ein unerwarteter
+früher Rückgabepfad oder zusätzlicher Scoreterm verletzt die Zerlegung.
+Keinen ungeklärten Rest dem Zufall zurechnen.
+
+## 5. Abstand zur Auswahlgrenze
+
+B ist der Zug auf Rang 16 der historischen Liste `vor` in derselben
+Stellung. Für jeden ausgewählten Fall berechnen wir
+
+- den Abstand G = S(B) − S(K),
+- je Bestandteil den Beitrag dⱼ = Xⱼ(B) − Xⱼ(K).
+
+Ein positiver Beitrag begünstigt B, ein negativer K. G muss mindestens
+null sein. Auch bei gleichem Score und unterschiedlichem Rang bleibt der
+Fall enthalten. Die Summe der acht dⱼ muss G ergeben. Wegen möglicher
+Gegenwirkungen keine Beträge bilden und nicht durch G teilen.
+
+**Hauptmaß je Gegner** ist die Summe der dⱼ der ausgewählten Fälle geteilt
+durch 240. Die übrigen Entscheidungen tragen null bei. So hat jeder der
+24 Blöcke dasselbe Gewicht. Das entspricht für alle acht Bestandteile
+demselben Skalierungsfaktor gegenüber dem Mittel der 114 bzw. 121 Fälle
+und ändert ihre Reihenfolge nicht.
+
+Im Bericht je Gegner auch den mittleren und medianen Abstand G innerhalb
+der Auswahl zeigen. Je Bestandteil Mittelwert bei B und bei K, Mittelwert
+und Median der Differenz, Zahl positiver, negativer und gleicher Beiträge
+sowie die Zahl der vertretenen Partien und Blöcke angeben. Auf diese Weise
+bleibt sichtbar, ob K einen Abzug erhält oder B einen Bonus. Für die
+Ränge 17–32 dieselbe Beschreibung separat, ohne weiteres Urteil.
+
+## 6. Was ändert sich an der Liste?
+
+Zusatzrechnung auf Kopien der gespeicherten Werte, je Bestandteil einzeln.
+Für jeden Kandidaten x derselben Wurzel `S(x) − Xⱼ(x)` berechnen. Alle
+anderen Beiträge einschließlich der ursprünglichen Krisengewichte bleiben
+fest. Absteigend mit der Reihenfolge **vor der ersten Sortierung** als
+Gleichstandsregel neu sortieren. Exakte Gleichstände zählen, keine
+Rundung oder Toleranz beim Sortieren. Diese Rechnung
+hält die Krisenkarten fest. Passentscheidung und Suche werden nicht
+erneut ausgeführt.
+
+Die [historische Netzregel](https://github.com/Hazeberry/Go-html-Game-MoE/blob/e40d82eb140099701d7fc4f275be275e06c374d6/index.html#L4936-L4954)
+mit denselben Wahrscheinlichkeiten auf die neue Liste anwenden. Die
+vier besten Netzpunkte erneut aus dieser Reihenfolge bestimmen, auch
+bei gleichen Wahrscheinlichkeiten. Bei inaktivem Netz bleibt die Liste
+unverändert. Ohne Abzug muss die Rechnung beide historischen Listen
+exakt wiedergeben.
+
+Je Gegner und Bestandteil für die Hauptauswahl ausgeben, um wie viele
+Plätze K im Median vor dem Netz steigt (alter minus neuer Rang), wie
+oft es steigt, gleich bleibt oder fällt und wie oft es vor bzw. nach dem
+Netz unter den ersten 16 steht. Die einzelnen Trefferzahlen dürfen sich
+überschneiden. Als Gegenprobe über **alle 240 Entscheidungen je Gegner**
+auch zählen, wie oft ein bislang enthaltenes K nach dem Netz herausfiele
+und wie oft ein bislang fehlendes K hineinkäme. Ungelistete Vorschläge
+bleiben unaufnehmbar. Die Gegenprobe schließt die Fälle K = A ein.
+
+Für neu aufgenommene K aus der Hauptauswahl das archivierte Δ mit
+Vorzeichen zusammenfassen (Anzahl, Mittelwert und Summe geteilt durch
+240). Für leere Gruppen entfällt der Mittelwert. Das beschreibt die
+erreichten Fälle. Weder der Ersatz des gespielten Zugs durch K noch
+ein Punktgewinn durch den Eingriff ist damit gemessen.
+
+## 7. Unsicherheit, Wiederholungen und Entscheidung
+
+Aus jedem der 24 vollständigen Blöcke je Gegner die acht Summen aus §5
+geteilt durch zehn bilden. Blöcke ohne ausgewählte Fälle bleiben mit
+null erhalten. Ihre Mittel über alle Blöcke müssen den Hauptmaßen
+entsprechen. Für den Vergleich aller Bestandteile die 28 paarweisen
+Differenzen innerhalb derselben Blöcke bilden.
+
+Eine gemeinsame Folge von 10 000 Stichproben zu je 24 ganzen Blöcken
+mit Zurücklegen verwenden. Reihenfolge aus Stufe B §2, Python
+`random.Random(11260001).choices` wie in [Stufe A](../auswertung/katago-gebiet/bericht.py).
+Beide Gegner und alle Größen bekommen jeweils dieselben Blockindizes.
+Für die Auswahl unter acht Bestandteilen verwenden wir ein gemeinsames
+deskriptives 95-%-Band.
+
+1. Pro Ziehung für jedes der acht Mittel und jede der 28 Differenzen
+   die Abweichung vom jeweiligen Originalwert berechnen.
+2. Das Maximum der absoluten Abweichungen über beide Gegner und alle
+   72 Größen dieser Ziehung speichern.
+3. Das 95-%-Quantil der 10 000 Maxima ist die gemeinsame Halbbreite.
+   Linear interpolieren an Position `0,95 × 9999` ab 0. Die Intervalle
+   sind Originalwert plus und minus diese Halbbreite.
+
+**Ersatzkontrolle.** In den Blöcken 181, 155 und 98 jeweils die zehn
+Entscheidungen pro Gegner durch die archivierten Wiederholungen ersetzen.
+Die historischen Spuren müssen gleich sein. Mit dem jeweiligen K der
+Wiederholung die Auswahl ab Rang 33 und alle Beiträge neu bestimmen.
+Ein- und Austritte sowie die neuen acht Mittel je Gegner ausweisen.
+Der Nenner bleibt 240. Keine doppelte Zählung und keine neuen
+KataGo-Anfragen.
+
+**Vorrang für die weitere Untersuchung** hat ein Bestandteil je Gegner
+nur, wenn sein Hauptmaß eindeutig das größte ist, die Untergrenzen für
+sein Mittel und seinen Vorsprung vor jedem der sieben anderen Bestandteile
+strikt positiv sind und er auch mit Ersatz allein vorn und positiv bleibt.
+Andernfalls bleibt die Priorität offen. Eine gemeinsame Priorität setzt
+denselben eindeutigen Befund bei beiden Gegnern voraus. Die Rechnung aus
+§6 ändert diese Rangentscheidung nicht. Zeigt sie trotz großem Abstand
+keine Aufnahme, ist das im Fazit ausdrücklich festzuhalten.
+
+Das Verfahren beschreibt diese nach Rang ausgewählten Archivfälle. Auch
+eine nützliche Heuristik kann hier große Abstände erzeugen. Gruppenbildung
+und Gewichtung beeinflussen die Zuordnung, insbesondere dämpft w zugleich
+Fläche, Endspieltaktik und Gebiet. Der Krisenbeitrag allein misst daher
+nicht die Wirkung des gesamten Krisenmechanismus. Aus dem Ergebnis folgen
+weder ein Programmfehler noch eine Änderung der Gewichte.
+
+## 8. Prüfung und Ausgabe
+
+- Prüfsummen, 24 Blöcke, 96 Partien, Zeitpunkte, Farben, Seeds und alle
+  Schlüssel gegen die Archive prüfen. Doppelte und fehlende Datensätze
+  mit Schlüssel melden. Die 60 Kontrollen ausschließlich für §7 nutzen.
+- Die Protokolle an allen 480 Stellen mit den Rohdaten aus Stufe B
+  vergleichen. Brett, legale Liste, Reihenfolge vor und nach dem Netz,
+  Netzstatus, Start- und Endstatistik und gespielter Zug müssen stimmen.
+  Ränge und Filterzugehörigkeit zusätzlich gegen die CSV aus Stufe C
+  prüfen. Das gilt auch bei Wiederholungen mit anderem K.
+- Je Wurzel genau eine Aufzeichnung je bewertetem Kandidaten. Originale
+  Rückgabewerte der Experten, Mischung, Muster und S gegen die aufgezeichneten
+  Einzelterme prüfen. G und die dⱼ sowohl fallweise als auch in den Summen
+  abgleichen. Nur endliche Zahlen. Für rechnerische Identitäten absolute
+  Toleranz 10⁻⁹ je Einzelwert und Mittel, 10⁻⁷ bei unnormierten Summen.
+  Listen, Anzahlen und Schlüssel exakt vergleichen. Die acht gewichteten
+  Beiträge aus den protokollierten Rohwerten im Berichtsjob unabhängig
+  nachrechnen. Die Abzugsrechnung verwendet die dort nachgerechneten
+  Beiträge und den originalen S in doppelter Genauigkeit. Entscheidungen und
+  Sortierung immer mit den ungerundeten Zahlen treffen.
+- Vor der Hauptauswertung Block 181 im selben Auftrag zusätzlich mit
+  dem bisherigen Nachspiel ohne Zerlegung kontrollieren. In beiden
+  Varianten denselben Generator verwenden und die Zufallsziehungen
+  mitzählen. Die Folge der Generatorausgaben je KI-Zug über SHA-256
+  der aneinandergereihten IEEE-754-Werte (64 Bit, Little Endian)
+  vergleichen. In getrennten Prozessen identische KI-Züge und
+  Wurzelprotokolle verlangen.
+  Der Block zählt einmal. Kein zusätzlicher Suchlauf für §6 oder §7.
+- Tests mit künstlichen Fällen für positive und negative Beiträge, gleiche
+  Scores, unterschiedliche Krisengewichte einschließlich 0 und 1,
+  Sicherheitsfaktor, fehlende Musterschlüssel, Passanker, Netzverdrängung,
+  neue Konkurrenz nach dem Abzug und beide Farben. Außerdem Kontrollwechsel
+  über Rang 32, leere Blöcke, gleiche Spitzenwerte, eine Untergrenze null,
+  geänderten Zufallsstrom und absichtlich beschädigte Summen prüfen.
+
+**Gültig** nur bei bestandenen Prüfungen. Bei einem Fehler **KEIN URTEIL**
+für den Lauf, mit Grund und betroffenem Schlüssel, soweit vorhanden.
+Diagnosedaten sichern und den Workflow rot beenden. Eine offene Priorität
+bei bestandenen Prüfungen ist ein gültiges Ergebnis.
+
+Vorgesehen ist ein manuell gestarteter Workflow auf `main` mit einem
+Nachspieljob je Block und einem Berichtsjob. Werkzeug-Commit, Messstand,
+Versionen, Lauf-ID, Versuch, Eingabeprüfsummen, komprimierte Messwerte
+aller Kandidaten, Falltabelle, Blockwerte, Kontrollen, `bericht.md` und
+`ergebnis.json` sichern. Ergebnisbranch
+`ergebnisse/katago-zugzerlegung-lauf<N>`, Verzeichnis
+`docs/daten/katago-zugzerlegung/lauf<N>/`, ab Versuch 2 jeweils mit dem
+Zusatz `-versuch<M>`. Keine Änderung an den Eingabearchiven.
