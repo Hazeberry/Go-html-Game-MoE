@@ -295,6 +295,15 @@ läuft je Stand in einem eigenen Prozess. Die Stellungen 105, 111, 125, 151 und 
 **Anpassung:** In `tests/netz-zugkontext.js` vergleichen drei Prüfungen das Protokoll jetzt ohne `s`, weil das Feld neu ist. Sonst
 ist dort nichts geändert.
 
+**Neuer Schlüssel in `PARAMS_DEFAULT`** (nachgezogen, nachdem die CI an `65ee1dd` rot war):
+- `ab-harness.js` lässt `netzTopSchutz` bei 0 aus der Kennung `params_hash`, wie schon `musterAnkerPass` und `resignKomi`.
+  Ausgeschaltet bleibt die Kennung damit die alter Rohdumps.
+- `tests/muster-anker-pass.js` (Rohdump bytegleich zum alten Stand) war deshalb rot und ist ohne Änderung am Test wieder grün.
+- `tests/resign-komi.js` und `tests/korrektur-gruppe1.js` nehmen `netzTopSchutz` mit Wert 0 aus dem Vergleich der Standardwerte
+  bzw. der nachgerechneten Kennung, wie dort `resignKomi`.
+- Danach läuft in `korrektur-gruppe1.js` auch der Referenztest gegen `ff34a94` wieder vollständig, statt übersprungen zu
+  werden.
+
 **Korrektur meiner Festlegung:** §4 und §5 nennen „s = 1, 2, 3“. Mit `endspielNetzTop` 4 ist s höchstens 2. Ein Schutzfall braucht
 f fehlende Netzpunkte und s geschützte unter den letzten f des Kopfs; beide zusammen sind höchstens `top`, also
 s ≤ min(f, 4 − f) ≤ 2. Der Bericht zählt `s` trotzdem ohne Obergrenze. Der Test prüft s = 3 bei `top` 6.

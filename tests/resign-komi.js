@@ -117,6 +117,8 @@ test('Ausgeschaltet: auf den geprüften Stellungen identisch zum Stand vor der �
   pruefeGleich(JSON.stringify(nachherAus.entscheidungen), JSON.stringify(vorher.entscheidungen), 'resignKomi 0: Typ und Text gleich dem Stand vor der Änderung');
   pruefeGleich(JSON.stringify(nachherStandard.entscheidungen), JSON.stringify(vorher.entscheidungen), 'Standard (ohne Angabe): ebenso');
   const ohne = {...nachherStandard.paramsDefault}; pruefe(ohne.resignKomi === 0, 'neuer Eintrag mit Wert 0'); delete ohne.resignKomi;
+  /* Spätere Schalter mit Standard 0 (netzTopSchutz, docs/netz-top-schutz-vorabfestlegung.md): ebenfalls Wert 0, sonst nichts */
+  pruefe(ohne.netzTopSchutz === 0, 'netzTopSchutz mit Wert 0'); delete ohne.netzTopSchutz;
   pruefeGleich(JSON.stringify(ohne), JSON.stringify(vorher.paramsDefault), 'PARAMS_DEFAULT sonst unverändert');
   pruefe(vorher.entscheidungen.every(e => e.typ === 'resign' || e.typ === 'pass'), 'die verglichenen Entscheidungen sind Aufgabe oder Pass');
 });
