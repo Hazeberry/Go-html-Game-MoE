@@ -369,3 +369,63 @@ Antwort reicht auch nicht für ein Urteil über die langfristige Sicherheit
 einer Gruppe. Der Befund gilt für diese historische KI, diese Archivfälle
 und dieses KataGo-Budget. Eine Änderung der Gewichte, ein Vergleich mit
 dem heutigen Browser und eine Spielstärkemessung sind eigene Fragen.
+
+## 10. Umsetzung
+
+Der [Workflow](../.github/workflows/katago-bouzy.yml) läuft manuell auf
+`main`. Die Vorgabe `zeitprobe` startet einen Analysejob. Der
+[Auswahlplan](../auswertung/katago-bouzy/plan.py) bestimmt dessen Block
+erst im Job anhand der geprüften Falltabelle. Bei `hauptlauf` bearbeitet
+jeder der 24 Analysejobs einen Block einschließlich der für ihn
+vorgesehenen Wiederholung. In beiden Modi folgt ein Berichtsjob.
+
+### Durchführung und Gegenprüfung
+
+- Die [historische Regelprüfung](../auswertung/katago-bouzy/karten.js)
+  lädt die geprüfte Engine aus dem Git-Verlauf. Sie setzt die Zugfolge
+  auf dem leeren Brett, führt Ko und Historie je Zweig getrennt fort
+  und berechnet die Karten. Die unabhängige Prüfung aus Stufe A spielt
+  die Folgen zusätzlich mit vollständigen Brettbelegungen nach.
+- Die [Messung](../auswertung/katago-bouzy/messung_e.py) prüft zunächst
+  S, B₁ und K₁. Erst mit beiden Antworten entstehen B₂ und K₂.
+  Der zweite Kartenaufruf muss die ersten drei Bilder reproduzieren.
+  Die Reihenfolge der Endantworten im Prozess ist beliebig, ihre IDs
+  legen die Zuordnung fest.
+- Der [Berichtsjob](../auswertung/katago-bouzy/lauf_e.py) rekonstruiert
+  aus den festen Eingaben und den Rohantworten die erwarteten Anfragen.
+  Er prüft die fünf Brettbelegungen und rechnet jede Einflusskarte
+  unabhängig in Python nach. Er startet keine weitere KataGo-Suche.
+  Wiederholungen müssen zum selben Job, Runner und Versuch wie ihr
+  Hauptdurchgang gehören. Bei einer Wiederholung nur gescheiterter Jobs
+  bleibt der jeweilige Versuch je Block ausgewiesen.
+- Für die Probe gelten auf Ubuntu 24.04 mit Node.js 22 vorläufig
+  120 Minuten je Analysejob, 20 Minuten je KataGo-Prozess, drei Minuten
+  je Kartenaufruf und 20 Minuten für den Berichtsjob. Die Hochrechnung
+  überträgt die mittlere Durchgangszeit des größten Blocks auf alle
+  geplanten Durchgänge. Einrichtung und Eingabeprüfung zählen einmal
+  je Analysejob. Wartezeiten, Checkout und Berichtsjob sind ausgenommen.
+
+### Ausgaben
+
+Beide Modi sichern `bericht.md`, `ergebnis.json` und die vorhandenen
+Blockdateien in `rohdaten.tar` vor der abschließenden Gültigkeitsprüfung.
+Die Rohdaten enthalten die vollständigen Zugfolgen in den Anfragen,
+die Antworten und die Karten. Der zusammenfassende Probenbericht
+beschränkt sich auf Gültigkeit, technischen Umfang und Zeitaufwand.
+
+Im gültigen Hauptlauf enthält die [Ausgabe](../auswertung/katago-bouzy/bericht_e.py)
+zusätzlich `faelle.csv` mit einem Eintrag je Fall und Durchgang sowie
+`beispiele.md` mit den Brettern und Karten aus §5. In der CSV kennzeichnet
+`art=h` die Erstwerte und `art=w` die Wiederholungen. Der dreistellige
+`code` gibt die drei Bedingungen aus §5 in der dortigen Reihenfolge an.
+Nur in H zählt `111` als Treffer. Das JSON enthält die vollständige
+[Statistik](../auswertung/katago-bouzy/statistik_e.py) einschließlich
+Blockzahlen und [Feldaufteilung](../auswertung/katago-bouzy/felder.py).
+Bei den Feldmaßen bezeichnet `leer` die Schnittmenge der leeren Punkte
+auf allen fünf Brettern. Ein leerer Nenner ergibt `null` im JSON und
+einen Strich im Bericht.
+
+Die [Tests](../auswertung/katago-bouzy/test_e.py) laufen über
+`node tests/katago-bouzy.js` mit konstruierten Stellungen, künstlichen
+Eingaben und simulierten Antworten. Der Abgleich mit den echten
+Archivstellungen und dem KataGo-Prozess steht für die Zeitprobe aus.
