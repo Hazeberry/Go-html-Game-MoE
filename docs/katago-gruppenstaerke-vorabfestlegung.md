@@ -172,3 +172,58 @@ Endpunkte und Schwellen sind unverändert. Der neue Lauf braucht ein eigenes Go.
 
 Zu jedem Punkt gibt es einen Test, der am vorherigen Werkzeug anschlägt. Hauptmaß, Test und Schwellen (§3 bis §6) bleiben unverändert.
 
+
+## 12. Ergebnis (16.12.2026)
+
+[Lauf 49901393140](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/49901393140), 21:48 bis 21:49 MEZ, auf `main` `d7372be` (nach #529).
+**Gültig.** Alle Prüfungen aus §6 und §11 bestanden. Rohdaten: `docs/daten/katago-gruppenstaerke/lauf2/` (`bericht.md`, `ergebnis.json`,
+`faelle.csv`). SHA-256 der Eingaben aus Stufe E: `ergebnis.json` da127538…, `faelle.csv` 715cef99…, `rohdaten.tar` 4531771f… (vollständig in
+`ergebnis.json`).
+
+**Primär (§4), exakter Vorzeichentest auf Partieebene:**
+
+| Gegner | Partien | P > 0 | P < 0 | P = 0 (außerhalb) | p | Anteil P > 0 [Clopper-Pearson 95 %] | Lesart |
+|---|---|---|---|---|---|---|---|
+| GNU Go | 43 | 6 | 7 | 30 | 1,000 | 0,462 [0,192; 0,749] | kein nachgewiesener Unterschied |
+| Fuego | 44 | 9 | 14 | 21 | 0,405 | 0,391 [0,197; 0,615] | kein nachgewiesener Unterschied |
+
+Mit Ersatz durch die Wiederholungen bleiben alle Zahlen und beide Lesarten gleich. **Gemeinsame Aussage:** Bei beiden Gegnern gibt es keinen
+nachgewiesenen Unterschied. Dass K schwache eigene Ketten häufiger stärkt als B, ist mit diesem Maß nicht nachgewiesen. Das Gegenteil ist es ebenso wenig.
+
+**Beschreibend (§5), ohne Urteil:**
+
+| Größe | GNU Go | Fuego |
+|---|---|---|
+| Entscheidungen mit / ohne schwache Kette | 114 / 0 | 121 / 0 |
+| D > 0 / = 0 / < 0 | 10 / 94 / 10 | 15 / 89 / 17 |
+| Mittel D [Blockband] · Median | −0,044 [−0,144; 0,058] · 0 | −0,041 [−0,220; 0,143] · 0 |
+| D₁ vor der Antwort > 0 / = 0 / < 0 | 0 / 109 / 5 | 4 / 106 / 11 |
+| Geschlagene Steine schwacher Ketten B2 / K2 | 6 / 6 | 3 / 4 |
+| Entscheidungen mit Atari einer schwachen Kette B2 / K2 | 87 / 88 | 102 / 101 |
+| Zug grenzt an schwache Kette B / K | 7 (6,1 %) / 0 | 11 (9,1 %) / 4 (3,3 %) |
+| Schwelle 3: P > 0 / P < 0 / p | 10 / 11 / 1,000 | 14 / 17 / 0,720 |
+| Spearman D gegen P₁ | −0,166 | −0,031 |
+| KataGo-Besitz K − B, Steine schwacher Ketten | 0,087 [0,022; 0,178] | 0,036 [0,007; 0,066] |
+| KataGo-Besitz K − B, Steine übriger Ketten | 0,045 [0,023; 0,065] | 0,057 [0,041; 0,075] |
+| KataGo-Besitz K − B, leere eigene Felder | 0,012 [0,004; 0,020] | 0,029 [0,010; 0,049] |
+| KataGo-Besitz K − B, schwach minus übrig | 0,043 [−0,020; 0,123] | −0,022 [−0,047; 0,004] |
+| KI Schwarz: P > 0 / P < 0 / p | 3 / 5 / 0,727 | 1 / 8 / 0,039 |
+| KI Weiß: P > 0 / P < 0 / p | 3 / 2 / 1,000 | 8 / 6 / 0,791 |
+
+**Einordnung:**
+- **Gemessen:**
+  - In allen 235 Entscheidungen hat die KI mindestens eine schwache Kette.
+  - Nach der Antwort steht in fast allen Entscheidungen eine schwache Kette im Atari, in beiden Zweigen gleich oft.
+  - D ist in 183 der 235 Entscheidungen 0.
+  - K grenzt seltener an eine schwache Kette als B (GNU Go 0 gegen 7, Fuego 4 gegen 11).
+- **Hypothese, nicht gemessen:** Auf diesen Endspielbrettern stehen fast immer tote oder aufgegebene Reste, die weder B noch K bespielt. Damit verdünnt
+  das Freiheitenmaß den Unterschied zwischen B und K. Ein Maß, das nur lebensfähige oder umkämpfte Ketten zählt, wäre schärfer, bräuchte aber
+  eine eigene Vorabfestlegung und wäre nach diesem Ergebnis nicht mehr unabhängig.
+- **Untergruppe Fuego, KI als Schwarz:** 1 gegen 8, p = 0,039. Das ist eine von vier Farb-Untergruppen und ohne Korrektur für Mehrfachtests; sie ist
+  kein Urteil, allenfalls ein Hinweis für eine eigene Prüfung.
+- **KataGos Besitz (zirkulär):** Nach KataGos eigener Bewertung verbessert K die Lage auf allen Feldarten. „Schwach minus übrig“ schließt bei beiden
+  Gegnern 0 ein. Auch nach KataGo zeichnet sich K also nicht durch besonderen Schutz schwacher Ketten aus.
+- Wie in §8 gilt: keine Aussage über `gebietZug`, über Spielstärke oder darüber, warum K in Stufe E besser bewertet wurde.
+
+*Kosmetik im Bericht:* Der Median erscheint einmal als „0,000“ und einmal als „0“ (Gleitkommazahl gegen Ganzzahl). Das ändert keinen Wert;
+das Werkzeug bleibt dafür unverändert.
