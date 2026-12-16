@@ -1,0 +1,127 @@
+# Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+name: KataGo Stufe E Gebiet nach Bouzy
+on:
+  workflow_dispatch:
+    inputs:
+      auftrag:
+        type: choice
+        description: Nur nach eigener Freigabe je Auftrag
+        required: true
+        default: zeitprobe
+        options: [zeitprobe, hauptlauf]
+permissions:
+  contents: read
+env:
+  MODUS: ${{ inputs.auftrag }}
+  KATAGO_URL: https://github.com/lightvector/KataGo/releases/download/v1.18.1/katago-v1.18.1-eigenavx2-linux-x64.zip
+  KATAGO_ZIP_SHA: 33e79780dbe3bf6ee859e16f64952cdfc90f7210c8f71ad978ffcba85ad20d79
+  KATAGO_SHA: 05c3450274bb8008e57e3011a7c80eb6e370ea395d29ab49c400bda9473766b1
+  LIZENZ_URL: https://katagotraining.org/network_license/
+  NETZ_DATEI: 'kata1-b18c384nbt-s9996604416-d4316597426.bin.gz'
+  NETZ_URL: 'https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-b18c384nbt-s9996604416-d4316597426.bin.gz'
+  NETZ_SHA: '9d7a6afed8ff5b74894727e156f04f0cd36060a24824892008fbb6e0cba51f1d'
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  analyse:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        paar: ${{ fromJSON(inputs.auftrag == 'zeitprobe' && '["probe"]' || '[181,155,98,130,90,30,170,224,144,133,140,39,76,105,139,157,218,199,80,63,128,78,231,230]') }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: lscpu && python3 --version
+      - name: KataGo und Netz einrichten
+        id: einrichten
+        run: |
+          start=$(date +%s)
+          bash auswertung/zaehlung-katago/einrichten.sh
+          echo "EINRICHTUNG=$(( $(date +%s) - start ))" >> "$GITHUB_ENV"
+      - run: python3 -u auswertung/katago-bouzy/lauf_e.py block ${{ matrix.paar }}
+      - name: Fehlende Blockdiagnose bei frühem Abbruch ergänzen
+        if: ${{ failure() && !cancelled() }}
+        env:
+          TEIL: ${{ matrix.paar }}
+          SETUP: ${{ steps.einrichten.outcome }}
+        run: |
+          mkdir -p roh
+          if ! compgen -G 'roh/*.json.gz' > /dev/null; then
+            python3 - <<'PY'
+          import gzip, json, os
+          teil = os.environ['TEIL']
+          phase = 'Eingaben oder Prozessstart' if os.environ['SETUP'] == 'success' else 'Einrichtung'
+          with gzip.open(f'roh/fehler-{teil}.json.gz', 'wt') as f:
+              json.dump(dict(fehler=f'{phase} fehlgeschlagen, Auftrag {teil}, siehe Jobprotokoll'), f)
+          PY
+          fi
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: bouzy-roh-${{ matrix.paar }}
+          path: roh/*.json.gz
+          if-no-files-found: error
+          overwrite: true
+          compression-level: 0
+
+  bericht:
+    needs: analyse
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        id: download
+        continue-on-error: true
+        with:
+          pattern: bouzy-roh-*
+          path: roh
+          merge-multiple: true
+      - name: Vollständigkeit und Bericht
+        id: bericht
+        env:
+          ANALYSE: ${{ needs.analyse.result }}
+          DOWNLOAD: ${{ steps.download.outcome }}
+        run: |
+          mkdir -p roh ergebnisse
+          status=0
+          python3 auswertung/katago-bouzy/lauf_e.py bericht || status=$?
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          cat ergebnisse/bericht.md >> "$GITHUB_STEP_SUMMARY"
+          tar -cf ergebnisse/rohdaten.tar roh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bouzy-bericht
+          path: ergebnisse/
+          overwrite: true
+      - name: Ergebnisbranch sichern
+        if: ${{ !cancelled() && steps.bericht.outcome == 'success' }}
+        run: |
+          nummer="lauf${GITHUB_RUN_NUMBER}"
+          if [ "$GITHUB_RUN_ATTEMPT" != 1 ]; then nummer="$nummer-versuch$GITHUB_RUN_ATTEMPT"; fi
+          ziel="docs/daten/katago-bouzy/$nummer"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "ergebnisse/katago-bouzy-$nummer"
+          mkdir -p "$ziel"
+          cp -r ergebnisse/. "$ziel/"
+          git add -f "$ziel"
+          git commit -m "KataGo-Bouzy $MODUS $nummer, Actions $GITHUB_RUN_ID"
+          git push origin HEAD
+      - name: Gültigkeit
+        if: ${{ !cancelled() && steps.bericht.outputs.status != '0' }}
+        run: |
+          echo "::error::KEIN URTEIL – Grund siehe bericht.md"
+          exit 1
