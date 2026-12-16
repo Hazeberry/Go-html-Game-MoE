@@ -146,3 +146,29 @@ nicht an den echten Entscheidungen.
   - ein gebauter Regelverstoß und eine falsche Anzahl, die beide den Lauf ungültig machen
 
 **Nicht geschehen:** die Archivrechnung. Sie braucht ein eigenes Go.
+
+## 11. Nachtrag: ungültiger erster Lauf und Korrektur (16.12.2026)
+
+[Lauf 49893490338](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/49893490338) (21:10 MEZ, auf `b2b2887`) endete wie in §6 vorgesehen
+mit **KEIN URTEIL** und rot. Grund: `181-h g362-107 B1: Zug ['B', 'K4'] passt nicht zu faelle.csv (K4, S)`. Der Fehler lag im Werkzeug, nicht in
+den Daten: KataGos Anfragen schreiben die Farbe als `B`/`W`, `faelle.csv` als `S`/`W`, und die Zugprüfung verglich beide direkt. Bei Weiß stimmte
+das zufällig überein. Die Tests fanden es nicht, weil das künstliche Archiv denselben Fehler enthielt. Der Lauf hat keine Ergebnisse erzeugt; sein
+Bericht liegt auf dem Ergebnisbranch `ergebnisse/katago-gruppenstaerke-lauf1`.
+
+**Korrektur:** Die Zugprüfung vergleicht mit `B` bzw. `W` aus der KI-Farbe. Das künstliche Archiv schreibt die Züge jetzt wie KataGo. Ein neuer Test
+mit KI als Schwarz und als Weiß schlägt am alten Werkzeug an. Ein lokaler Trockenlauf nur der Gültigkeitsprüfungen (Eingaben, Zugprüfung,
+Regelprüfung der fünf Bretter) auf den Archivdaten ergab 263 von 263 Fällen ohne Befund; Ergebnisgrößen wurden dabei nicht ausgegeben. Definitionen,
+Endpunkte und Schwellen sind unverändert. Der neue Lauf braucht ein eigenes Go.
+
+**Weitere Korrekturen aus einer Durchsicht (Bughunt), vor dem neuen Lauf:**
+1. *Abbruch ohne Bericht.* `main()` fing nur Gültigkeitsverstöße ab. Jeder andere Fehler (Format, fehlender Schlüssel) beendete das Werkzeug
+   ohne `bericht.md`, und der Workflow scheiterte ohne Grund am `cat` bzw. am Artefakt. Jetzt wird jeder Abbruch zu **KEIN URTEIL** mit dem Grund
+   „Werkzeugfehler …“ im Bericht; der Traceback steht im Log. Das folgt der Gültigkeitsregel: ungültig heißt kein Urteil mit Grund, und der Lauf wird rot.
+2. *Herkunft je Block.* Geprüft war nur `ergebnis.json` auf Lauf 49767529483. Jetzt muss auch jeder Block im Rohdatenarchiv `kopf.lauf = 49767529483`
+   tragen, und jeder in `faelle.csv` genannte Block muss im Archiv vorhanden sein. Beides ist eine zusätzliche Gültigkeitsprüfung, kein neues Maß.
+   (Ein Blick auf die Blockköpfe, ohne Rechnung: alle 27 Blöcke tragen diesen Lauf.)
+3. *Blockband.* Die Grenzen 2,5 % und 97,5 % werden jetzt linear interpoliert wie `np.quantile` in Stufe F, statt den nächsten Rang zu nehmen.
+   Bei 10 000 Ziehungen ist der Unterschied verschwindend; das Band ist beschreibend und geht nicht ins Urteil ein.
+
+Zu jedem Punkt gibt es einen Test, der am vorherigen Werkzeug anschlägt. Hauptmaß, Test und Schwellen (§3 bis §6) bleiben unverändert.
+

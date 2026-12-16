@@ -79,6 +79,14 @@ class Statistik(unittest.TestCase):
         self.assertEqual(c["oben"], 1.0)
         self.assertAlmostEqual(c["unten"], 0.025 ** (1 / 9), places=6)
 
+    def test_quantil_linear_wie_numpy(self):
+        # Bughunt Stufe G, Befund 4: Werte von np.quantile (Standard 'linear'), von Hand nachgerechnet
+        s = [0.0, 1.0, 2.0, 3.0, 4.0]
+        self.assertAlmostEqual(G.quantil(s, 0.025), 0.1)
+        self.assertAlmostEqual(G.quantil(s, 0.975), 3.9)
+        self.assertEqual((G.quantil(s, 0.0), G.quantil(s, 1.0), G.quantil([7.0], 0.975)), (0.0, 4.0, 7.0))
+        self.assertAlmostEqual(G.quantil([1.0, 10.0], 0.5), 5.5)
+
     def test_partietest_null_ausserhalb(self):
         f = lambda partie, d, n=1: {"partie": partie, "D": d, "nSchwach": n}
         faelle = [f("g1", 1), f("g2", 2), f("g3", 1), f("g3", -1), f("g4", -1), f("g5", 5, 0)]
@@ -90,8 +98,9 @@ class Statistik(unittest.TestCase):
 
 
 # ── künstliches Archiv ────────────────────────────────────────────────────
-def baue_archiv(faelle, kaputt=False):
-    """faelle: Liste (block, art, ort, partie, farbe, S, B, K, aB, aK). Liefert lies_fn wie G.lies."""
+def baue_archiv(faelle, kaputt=False, lauf=None, ohne=()):
+    """faelle: Liste (block, art, ort, partie, farbe, S, B, K, aB, aK). Liefert lies_fn wie G.lies.
+    lauf: abweichender kopf.lauf im ersten Block; ohne: Blockschlüssel, die im Archiv fehlen."""
     zeilen, bloecke = [], {}
     for blk, art, ort, partie, farbe, S, B, K, aB, aK in faelle:
         ki = {"S": 1, "W": 2}[farbe]
@@ -102,7 +111,7 @@ def baue_archiv(faelle, kaputt=False):
             B2[i(18, 18)] = 3 - ki                      # gebaute Abweichung
         t = 3
         vor = [["B", "A1"], ["W", "B1"]]
-        zug = lambda z: [farbe, gtp(z)]
+        zug = lambda z: ["B" if ki == 1 else "W", gtp(z)]   # wie KataGo: B/W, nicht S/W
         antw = lambda z: ["B" if ki == 2 else "W", gtp(z)]
         key = f"{blk}-{art}"
         d = bloecke.setdefault(key, {"key": key, "kopf": {"lauf": G.LAUF}, "karten": {}, "gruppen": {r: {"fragen": {}, "roh": []} for r in ("B1", "K1", "B2", "K2")}})
@@ -113,9 +122,13 @@ def baue_archiv(faelle, kaputt=False):
             d["gruppen"][r]["fragen"][fid] = {"id": fid, "moves": moves}
             d["gruppen"][r]["roh"].append({"id": fid, "ownership": [0.5 if r == "K2" else 0.0] * 361, "rootInfo": {"scoreLead": 0}})
         zeilen.append({"block": blk, "ort": ort, "g": partie[0], "nr": partie[1:], "t": t, "farbe": farbe, "A": gtp(B), "B": gtp(B), "K": gtp(K), "art": art, "P1": "1.5"})
+    if lauf is not None:
+        next(iter(bloecke.values()))["kopf"]["lauf"] = lauf
     puffer = io.BytesIO()
     with tarfile.open(fileobj=puffer, mode="w") as tar:
         for key, d in bloecke.items():
+            if key in ohne:
+                continue
             inhalt = gzip.compress(json.dumps(d).encode())
             info = tarfile.TarInfo(f"roh/{key}.json.gz")
             info.size = len(inhalt)
@@ -172,6 +185,46 @@ class Archiv(unittest.TestCase):
         faelle = [eckfall("1", "h", n) for n in range(1, 4)] + [eckfall("1", "w", 1)]
         with self.assertRaises(G.Ungueltig):
             G.auswerten(*G.lade(baue_archiv(faelle)))
+
+    def test_farbe_der_kataGo_zuege(self):
+        # Lauf 49893490338: KataGo schreibt B/W, faelle.csv S/W; die Prüfung darf beide nicht direkt vergleichen
+        S = [0] * 361
+        S[i(0, 0)] = 1
+        weiss = ("1", "h", "g7-100", "g7", "W", [2 if v == 1 else v for v in S], i(15, 15), i(1, 0), i(0, 1), i(15, 3))
+        faelle = [eckfall("1", "h", n) for n in range(1, 6)] + [weiss, eckfall("1", "w", 1)]
+        aus, _ = G.auswerten(*G.lade(baue_archiv(faelle)))
+        self.assertEqual(aus["gegner"]["g"]["faelle"], 6, "Schwarz und Weiß bestehen die Zugprüfung")
+
+    def test_block_aus_anderem_lauf_ist_ungueltig(self):
+        faelle = [eckfall("1", "h", n) for n in range(1, 7)] + [eckfall("1", "w", 1)]
+        with self.assertRaisesRegex(G.Ungueltig, "stammt aus Lauf 123"):
+            G.lade(baue_archiv(faelle, lauf="123"))
+
+    def test_fehlender_block_ist_ungueltig(self):
+        faelle = [eckfall("1", "h", n) for n in range(1, 7)] + [eckfall("1", "w", 1)]
+        with self.assertRaisesRegex(G.Ungueltig, "Block fehlt im Archiv: 1-w"):
+            G.auswerten(*G.lade(baue_archiv(faelle, ohne=("1-w",))))
+
+    def test_main_gueltig_und_ungueltig(self):
+        faelle = [eckfall("1", "h", n, "g") for n in (1, 2, 3)] + [eckfall("2", "h", n, "f") for n in (4, 5, 6)] + [eckfall("1", "w", 1, "g")]
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(G.main(["x", d], baue_archiv(faelle)), 0)
+            self.assertTrue(json.loads((Path(d) / "ergebnis.json").read_text())["gueltig"])
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(G.main(["x", d], baue_archiv(faelle, kaputt=True)), 1)
+            self.assertIn("KEIN URTEIL", (Path(d) / "bericht.md").read_text(encoding="utf-8"))
+
+    def test_werkzeugfehler_wird_kein_urteil_mit_bericht(self):
+        # Bughunt Stufe G, Befund 2: ein anderer Fehler als Ungueltig darf bericht.md nicht verhindern
+        def kaputt(name):
+            return b"{kein json" if name == "ergebnis.json" else b""
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(G.main(["x", d], kaputt), 1)
+            text = (Path(d) / "bericht.md").read_text(encoding="utf-8")
+            self.assertIn("KEIN URTEIL", text)
+            self.assertIn("Werkzeugfehler JSONDecodeError", text)
+            e = json.loads((Path(d) / "ergebnis.json").read_text())
+            self.assertFalse(e["gueltig"])
 
     def test_kein_urteil_im_bericht(self):
         self.assertIn("KEIN URTEIL", G.bericht({}, "Brett B2 folgt nicht den Regeln"))
