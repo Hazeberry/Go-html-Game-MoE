@@ -375,3 +375,90 @@ Die [Tests](../auswertung/katago-zugzerlegung/test_d.py) laufen über
 und eine konstruierte Einzelstellung mit der historischen Engine.
 Der vollständige Abgleich mit den 96 archivierten Partien steht bis zum
 gesondert freigegebenen Messlauf aus.
+
+## 10. Ergebnis von Lauf 1
+
+**Gegen Fuego hat die Gebietsbewertung nach Bouzy Vorrang für die
+weitere Untersuchung. Gegen GNU Go und damit für beide Gegner gemeinsam
+bleibt die Priorität offen.** Der Gebietsterm lieferte bei beiden Gegnern
+im Mittel den größten Beitrag zum Bewertungsabstand zwischen Rang 16
+und KataGos Vorschlag. Ohne diesen Term kämen nach der Netzauswahl
+9 der 235 Vorschläge ab Rang 33 unter die ersten 16.
+
+[Actions-Lauf 49738074111](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/49738074111)
+· [Bericht](daten/katago-zugzerlegung/lauf1/bericht.md)
+· [Ergebnis-JSON](daten/katago-zugzerlegung/lauf1/ergebnis.json)
+· [Falltabelle](daten/katago-zugzerlegung/lauf1/faelle.csv)
+· [Rohdaten](daten/katago-zugzerlegung/lauf1/rohdaten.tar)
+
+Der Lauf auf `d5fefa8` ist **gültig** (Versuch 1). Die 24 Nachspieljobs
+und der Berichtsjob waren erfolgreich. Grundlage sind 480 Entscheidungen
+aus 96 Archivpartien der historischen KI auf `e40d82e` mit 120 Simulationen
+ohne Vorgabe. Die Prüfungen aus §8 bestanden, einschließlich des Vergleichs
+der Zufallsfolgen und Wurzelprotokolle in Block 181. Die 60 Wiederholungen
+dienten der Ersatzkontrolle.
+
+### Wie groß war der Beitrag des Gebiets?
+
+B ist der Zug auf Rang 16 vor dem Netz, K der Vorschlag von KataGo.
+Die Tabelle zeigt Mittelwerte **innerhalb der Auswahl ab Rang 33**
+in Bewertungseinheiten der KI. Ein positiver Beitrag begünstigt B.
+
+| Gegner | Fälle | Gesamtabstand B − K | Gebiet bei B | Gebiet bei K | Differenz Gebiet | Differenz lokales Muster |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| GNU Go | 114 | 749,42 | 664,93 | 208,55 | 456,38 | 179,79 |
+| Fuego | 121 | 708,53 | 802,78 | 238,82 | 563,96 | 41,94 |
+
+Bei beiden Gegnern erhielt auch K im Mittel einen positiven Gebietsbeitrag.
+B erhielt im Mittel einen größeren Bonus. Im Einzelfall fiel der Vergleich
+auch anders aus. Gegen GNU Go begünstigte das Gebiet in 65 Fällen B und
+in 25 Fällen K, bei 24 Gleichständen. Gegen Fuego waren es 90, 25 und 6.
+Der Gebietsterm umfasst `endTieBreak` und `gz` nach der Gewichtung aus §4.
+Die Rohfläche ist ein eigener Bestandteil.
+
+### Entscheidung nach §7
+
+Das Hauptmaß teilt die Summe der Beiträge ab Rang 33 durch **alle 240
+Entscheidungen je Gegner**. Die übrigen Entscheidungen tragen null bei.
+Die gemeinsamen deskriptiven 95-%-Bänder beruhen auf 10 000 Ziehungen
+ganzer Blöcke über beide Gegner und alle 72 Größen.
+
+| Gegner | Hauptmaß Gebiet [95-%-Band] | Zweitgrößter Beitrag | 95-%-Band für Gebiet minus diesen Beitrag | Hauptmaß Gebiet mit Ersatz |
+| --- | ---: | --- | ---: | ---: |
+| GNU Go | 216,78 [66,41 bis 367,15] | Lokales Muster (85,40) | [−18,99 bis 281,75] | 221,12 |
+| Fuego | 284,33 [133,96 bis 434,69] | Abstand zum letzten Stein (44,59) | [89,37 bis 390,11] | 285,66 |
+
+Gegen GNU Go schließt das Band für den Vorsprung vor dem lokalen Muster
+null ein. Gegen Fuego liegen die Untergrenzen für den Vorsprung vor allen
+sieben anderen Beiträgen über null. Beim Ersatz der jeweils 30 Entscheidungen
+aus den drei Kontrollblöcken blieb Gebiet bei beiden Gegnern allein vorn.
+Gegen GNU Go kam ein Fall hinzu (115), gegen Fuego entfiel einer (120).
+
+### Welche Vorschläge erreichen die Suche?
+
+Die ersten drei Zahlenspalten beziehen sich auf die 114 bzw. 121 Fälle
+ab Rang 33. Die letzten beiden zählen über alle 240 Entscheidungen je
+Gegner, wie oft K nach dem Netz gegenüber der historischen Auswahl neu
+aufgenommen würde oder herausfiele.
+
+| Gegner | Weggelassen | Ranggewinn im Median | Top 16 vor Netz | Top 16 nach Netz | Neu aufgenommen | Herausgefallen |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| GNU Go | Gebiet | +6 | 4 | 3 | 19 | 14 |
+| Fuego | Gebiet | +13 | 7 | 6 | 25 | 4 |
+| GNU Go | Lokales Muster | −4 | 5 | 4 | 12 | 15 |
+| Fuego | Lokales Muster | −5 | 0 | 0 | 3 | 21 |
+
+Bei den sechs übrigen Varianten erreichte kein Vorschlag ab Rang 33
+die ersten 16 nach dem Netz. Ohne den Abstandsterm etwa stieg K im
+Median bei beiden Gegnern um vier Plätze. Das reichte in keinem der
+ausgewählten Fälle für die Aufnahme. Die Kontrollsumme aus allen acht
+Beiträgen reproduzierte in allen 480 Entscheidungen die Reihenfolge
+vor dem Netz, den Rang von K, soweit vorhanden, und die Aufnahme nach
+dem Netz.
+
+Die Rechnung sortiert alle Kandidaten derselben Stellung neu. Sie zeigt,
+welche Vorschläge für die Suche verfügbar wären. Wie oft die Suche diese
+Züge wählen würde, wie viele Spielpunkte sie erzielten und ob ein
+geringeres Gebietsgewicht die KI stärkte, bleibt offen. Der Vergleich
+mit Rang 16 liefert auch kein Urteil darüber, welcher der beiden Züge
+auf dem Brett besser ist.
