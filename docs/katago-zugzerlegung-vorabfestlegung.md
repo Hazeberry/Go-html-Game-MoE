@@ -170,21 +170,45 @@ Ränge 17–32 dieselbe Beschreibung separat, ohne weiteres Urteil.
 
 ## 6. Was ändert sich an der Liste?
 
-Zusatzrechnung auf Kopien der gespeicherten Werte, je Bestandteil einzeln.
-Für jeden Kandidaten x derselben Wurzel `S(x) − Xⱼ(x)` berechnen. Alle
-anderen Beiträge einschließlich der ursprünglichen Krisengewichte bleiben
-fest. Absteigend mit der Reihenfolge **vor der ersten Sortierung** als
-Gleichstandsregel neu sortieren. Exakte Gleichstände zählen, keine
-Rundung oder Toleranz beim Sortieren. Diese Rechnung
-hält die Krisenkarten fest. Passentscheidung und Suche werden nicht
-erneut ausgeführt.
+Für jeden der acht Bestandteile j eine eigene Variante auf Kopien der
+Messwerte bilden. Für **alle Kandidaten derselben Wurzel** den Beitrag j
+überspringen und die übrigen sieben gewichteten Beiträge aus §4 addieren.
+Mit +0 beginnen und die Tabellenreihenfolge einhalten, von Fläche bis
+Zufall. Jede Addition einzeln von links nach rechts in IEEE 754
+binary64 mit Rundung zur nächsten darstellbaren Zahl, bei gleichem
+Abstand zur geraden Mantisse. Keine Umgruppierung oder Zwischenspeicherung
+als gerundeter Berichtswert.
+
+Der ursprüngliche Score S darf in diese Summe nicht eingehen. Bei der
+Subtraktion eines Beitrags von S können Rundungsreste des ausgelassenen
+Terms die Reihenfolge bestimmen. Kandidaten mit identischen verbleibenden
+Beiträgen müssen denselben reduzierten Score erhalten.
+
+Absteigend nach dem reduzierten Score sortieren. Bei exakt gleichem Wert
+entscheidet die Position **vor der ersten Sortierung**. Keine Toleranz
+beim Sortieren. Die übrigen Beiträge und Krisengewichte bleiben fest.
+Passentscheidung und Suche werden nicht erneut ausgeführt.
 
 Die [historische Netzregel](https://github.com/Hazeberry/Go-html-Game-MoE/blob/e40d82eb140099701d7fc4f275be275e06c374d6/index.html#L4936-L4954)
 mit denselben Wahrscheinlichkeiten auf die neue Liste anwenden. Die
 vier besten Netzpunkte erneut aus dieser Reihenfolge bestimmen, auch
 bei gleichen Wahrscheinlichkeiten. Bei inaktivem Netz bleibt die Liste
-unverändert. Ohne Abzug muss die Rechnung beide historischen Listen
-exakt wiedergeben.
+unverändert.
+
+Zwei Kontrollen trennen die historische Sortierung von der neuen
+Summenbildung.
+
+1. Mit dem aufgezeichneten Originalscore S müssen beide historischen
+   Listen exakt reproduziert werden. Dies bleibt der Bezug für die
+   Rangänderungen und Aufnahmen.
+2. Zusätzlich alle acht Beiträge in derselben festen Reihenfolge wie
+   bei den sieben summieren. Über alle 240 Entscheidungen je Gegner
+   getrennt zählen, wie oft allein die Summenbildung die Reihenfolge
+   vor dem Netz, den Rang von K oder seine Aufnahme nach dem Netz
+   ändert. Für ungelistete K entfällt der Rangvergleich. Bei einem Wechsel der
+   Aufnahme die betroffenen Schlüssel nennen und die Aufnahmewechsel
+   der Varianten auch gegenüber dieser Kontrollsumme ausweisen. So
+   bleibt sichtbar, welche Wechsel schon ohne Weglassen auftreten.
 
 Je Gegner und Bestandteil für die Hauptauswahl ausgeben, um wie viele
 Plätze K im Median vor dem Netz steigt (alter minus neuer Rang), wie
@@ -265,9 +289,12 @@ weder ein Programmfehler noch eine Änderung der Gewichte.
   Toleranz 10⁻⁹ je Einzelwert und Mittel, 10⁻⁷ bei unnormierten Summen.
   Listen, Anzahlen und Schlüssel exakt vergleichen. Die acht gewichteten
   Beiträge aus den protokollierten Rohwerten im Berichtsjob unabhängig
-  nachrechnen. Die Abzugsrechnung verwendet die dort nachgerechneten
-  Beiträge und den originalen S in doppelter Genauigkeit. Entscheidungen und
-  Sortierung immer mit den ungerundeten Zahlen treffen.
+  nachrechnen. Die deterministischen Terme aus ihren Rohwerten bilden,
+  auch innerhalb der Experten. Sie dürfen keine durch Abziehen des
+  Zufalls vom Rückgabewert bestimmten Reste enthalten. Für die Varianten
+  und die Kontrolle mit allen acht Beiträgen gilt die Reihenfolge aus §6. Die
+  Toleranzen gelten ausschließlich für Rechenprüfungen. Für Rang und
+  Aufnahme gilt der exakte Vergleich aus §6.
 - Vor der Hauptauswertung Block 181 im selben Auftrag zusätzlich mit
   dem bisherigen Nachspiel ohne Zerlegung kontrollieren. In beiden
   Varianten denselben Generator verwenden und die Zufallsziehungen
@@ -279,9 +306,21 @@ weder ein Programmfehler noch eine Änderung der Gewichte.
 - Tests mit künstlichen Fällen für positive und negative Beiträge, gleiche
   Scores, unterschiedliche Krisengewichte einschließlich 0 und 1,
   Sicherheitsfaktor, fehlende Musterschlüssel, Passanker, Netzverdrängung,
-  neue Konkurrenz nach dem Abzug und beide Farben. Außerdem Kontrollwechsel
+  neue Konkurrenz nach dem Weglassen und beide Farben. Außerdem Kontrollwechsel
   über Rang 32, leere Blöcke, gleiche Spitzenwerte, eine Untergrenze null,
   geänderten Zufallsstrom und absichtlich beschädigte Summen prüfen.
+- Regression für die Grenze 16/17 in §6 mit zwei künstlichen Kandidaten
+  und 15 höher bewerteten Zügen bei inaktivem Netz. Für beide gilt
+  `w = 0.8`, Flächenwert 30 vor der Gewichtung, deterministischer
+  Krisenwert 120, Zufallsanteil der Krise 0,75. Alle weiteren Terme
+  sind null. Der Endspielzufall u ist in ursprünglicher Listenreihenfolge
+  0,03125 und 0,0625. Die Rechnung
+  `((1-w)*(30+u) + w*(120+0.75)) - ((1-w)*u + w*0.75)` ergibt in
+  binary64 102 und 102,00000000000001. Beim Weglassen des Zufalls
+  müssen beide Werte exakt 102 sein. Der ursprünglich erste der beiden
+  Züge erhält Platz 16. Bei vertauschter Eingabereihenfolge muss der
+  andere Zug Platz 16 erhalten. Zusätzlich prüfen, dass ein echter
+  Unterschied von einer darstellbaren Stufe die Rangfolge entscheidet.
 
 **Gültig** nur bei bestandenen Prüfungen. Bei einem Fehler **KEIN URTEIL**
 für den Lauf, mit Grund und betroffenem Schlüssel, soweit vorhanden.
