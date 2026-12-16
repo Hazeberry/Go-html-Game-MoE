@@ -1,0 +1,11 @@
+{
+ "stand": "0f7de7b28cfe66cf20ef8ad2548fa37e31866ca4",
+ "lauf": "49767529483",
+ "sha256": {
+  "ergebnis.json": "da1275388f44b1fba7c8c8523d0cd3dd91cc9dc64486e34bfbcf3db2a4b52f83",
+  "faelle.csv": "715cef99c25a5c5f5cc4dc9cb899d8cdcc701a1bc4919510535437fd43f9a81a",
+  "rohdaten.tar": "4531771fa50a3105fb5cc7226691a8c3d30e43053455c86e3abe074a3ef15182"
+ },
+ "gueltig": false,
+ "grund": "181-h g362-107 B1: Zug ['B', 'K4'] passt nicht zu faelle.csv (K4, S)"
+}
