@@ -476,3 +476,47 @@ Grenzen ist groß, deshalb werden sie nicht verschärft. Eine Grenze, die nach d
 selben Job wiederholt. Der Probeblock 76 wird im Hauptlauf neu erhoben; Antworten aus der Probe werden nicht übernommen (§8).
 
 **Keine Änderung** an Budget oder Verfahren gegenüber §3 bis §8 und §10. Der Hauptlauf braucht ein eigenes Go.
+
+## 12. Ergebnis des Hauptlaufs
+
+Hazeberry gab am 16.12.2026 das Go für den Hauptlauf. [Lauf 49767529483](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/49767529483)
+(Laufnummer 2) lief auf `main` bei `946c8e9809239fa885774598c832b49131a62798`, von 10:46 bis 10:55 MEZ, Versuch 1. Alle 24 Analysejobs und
+der Berichtsjob waren erfolgreich, der Bericht ist **gültig**. Eine Minute später war ein zweiter, gleicher Hauptlauf gestartet worden
+(Lauf 49767719947, Laufnummer 3). Er wurde in der Warteschlange abgebrochen, bevor ein Job lief, damit nichts doppelt gerechnet wird. Er hat
+keine Daten erzeugt und geht in nichts ein.
+
+[Bericht](daten/katago-bouzy/lauf2/bericht.md) · [Zahlen](daten/katago-bouzy/lauf2/ergebnis.json) ·
+[Falltabelle](daten/katago-bouzy/lauf2/faelle.csv) · [Beispiele](daten/katago-bouzy/lauf2/beispiele.md) ·
+[Rohdaten](daten/katago-bouzy/lauf2/rohdaten.tar). Die fünf Dateien stammen unverändert vom Ergebnisbranch `ergebnisse/katago-bouzy-lauf2`
+(Commit `077c2202a37d01a29aaf88679789c521bde18354`).
+
+### Hauptmaß (§5)
+
+| Gegner | Treffer in H | Anteil [gemeinsames 95-%-Band] | Mit Ersatz | Lesart |
+| --- | ---: | --- | ---: | --- |
+| GNU Go | 23 von 65 | 35,38 % [21,05 bis 49,72] | 36,92 % | **in der Minderheit** |
+| Fuego | 37 von 90 | 41,11 % [26,78 bis 55,44] | 42,22 % | **offen** |
+
+Die Halbbreite des gemeinsamen Bands beträgt 14,33 Prozentpunkte (10 000 Blockziehungen). Weil die Lesarten der beiden Gegner verschieden sind,
+ist die **gemeinsame Richtung offen** (§5). Das ist ein gültiger Befund.
+
+### Beschreibend
+
+- **Häufigste Kombination in H** ist bei beiden Gegnern D₁ > 0, E ≤ 0, P₁ > 0: 41 von 65 Fällen gegen GNU Go (63,1 %) und 52 von 90 gegen
+  Fuego (57,8 %). Die ungewichtete Bouzy-Karte gibt B den Vorzug, KataGo bewertet K besser, aber der Vorsprung von B schrumpft nach den
+  Antworten nicht.
+- **Im Mittel in H:** D₁ 10,91 und E 0,62 gegen GNU Go, D₁ 10,23 und E 0,51 gegen Fuego. P₁ 11,02 bzw. 14,47 Punkte.
+- **Treffer mit Zusatzbedingung**, bezogen auf H: D₂ ≤ 0 in 9 von 65 bzw. 10 von 90 Fällen, P₁ ≥ 1 in 22 bzw. 37, P₂ > 0 in 22 bzw. 37.
+- **Gebiet und Sicherung:** Die Tabellen je Region (Ecke, Rand, Innenraum) stehen im Bericht. Sie werden hier nicht gedeutet.
+- **Wiederholungen:** gegen GNU Go 13. Die Antwort nach B wechselte nie, nach K dreimal, der Trefferstatus einmal. Gegen Fuego 15. Die Antwort
+  nach B wechselte dreimal, nach K zweimal, der Trefferstatus dreimal. Mit den Ersatzwerten bleibt die Lesart bei beiden Gegnern gleich.
+
+### Was das heißt und was nicht
+
+Der vermutete Mechanismus kommt vor, betrifft gegen GNU Go aber nur eine Minderheit, und gegen Fuego ist keine Richtung nachgewiesen: Der
+Gebietsterm begünstigt B, dessen Gebietsvorsprung nach einer Antwort schrumpft, während KataGo K vorzieht. Häufiger bleibt B's Vorsprung auf der
+Bouzy-Karte nach den Antworten stehen, und KataGo bevorzugt K trotzdem. Eine mögliche Lesart, als **Hypothese**: Bouzy bewertet in diesen Fällen
+etwas anderes als KataGo, und das ist nicht nur eine kurzlebige Gebietsforderung.
+
+Die Aussage gilt für die historische KI `e40d82e`, die ausgewählten Stellungen aus Stufe D und je eine Antwort von KataGo. Sie erklärt weder
+Partieverluste noch zeigt sie, wie eine Änderung von `gebietZug` die Spielstärke beeinflussen würde (§1, §9). **Keine Folge für das Spiel.**
