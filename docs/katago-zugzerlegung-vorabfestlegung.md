@@ -335,3 +335,43 @@ aller Kandidaten, Falltabelle, Blockwerte, Kontrollen, `bericht.md` und
 `ergebnisse/katago-zugzerlegung-lauf<N>`, Verzeichnis
 `docs/daten/katago-zugzerlegung/lauf<N>/`, ab Versuch 2 jeweils mit dem
 Zusatz `-versuch<M>`. Keine Änderung an den Eingabearchiven.
+
+## 9. Umsetzung
+
+Der [Workflow](../.github/workflows/katago-zugzerlegung.yml) startet
+manuell auf `main`. Die 24 Nachspieljobs verwenden Ubuntu 24.04 und
+Node.js 22. Die Frist beträgt 10 Minuten je Partie, 50 Minuten je Block
+und 20 Minuten für den anschließenden Berichtsjob. Das sind Zeitgrenzen
+für den Betrieb. Die tatsächliche Laufzeit ist noch offen.
+
+- [Auftrag](../auswertung/katago-zugzerlegung/auftrag.py) prüft die vier
+  Eingabedateien, startet je Partie einen eigenen Prozess und gleicht
+  die Protokolle mit Stufe B und die Zuordnung mit Stufe C ab. Für Block
+  181 läuft das bisherige Nachspiel zusätzlich ohne die neuen Messstellen.
+  Beide Varianten protokollieren Anzahl und Prüfsumme der Zufallsziehungen
+  je KI-Zug.
+- [Messung](../auswertung/katago-zugzerlegung/messung.js) ergänzt die
+  historische Engine im Arbeitsspeicher. In `roh/<Block>.json.gz` stehen
+  die Kandidaten in der Reihenfolge vor der Sortierung. Die Liste
+  `netz` enthält die Wahrscheinlichkeiten in derselben Reihenfolge oder
+  `null` bei inaktivem Netz. In `roh` je Kandidat sind `atari`, `druck`,
+  `zwei` und `schwaeche` die Beträge der Abzüge. Ausgelassene bedingte
+  Terme eines aktiven Experten zählen null. Bei Krisengewicht null fehlen
+  der Rückgabewert der Krise, ihre Rohterme, der Sicherheitsfaktor und
+  die zweite Zufallsziehung.
+- [Nachrechnung](../auswertung/katago-zugzerlegung/zerlegung.py) prüft die
+  Einzelwerte und Listen. Sie bildet die acht Varianten mit jeweils sieben
+  Beiträgen und die Kontrolle mit allen acht nach §6. Bei einer Liste mit
+  weniger als 16 Kandidaten entfällt der Grenzzug.
+- [Statistik](../auswertung/katago-zugzerlegung/statistik.py) berechnet
+  die Blockwerte, das gemeinsame Band und die Ersatzkontrolle.
+  Der [Bericht](../auswertung/katago-zugzerlegung/lauf_d.py) liefert
+  `bericht.md`, `ergebnis.json` und bei gültigem Lauf `faelle.csv`.
+  Der Workflow sichert die vorhandenen Blockdateien als `rohdaten.tar`
+  zusammen mit dem Bericht vor der abschließenden Gültigkeitsprüfung.
+
+Die [Tests](../auswertung/katago-zugzerlegung/test_d.py) laufen über
+`node tests/katago-zugzerlegung.js`. Sie verwenden künstliche Archive
+und eine konstruierte Einzelstellung mit der historischen Engine.
+Der vollständige Abgleich mit den 96 archivierten Partien steht bis zum
+gesondert freigegebenen Messlauf aus.

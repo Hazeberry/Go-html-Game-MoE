@@ -38,20 +38,20 @@ function mitAnkern(code) {
   return code;
 }
 
-function laden(anker) {
+function laden(anker, erweitern = code => code) {
   const html = original('index.html');
   const duell = original('gnugo-duell.js');
   const script = id => html.split('<script id="' + id + '">')[1].split('</script>')[0];
   const worker = script('worker-ai');
   // Unveränderter Export und Reset des geprüften Duell-Skripts.
   const exportCode = duell.slice(duell.indexOf('globalThis.localStorage ='), duell.indexOf('const E = globalThis.__D;'));
-  const ex = id => id === 'worker-ai' && anker ? mitAnkern(worker) : script(id);
+  const ex = id => id === 'worker-ai' && anker ? erweitern(mitAnkern(worker)) : script(id);
   eval(exportCode);
   return globalThis.__D;
 }
 
-function nachspielen(p, anker) {
-  const E = laden(anker);
+function nachspielen(p, anker, beobachter = {}) {
+  const E = laden(anker, beobachter.erweitern);
   const params = {...E.PARAMS, adaptiveBudgetEnabled: 0, vorgabeSteine: 0, ...p.ki};
   // Am historischen Stand gibt es den Schalter noch nicht. Der Aufruf
   // verwendet wie das damalige Duell keinen zusätzlichen Zugkontext.
@@ -59,7 +59,8 @@ function nachspielen(p, anker) {
   if (passNachGegnerpass !== 0)
     throw Error('passNachGegnerpass muss beim historischen Nachspiel aus sein');
   E.setzeLebensurteil(null);
-  Math.random = mulberry32(p.seed);
+  const generator = mulberry32(p.seed);
+  Math.random = beobachter.zufall ? beobachter.zufall(generator) : generator;
   E.neuePartie();
   E.setzeKrisenDauer(null);
   E.wurzel(true);
@@ -72,7 +73,9 @@ function nachspielen(p, anker) {
     if (p.wirFarbe === (f === 1 ? 'S' : 'W')) {
       Object.assign(E.PARAMS, params);
       const spur = globalThis.__spur = {};
+      beobachter.vorher?.(t);
       const r = E.getAIMove(board, f, Array.from(hist), {...caps}, mc, 'hard', 1, ko, last);
+      beobachter.nachher?.(t);
       const a = r.type === 'stone' ? zuGtp(r.y * 19 + r.x) : r.type;
       if (a !== z) throw Error(p.nr + ' Halbzug ' + t + ': ' + a + ' statt ' + z);
       zuege.push([t, a]);
@@ -100,6 +103,8 @@ function nachspielen(p, anker) {
   }
   return {stand, sha, zuege, messung};
 }
+
+module.exports = {laden, nachspielen};
 
 if (require.main === module) {
   const p = JSON.parse(fs.readFileSync(0, 'utf8'));

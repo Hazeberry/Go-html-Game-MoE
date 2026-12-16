@@ -1,0 +1,90 @@
+# Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+name: KataGo Stufe D Zugbewertung zerlegen
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  analyse:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        paar: ${{ fromJSON('[181,155,98,130,90,30,170,224,144,133,140,39,76,105,139,157,218,199,80,63,128,78,231,230]') }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: lscpu && python3 --version
+      - run: python3 -u auswertung/katago-zugzerlegung/lauf_d.py block ${{ matrix.paar }}
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: zugzerlegung-roh-${{ matrix.paar }}
+          path: roh/*.json.gz
+          if-no-files-found: error
+          overwrite: true
+          compression-level: 0
+
+  bericht:
+    needs: analyse
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        id: download
+        continue-on-error: true
+        with:
+          pattern: zugzerlegung-roh-*
+          path: roh
+          merge-multiple: true
+      - name: Vollständigkeit und Bericht
+        id: bericht
+        env:
+          ANALYSE: ${{ needs.analyse.result }}
+          DOWNLOAD: ${{ steps.download.outcome }}
+        run: |
+          mkdir -p roh ergebnisse
+          status=0
+          python3 auswertung/katago-zugzerlegung/lauf_d.py bericht || status=$?
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          cat ergebnisse/bericht.md >> "$GITHUB_STEP_SUMMARY"
+          tar -cf ergebnisse/rohdaten.tar roh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: zugzerlegung-bericht
+          path: ergebnisse/
+          overwrite: true
+      - name: Ergebnisbranch sichern
+        if: ${{ !cancelled() && steps.bericht.outcome == 'success' }}
+        run: |
+          nummer="lauf${GITHUB_RUN_NUMBER}"
+          if [ "$GITHUB_RUN_ATTEMPT" != 1 ]; then nummer="$nummer-versuch$GITHUB_RUN_ATTEMPT"; fi
+          ziel="docs/daten/katago-zugzerlegung/$nummer"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "ergebnisse/katago-zugzerlegung-$nummer"
+          mkdir -p "$ziel"
+          cp -r ergebnisse/. "$ziel/"
+          git add -f "$ziel"
+          git commit -m "KataGo-Zugzerlegung $nummer, Actions $GITHUB_RUN_ID"
+          git push origin HEAD
+      - name: Gültigkeit
+        if: ${{ !cancelled() && steps.bericht.outputs.status != '0' }}
+        run: |
+          echo "::error::KEIN URTEIL – Grund siehe bericht.md"
+          exit 1
