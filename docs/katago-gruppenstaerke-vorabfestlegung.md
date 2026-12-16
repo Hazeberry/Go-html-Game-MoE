@@ -1,0 +1,121 @@
+<!--
+Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+-->
+# Stufe G – Schützt KataGos Vorschlag schwache eigene Ketten? (Vorabfestlegung, Entwurf)
+
+**Stand: 16.12.2026, Entwurf. Nichts umgesetzt, nichts gerechnet.** Umsetzung und Archivrechnung brauchen **jeweils** eine eigene Freigabe von
+Hazeberry. Die Rechnung läuft in GitHub Actions von `main`. Es gibt keine neue KataGo-Anfrage und keine Partie. **Das Spiel bleibt unverändert.**
+Dieses Doc enthält Vorgaben für die Arbeit; Hazeberry liest es vor dem Merge.
+
+## 1. Anlass und Frage
+
+In [Stufe E](katago-bouzy-vorabfestlegung.md#12-ergebnis-des-hauptlaufs) bevorzugte KataGo seinen Vorschlag **K** deutlich gegenüber dem Zug **B**
+auf Rang 16, obwohl B seine neu beanspruchten Felder nach Bouzys Karte meist behielt. [Stufe F](katago-gebietssicherung.md) zeigte: Nach KataGos
+Besitzschätzung liegt K auf eigenem Gebiet und auf dem Rest des Bretts im Mittel vorn; ein spezifischer Vorteil beim eigenen Gebiet ist nicht
+nachgewiesen. Ein Teil des Vorteils auf eigenen Feldern lag auf **besetzten** Punkten (nur auf leeren eigenen Feldern: 0,011 statt 0,033 gegen
+GNU Go, 0,029 statt 0,044 gegen Fuego; Beobachtung nach Sichtung, nicht vorab festgelegt).
+
+**Hypothese, aus dieser Beobachtung abgeleitet:** K stärkt gefährdete eigene Ketten häufiger als B.
+
+**Hauptfrage je Gegner:** Haben die Ketten der KI, die in der Ausgangsstellung schwach sind, nach einer gegnerischen Antwort bei K häufiger mehr
+Freiheiten als bei B?
+
+Die Hauptgröße ist **regelbasiert**, also aus Brett und Regeln berechnet und nicht aus KataGos Bewertung. So entfällt die Zirkularität von Stufe F,
+in der KataGo seinen eigenen Vorschlag bewertete. KataGos Besitzschätzung kommt nur beschreibend dazu.
+
+**Wichtige Grenze vorab:** Die Hypothese stammt aus Beobachtungen an **denselben** Entscheidungen, die hier ausgewertet werden. Einen unberührten
+Prüfsatz gibt es nicht. Das Ergebnis ist deshalb eine **gezielte Nachprüfung**, keine unabhängige Bestätigung. Die regelbasierte Hauptgröße ist bisher
+nicht gerechnet worden.
+
+## 2. Material
+
+- Stufe E, Lauf 2: `docs/daten/katago-bouzy/lauf2/` auf Commit `0f7de7b28cfe66cf20ef8ad2548fa37e31866ca4` (`ergebnis.json` gültig, Lauf 49767529483).
+  Für jede Entscheidung liefert `rohdaten.tar` die Bretter **S** (vor dem Zug), **B1** und **K1** (nach B bzw. K) sowie **B2** und **K2** (nach der
+  jeweiligen Antwort von KataGo), dazu KataGos Besitzschätzung. Die KI-Farbe und die Partie kommen aus `faelle.csv`.
+- **235 Hauptentscheidungen** (`art=h`): 114 gegen GNU Go, 121 gegen Fuego. Sie stammen aus 87 Partien und 24 Blöcken. Die 28 Wiederholungen
+  (`art=w`) dienen nur der Kontrolle (§6).
+- Historische KI `e40d82e`, 120 Simulationen, ohne Vorgabe, KI als Schwarz und als Weiß.
+
+## 3. Definitionen (vorab fest)
+
+- **Kette:** zusammenhängende Steine der KI-Farbe in S, Nachbarschaft über die vier Richtungen.
+- **Freiheiten:** leere Nachbarpunkte einer Kette.
+- **Schwach:** eine Kette mit **höchstens 2 Freiheiten in S**. Ketten mit 3 oder mehr Freiheiten heißen **übrige Ketten**.
+- **Verfolgung:** Die Steine einer schwachen Kette c werden in B2 und K2 wiedergefunden. Sind sie dort geschlagen, zählt c mit **0** Freiheiten.
+  Sonst zählt die Freiheitenzahl der Kette, die die Steine von c in diesem Brett enthält, auch wenn sie inzwischen mit anderen Steinen verschmolzen
+  ist. Der Wert wird bei **4** gekappt: Eine Kette mit 4 oder mehr Freiheiten gilt als vorerst ungefährdet. So kann eine Verschmelzung mit einer
+  großen Gruppe das Maß nicht beliebig aufblähen.
+- **Je Entscheidung:** L_X = Summe der gekappten Freiheiten aller schwachen Ketten im Brett X; **D = L_K2 − L_B2**.
+
+## 4. Hauptmaß und Entscheidung
+
+Ausgewertet werden nur Entscheidungen mit **mindestens einer schwachen Kette** in S. Ihre Zahl wird je Gegner berichtet, ebenso die Zahl der
+Entscheidungen ohne schwache Kette.
+
+**Test auf Partieebene** (Entscheidungen einer Partie sind nicht unabhängig): Je Partie ist *P* = (Zahl der Entscheidungen mit D > 0) − (Zahl der
+Entscheidungen mit D < 0).
+- Partien mit *P* = 0 gehen nicht in den Test ein; ihre Zahl wird getrennt ausgewiesen.
+- Exakter Vorzeichentest über die Partien mit *P* ≠ 0, zweiseitig, α = 0,05.
+- Clopper-Pearson (95 %) für den Anteil der Partien mit *P* > 0 unter den Partien mit *P* ≠ 0.
+
+**Lesart je Gegner:**
+- p < 0,05 und mehr Partien mit *P* > 0: **K stärkt schwache eigene Ketten häufiger als B.**
+- p < 0,05 und mehr Partien mit *P* < 0: **B stärkt sie häufiger.**
+- Sonst **kein nachgewiesener Unterschied**.
+
+Die beiden Gegner werden getrennt beurteilt. Eine gemeinsame Aussage verlangt dieselbe Lesart bei beiden. Eine Sensitivitätsanalyse ohne
+`fuego-siege` entfällt, weil die Entscheidungen aus Stufe E nicht nach diesem Archiv gebildet wurden.
+
+## 5. Beschreibend (ohne Signifikanzurteil)
+
+- Je Gegner die Zahl der Entscheidungen mit D > 0, D = 0 und D < 0, Mittel und Median von D, dazu ein Band aus 10 000 Blockziehungen über die
+  24 Blöcke (fester Seed, wie Stufe F).
+- **Geschlagene Steine:** Zahl der Steine schwacher Ketten, die in B2 bzw. K2 geschlagen sind; Zahl der Entscheidungen, in denen eine schwache Kette
+  nach der Antwort nur eine Freiheit hat (Atari), getrennt für B2 und K2.
+- **Nähe des Zugs:** Anteil der Entscheidungen, in denen B bzw. K direkt an eine schwache Kette grenzt. Damit wird sichtbar, ob K die Kette selbst
+  bespielt.
+- **Ohne Antwort:** dieselbe Größe D₁ = L_K1 − L_B1 nach dem Zug und vor der Antwort.
+- **Andere Schwelle:** dieselbe Rechnung mit „schwach = höchstens 3 Freiheiten“; nur zur Einordnung, sie ändert die Lesart nicht.
+- **KataGo, zirkulär:** KataGos Besitzdifferenz K − B nach der Antwort, je Entscheidung gemittelt über (a) Steine schwacher Ketten, (b) Steine
+  übriger Ketten und (c) leere eigene Felder wie in Stufe F; dazu (a) − (b) mit Band. Spearman zwischen D und P₁. KataGo hat K selbst
+  vorgeschlagen, deshalb ist das keine unabhängige Bestätigung.
+- Je Gegner und KI-Farbe.
+
+## 6. Gültigkeit
+
+Zwei Zustände. **Gültig**, wenn alle folgenden Bedingungen erfüllt sind; sonst **ungültig**, „kein Urteil“ mit Grund, und der Lauf wird rot.
+
+- Die Eingaben stammen aus dem genannten Commit, ihre Prüfsummen stimmen mit `ergebnis.json` von Stufe E bzw. Stufe F überein, und es sind
+  genau 235 Hauptentscheidungen und 28 Wiederholungen.
+- **Bretter folgen den Regeln:** B1 = S + B, K1 = S + K, B2 = B1 + Antwort und K2 = K1 + Antwort, jeweils mit Schlagen, nachgerechnet mit einer
+  eigenen Regelprüfung. Eine einzige Abweichung macht den Lauf ungültig.
+- KI-Farbe und Zugnummer passen zu `faelle.csv`.
+- **Wiederholungen:** Die Rechnung wird zusätzlich mit den Wiederholungen statt der Erstwerte geführt („mit Ersatz“). Weicht die Lesart ab, nennt
+  der Bericht beide; die primäre bleibt die mit den Erstwerten.
+
+## 7. Ablauf
+
+1. Hazeberry liest dieses Doc → **Go für die Umsetzung**: Skript unter `auswertung/katago-gruppenstaerke/` (Python 3, ohne KataGo), Workflow nur
+   `workflow_dispatch` von `main`, ein Job. Tests an gebauten Brettern: Kette und Freiheiten, Verfolgung über Verschmelzung und Schlagen, Kappung,
+   Regelprüfung der fünf Bretter (eine gebaute Abweichung muss den Lauf ungültig machen), Statistik mit *P* = 0. Ausgabe `bericht.md`,
+   `ergebnis.json`, Falltabelle.
+2. **Go für die Archivrechnung** in Actions. Erwarteter Aufwand: wenige Minuten.
+3. Nachtrag mit Ergebnis und Daten unter `docs/daten/katago-gruppenstaerke/`.
+
+## 8. Was ein Ergebnis nicht aussagt
+
+- **Freiheiten sind ein grobes Maß** für Stärke. Augen, Leben und Tod oder Leitern werden nicht geprüft. Eine Kette mit vielen Freiheiten kann tot
+  sein, eine mit wenigen sicher.
+- Gemessen wird nach **einer** Antwort von KataGo, nicht bis zum Partieende.
+- **Positiv** hieße: K stärkt schwache Ketten häufiger als B. Das erklärt nicht allein den Punktvorteil, den KataGo für K schätzt, und sagt nichts
+  über eine Änderung der Heuristik oder die Spielstärke.
+- **Kein Unterschied** heißt nicht, dass Gruppenstärke keine Rolle spielt. Die Schwelle, das Maß oder die eine Antwort könnten zu grob sein.
+- Historische KI `e40d82e`, nur die ausgewählten Entscheidungen aus Stufe D und E, gezielte Nachprüfung ohne unberührten Prüfsatz (§1).
+
+## 9. Offene Punkte zur Entscheidung durch Hazeberry
+
+1. **Schwelle „schwach“:** höchstens 2 Freiheiten in S, mit 3 als beschreibender Gegenprobe.
+2. **Kappung bei 4 Freiheiten** und Verfolgung über Verschmelzungen.
+3. **Hauptgröße regelbasiert** (Freiheiten), KataGos Besitz nur beschreibend.
+4. **Test auf Partieebene** (exakter Vorzeichentest, Partien mit *P* = 0 getrennt), das Blockband nur beschreibend.
