@@ -119,3 +119,30 @@ Zwei Zustände. **Gültig**, wenn alle folgenden Bedingungen erfüllt sind; sons
 2. **Kappung bei 4 Freiheiten** und Verfolgung über Verschmelzungen.
 3. **Hauptgröße regelbasiert** (Freiheiten), KataGos Besitz nur beschreibend.
 4. **Test auf Partieebene** (exakter Vorzeichentest, Partien mit *P* = 0 getrennt), das Blockband nur beschreibend.
+
+## 10. Umsetzung (16.12.2026)
+
+Hazeberry gab am 16.12.2026 das Go für die Umsetzung. **Nichts gerechnet:** Die Tests laufen nur an gebauten Brettern und einem künstlichen Archiv,
+nicht an den echten Entscheidungen.
+
+- [Werkzeug](../auswertung/katago-gruppenstaerke/gruppen.py): nur Python-Standardbibliothek. Es liest die drei Dateien von Stufe E per `git show`
+  aus `0f7de7b`, prüft Stufe E auf „gültig“ und Lauf 49767529483 und verlangt 235 Haupt- und 28 Wiederholungsfälle. Die SHA-256 der Eingaben
+  stehen in `ergebnis.json`.
+- **Regelprüfung je Fall:** Die Züge B und K stammen aus den gespeicherten Anfragen (Position t − 1) und müssen zu `faelle.csv` passen. Die
+  Antworten stehen an Position t und müssen die Gegenfarbe haben. Nachgerechnet wird B1 = S + B, K1 = S + K, B2 = B1 + Antwort und
+  K2 = K1 + Antwort, jeweils mit Schlagen. Selbstmord und besetzte Punkte sind Fehler. Eine Abweichung ergibt **KEIN URTEIL**, und der Lauf wird
+  rot.
+- **Größen nach §3 bis §5:** Partieebene mit *P* = 0 außerhalb des Tests; Blockband mit 10 000 Ziehungen und Seed 12160001; alle beschreibenden
+  Größen. Bei KataGos Besitz zählen wie in Stufe F als eigene leere Felder die Punkte, die Bouzy in S der KI zuordnet und die auf allen fünf
+  Brettern leer sind. Die Partie ist `g` + `nr` aus `faelle.csv`.
+- [Workflow](../.github/workflows/katago-gruppenstaerke.yml): nur `workflow_dispatch` von `main`, ein Job (Zeitlimit 15 Minuten). Er sichert die
+  Ausgabe als Artefakt und auf dem Ergebnisbranch `ergebnisse/katago-gruppenstaerke-lauf<N>`.
+- [Tests](../auswertung/katago-gruppenstaerke/test_gruppen.py) über `node tests/katago-gruppenstaerke.js`, eingetragen in `tests/run.js` und
+  `tests/README.md`:
+  - Koordinaten, Schlagen und Selbstmord
+  - Verfolgung über Verschmelzung und Schlagen, Kappung
+  - Statistik mit *P* = 0
+  - ein gültiger künstlicher Lauf mit Ersatz durch eine Wiederholung
+  - ein gebauter Regelverstoß und eine falsche Anzahl, die beide den Lauf ungültig machen
+
+**Nicht geschehen:** die Archivrechnung. Sie braucht ein eigenes Go.
