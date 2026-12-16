@@ -2230,6 +2230,11 @@ globalThis.PARAMS = {
   endspielNetz:      0.8,
   endspielNetzTop:   4,
   endspielNetzAb:   80,
+  /* Schutz der Netz-Favoriten beim Nachrücken (docs/netz-top-schutz-vorabfestlegung.md §2). Bei 0
+     (bisher) können die endspielNetzTop besten Netzpunkte einander aus den mctsRootChildren
+     Kandidaten verdrängen; bei 1 werden nur Kandidaten verdrängt, die nicht dazugehören.
+     0 = bitgleich zum Stand davor. Gemessen wird D (0) gegen TS (1); bis dahin 0. */
+  netzTopSchutz:     0,
   /* Ebene 11 und 12 des Endspiel-Netzes aus der Zugfolge wie in den Lehrdaten: letzter Zug,
      Zug davor, ein Pass ist leer (docs/korrektur-gruppe2-vorabfestlegung.md §3, Befund 3).
      0 = altes Verhalten (lastMove und eigenes Gedächtnis der Engine), bitgleich; für A/B. */
@@ -5316,28 +5321,49 @@ function endspielNetzWurzel(board, aiColor, mc, scored, koPoint) {
   const zk = _zugKontext, e = _enEigen[aiColor];
   const letzt = zk ? _zkPunkt(zk.gegnerzug) : _lastMoveIdx;
   const vorletzt = zk ? _zkPunkt(zk.eigenerVorzug) : (e.mc === mc - 2 ? e.idx : -1);
+  let protEintrag = null;
   if (_enProtokoll) {
     const altL = _lastMoveIdx, altV = e.mc === mc - 2 ? e.idx : -1, d = _zkDiag;
     const neuL = d ? _zkPunkt(d.gegnerzug) : altL, neuV = d ? _zkPunkt(d.eigenerVorzug) : altV;
     /* f Farbe, v 1 = Varianten verschieden, zk 0 = kein zugKontext übergeben (dann nicht vergleichbar) */
-    _enProtokoll.push({mc, f: aiColor, v: (altL !== neuL || altV !== neuV) ? 1 : 0, zk: d ? 1 : 0});
+    /* s (docs/netz-top-schutz-vorabfestlegung.md §2): verdrängte Netz-Favoriten nach der Regel von 0, unten gesetzt */
+    _enProtokoll.push(protEintrag = {mc, f: aiColor, v: (altL !== neuL || altV !== neuV) ? 1 : 0, zk: d ? 1 : 0, s: 0});
   }
   _enEbenen(board, aiColor, letzt, vorletzt, koPoint, mc, _enPuffer);
   const p = endspielNetzWahrscheinlichkeiten(_enPuffer);
-  const K = PARAMS.mctsRootChildren, top = PARAMS.endspielNetzTop;
-  if (top > 0 && scored.length > K) {
-    const kopf = scored.slice(0, K), drin = new Set(kopf.map(s => s.m.idx));
-    const rest = scored.slice(K).sort((a, b) => p[b.m.idx] - p[a.m.idx]);
-    const beste = [...scored].sort((a, b) => p[b.m.idx] - p[a.m.idx]).slice(0, top);
-    const fehlt = beste.filter(s => !drin.has(s.m.idx));
-    if (fehlt.length) {
-      const weg = new Set(fehlt.map(s => s.m.idx));
-      const neu = [...kopf.slice(0, K - fehlt.length), ...fehlt, ...kopf.slice(K - fehlt.length), ...rest.filter(s => !weg.has(s.m.idx))];
-      scored.splice(0, scored.length, ...neu);
-    }
-  }
+  const s = _enNachruecken(scored, p, PARAMS.mctsRootChildren, PARAMS.endspielNetzTop, PARAMS.netzTopSchutz);
+  if (protEintrag) protEintrag.s = s;
   scored.__pNetz = p; scored.__lambda = PARAMS.endspielNetz;
   _zeit.netzMs = Date.now() - _tNetz;
+}
+
+/* Die top besten Netzpunkte unter die ersten K Kandidaten bringen (docs/netz-top-schutz-vorabfestlegung.md §2).
+   kopf = erste K, beste = top Kandidaten mit dem höchsten p, fehlt = beste außerhalb des kopf (f Stück).
+   schutz 0 (bisher): kopf[0 … K−f−1], fehlt, kopf[K−f … K−1], Rest. Steht unter kopf[K−f … K−1] selbst ein
+     Punkt aus beste, fällt er aus den ersten K heraus (Schutzfall).
+   schutz 1: im Schutzfall werden die f letzten nicht geschützten Einträge des kopf verdrängt; sonst wie 0.
+   Rückgabe s: so viele Punkte aus beste verdrängt die Regel von 0 hier (0 = kein Schutzfall). Bei top > K
+   gilt die Zusage nicht; dann ist s = 0 und schutz ohne Wirkung. Ändert scored an Ort und Stelle. */
+function _enNachruecken(scored, p, K, top, schutz) {
+  if (!(top > 0 && scored.length > K)) return 0;
+  const kopf = scored.slice(0, K), drin = new Set(kopf.map(x => x.m.idx));
+  const rest = scored.slice(K).sort((a, b) => p[b.m.idx] - p[a.m.idx]);
+  const beste = [...scored].sort((a, b) => p[b.m.idx] - p[a.m.idx]).slice(0, top);
+  const fehlt = beste.filter(x => !drin.has(x.m.idx));
+  if (!fehlt.length) return 0;
+  const f = fehlt.length, weg = new Set(fehlt.map(x => x.m.idx)), geschuetzt = new Set(beste.map(x => x.m.idx));
+  const s = top <= K ? kopf.slice(K - f).filter(x => geschuetzt.has(x.m.idx)).length : 0;
+  let neu;
+  if (schutz >= 1 && s > 0) {
+    const verdraengt = [];
+    for (let i = K - 1; i >= 0 && verdraengt.length < f; i--) if (!geschuetzt.has(kopf[i].m.idx)) verdraengt.unshift(kopf[i]);
+    const vs = new Set(verdraengt);
+    neu = [...kopf.filter(x => !vs.has(x)), ...fehlt, ...verdraengt, ...rest.filter(x => !weg.has(x.m.idx))];
+  } else {
+    neu = [...kopf.slice(0, K - f), ...fehlt, ...kopf.slice(K - f), ...rest.filter(x => !weg.has(x.m.idx))];
+  }
+  scored.splice(0, scored.length, ...neu);
+  return s;
 }
 
 /* Zeitmesspunkte eines KI-Zuges (docs/zeitbudget.md). Reine Diagnose: nur Date.now(),

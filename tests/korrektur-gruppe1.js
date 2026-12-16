@@ -91,7 +91,8 @@ function kanonisch(o) {
 }
 function alteKennung(komi, maxMoves, a, b) {
   const K = ladeKI({htmlPfad: HTML, mitNetz: false});
-  const {musterAnkerPass, resignKomi, ...alterDefault} = K.PARAMS_DEFAULT;
+  /* Schalter mit Wert 0 bleiben aus der Kennung (ab-harness.js _paramsHash): musterAnkerPass, resignKomi, netzTopSchutz */
+  const {musterAnkerPass, resignKomi, netzTopSchutz, ...alterDefault} = K.PARAMS_DEFAULT;
   const eff = plain => Object.assign({}, alterDefault, {aiTimeBudget: 250, adaptiveBudgetEnabled: 0}, plain);
   return crypto.createHash('sha256').update(kanonisch({A: eff(a), B: eff(b), budget: 250, maxMoves, komi,
     modus: 'standard', opening: 20})).digest('hex');
@@ -119,8 +120,9 @@ test('params_hash: feste Referenz aus dem Stand vor resignKomi; das heutige Harn
   if (e.skip) return {skip: e.skip};
   const basis = [...GRUND, '--komi', '7.5', '--A', KI, '--B', KI];
   pruefeGleich(harness(basis, e.datei).hash[0], REFERENZ.hash, 'heutiges ab-harness.js mit der alten index.html: dieselbe Kennung wie damals (die Formel ist unverändert)');
-  const alt = standardwerte(e.datei), neu = standardwerte(HTML), {resignKomi, ...neuOhne} = neu;
+  const alt = standardwerte(e.datei), neu = standardwerte(HTML), {resignKomi, netzTopSchutz, ...neuOhne} = neu;
   pruefe(resignKomi === 0 || resignKomi === undefined, 'resignKomi steht auf 0 (oder fehlt)');
+  pruefe(netzTopSchutz === 0 || netzTopSchutz === undefined, 'netzTopSchutz steht auf 0 (oder fehlt)');
   if (JSON.stringify(neuOhne) !== JSON.stringify(alt)) return {skip: 'Standardwerte seit ' + REFERENZ.commit.slice(0, 7) + ' geändert: die Referenz gilt nur für den Lauf mit der alten index.html'};
   pruefeGleich(harness(basis).hash[0], REFERENZ.hash, 'heutiges Harness mit der heutigen index.html (resignKomi 0): dieselbe Kennung wie vor Einführung von resignKomi');
 });

@@ -1015,6 +1015,8 @@ const driver = `
       if (params.musterAnkerPass === 0) delete params.musterAnkerPass;
       /* resignKomi: ausgeschaltet dieselbe Kennung wie vor dem Schalter (der Harness bricht bei 1 ohnehin ab). */
       if (params.resignKomi === 0) delete params.resignKomi;
+      /* netzTopSchutz (docs/netz-top-schutz-vorabfestlegung.md): ausgeschaltet dieselbe Kennung wie vor dem Schalter. */
+      if (params.netzTopSchutz === 0) delete params.netzTopSchutz;
       return params;
     };
     const kennung = {A: eff(AB.A), B: eff(AB.B),
