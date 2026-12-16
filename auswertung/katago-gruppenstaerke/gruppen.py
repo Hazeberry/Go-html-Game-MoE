@@ -19,6 +19,7 @@ import random
 import subprocess
 import sys
 import tarfile
+import traceback
 from pathlib import Path
 
 STAND = "0f7de7b28cfe66cf20ef8ad2548fa37e31866ca4"
@@ -209,6 +210,14 @@ def partietest(faelle, feld="D"):
     return {"partien": len(je), "positiv": pos, "negativ": neg, "null": nul, "p": p, "ci": clopper_pearson(pos, pos + neg), "urteil": urteil}
 
 
+def quantil(s, q):
+    """Quantil einer sortierten Liste mit linearer Interpolation (wie np.quantile, Standard, und Stufe F)"""
+    h = (len(s) - 1) * q
+    lo = math.floor(h)
+    hi = min(lo + 1, len(s) - 1)
+    return s[lo] + (s[hi] - s[lo]) * (h - lo)
+
+
 def band(faelle, bloecke, wert, rng_seed=SEED):
     """Blockband (2,5/97,5 %) des Mittelwerts über Fälle; dieselben Ziehungen für alle Größen (fester Seed)"""
     je = {}
@@ -226,7 +235,7 @@ def band(faelle, bloecke, wert, rng_seed=SEED):
     alle = [v for vs in je.values() for v in vs]
     if not alle or not mittel:
         return None
-    return {"n": len(alle), "mittel": sum(alle) / len(alle), "unten": mittel[int(0.025 * len(mittel))], "oben": mittel[int(0.975 * len(mittel)) - 1]}
+    return {"n": len(alle), "mittel": sum(alle) / len(alle), "unten": quantil(mittel, 0.025), "oben": quantil(mittel, 0.975)}
 
 
 # ── Eingaben ──────────────────────────────────────────────────────────────
@@ -248,6 +257,8 @@ def lade(lies_fn=lies):
                 o = json.loads(gzip.decompress(tar.extractfile(m).read()))
                 if o["key"] in daten:
                     raise Ungueltig("doppelter Block " + o["key"])
+                if str(o.get("kopf", {}).get("lauf")) != LAUF:
+                    raise Ungueltig(f"Block {o['key']} stammt aus Lauf {o.get('kopf', {}).get('lauf')} statt {LAUF}")
                 for g in o["gruppen"].values():
                     g["map"] = {a["id"]: a for a in g["roh"]}
                 daten[o["key"]] = o
@@ -313,6 +324,9 @@ def auswerten(e, zeilen, daten, sha):
     wdh = [z for z in zeilen if z["art"] == "w"]
     if len(haupt) != N_HAUPT or len(wdh) != N_WDH:
         raise Ungueltig(f"{len(haupt)} Haupt- und {len(wdh)} Wiederholungsfälle statt {N_HAUPT} und {N_WDH}")
+    fehlend = sorted({z["block"] + "-" + z["art"] for z in haupt + wdh} - set(daten))
+    if fehlend:
+        raise Ungueltig("Block fehlt im Archiv: " + ", ".join(fehlend))
     faelle = [fall(z, daten[z["block"] + "-h"]) for z in haupt]
     wfaelle = [fall(z, daten[z["block"] + "-w"]) for z in wdh]
     ersatz = {(f["block"], f["ort"]): f for f in wfaelle}
@@ -405,15 +419,19 @@ def schreibe(ziel, aus, faelle, grund=None):
             w.writerows(faelle)
 
 
-def main(argv):
+def main(argv, lies_fn=lies):
+    """Jeder Abbruch wird zu KEIN URTEIL mit Bericht; sonst fehlte bericht.md und der Workflow scheiterte ohne Grund."""
     ziel = Path(argv[1] if len(argv) > 1 else "ergebnisse")
     aus, faelle, grund = {"stand": STAND, "lauf": LAUF}, [], None
     try:
-        e, zeilen, daten, sha = lade()
+        e, zeilen, daten, sha = lade(lies_fn)
         aus["sha256"] = sha
         aus, faelle = auswerten(e, zeilen, daten, sha)
     except Ungueltig as x:
         grund = str(x)
+    except Exception as x:   # Werkzeug- oder Formatfehler: ungültig, nicht stumm
+        traceback.print_exc()
+        aus, faelle, grund = {"stand": STAND, "lauf": LAUF}, [], f"Werkzeugfehler {type(x).__name__}: {x}"
     schreibe(ziel, aus, faelle, grund)
     print(bericht(aus, grund))
     return 0 if grund is None else 1
