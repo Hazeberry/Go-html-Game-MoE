@@ -62,6 +62,14 @@ Fuego unter die ersten 16. Die Rechnung lässt offen, welche Züge die
 Suche spielen würde.
 [Ergebnis und Kontrollen](docs/katago-zugzerlegung-vorabfestlegung.md#10-ergebnis-von-lauf-1)
 
+**Gebietssicherung mit KataGo.** In den 235 Entscheidungen aus
+[Stufe E](docs/katago-bouzy-vorabfestlegung.md#12-ergebnis-des-hauptlaufs)
+schätzt KataGo nach einer Antwort den eigenen Besitz im Mittel höher ein,
+wenn die KI KataGos Vorschlag statt Rang 16 spielt. Der Vorteil zeigt sich
+auch auf dem übrigen Brett. Ob er auf ursprünglich eigenen Feldern größer
+ist, bleibt bei beiden Gegnern offen.
+[Stufe F mit Gegenproben und Rohdaten](docs/katago-gebietssicherung.md)
+
 **K3-Abschluss vom 06.12.2026.** Nach dem Neustart ab Zug 101 (1.230 archivierte Stellungen, Rollen getauscht, Selbstspiel) holte die Suche mit 5200 Simulationen gegen die mit 2600 im Mittel −1,76 Punkte je Partie, 95-%-Intervall [−2,95; −0,56] (Engine `98aa1ad`). Die Wiederholung auf `913d504b` ergab −1,83 [−3,03; −0,63]; die gepaarte Veränderung gegenüber `98aa1ad` beträgt −0,07 [−0,24; +0,09]. Für diese Stellungen ist der Rückstand damit auf beiden getesteten Engine-Ständen belegt. Seine Ursache bleibt offen: Wurzeldiagnose, Farbzerlegung und Punktverlauf sind dokumentiert, keine davon benennt einen Mechanismus. Für sich belegt der Rückstand keinen Softwarefehler; ausgeschlossen ist einer damit nicht. Hazeberry hat K3 vorerst abgeschlossen; aus dem K3-Review ergibt sich aktuell kein weiterer Handlungsbedarf. Ein weiterer K3-Lauf ist vorgesehen, wenn sein Ergebnis eine konkrete Entscheidung am Spiel beeinflussen könnte; ein gepaarter Vergleich mit `mctsTreeReuse` an und aus etwa, sobald eine Änderung der Baumwiederverwendung tatsächlich zur Entscheidung steht. [Lauf 4](docs/k3-a-gegen-b-vorabfestlegung.md#nachtrag-ergebnis-lauf-4-04122026) · [Wiederholung](docs/k3-wiederholung-vorabfestlegung.md#nachtrag-ergebnis-06122026) · [Wurzeldiagnose](docs/k3-wurzeldiagnose-vorabfestlegung.md#nachtrag-ergebnis-lauf-2-04122026) · [Farbzerlegung](docs/k3-a-gegen-b-vorabfestlegung.md) · [Punktverlauf](docs/k3-punktverlauf-vorabfestlegung.md#nachtrag-ergebnis-lauf-1-06122026) · [Skalierung §6](docs/skalierung.md)
 
 **K3-Nachtrag vom 29.11.2026.** GNU Go und Fuego bewerteten die Stellungen von B bei Zug 100 im Mittel mit −2,08 bzw. −0,89 Punkten. Beim Ausspielen mit gleichem Suchbudget lag B bei +0,46 Punkten (95-%-Intervall [−1,62; +2,53]). Den direkten Vergleich nach dem Neustart ab Zug 101 beschreibt der K3-Abschluss oben. [K3-Gesamtauswertung](docs/k3-zug100.md#nachtrag-zu-den-1230-stellungen-bei-zug-100) · [Fuego-Nachtrag](docs/k3-fuego.md#nachtrag-vom-29112026)
