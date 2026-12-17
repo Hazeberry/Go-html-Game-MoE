@@ -414,3 +414,33 @@ Regel nicht nachträglich ändern; er gehört aber in die Entscheidung und bleib
   in 11 von 480 Paaren, weil die KI dort fast immer verliert (468 Paare verlieren beide Arme); gegen Fuego in 69.
 - Dass λ = 0,8 und Top = 4 mit dem Fehler abgestimmt sind (§1), könnte erklären, warum der Schutz keine Siege bringt und gegen
   GNU Go Punkte kostet. Das wäre eine eigene Festlegung.
+
+---
+
+## Nachtrag 4: Default 1 (17.12.2026)
+
+Hazeberry hat entschieden: „Default-PR nach der Regel vorbereiten“. Nach §9 Punkt 1 (b) wird `netzTopSchutz` Default 1. Grund:
+TS war im Hauptwert gegen keinen Gegner signifikant schlechter (Nachtrag 3), und der Schutz stellt die dokumentierte Zusage
+her. Der beschreibende Punktverlust gegen GNU Go (−4,70 [−8,61; −0,78]) bleibt ein offener Befund. Er war kein Kriterium der
+Festlegung, und Hazeberry hat ihn bei der Entscheidung gekannt.
+
+**Änderungen:**
+- **Engine:** `index.html`: `PARAMS.netzTopSchutz` von 0 auf 1, Kommentar mit dem Ergebnis. Mit `netzTopSchutz=0` bleibt das alte
+  Verhalten bitgleich; das prüft weiterhin `tests/netz-top-schutz.js`.
+- **`ab-harness.js`** bleibt unverändert. Es lässt den Schalter nur bei 0 aus `params_hash`. Mit dem Default 1 steht er also in der
+  Kennung, und Rohdumps des neuen Defaults unterscheiden sich in der Kennung von älteren. Das ist gewollt, weil die Konfiguration
+  eine andere ist.
+- **Tests, die mit Ständen ohne Schutz vergleichen**, setzen den alten Wert jetzt ausdrücklich oder erkennen den neuen Default an:
+  - `tests/endspiel-netz.js` vergleicht die Engine mit der Offline-Prüfung jetzt für beide Werte: 0 gegen `lerner-pruefung.js`
+    ohne Option, 1 gegen `--top-schutz`. Beide Paare sind 6 von 6 gleich.
+  - Mit Default 1 allein war es dort 5 von 6. In einer der sechs Stellungen greift der Schutz also.
+  - `tests/muster-anker-pass.js` vergleicht den Rohdump mit `ecd555f` jetzt mit `netzTopSchutz=0`.
+  - `tests/resign-komi.js` erwartet `netzTopSchutz` mit dem Default 1.
+  - `tests/korrektur-gruppe1.js` rechnet die Kennung wie das Harness nach: den Schalter nur bei 0 weglassen. Der Referenztest
+    gegen `ff34a94` wird dadurch wieder mit dem dort vorgesehenen Grund „Standardwerte geändert“ übersprungen, wie vor #532.
+- **Messwerkzeuge:** `arme-ts.sh` und `netz-top-schutz.yml` tragen einen Hinweis. Arm D heißt „Default“, und mit Default 1 wären D und
+  TS gleich; ein neuer Lauf braucht eine eigene Festlegung. `lerner-pruefung.js` rückt ohne `--top-schutz` weiter wie bisher nach,
+  damit die archivierten Offline-Prüfungen reproduzierbar bleiben.
+
+**Was das für frühere Messungen heißt:** Alle Messungen vor diesem Nachtrag beschreiben eine Engine mit `netzTopSchutz` 0 (§1).
+Wer sie auf dem neuen Stand nachspielt, muss `netzTopSchutz=0` setzen.

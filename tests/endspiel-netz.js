@@ -67,25 +67,29 @@ test('Eingebettete Gewichte (Float32): Wahrscheinlichkeiten und bester Punkt wie
   pruefe(maxDiff < 1e-6, `größte Abweichung einer Wahrscheinlichkeit ${maxDiff.toExponential(2)}`);
 });
 
-test('Mit endspielNetz 0,5 derselbe Zug wie in der Offline-Prüfung', () => {
+test('Mit endspielNetz 0,5 derselbe Zug wie in der Offline-Prüfung, mit und ohne netzTopSchutz', () => {
+  /* Die Offline-Prüfung (lerner-pruefung.js) rückt ohne --top-schutz nach wie netzTopSchutz 0 und mit der Option wie 1
+     (docs/netz-top-schutz-vorabfestlegung.md); seit Nachtrag 4 dort ist 1 der Default, deshalb beide Paare ausdrücklich. */
   const auswahl = STELLUNGEN.slice(0, 6);
-  const zug = (G, s, netz) => {
-    Object.assign(G.PARAMS, DEFAULT, {mctsFixedSims: 120, adaptiveBudgetEnabled: 0, mctsTreeReuse: 0, resignEnabled: 0, endspielNetz: netz});
+  const zug = (G, s, netz, schutz) => {
+    Object.assign(G.PARAMS, DEFAULT, {mctsFixedSims: 120, adaptiveBudgetEnabled: 0, mctsTreeReuse: 0, resignEnabled: 0, endspielNetz: netz, netzTopSchutz: schutz});
     globalThis.endspielNetzMerke(s.c, s.vorletzt, s.k - 2);
     Math.random = LP.mulberry32((s.seed * 1000 + s.k) >>> 0);
     const r = G.getAIMove(new Uint8Array(s.b), s.c, s.hist, {...s.caps}, s.k, 'hard', 1, s.ko >= 0 ? s.ko : null, s.letzt >= 0 ? s.letzt : null);
     return r.type === 'stone' ? r.y * 19 + r.x : 361;
   };
-  const mitSchalter = auswahl.map(s => zug(E, s, 0.5));
-  const zustand = {letzt: -1, vorletzt: -1, ko: -1, aufgenommen: 0};
-  globalThis.__lernerHaken = LP.haken(E, NETZ, {ab: 80, top: 4, lambda: 0.5}, zustand);
-  let gleich = 0;
-  auswahl.forEach((s, j) => {
-    Object.assign(zustand, {letzt: s.letzt, vorletzt: s.vorletzt, ko: s.ko});
-    if (zug(E, s, 0) === mitSchalter[j]) gleich++;
-  });
-  globalThis.__lernerHaken = null;
-  pruefeGleich(gleich, auswahl.length, `${gleich} von ${auswahl.length} Zügen gleich`);
+  for (const schutz of [0, 1]) {
+    const mitSchalter = auswahl.map(s => zug(E, s, 0.5, schutz));
+    const zustand = {letzt: -1, vorletzt: -1, ko: -1, aufgenommen: 0};
+    globalThis.__lernerHaken = LP.haken(E, NETZ, {ab: 80, top: 4, lambda: 0.5, topSchutz: schutz === 1}, zustand);
+    let gleich = 0;
+    auswahl.forEach((s, j) => {
+      Object.assign(zustand, {letzt: s.letzt, vorletzt: s.vorletzt, ko: s.ko});
+      if (zug(E, s, 0, schutz) === mitSchalter[j]) gleich++;
+    });
+    globalThis.__lernerHaken = null;
+    pruefeGleich(gleich, auswahl.length, `netzTopSchutz ${schutz}: ${gleich} von ${auswahl.length} Zügen gleich`);
+  }
 });
 
 laufeTests('Endspiel-Netz in index.html').then(ok => process.exit(ok ? 0 : 1));

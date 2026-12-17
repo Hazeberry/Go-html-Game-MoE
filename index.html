@@ -2233,8 +2233,13 @@ globalThis.PARAMS = {
   /* Schutz der Netz-Favoriten beim Nachrücken (docs/netz-top-schutz-vorabfestlegung.md §2). Bei 0
      (bisher) können die endspielNetzTop besten Netzpunkte einander aus den mctsRootChildren
      Kandidaten verdrängen; bei 1 werden nur Kandidaten verdrängt, die nicht dazugehören.
-     0 = bitgleich zum Stand davor. Gemessen wird D (0) gegen TS (1); bis dahin 0. */
-  netzTopSchutz:     0,
+     0 = bitgleich zum Stand vor dem Schalter.
+     GEMESSEN (ebenda Nachtrag 3, Seed 243, je 480 Paare ohne Vorgabe): 1 gegen 0 keine Wirkung
+     nachgewiesen, GNU Go 3 zu 8 (p 0,23), Fuego 36 zu 33 (p 0,81); Endstand gegen GNU Go
+     beschreibend −4,70 [−8,61; −0,78], gegen Fuego +2,07 [−3,05; +7,19]. Default 1 nach der
+     vorab festgelegten Regel (§9 b): Korrektur zur Zusage „die endspielNetzTop besten Netzpunkte
+     kommen unter die Kandidaten“, da im Hauptwert gegen keinen Gegner signifikant schlechter. */
+  netzTopSchutz:     1,
   /* Ebene 11 und 12 des Endspiel-Netzes aus der Zugfolge wie in den Lehrdaten: letzter Zug,
      Zug davor, ein Pass ist leer (docs/korrektur-gruppe2-vorabfestlegung.md §3, Befund 3).
      0 = altes Verhalten (lastMove und eigenes Gedächtnis der Engine), bitgleich; für A/B. */
