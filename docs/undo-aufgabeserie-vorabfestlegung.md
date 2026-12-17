@@ -100,3 +100,38 @@ Ein Schalter würde deshalb kein Messverhalten schützen. Hazeberry hat entschie
 
 - **Pass in der Aufgabeserie** (`docs/aufgabe-q-vorabfestlegung.md` §1, Befund 1): eigene Festlegung.
 - **Q-Aufgaben in gewinnbaren Partien:** Gegenstand von `docs/aufgabe-q-vorabfestlegung.md`.
+
+---
+
+## Nachtrag 1: Umsetzung (17.12.2026)
+
+Nach Hazeberrys Go („Go für die Umsetzung der Undo-Korrektur“). Umgesetzt wie in §2 und §5 festgelegt.
+
+**Code** (`index.html`, nur Hauptskript und Handler des Worker):
+- `undo()` setzt `_hopelessStreak` und `_allDeadStreak` im Hauptthread auf 0 und setzt `state.serienZuruecksetzen`.
+- Die nächste Anfrage an den Worker trägt dann `serienZuruecksetzen: true`; danach wird die Marke gelöscht.
+- Der Handler im Worker setzt bei diesem Feld beide Zähler auf 0, bevor er `getAIMove` aufruft.
+- Die Marke steht im Anfangszustand und in `resetGame()` auf `false`.
+- Die Prüfsummen von `shared-go-logic`, `worker-ai` und `policy-net` sind gegenüber `6ac7fd0` unverändert.
+
+**Tests** (`tests/browser-undo-aufgabe.js`, eingetragen in `tests/run.js` und `tests/README.md`). Für beide Serien, je über den Worker
+und über die Rückfall-Berechnung im Hauptthread:
+- a) dreimal derselbe Zug mit Rückgängig, keine Aufgabe;
+- b) ohne Rückgängig Aufgabe nach zwei Zügen wie bisher;
+- c) nach Aufgabe und Rückgängig nicht sofort, sondern erst nach zwei weiteren Zügen.
+
+Die Q-Serie wird mit `resignQ` −1 erzwungen, wie im Test der Komi-Untersuchung. Die strukturelle Serie läuft an der Stellung
+„Weiß 5 hinten“ aus `tests/resign-komi-stellungen.js`. Darin bekommt Schwarz drei freie Punkte in der linken Spalte; dort kann es
+ziehen, ohne an der Lage von Weiß etwas zu ändern.
+
+Dazu kommen zwei weitere Tests:
+- **Suchbaum** (§4 Nr. 3): Dieselbe Stellung mit dem Baum der ersten Antwort im Speicher ergibt mit gleichem Zufall denselben Zug
+  und dieselbe Begründung wie in einer neuen Partie. Der alte Baum verfälscht nach einem Rückgängig also nichts; das ist kein
+  eigener Befund.
+- **Engine-Blöcke unverändert** gegenüber `6ac7fd0`.
+
+**Gegenprobe am Stand vor der Korrektur** (`6ac7fd0`):
+- Alle acht Tests zu a) bzw. b/c) sind rot. Bei a) gibt die KI schon beim zweiten Versuch auf, bei c) sofort nach dem Rückgängig.
+  b) allein wäre dort grün; rot werden diese Tests durch c), weil b) und c) in einem Test stehen.
+- Der Suchbaum-Test ist dort ebenfalls grün; die Engine ist ja dieselbe.
+- Am korrigierten Stand sind alle 10 Tests grün.
