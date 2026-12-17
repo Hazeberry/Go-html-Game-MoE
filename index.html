@@ -5868,7 +5868,8 @@ const state = {
   workerNeustarts: 0,   /* Worker neu gestartet, weil während der Rechnung eine neue Anfrage kam (W-1) */
   aiEnabled: false, aiColor: 2, aiDifficulty: 'easy',
   aiThinking: false, aiRequestId: 0, aiWorker: null, aiWorkerCtx: null, deadStones: new Set(), deadFarben: new Map(), undoStack: [],
-  vorschau: null   /* Zählvorschau: {schluessel, v}; nur Anzeige, nie Teil des Spiels */
+  vorschau: null,  /* Zählvorschau: {schluessel, v}; nur Anzeige, nie Teil des Spiels */
+  serienZuruecksetzen: false   /* nach Rückgängig: nächste Worker-Anfrage setzt die Aufgabeserien zurück */
 };
 
 /* Touch-Bedienung: erster Tipp = Vorschau, zweiter Tipp = setzen */
@@ -5921,6 +5922,11 @@ function undo() {
   /* Eine Aufgabe der KI hat keinen eigenen Undo-Eintrag; wer danach
      zurücknimmt, spielt weiter, die Aufgabe gilt nicht mehr (SGF RE). */
   state.resignedBy = null; state.finalMargin = null;
+  /* Aufgabeserien neu beginnen (docs/undo-aufgabeserie-vorabfestlegung.md): zurückgenommene Züge
+     dürfen nicht weiter zählen. Hier die Kopien des Hauptthreads (Rückfall, Leicht/Mittel); die
+     des Worker setzt die nächste Anfrage mit serienZuruecksetzen zurück. */
+  _hopelessStreak = 0; _allDeadStreak = 0;
+  state.serienZuruecksetzen = true;
   document.getElementById('territory-panel').style.display = 'none';
   drawStateToCache(); render(); updateUI(); updateAIStatus(); updateUndoButton();
 }
@@ -6010,7 +6016,8 @@ function resetGame() {
     sgfMoves: [],
     resignedBy: null, finalMargin: null,
     log: [], aiThinking: false, deadStones: new Set(), deadFarben: new Map(), undoStack: [],
-    aiDiag: [], lastAIRequest: null, aiReqT0: 0, aiReqBudget: 0
+    aiDiag: [], lastAIRequest: null, aiReqT0: 0, aiReqBudget: 0,
+    serienZuruecksetzen: false
   });
   _hopelessStreak = 0;   /* Hauptthread-Kopien der Aufgabe-Serien zurücksetzen
                             (die Worker-Kopien sterben mit cleanupWorker oben) */
@@ -6242,6 +6249,8 @@ function buildWorkerSource() {
          zurück, auch im Fehlerfall. */
       try {
         Object.assign(PARAMS, d.params);
+        /* Nach Rückgängig im Hauptthread: Aufgabeserien neu beginnen (docs/undo-aufgabeserie-vorabfestlegung.md) */
+        if (d.serienZuruecksetzen) { _hopelessStreak = 0; _allDeadStreak = 0; }
         if (d.netPriors) {
           globalThis.policyNet = {
             _netPriors: new Float32Array(d.netPriors),
@@ -6524,8 +6533,11 @@ function triggerAIMove() {
         extra:    passExtra(),                 /* Versuchsregel Pass nach Gegnerpass */
         params:   JSON.parse(JSON.stringify(PARAMS)),
         netPriors: _netPriors ? Array.from(_netPriors) : null,
-        netBlend:  _netPriors ? policyNet.blendWeight : 0
+        netBlend:  _netPriors ? policyNet.blendWeight : 0,
+        /* nach Rückgängig: Aufgabeserien im Worker auf 0 (docs/undo-aufgabeserie-vorabfestlegung.md) */
+        ...(state.serienZuruecksetzen ? {serienZuruecksetzen: true} : {})
       };
+      state.serienZuruecksetzen = false;
       state.aiWorkerCtx.letzteAnfrage = anfrage;   /* für den Wechsel data: → blob: in onerror */
       state.aiReqSend = Date.now();
       state.aiWorker.postMessage(anfrage);

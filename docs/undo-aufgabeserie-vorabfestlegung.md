@@ -100,3 +100,46 @@ Ein Schalter würde deshalb kein Messverhalten schützen. Hazeberry hat entschie
 
 - **Pass in der Aufgabeserie** (`docs/aufgabe-q-vorabfestlegung.md` §1, Befund 1): eigene Festlegung.
 - **Q-Aufgaben in gewinnbaren Partien:** Gegenstand von `docs/aufgabe-q-vorabfestlegung.md`.
+
+---
+
+## Nachtrag 1: Umsetzung (17.12.2026)
+
+Nach Hazeberrys Go („Go für die Umsetzung der Undo-Korrektur“). Umgesetzt wie in §2 und §5 festgelegt.
+
+**Code** (`index.html`, nur Hauptskript und Handler des Worker):
+- `undo()` setzt `_hopelessStreak` und `_allDeadStreak` im Hauptthread auf 0 und setzt `state.serienZuruecksetzen`.
+- Die nächste Anfrage an den Worker trägt dann `serienZuruecksetzen: true`; danach wird die Marke gelöscht.
+- Der Handler im Worker setzt bei diesem Feld beide Zähler auf 0, bevor er `getAIMove` aufruft.
+- Die Marke steht im Anfangszustand und in `resetGame()` auf `false`.
+- Die Prüfsummen von `shared-go-logic`, `worker-ai` und `policy-net` sind gegenüber `6ac7fd0` unverändert.
+
+**Tests** (`tests/browser-undo-aufgabe.js`, eingetragen in `tests/run.js` und `tests/README.md`). Für beide Serien, je über den Worker
+und über die Rückfall-Berechnung im Hauptthread:
+- a) dreimal derselbe Zug mit Rückgängig, keine Aufgabe;
+- b) ohne Rückgängig Aufgabe nach zwei Zügen wie bisher;
+- c) nach Aufgabe und Rückgängig nicht sofort, sondern erst nach zwei weiteren Zügen.
+
+Die Q-Serie wird mit `resignQ` −1 erzwungen, wie im Test der Komi-Untersuchung. Die strukturelle Serie läuft an der Stellung
+„Weiß 5 hinten“ aus `tests/resign-komi-stellungen.js`. Darin bekommt Schwarz drei freie Punkte in der linken Spalte; dort kann es
+ziehen, ohne an der Lage von Weiß etwas zu ändern.
+
+Dazu kommen zwei weitere Tests:
+- **Suchbaum** (§4 Nr. 3), geprüft an **einer** Stellung (leeres Brett mit Schwarz D16, Zug 101, Weiß am Zug): Mit dem Baum der
+  ersten Antwort im Speicher ergibt dieselbe Stellung bei gleichem Zufall denselben Zug und dieselbe Begründung wie in einer neuen
+  Partie. Für diese Stellung verfälscht der alte Baum nach einem Rückgängig also nichts. Dass das allgemein gilt, ist damit nicht
+  nachgewiesen (Review zu #538).
+- **Engine-Blöcke unverändert** gegenüber `6ac7fd0`.
+
+**Gegenprobe am Stand vor der Korrektur** (`6ac7fd0`):
+- Alle acht Tests zu a) bzw. b/c) sind rot. Bei a) gibt die KI schon beim zweiten Versuch auf, bei c) sofort nach dem Rückgängig.
+  b) allein wäre dort grün; rot werden diese Tests durch c), weil b) und c) in einem Test stehen.
+- Der Suchbaum-Test ist dort ebenfalls grün; die Engine ist ja dieselbe.
+- Am korrigierten Stand sind alle 10 Tests grün.
+
+**Korrekturen nach dem Review zu #538 (17.12.2026):**
+- **Testerkennung:** Die Suite unterschied Stein und Pass über `state.lastMove`. Das behält bei einem Pass den vorherigen Stein,
+  sodass Pässe als Steinzüge galten. Die Prüfung auf Aufgabe war davon nicht betroffen.
+- **Jetzt:** Die Art der KI-Antwort kommt aus `state.aiDiag.at(-1).typ`. Die Tests verlangen ausdrücklich einen Stein (Q-Serie) bzw.
+  einen Pass (strukturelle Serie) statt nur „keine Aufgabe“.
+- **Suchbaum:** Die Aussage ist auf die geprüfte Stellung begrenzt (oben).
