@@ -232,16 +232,20 @@ function auswerten(E, archiv, laeufe, opt) {
   const nS = faelleAlle.filter(f => f.farbe === 'S').length;
   if (faelleAlle.length !== (opt.nFaelle || N_FAELLE) || (!opt.nFaelle && (nS !== N_S || faelleAlle.length - nS !== N_W))) regel(1, `${faelleAlle.length} Q-Aufgaben (Schwarz ${nS}) statt ${N_FAELLE} (234/388)`);
   if (!/^[0-9a-f]{40}$/.test(opt.commit || '')) regel(1, 'Commit des Werkzeugs keine volle SHA');
+  /* Konfiguration einer Partie (Haupt oder Wiederholung): Seed, Arme, Komi, Modus, Budget, abgeschlossen und Commit; das alte
+     Harness schreibt GITHUB_SHA in konfig.commit (zweites und drittes Review zu #539) */
+  const pruefeKonfig = (l, f, wer, nr) => {
+    const k = l.konfig || {};
+    if (k.seed !== f.seed || k.A !== SPEC || k.B !== SPEC || k.komi !== KOMI || k.modus !== 'standard' || k.budgetMs !== BUDGET || k.abgeschlossen !== true)
+      regel(nr, `${wer}: Konfiguration weicht ab (${JSON.stringify({seed: k.seed, A: k.A, B: k.B, komi: k.komi, modus: k.modus, budgetMs: k.budgetMs, abgeschlossen: k.abgeschlossen})})`);
+    if (k.commit !== opt.commit) regel(nr, `${wer}: Partie trägt Commit ${k.commit}, verlangt ${opt.commit}`);
+  };
   const ergebnisse = [];
   for (const f of faelle) {
     const l = laeufe[f.seed], wer = `Seed ${f.seed}`;
     if (!l) { regel(1, `${wer}: Teil fehlt`); continue; }
     if (l.fehler) { regel(1, `${wer}: ${l.fehler}`); continue; }
-    const k = l.konfig || {};
-    if (k.seed !== f.seed || k.A !== SPEC || k.B !== SPEC || k.komi !== KOMI || k.modus !== 'standard' || k.budgetMs !== BUDGET || k.abgeschlossen !== true)
-      regel(1, `${wer}: Konfiguration weicht ab (${JSON.stringify({seed: k.seed, A: k.A, B: k.B, komi: k.komi, modus: k.modus, budgetMs: k.budgetMs, abgeschlossen: k.abgeschlossen})})`);
-    /* Commit je Partie: das alte Harness schreibt GITHUB_SHA in konfig.commit (zweites Review zu #539) */
-    if (k.commit !== opt.commit) regel(1, `${wer}: Partie trägt Commit ${k.commit}, verlangt ${opt.commit}`);
+    pruefeKonfig(l, f, wer, 1);
     /* Regel 2: Reproduktion bis zur Aufgabestellung */
     const ev = (l.roh.ereignisse || []).map(e => ({farbe: e.farbe, idx: e.idx}));
     let abw = -1;
@@ -307,6 +311,7 @@ function auswerten(E, archiv, laeufe, opt) {
   if (modus === 'haupt') for (const f of faelleAlle.slice(0, WIEDERHOLUNGEN)) {
     const a = laeufe[f.seed], b = (opt.wiederholungen || {})[f.seed];
     if (!b || b.fehler) { regel(4, `Seed ${f.seed}: Wiederholung fehlt${b && b.fehler ? ' (' + b.fehler + ')' : ''}`); continue; }
+    pruefeKonfig(b, f, `Wiederholung Seed ${f.seed}`, 4);
     if (!a || a.fehler) continue;
     const gleich = JSON.stringify(a.roh.ereignisse) === JSON.stringify(b.roh.ereignisse) && JSON.stringify(a.prot) === JSON.stringify(b.prot)
       && a.roh.final_board_hash === b.roh.final_board_hash && a.json.stand === b.json.stand && a.json.standKomi0 === b.json.standKomi0

@@ -239,6 +239,9 @@ test('Bericht: gemeinsame Ausfallschwelle, Reproduktion, Wiederholung und Eingab
     ['gleicher GNU-Go-Fehler in Original und Wiederholung', t => { for (const l of [t.laeufe[29600015], t.wdh[29600015]]) l.gnu = {fehler: ['Zeitüberschreitung'], brettOk: false, mit: null, ohne: null}; },
      /Regel 4: Seed 29600015: Wiederholung ohne Urteil des Schiedsrichters/],
     ['Commit einer einzelnen Partie', t => { t.laeufe[29600402].konfig.commit = 'd'.repeat(40); }, /Regel 1: Seed 29600402: Partie trägt Commit d{40}, verlangt a{40}/],
+    /* drittes Review zu #539 */
+    ['Commit einer einzelnen Wiederholung', t => { t.wdh[29600016].konfig.commit = 'e'.repeat(40); }, /Regel 4: Wiederholung Seed 29600016: Partie trägt Commit e{40}, verlangt a{40}/],
+    ['Seed einer einzelnen Wiederholung', t => { t.wdh[29600017].konfig.seed = 29600999; }, /Regel 4: Wiederholung Seed 29600017: Konfiguration weicht ab/],
     ['zuege passt nicht', t => { t.laeufe[29600012].roh.zuege = 7; }, /Regel 1: Seed 29600012: zuege 7 passt nicht/],
   ]) { a = werte(attrappe(0, f)); pruefe(!a.gueltig && a.gruende.some(g => muster.test(g)), `${name}: ${a.gruende[0] || 'gültig'}`); }
   a = A.auswerten(kopieEngine(), attrappe(0).archiv, attrappe(0).laeufe, {modus: 'haupt', commit: COMMIT, meta: {stand: A.STAND, sha256: {index: 'x', harness: 'y'}}, wiederholungen: attrappe(0).wdh, teileMeta: teileMeta('haupt')});

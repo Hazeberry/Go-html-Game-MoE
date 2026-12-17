@@ -331,3 +331,8 @@ Zu jedem Punkt gibt es einen Test. Am Werkzeug vor der Korrektur (`e8d8f55`) war
    Laufs, zusätzlich zur Kennung des Spieljobs.
 
 Je Punkt ein Test, am Stand `ec67fb2` rot und am korrigierten grün.
+
+**Korrektur nach dem dritten Review zu #539 (17.12.2026):** Die 20 Wiederholungen werden jetzt einzeln wie die Hauptpartien auf ihre
+Konfiguration geprüft: Seed, Arme, Komi, Modus, Budget, abgeschlossen und `konfig.commit`. Eine Abweichung ist ein Verstoß gegen Regel 4.
+Vorher wurden für sie nur Zugfolge, Protokoll, Endbrett, Zählungen und das Urteil von GNU Go verglichen. Je ein Test für einen falschen
+Commit und einen falschen Seed einer einzelnen Wiederholung, am Stand `0550a23` rot und am korrigierten grün.
