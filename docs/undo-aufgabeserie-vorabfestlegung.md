@@ -125,9 +125,10 @@ Die Q-Serie wird mit `resignQ` −1 erzwungen, wie im Test der Komi-Untersuchung
 ziehen, ohne an der Lage von Weiß etwas zu ändern.
 
 Dazu kommen zwei weitere Tests:
-- **Suchbaum** (§4 Nr. 3): Dieselbe Stellung mit dem Baum der ersten Antwort im Speicher ergibt mit gleichem Zufall denselben Zug
-  und dieselbe Begründung wie in einer neuen Partie. Der alte Baum verfälscht nach einem Rückgängig also nichts; das ist kein
-  eigener Befund.
+- **Suchbaum** (§4 Nr. 3), geprüft an **einer** Stellung (leeres Brett mit Schwarz D16, Zug 101, Weiß am Zug): Mit dem Baum der
+  ersten Antwort im Speicher ergibt dieselbe Stellung bei gleichem Zufall denselben Zug und dieselbe Begründung wie in einer neuen
+  Partie. Für diese Stellung verfälscht der alte Baum nach einem Rückgängig also nichts. Dass das allgemein gilt, ist damit nicht
+  nachgewiesen (Review zu #538).
 - **Engine-Blöcke unverändert** gegenüber `6ac7fd0`.
 
 **Gegenprobe am Stand vor der Korrektur** (`6ac7fd0`):
@@ -135,3 +136,10 @@ Dazu kommen zwei weitere Tests:
   b) allein wäre dort grün; rot werden diese Tests durch c), weil b) und c) in einem Test stehen.
 - Der Suchbaum-Test ist dort ebenfalls grün; die Engine ist ja dieselbe.
 - Am korrigierten Stand sind alle 10 Tests grün.
+
+**Korrekturen nach dem Review zu #538 (17.12.2026):**
+- **Testerkennung:** Die Suite unterschied Stein und Pass über `state.lastMove`. Das behält bei einem Pass den vorherigen Stein,
+  sodass Pässe als Steinzüge galten. Die Prüfung auf Aufgabe war davon nicht betroffen.
+- **Jetzt:** Die Art der KI-Antwort kommt aus `state.aiDiag.at(-1).typ`. Die Tests verlangen ausdrücklich einen Stein (Q-Serie) bzw.
+  einen Pass (strukturelle Serie) statt nur „keine Aufgabe“.
+- **Suchbaum:** Die Aussage ist auf die geprüfte Stellung begrenzt (oben).

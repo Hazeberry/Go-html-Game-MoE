@@ -72,14 +72,15 @@ async function seite({art, rueckfall}) {
       const ok = await s.evaluate(({x, y}) => { const r = placeStone(x, y); render(); updateUI(); if (r.ok) triggerAIMove(); return r.ok; }, {x, y});
       if (!ok) throw new Error(`Zug ${x},${y} nicht möglich`);
       await warte();
-      return s.evaluate(() => state.resignedBy === 2 ? 'aufgabe' : state.lastMove ? 'stein' : 'pass');
+      /* Art der letzten KI-Antwort aus aiDiag (state.lastMove behält bei einem Pass den vorherigen Stein; Review zu #538) */
+      return s.evaluate(() => state.resignedBy === 2 ? 'aufgabe' : ({stone: 'stein', pass: 'pass', resign: 'aufgabe'})[state.aiDiag.at(-1).typ]);
     },
     /* Knopf „Rückgängig“ (bei KI zweimal undo, danach KI, falls am Zug); Rückgabe wie zug, oder 'mensch' */
     async zurueck() {
       const kiAmZug = await s.evaluate(() => { document.getElementById('btn-undo').click(); return state.aiThinking; });
       if (!kiAmZug) return 'mensch';
       await warte();
-      return s.evaluate(() => state.resignedBy === 2 ? 'aufgabe' : 'weiter');
+      return s.evaluate(() => state.resignedBy === 2 ? 'aufgabe' : ({stone: 'stein', pass: 'pass', resign: 'aufgabe'})[state.aiDiag.at(-1).typ]);
     },
     stand: () => s.evaluate(() => ({worker: !!state.aiWorker, log: state.log.slice(-6).join(' | ')}))
   };
@@ -89,6 +90,8 @@ async function seite({art, rueckfall}) {
 const stellungQ = () => { const b = new Array(361).fill(0); b[3 * 19 + 3] = 1; return b; };
 const ZUEGE = {q: [[3, 3], [15, 15]], s: [FREI_SCHWARZ[0], FREI_SCHWARZ[1]]};
 const NAME = {q: 'Q-Serie (_hopelessStreak)', s: 'strukturelle Serie (_allDeadStreak)'};
+/* Erwartete Antwort ohne Aufgabe: in der Q-Serie ein Stein (MCTS-Zweig), in der strukturellen ein Pass („alle Züge todgeboren“) */
+const ANTWORT = {q: 'stein', s: 'pass'};
 
 for (const art of ['q', 's']) for (const rueckfall of [false, true]) {
   const wo = rueckfall ? 'Rückfall im Hauptthread' : 'Worker';
@@ -97,7 +100,7 @@ for (const art of ['q', 's']) for (const rueckfall of [false, true]) {
     const p = await seite({art, rueckfall});
     for (let i = 1; i <= 3; i++) {
       const r = await p.zug(...ZUEGE[art][0]);
-      pruefe(r !== 'aufgabe', `Versuch ${i}: keine Aufgabe (${r}); ${(await p.stand()).log}`);
+      pruefeGleich(r, ANTWORT[art], `Versuch ${i}: keine Aufgabe, sondern ${ANTWORT[art]}; ${(await p.stand()).log}`);
       pruefeGleich(await p.zurueck(), 'mensch', `Versuch ${i}: nach Rückgängig ist der Mensch am Zug`);
     }
     pruefeGleich((await p.stand()).worker, !rueckfall, rueckfall ? 'ohne Worker gerechnet' : 'über den Worker gerechnet');
@@ -108,9 +111,9 @@ for (const art of ['q', 's']) for (const rueckfall of [false, true]) {
     if (!(await vorbereiten())) return {skip: 'Playwright oder Chromium nicht verfügbar'};
     const [z1, z2] = ZUEGE[art];
     const p = await seite({art, rueckfall});
-    pruefe((await p.zug(...z1)) !== 'aufgabe', 'b) erster Zug der Serie: keine Aufgabe');
+    pruefeGleich(await p.zug(...z1), ANTWORT[art], `b) erster Zug der Serie: ${ANTWORT[art]}, keine Aufgabe`);
     pruefeGleich(await p.zug(...z2), 'aufgabe', `b) zweiter Zug der Serie: Aufgabe wie bisher; ${(await p.stand()).log}`);
-    pruefeGleich(await p.zurueck(), 'weiter', `c) nach Aufgabe und Rückgängig antwortet die KI ohne Aufgabe; ${(await p.stand()).log}`);
+    pruefeGleich(await p.zurueck(), ANTWORT[art], `c) nach Aufgabe und Rückgängig antwortet die KI ohne Aufgabe (${ANTWORT[art]}); ${(await p.stand()).log}`);
     pruefeGleich(await p.zug(...z2), 'aufgabe', 'c) nach zwei Zügen der neuen Serie wieder Aufgabe');
     pruefeGleich((await p.stand()).worker, !rueckfall, rueckfall ? 'ohne Worker gerechnet' : 'über den Worker gerechnet');
     pruefeGleich(p.fehler.length, 0, `keine Seitenfehler ${p.fehler[0] || ''}`);
@@ -120,7 +123,7 @@ for (const art of ['q', 's']) for (const rueckfall of [false, true]) {
 
 /* §4 Nr. 3: Nach Rückgängig und demselben Zug rechnet die KI dieselbe Stellung noch einmal, mit dem Baum ihrer ersten Antwort
    im Speicher. Mit gleichem Zufall und frischen Zählern muss sie denselben Zug liefern wie in einer neuen Partie. */
-test('Suchbaum: dieselbe Stellung nach Rückgängig ergibt denselben Zug wie in einer neuen Partie', () => {
+test('Suchbaum, an einer Stellung (D16, Zug 101): nach Rückgängig derselbe Zug wie in einer neuen Partie', () => {
   const E = ladeKI({htmlPfad: HTML_PFAD, mitNetz: false});
   const D = JSON.parse(JSON.stringify(E.PARAMS));
   const P = Uint8Array.from(stellungQ());
