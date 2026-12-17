@@ -255,6 +255,7 @@ test('Bericht, ungültig: Teile, Commit, Kennung, Probe, Protokoll, Ergebnisfeld
     ['kontrolle-meta', d => fs.unlinkSync(path.join(d, 'meta-kontrolle-g.json')), /Kennung meta-kontrolle-g.json fehlt/],
   ]) { const d = lauf('u-' + name); kaputt(d); ungueltig(B.bewerte(d, COMMIT, null), muster, name); }
   const mit = (name, f) => B.bewerte(lauf(name, {aendern: f}), COMMIT, null);
+  let e0;
   /* Regel 1 je Partie */
   ungueltig(mit('u-seed', (o, a, z) => { if (o === 'g' && a === 'D' && z[0].nr === 1) z[0].seed = 24100001; }), /Partie 1: Seed 24100001 statt 24300001/, 'Seed');
   ungueltig(mit('u-ki', (o, a, z) => { if (o === 'f' && a === 'TS' && z[0].nr === 1) z[3].ki = B.KI.D; }), /Fuego Arm TS Partie 4: --ki/, '--ki');
@@ -271,7 +272,12 @@ test('Bericht, ungültig: Teile, Commit, Kennung, Probe, Protokoll, Ergebnisfeld
   ungueltig(mit('u-frueh', (o, a, z) => { if (o === 'g' && a === 'TS' && z[0].nr === 1) z[2].zuege[85] = 'X85'; }), /Regel 2: GNU Go Partie 3: Zugfolgen unterscheiden sich ab Zug 85 ohne vorherigen Schutzfall/, 'Probe: früher Unterschied');
   ungueltig(mit('u-ohne-schutz', (o, a, z) => { if (o === 'g' && z[0].nr === 1) z[0] = partie(a, 1, o, {abweichungAb: 90, schutz: false}); }), /Regel 2: GNU Go Partie 1: Zugfolgen unterscheiden sich ab Zug 91 ohne vorherigen Schutzfall/, 'Probe: Unterschied ohne Schutzfall');
   ungueltig(mit('u-endstand', (o, a, z) => { if (o === 'f' && a === 'TS' && z[0].nr === 61) { z[0].endstand = 7; z[0].gewonnen = true; } }), /Regel 2: Fuego Partie 61: gleiche Zugfolge, verschiedener Endstand/, 'Probe: Endstand');
-  ungueltig(mit('u-prot-s', (o, a, z) => { if (o === 'g' && a === 'TS' && z[0].nr === 1) z[4].netzProtokoll[0].s = 2; }), /Regel 2: GNU Go Partie 5: Protokolle/, 'Probe: s verschieden vor dem ersten Unterschied');
+  ungueltig(mit('u-prot-s', (o, a, z) => { if (o === 'g' && a === 'TS' && z[0].nr === 1) z[4].netzProtokoll[0].s = 2; }), /Regel 2: GNU Go Partie 5: Protokolle/, 'Probe: s verschieden vor dem ersten Schutzfall');
+  ungueltig(mit('u-prot-frueh-ts', (o, a, z) => { if (o === 'f' && a === 'TS' && z[0].nr === 61) z[0].netzProtokoll[2].s = 1; }), /Regel 2: Fuego Partie 61: Protokolle/, 'Probe: früherer Schutzfall nur in TS');
+  /* Nachtrag 2 (Lauf 1, 20 Paare): nach dem gemeinsamen ersten Schutzfall weicht nur s ab, der Zug noch nicht. Das ist
+     erlaubt: ab dem Schutzfall verbrauchen die Arme verschieden viele Zufallszahlen, und die Bewertung enthält Rauschen. */
+  e0 = mit('nach-schutz', (o, a, z) => { if (o === 'g' && a === 'TS' && z[0].nr === 1) { const x = z[5].netzProtokoll.find(q => q.mc >= 94); x.s = 2; } });
+  pruefe(e0.gueltig, 'nach dem ersten Schutzfall darf s abweichen, ohne dass ein Zug abweicht: ' + (e0.gruende[0] || 'gültig'));
   /* ein Schutzfall ohne verschiedenen Zug ist erlaubt (gleiche Paare sind die Regel der Attrappe) */
   /* Regel 3: Ausfall */
   ungueltig(mit('u-limit', (o, a, z) => { if (o === 'g' && a === 'D') for (const r of z) if (r.nr <= 25) { r.zuegeAnzahl = 600; r.zuege = Array(600).fill('P'); r.gewonnen = null; } }), /Regel 3: GNU Go: 25 von 480/, 'Regel 3: 25 am Zuglimit');
