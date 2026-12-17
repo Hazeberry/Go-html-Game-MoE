@@ -46,11 +46,16 @@ Für die Rückfall-Berechnung im Hauptthread (ohne Worker) gilt dasselbe. Deren 
    - der wiederverwendete Suchbaum. Ob der nach einem Rückgängig zu einem anderen Brett passt, prüft die Engine selbst; der Test
      unten weist das nach.
 
-**Zurücksetzen statt wiederherstellen.** Die genaue Alternative wäre, den Zählerstand je Zug im Undo-Stapel zu sichern und
-wiederherzustellen. Dafür müsste der Worker seine Zähler mit jeder Antwort melden. Ich schlage das einfachere Zurücksetzen vor:
-Nach einem Rückgängig braucht die KI dann wieder `resignStreak` (5) hoffnungslose Züge in Folge, bevor sie aufgibt. Eine Aufgabe
-kann sich so um höchstens diese Zahl eigener Züge verzögern, und sie entsteht nie aus zurückgenommenen Zügen. Hazeberry
-entscheidet (§5).
+**Zurücksetzen statt wiederherstellen** (Hazeberrys Entscheidung, §5): Beide Zähler gehen auf 0. Die genaue Alternative wäre
+gewesen, den Zählerstand je Zug im Undo-Stapel zu sichern und wiederherzustellen; dafür müsste der Worker seine Zähler mit jeder
+Antwort melden.
+
+**Folge:** Nach einem Rückgängig beginnen beide Serien neu.
+- Für eine Q-Aufgabe braucht die KI wieder `resignStreak` (5) hoffnungslose eigene Züge **in Folge**, für eine strukturelle
+  Aufgabe wieder `resignAllDeadStreak` (3) Züge in Folge, in denen alle Züge todgeboren sind.
+- Wie lange das dauert, hängt vom weiteren Verlauf ab. Jeder Zug, der die Bedingung nicht erfüllt, setzt die Serie wieder auf 0.
+  Eine Aufgabe kann sich deshalb auch um mehr als diese Zahl von Zügen verzögern oder ganz ausbleiben.
+- Sicher ist nur: Sie entsteht nie mehr aus zurückgenommenen Zügen.
 
 ## 3. Kein Schalter, warum
 
@@ -60,8 +65,7 @@ auf oder sendet das neue Feld:
 - die Prüfsummen der Engine-Blöcke bleiben gleich, das prüft ein Test;
 - ohne das Feld verhält sich der Handler wie bisher.
 
-Ein Schalter würde deshalb kein Messverhalten schützen. Will Hazeberry trotzdem einen, bekommt er den Standard „aus“ und das
-heutige Verhalten.
+Ein Schalter würde deshalb kein Messverhalten schützen. Hazeberry hat entschieden: kein Schalter (§5).
 
 ## 4. Tests (Vorgaben)
 
@@ -72,18 +76,25 @@ heutige Verhalten.
      beim Schreiben).
    - **b)** Ohne Rückgängig gibt die KI nach `resignStreak` Zügen auf wie bisher.
    - **c)** Nach einer Aufgabe und Rückgängig gibt die KI nicht schon beim nächsten Zug auf, sondern erst nach `resignStreak`
-     weiteren hoffnungslosen Zügen.
-   - **d)** Dasselbe wie a) über die Rückfall-Berechnung ohne Worker.
+     weiteren hoffnungslosen Zügen in Folge.
+   - **d)** a) bis c) zusätzlich über die Rückfall-Berechnung ohne Worker.
+   - **e) `_allDeadStreak` ausdrücklich**, im Worker und in der Rückfall-Berechnung. Gebraucht wird eine gebaute Stellung, in der
+     alle legalen Züge der KI todgeboren sind und sie nach Fläche zurückliegt; `resignAllDeadStreak` wird klein gesetzt, z. B. 2.
+     - Mehrmals spielen und zurücknehmen: keine strukturelle Aufgabe. Am heutigen Stand rot.
+     - Ohne Rückgängig gibt sie nach `resignAllDeadStreak` solchen Zügen auf wie bisher.
+     - Nach einer strukturellen Aufgabe und Rückgängig gibt sie nicht beim nächsten Zug auf.
 2. **Bitgleich:** Die Engine-Blöcke behalten ihre Prüfsummen. Der Handler ruft ohne das Feld `getAIMove` mit unveränderten
    Zählern auf.
 3. **Suchbaum:** Nach einem Rückgängig liefert eine Anfrage mit gleichem Brett, gleichem Zufall und frischen Zählern denselben Zug
    wie in einer neuen Partie ohne Rückgängig. Wird der alte Baum doch weiterverwendet und weicht deshalb ab, ist das ein eigener
    Befund und kommt in den Nachtrag, nicht stillschweigend in die Korrektur.
 
-## 5. Zur Entscheidung durch Hazeberry (vor dem Merge)
+## 5. Entscheidungen von Hazeberry (17.12.2026)
 
-1. Zurücksetzen auf 0, wie vorgeschlagen, oder den Zählerstand aus dem Undo-Stapel wiederherstellen?
-2. Ohne Schalter (§3) oder mit Schalter?
+1. **Beide Aufgabezähler** (`_hopelessStreak`, `_allDeadStreak`) werden auf 0 zurückgesetzt, nicht aus dem Undo-Stapel
+   wiederhergestellt.
+2. **Kein zusätzlicher Schalter** (Begründung §3).
+3. **`_allDeadStreak` wird ausdrücklich getestet**, im Worker und in der Rückfall-Berechnung (§4, e).
 
 ## 6. Was das nicht behebt
 
