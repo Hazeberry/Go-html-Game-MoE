@@ -336,3 +336,51 @@ Je Punkt ein Test, am Stand `ec67fb2` rot und am korrigierten grün.
 Konfiguration geprüft: Seed, Arme, Komi, Modus, Budget, abgeschlossen und `konfig.commit`. Eine Abweichung ist ein Verstoß gegen Regel 4.
 Vorher wurden für sie nur Zugfolge, Protokoll, Endbrett, Zählungen und das Urteil von GNU Go verglichen. Je ein Test für einen falschen
 Commit und einen falschen Seed einer einzelnen Wiederholung, am Stand `0550a23` rot und am korrigierten grün.
+
+---
+
+## Nachtrag 2: Reproduktionsprobe (§9 Schritt 2, 17.12.2026)
+
+Nach Hazeberrys Go („Go für die Reproduktionsprobe“):
+- **Lauf:** [Workflow-Lauf 50011927291](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/50011927291) im Modus
+  `probe`, auf `main` `1b4357c` (nach #539), 09:37 bis 09:48 MEZ.
+- **Daten:** Bericht, Ergebnis, Zeiten und Rohdaten (`rohdaten.tar.gz`, SHA-256 `a4e310cb…`) unter
+  [`daten/aufgabe-q/probe-lauf1/`](daten/aufgabe-q/probe-lauf1/bericht.md), unverändert vom Branch
+  `ergebnisse/aufgabe-q-probe-lauf1`.
+
+**Gültig.** Alle Prüfungen aus §7 für die Probe sind bestanden:
+- Werkzeug-Commit je Teil und je Partie;
+- Dateien von `ec417085` mit den Sollwerten;
+- alle 20 Partien Zug für Zug bis zur Aufgabestellung gleich dem Archiv;
+- erster Protokolleintrag mit Zug, Farbe und unverändertem Text der Begründung;
+- Brett-Hash und Gefangene an der Aufgabestellung;
+- keine abgeschnittene Fortsetzung.
+
+Alle 20 Partien endeten regulär mit zwei Pässen; keine ohne Urteil. Die Zählung des Harness stimmt in 20 von 20 im vollen Vorzeichen,
+mit und ohne Komi, mit GNU Go überein.
+
+**Dauer, gemessen:**
+- 580 Sekunden für 20 Partien samt Schiedsrichter, also rund 29 Sekunden je Partie.
+- Der ganze Lauf dauerte knapp 11 Minuten, mit Einrichtung und Bericht.
+- Die Aufgabestellungen lagen bei Zug 149 bis 375, die Fortsetzungen endeten bei Zug 332 bis 417.
+- Die Annahme aus §9 (etwa 0,5 Minuten je Partie) trifft zu. Die Sorge aus Nachtrag 1, `final_score` könne die Laufzeit stark erhöhen,
+  hat sich an echten Endstellungen nicht bestätigt.
+
+**Hochrechnung für den Hauptlauf (Annahme, nicht gemessen):**
+- 622 Partien zu rund 29 Sekunden sind etwa 5 Runner-Stunden.
+- In 25 Teilen zu 24 oder 25 Partien braucht jeder Teil etwa 12 Minuten, der Job für die Wiederholung (20 Partien) etwa 10.
+- Laufen die Jobs gleichzeitig, rechne ich mit rund 20 Minuten Wandzeit.
+
+**Offen gelegt:** Der Bericht der Probe zeigt auch Zahlen zum Hauptwert, weil das Werkzeug die Tabelle immer ausgibt.
+- **Die Zahlen:** Gegen GNU Go mit Komi 7,5 gewinnt der Aufgebende 5 von 20 Fortsetzungen (25 %, [8,7 %; 49,1 %]). Alle 5 sind
+  weiße Aufgaben, 3 davon nur durch das Komi.
+- **Ich habe sie gesehen.** Sie sind kein Ergebnis: Es sind die ersten 20 Q-Aufgaben nach Seed, keine Stichprobe, und die Probe urteilt
+  nach §9 nicht über den Hauptwert.
+- **Sie bleiben Teil des Hauptlaufs.** Dieselben 20 Partien laufen dort mit demselben Seed noch einmal und müssen dasselbe ergeben
+  (Reproduzierbarkeit).
+- **Regeln unverändert:** Die Festlegung (§1 bis §10, Lesart, Schwellen, Gültigkeit) ändert sich durch diese Zahlen nicht.
+- **Für später:** Die Lesart-Spalte der Sensitivität erscheint im Probe-Bericht ebenfalls, obwohl sie dort nicht gilt. Das ist
+  kosmetisch, wie die Zeile „20 von 20 gleich“ aus dem letzten Review; beides würde ich beim nächsten Anlass im Bericht
+  präzisieren.
+
+**Nächster Schritt:** Der Hauptlauf (§9 Schritt 3) braucht nach deinem Review ein eigenes Go.
