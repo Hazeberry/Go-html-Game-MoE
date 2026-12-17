@@ -301,3 +301,23 @@ der Messung wurde nicht gespielt.
   ausmachen. Die Probe misst das (§9 Schritt 2).
 
 **Nächster Schritt:** Die Reproduktionsprobe (§9 Schritt 2) braucht ein eigenes Go.
+
+**Korrekturen nach dem Review zu #539 (17.12.2026):** Vier Lücken in den Kontrollen des Berichts. Die Fortsetzung der Partien selbst
+war nicht betroffen.
+1. **Wiederholung (Regel 4):** Verglichen wird jetzt auch das Urteil von GNU Go. Fehlt es auf einer Seite, gilt das als Abweichung.
+   Vorher meldete der Bericht bei geändertem oder fehlendem GNU-Go-Ergebnis weiter „20 von 20 gleich“.
+2. **Werkzeug-Commit je Teil (Regel 1):**
+   - `vorbereiten --commit` schreibt den Commit des Laufs in die Kennung jedes Spieljobs (`meta-<teil>.json`).
+   - Der Bericht verlangt für jeden erwarteten Teil (`probe`, bzw. `0` bis `24` und `wdh`) eine Kennung mit dem eigenen Commit und
+     denselben Dateien wie seine Kopie. Unerwartete Kennungen sind ein Fehler.
+   - Die SHA-256 des alten `ab-harness.js` wird jetzt gegen den Sollwert `c07f74f6…` geprüft.
+3. **Partieende (§6):**
+   - Zwei Pässe hintereinander sind ein reguläres Ende, auch bei genau 600 Zügen.
+   - Nur ohne zwei Pässe am Zuglimit gibt es kein Urteil.
+   - Eine Fortsetzung, die vor dem Zuglimit ohne zwei Pässe endet, ist abgeschnitten und macht den Lauf ungültig (Regel 2).
+   - `zuege` muss zur Länge der Zugfolge passen (Regel 1).
+4. **Gegenprobe Harness gegen GNU Go:** Verglichen wird das volle Vorzeichen (Schwarz vorn, Weiß vorn, Gleichstand), mit und ohne Komi.
+   Vorher galten Niederlage und Gleichstand als Übereinstimmung.
+
+Zu jedem Punkt gibt es einen Test. Am Werkzeug vor der Korrektur (`e8d8f55`) war jeder einzeln rot, am korrigierten sind alle
+9 Tests grün. Der Workflow übergibt `--commit "$GITHUB_SHA"` in den Spieljobs und im Berichtsjob.

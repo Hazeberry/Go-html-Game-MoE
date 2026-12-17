@@ -176,11 +176,20 @@ function attrappe(gewinne = 0, aendern = () => {}) {
     if (i < 20) wdh[seed] = JSON.parse(JSON.stringify(lauf));
   }
   const archiv = {faelle, sha: {archiv: 'x', ergebnis: 'y'}, ergebnis: {gueltig: true, kopf: {commit: A.STAND}}};
-  aendern({faelle, laeufe, wdh, archiv});
-  return {archiv, laeufe, wdh};
+  const t = {faelle, laeufe, wdh, archiv};
+  aendern(t);
+  return {archiv, laeufe, wdh, teileMeta: t.teileMeta};
 }
-const COMMIT = 'a'.repeat(40);
-const werte = (t, modus = 'haupt') => A.auswerten(kopieEngine(), t.archiv, t.laeufe, {modus, commit: COMMIT, ohneShaPruefung: true, wiederholungen: t.wdh});
+const COMMIT = 'a'.repeat(40), META = {commit: COMMIT, stand: A.STAND, sha256: {index: 'i', haken: 'h', harness: 's'}};
+const teileMeta = modus => Object.fromEntries((modus === 'probe' ? ['probe'] : [...Array.from({length: 25}, (_, t) => String(t)), 'wdh']).map(t => [t, JSON.parse(JSON.stringify(META))]));
+const werte = (t, modus = 'haupt') => A.auswerten(kopieEngine(), t.archiv, t.laeufe,
+  {modus, commit: COMMIT, ohneShaPruefung: true, wiederholungen: t.wdh, meta: META, teileMeta: t.teileMeta || teileMeta(modus)});
+/* Fortsetzung bis zum Zuglimit: 600 Züge, ohne zwei abschließende Pässe */
+function zuglimit(l) {
+  const ev = l.roh.ereignisse.slice(0, -2);
+  while (ev.length < 600) ev.push({farbe: ev.length % 2 ? 'W' : 'S', idx: 200});
+  l.roh.ereignisse = ev; l.roh.zuege = 600;
+}
 test('Bericht: gültig, Lesart nach §5 und Sensitivität', () => {
   if (!vorbereitet()) return SKIP;
   let a = werte(attrappe(0));
@@ -191,7 +200,7 @@ test('Bericht: gültig, Lesart nach §5 und Sensitivität', () => {
   pruefeGleich(a.lesart, 'Fehlaufgaben sind nicht selten', 'Lesart bei 100 von 622');
   pruefeGleich(`${a.jeFarbe.S.k}/${a.jeFarbe.S.n}`, '100/234', 'je Farbe');
   /* Sensitivität kippt: 10 Siege unter 591 mit Urteil, 31 ohne Urteil */
-  a = werte(attrappe(10, t => { for (let i = 600; i < 622; i++) t.laeufe[29600000 + i].gnu = null; for (let i = 300; i < 309; i++) t.laeufe[29600000 + i].roh.zuege = 600; }));
+  a = werte(attrappe(10, t => { for (let i = 600; i < 622; i++) t.laeufe[29600000 + i].gnu = null; for (let i = 300; i < 309; i++) zuglimit(t.laeufe[29600000 + i]); }));
   pruefe(a.gueltig, 'gültig mit 31 ohne Urteil: ' + (a.gruende[0] || ''));
   pruefeGleich(`${a.haupt.k}/${a.haupt.n}`, '10/591', 'Hauptwert ohne die fehlenden');
   pruefeGleich(a.lesart, 'Fehlaufgaben sind selten (unter 5 %)', 'Lesart der Hauptrechnung');
@@ -200,12 +209,12 @@ test('Bericht: gültig, Lesart nach §5 und Sensitivität', () => {
 });
 test('Bericht: gemeinsame Ausfallschwelle, Reproduktion, Wiederholung und Eingaben', () => {
   if (!vorbereitet()) return SKIP;
-  const ohne = (n, zwei = false) => t => { for (let i = 0; i < n; i++) { const l = t.laeufe[29600000 + 100 + i]; l.gnu = null; if (zwei && i === 0) l.roh.zuege = 600; } };
+  const ohne = (n, zwei = false) => t => { for (let i = 0; i < n; i++) { const l = t.laeufe[29600000 + 100 + i]; l.gnu = null; if (zwei && i === 0) zuglimit(l); } };
   let a = werte(attrappe(0, ohne(31, true)));
   pruefe(a.gueltig && a.ohneUrteil.length === 31, `31 ohne Urteil gültig, eine davon mit zwei Gründen (${a.ohneUrteil.length}); ${a.gruende[0] || ''}`);
   a = werte(attrappe(0, ohne(32)));
   pruefe(!a.gueltig && a.gruende.some(g => /Regel 3: 32 Partien ohne Urteil, höchstens 31/.test(g)), '32 ungültig');
-  a = werte(attrappe(0, t => { for (let i = 0; i < 16; i++) t.laeufe[29600000 + i].gnu = null; for (let i = 0; i < 16; i++) t.laeufe[29600000 + 50 + i].roh.zuege = 600; }));
+  a = werte(attrappe(0, t => { for (let i = 0; i < 16; i++) t.laeufe[29600000 + i].gnu = null; for (let i = 0; i < 16; i++) zuglimit(t.laeufe[29600000 + 50 + i]); }));
   pruefe(!a.gueltig && a.gruende.some(g => /Regel 3: 32/.test(g)), 'Gründe zusammen: 16 GNU Go + 16 Zuglimit = 32 ungültig');
   for (const [name, f, muster] of [
     ['Zugfolge', t => { t.laeufe[29600005].roh.ereignisse[0].idx = 360; }, /Regel 2: Seed 29600005: Zugfolge weicht bei Zug 1/],
@@ -219,9 +228,30 @@ test('Bericht: gemeinsame Ausfallschwelle, Reproduktion, Wiederholung und Eingab
     ['Konfiguration', t => { t.laeufe[29600401].konfig.A = 'mctsFixedSims=60'; }, /Regel 1: Seed 29600401: Konfiguration/],
     ['Zahl der Fälle', t => { t.archiv.faelle.pop(); }, /Regel 1: 621 Q-Aufgaben/],
     ['Stand', t => { t.archiv.ergebnis.kopf.commit = 'b'.repeat(40); }, /Regel 1: ergebnis.json/],
+    /* Review zu #539 */
+    ['Wiederholung: GNU Go anders', t => { t.wdh[29600002].gnu.mit = -t.wdh[29600002].gnu.mit; }, /Regel 4: Seed 29600002: Wiederholung weicht ab/],
+    ['Wiederholung: GNU Go fehlt', t => { t.wdh[29600001].gnu = null; }, /Regel 4: Seed 29600001: Wiederholung weicht ab/],
+    ['Werkzeug-Commit eines Teils', t => { t.teileMeta = teileMeta('haupt'); t.teileMeta['7'].commit = 'c'.repeat(40); }, /Regel 1: Teil 7 trägt Werkzeug-Commit c{40}, verlangt a{40}/],
+    ['Kennung fehlt', t => { t.teileMeta = teileMeta('haupt'); delete t.teileMeta.wdh; }, /Regel 1: Kennung des Teils wdh fehlt/],
+    ['andere Kopie in einem Teil', t => { t.teileMeta = teileMeta('haupt'); t.teileMeta['3'].sha256.haken = 'anders'; }, /Regel 1: Teil 3: andere Dateien/],
+    ['abgeschnitten', t => { const l = t.laeufe[29600011]; l.roh.ereignisse = l.roh.ereignisse.slice(0, -2); l.roh.zuege -= 2; }, /Regel 2: Seed 29600011: Fortsetzung endet bei Zug \d+ ohne zwei Pässe/],
+    ['zuege passt nicht', t => { t.laeufe[29600012].roh.zuege = 7; }, /Regel 1: Seed 29600012: zuege 7 passt nicht/],
   ]) { a = werte(attrappe(0, f)); pruefe(!a.gueltig && a.gruende.some(g => muster.test(g)), `${name}: ${a.gruende[0] || 'gültig'}`); }
-  a = A.auswerten(kopieEngine(), attrappe(0).archiv, attrappe(0).laeufe, {modus: 'haupt', commit: COMMIT, meta: {stand: A.STAND, sha256: {index: 'x'}}, wiederholungen: attrappe(0).wdh});
+  a = A.auswerten(kopieEngine(), attrappe(0).archiv, attrappe(0).laeufe, {modus: 'haupt', commit: COMMIT, meta: {stand: A.STAND, sha256: {index: 'x', harness: 'y'}}, wiederholungen: attrappe(0).wdh, teileMeta: teileMeta('haupt')});
   pruefe(!a.gueltig && a.gruende.some(g => /Regel 1: Archiv SHA-256/.test(g)) && a.gruende.some(g => /index.html von ec417085/.test(g)), 'SHA-256 von Archiv und index.html geprüft');
+  pruefe(a.gruende.some(g => /ab-harness.js von ec417085 fehlt oder seine SHA-256 weicht ab/.test(g)), 'SHA-256 des alten Harness gegen den Sollwert geprüft');
+  a = A.auswerten(kopieEngine(), attrappe(0).archiv, attrappe(0).laeufe, {modus: 'haupt', commit: COMMIT, meta: {stand: A.STAND, sha256: {index: A.SHA_INDEX, harness: A.SHA_HARNESS}},
+    wiederholungen: attrappe(0).wdh, teileMeta: Object.fromEntries(Object.keys(teileMeta('haupt')).map(t => [t, {commit: COMMIT, stand: A.STAND, sha256: {index: A.SHA_INDEX, harness: A.SHA_HARNESS}}]))});
+  pruefe(!a.gruende.some(g => /SHA-256 weicht ab/.test(g) && /index|Harness|harness/.test(g)), 'mit den Sollwerten keine Meldung zu index.html und Harness: ' + a.gruende.filter(g => /ec417085/.test(g)).join(' | '));
+  /* reguläres Ende genau bei Zug 600: zwei Pässe als Züge 599 und 600 (Review zu #539) */
+  a = werte(attrappe(0, t => { const l = t.laeufe[29600030]; const ev = l.roh.ereignisse.slice(0, -2);
+    while (ev.length < 598) ev.push({farbe: ev.length % 2 ? 'W' : 'S', idx: 200});
+    ev.push({farbe: 'S', idx: -1}, {farbe: 'W', idx: -1}); l.roh.ereignisse = ev; l.roh.zuege = 600; }));
+  pruefe(a.gueltig && !a.ohneUrteil.some(e => e.seed === 29600030), 'Ende mit zwei Pässen bei Zug 600 ist regulär, mit Urteil: ' + (a.gruende[0] || ''));
+  /* Gegenprobe: Vorzeichen vollständig, auch Gleichstand ohne Komi */
+  a = werte(attrappe(0, t => { t.laeufe[29600031].gnu.ohne = 0; }));
+  pruefe(a.harnessUebereinstimmung.abweichend.includes(29600031), 'Gleichstand bei GNU Go, Niederlage im Harness: keine Übereinstimmung');
+  pruefeGleich(a.harnessUebereinstimmung.gleich, 621, 'die übrigen 621 stimmen überein');
   a = werte(attrappe(0), 'probe');
   pruefe(a.gueltig && a.faelle === 20, 'Probe: die ersten 20 Fälle, ohne Wiederholung');
   pruefe(/Reproduktionsprobe gültig/.test(A.bericht(a)), 'Probe-Bericht');

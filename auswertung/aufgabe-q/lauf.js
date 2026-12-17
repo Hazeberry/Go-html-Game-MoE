@@ -24,6 +24,7 @@ const WURZEL = path.join(__dirname, '..', '..');
 const STAND = 'ec417085a1f5f9ed5911099210384cfacdb950e5';
 const SHA_INDEX = '05a04a9a4041b1eea307c3bd7af4322eba44e96b4d0197a901ed38470d505ede';   /* kopf.htmlSha256 der Komi-Untersuchung */
 const ARCHIV = 'docs/daten/komi-aufgabe/lauf1/partien.jsonl.gz', ARCHIV_ERGEBNIS = 'docs/daten/komi-aufgabe/lauf1/ergebnis.json';
+const SHA_HARNESS = 'c07f74f6f633eb5254db9bcd5a011087117a7e61028a1f52c072e04482c88b96';   /* ab-harness.js von ec417085 */
 const SHA_ARCHIV = '7c84e890ef4b33c79a56c807e8657832b97ab052cdc904d3ccb1bd516d65f039';
 const SHA_ARCHIV_ERGEBNIS = '88b8c73b56bd8a132f40471c03a8dbf8f09da812c7aa9c40a6c3873a074386b8';
 const N_FAELLE = 622, N_S = 234, N_W = 388, TEILE = 25, WIEDERHOLUNGEN = 20, PROBE = 20;
@@ -66,13 +67,13 @@ function gitShow(datei) {
   if (r.status !== 0) throw new Error(`git show ${STAND}:${datei} fehlgeschlagen: ${String(r.stderr).slice(0, 200)}`);
   return r.stdout;
 }
-function vorbereiten(aus) {
+function vorbereiten(aus, commit = null) {
   fs.mkdirSync(aus, {recursive: true});
   const html = gitShow('index.html'), harness = gitShow('ab-harness.js'), haken = Buffer.from(kopie(html.toString('utf8')), 'utf8');
   fs.writeFileSync(path.join(aus, 'index-original.html'), html);
   fs.writeFileSync(path.join(aus, 'index-haken.html'), haken);
   fs.writeFileSync(path.join(aus, 'ab-harness.js'), harness);
-  const meta = {stand: STAND, sha256: {index: sha256(html), haken: sha256(haken), harness: sha256(harness)}};
+  const meta = {commit, stand: STAND, sha256: {index: sha256(html), haken: sha256(haken), harness: sha256(harness)}};
   fs.writeFileSync(path.join(aus, 'meta.json'), JSON.stringify(meta, null, 1) + '\n');
   return meta;
 }
@@ -216,7 +217,17 @@ function auswerten(E, archiv, laeufe, opt) {
     if (archiv.sha.archiv !== SHA_ARCHIV) regel(1, `Archiv SHA-256 ${archiv.sha.archiv} statt ${SHA_ARCHIV}`);
     if (archiv.sha.ergebnis !== SHA_ARCHIV_ERGEBNIS) regel(1, 'ergebnis.json der Komi-Untersuchung: SHA-256 weicht ab');
     if (!opt.meta || opt.meta.stand !== STAND || opt.meta.sha256.index !== SHA_INDEX) regel(1, 'index.html von ec417085 fehlt oder ihre SHA-256 weicht ab');
+    if (!opt.meta || opt.meta.sha256.harness !== SHA_HARNESS) regel(1, 'ab-harness.js von ec417085 fehlt oder seine SHA-256 weicht ab');
   }
+  /* Kennung je Spieljob (meta-<teil>.json): Werkzeug-Commit dieses Berichts und dieselben Dateien wie die Kopie des Berichts (Review zu #539) */
+  const teileSoll = modus === 'probe' ? ['probe'] : [...Array.from({length: TEILE}, (_, t) => String(t)), 'wdh'];
+  for (const t of teileSoll) {
+    const m = (opt.teileMeta || {})[t];
+    if (!m) { regel(1, `Kennung des Teils ${t} fehlt`); continue; }
+    if (m.commit !== opt.commit) regel(1, `Teil ${t} trägt Werkzeug-Commit ${m.commit}, verlangt ${opt.commit}`);
+    if (!opt.meta || m.stand !== STAND || JSON.stringify(m.sha256) !== JSON.stringify(opt.meta.sha256)) regel(1, `Teil ${t}: andere Dateien von ec417085 oder andere Kopie als im Bericht`);
+  }
+  for (const t of Object.keys(opt.teileMeta || {})) if (!teileSoll.includes(t)) regel(1, `unerwartete Kennung eines Teils ${t}`);
   if (!(archiv.ergebnis && archiv.ergebnis.gueltig === true && archiv.ergebnis.kopf && archiv.ergebnis.kopf.commit === STAND)) regel(1, 'ergebnis.json der Komi-Untersuchung nicht gültig oder anderer Stand');
   const nS = faelleAlle.filter(f => f.farbe === 'S').length;
   if (faelleAlle.length !== (opt.nFaelle || N_FAELLE) || (!opt.nFaelle && (nS !== N_S || faelleAlle.length - nS !== N_W))) regel(1, `${faelleAlle.length} Q-Aufgaben (Schwarz ${nS}) statt ${N_FAELLE} (234/388)`);
@@ -250,7 +261,12 @@ function auswerten(E, archiv, laeufe, opt) {
     const s = f.farbe === 'S' ? 1 : -1, e = {seed: f.seed, farbe: f.farbe, aufgabezug: f.zuege, zuege: l.roh.zuege, q: p0 ? p0.q : null,
       weitereUnterdrueckt: Math.max(0, l.prot.length - 1)};
     const ohne = [];
-    if (!(l.roh.zuege < MAX_ZUEGE)) ohne.push('Zuglimit');
+    /* Ende (§6): zwei Pässe hintereinander ist regulär, auch bei genau 600 Zügen; ohne zwei Pässe am Zuglimit kein Urteil;
+       ohne zwei Pässe vor dem Zuglimit ist die Partie abgeschnitten (Review zu #539) */
+    const zweiPaesse = ev.length >= 2 && ev[ev.length - 1].idx === -1 && ev[ev.length - 2].idx === -1;
+    if (l.roh.zuege !== ev.length) regel(1, `${wer}: zuege ${l.roh.zuege} passt nicht zur Zugfolge (${ev.length})`);
+    if (!zweiPaesse && ev.length >= MAX_ZUEGE) ohne.push('Zuglimit');
+    else if (!zweiPaesse) regel(2, `${wer}: Fortsetzung endet bei Zug ${ev.length} ohne zwei Pässe und vor dem Zuglimit`);
     if (!l.gnu) ohne.push('GNU Go: kein Ergebnis');
     else if (l.gnu.fehler && l.gnu.fehler.length) ohne.push('GNU Go: ' + l.gnu.fehler[0]);
     else if (!l.gnu.brettOk) ohne.push('Brett in GNU Go stimmt nicht mit der Endstellung überein');
@@ -262,7 +278,8 @@ function auswerten(E, archiv, laeufe, opt) {
     }
     const hm = standAus(l.json.stand), ho = standAus(l.json.standKomi0);
     e.harness = {mit: hm, ohne: ho};
-    if (e.gnu && hm !== null) e.harnessGleich = (s * hm > 0) === e.gewinntMit && (ho === null || (s * ho > 0) === e.gewinntOhne);
+    /* Gegenprobe: gleiches Vorzeichen (Schwarz vorn, Weiß vorn, Gleichstand), mit und ohne Komi (Review zu #539) */
+    if (e.gnu) e.harnessGleich = hm !== null && ho !== null && Math.sign(hm) === Math.sign(l.gnu.mit) && Math.sign(ho) === Math.sign(l.gnu.ohne);
     /* beschreibend an der Aufgabestellung */
     if (!sp.fehler) {
       const c = sp.caps, eigen = f.farbe === 'S' ? 1 : 2;
@@ -290,7 +307,9 @@ function auswerten(E, archiv, laeufe, opt) {
     if (!b || b.fehler) { regel(4, `Seed ${f.seed}: Wiederholung fehlt${b && b.fehler ? ' (' + b.fehler + ')' : ''}`); continue; }
     if (!a || a.fehler) continue;
     const gleich = JSON.stringify(a.roh.ereignisse) === JSON.stringify(b.roh.ereignisse) && JSON.stringify(a.prot) === JSON.stringify(b.prot)
-      && a.roh.final_board_hash === b.roh.final_board_hash && a.json.stand === b.json.stand && a.json.standKomi0 === b.json.standKomi0;
+      && a.roh.final_board_hash === b.roh.final_board_hash && a.json.stand === b.json.stand && a.json.standKomi0 === b.json.standKomi0
+      /* auch das Urteil des Hauptschiedsrichters (Review zu #539); fehlt es auf einer Seite, gilt das als Abweichung */
+      && !!a.gnu && !!b.gnu && JSON.stringify(a.gnu) === JSON.stringify(b.gnu);
     wdh.push({seed: f.seed, gleich});
     if (!gleich) regel(4, `Seed ${f.seed}: Wiederholung weicht ab`);
   }
@@ -356,14 +375,14 @@ function bericht(a) {
 }
 
 module.exports = {ANKER_Q, ANKER_S, kopie, zaehle, liesArchiv, seedsTeil, auswerten, bericht, clopperPearson, lesart, spiele, brettHash, spearman, standAus,
-                  STAND, N_FAELLE, TEILE, WIEDERHOLUNGEN, PROBE, MAX_ZUEGE, SPEC, BUDGET, KOMI};
+                  STAND, SHA_INDEX, SHA_HARNESS, N_FAELLE, TEILE, WIEDERHOLUNGEN, PROBE, MAX_ZUEGE, SPEC, BUDGET, KOMI};
 
 if (require.main === module) {
   const [cmd, ...rest] = process.argv.slice(2), o = {};
   for (let i = 0; i < rest.length; i++) { if (rest[i].startsWith('--')) { const k = rest[i].slice(2); o[k] = (rest[i + 1] && !rest[i + 1].startsWith('--')) ? rest[++i] : true; } }
   const fehler = t => { console.error(t); process.exit(2); };
   (async () => {
-    if (cmd === 'vorbereiten') { if (!o.aus) fehler('--aus fehlt'); console.log(JSON.stringify(vorbereiten(o.aus))); return; }
+    if (cmd === 'vorbereiten') { if (!o.aus) fehler('--aus fehlt'); console.log(JSON.stringify(vorbereiten(o.aus, typeof o.commit === 'string' ? o.commit : null))); return; }
     if (cmd === 'seeds') {
       const f = liesArchiv().faelle;
       const s = o.probe ? f.slice(0, PROBE).map(x => x.seed) : o.wiederholung ? f.slice(0, WIEDERHOLUNGEN).map(x => x.seed) : o.teil !== undefined ? seedsTeil(f, +o.teil) : fehler('--teil, --probe oder --wiederholung');
@@ -378,7 +397,12 @@ if (require.main === module) {
       const laeufe = Object.fromEntries(faelle.map(f => [f.seed, ladeLauf(o.roh, f.seed, false)]));
       const wiederholungen = modus === 'haupt' ? Object.fromEntries(archiv.faelle.slice(0, WIEDERHOLUNGEN).map(f => [f.seed, ladeLauf(o.roh, f.seed, true)])) : {};
       let meta = null; try { meta = JSON.parse(fs.readFileSync(path.join(o.alt, 'meta.json'), 'utf8')); } catch (e) { /* Regel 1 */ }
-      const a = auswerten(engine(o.alt), archiv, laeufe, {modus, commit: o.commit, meta, wiederholungen});
+      const teileMeta = {};
+      for (const f of fs.existsSync(o.roh) ? fs.readdirSync(o.roh) : []) {
+        const m = /^meta-(.+)\.json$/.exec(f);
+        if (m) try { teileMeta[m[1]] = JSON.parse(fs.readFileSync(path.join(o.roh, f), 'utf8')); } catch (e) { teileMeta[m[1]] = {}; }
+      }
+      const a = auswerten(engine(o.alt), archiv, laeufe, {modus, commit: o.commit, meta, teileMeta, wiederholungen});
       fs.mkdirSync(o.aus, {recursive: true});
       const md = bericht(a);
       fs.writeFileSync(path.join(o.aus, 'bericht.md'), md);

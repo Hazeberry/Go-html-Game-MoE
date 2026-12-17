@@ -54,7 +54,7 @@ jobs:
           sudo apt-get install -y -qq gnugo
 
       - name: Alte Dateien und Kopie mit Haken
-        run: node auswertung/aufgabe-q/lauf.js vorbereiten --aus alt
+        run: node auswertung/aufgabe-q/lauf.js vorbereiten --aus alt --commit "$GITHUB_SHA"
 
       - name: Partien fortsetzen und bewerten
         env:
@@ -116,7 +116,7 @@ jobs:
           MODUS: ${{ inputs.modus }}
         run: |
           status=0
-          node auswertung/aufgabe-q/lauf.js vorbereiten --aus alt || status=$?
+          node auswertung/aufgabe-q/lauf.js vorbereiten --aus alt --commit "$GITHUB_SHA" || status=$?
           node auswertung/aufgabe-q/lauf.js bericht --alt alt --roh stand --commit "$GITHUB_SHA" --modus "$MODUS" --aus ergebnisse || status=$?
           mkdir -p ergebnisse
           cat stand/zeit-*.txt > ergebnisse/zeiten.txt 2>/dev/null || true
