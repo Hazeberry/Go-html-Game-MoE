@@ -250,3 +250,54 @@ Kein Teil wird nachgespielt, um ein Ergebnis zu ändern. Ein technischer Abbruch
 - RAVE (Befund 3): dokumentiert, keine Änderung geplant.
 - Eine Korrektur der Q-Aufgabe nach H-K oder H-G: erst nach dem Ergebnis, mit eigener Festlegung, Schalter mit Standard 0 und
   Messung.
+
+---
+
+## Nachtrag 1: Umsetzung (§9 Schritt 1, 17.12.2026)
+
+Nach Hazeberrys Go („Go für die Umsetzung der Aufgabe-nach-Q-Untersuchung“). Es ist kein Lauf gestartet worden; eine echte Partie
+der Messung wurde nicht gespielt.
+
+**Werkzeug** `auswertung/aufgabe-q/`:
+- `lauf.js vorbereiten` holt `index.html` und `ab-harness.js` von `ec417085` per `git show`. Die SHA-256 der `index.html` ist wie in der
+  Komi-Untersuchung `05a04a9a…`. Daraus entsteht die Kopie mit den beiden Haken. Jeder Anker ist die vollständige
+  `return {type:'resign', …}`-Anweisung seiner Stelle und muss genau einmal vorkommen.
+  - **Stelle Q:** Die Anweisung wird zu `const __aufgabe = …`. Ohne Haken folgt `return __aufgabe`. Mit Haken folgt ein
+    Protokolleintrag, danach läuft der Code in die vorhandene Rückgabe des MCTS-Zugs.
+  - **Stelle S:** Die Anweisung wird zu einem Block mit derselben Logik. Mit Haken läuft der Code in den vorhandenen Pass.
+- `vorlade.js` setzt den Haken (`AUFGABE_HAKEN=1`) und schreibt das Protokoll am Prozessende (`node --require`). Das alte Harness
+  bleibt unverändert.
+- `lauf.js partie` spielt eine Partie: `--games 1 --seed <Seed> --budget 250 --maxmoves 600 --A/--B mctsFixedSims=120`.
+- `lauf.js schiedsrichter` ruft GNU Go Stufe 1 auf (`final_score`, je eine Sitzung mit Komi 7,5 und 0, Brett über `list_stones`).
+- `lauf.js bericht` wertet nach §5 bis §7 aus.
+- Die 622 Fälle sind nach Seed sortiert. Die Teile sind `Index mod 25`; Probe und Wiederholung nehmen die ersten 20.
+
+**Workflow** `aufgabe-q.yml`, nur manuell, mit den Modi `probe` und `haupt`:
+- **Probe:** ein Job.
+- **Hauptlauf:** 25 Teile und ein Job für die Wiederholung.
+- **Ergebnis:** Der Job `ergebnis` schreibt Bericht, Zeiten und Rohdaten auf `ergebnisse/aufgabe-q-<modus>-lauf<N>` und wird bei
+  KEIN URTEIL danach rot.
+
+**Tests** `tests/aufgabe-q.js` (9 Tests) und `tests/aufgabe-q-gnugo.js` (GNU-Go-Job), eingetragen in `tests/run.js` und
+`tests/README.md`. Kurze erzwungene Partien und Stellungen nach §9:
+- **Ohne Haken:** Die Kopie gleicht dem Original; der Rohdump einer erzwungenen Q-Aufgabe ist bytegleich.
+- **Mit Haken:** Der erste Eintrag ist die ursprüngliche Aufgabe, und die Fortsetzung gleicht Zug für Zug einer Partie mit
+  `resignEnabled` 0.
+- **Stelle Q:**
+  - Gespielt wird der Zug der Suche.
+  - Mit und ohne Haken gibt es gleich viele `Math.random`-Aufrufe.
+  - An einer passenden Stellung wird der Baum im nächsten Zug wiederverwendet, mit gleichem Zug und gleichem Zufallsverbrauch wie
+    ohne Aufgabeprüfung.
+- **Stelle S:** Protokoll und Pass.
+- **Bericht an Attrappen:** alle Regeln aus §7, Lesart und Sensitivität.
+- **Gegenprobe:** Ein zusätzlicher `Math.random`-Aufruf im Haken macht zwei Tests rot, ein verworfener Baum einen.
+
+**Beobachtungen beim Bau, keine Messung:**
+- **Wiederverwendung des Baums:** Die Engine von `ec417085` übernimmt den Baum nur, wenn der Gegenzug als Kind unter dem gespielten
+  Zug liegt und selbst schon Kinder hat. Mit 30 Simulationen fand sich in der Teststellung keine solche Stellung, mit 200 schon.
+  Das ist eine Eigenschaft der Engine, kein Fehler des Eingriffs; §9 sah genau diesen Fall vor.
+- **Dauer des Schiedsrichters:** Im GNU-Go-Test brauchten zwei Sitzungen (`final_score`, Stufe 1) an einer gebauten Stellung mit
+  großen leeren Gebieten zusammen rund 40 Sekunden. Für 622 Partien kann der Schiedsrichter deshalb einen spürbaren Teil der Laufzeit
+  ausmachen. Die Probe misst das (§9 Schritt 2).
+
+**Nächster Schritt:** Die Reproduktionsprobe (§9 Schritt 2) braucht ein eigenes Go.
