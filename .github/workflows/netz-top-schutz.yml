@@ -20,6 +20,8 @@ name: netzTopSchutz
 # Jeder Teil legt neben seinen Partien eine Kennung ab (netz-zugkontext/meta.js: Commit und Engine-Blöcke);
 # der Bericht verlangt für jeden Teil den Commit dieses Laufs.
 
+# ACHTUNG: Gemessen auf dcaac2e mit Default netzTopSchutz 0 (Lauf 1). Seit Nachtrag 4 der Vorabfestlegung ist der Default 1;
+# Arm D (Default) und TS wären dann gleich. Ein neuer Lauf braucht eine eigene Festlegung.
 # Keine Eingaben: Seeds und Bedingungen stehen in der Vorabfestlegung.
 on:
   workflow_dispatch:

@@ -198,3 +198,16 @@ Auf dem Default mit Netz ist die Prior-Schärfe 9 schlechter als 3
 kommt, dass Lehrer und Gegner dasselbe Programm sind. Dafür ist Fuego als
 zweiter Gegner in Arbeit.
 
+
+## 10. Nachtrag: Nachrücken der Netzpunkte (17.12.2026)
+
+Die Zusage aus §2, die vier besten Netzpunkte kämen unter die 16 Kandidaten, galt bis zum 17.12.2026 nicht immer.
+
+**Was nicht stimmte:** Beim Nachrücken konnten sich die Netz-Favoriten gegenseitig aus den Kandidaten verdrängen. Das geschah in
+rund 10 % der Netzaufrufe.
+
+**Was gilt:** Seit `docs/netz-top-schutz-vorabfestlegung.md` Nachtrag 4 schützt `netzTopSchutz` = 1 (Default) die Favoriten, und
+die Zusage gilt. Die Messung dazu (ebenda, Nachtrag 3) ergab keine nachgewiesene Wirkung auf die Siege. Beschreibend kostet der
+Schutz gegen GNU Go −4,70 Punkte [−8,61; −0,78] je Partie.
+
+**Folge für dieses Dokument:** Alle Messungen hier und in den Dosis-Dokumenten liefen mit dem alten Nachrücken.
