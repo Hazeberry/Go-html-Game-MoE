@@ -240,6 +240,8 @@ function auswerten(E, archiv, laeufe, opt) {
     const k = l.konfig || {};
     if (k.seed !== f.seed || k.A !== SPEC || k.B !== SPEC || k.komi !== KOMI || k.modus !== 'standard' || k.budgetMs !== BUDGET || k.abgeschlossen !== true)
       regel(1, `${wer}: Konfiguration weicht ab (${JSON.stringify({seed: k.seed, A: k.A, B: k.B, komi: k.komi, modus: k.modus, budgetMs: k.budgetMs, abgeschlossen: k.abgeschlossen})})`);
+    /* Commit je Partie: das alte Harness schreibt GITHUB_SHA in konfig.commit (zweites Review zu #539) */
+    if (k.commit !== opt.commit) regel(1, `${wer}: Partie trägt Commit ${k.commit}, verlangt ${opt.commit}`);
     /* Regel 2: Reproduktion bis zur Aufgabestellung */
     const ev = (l.roh.ereignisse || []).map(e => ({farbe: e.farbe, idx: e.idx}));
     let abw = -1;
@@ -310,6 +312,9 @@ function auswerten(E, archiv, laeufe, opt) {
       && a.roh.final_board_hash === b.roh.final_board_hash && a.json.stand === b.json.stand && a.json.standKomi0 === b.json.standKomi0
       /* auch das Urteil des Hauptschiedsrichters (Review zu #539); fehlt es auf einer Seite, gilt das als Abweichung */
       && !!a.gnu && !!b.gnu && JSON.stringify(a.gnu) === JSON.stringify(b.gnu);
+    /* Beide Seiten brauchen ein Urteil des Schiedsrichters; zwei gleiche Fehler sind keine bestandene Wiederholung (zweites Review) */
+    const urteil = g => !!g && (!g.fehler || !g.fehler.length) && g.brettOk === true && Number.isFinite(g.mit) && Number.isFinite(g.ohne);
+    if (gleich && (!urteil(a.gnu) || !urteil(b.gnu))) { wdh.push({seed: f.seed, gleich: false}); regel(4, `Seed ${f.seed}: Wiederholung ohne Urteil des Schiedsrichters`); continue; }
     wdh.push({seed: f.seed, gleich});
     if (!gleich) regel(4, `Seed ${f.seed}: Wiederholung weicht ab`);
   }

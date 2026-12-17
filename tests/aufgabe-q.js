@@ -167,7 +167,7 @@ function attrappe(gewinne = 0, aendern = () => {}) {
     faelle.push(f);
     const zug = {farbe, idx: farbe === 'S' ? 0 : 18}, s = farbe === 'S' ? 1 : -1, gewinnt = i < gewinne;
     const ende = s * (gewinnt ? 3.5 : -3.5);
-    const lauf = {seed, konfig: {seed, A: A.SPEC, B: A.SPEC, komi: 7.5, modus: 'standard', budgetMs: 250, abgeschlossen: true},
+    const lauf = {seed, konfig: {seed, A: A.SPEC, B: A.SPEC, komi: 7.5, modus: 'standard', budgetMs: 250, abgeschlossen: true, commit: COMMIT},
       roh: {ereignisse: [...folge.map(e => ({...e})), zug, {farbe: farbe === 'S' ? 'W' : 'S', idx: -1}, {farbe, idx: -1}], zuege: folge.length + 3, aufgabe: null, final_board_hash: 'h' + i},
       json: {stand: ende > 0 ? 'B 10 : W 6.5' : 'B 3 : W 6.5', standKomi0: ende > 0 ? 'B 10 : W 6' : 'B 3 : W 6'},
       prot: [{stelle: 'Q', mc: folge.length, farbe: farbe === 'S' ? 1 : 2, info: grund, q: -0.97, serie: 5}],
@@ -235,6 +235,10 @@ test('Bericht: gemeinsame Ausfallschwelle, Reproduktion, Wiederholung und Eingab
     ['Kennung fehlt', t => { t.teileMeta = teileMeta('haupt'); delete t.teileMeta.wdh; }, /Regel 1: Kennung des Teils wdh fehlt/],
     ['andere Kopie in einem Teil', t => { t.teileMeta = teileMeta('haupt'); t.teileMeta['3'].sha256.haken = 'anders'; }, /Regel 1: Teil 3: andere Dateien/],
     ['abgeschnitten', t => { const l = t.laeufe[29600011]; l.roh.ereignisse = l.roh.ereignisse.slice(0, -2); l.roh.zuege -= 2; }, /Regel 2: Seed 29600011: Fortsetzung endet bei Zug \d+ ohne zwei Pässe/],
+    /* zweites Review zu #539 */
+    ['gleicher GNU-Go-Fehler in Original und Wiederholung', t => { for (const l of [t.laeufe[29600015], t.wdh[29600015]]) l.gnu = {fehler: ['Zeitüberschreitung'], brettOk: false, mit: null, ohne: null}; },
+     /Regel 4: Seed 29600015: Wiederholung ohne Urteil des Schiedsrichters/],
+    ['Commit einer einzelnen Partie', t => { t.laeufe[29600402].konfig.commit = 'd'.repeat(40); }, /Regel 1: Seed 29600402: Partie trägt Commit d{40}, verlangt a{40}/],
     ['zuege passt nicht', t => { t.laeufe[29600012].roh.zuege = 7; }, /Regel 1: Seed 29600012: zuege 7 passt nicht/],
   ]) { a = werte(attrappe(0, f)); pruefe(!a.gueltig && a.gruende.some(g => muster.test(g)), `${name}: ${a.gruende[0] || 'gültig'}`); }
   a = A.auswerten(kopieEngine(), attrappe(0).archiv, attrappe(0).laeufe, {modus: 'haupt', commit: COMMIT, meta: {stand: A.STAND, sha256: {index: 'x', harness: 'y'}}, wiederholungen: attrappe(0).wdh, teileMeta: teileMeta('haupt')});

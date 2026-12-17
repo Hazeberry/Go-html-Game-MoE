@@ -321,3 +321,13 @@ war nicht betroffen.
 
 Zu jedem Punkt gibt es einen Test. Am Werkzeug vor der Korrektur (`e8d8f55`) war jeder einzeln rot, am korrigierten sind alle
 9 Tests grün. Der Workflow übergibt `--commit "$GITHUB_SHA"` in den Spieljobs und im Berichtsjob.
+
+**Korrekturen nach dem zweiten Review zu #539 (17.12.2026):**
+1. **Wiederholung (Regel 4):** Original und Wiederholung brauchen beide ein Urteil des Schiedsrichters (kein Fehler, Brett geprüft,
+   beide Stände vorhanden). Zwei gleiche Fehler galten vorher als bestandene Wiederholung.
+   **Folge:** Fällt GNU Go bei einer der ersten 20 Q-Aufgaben aus, ist der Lauf ungültig. Für die übrigen Partien bleibt es bei der
+   gemeinsamen Ausfallschwelle (Regel 3).
+2. **Commit je Partie (Regel 1):** Das alte Harness schreibt `GITHUB_SHA` in `konfig.commit`. Der Bericht verlangt dort den Commit des
+   Laufs, zusätzlich zur Kennung des Spieljobs.
+
+Je Punkt ein Test, am Stand `ec67fb2` rot und am korrigierten grün.
