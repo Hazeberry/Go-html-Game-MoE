@@ -85,17 +85,21 @@ genau den Zustand, der erhalten bleiben soll.
 
 Vorgabe für die Umsetzung. Hazeberry hat sie in den Eckpunkten so festgelegt.
 
-1. **Werkzeug-Kopie der Engine.** Das Werkzeug ändert die `index.html` von `ec417085` per Textersatz an genau einer Stelle, wie
-   `auswertung/lerner-pruefung.js`. Der Anker muss genau einmal vorkommen, sonst bricht das Werkzeug ab.
-   - **Ort:** die Rückgabe der Q-Aufgabe im MCTS-Zweig.
+1. **Werkzeug-Kopie der Engine.** Das Werkzeug ändert die `index.html` von `ec417085` per Textersatz, wie
+   `auswertung/lerner-pruefung.js`, an **genau zwei Stellen**. Jeder der beiden Anker muss genau einmal vorkommen, sonst bricht das
+   Werkzeug ab.
+   - **Stelle Q:** die Rückgabe der Q-Aufgabe im MCTS-Zweig (dort `index.html` um Zeile 5716).
+   - **Stelle S:** die Rückgabe der strukturellen Aufgabe „alle Züge todgeboren“ (dort um Zeile 5438).
    - **Ohne Haken** (`globalThis.__aufgabeUnterdruecken` nicht gesetzt) verhält sich die Kopie wie das Original.
+   - Beide Stellen werden unabhängig voneinander getestet (§9).
 2. **Protokollieren, dann unterdrücken.** Mit Haken wird an der Stelle, an der die Engine `resign` zurückgäbe, zuerst die
    vollständige Aufgabeentscheidung protokolliert: Zugzahl, Farbe, der unveränderte Text der Begründung, Q und
    `_hopelessStreak`. Statt `resign` wird dann der **bereits berechnete MCTS-Zug `r.m`** zurückgegeben, genau wie im Zweig ohne
    Aufgabe. Es gibt keine neue Suche und keinen weiteren Zufallsverbrauch. Der Suchbaum für `r.m` ist zu diesem Zeitpunkt schon
    gespeichert (`_mctsSavedRoot` in `mctsPUCT`, vor der Aufgabeprüfung), und das Harness übernimmt ihn wie bei jedem Zug.
-3. **Strukturelle Aufgabe** („alle Züge todgeboren“): Wird sie ausgelöst, wird sie ebenso protokolliert, und die Engine gibt den
-   Pass zurück, den sie in diesem Zweig ohne Aufgabe gibt. In den 1 000 Partien kam sie nie vor; danach kann sie auftreten.
+3. **Strukturelle Aufgabe** („alle Züge todgeboren“, Stelle S): Wird sie ausgelöst, wird sie ebenso protokolliert, und die Engine
+   gibt den Pass zurück, den sie in diesem Zweig ohne Aufgabe gibt. In den 1 000 Partien kam sie nie vor; nach dem Eingriff kann
+   sie auftreten.
 4. **Beide Farben spielen ohne Aufgabe weiter.** Der Haken ist für beide Seiten die ganze Partie über gesetzt. Vor der
    ursprünglichen Aufgabe greift er nie, sonst hätte die Originalpartie früher aufgegeben. Der erste Protokolleintrag muss deshalb
    die ursprüngliche Aufgabe sein (§7 Regel 2). Jeder weitere Eintrag ist eine weitere unterdrückte Aufgabe und wird
@@ -116,6 +120,11 @@ wird mit `list_stones` Stein für Stein gegen die Endstellung geprüft, wie in d
 
 **Hauptwert:** Anteil der Q-Aufgaben, deren Aufgebender die Fortsetzung **nach GNU Go mit Komi 7,5 gewinnt**. Dazu
 Clopper-Pearson (95 %), insgesamt und je Farbe des Aufgebenden. Der Nenner ist 622, ohne die Partien ohne Urteil (§6, §7).
+
+**Sensitivität zu den fehlenden Fällen:** Der Hauptwert wird zusätzlich zweimal über alle 622 gerechnet, einmal mit jeder Partie
+ohne Urteil als Sieg des Aufgebenden, einmal als Niederlage, jeweils mit Clopper-Pearson. Der Bericht nennt, ob die Lesart unten
+in beiden Rechnungen dieselbe ist. Ist sie es nicht, steht dort „Lesart hängt an den fehlenden Fällen“. Die Lesart des Hauptwerts
+bleibt die der Hauptrechnung.
 
 **Lesart, vorab festgelegt:**
 
@@ -152,7 +161,7 @@ Je Farbe gilt dieselbe Lesart, beschreibend.
   beide.
 - Eine Fortsetzung, die bei 600 Zügen ohne zwei Pässe endet, bekommt **kein Urteil**. Sie fällt aus dem Nenner und wird mit ihrer
   Zählung beschreibend genannt.
-- **Mehr als 5 % solcher Partien** (mehr als 31 von 622) machen den Lauf ungültig (§7 Regel 4).
+- Für die Partien ohne Urteil gilt die gemeinsame Ausfallschwelle aus §7 Regel 3.
 
 ## 7. Gültigkeit
 
@@ -161,7 +170,7 @@ Nur zwei Zustände. **Ungültig** heißt Bericht „KEIN URTEIL“ mit allen Gr�
 1. **Eingaben:**
    - Archiv, `ergebnis.json` der Komi-Untersuchung oder die Dateien von `ec417085` fehlen, oder ihre SHA-256 weichen ab;
    - es sind nicht genau 622 Q-Aufgaben, oder ein Teil des Laufs fehlt, ist doppelt oder trägt einen anderen Commit des Werkzeugs;
-   - der Anker des Eingriffs kommt nicht genau einmal vor.
+   - einer der beiden Anker des Eingriffs (Stelle Q, Stelle S) kommt nicht genau einmal vor.
 2. **Reproduktion**, je Partie:
    - Die Zugfolge der Fortsetzung stimmt bis zur Aufgabestellung nicht Zug für Zug mit dem Archiv überein.
    - Der erste Protokolleintrag liegt nicht beim Aufgabezug des Archivs, oder er hat eine andere Farbe oder einen anderen Text
@@ -170,12 +179,12 @@ Nur zwei Zustände. **Ungültig** heißt Bericht „KEIN URTEIL“ mit allen Gr�
 
    **Eine einzige Abweichung macht den Lauf ungültig.** Die Komi-Untersuchung war in 20 von 20 Wiederholungen reproduzierbar;
    eine Abweichung hieße, dass die Fortsetzung nicht die ursprüngliche Partie ist.
-3. **Schiedsrichter:**
-   - GNU Go liefert für eine Partie kein Ergebnis, oder das Brett in GNU Go stimmt nicht mit der Endstellung überein. Diese
-     Partie bekommt kein Urteil.
-   - **Mehr als 5 %** solcher Partien machen den Lauf ungültig.
-4. **Zuglimit:** mehr als 5 % der Fortsetzungen enden am Zuglimit (§6).
-5. **Wiederholung:** 20 Partien, die ersten 20 Q-Aufgaben nach Seed, laufen ein zweites Mal in einem frischen Prozess. Sie müssen
+3. **Gemeinsame Ausfallschwelle:** Eine Partie bekommt kein Urteil, wenn GNU Go kein Ergebnis liefert, wenn das Brett in GNU Go
+   nicht mit der Endstellung übereinstimmt oder wenn die Fortsetzung am Zuglimit endet (§6).
+   - Gezählt werden **verschiedene Partien**: Eine Partie mit mehreren Gründen zählt einmal.
+   - **Mehr als 31 solcher Partien** (5 % von 622) machen den Lauf ungültig, gleich aus welchem Grund.
+   - Der Bericht nennt die Zahl je Grund und jede Partie ohne Urteil mit Grund.
+4. **Wiederholung:** 20 Partien, die ersten 20 Q-Aufgaben nach Seed, laufen ein zweites Mal in einem frischen Prozess. Sie müssen
    in Zugfolge, Protokoll, Endbrett-Hash und beiden Zählungen übereinstimmen. Sie zählen im Nenner nicht.
 
 Kein Teil wird nachgespielt, um ein Ergebnis zu ändern. Ein technischer Abbruch darf einmal identisch wiederholt werden.
@@ -202,18 +211,34 @@ Kein Teil wird nachgespielt, um ein Ergebnis zu ändern. Ein technischer Abbruch
      - Bericht nach §5 bis §7, Exit 0 gültig, 1 KEIN URTEIL, 2 Aufruffehler.
    - **Workflow** `aufgabe-q.yml`, nur manuell, mit den Modi `probe` und `haupt`.
    - **Tests:**
-     - Der Anker kommt genau einmal vor.
+     - Jeder der beiden Anker kommt genau einmal vor. Ein fehlender oder doppelter Anker bricht ab.
      - Ohne Haken sind Züge und Protokoll der Kopie gleich dem Original. Das läuft an einer kurzen Partie des alten Harness, je
        Stand in einem eigenen Prozess.
-     - Mit Haken in einer erzwungenen Q-Aufgabe (`resignMinMoves`, `resignStreak` klein wie im Test der Komi-Untersuchung):
-       Protokoll mit unverändertem Text, gespielt wird der Zug, den die Suche gefunden hat, und der Baum wird im nächsten Zug
-       wiederverwendet.
-     - Bericht an Attrappen: jede Regel aus §7 und die Lesart aus §5.
+     - **Stelle Q mit Haken**, an einer erzwungenen Q-Aufgabe (`resignMinMoves`, `resignStreak` klein wie im Test der
+       Komi-Untersuchung). Jeder Nachweis läuft gegen eine Kontrolle derselben Stellung ohne Haken:
+       - Protokoll mit unverändertem Text der Begründung;
+       - gespielt wird der Zug, den die Suche gefunden hat, also derselbe, den die Begründung und die Kontrolle nennen;
+       - **der Eingriff verwirft den Suchbaum nicht:** Der gespeicherte Baum nach dem Zug ist vorhanden und gehört zu diesem Zug
+         und dieser Stellung;
+       - **der Eingriff verbraucht keine zusätzlichen Zufallszahlen:** Mit gezähltem `Math.random` braucht die Entscheidung mit
+         Haken genau so viele Aufrufe wie ohne Haken, und der Zufallsstrom steht danach gleich.
+     - **Wiederverwendung an einer nachweislich passenden Stellung:** Der nächste Gegnerzug liegt als besuchtes Kind im
+       gespeicherten Baum. Dann greift die Wiederverwendung im nächsten eigenen Zug, mit und ohne vorherigen Eingriff gleich.
+       Wie die Engine prüft, ob ein Baum passt, wird der Test nicht verschärfen: Liegt der Gegnerzug nicht im Baum, ist das
+       Verwerfen richtig und kein Fehler.
+     - **Stelle S mit Haken**, an einer gebauten Stellung, in der alle legalen Züge todgeboren sind und die KI zurückliegt
+       (`resignAllDeadStreak` klein): Protokoll mit unverändertem Text, Rückgabe ist der Pass dieses Zweigs; ohne Haken gibt die
+       Kopie dort auf wie das Original.
+     - Bericht an Attrappen:
+       - jede Regel aus §7, darunter die gemeinsame Ausfallschwelle (31 Partien gültig, 32 ungültig, eine Partie mit zwei
+         Gründen zählt einmal);
+       - die Lesart aus §5;
+       - die Sensitivitätsrechnung mit einem Fall, in dem sie die Lesart kippt.
 2. **Reproduktionsprobe**, nach eigenem Go, in Actions: die ersten 20 Q-Aufgaben nach Seed, mit Zeitmessung. Wie beim Hauptlauf
    ist eine Abweichung bis zur Aufgabestellung ein Abbruchgrund, und das Ergebnis kommt als Nachtrag. Die Probe zählt nicht zum
    Hauptlauf.
 3. **Hauptlauf**, nach Review des konkreten Aufbaus und eigenem Go, in Actions.
-   - **Umfang:** 622 Fortsetzungen, in Teile aufgeteilt, plus die Wiederholung aus §7 Regel 5. Ergebnis auf
+   - **Umfang:** 622 Fortsetzungen, in Teile aufgeteilt, plus die Wiederholung aus §7 Regel 4. Ergebnis auf
      `ergebnisse/aufgabe-q-lauf<N>`.
    - **Dauer, Annahme, nicht gemessen:** Die Komi-Untersuchung brauchte 0,3 bis 0,4 Minuten je ganze Partie bis höchstens
      400 Züge. Mit Fortsetzung bis 600 Züge rechne ich mit etwa 0,5 Minuten je Partie, also rund 5 Runner-Stunden; bei
