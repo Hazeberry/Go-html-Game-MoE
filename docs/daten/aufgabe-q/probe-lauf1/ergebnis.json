@@ -1,0 +1,765 @@
+{
+ "modus": "probe",
+ "gueltig": true,
+ "gruende": [],
+ "commit": "1b4357c3fd891b5a96b9a32e2a10c49dc5cc1925",
+ "stand": "ec417085a1f5f9ed5911099210384cfacdb950e5",
+ "meta": {
+  "commit": "1b4357c3fd891b5a96b9a32e2a10c49dc5cc1925",
+  "stand": "ec417085a1f5f9ed5911099210384cfacdb950e5",
+  "sha256": {
+   "index": "05a04a9a4041b1eea307c3bd7af4322eba44e96b4d0197a901ed38470d505ede",
+   "haken": "e649fa716039acb7b171aa8020575b85d6dea576d3c7faff27bf95aa9332b060",
+   "harness": "c07f74f6f633eb5254db9bcd5a011087117a7e61028a1f52c072e04482c88b96"
+  }
+ },
+ "sha": {
+  "archiv": "7c84e890ef4b33c79a56c807e8657832b97ab052cdc904d3ccb1bd516d65f039",
+  "ergebnis": "88b8c73b56bd8a132f40471c03a8dbf8f09da812c7aa9c40a6c3873a074386b8"
+ },
+ "faelle": 20,
+ "mitUrteil": 20,
+ "ohneUrteil": [],
+ "grenze": 1,
+ "ohneUrteilJeGrund": {},
+ "haupt": {
+  "k": 5,
+  "n": 20,
+  "anteil": 0.25,
+  "unten": 0.0865714691014346,
+  "oben": 0.49104587170795766
+ },
+ "jeFarbe": {
+  "S": {
+   "k": 0,
+   "n": 4,
+   "anteil": 0,
+   "unten": 0,
+   "oben": 0.6023646356164747
+  },
+  "W": {
+   "k": 5,
+   "n": 16,
+   "anteil": 0.3125,
+   "unten": 0.11016995471711716,
+   "oben": 0.5866206364513589
+  }
+ },
+ "lesart": "Fehlaufgaben sind nicht selten",
+ "sensitivitaet": {
+  "alsSieg": {
+   "k": 5,
+   "n": 20,
+   "anteil": 0.25,
+   "unten": 0.0865714691014346,
+   "oben": 0.49104587170795766
+  },
+  "alsNiederlage": {
+   "k": 5,
+   "n": 20,
+   "anteil": 0.25,
+   "unten": 0.0865714691014346,
+   "oben": 0.49104587170795766
+  },
+  "lesartSieg": "Fehlaufgaben sind nicht selten",
+  "lesartNiederlage": "Fehlaufgaben sind nicht selten",
+  "kippt": false
+ },
+ "beschreibend": {
+  "S": {
+   "gewinntMit": 0,
+   "gewinntOhne": 0,
+   "nurDurchKomi": 0,
+   "fehlaufgabe": {
+    "n": 0,
+    "qMedian": null,
+    "gefangeneDiffMedian": null,
+    "rohDiffMedian": null,
+    "vorschauMitMedian": null,
+    "vorschauOhneMedian": null
+   },
+   "berechtigt": {
+    "n": 4,
+    "qMedian": -0.9821619928910865,
+    "gefangeneDiffMedian": -13.5,
+    "rohDiffMedian": -31.5,
+    "vorschauMitMedian": -47,
+    "vorschauOhneMedian": -39.5
+   }
+  },
+  "W": {
+   "gewinntMit": 5,
+   "gewinntOhne": 2,
+   "nurDurchKomi": 3,
+   "fehlaufgabe": {
+    "n": 5,
+    "qMedian": -0.973089141375531,
+    "gefangeneDiffMedian": -9,
+    "rohDiffMedian": -3,
+    "vorschauMitMedian": -36.5,
+    "vorschauOhneMedian": -44
+   },
+   "berechtigt": {
+    "n": 11,
+    "qMedian": -0.9741294563818577,
+    "gefangeneDiffMedian": -10,
+    "rohDiffMedian": -15,
+    "vorschauMitMedian": -29.5,
+    "vorschauOhneMedian": -37
+   }
+  },
+  "alle": {
+   "gewinntMit": 5,
+   "gewinntOhne": 2,
+   "nurDurchKomi": 3,
+   "fehlaufgabe": {
+    "n": 5,
+    "qMedian": -0.973089141375531,
+    "gefangeneDiffMedian": -9,
+    "rohDiffMedian": -3,
+    "vorschauMitMedian": -36.5,
+    "vorschauOhneMedian": -44
+   },
+   "berechtigt": {
+    "n": 15,
+    "qMedian": -0.9788813274530482,
+    "gefangeneDiffMedian": -13,
+    "rohDiffMedian": -19,
+    "vorschauMitMedian": -37.5,
+    "vorschauOhneMedian": -37
+   }
+  }
+ },
+ "spearmanGefangeneQ": 0.4437028842409005,
+ "passInSerie": 2,
+ "harnessUebereinstimmung": {
+  "geprueft": 20,
+  "gleich": 20,
+  "abweichend": []
+ },
+ "weitereUnterdrueckt": 542,
+ "zuegeMedian": 378.5,
+ "wiederholung": [],
+ "ergebnisse": [
+  {
+   "seed": 29600000,
+   "farbe": "W",
+   "aufgabezug": 255,
+   "zuege": 392,
+   "q": -0.9670166335013616,
+   "weitereUnterdrueckt": 11,
+   "gnu": {
+    "mit": -42.5,
+    "ohne": -35
+   },
+   "gewinntMit": true,
+   "gewinntOhne": true,
+   "nurDurchKomi": false,
+   "harness": {
+    "mit": -22.5,
+    "ohne": -15
+   },
+   "harnessGleich": true,
+   "gefangeneDiff": -9,
+   "gefangeneTerm": -180,
+   "rohflaeche": {
+    "eigen": 124,
+    "fremd": 151
+   },
+   "vorschau": {
+    "mit": -36.5,
+    "ohne": -44
+   },
+   "passInSerie": false
+  },
+  {
+   "seed": 29600002,
+   "farbe": "S",
+   "aufgabezug": 304,
+   "zuege": 401,
+   "q": -0.980441698615853,
+   "weitereUnterdrueckt": 24,
+   "gnu": {
+    "mit": -38.5,
+    "ohne": -31
+   },
+   "gewinntMit": false,
+   "gewinntOhne": false,
+   "nurDurchKomi": false,
+   "harness": {
+    "mit": -38.5,
+    "ohne": -31
+   },
+   "harnessGleich": true,
+   "gefangeneDiff": -13,
+   "gefangeneTerm": -260,
+   "rohflaeche": {
+    "eigen": 169,
+    "fremd": 171
+   },
+   "vorschau": {
+    "mit": -38.5,
+    "ohne": -31
+   },
+   "passInSerie": false
+  },
+  {
+   "seed": 29600003,
+   "farbe": "W",
+   "aufgabezug": 239,
+   "zuege": 378,
+   "q": -0.9889554738856131,
+   "weitereUnterdrueckt": 25,
+   "gnu": {
+    "mit": -2.5,
+    "ohne": 5
+   },
+   "gewinntMit": true,
+   "gewinntOhne": false,
+   "nurDurchKomi": true,
+   "harness": {
+    "mit": -2.5,
+    "ohne": 5
+   },
+   "harnessGleich": true,
+   "gefangeneDiff": -6,
+   "gefangeneTerm": -120,
+   "rohflaeche": {
+    "eigen": 174,
+    "fremd": 168
+   },
+   "vorschau": {
+    "mit": -47.5,
+    "ohne": -55
+   },
+   "passInSerie": false
+  },
+  {
+   "seed": 29600004,
+   "farbe": "W",
+   "aufgabezug": 293,
+   "zuege": 363,
+   "q": -0.9741294563818577,
+   "weitereUnterdrueckt": 10,
+   "gnu": {
+    "mit": 37.5,
+    "ohne": 45
+   },
+   "gewinntMit": false,
+   "gewinntOhne": false,
+   "nurDurchKomi": false,
+   "harness": {
+    "mit": 37.5,
+    "ohne": 45
+   },
+   "harnessGleich": true,
+   "gefangeneDiff": -13,
+   "gefangeneTerm": -260,
+   "rohflaeche": {
+    "eigen": 158,
+    "fremd": 203
+   },
+   "vorschau": {
+    "mit": -37.5,
+    "ohne": -45
+   },
+   "passInSerie": false
+  },
+  {
+   "seed": 29600005,
+   "farbe": "W",
+   "aufgabezug": 289,
+   "zuege": 350,
+   "q": -0.9968476288302031,
+   "weitereUnterdrueckt": 19,
+   "gnu": {
+    "mit": 27.5,
+    "ohne": 35
+   },
+   "gewinntMit": false,
+   "gewinntOhne": false,
+   "nurDurchKomi": false,
+   "harness": {
+    "mit": 27.5,
+    "ohne": 35
+   },
+   "harnessGleich": true,
+   "gefangeneDiff": -13,
+   "gefangeneTerm": -260,
+   "rohflaeche": {
+    "eigen": 169,
+    "fremd": 184
+   },
+   "vorschau": {
+    "mit": -79.5,
+    "ohne": -87
+   },
+   "passInSerie": false
+  },
+  {
+   "seed": 29600006,
+   "farbe": "W",
+   "aufgabezug": 241,
+   "zuege": 375,
+   "q": -0.9856421905924574,
+   "weitereUnterdrueckt": 11,
+   "gnu": {
+    "mit": -18.5,
+    "ohne": -11
+   },
+   "gewinntMit": true,
+   "gewinntOhne": true,
+   "nurDurchKomi": false,
+   "harness": {
+    "mit": -18.5,
+    "ohne": -11
+   },
+   "harnessGleich": true,
+   "gefangeneDiff": -12,
+   "gefangeneTerm": -240,
+   "rohflaeche": {
+    "eigen": 188,
+    "fremd": 164
+   },
+   "vorschau": {
+    "mit": 18.5,
+    "ohne": 11
+   },
+   "passInSerie": false
+  },
+  {
+   "seed": 29600007,
+   "farbe": "W",
+   "aufgabezug": 211,
+   "zuege": 417,
+   "q": -0.9855996612013413,
+   "weitereUnterdrueckt": 77,
+   "gnu": {
+    "mit": 95.5,
+    "ohne": 103
+   },
+   "gewinntMit": false,
+   "gewinntOhne": false,
+   "nurDurchKomi": false,
+   "harness": {
+    "mit": 95.5,
+    "ohne": 103
+   },
+   "harnessGleich": true,
+   "gefangeneDiff": -17,
+   "gefangeneTerm": -340,
+   "rohflaeche": {
+    "eigen": 87,
+    "fremd": 122
+   },
+   "vorschau": {
+    "mit": -56.5,
+    "ohne": -64
+   },
+   "passInSerie": false
+  },
+  {
+   "seed": 29600008,
+   "farbe": "W",
+   "aufgabezug": 149,
+   "zuege": 383,
+   "q": -0.9926412630522671,
+   "weitereUnterdrueckt": 86,
+   "gnu": {
+    "mit": 95.5,
+    "ohne": 103
+   },
+   "gewinntMit": false,
+   "gewinntOhne": false,
+   "nurDurchKomi": false,
+   "harness": {
+    "mit": 63.5,
+    "ohne": 71
+   },
+   "harnessGleich": true,
+   "gefangeneDiff": -7,
+   "gefangeneTerm": -140,
+   "rohflaeche": {
+    "eigen": 65,
+    "fremd": 80
+   },
+   "vorschau": {
+    "mit": -27.5,
+    "ohne": -35
+   },
+   "passInSerie": false
+  },
+  {
+   "seed": 29600012,
+   "farbe": "W",
+   "aufgabezug": 187,
+   "zuege": 354,
+   "q": -0.9664471414679129,
+   "weitereUnterdrueckt": 56,
+   "gnu": {
+    "mit": 19.5,
+    "ohne": 27
+   },
+   "gewinntMit": false,
+   "gewinntOhne": false,
+   "nurDurchKomi": false,
+   "harness": {
+    "mit": 19.5,
+    "ohne": 27
+   },
+   "harnessGleich": true,
+   "gefangeneDiff": -13,
+   "gefangeneTerm": -260,
+   "rohflaeche": {
+    "eigen": 80,
+    "fremd": 105
+   },
+   "vorschau": {
+    "mit": -172.5,
+    "ohne": -180
+   },
+   "passInSerie": false
+  },
+  {
+   "seed": 29600015,
+   "farbe": "W",
+   "aufgabezug": 317,
+   "zuege": 345,
+   "q": -0.9703086735544054,
+   "weitereUnterdrueckt": 2,
+   "gnu": {
+    "mit": -6.5,
+    "ohne": 1
+   },
+   "gewinntMit": true,
+   "gewinntOhne": false,
+   "nurDurchKomi": true,
+   "harness": {
+    "mit": -6.5,
+    "ohne": 1
+   },
+   "harnessGleich": true,
+   "gefangeneDiff": -9,
+   "gefangeneTerm": -180,
+   "rohflaeche": {
+    "eigen": 160,
+    "fremd": 184
+   },
+   "vorschau": {
+    "mit": -37.5,
+    "ohne": -45
+   },
+   "passInSerie": true
+  },
+  {
+   "seed": 29600016,
+   "farbe": "W",
+   "aufgabezug": 353,
+   "zuege": 391,
+   "q": -0.9845857480481188,
+   "weitereUnterdrueckt": 2,
+   "gnu": {
+    "mit": 19.5,
+    "ohne": 27
+   },
+   "gewinntMit": false,
+   "gewinntOhne": false,
+   "nurDurchKomi": false,
+   "harness": {
+    "mit": 19.5,
+    "ohne": 27
+   },
+   "harnessGleich": true,
+   "gefangeneDiff": -10,
+   "gefangeneTerm": -200,
+   "rohflaeche": {
+    "eigen": 169,
+    "fremd": 184
+   },
+   "vorschau": {
+    "mit": -19.5,
+    "ohne": -27
+   },
+   "passInSerie": false
+  },
+  {
+   "seed": 29600017,
+   "farbe": "W",
+   "aufgabezug": 301,
+   "zuege": 334,
+   "q": -0.973089141375531,
+   "weitereUnterdrueckt": 5,
+   "gnu": {
+    "mit": -4.5,
+    "ohne": 3
+   },
+   "gewinntMit": true,
+   "gewinntOhne": false,
+   "nurDurchKomi": true,
+   "harness": {
+    "mit": -4.5,
+    "ohne": 3
+   },
+   "harnessGleich": true,
+   "gefangeneDiff": -12,
+   "gefangeneTerm": -240,
+   "rohflaeche": {
+    "eigen": 179,
+    "fremd": 182
+   },
+   "vorschau": {
+    "mit": 4.5,
+    "ohne": -3
+   },
+   "passInSerie": true
+  },
+  {
+   "seed": 29600018,
+   "farbe": "W",
+   "aufgabezug": 301,
+   "zuege": 379,
+   "q": -0.9733621737612275,
+   "weitereUnterdrueckt": 20,
+   "gnu": {
+    "mit": 29.5,
+    "ohne": 37
+   },
+   "gewinntMit": false,
+   "gewinntOhne": false,
+   "nurDurchKomi": false,
+   "harness": {
+    "mit": 29.5,
+    "ohne": 37
+   },
+   "harnessGleich": true,
+   "gefangeneDiff": -13,
+   "gefangeneTerm": -260,
+   "rohflaeche": {
+    "eigen": 162,
+    "fremd": 199
+   },
+   "vorschau": {
+    "mit": -29.5,
+    "ohne": -37
+   },
+   "passInSerie": false
+  },
+  {
+   "seed": 29600019,
+   "farbe": "W",
+   "aufgabezug": 301,
+   "zuege": 364,
+   "q": -0.9571907899657921,
+   "weitereUnterdrueckt": 4,
+   "gnu": {
+    "mit": 7.5,
+    "ohne": 15
+   },
+   "gewinntMit": false,
+   "gewinntOhne": false,
+   "nurDurchKomi": false,
+   "harness": {
+    "mit": 7.5,
+    "ohne": 15
+   },
+   "harnessGleich": true,
+   "gefangeneDiff": -4,
+   "gefangeneTerm": -80,
+   "rohflaeche": {
+    "eigen": 179,
+    "fremd": 178
+   },
+   "vorschau": {
+    "mit": -7.5,
+    "ohne": -15
+   },
+   "passInSerie": false
+  },
+  {
+   "seed": 29600020,
+   "farbe": "S",
+   "aufgabezug": 204,
+   "zuege": 386,
+   "q": -0.98388228716632,
+   "weitereUnterdrueckt": 62,
+   "gnu": {
+    "mit": -76.5,
+    "ohne": -69
+   },
+   "gewinntMit": false,
+   "gewinntOhne": false,
+   "nurDurchKomi": false,
+   "harness": {
+    "mit": -76.5,
+    "ohne": -69
+   },
+   "harnessGleich": true,
+   "gefangeneDiff": -14,
+   "gefangeneTerm": -280,
+   "rohflaeche": {
+    "eigen": 91,
+    "fremd": 113
+   },
+   "vorschau": {
+    "mit": -29.5,
+    "ohne": -22
+   },
+   "passInSerie": false
+  },
+  {
+   "seed": 29600021,
+   "farbe": "S",
+   "aufgabezug": 256,
+   "zuege": 332,
+   "q": -0.9788813274530482,
+   "weitereUnterdrueckt": 23,
+   "gnu": {
+    "mit": -40.5,
+    "ohne": -33
+   },
+   "gewinntMit": false,
+   "gewinntOhne": false,
+   "nurDurchKomi": false,
+   "harness": {
+    "mit": -40.5,
+    "ohne": -33
+   },
+   "harnessGleich": true,
+   "gefangeneDiff": -10,
+   "gefangeneTerm": -200,
+   "rohflaeche": {
+    "eigen": 131,
+    "fremd": 172
+   },
+   "vorschau": {
+    "mit": -127.5,
+    "ohne": -120
+   },
+   "passInSerie": false
+  },
+  {
+   "seed": 29600023,
+   "farbe": "W",
+   "aufgabezug": 237,
+   "zuege": 341,
+   "q": -0.9590900641077853,
+   "weitereUnterdrueckt": 7,
+   "gnu": {
+    "mit": 1.5,
+    "ohne": 9
+   },
+   "gewinntMit": false,
+   "gewinntOhne": false,
+   "nurDurchKomi": false,
+   "harness": {
+    "mit": 1.5,
+    "ohne": 9
+   },
+   "harnessGleich": true,
+   "gefangeneDiff": -3,
+   "gefangeneTerm": -60,
+   "rohflaeche": {
+    "eigen": 133,
+    "fremd": 146
+   },
+   "vorschau": {
+    "mit": -84.5,
+    "ohne": -92
+   },
+   "passInSerie": false
+  },
+  {
+   "seed": 29600024,
+   "farbe": "W",
+   "aufgabezug": 375,
+   "zuege": 397,
+   "q": -0.9766061949790025,
+   "weitereUnterdrueckt": 2,
+   "gnu": {
+    "mit": 11.5,
+    "ohne": 19
+   },
+   "gewinntMit": false,
+   "gewinntOhne": false,
+   "nurDurchKomi": false,
+   "harness": {
+    "mit": 11.5,
+    "ohne": 19
+   },
+   "harnessGleich": true,
+   "gefangeneDiff": 5,
+   "gefangeneTerm": 100,
+   "rohflaeche": {
+    "eigen": 171,
+    "fremd": 190
+   },
+   "vorschau": {
+    "mit": -11.5,
+    "ohne": -19
+   },
+   "passInSerie": false
+  },
+  {
+   "seed": 29600025,
+   "farbe": "S",
+   "aufgabezug": 274,
+   "zuege": 410,
+   "q": -0.9944683627796199,
+   "weitereUnterdrueckt": 45,
+   "gnu": {
+    "mit": -58.5,
+    "ohne": -51
+   },
+   "gewinntMit": false,
+   "gewinntOhne": false,
+   "nurDurchKomi": false,
+   "harness": {
+    "mit": -58.5,
+    "ohne": -51
+   },
+   "harnessGleich": true,
+   "gefangeneDiff": -23,
+   "gefangeneTerm": -460,
+   "rohflaeche": {
+    "eigen": 132,
+    "fremd": 180
+   },
+   "vorschau": {
+    "mit": -55.5,
+    "ohne": -48
+   },
+   "passInSerie": false
+  },
+  {
+   "seed": 29600026,
+   "farbe": "W",
+   "aufgabezug": 247,
+   "zuege": 395,
+   "q": -0.9612470796225879,
+   "weitereUnterdrueckt": 51,
+   "gnu": {
+    "mit": 37.5,
+    "ohne": 45
+   },
+   "gewinntMit": false,
+   "gewinntOhne": false,
+   "nurDurchKomi": false,
+   "harness": {
+    "mit": 37.5,
+    "ohne": 45
+   },
+   "harnessGleich": true,
+   "gefangeneDiff": 2,
+   "gefangeneTerm": 40,
+   "rohflaeche": {
+    "eigen": 162,
+    "fremd": 136
+   },
+   "vorschau": {
+    "mit": -17.5,
+    "ohne": -25
+   },
+   "passInSerie": false
+  }
+ ]
+}
