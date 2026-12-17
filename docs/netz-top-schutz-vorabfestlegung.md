@@ -362,3 +362,55 @@ betrifft nur, wann ein Lauf gültig ist, nicht was gemessen wird.
 Ein neuer Lauf brächte nichts: Mit denselben Seeds entstünden dieselben Partien (Kontrolle 20 von 20). Den korrigierten Bericht
 auf die Rohdaten von Lauf 1 anzuwenden ist eine Rechnung auf Archivdaten. Sie geschieht nur auf Hazeberrys Go; das Ergebnis
 kommt als Nachtrag 3 hierher.
+
+---
+
+## Nachtrag 3: Auswertung von Lauf 1 mit dem korrigierten Bericht (17.12.2026)
+
+Nach Hazeberrys Go („Go für die Auswertung von Lauf 1“). Es wurden keine neuen Partien gespielt.
+- **Werkzeug:** `auswertung/netz-top-schutz/bericht.js` von `main` `ca79c7a` (mit der Korrektur aus #533), lokal angewandt.
+- **Eingaben:** die Rohdaten von Lauf 1 (`rohdaten.tar.gz`, SHA-256 `4139560045af…`), `--commit dcaac2ededfe4db37e71f9f38b4b7a76582104ea`,
+  als Archiv der Kontrolle Teil `g-D-1` aus `docs/daten/netz-zugkontext/lauf1/rohdaten.tar.gz`.
+- **Ablage:** Bericht und Zahlen in [`daten/netz-top-schutz/lauf1/bericht-korrigiert.md`](daten/netz-top-schutz/lauf1/bericht-korrigiert.md)
+  und `ergebnis-korrigiert.json`. Der ursprüngliche Bericht (KEIN URTEIL) bleibt daneben als `bericht.md`.
+
+**Gültig.** Alle Regeln aus §6 in der Fassung von Nachtrag 2 sind erfüllt. Kein Paar ist ausgefallen. Die Kontrolle ergab 20 von 20
+Partien, die Zug für Zug und im Endstand gleich Arm D von netz-zugkontext Lauf 1 sind.
+
+**Hauptwert, gepaarte Siegbilanz (exakter McNemar, α 0,025 je Gegner):**
+
+| Gegner | Paare | TS gewinnt, D verliert | D gewinnt, TS verliert | p | Anteil TS unter den diskordanten (97,5 %) |
+|---|---:|---:|---:|---:|---|
+| GNU Go | 480 | 3 | 8 | 0,23 | 27,3 % [4,6 %; 64,9 %] |
+| Fuego | 480 | 36 | 33 | 0,81 | 52,2 % [38,2 %; 65,9 %] |
+
+**Urteil nach §4: keine Wirkung nachgewiesen.** Das heißt nicht „wirkungslos“. Gegen GNU Go sind es nur 11 diskordante Paare,
+das Intervall ist entsprechend weit. Gegen Fuego schließt das Intervall bei 69 diskordanten Paaren Anteile unter 38 % und
+über 66 % aus.
+
+**Beschreibend, ohne Urteil:**
+- **Endstand TS − D:**
+  - Gegen GNU Go −4,70 Punkte [−8,61; −0,78] (97,5 %, t), Vorzeichentest 204 von 455 positiv, p = 0,031; je Farbe der KI −1,70
+    (Schwarz) und −7,69 (Weiß).
+  - Gegen Fuego +2,07 [−3,05; +7,19], Vorzeichentest p = 0,68.
+  - **Das Intervall gegen GNU Go schließt 0 aus, und zwar zuungunsten von TS.** Das ist ein Nebenwert ohne Entscheidungskraft;
+    er geht aber in die andere Richtung, als ich erwartet hatte (§7).
+- **Häufigkeit:**
+  - Schutzfall in 10,6 % (GNU Go) und 9,8 % (Fuego) der Netzaufrufe von D;
+  - s = 2 in 98 bzw. 126 Fällen, s = 3 nie (wie in Nachtrag 1 hergeleitet);
+  - jedes Paar hat mindestens einen Schutzfall, im Median zuerst bei Zug 98 bzw. 105;
+  - verschiedene Zugfolgen in 480 bzw. 479 Paaren, verschiedener Endstand in 455 bzw. 466, verschiedenes Ergebnis in 11 bzw. 69.
+- **Selbstspiel TS gegen D:** 180 zu 180, Siegrate TS 50,0 % [44,7 %; 55,3 %] (95 %).
+- **Explorative Zahlen aus dem Bughunt-Report** (10,2 % bzw. 12,3 %): Sie liegen in derselben Größenordnung wie die gemessene
+  Häufigkeit des Schutzfalls (§10: ersetzt, nicht bestätigt).
+
+**Default nach §9 Punkt 1 (b), wie in Nachtrag 1 umgesetzt:** TS ist gegen keinen Gegner im Hauptwert signifikant schlechter.
+Nach der festgelegten Regel wird 1 Default, als Korrektur zur dokumentierten Zusage, und zwar in einem eigenen PR, über den
+Hazeberry entscheidet. Dagegen spricht der Punktverlust gegen GNU Go oben. Er ist kein Kriterium der Festlegung und darf die
+Regel nicht nachträglich ändern; er gehört aber in die Entscheidung und bleibt als offener Befund stehen.
+
+**Einordnung (Hypothesen, nicht gemessen):**
+- Fast jedes Paar spielt nach dem ersten Schutzfall eine andere Partie. Die Ergebnisse ändern sich trotzdem selten: gegen GNU Go
+  in 11 von 480 Paaren, weil die KI dort fast immer verliert (468 Paare verlieren beide Arme); gegen Fuego in 69.
+- Dass λ = 0,8 und Top = 4 mit dem Fehler abgestimmt sind (§1), könnte erklären, warum der Schutz keine Siege bringt und gegen
+  GNU Go Punkte kostet. Das wäre eine eigene Festlegung.
