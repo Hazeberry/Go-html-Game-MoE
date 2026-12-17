@@ -12,7 +12,9 @@
      1. Teile vollständig, je Nummer genau einmal, Seed, --ki, Vorgabe, Komi, Gegner und Commit wie festgelegt,
         Zugfolge und Protokoll (mit s) vorhanden, Endstand, Zugzahl und gewonnen stimmig; Selbstspiel ebenso;
      2. Probe: Zugfolgen von D und TS gleich bis zum ersten Schutzfall (s > 0), Paare ohne Schutzfall ganz gleich,
-        Protokolle beider Arme bis zum ersten verschiedenen Zug gleich (samt s);
+        Protokolle beider Arme bis einschließlich zum ersten Schutzfall gleich (samt s; Nachtrag 2: danach kann s
+        abweichen, bevor ein Zug abweicht, weil die Bewertung Zufall enthält und die Suche ab dem Schutzfall verschieden
+        viele Zufallszahlen verbraucht);
      3. höchstens 5 % der Paare eines Gegners abgebrochen oder am Zuglimit.
      kontrolle-g.jsonl                           Kontrolle: D gegen GNU Go, Seed 241, Partien 1 bis 20
    Kontrolle (beschreibend): gegen Arm D von netz-zugkontext Lauf 1 (--archiv, dort Teil g-D-1).
@@ -135,8 +137,12 @@ function bewerte(ordner, commit, archivPfad) {
       const sD = a.netzProtokoll.find(x => x.s > 0);
       /* Probe (Regel 2) */
       const bis = kz === null ? Infinity : kz;
-      const pa = a.netzProtokoll.filter(x => x.mc <= bis).map(eintrag).join(), pb = b.netzProtokoll.filter(x => x.mc <= bis).map(eintrag).join();
-      if (pa !== pb) gruende.push(`Regel 2: ${GEGNER[o].name} Partie ${nr}: Protokolle von D und TS unterscheiden sich vor dem ersten verschiedenen Zug`);
+      /* Protokolle gleich bis einschließlich zum ersten Schutzfall (Nachtrag 2), höchstens bis zum ersten verschiedenen Zug.
+         Vorher sind beide Arme in jedem Zustand gleich (Brett, Zufallsstrom, Baum); ein früherer Schutzfall nur in TS fällt
+         hier auf, weil sein Eintrag dann vor der Grenze liegt. */
+      const grenze = sD ? Math.min(sD.mc, bis) : bis;
+      const pa = a.netzProtokoll.filter(x => x.mc <= grenze).map(eintrag).join(), pb = b.netzProtokoll.filter(x => x.mc <= grenze).map(eintrag).join();
+      if (pa !== pb) gruende.push(`Regel 2: ${GEGNER[o].name} Partie ${nr}: Protokolle von D und TS unterscheiden sich bis zum ersten Schutzfall`);
       if (kz !== null && !(sD && sD.mc <= kz)) gruende.push(`Regel 2: ${GEGNER[o].name} Partie ${nr}: Zugfolgen unterscheiden sich ab Zug ${kz} ohne vorherigen Schutzfall`);
       if (kz === null && a.endstand !== b.endstand) gruende.push(`Regel 2: ${GEGNER[o].name} Partie ${nr}: gleiche Zugfolge, verschiedener Endstand`);
       /* Häufigkeit (beschreibend) */

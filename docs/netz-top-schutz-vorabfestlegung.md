@@ -313,3 +313,52 @@ und 1 von 94 Stellungen ab Zug 80 Schutzfälle, alle mit s = 1. Das ist ein einz
 festem Zufall, gerechnet nur, um Teststellungen zu finden. Es ist keine Schätzung der Häufigkeit; die liefert der Lauf (§4).
 
 **Nächster Schritt:** Der Messlauf (§8 Schritt 2) braucht ein eigenes Go.
+
+---
+
+## Nachtrag 2: Lauf 1 ungültig wegen einer falsch hergeleiteten Probe, Diagnose und Korrektur (17.12.2026)
+
+**Lauf 1** ([Workflow-Lauf 49917892558](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/49917892558), `main` `dcaac2e`):
+- gestartet nach Hazeberrys Go am 16.12.2026 um 23:12 MEZ, fertig um 00:21 MEZ;
+- alle Spiel-, Selbstspiel- und Kontrolljobs grün;
+- der Bericht sagt **KEIN URTEIL**, und der Job `ergebnis` wurde danach rot;
+- Rohdaten und Bericht liegen auf dem Branch `ergebnisse/netz-top-schutz-lauf1` (`rohdaten.tar.gz`, SHA-256 `4139560045af…`).
+
+**Grund:** Regel 2 (Probe) in 20 Paaren, 13 gegen GNU Go und 7 gegen Fuego. Die Protokolle von D und TS unterschieden sich vor
+dem ersten verschiedenen Zug. Sonst gab es keinen Verstoß:
+- Regel 1 und 3 ohne Befund;
+- keine Zugfolge weicht vor dem ersten Schutzfall ab;
+- die Kontrolle ist mit 20 von 20 Partien gleich.
+
+**Mein Fehler in §6:** Ich verlangte gleiche Protokolle bis zum ersten verschiedenen Zug. Das hält nicht, aus drei Gründen:
+1. Die Heuristik bewertet jeden Kandidaten mit Zufallsrauschen (`evaluateMove`, Faktor `evalStreuung`). Die Kandidatenliste und
+   damit `s` hängen deshalb vom Zustand des Zufallsgenerators ab.
+2. Beim ersten Schutzfall bekommt TS andere Wurzelkinder als D. Die Suche verbraucht dann verschieden viele Zufallszahlen.
+3. Ab da kann ein späteres `s` abweichen, obwohl beide Arme noch denselben Zug spielen.
+
+Richtig hergeleitet sind die Protokolle nur **bis einschließlich zum ersten Schutzfall** gleich; bis dahin sind beide Arme in
+jedem Zustand gleich. Bei `netzZugKontext` galt die strengere Regel, weil das dortige Feld `v` nur von der Zugfolge abhing.
+
+**Diagnose** nach Hazeberrys Go („Go für die Diagnose“), lokal, nur lesend auf den Rohdaten von Lauf 1:
+- In allen 20 Paaren liegt der erste Schutzfall in D und TS beim selben Zug.
+- Die erste Protokollabweichung folgt ihm nach 2 bis 72 Zügen.
+- Verschieden ist dabei nur `s`; Zug, Farbe, `v` und `zk` stimmen überein. Beispiel GNU Go Partie 52: Schutzfall bei Zug 92,
+  Abweichung bei Zug 94 (D `s` = 0, TS `s` = 1), erster verschiedener Zug 98.
+- Mit der korrigierten Regel erfüllen alle 480 Paare je Gegner die Probe.
+
+**Korrektur** (`auswertung/netz-top-schutz/bericht.js`, Tests in `tests/netz-top-schutz.js`):
+- Regel 2 vergleicht die Protokolle bis einschließlich zum ersten Schutzfall in D, höchstens bis zum ersten verschiedenen Zug.
+  Ein früherer Schutzfall nur in TS fällt weiter auf, weil sein Eintrag vor dieser Grenze liegt; dafür gibt es einen eigenen Test.
+- Die beiden anderen Teile der Probe bleiben unverändert: Zugfolgen gleich bis zum ersten Schutzfall, und Paare ohne Schutzfall
+  ganz gleich.
+- Neuer Test mit dem Fall aus Lauf 1: gemeinsamer erster Schutzfall, danach nur `s` verschieden, Zug gleich. Er ist am bisherigen
+  Bericht rot, mit derselben Meldung wie in Lauf 1, und am korrigierten grün.
+- Endpunkt, Entscheidungsregel, Schwellen und die übrigen Gültigkeitsregeln sind unverändert.
+
+**Offen gelegt:** Der Bericht von Lauf 1 zeigt „nur zur Fehlersuche“ bereits Zahlen, und ich habe sie gesehen, bevor ich die
+Regel korrigiert habe. Die Korrektur stützt sich auf die Herleitung oben und auf die Diagnose, nicht auf diese Zahlen. Sie
+betrifft nur, wann ein Lauf gültig ist, nicht was gemessen wird.
+
+Ein neuer Lauf brächte nichts: Mit denselben Seeds entstünden dieselben Partien (Kontrolle 20 von 20). Den korrigierten Bericht
+auf die Rohdaten von Lauf 1 anzuwenden ist eine Rechnung auf Archivdaten. Sie geschieht nur auf Hazeberrys Go; das Ergebnis
+kommt als Nachtrag 3 hierher.
