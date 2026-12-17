@@ -1,0 +1,227 @@
+<!-- Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE) -->
+<!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
+# Aufgabe nach Q: Hätte der Aufgebende noch gewonnen? (Vorabfestlegung)
+
+**Stand: 17.12.2026, vor jeder Umsetzung und jedem Lauf. Status: festgelegt, nicht umgesetzt, nicht gelaufen.**
+
+Hazeberry hat am 17.12.2026 Go für diese Vorabfestlegung gegeben, als eigenen Dokumentations-PR, und dabei die Eckpunkte aus §3
+bis §5 vorgegeben. Das Doc enthält Vorgaben für Werkzeug, Workflow und Auswertung; Hazeberry liest es vor dem Merge. Der Merge
+ist kein Go für die Umsetzung und keines für einen Lauf. Danach braucht es drei weitere Worte: für die Umsetzung (§9 Schritt 1),
+für die Reproduktionsprobe (Schritt 2) und für den Hauptlauf (Schritt 3, erst nach einem Review des konkreten Aufbaus). Ergebnisse
+kommen als Nachtrag darunter; §1 bis §10 werden danach nicht mehr geändert.
+
+## 1. Anlass: drei bestätigte Befunde
+
+Ein Bughunt-Report (zweite Runde, 16./17.12.2026) nennt drei Fehler. Ich habe alle drei am Code von `main` `bf9cd7c` bestätigt,
+nur durch Lesen. Die Zahlen des Reports sind im Container entstanden und deshalb explorativ.
+
+1. **Ein Pass unterbricht die Aufgabeserie nicht.** `_hopelessStreak` wird nur im MCTS-Zweig geändert, wenn die KI einen Stein
+   setzt (`index.html`, Aufgabeprüfung in `_getAIMoveKern`). Jeder Pass lässt den Zähler stehen.
+   - Der Report zählt in den 1 000 Partien der Komi-Untersuchung 37 Q-Aufgaben mit mindestens einem Pass unter den vier
+     vorherigen eigenen Zügen.
+   - **Ein eigener Fehler.** Er wird hier dokumentiert, nicht behoben; eine Korrektur braucht eine eigene Festlegung.
+2. **„Rückgängig“ verfälscht die Serie.** `undo()` erreicht den Worker nicht, dessen Zähler laufen weiter.
+   - Das behandelt die eigene Festlegung `docs/undo-aufgabeserie-vorabfestlegung.md`.
+3. **RAVE zählt frühere Züge mit.** Die AMAF-Sammlung nimmt alle Züge des Baumpfads, auch die vor dem jeweiligen Knoten; der
+   Kommentar sagt „später“.
+   - Laut Report sind 4 von 108 246 Aktualisierungen betroffen, und die Korrektur ändert keinen Zug.
+   - **Nur dokumentiert**, keine Änderung.
+
+Dazu kommt die eigentliche Frage dieser Festlegung. Der Report hat zwei Q-Aufgaben aus der Komi-Untersuchung im Container
+fortgespielt. In beiden gewann der Aufgebende (Weiß) ohne Aufgabe:
+
+| Seed | Aufgabe | Endstand ohne Komi | mit Komi 7,5 | Q bei der Aufgabe |
+|---|---|---:|---:|---:|
+| 29600017 | Weiß, Zug 302 | Weiß −3 | Weiß +4,5 | −0,97 |
+| 29600587 | Weiß, Zug 306 | Weiß −5 | Weiß +2,5 | −0,99 |
+
+**Das sind zwei gezielt ausgewählte Fälle.** Wie häufig die Q-Aufgabe Siege verschenkt, ist offen. Außerdem sind die
+Fortsetzungen nicht reproduzierbar belegt (§3).
+
+**Stand am Code.** `resignAreaMargin` ist −1. Damit ist die Gebietsprüfung abgeschaltet, und Q entscheidet allein über die
+Aufgabe; der Kommentar an der Aufgabestelle („die Gebietsschätzung muss zustimmen“) ist veraltet. Die Engine kennt kein Komi.
+Q stammt aus der Blattbewertung, in die der Gefangenenterm eingeht (`captureWeight` 20, `captureCap` 0 = ohne Obergrenze,
+`mctsValueScale` 200).
+
+## 2. Frage und konkurrierende Hypothesen
+
+**Frage:** Wie oft hätte der Aufgebende eine Partie gewonnen, die er nach Q aufgegeben hat, wenn an der Aufgabestellung nur die
+Aufgabe unterdrückt und die Partie ausgespielt worden wäre?
+
+**Konkurrierende Hypothesen**, keine wird vorab bevorzugt:
+- **H-K (Komi):** Q bewertet ohne Komi, also sieht Weiß sich systematisch zu schlecht. Fehlaufgaben wären dann vor allem weiße
+  Aufgaben in Partien, die nur das Komi entscheidet.
+- **H-G (Gefangenenterm):** Der Gefangenenterm treibt die Blattbewertung, unabhängig vom Gebiet. Ein Rückstand von 3 bis 5 Punkten
+  ohne Komi erklärt kein Q von −0,97 bis −0,99. Bei Seed 29600017 beträgt der Gefangenenunterschied an der Aufgabestellung aus
+  weißer Sicht −240 Bewertungseinheiten (laut Review).
+
+Beide können zugleich wirken. **Diese Messung entscheidet nicht zwischen ihnen.** Sie liefert beschreibende Größen, an denen
+sich beide prüfen lassen (§5). Eine kausale Aussage bräuchte einen Eingriff mit eigener Festlegung.
+
+Die Verteilung der Aufgaben auf die Farben (Weiß 388, Schwarz 234) ist für sich **kein Hinweis** auf H-K. Weiß kann öfter
+tatsächlich verloren gewesen sein. Erst die Gewinnquote je Farbe nach der Aufgabe sagt etwas.
+
+## 3. Material und Messstand
+
+- **Quelle:** `docs/daten/komi-aufgabe/lauf1/partien.jsonl.gz` (Lauf 48661042502). Darin stehen je Partie Seed, Zugfolge mit
+  Farbe, Zugzahl, Aufgebender, Begründung (`grund`), Brett-Hash der Endstellung (bei Aufgabe: Aufgabestellung) und Gefangene.
+  Die SHA-256 der Datei steht im Bericht.
+- **Umfang:** **alle 622 Q-Aufgaben**, erkannt an `grund` mit Anfang „Q “. Schwarz 234, Weiß 388; es gab keine strukturelle
+  Aufgabe. Weicht die Zahl ab, ist der Lauf ungültig.
+- **Messstand `ec417085a1f5f9ed5911099210384cfacdb950e5`:** `index.html` und `ab-harness.js` dieses Commits, beide per `git show`,
+  beide mit SHA-256 im Bericht. Heutiges `main` scheidet aus. Seit #535 ist `netzTopSchutz` 1, und es gibt weitere Änderungen;
+  die Partien liefen dann anders.
+- **Bedingungen wie damals:** ein eigener Prozess je Partie, `--games 1 --seed <Seed> --budget 250 --A mctsFixedSims=120
+  --B mctsFixedSims=120`, Komi 7,5, ohne Vorgabe. Einziger Unterschied ist das Zuglimit (§6).
+
+**Warum nicht ab der Aufgabestellung weiterspielen:** Das Archiv enthält weder den Zustand des Zufallsgenerators noch den
+wiederverwendeten Suchbaum. Derselbe Seed stellt beides nur her, wenn die Partie vom ersten Zug an nachgespielt wird.
+
+**Warum nicht `resignEnabled@N=0`:** Das Harness verwirft bei jedem Wechsel der Konfiguration den gespeicherten Suchbaum
+(`ab-harness.js`, „Phasenwechsel“: `if (ms.sig !== null && ms.sig !== sig) { ms.root = null; … }`). Ein Umschaltzug änderte also
+genau den Zustand, der erhalten bleiben soll.
+
+## 4. Der Eingriff
+
+Vorgabe für die Umsetzung. Hazeberry hat sie in den Eckpunkten so festgelegt.
+
+1. **Werkzeug-Kopie der Engine.** Das Werkzeug ändert die `index.html` von `ec417085` per Textersatz an genau einer Stelle, wie
+   `auswertung/lerner-pruefung.js`. Der Anker muss genau einmal vorkommen, sonst bricht das Werkzeug ab.
+   - **Ort:** die Rückgabe der Q-Aufgabe im MCTS-Zweig.
+   - **Ohne Haken** (`globalThis.__aufgabeUnterdruecken` nicht gesetzt) verhält sich die Kopie wie das Original.
+2. **Protokollieren, dann unterdrücken.** Mit Haken wird an der Stelle, an der die Engine `resign` zurückgäbe, zuerst die
+   vollständige Aufgabeentscheidung protokolliert: Zugzahl, Farbe, der unveränderte Text der Begründung, Q und
+   `_hopelessStreak`. Statt `resign` wird dann der **bereits berechnete MCTS-Zug `r.m`** zurückgegeben, genau wie im Zweig ohne
+   Aufgabe. Es gibt keine neue Suche und keinen weiteren Zufallsverbrauch. Der Suchbaum für `r.m` ist zu diesem Zeitpunkt schon
+   gespeichert (`_mctsSavedRoot` in `mctsPUCT`, vor der Aufgabeprüfung), und das Harness übernimmt ihn wie bei jedem Zug.
+3. **Strukturelle Aufgabe** („alle Züge todgeboren“): Wird sie ausgelöst, wird sie ebenso protokolliert, und die Engine gibt den
+   Pass zurück, den sie in diesem Zweig ohne Aufgabe gibt. In den 1 000 Partien kam sie nie vor; danach kann sie auftreten.
+4. **Beide Farben spielen ohne Aufgabe weiter.** Der Haken ist für beide Seiten die ganze Partie über gesetzt. Vor der
+   ursprünglichen Aufgabe greift er nie, sonst hätte die Originalpartie früher aufgegeben. Der erste Protokolleintrag muss deshalb
+   die ursprüngliche Aufgabe sein (§7 Regel 2). Jeder weitere Eintrag ist eine weitere unterdrückte Aufgabe und wird
+   beschreibend gezählt.
+5. **Weitergabe des Hakens:** Das Werkzeug lädt das alte Harness unverändert und setzt den Haken über ein Vorladeskript
+   (`node --require`). Dasselbe Skript schreibt das Protokoll am Prozessende in eine Datei. Das Harness selbst bleibt unverändert.
+
+## 5. Endpunkt, Schiedsrichter und Lesart
+
+**Ende einer Fortsetzung:** zwei Pässe hintereinander oder das Zuglimit (§6).
+
+**Hauptschiedsrichter: GNU Go Stufe 1** (`--mode gtp --level 1 --chinese-rules`), `final_score` auf der Endstellung. Die
+Endstellung wird je Partie in zwei eigenen Sitzungen bewertet, einmal mit `komi 7.5`, einmal mit `komi 0`. Das Brett in GNU Go
+wird mit `list_stones` Stein für Stein gegen die Endstellung geprüft, wie in der Komi-Untersuchung.
+
+**Gegenprobe:** die Zählung des Harness am Ende der Fortsetzung, mit Komi 7,5 und mit Komi 0. Berichtet wird die
+Übereinstimmung mit GNU Go. Eine Abweichung macht den Lauf nicht ungültig, sie wird je Partie genannt.
+
+**Hauptwert:** Anteil der Q-Aufgaben, deren Aufgebender die Fortsetzung **nach GNU Go mit Komi 7,5 gewinnt**. Dazu
+Clopper-Pearson (95 %), insgesamt und je Farbe des Aufgebenden. Der Nenner ist 622, ohne die Partien ohne Urteil (§6, §7).
+
+**Lesart, vorab festgelegt:**
+
+| Ergebnis (insgesamt) | Lesart |
+|---|---|
+| obere Grenze < 5 % | „Fehlaufgaben sind selten (unter 5 %)“ |
+| untere Grenze ≥ 5 % | „Fehlaufgaben sind nicht selten“: Grundlage für eine Festlegung zur Korrektur |
+| sonst | „Anteil nicht eingegrenzt“ |
+
+Die Schwelle von 5 % ist eine Setzung. Sie trennt eine Randerscheinung von einem Fehler, der eine eigene Korrektur rechtfertigt.
+Je Farbe gilt dieselbe Lesart, beschreibend.
+
+**Beschreibend, zu den Hypothesen (§2), ohne Urteil:**
+- Je Farbe: Gewinn mit Komi 7,5, Gewinn mit Komi 0, und **„nur durch Komi“** (gewinnt mit 7,5, nicht mit 0). Ein hoher Anteil „nur
+  durch Komi“ unter den weißen Fehlaufgaben passt zu H-K. Fehlaufgaben, die auch ohne Komi gewonnen werden, und schwarze
+  Fehlaufgaben passen nicht zu H-K allein.
+- An der Aufgabestellung, getrennt nach Fehlaufgabe und berechtigter Aufgabe:
+  - Q;
+  - Gefangenenunterschied aus Sicht des Aufgebenden und dieser mal `captureWeight`;
+  - Rohfläche (`estimateArea`) beider Seiten;
+  - Stand der Zählvorschau mit Komi 7,5 und 0.
+
+  Dazu Spearman zwischen Gefangenenunterschied und Q. Ein großer Gefangenenrückstand bei kleinem Flächenrückstand in den
+  Fehlaufgaben passt zu H-G.
+- Pässe in der Aufgabeserie: Anteil der Q-Aufgaben mit mindestens einem eigenen Pass unter den Zügen, die die Serie bilden
+  (Befund 1). Das gibt eine archivgestützte Zahl zu den 37 Partien des Reports.
+- Endstand-Differenz und Zugzahl der Fortsetzungen sowie die Zahl weiterer unterdrückter Aufgaben je Partie und Farbe.
+
+## 6. Zuglimit
+
+- Die Originalläufe hatten 400 Züge. Das Zuglimit geht in keinen Zug ein: Das Harness benutzt es nur für die Schleife, die
+  Kennung `params_hash` und die Ausgabe. Für die Fortsetzung gilt deshalb **600 Züge**, unser Standard. Bis zur Aufgabestellung
+  ändert das nichts, und das prüft Regel 2. Die Kennung unterscheidet sich vom Original nur durch `maxMoves`, und der Bericht nennt
+  beide.
+- Eine Fortsetzung, die bei 600 Zügen ohne zwei Pässe endet, bekommt **kein Urteil**. Sie fällt aus dem Nenner und wird mit ihrer
+  Zählung beschreibend genannt.
+- **Mehr als 5 % solcher Partien** (mehr als 31 von 622) machen den Lauf ungültig (§7 Regel 4).
+
+## 7. Gültigkeit
+
+Nur zwei Zustände. **Ungültig** heißt Bericht „KEIN URTEIL“ mit allen Gründen, und der Lauf wird rot. Das gilt, wenn:
+
+1. **Eingaben:**
+   - Archiv, `ergebnis.json` der Komi-Untersuchung oder die Dateien von `ec417085` fehlen, oder ihre SHA-256 weichen ab;
+   - es sind nicht genau 622 Q-Aufgaben, oder ein Teil des Laufs fehlt, ist doppelt oder trägt einen anderen Commit des Werkzeugs;
+   - der Anker des Eingriffs kommt nicht genau einmal vor.
+2. **Reproduktion**, je Partie:
+   - Die Zugfolge der Fortsetzung stimmt bis zur Aufgabestellung nicht Zug für Zug mit dem Archiv überein.
+   - Der erste Protokolleintrag liegt nicht beim Aufgabezug des Archivs, oder er hat eine andere Farbe oder einen anderen Text
+     der Begründung.
+   - Der Brett-Hash an der Aufgabestellung weicht vom archivierten ab.
+
+   **Eine einzige Abweichung macht den Lauf ungültig.** Die Komi-Untersuchung war in 20 von 20 Wiederholungen reproduzierbar;
+   eine Abweichung hieße, dass die Fortsetzung nicht die ursprüngliche Partie ist.
+3. **Schiedsrichter:**
+   - GNU Go liefert für eine Partie kein Ergebnis, oder das Brett in GNU Go stimmt nicht mit der Endstellung überein. Diese
+     Partie bekommt kein Urteil.
+   - **Mehr als 5 %** solcher Partien machen den Lauf ungültig.
+4. **Zuglimit:** mehr als 5 % der Fortsetzungen enden am Zuglimit (§6).
+5. **Wiederholung:** 20 Partien, die ersten 20 Q-Aufgaben nach Seed, laufen ein zweites Mal in einem frischen Prozess. Sie müssen
+   in Zugfolge, Protokoll, Endbrett-Hash und beiden Zählungen übereinstimmen. Sie zählen im Nenner nicht.
+
+Kein Teil wird nachgespielt, um ein Ergebnis zu ändern. Ein technischer Abbruch darf einmal identisch wiederholt werden.
+
+## 8. Was ein Ergebnis nicht aussagt
+
+- **Gegner und Bedingungen:** Gemessen wird Selbstspiel mit 120 Simulationen auf dem Stand `ec417085`, mit einem Gegner, der
+  selbst diese Engine ist. Ein Gewinn nach unterdrückter Aufgabe heißt, dass dieser Gegner die Partie noch verlor. Gegen GNU Go,
+  Fuego oder einen Menschen kann das anders sein.
+- **Andere Stände:** Ob die Fehlaufgaben auf heutigem `main` gleich häufig sind, sagt die Messung nicht. `netzTopSchutz` und
+  andere Änderungen greifen dort.
+- **Hypothesen:** Die Messung entscheidet nicht zwischen H-K und H-G (§2).
+- **Kein Eingriff ins Spiel:** Eine Korrektur der Aufgabe (Komi, Gefangenenterm, Pass in der Serie) braucht eine eigene Festlegung
+  mit Schalter und Messung.
+
+## 9. Ablauf und Dauer
+
+1. **Umsetzung**, nach eigenem Go, eigener PR.
+   - **Werkzeug** `auswertung/aufgabe-q/`:
+     - Auswahl der 622 Fälle;
+     - Textersatz und Vorladeskript (§4);
+     - Lauf je Partie mit dem alten Harness;
+     - Schiedsrichter mit GNU Go;
+     - Bericht nach §5 bis §7, Exit 0 gültig, 1 KEIN URTEIL, 2 Aufruffehler.
+   - **Workflow** `aufgabe-q.yml`, nur manuell, mit den Modi `probe` und `haupt`.
+   - **Tests:**
+     - Der Anker kommt genau einmal vor.
+     - Ohne Haken sind Züge und Protokoll der Kopie gleich dem Original. Das läuft an einer kurzen Partie des alten Harness, je
+       Stand in einem eigenen Prozess.
+     - Mit Haken in einer erzwungenen Q-Aufgabe (`resignMinMoves`, `resignStreak` klein wie im Test der Komi-Untersuchung):
+       Protokoll mit unverändertem Text, gespielt wird der Zug, den die Suche gefunden hat, und der Baum wird im nächsten Zug
+       wiederverwendet.
+     - Bericht an Attrappen: jede Regel aus §7 und die Lesart aus §5.
+2. **Reproduktionsprobe**, nach eigenem Go, in Actions: die ersten 20 Q-Aufgaben nach Seed, mit Zeitmessung. Wie beim Hauptlauf
+   ist eine Abweichung bis zur Aufgabestellung ein Abbruchgrund, und das Ergebnis kommt als Nachtrag. Die Probe zählt nicht zum
+   Hauptlauf.
+3. **Hauptlauf**, nach Review des konkreten Aufbaus und eigenem Go, in Actions.
+   - **Umfang:** 622 Fortsetzungen, in Teile aufgeteilt, plus die Wiederholung aus §7 Regel 5. Ergebnis auf
+     `ergebnisse/aufgabe-q-lauf<N>`.
+   - **Dauer, Annahme, nicht gemessen:** Die Komi-Untersuchung brauchte 0,3 bis 0,4 Minuten je ganze Partie bis höchstens
+     400 Züge. Mit Fortsetzung bis 600 Züge rechne ich mit etwa 0,5 Minuten je Partie, also rund 5 Runner-Stunden; bei
+     25 Jobs sind das 15 bis 30 Minuten. Die Probe misst das.
+
+## 10. Offen, nicht Teil dieser Festlegung
+
+- Korrektur des Passes in der Aufgabeserie (Befund 1): eigene Festlegung.
+- RAVE (Befund 3): dokumentiert, keine Änderung geplant.
+- Eine Korrektur der Q-Aufgabe nach H-K oder H-G: erst nach dem Ergebnis, mit eigener Festlegung, Schalter mit Standard 0 und
+  Messung.
