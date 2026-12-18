@@ -13,9 +13,9 @@ Review). Ergebnisse kommen als Nachtrag darunter; §1 bis §10 werden danach nic
 - G1 nimmt nur den Gefangenensaldo weg, nicht `captureWeight` (§5).
 - Die Gegenrechnung erfasst auch übernommene Besuche, über Schattensummen (§5).
 - Die KataGo-Bewertungen sind reproduzierbar festgelegt (§4, §7).
-- Die Ausfallgrenzen gelten je Gruppe, mit Sensitivität (§7).
+- Die Ausfallgrenzen gelten je Gruppe, mit Sensitivität; der Fisher-Test über alle zulässigen Verteilungen der Ausfälle (§7).
 - Die Lesart ist vorsichtiger formuliert (§4, §6).
-- Die Dauer ist korrigiert (§9).
+- Die Dauer ist korrigiert, die Probe in Teile geschnitten (§9).
 - Die Entscheidungen zu §10 sind eingetragen.
 
 ## 1. Anlass
@@ -225,10 +225,18 @@ Nur zwei Zustände. **Ungültig** heißt Bericht „KEIN URTEIL“ mit Grund, un
 
    Wird eine Grenze überschritten, ist der Lauf ungültig. Innerhalb der Grenzen nennt der Bericht jeden Ausfall mit Grund.
 
-   **Sensitivität:** Hauptwert, Lesart und Fisher-Test werden unter beiden Extremannahmen nachgerechnet: alle fehlenden Fälle vorn,
-   alle hinten.
-   - Gilt eine Lesart nur unter einer der beiden Annahmen, lautet sie „nicht eingegrenzt (Ausfälle)“.
-   - Ein Fisher-Test zählt als signifikant nur, wenn er es unter beiden Annahmen in derselben Richtung ist.
+   **Sensitivität:**
+   - **Hauptwert und Lesart je Gruppe:** nachgerechnet unter beiden Extremannahmen, alle fehlenden Fälle der Gruppe vorn und alle
+     hinten. Für eine Gruppe allein reicht das, denn die Clopper-Pearson-Grenzen steigen mit der Zahl der Fälle „vorn“. Gilt eine
+     Lesart nur unter einer der beiden Annahmen, lautet sie „nicht eingegrenzt (Ausfälle)“.
+   - **Fisher-Test zwischen den Gruppen:** nachgerechnet für **jede zulässige Verteilung** der fehlenden Fälle. Bei a Ausfällen unter
+     den Fehlaufgaben und b unter den berechtigten sind das (a + 1)(b + 1) Kombinationen, je Gruppe 0 bis alle fehlenden vorn;
+     höchstens 5 × 27 = 135.
+   - Die gleichgerichteten Annahmen allein reichen hier nicht: Eine gegenläufige Verteilung, etwa die fehlenden Fehlaufgaben hinten
+     und die fehlenden berechtigten vorn, kann den Unterschied aufheben, auch wenn beide gleichgerichteten Annahmen signifikant sind (Review vom 18.12.2026, an künstlichen Zahlen: p 0,0108
+     und 0,0185 gleichgerichtet, 0,1248 und 0,0010 gegenläufig).
+   - Ein Fisher-Test zählt als signifikant nur, wenn er es unter allen Kombinationen in derselben Richtung ist. Sonst lautet das
+     Ergebnis „kein Unterschied nachgewiesen (Ausfälle)“. Der Bericht nennt den größten p-Wert und seine Kombination.
 
    Bei F2 zählen die Fälle, weil F2 nicht von KataGo abhängt.
 5. **Wiederholung:** 20 Fälle, die ersten 20 nach Seed, laufen ein zweites Mal, im selben Job und auf demselben Runner, nach dem
@@ -274,8 +282,16 @@ Kein Teil wird nachgespielt, um ein Ergebnis zu ändern. Ein technischer Abbruch
        - G3 nur an Benson-lebenden Ketten;
      - G0 ergibt Q exakt an einer erzwungenen Aufgabe;
      - KataGo-Konfiguration nach §4;
-     - Bericht an Attrappen mit jeder Regel aus §7, den Ausfallgrenzen je Gruppe, der Sensitivität und den Lesarten aus §4 und §5.
-2. **Probe**, nach eigenem Go: die ersten 20 Fälle, mit Wiederholung und Zeitmessung für beide Teile.
+     - Bericht an Attrappen mit jeder Regel aus §7, den Ausfallgrenzen je Gruppe, der Sensitivität und den Lesarten aus §4 und §5;
+       darunter eine Attrappe, bei der beide gleichgerichteten Annahmen signifikant sind, eine gegenläufige aber nicht (Ergebnis
+       „kein Unterschied nachgewiesen (Ausfälle)“).
+2. **Probe**, nach eigenem Go: die ersten 20 Fälle, mit Wiederholung und Zeitmessung für F1 und F2.
+   - **Aufteilung:** Allein KataGo bräuchte nach der Hochrechnung in §9 für 20 Fälle × 2 Komi × 2 Durchgänge × 90 Sekunden rund
+     120 Minuten. Das ist die Jobgrenze (Review vom 18.12.2026).
+   - Die Probe läuft deshalb in **5 Teilen zu je 4 Fällen**. Jeder Teil rechnet F1 und F2 und wiederholt seine Fälle selbst, im selben
+     Job. Hochgerechnet braucht ein Teil rund 25 Minuten für KataGo plus das Nachspielen.
+   - Jeder Job hat die Grenze von 120 Minuten. Ein Abbruch durch diese Grenze gilt als technischer Abbruch (§7) und wird einmal
+     identisch wiederholt; danach ist die Probe ungültig.
 3. **Hauptlauf**, nach Review und eigenem Go.
 
 **Dauer, Annahme, nicht gemessen:**
@@ -291,7 +307,8 @@ Kein Teil wird nachgespielt, um ein Ergebnis zu ändern. Ein technischer Abbruch
   18.12.2026.
 - **Bemessung nach der Probe:**
   - Die Probe misst beide Teile.
-  - Die Zahl der Teile wird so gewählt, dass ein Teil nach den Probezeiten höchstens 60 Minuten braucht (Jobgrenze 120 Minuten).
+  - Die Zahl der Teile wird so gewählt, dass ein Teil nach den Probezeiten höchstens 60 Minuten braucht, einschließlich seiner
+    Wiederholungen (Jobgrenze 120 Minuten).
     Sie steht vor dem Hauptlauf als Nachtrag fest.
   - Ergibt die Hochrechnung aus der Probe mehr als 40 Runner-Stunden, entscheidet Hazeberry vor dem Hauptlauf über die Besuche.
     Eine Änderung steht dann als Nachtrag vor dem Hauptlauf, nicht danach.
