@@ -184,8 +184,15 @@ test('KataGo-Konfiguration nach §4; Abweichungen werden erkannt', () => {
   const text = fs.readFileSync(U.KATAGO_CFG, 'utf8');
   pruefeGleich(JSON.stringify(U.pruefeKatagoCfg(text)), '[]', 'katago.cfg erfüllt §4');
   for (const [alt_, neu] of [['numEigenThreadsPerModel = 1', 'numEigenThreadsPerModel = 2'], ['nnRandomize = false', 'nnRandomize = true'],
-                             ['searchRandSeed = aufgabe-q-ursache\n', ''], ['maxVisits = 1000', 'maxVisits = 500']])
-    pruefe(U.pruefeKatagoCfg(text.replace(alt_, neu)).length === 1, `erkannt: ${neu || 'ohne searchRandSeed'}`);
+                             ['forDeterministicTesting = true', 'forDeterministicTesting = false'], ['forDeterministicTesting = true\n', ''],
+                             ['numAnalysisThreads = 1', 'numAnalysisThreads = 4'], ['numSearchThreadsPerAnalysisThread = 1', 'numSearchThreadsPerAnalysisThread = 2'],
+                             ['nnRandSeed = aufgabe-q-ursache\n', ''], ['maxVisits = 1000', 'maxVisits = 500']]) {
+    pruefe(text.includes(alt_), `Vorbedingung: „${alt_.trim()}“ steht in katago.cfg`);
+    pruefe(U.pruefeKatagoCfg(text.replace(alt_, neu)).length === 1, `erkannt: ${neu.trim() || 'ohne ' + alt_.trim()}`);
+  }
+  const m = U.liesCfg(text);
+  pruefe(m.forDeterministicTesting === 'true' && m.nnRandomize === 'false' && m.numAnalysisThreads === '1' && m.numSearchThreadsPerAnalysisThread === '1'
+    && m.numEigenThreadsPerModel === '1', 'die fünf Schalter der Reproduzierbarkeit wie von Hazeberry vorgegeben');
 });
 test('KataGo: Anfrage bis zur Aufgabestellung; Attrappe mit frischem Prozess je Bewertung, Fehler und Frist', () => {
   const {faelle} = AQ.liesArchiv(), f = faelle[0], q = U.katagoAnfrage(f, 7.5);

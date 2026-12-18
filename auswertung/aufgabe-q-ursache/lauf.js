@@ -161,10 +161,11 @@ function liesCfg(text) {
 }
 function pruefeKatagoCfg(text) {
   const m = liesCfg(text), f = [];
-  const soll = {numAnalysisThreads: '1', numSearchThreadsPerAnalysisThread: '1', numEigenThreadsPerModel: '1', nnRandomize: 'false',
-                reportAnalysisWinratesAs: 'BLACK', maxVisits: String(BESUCHE)};
+  /* forDeterministicTesting: KataGo v1.18.1 liest searchRandSeed im Analysis-Modus nicht aus der Konfiguration (Nachtrag 1) */
+  const soll = {forDeterministicTesting: 'true', numAnalysisThreads: '1', numSearchThreadsPerAnalysisThread: '1', numEigenThreadsPerModel: '1',
+                nnRandomize: 'false', reportAnalysisWinratesAs: 'BLACK', maxVisits: String(BESUCHE)};
   for (const [k, v] of Object.entries(soll)) if (m[k] !== v) f.push(`${k} = ${m[k]} statt ${v}`);
-  for (const k of ['nnRandSeed', 'searchRandSeed']) if (!m[k]) f.push(`${k} fehlt`);
+  if (!m.nnRandSeed) f.push('nnRandSeed fehlt');
   return f;
 }
 

@@ -352,8 +352,12 @@ Hazeberry hat am 18.12.2026 gesagt: „Go für die Umsetzung der Ursachen-Unters
    werden.
 6. **KataGo:**
    - **Frist:** 20 Minuten je Bewertung; eine Überschreitung ist ein Ausfall mit Grund.
-   - **Zufallsquellen:** `searchRandSeed` ist gesetzt. Ob die Analysis-Engine ihn liest, habe ich nicht geprüft; die Bitgleichheit
-     zeigt die Wiederholung.
+   - **Zufallsquellen** (Hazeberry, 18.12.2026, vor dem Push): KataGo v1.18.1 liest im Analysis-Modus `searchRandSeed` nicht aus
+     der Konfiguration. Die Konfiguration setzt deshalb `forDeterministicTesting = true`, zusammen mit `nnRandomize = false`,
+     `numAnalysisThreads = 1`, `numSearchThreadsPerAnalysisThread = 1` und `numEigenThreadsPerModel = 1`.
+   - **Prüfung:** `pruefeKatagoCfg` verlangt diese fünf Werte und einen festen `nnRandSeed`; der Test erkennt jede Abweichung
+     einzeln. `searchRandSeed` steht nicht mehr in der Konfiguration, weil die Analysis-Engine ihn nicht liest.
+   - **Nachweis:** Ob die Bewertungen bitgleich sind, zeigt die Wiederholung in der Probe.
    - **Protokoll:** `logToStderr = true`. Die ersten 12 Zeilen der Ausgabe stehen je Bewertung in den Rohdaten, als Nachweis des
      Backends.
 7. **Hochrechnung:** Der Bericht der Probe rechnet aus den gemessenen Mittelwerten die Runner-Stunden des Hauptlaufs und die
