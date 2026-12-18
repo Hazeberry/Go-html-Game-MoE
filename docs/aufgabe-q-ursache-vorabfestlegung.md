@@ -233,8 +233,8 @@ Nur zwei Zustände. **Ungültig** heißt Bericht „KEIN URTEIL“ mit Grund, un
      den Fehlaufgaben und b unter den berechtigten sind das (a + 1)(b + 1) Kombinationen, je Gruppe 0 bis alle fehlenden vorn;
      höchstens 5 × 27 = 135.
    - Die gleichgerichteten Annahmen allein reichen hier nicht: Eine gegenläufige Verteilung, etwa die fehlenden Fehlaufgaben hinten
-     und die fehlenden berechtigten vorn, kann den Unterschied aufheben, auch wenn beide gleichgerichteten Annahmen signifikant sind (Review vom 18.12.2026, an künstlichen Zahlen: p 0,0108
-     und 0,0185 gleichgerichtet, 0,1248 und 0,0010 gegenläufig).
+     und die fehlenden berechtigten vorn, kann den Unterschied aufheben, auch wenn beide gleichgerichteten Annahmen signifikant
+     sind (Review vom 18.12.2026, an künstlichen Zahlen: p 0,0108 und 0,0185 gleichgerichtet, 0,1248 und 0,0010 gegenläufig).
    - Ein Fisher-Test zählt als signifikant nur, wenn er es unter allen Kombinationen in derselben Richtung ist. Sonst lautet das
      Ergebnis „kein Unterschied nachgewiesen (Ausfälle)“. Der Bericht nennt den größten p-Wert und seine Kombination.
 
