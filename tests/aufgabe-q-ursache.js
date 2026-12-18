@@ -217,6 +217,9 @@ process.stderr.write('pid ' + process.pid + '\\n');
   pruefe(/Illegal move/.test(bew('fehler').fehler), 'Fehlerantwort wird Ausfall');
   pruefe(/Frist/.test(bew('langsam', 1000).fehler || ''), 'Frist überschritten wird Ausfall');
   pruefe(/turnNumber/.test(U.kgWert({antwort: {...a.antwort, turnNumber: 3}}, f).fehler), 'falsche Stellung wird Ausfall');
+  pruefe(/Besuche/.test(U.kgWert({antwort: {...a.antwort, visits: 999}}, f).fehler), 'weniger als 1 000 Besuche wird Ausfall');
+  pruefe(/bester Zug/.test(U.kgWert({antwort: {...a.antwort, ersterZug: null}}, f).fehler), 'ohne besten Zug wird Ausfall');
+  pruefe(/am Zug/.test(U.kgWert({antwort: {...a.antwort, currentPlayer: 'B'}}, f).fehler), 'falsche Farbe am Zug wird Ausfall');
 });
 
 /* ───── 7. Statistik ───── */
@@ -261,7 +264,8 @@ function attrappe(modus = 'haupt', teile = 30) {
     const q = e3.get(f.seed).q, farbe = f.farbe === 'S' ? 1 : 2, s = f.farbe === 'S' ? 1 : -1;
     const kgB = komi => ({antwort: {turnNumber: f.zuege, visits: 1000, winrate: s > 0 ? (vorn ? 0.7 : 0.2) : (vorn ? 0.3 : 0.8), scoreLead: s * (vorn ? 2 : -9) - komi / 100, currentPlayer: f.farbe === 'S' ? 'B' : 'W', ersterZug: 'D4'}, dauerMs: 1000});
     return {seed: f.seed, konfig: {seed: f.seed, A: AQ.SPEC, B: AQ.SPEC, komi: 7.5, modus: 'standard', budgetMs: 250, abgeschlossen: true, commit: COMMIT},
-      json: {}, roh: {ereignisse: f.folge.slice(0, f.zuege).map(e => ({farbe: e.farbe, idx: e.idx})), zuege: f.zuege, aufgabe: f.farbe},
+      json: {}, roh: {ereignisse: [...f.folge.slice(0, f.zuege).map((e, i) => ({zug: i + 1, farbe: e.farbe, idx: e.idx, sims: e.idx < 0 ? null : 120})),
+                                   {zug: f.zuege + 1, farbe: f.farbe, idx: -1, sims: null}], zuege: f.zuege, aufgabe: f.farbe},
       prot: {protokoll: [{stelle: 'Q', mc: f.zuege, farbe, info: f.grund, q, schatten: {idx: 0, N: 1, W: q, q, Ws: [q, q, q, q, q], nVorher: 0, WsVorher: [0, 0, 0, 0, 0], sims: 120}}]},
       kg: {seed: f.seed, mit: kgB(7.5), ohne: kgB(0)}, zeit: {partieMs: 20000}};
   };
@@ -286,6 +290,9 @@ test('Bericht an Attrappen: gültig; Regeln 1 bis 5 aus §7 (Teil, Konfiguration
     ['KataGo-Konfiguration mit zwei Eigen-Threads', X => { X.opt.cfgText = X.opt.cfgText.replace('numEigenThreadsPerModel = 1', 'numEigenThreadsPerModel = 2'); }, 'Regel 1'],
     ['Konfiguration der Partie', X => { X.laeufe[s0].konfig.komi = 0; }, 'Regel 2'],
     ['Zugfolge weicht ab', X => { X.laeufe[s0].roh.ereignisse[5].idx = 360; }, 'Regel 2'],
+    ['Aufgabeereignis fehlt (nur die Zugfolge)', X => { X.laeufe[s0].roh.ereignisse.pop(); }, 'Regel 2'],
+    ['Aufgabeereignis mit falscher Farbe', X => { const e = X.laeufe[s0].roh.ereignisse; e[e.length - 1].farbe = e[e.length - 1].farbe === 'S' ? 'W' : 'S'; }, 'Regel 2'],
+    ['zusätzlicher Zug vor der Aufgabe', X => { const e = X.laeufe[s0].roh.ereignisse; e.splice(e.length - 1, 0, {zug: 0, farbe: 'S', idx: 0, sims: 120}); }, 'Regel 2'],
     ['Q weicht von Lauf 3 ab', X => { const p = X.laeufe[s0].prot.protokoll[0]; p.q += 1e-15; }, 'Regel 2'],
     ['Q des Messmittels nicht das protokollierte', X => { X.laeufe[s0].prot.protokoll[0].schatten.q += 1e-15; }, 'Regel 2'],
     ['zweite Aufgabe im Protokoll', X => { X.laeufe[s0].prot.protokoll.push({...X.laeufe[s0].prot.protokoll[0]}); }, 'Regel 2'],
@@ -294,6 +301,10 @@ test('Bericht an Attrappen: gültig; Regeln 1 bis 5 aus §7 (Teil, Konfiguration
     ['Wiederholung KataGo anders', X => { X.wiederholungen[A.archiv.faelle[3].seed].kg.ohne.antwort.scoreLead += 0.01; }, 'Regel 5'],
     ['Wiederholung F2 anders', X => { X.wiederholungen[A.archiv.faelle[4].seed].prot.protokoll[0].schatten.nVorher = 1; }, 'Regel 5'],
     ['Wiederholung fehlt', X => { delete X.wiederholungen[A.archiv.faelle[5].seed]; }, 'Regel 5'],
+    ['Wiederholung KataGo mit falscher Farbe und Zugnummer', X => { const k = X.wiederholungen[A.archiv.faelle[7].seed].kg.mit.antwort;
+      k.currentPlayer = k.currentPlayer === 'B' ? 'W' : 'B'; k.turnNumber += 1; }, 'Regel 5'],
+    ['ein Besuch und kein bester Zug in beiden Durchgängen', X => { const s = A.archiv.faelle[8].seed;
+      for (const l of [X.laeufe[s], X.wiederholungen[s]]) Object.assign(l.kg.ohne.antwort, {visits: 1, ersterZug: null}); }, 'Regel 5'],
     ['Ausfall unter den ersten 20 (Wiederholung ohne Antwort)', X => { const s = A.archiv.faelle[6].seed; X.laeufe[s].kg.mit = {fehler: 'Frist'}; X.wiederholungen[s].kg.mit = {fehler: 'Frist'}; }, 'Regel 5']]) {
     const r = fall(mut);
     pruefe(!r.gueltig && r.gruende.some(g => g.startsWith(soll)), `${name}: ${soll} (${regeln(r)}: ${r.gruende[0]})`);
@@ -348,6 +359,46 @@ test('Bericht an Attrappen: Probe mit 5 Teilen gültig, mit anderer Teilezahl un
   pruefe(/Probe gültig/.test(U.bericht(a)) && a.zeit.hauptRunnerStunden > 0, 'Bericht mit Hochrechnung');
   const B = attrappe('probe', 4);
   pruefe(!U.auswerten(B.archiv, B.lauf3, B.laeufe, B.opt).gueltig, 'Probe mit 4 Teilen ungültig');
+});
+
+/* ───── 10. Durchgängig ───── */
+test('Durchgängig: echtes Harness von ec417085 über partie() und katago() (Attrappe) in Dateien, ladeFall() und Bericht', () => {
+  if (!vorbereitet()) return SKIP;
+  /* kürzester Fall des Archivs (68 Züge), nicht unter den ersten 20; mit 120 Simulationen wie im Lauf */
+  const {faelle} = AQ.liesArchiv(), f = faelle.slice(20).reduce((m, x) => x.zuege < m.zuege ? x : m);
+  pruefeGleich(`${f.seed}/${f.zuege}`, '29600266/68', 'Fall: Seed 29600266, 68 Züge');
+  const dir = path.join(ordner, 'durchgaengig'), commit = 'a'.repeat(40), vorher = process.env.GITHUB_SHA;
+  process.env.GITHUB_SHA = commit;
+  let status;
+  try { status = U.partie(alt, f, dir, false); } finally { if (vorher === undefined) delete process.env.GITHUB_SHA; else process.env.GITHUB_SHA = vorher; }
+  pruefeGleich(status, 0, 'Harness beendet');
+  for (const art of ['ab', 'roh', 'prot', 'log', 'zeit']) pruefe(fs.existsSync(U.datei(dir, art, f.seed, false)), `Datei ${path.basename(U.datei(dir, art, f.seed, false))} geschrieben`);
+  const kgAttrappe = path.join(ordner, 'katago-attrappe-voll.js');
+  fs.writeFileSync(kgAttrappe, `#!/usr/bin/env node
+const q = JSON.parse(require('fs').readFileSync(0, 'utf8').trim());
+console.log(JSON.stringify({id: q.id, isDuringSearch: false, turnNumber: q.moves.length,
+  rootInfo: {visits: 1000, winrate: 0.4, scoreLead: -1.5 + q.komi / 10, currentPlayer: q.moves.length % 2 ? 'W' : 'B'}, moveInfos: [{move: 'D4'}]}));
+`);
+  fs.chmodSync(kgAttrappe, 0o755);
+  U.katago(f, dir, false, {katago: kgAttrappe, modell: 'netz'});
+  pruefe(fs.existsSync(U.datei(dir, 'kg', f.seed, false)), 'KataGo-Datei geschrieben');
+  const l = U.ladeFall(dir, f.seed, false);
+  pruefe(!l.fehler && l.roh && l.prot && l.kg && l.zeit, 'ladeFall findet alle Dateien: ' + (l.fehler || 'ok'));
+  const ev = l.roh.ereignisse;
+  pruefe(ev.length === f.zuege + 1 && ev[f.zuege].idx === -1 && ev[f.zuege].farbe === f.farbe && l.roh.zuege === f.zuege,
+    `Harness: ${f.zuege} Züge und die Aufgabe als eigenes Ereignis (${ev.length} Ereignisse)`);
+  const A = attrappe();
+  A.laeufe[f.seed] = l;
+  A.opt.commit = commit;
+  const a = U.auswerten(A.archiv, A.lauf3, A.laeufe, A.opt), e = a.ergebnisse.find(x => x.seed === f.seed);
+  pruefe(a.gueltig, 'Bericht gültig mit dem echten Fall: ' + a.gruende.slice(0, 3).join(' | '));
+  pruefe(e && e.Q && e.Q[0] === e.q && e.q === A.e3.get(f.seed).q, `Q bitgleich mit Lauf 3 und G0 exakt (${e && e.q})`);
+  pruefe(e && e.kg && !e.ausfall && e.N >= 1 && e.Q.every(Number.isFinite), 'F1 und F2 des echten Falls ausgewertet');
+  /* Gegenprobe: dieselben Dateien, aber eine Prüfung der Aufgabe als gewöhnlicher Zug schlägt an */
+  const B = attrappe(), l2 = U.ladeFall(dir, f.seed, false);
+  l2.roh.ereignisse.pop();
+  B.laeufe[f.seed] = l2; B.opt.commit = commit;
+  pruefe(!U.auswerten(B.archiv, B.lauf3, B.laeufe, B.opt).gueltig, 'ohne Aufgabeereignis ungültig');
 });
 
 laufeTests('Ursache der Fehlaufgaben nach Q: Werkzeug, Messmittel, Bericht').then(ok => process.exit(ok ? 0 : 1));

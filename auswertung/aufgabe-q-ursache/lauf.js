@@ -189,18 +189,25 @@ function pruefeTeile(modus, teile) {
   return `Modus ${modus} unbekannt`;
 }
 
+/* ── Dateinamen: eine Stelle für Schreiben und Lesen (Review zu #544) ───── */
+const ENDUNG = {ab: 'json', roh: 'jsonl', prot: 'json', log: 'txt', zeit: 'json', kg: 'json'};
+function datei(dir, art, seed, wdh) {
+  if (!ENDUNG[art]) throw new Error(`unbekannte Dateiart ${art}`);
+  return path.join(dir, `${art}${wdh ? '-w' : ''}-${seed}.${ENDUNG[art]}`);
+}
+
 /* ── F2: eine Partie bis zur Aufgabe, mit Messmittel ────────────────────── */
 function partie(alt, fall, aus, wdh, opt = {}) {
   fs.mkdirSync(aus, {recursive: true});
-  const v = wdh ? '-w' : '', dat = n => path.join(aus, `${n}${v}-${fall.seed}`);
+  const dat = art => datei(aus, art, fall.seed, wdh);
   const t0 = Date.now();
   const r = spawnSync(process.execPath, ['--require', path.join(__dirname, 'vorlade.js'), path.join(alt, 'ab-harness.js'),
     '--html', path.join(alt, opt.html || 'index-messmittel.html'), '--games', '1', '--seed', String(fall.seed), '--budget', String(BUDGET),
-    '--maxmoves', String(MAX_ZUEGE), '--A', SPEC, '--B', SPEC, '--json', dat('ab') + '.json', '--roh', dat('roh') + '.jsonl'],
-    {env: {...process.env, AQU_FARBE: String(fall.farbe === 'S' ? 1 : 2), AQU_ALLE: '0', AQU_ZUFALL: '0', AQU_PROTOKOLL: dat('prot') + '.json'},
+    '--maxmoves', String(MAX_ZUEGE), '--A', SPEC, '--B', SPEC, '--json', dat('ab'), '--roh', dat('roh')],
+    {env: {...process.env, AQU_FARBE: String(fall.farbe === 'S' ? 1 : 2), AQU_ALLE: '0', AQU_ZUFALL: '0', AQU_PROTOKOLL: dat('prot')},
      encoding: 'utf8', maxBuffer: 64 << 20});
-  fs.writeFileSync(dat('log') + '.txt', (r.stdout || '') + (r.stderr || ''));
-  fs.writeFileSync(dat('zeit') + '.json', JSON.stringify({seed: fall.seed, partieMs: Date.now() - t0}) + '\n');
+  fs.writeFileSync(dat('log'), (r.stdout || '') + (r.stderr || ''));
+  fs.writeFileSync(dat('zeit'), JSON.stringify({seed: fall.seed, partieMs: Date.now() - t0}) + '\n');
   return r.status;
 }
 
@@ -231,10 +238,10 @@ function katagoBewerten(katago, modell, cfg, anfrage, fristMs) {
 }
 function katago(fall, aus, wdh, opt) {
   fs.mkdirSync(aus, {recursive: true});
-  const frist = (opt.fristMin || 20) * 60000, cfg = opt.cfg || KATAGO_CFG, v = wdh ? '-w' : '';
+  const frist = (opt.fristMin || 20) * 60000, cfg = opt.cfg || KATAGO_CFG;
   const erg = {seed: fall.seed};
   for (const [name, komi] of [['mit', KOMI], ['ohne', 0]]) erg[name] = katagoBewerten(opt.katago, opt.modell, cfg, katagoAnfrage(fall, komi), frist);
-  fs.writeFileSync(path.join(aus, `kg${v}-${fall.seed}.json`), JSON.stringify(erg) + '\n');
+  fs.writeFileSync(datei(aus, 'kg', fall.seed, wdh), JSON.stringify(erg) + '\n');
   return erg;
 }
 function umgebung(opt) {
@@ -301,10 +308,10 @@ function lesartVergleichF1(v) {
 
 /* ── Daten eines Laufs laden ────────────────────────────────────────────── */
 function ladeFall(dir, seed, wdh) {
-  const v = wdh ? '-w' : '', lies = n => { const f = path.join(dir, `${n}${v}-${seed}`); return fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null; };
+  const lies = art => { const f = datei(dir, art, seed, wdh); return fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null; };
   const out = {seed};
   try {
-    const j = lies('ab.json'), r = lies('roh.jsonl'), p = lies('prot.json'), k = lies('kg.json'), z = lies('zeit.json');
+    const j = lies('ab'), r = lies('roh'), p = lies('prot'), k = lies('kg'), z = lies('zeit');
     out.kg = k === null ? null : JSON.parse(k);
     out.zeit = z === null ? null : JSON.parse(z);
     if (j === null || r === null || p === null) { out.fehler = 'Datei fehlt (ab, roh oder prot)'; return out; }
@@ -323,14 +330,19 @@ function kgWert(b, fall) {
   const a = b.antwort || {}, spieler = fall.farbe === 'S' ? 'B' : 'W';
   if (a.turnNumber !== fall.zuege) return {fehler: `turnNumber ${a.turnNumber} statt ${fall.zuege}`};
   if (a.currentPlayer !== spieler) return {fehler: `am Zug ${a.currentPlayer} statt ${spieler}`};
-  if (!(Number.isFinite(a.visits) && a.visits >= 1) || !(Number.isFinite(a.winrate) && a.winrate >= 0 && a.winrate <= 1) || !Number.isFinite(a.scoreLead))
+  /* Review zu #544: volle Prüfung jeder Bewertung, auch der Wiederholung; mindestens die festgelegten Besuche, ein bester Zug */
+  if (!(Number.isFinite(a.visits) && a.visits >= BESUCHE)) return {fehler: `${a.visits} Besuche statt mindestens ${BESUCHE}`};
+  if (typeof a.ersterZug !== 'string' || !a.ersterZug) return {fehler: 'kein bester Zug'};
+  if (!(Number.isFinite(a.winrate) && a.winrate >= 0 && a.winrate <= 1) || !Number.isFinite(a.scoreLead))
     return {fehler: 'Antwortfelder unvollständig'};
   const s = fall.farbe === 'S' ? 1 : -1;
   return {wr: s > 0 ? a.winrate : 1 - a.winrate, sl: s * a.scoreLead, visits: a.visits};
 }
-const kgGleich = (a, b) => {
-  const f = x => x && x.antwort ? JSON.stringify([x.antwort.visits, x.antwort.winrate, x.antwort.scoreLead, x.antwort.ersterZug]) : null;
-  return f(a) !== null && f(a) === f(b);
+/* Wiederholung (§7 Nr. 5): beide Bewertungen einzeln gültig (kgWert), dann die vier Felder identisch */
+const kgGleich = (a, b, fall) => {
+  if (kgWert(a, fall).fehler || kgWert(b, fall).fehler) return false;
+  const f = x => JSON.stringify([x.antwort.visits, x.antwort.winrate, x.antwort.scoreLead, x.antwort.ersterZug]);
+  return f(a) === f(b);
 };
 
 function auswerten(archiv, lauf3, laeufe, opt) {
@@ -379,8 +391,13 @@ function auswerten(archiv, lauf3, laeufe, opt) {
   const reproduktion = (l, f, wer, nr) => {
     if (!l || l.fehler) { regel(nr, `${wer}: ${l ? l.fehler : 'Teil fehlt'}`); return null; }
     pruefeKonfig(l, f, wer, nr);
-    const ev = (l.roh.ereignisse || []).map(e => ({farbe: e.farbe, idx: e.idx}));
-    if (ev.length !== f.zuege) regel(nr, `${wer}: ${ev.length} Züge bis zur Aufgabe statt ${f.zuege}`);
+    /* Das Harness schreibt die Aufgabe als eigenes letztes Ereignis (Zug zuege + 1, Farbe des Aufgebenden, idx −1, ohne Suche;
+       Review zu #544). Geprüft wird es getrennt vom Vergleich der Zugfolge. */
+    const roh = l.roh.ereignisse || [], ev = roh.slice(0, -1).map(e => ({farbe: e.farbe, idx: e.idx})), letztes = roh[roh.length - 1];
+    if (!letztes || letztes.zug !== f.zuege + 1 || letztes.farbe !== f.farbe || letztes.idx !== -1 || letztes.sims !== null)
+      regel(nr, `${wer}: letztes Ereignis ist nicht die Aufgabe bei Zug ${f.zuege + 1} (${JSON.stringify(letztes && {zug: letztes.zug, farbe: letztes.farbe, idx: letztes.idx, sims: letztes.sims})})`);
+    if (ev.length !== f.zuege) regel(nr, `${wer}: ${ev.length} Züge vor der Aufgabe statt ${f.zuege}`);
+    if (l.roh.zuege !== f.zuege) regel(nr, `${wer}: Harness meldet ${l.roh.zuege} Züge statt ${f.zuege}`);
     for (let i = 0; i < Math.min(ev.length, f.zuege); i++)
       if (ev[i].farbe !== f.folge[i].farbe || ev[i].idx !== f.folge[i].idx) { regel(nr, `${wer}: Zugfolge weicht bei Zug ${i + 1} vom Archiv ab`); break; }
     if (l.roh.aufgabe !== f.farbe) regel(nr, `${wer}: Aufgabe ${l.roh.aufgabe} statt ${f.farbe}`);
@@ -431,7 +448,7 @@ function auswerten(archiv, lauf3, laeufe, opt) {
     const n0 = gruende.length, sb = reproduktion(b, f, wer, 5), sa = a && !a.fehler ? (() => { const p = a.prot && a.prot.protokoll && a.prot.protokoll[0]; return p && p.schatten; })() : null;
     const pa = a && a.prot && a.prot.protokoll && a.prot.protokoll[0], pb = b.prot && b.prot.protokoll && b.prot.protokoll[0];
     const f2 = !!sb && !!sa && !!pa && !!pb && JSON.stringify([pa.q, sa.Ws, sa.N, sa.nVorher]) === JSON.stringify([pb.q, pb.schatten.Ws, pb.schatten.N, pb.schatten.nVorher]);
-    const k1 = kgGleich(a && a.kg && a.kg.mit, b.kg && b.kg.mit), k0 = kgGleich(a && a.kg && a.kg.ohne, b.kg && b.kg.ohne);
+    const k1 = kgGleich(a && a.kg && a.kg.mit, b.kg && b.kg.mit, f), k0 = kgGleich(a && a.kg && a.kg.ohne, b.kg && b.kg.ohne, f);
     if (!f2) regel(5, `${wer}: F2 weicht ab oder fehlt`);
     if (!k1 || !k0) regel(5, `${wer}: KataGo weicht ab oder eine Bewertung fehlt (Komi 7,5 ${k1 ? 'gleich' : 'nicht gleich'}, Komi 0 ${k0 ? 'gleich' : 'nicht gleich'})`);
     if (b.kg && b.kg.seed !== f.seed) regel(5, `${wer}: KataGo-Bewertung trägt Seed ${b.kg.seed}`);
@@ -535,7 +552,7 @@ function bericht(a) {
   return L.join('\n') + '\n';
 }
 
-module.exports = {STELLEN, HILFE, kopie, zaehle, vorbereiten, liesCfg, pruefeKatagoCfg, liesLauf3, faelleTeil, wdhTeil, pruefeTeile, katagoAnfrage, katagoBewerten,
+module.exports = {STELLEN, HILFE, kopie, datei, partie, katago, zaehle, vorbereiten, liesCfg, pruefeKatagoCfg, liesLauf3, faelleTeil, wdhTeil, pruefeTeile, katagoAnfrage, katagoBewerten,
                   kgWert, fisher, vergleich, quantil, lesartF1, lesartTerm, auswerten, bericht, ladeFall, zuGtp,
                   STAND, SHA_LAUF3, COMMIT_LAUF3, KATAGO_SHA, NETZ_SHA, KATAGO_CFG, N_FAELLE, N_FEHL, N_BER, WIEDERHOLUNGEN, PROBE, PROBE_TEILE, BESUCHE, GRENZEN_HAUPT, TOL_G0};
 

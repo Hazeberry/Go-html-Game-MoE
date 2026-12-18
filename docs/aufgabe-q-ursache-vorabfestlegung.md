@@ -370,3 +370,32 @@ Hazeberry hat am 18.12.2026 gesagt: „Go für die Umsetzung der Ursachen-Unters
   - G0 ergibt Q an allen 16 Suchen exakt.
 - **Gegenprobe ohne Übernahme der Schattensummen:** G0 weicht um 0,071 ab.
 - **Nicht geprüft:** KataGo lief lokal nicht. Der Netz-Host ist im Container nicht erreichbar, und ein Lauf gehört in Actions.
+
+## Nachtrag 2: Korrekturen nach dem Review zu #544 (18.12.2026)
+
+Das Review fand drei Fehler in der Umsetzung, die CI blieb trotzdem grün. Alle drei hätten den Lauf ungültig gemacht oder eine
+Prüfung ausgehöhlt. Ich habe jeden am Code und am Rohdump bestätigt.
+
+1. **Dateinamen:** `partie()` schrieb `ab-<Seed>.json`, `ladeFall()` suchte `ab.json-<Seed>`. Jeder Fall wäre an „Datei fehlt“
+   gescheitert.
+   - **Korrektur:** Eine Funktion `datei()` bildet alle Namen, zum Schreiben und zum Lesen.
+2. **Aufgabe als Ereignis:** Das Harness von `ec417085` schreibt die Aufgabe als eigenes letztes Ereignis: Zug `zuege + 1`, Farbe des
+   Aufgebenden, `idx` −1, ohne Suche. Der Bericht erwartete genau `zuege` Ereignisse; Regel 2 hätte jeden Fall verworfen. Die
+   Attrappen der Tests kannten das Ereignis nicht.
+   - **Korrektur:** Regel 2 prüft das Aufgabeereignis getrennt (Zug, Farbe, `idx` −1, `sims` null). Danach vergleicht sie die
+     `zuege` Züge davor mit dem Archiv und `roh.zuege` mit `zuege`.
+3. **KataGo in der Wiederholung:** Der Vergleich prüfte nur Gleichheit von vier Feldern. Zwei gleich falsche Antworten (falsche
+   Farbe am Zug, falsche Zugnummer, ein Besuch, kein bester Zug) galten als bestanden.
+   - **Korrektur:** Beide Bewertungen werden zuerst einzeln mit derselben Prüfung wie im ersten Durchgang geprüft, dann verglichen.
+   - **Neu in dieser Prüfung:** mindestens 1 000 Besuche (`rootInfo.visits`) und ein bester Zug. Meldet KataGo regelmäßig weniger
+     Besuche als `maxVisits`, zeigt das die Probe als Ausfälle. Dann entscheidet Hazeberry vor dem Hauptlauf.
+
+**Neuer Durchlauftest:**
+- **Ablauf:** Er spielt den kürzesten Fall des Archivs (Seed 29600266, 68 Züge, nicht unter den ersten 20) mit dem echten Harness von
+  `ec417085` und 120 Simulationen über `partie()` nach. KataGo bewertet über `katago()` mit einer Attrappe. Danach liest `ladeFall()`
+  die geschriebenen Dateien ein, und der Bericht wertet aus.
+- **Ergebnis lokal:**
+  - Der Fall ist gültig.
+  - Q ist bitgleich mit Lauf 3, G0 exakt.
+  - Ohne das Aufgabeereignis ist er ungültig.
+- **Gegenprobe:** Gegen das Werkzeug vor dieser Korrektur schlagen 5 der 13 Tests an, darunter der Durchlauftest.
