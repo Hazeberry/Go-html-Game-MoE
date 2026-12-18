@@ -448,3 +448,18 @@ Hazeberry hat am 18.12.2026 „Go für Zeitprobe“ gesagt. Gelaufen ist
 - **F2:**
   - G1 hebt Q in 19 von 20 Fällen über die Schwelle, in beiden Gruppen.
   - Kein Fall hatte übernommene Besuche am gewählten Kind (`nVorher` 0 in allen 20).
+
+## Nachtrag 4: Festlegung vor dem Hauptlauf (18.12.2026, 20:32 MEZ)
+
+Hazeberry hat am 18.12.2026 gesagt: „Go für den Hauptlauf mit 1.000 KataGo-Besuchen und 125 Teiljobs. Die 83 Runner-Stunden sind
+akzeptiert.“ Damit gilt für den Hauptlauf:
+
+- **Besuche:** 1 000, unverändert gegenüber §4. Damit ist die Entscheidung aus §9 getroffen, die nötig wurde, weil die
+  Hochrechnung über 40 Runner-Stunden lag.
+- **Teile:** 125. Bei der Zuteilung `i % 125` trägt jeder Teil 4 bis 6 Einheiten, gezählt als Fälle plus Wiederholungen.
+  - Mit der Probe gerechnet sind das bis zu 6 × 465 s, also etwa 47 Minuten.
+  - Mit dem langsamsten Teil der Probe (522 s je Einheit) sind es etwa 52 Minuten, unter der Grenze von 60 Minuten.
+  - Die Rechnung ist eine Annahme, keine Messung.
+- **Hochrechnung im Bericht:** „mindestens 83 Teile“ war falsch. Sie verteilt die Gesamtzeit gleichmäßig und übersieht, dass ein Teil
+  ganze Fälle bekommt und manche Teile zusätzlich Wiederholungen tragen. Bei 83 Teilen hätten einzelne Teile 8 Fälle und eine
+  Wiederholung, rund 70 Minuten. Die Korrektur des Werkzeugs folgt getrennt; sie ändert nichts an Messung und Gültigkeit.
