@@ -156,6 +156,8 @@ test('Stelle S: alle Züge todgeboren und Rückstand; ohne Haken Aufgabe, mit Ha
 
 /* ───── 6. Bericht an Attrappen ───── */
 /* 622 Fälle (234 Schwarz, 388 Weiß), je eine kurze, legale Archivfolge; Lauf mit Haken passend dazu */
+/* Endbrett-Hash der Attrappe im Format SHA-256 */
+const ENDHASH = i => require('crypto').createHash('sha256').update('endbrett-' + i).digest('hex');
 function attrappe(gewinne = 0, aendern = () => {}) {
   const G = kopieEngine(), faelle = [], laeufe = {}, wdh = {};
   for (let i = 0; i < 622; i++) {
@@ -168,10 +170,10 @@ function attrappe(gewinne = 0, aendern = () => {}) {
     const zug = {farbe, idx: farbe === 'S' ? 0 : 18}, s = farbe === 'S' ? 1 : -1, gewinnt = i < gewinne;
     const ende = s * (gewinnt ? 3.5 : -3.5);
     const lauf = {seed, konfig: {seed, A: A.SPEC, B: A.SPEC, komi: 7.5, modus: 'standard', budgetMs: 250, abgeschlossen: true, commit: COMMIT},
-      roh: {ereignisse: [...folge.map(e => ({...e})), zug, {farbe: farbe === 'S' ? 'W' : 'S', idx: -1}, {farbe, idx: -1}], zuege: folge.length + 3, aufgabe: null, final_board_hash: 'h' + i},
+      roh: {ereignisse: [...folge.map(e => ({...e})), zug, {farbe: farbe === 'S' ? 'W' : 'S', idx: -1}, {farbe, idx: -1}], zuege: folge.length + 3, aufgabe: null, final_board_hash: ENDHASH(i)},
       json: {stand: ende > 0 ? 'B 10 : W 6.5' : 'B 3 : W 6.5', standKomi0: ende > 0 ? 'B 10 : W 6' : 'B 3 : W 6'},
       prot: [{stelle: 'Q', mc: folge.length, farbe: farbe === 'S' ? 1 : 2, info: grund, q: -0.97, serie: 5}],
-      gnu: {mit: ende, ohne: ende + 7.5 * (s > 0 ? 1 : -1) * 0, brettOk: true, fehler: []}};
+      gnu: {seed, hash: ENDHASH(i), mit: ende, ohne: ende + 7.5 * (s > 0 ? 1 : -1) * 0, brettOk: true, fehler: []}};
     laeufe[seed] = lauf;
     if (i < 20) wdh[seed] = JSON.parse(JSON.stringify(lauf));
   }
@@ -242,6 +244,15 @@ test('Bericht: gemeinsame Ausfallschwelle, Reproduktion, Wiederholung und Eingab
     /* drittes Review zu #539 */
     ['Commit einer einzelnen Wiederholung', t => { t.wdh[29600016].konfig.commit = 'e'.repeat(40); }, /Regel 4: Wiederholung Seed 29600016: Partie trägt Commit e{40}, verlangt a{40}/],
     ['Seed einer einzelnen Wiederholung', t => { t.wdh[29600017].konfig.seed = 29600999; }, /Regel 4: Wiederholung Seed 29600017: Konfiguration weicht ab/],
+    /* Review vor Lauf 3: vertauschte Urteile zweier Partien außerhalb der ersten 20 */
+    ['vertauschte Urteile', t => { const a = t.laeufe[29600024], b = t.laeufe[29600300]; [a.gnu, b.gnu] = [b.gnu, a.gnu]; },
+     /Regel 1: Seed 29600024: Urteil von GNU Go trägt Seed 29600300/],
+    ['Urteil zu anderer Endstellung', t => { t.laeufe[29600301].gnu.hash = ENDHASH(0); }, /Regel 1: Seed 29600301: Urteil von GNU Go gehört zu einer anderen Endstellung/],
+    ['Urteil ohne Seed', t => { delete t.laeufe[29600302].gnu.seed; }, /Regel 1: Seed 29600302: Urteil von GNU Go trägt Seed undefined/],
+    /* Review zu #541: fehlende oder leere Hashes */
+    ['beide Hashes fehlen', t => { delete t.laeufe[29600303].gnu.hash; delete t.laeufe[29600303].roh.final_board_hash; }, /Regel 1: Seed 29600303: Endbrett-Hash des Harness fehlt/],
+    ['beide Hashes leer', t => { t.laeufe[29600304].gnu.hash = ''; t.laeufe[29600304].roh.final_board_hash = ''; }, /Regel 1: Seed 29600304: Urteil von GNU Go ohne gültigen Hash/],
+    ['Hash kein SHA-256', t => { t.laeufe[29600305].gnu.hash = t.laeufe[29600305].roh.final_board_hash = 'x'.repeat(64); }, /Regel 1: Seed 29600305: Endbrett-Hash des Harness fehlt oder ist kein SHA-256/],
     ['zuege passt nicht', t => { t.laeufe[29600012].roh.zuege = 7; }, /Regel 1: Seed 29600012: zuege 7 passt nicht/],
   ]) { a = werte(attrappe(0, f)); pruefe(!a.gueltig && a.gruende.some(g => muster.test(g)), `${name}: ${a.gruende[0] || 'gültig'}`); }
   a = A.auswerten(kopieEngine(), attrappe(0).archiv, attrappe(0).laeufe, {modus: 'haupt', commit: COMMIT, meta: {stand: A.STAND, sha256: {index: 'x', harness: 'y'}}, wiederholungen: attrappe(0).wdh, teileMeta: teileMeta('haupt')});

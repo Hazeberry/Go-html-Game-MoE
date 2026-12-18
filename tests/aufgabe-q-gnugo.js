@@ -33,6 +33,8 @@ test('Schiedsrichter: Stand mit Komi 7,5 und 0, Brett geprüft; nicht legale Fol
   pruefeGleich(r.status, 0, 'Exit 0: ' + r.stderr.slice(0, 200));
   const g = JSON.parse(fs.readFileSync(path.join(ordner, 'gnu-1.json'), 'utf8'));
   pruefeGleich(g.fehler.length, 0, 'keine Fehler: ' + (g.fehler[0] || ''));
+  pruefeGleich(g.seed, 1, 'Urteil trägt den Seed');
+  pruefe(/^[0-9a-f]{64}$/.test(g.hash || ''), 'Urteil trägt den Hash der bewerteten Endstellung');
   pruefe(g.brettOk, 'Brett in GNU Go gleich der nachgespielten Endstellung');
   pruefe(Number.isFinite(g.mit) && Number.isFinite(g.ohne), `Stände ${g.mit} und ${g.ohne}`);
   pruefeGleich(g.ohne - g.mit, 7.5, 'Unterschied der beiden Stände ist das Komi (Schwarz-Sicht)');
@@ -42,6 +44,7 @@ test('Schiedsrichter: Stand mit Komi 7,5 und 0, Brett geprüft; nicht legale Fol
   r = lauf('schiedsrichter', '--alt', path.join(ordner, 'alt'), '--seed', '2', '--aus', ordner, '--gnugo', ECHT);
   const f = JSON.parse(fs.readFileSync(path.join(ordner, 'gnu-2.json'), 'utf8'));
   pruefe(f.fehler.length > 0 && !Number.isFinite(f.mit), 'nicht legale Folge: Fehler, kein Stand: ' + (f.fehler[0] || ''));
+  pruefeGleich(f.seed, 2, 'auch das Fehlerurteil trägt den Seed');
 });
 
 laufeTests('Aufgabe nach Q: Schiedsrichter mit GNU Go').then(ok => process.exit(ok ? 0 : 1));
