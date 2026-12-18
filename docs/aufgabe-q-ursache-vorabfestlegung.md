@@ -315,7 +315,7 @@ Kein Teil wird nachgespielt, um ein Ergebnis zu ändern. Ein technischer Abbruch
 
 ## 10. Entschieden vor dem Merge
 
-Entscheidungen aus dem Review vom 18.12.2026, eingebracht von Hazeberry:
+Entscheidungen aus dem Review vom 18.12.2026, von Hazeberry am selben Tag bestätigt:
 
 1. **Besuche:** 1 000, vorbehaltlich der Zeitprobe (§9).
 2. **Hauptwert F1:** Gewinnwahrscheinlichkeit über 0,5; `scoreLead` > 0 wird zusätzlich berichtet (§4).
