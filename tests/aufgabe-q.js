@@ -171,7 +171,7 @@ function attrappe(gewinne = 0, aendern = () => {}) {
       roh: {ereignisse: [...folge.map(e => ({...e})), zug, {farbe: farbe === 'S' ? 'W' : 'S', idx: -1}, {farbe, idx: -1}], zuege: folge.length + 3, aufgabe: null, final_board_hash: 'h' + i},
       json: {stand: ende > 0 ? 'B 10 : W 6.5' : 'B 3 : W 6.5', standKomi0: ende > 0 ? 'B 10 : W 6' : 'B 3 : W 6'},
       prot: [{stelle: 'Q', mc: folge.length, farbe: farbe === 'S' ? 1 : 2, info: grund, q: -0.97, serie: 5}],
-      gnu: {mit: ende, ohne: ende + 7.5 * (s > 0 ? 1 : -1) * 0, brettOk: true, fehler: []}};
+      gnu: {seed, hash: 'h' + i, mit: ende, ohne: ende + 7.5 * (s > 0 ? 1 : -1) * 0, brettOk: true, fehler: []}};
     laeufe[seed] = lauf;
     if (i < 20) wdh[seed] = JSON.parse(JSON.stringify(lauf));
   }
@@ -242,6 +242,11 @@ test('Bericht: gemeinsame Ausfallschwelle, Reproduktion, Wiederholung und Eingab
     /* drittes Review zu #539 */
     ['Commit einer einzelnen Wiederholung', t => { t.wdh[29600016].konfig.commit = 'e'.repeat(40); }, /Regel 4: Wiederholung Seed 29600016: Partie trägt Commit e{40}, verlangt a{40}/],
     ['Seed einer einzelnen Wiederholung', t => { t.wdh[29600017].konfig.seed = 29600999; }, /Regel 4: Wiederholung Seed 29600017: Konfiguration weicht ab/],
+    /* Review vor Lauf 3: vertauschte Urteile zweier Partien außerhalb der ersten 20 */
+    ['vertauschte Urteile', t => { const a = t.laeufe[29600024], b = t.laeufe[29600300]; [a.gnu, b.gnu] = [b.gnu, a.gnu]; },
+     /Regel 1: Seed 29600024: Urteil von GNU Go trägt Seed 29600300/],
+    ['Urteil zu anderer Endstellung', t => { t.laeufe[29600301].gnu.hash = 'h0'; }, /Regel 1: Seed 29600301: Urteil von GNU Go gehört zu einer anderen Endstellung/],
+    ['Urteil ohne Seed', t => { delete t.laeufe[29600302].gnu.seed; }, /Regel 1: Seed 29600302: Urteil von GNU Go trägt Seed undefined/],
     ['zuege passt nicht', t => { t.laeufe[29600012].roh.zuege = 7; }, /Regel 1: Seed 29600012: zuege 7 passt nicht/],
   ]) { a = werte(attrappe(0, f)); pruefe(!a.gueltig && a.gruende.some(g => muster.test(g)), `${name}: ${a.gruende[0] || 'gültig'}`); }
   a = A.auswerten(kopieEngine(), attrappe(0).archiv, attrappe(0).laeufe, {modus: 'haupt', commit: COMMIT, meta: {stand: A.STAND, sha256: {index: 'x', harness: 'y'}}, wiederholungen: attrappe(0).wdh, teileMeta: teileMeta('haupt')});

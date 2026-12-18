@@ -384,3 +384,35 @@ mit und ohne Komi, mit GNU Go überein.
   präzisieren.
 
 **Nächster Schritt:** Der Hauptlauf (§9 Schritt 3) braucht nach deinem Review ein eigenes Go.
+
+---
+
+## Nachtrag 3: Zuordnung des Schiedsrichterurteils; Lauf 2 wird nicht ausgewertet (18.12.2026)
+
+**Lücke** (Review vom 18.12.2026): Das Urteil von GNU Go enthielt nur `{mit, ohne, brettOk, fehler}`, nichts, was es an seine Partie
+bindet. In einer Attrappe vertauschte Urteile zweier Partien änderten den Hauptwert von 0/622 auf 2/622, und der Bericht blieb gültig.
+Für eine tatsächliche Verwechslung in der Probe gibt es keinen Hinweis; Partie und Urteil entstehen im selben Job unter demselben Seed.
+
+**Korrektur** (Hazeberrys Go für „Schritt 2“):
+- `schiedsrichter` schreibt den Seed und den Hash der Endstellung, die GNU Go bewertet, in das Urteil.
+- Der Bericht verlangt, dass der Seed zur Partie passt und dass der Hash bei jedem Urteil ohne Fehler gleich dem Endbrett des
+  Harness (`final_board_hash`) ist. Sonst ist der Lauf ungültig (Regel 1).
+- Drei Tests: vertauschte Urteile, Urteil zu einer anderen Endstellung, Urteil ohne Seed. Am Werkzeug vor der Korrektur (`b5277ee`)
+  sind alle drei gültig, also rot, am korrigierten ungültig, also grün.
+- Der GNU-Go-Test prüft Seed und Hash im echten Urteil.
+
+**Lauf 2** ([Workflow-Lauf 50225165821](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/50225165821), Modus `haupt`, auf
+`b5277ee`, gestartet am 18.12.2026 um 05:30 MEZ nach Hazeberrys Go) lief, bevor die Lücke bekannt war. Seine Urteile tragen keine
+Zuordnung, und nachträglich lässt sie sich für diese Dateien nicht herstellen.
+- **Hazeberrys Entscheidung:** Lauf 2 wird nicht ausgewertet, **Lauf 3 auf dem korrigierten Stand ist der Hauptlauf**.
+- **Bericht nicht gelesen:** Den Bericht von Lauf 2 habe ich nicht gelesen.
+- **Rohdaten:** Sie bleiben auf seinem Ergebnisbranch. Sie können später als Kontrolle der Reproduzierbarkeit dienen: Die Partien sind
+  deterministisch, Lauf 2 und Lauf 3 müssen Zug für Zug gleich sein.
+
+**Weitere Befunde des Reviews, nicht Teil dieser Festlegung:** In zwei ausgewählten Fällen, gerechnet als Einzelentscheidungen im
+Container, reagieren die Fehlaufgaben unterschiedlich auf die Terme der Bewertung:
+- Bei 29600017 wirkt vor allem der Gefangenenterm.
+- Bei 29600587 wirkt die Abwertung Benson-lebender Ketten (`deathTransfer`). Mit `bensonAliveExempt=1` spielt 29600587 weiter.
+
+Das ist eine dritte Hypothese neben H-K und H-G. Sie gehört in eine eigene Festlegung nach dem Hauptlauf; §1 bis §10 bleiben
+unverändert, der Default ebenso.

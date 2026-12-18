@@ -158,12 +158,13 @@ async function schiedsrichter(alt, seed, aus, gnugo, wdh) {
     const rz = JSON.parse(fs.readFileSync(path.join(aus, `roh${v}-${seed}.jsonl`), 'utf8').split('\n').filter(Boolean)[0]);
     const folge = rz.ereignisse.map(e => ({farbe: e.farbe, idx: e.idx}));
     const sp = spiele(engine(alt), folge);
-    if (sp.fehler) erg = {fehler: [sp.fehler]};
+    /* Zuordnung (Review vor Lauf 3): Seed und Hash der Endstellung, die GNU Go bewertet, stehen im Urteil */
+    if (sp.fehler) erg = {seed, fehler: [sp.fehler]};
     else {
       const text = brettText(sp.board), mit = await gnuSitzung(gnugo, folge, KOMI, text), ohne = await gnuSitzung(gnugo, folge, 0, text);
-      erg = {mit: mit.stand, ohne: ohne.stand, brettOk: mit.brettOk && ohne.brettOk, fehler: [...mit.fehler, ...ohne.fehler]};
+      erg = {seed, hash: brettHash(sp.board), mit: mit.stand, ohne: ohne.stand, brettOk: mit.brettOk && ohne.brettOk, fehler: [...mit.fehler, ...ohne.fehler]};
     }
-  } catch (e) { erg = {fehler: [String(e.message || e)]}; }
+  } catch (e) { erg = {seed, fehler: [String(e.message || e)]}; }
   fs.writeFileSync(ziel, JSON.stringify(erg) + '\n');
   return erg;
 }
@@ -273,6 +274,11 @@ function auswerten(E, archiv, laeufe, opt) {
     if (l.roh.zuege !== ev.length) regel(1, `${wer}: zuege ${l.roh.zuege} passt nicht zur Zugfolge (${ev.length})`);
     if (!zweiPaesse && ev.length >= MAX_ZUEGE) ohne.push('Zuglimit');
     else if (!zweiPaesse) regel(2, `${wer}: Fortsetzung endet bei Zug ${ev.length} ohne zwei Pässe und vor dem Zuglimit`);
+    /* Zuordnung des Urteils zur Partie: Seed und, bei einem Urteil, der Hash der bewerteten Endstellung gleich dem Endbrett des
+       Harness (Review vor Lauf 3). Ein fremdes Urteil ist ein Fehler der Daten, kein fehlendes Urteil. */
+    if (l.gnu && l.gnu.seed !== f.seed) regel(1, `${wer}: Urteil von GNU Go trägt Seed ${l.gnu.seed}`);
+    else if (l.gnu && !(l.gnu.fehler && l.gnu.fehler.length) && l.gnu.hash !== l.roh.final_board_hash)
+      regel(1, `${wer}: Urteil von GNU Go gehört zu einer anderen Endstellung (${String(l.gnu.hash).slice(0, 12)} statt ${String(l.roh.final_board_hash).slice(0, 12)})`);
     if (!l.gnu) ohne.push('GNU Go: kein Ergebnis');
     else if (l.gnu.fehler && l.gnu.fehler.length) ohne.push('GNU Go: ' + l.gnu.fehler[0]);
     else if (!l.gnu.brettOk) ohne.push('Brett in GNU Go stimmt nicht mit der Endstellung überein');
