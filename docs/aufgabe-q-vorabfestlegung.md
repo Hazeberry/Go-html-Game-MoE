@@ -362,7 +362,9 @@ mit und ohne Komi, mit GNU Go überein.
 **Dauer, gemessen:**
 - 580 Sekunden für 20 Partien samt Schiedsrichter, also rund 29 Sekunden je Partie.
 - Der ganze Lauf dauerte knapp 11 Minuten, mit Einrichtung und Bericht.
-- Die Aufgabestellungen lagen bei Zug 149 bis 375, die Fortsetzungen endeten bei Zug 332 bis 417.
+- Die Aufgabestellungen lagen nach 149 bis 375 gespielten Zügen, die Aufgabeentscheidungen also bei Zug 150 bis 376. Die
+  Fortsetzungen endeten nach 332 bis 417 Zügen. (`aufgabezug` im Bericht und `zuege` im Archiv zählen die bereits gespielten
+  Züge; korrigiert am 18.12.2026.)
 - Die Annahme aus §9 (etwa 0,5 Minuten je Partie) trifft zu. Die Sorge aus Nachtrag 1, `final_score` könne die Laufzeit stark erhöhen,
   hat sich an echten Endstellungen nicht bestätigt.
 
@@ -464,7 +466,8 @@ Aufgebende gewonnen hätte.
   - Gefangenenunterschied −11 gegen −12;
   - Rohfläche −21 gegen −24;
   - Zählvorschau mit Komi −20,5 gegen −35,5;
-  - Aufgabezug 235 gegen 261.
+  - gespielte Züge vor der Aufgabe 235 gegen 261, die Aufgabeentscheidungen fallen also bei Zug 236 beziehungsweise 262
+    (`aufgabezug` im Bericht zählt die bereits gespielten Züge).
 
   Spearman zwischen Gefangenenunterschied und Q: 0,33. Diese groben Größen trennen die beiden Gruppen kaum. Für oder gegen H-G
   ergibt sich daraus kein klares Zeichen.
@@ -478,8 +481,8 @@ Aufgebende gewonnen hätte.
 - **Ursache der Fehlbewertung:** Ob die Engine an der Aufgabestellung eine schon gewonnene Stellung aufgibt oder ob der Aufgebende
   erst durch spätere Fehler des Gegners gewinnt, ist offen. Der Gegner ist dieselbe Engine. Auch die Zählvorschau kann an der
   Aufgabestellung falsch liegen.
-  - **Beispiel Seed 29600000:** Weiß gibt bei Zug 255 auf, mit Q −0,967 und Gefangenenterm −180, ohne Pass in der Serie. Die
-    Vorschau sieht Weiß 36,5 Punkte hinten, GNU Go am Ende 42,5 Punkte vorn.
+  - **Beispiel Seed 29600000:** Weiß gibt nach Zug 255, also bei Zug 256, auf, mit Q −0,967 und Gefangenenterm −180, ohne Pass
+    in der Serie. Die Vorschau sieht Weiß 36,5 Punkte hinten, GNU Go am Ende 42,5 Punkte vorn.
   - **Zurückgenommen:** Meine erste Zusammenfassung („die Partien waren offen und kippten später“) war nicht belegt und ist hiermit
     zurückgenommen (Review vom 18.12.2026).
 - **Kein Eingriff ins Spiel:** Die Messung entscheidet nicht zwischen den Hypothesen und ändert keinen Default. Nach der Lesart ist sie
