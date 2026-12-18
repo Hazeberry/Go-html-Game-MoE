@@ -362,7 +362,9 @@ mit und ohne Komi, mit GNU Go überein.
 **Dauer, gemessen:**
 - 580 Sekunden für 20 Partien samt Schiedsrichter, also rund 29 Sekunden je Partie.
 - Der ganze Lauf dauerte knapp 11 Minuten, mit Einrichtung und Bericht.
-- Die Aufgabestellungen lagen bei Zug 149 bis 375, die Fortsetzungen endeten bei Zug 332 bis 417.
+- Die Aufgabestellungen lagen nach 149 bis 375 gespielten Zügen, die Aufgabeentscheidungen also bei Zug 150 bis 376. Die
+  Fortsetzungen endeten nach 332 bis 417 Zügen. (`aufgabezug` im Bericht und `zuege` im Archiv zählen die bereits gespielten
+  Züge; korrigiert am 18.12.2026.)
 - Die Annahme aus §9 (etwa 0,5 Minuten je Partie) trifft zu. Die Sorge aus Nachtrag 1, `final_score` könne die Laufzeit stark erhöhen,
   hat sich an echten Endstellungen nicht bestätigt.
 
@@ -422,3 +424,67 @@ Container, reagieren die Fehlaufgaben unterschiedlich auf die Terme der Bewertun
 
 Das ist eine dritte Hypothese neben H-K und H-G. Sie gehört in eine eigene Festlegung nach dem Hauptlauf; §1 bis §10 bleiben
 unverändert, der Default ebenso.
+
+---
+
+## Nachtrag 4: Ergebnis des Hauptlaufs (Lauf 3, 18.12.2026)
+
+Nach Hazeberrys Go („Go für Lauf 3“):
+- **Lauf:** [Workflow-Lauf 50232463488](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/50232463488) im Modus `haupt`,
+  auf `main` `29a4720` (nach #541), 06:28 bis 06:57 MEZ, alle 27 Jobs grün.
+- **Daten:** Bericht, Ergebnis, Zeiten und Rohdaten (`rohdaten.tar.gz`, SHA-256 `f5d32292…`) unter
+  [`daten/aufgabe-q/haupt-lauf3/`](daten/aufgabe-q/haupt-lauf3/bericht.md), unverändert vom Branch `ergebnisse/aufgabe-q-haupt-lauf3`.
+- **Lauf 2** bleibt unausgewertet (Nachtrag 3).
+
+**Gültig.** Alle Regeln aus §7 in der Fassung der Nachträge 1 und 3 sind erfüllt:
+- alle 622 Partien bis zur Aufgabestellung gleich dem Archiv;
+- jedes Urteil von GNU Go an Seed und Endstellung gebunden;
+- keine Partie ohne Urteil (zulässig wären 31);
+- 20 von 20 Wiederholungen gleich, mit Urteil.
+
+**Hauptwert:** Der Aufgebende gewinnt die Fortsetzung nach GNU Go mit Komi 7,5.
+
+| | Anteil [Clopper-Pearson 95 %] |
+|---|---|
+| insgesamt | **91 von 622 = 14,6 % [11,9 %; 17,7 %]** |
+| Schwarz | 21 von 234 = 9,0 % [5,6 %; 13,4 %] |
+| Weiß | 70 von 388 = 18,0 % [14,3 %; 22,2 %] |
+
+**Lesart nach §5: „Fehlaufgaben sind nicht selten“**, weil die untere Grenze 11,9 % über 5 % liegt. Ohne Partien ohne Urteil sind
+beide Sensitivitätsrechnungen gleich dem Hauptwert, die Lesart kippt nicht. Bezogen auf alle 1 000 Partien der Komi-Untersuchung
+sind es 91, also 9,1 %: Unter diesen Bedingungen endete ungefähr jede elfte Partie mit einer Aufgabe, deren Fortsetzung der
+Aufgebende gewonnen hätte.
+
+**Beschreibend, ohne Urteil:**
+- **Komi (H-K):** Von den 91 Fehlaufgaben gewinnen 37 nur durch das Komi, alle bei Weiß. 54 wären auch ohne Komi gewonnen worden:
+  alle 21 schwarzen und 33 der 70 weißen. Das fehlende Komi erklärt also höchstens einen Teil.
+- **Pass in der Serie (Befund 1):** 37 der 622 Q-Aufgaben hatten einen eigenen Pass in der Serie; das bestätigt die Zahl des Reports
+  mit Archivdaten. Unter den 91 Fehlaufgaben sind es nur 4, unter den 531 berechtigten 33. Eine Korrektur dieses Fehlers berührt
+  höchstens 4 der 91 Fehlaufgaben.
+- **An der Aufgabestellung (Mediane, Fehlaufgaben gegen berechtigte):**
+  - Q −0,97 gegen −0,98;
+  - Gefangenenunterschied −11 gegen −12;
+  - Rohfläche −21 gegen −24;
+  - Zählvorschau mit Komi −20,5 gegen −35,5;
+  - gespielte Züge vor der Aufgabe 235 gegen 261, die Aufgabeentscheidungen fallen also bei Zug 236 beziehungsweise 262
+    (`aufgabezug` im Bericht zählt die bereits gespielten Züge).
+
+  Spearman zwischen Gefangenenunterschied und Q: 0,33. Diese groben Größen trennen die beiden Gruppen kaum. Für oder gegen H-G
+  ergibt sich daraus kein klares Zeichen.
+- **Gegenprobe:** Harness und GNU Go stimmen in 613 von 622 Partien im vollen Vorzeichen überein, mit und ohne Komi. Abweichend sind
+  29600046, 29600104, 29600257, 29600259, 29600393, 29600559, 29600629, 29600875 und 29600888.
+- **Fortsetzungen:** im Median bis Zug 377, alle regulär mit zwei Pässen beendet. Die Zahl weiterer unterdrückter Aufgaben (20 033)
+  ist eine Summe über beide Farben; über die Bewertung des ursprünglich Aufgebenden sagt sie für sich nichts.
+- **Dauer:** 29 Minuten Wandzeit, die längsten Teile 906 bis 948 Sekunden für 24 bis 25 Partien.
+
+**Was das nicht sagt, ergänzend zu §8:**
+- **Ursache der Fehlbewertung:** Ob die Engine an der Aufgabestellung eine schon gewonnene Stellung aufgibt oder ob der Aufgebende
+  erst durch spätere Fehler des Gegners gewinnt, ist offen. Der Gegner ist dieselbe Engine. Auch die Zählvorschau kann an der
+  Aufgabestellung falsch liegen.
+  - **Beispiel Seed 29600000:** Weiß gibt nach Zug 255, also bei Zug 256, auf, mit Q −0,967 und Gefangenenterm −180, ohne Pass
+    in der Serie. Die Vorschau sieht Weiß 36,5 Punkte hinten, GNU Go am Ende 42,5 Punkte vorn.
+  - **Zurückgenommen:** Meine erste Zusammenfassung („die Partien waren offen und kippten später“) war nicht belegt und ist hiermit
+    zurückgenommen (Review vom 18.12.2026).
+- **Kein Eingriff ins Spiel:** Die Messung entscheidet nicht zwischen den Hypothesen und ändert keinen Default. Nach der Lesart ist sie
+  Grundlage für eine Festlegung zur Korrektur. Davor steht eine eigene Festlegung zur Ursache (91 Fehlaufgaben gegen 531 berechtigte,
+  Gegenrechnungen der Bewertungsterme, KataGo an der Aufgabestellung).
