@@ -9,6 +9,15 @@ Auswertung; Hazeberry liest es vor dem Merge. Der Merge ist kein Go für die Ums
 drei weitere Worte: für die Umsetzung (§9 Schritt 1), für die Probe (Schritt 2) und für den Hauptlauf (Schritt 3, erst nach einem
 Review). Ergebnisse kommen als Nachtrag darunter; §1 bis §10 werden danach nicht mehr geändert.
 
+Überarbeitet am 18.12.2026 nach einem Review, vor dem Merge. Geändert wurden:
+- G1 nimmt nur den Gefangenensaldo weg, nicht `captureWeight` (§5).
+- Die Gegenrechnung erfasst auch übernommene Besuche, über Schattensummen (§5).
+- Die KataGo-Bewertungen sind reproduzierbar festgelegt (§4, §7).
+- Die Ausfallgrenzen gelten je Gruppe, mit Sensitivität (§7).
+- Die Lesart ist vorsichtiger formuliert (§4, §6).
+- Die Dauer ist korrigiert (§9).
+- Die Entscheidungen zu §10 sind eingetragen.
+
 ## 1. Anlass
 
 `docs/aufgabe-q-vorabfestlegung.md`, Nachtrag 4 (Lauf 3, gültig): Von 622 Q-Aufgaben auf `ec417085` gewinnt der Aufgebende die
@@ -36,7 +45,7 @@ getrennt berichtet und verglichen. Ein Term, der bei beiden gleich häufig wirkt
 - **F1 (KataGo an der Aufgabestellung):** Sieht ein unabhängiger, viel stärkerer Bewerter den Aufgebenden an der Aufgabestellung
   vorn? Und unterscheiden sich darin Fehlaufgaben und berechtigte Aufgaben?
 - **F2 (Bewertungsterme):** Welche Terme der Blattbewertung bringen Q an der Aufgabeentscheidung unter die Schwelle? Gegengerechnet
-  wird auf denselben Suchpfaden: ohne Gefangenenterm, ohne `deathTransfer`, mit Benson-Ausnahme, ohne Rollout. Wirkt ein Term bei
+  wird auf denselben Suchpfaden: ohne Gefangenensaldo, ohne `deathTransfer`, mit Benson-Ausnahme, ohne Rollout. Wirkt ein Term bei
   Fehlaufgaben häufiger als bei berechtigten Aufgaben?
 
 Komi bleibt eine eigene Hypothese. Es geht nicht als Gegenrechnung der Engine ein (§5), sondern über KataGo mit Komi 7,5 und 0 (§4).
@@ -54,23 +63,49 @@ Komi bleibt eine eigene Hypothese. Es geht nicht als Gegenrechnung der Engine ei
 
 **Programm und Einstellungen:**
 - KataGo v1.18.1 mit dem Netz `kata1-b18c384nbt-s9996604416-d4316597426`, wie in den KataGo-Stufen.
-- Analysis-Engine, Regeln `chinese`, **1 000 Besuche**, `nnRandomize false` mit festem Seed, `reportAnalysisWinratesAs = BLACK`.
+- Analysis-Engine, Regeln `chinese`, **1 000 Besuche** (entschieden, §10; vorbehaltlich der Zeitprobe, §9),
+  `reportAnalysisWinratesAs = BLACK`.
+
+**Reproduzierbarkeit** (Review vom 18.12.2026; bei der KataGo-Zählung gab es damit schon Probleme):
+- Eine eigene Konfigurationsdatei, ihre SHA-256 steht im Bericht.
+- Darin: `numAnalysisThreads = 1`, `numSearchThreadsPerAnalysisThread = 1`, `numEigenThreadsPerModel = 1`.
+  Mit mehr Eigen-Threads waren die Antworten im Funktionstest der KataGo-Zählung nicht bitgleich
+  (`auswertung/zaehlung-katago/katago.cfg`).
+- `nnRandomize = false` und ein fester `nnRandSeed`. Jede weitere Zufallsquelle, die die Konfiguration anbietet, bekommt einen
+  festen Wert.
+- **Jede Bewertung läuft in einem frischen KataGo-Prozess.** Damit hängt keine Antwort vom Cache oder von der Reihenfolge der
+  Anfragen ab.
+- Je Teil dokumentiert der Bericht:
+  - das CPU-Modell aus `/proc/cpuinfo`;
+  - das Runner-Abbild (`ImageOS`, `ImageVersion`);
+  - KataGo-Version und Backend aus der Startausgabe;
+  - die SHA-256 von Programm, Netz und Konfiguration.
 
 **Ablauf je Fall:** Die Zugfolge des Archivs bis zur Aufgabestellung wird zweimal bewertet, mit Komi 7,5 und mit Komi 0. Am Zug ist
-der Aufgebende. Gelesen werden Gewinnwahrscheinlichkeit und Punktvorsprung (`scoreLead`) der Wurzel, umgerechnet auf die Sicht des
-Aufgebenden.
+der Aufgebende. Gelesen werden aus `rootInfo` die Gewinnwahrscheinlichkeit (`winrate`), der Punktvorsprung (`scoreLead`) und die
+Besuche (`visits`). Gewinnwahrscheinlichkeit und Punktvorsprung werden auf die Sicht des Aufgebenden umgerechnet.
 
 **Hauptwert F1:** Anteil der Fälle, in denen KataGo den Aufgebenden mit Komi 7,5 **vorn** sieht, also mit einer
 Gewinnwahrscheinlichkeit über 0,5. Berichtet wird er getrennt für Fehlaufgaben und berechtigte Aufgaben, je mit Clopper-Pearson
 (95 %).
 
+**Nebenwert F1, beschreibend:** derselbe Anteil mit `scoreLead` > 0 statt Gewinnwahrscheinlichkeit, je Gruppe mit
+Clopper-Pearson.
+
 **Lesart F1, nur für die Fehlaufgaben:**
 
 | Anteil „KataGo sieht den Aufgebenden vorn“ unter den 91 | Lesart |
 |---|---|
-| untere Grenze > 50 % | „Überwiegend gab die Engine Stellungen auf, die KataGo als gewonnen sieht“ (Fehlbewertung an der Aufgabestellung) |
-| obere Grenze < 50 % | „Überwiegend war die Stellung nach KataGo nicht gewonnen“ (der Sieg kam später) |
+| untere Grenze > 50 % | „Überwiegend gab die Engine Stellungen auf, in denen KataGo den Aufgebenden vorn sieht“ |
+| obere Grenze < 50 % | „Überwiegend sah KataGo den Aufgebenden an der Aufgabestellung hinten“ |
 | sonst | „nicht eingegrenzt“ |
+
+**Keine der beiden Lesarten ist ein Beweis.**
+- KataGo kann sich irren, auch mit 1 000 Besuchen.
+- „Hinten“ ist mit späteren Fehlern des Gegners vereinbar, belegt sie aber nicht.
+- „Vorn“ legt eine Fehlbewertung der Engine an der Aufgabestellung nahe, ist aber ebenfalls nur KataGos Sicht.
+
+Fehlende Bewertungen gehen über die Sensitivität aus §7 Regel 4 ein.
 
 **Vergleich:** Fehlaufgaben gegen berechtigte Aufgaben, exakter Test nach Fisher, zweiseitig, α = 0,05.
 
@@ -82,26 +117,61 @@ Gewinnwahrscheinlichkeit über 0,5. Berichtet wird er getrennt für Fehlaufgaben
 
 ## 5. F2: Gegenrechnung der Bewertungsterme auf denselben Suchpfaden
 
-**Werkzeug-Kopie mit Messmittel:** Eine Kopie der `index.html` von `ec417085` bekommt einen Haken, der an der Aufgabeentscheidung
-Folgendes aufzeichnet, ohne Zufall zu verbrauchen und ohne die Suche zu ändern:
-- je Simulation das Wurzelkind des Pfads;
-- das Brett am Blatt vor dem Rollout mit den Gefangenen;
-- das Brett, das am Ende des Rollouts bewertet wird, mit den Gefangenen;
-- den Wert `v`, der zurückgeführt wird.
+**Warum die letzte Suche nicht reicht** (Review vom 18.12.2026):
+- Q der Aufgabeentscheidung ist `bm.W / bm.N` des gewählten Wurzelkinds (`index.html:4898` auf `ec417085`).
+- Mit `mctsTreeReuse` 1 und `wurzelFrisch` 1 trägt dieses Kind Besuche und Werte aus früheren Suchen derselben Farbe, über
+  `_tryReuseSubtree` (Zeile 4734) und `_frischeWurzel` (Zeile 4676).
+- Der Harness führt den Baum je Farbe (`ab-harness.js:1169–1233`), die Übernahme greift also auch im Selbstspiel. Sie reicht
+  zurück bis zum letzten frisch gebauten Baum.
+- Eine Aufzeichnung nur der letzten Suche verfehlt diese Besuche. Das Review zeigt es an einer konstruierten Suchstellung:
+  - 14 übernommene und 120 neue Besuche;
+  - Q aus den neuen allein 0,046638, tatsächlich 0,045562.
+- Die Baumübernahme abzuschalten, würde die Suche ändern. Das kommt nicht in Frage.
 
-Die Kopie folgt dem Muster der Q-Untersuchung: Anker je genau einmal, ohne Haken gleich dem Original (Test). Aufgezeichnet wird nur
-die Suche der ursprünglichen Aufgabeentscheidung, also des Zugs mit dem ersten Protokolleintrag der Q-Untersuchung.
+**Messmittel: Schattensummen.**
+- **Führung am Knoten:** Eine Kopie der `index.html` von `ec417085` führt an jedem Knoten neben `W` fünf Schattensummen
+  `W_0` bis `W_4`, eine je Gegenrechnung.
+- **Rechnen und Rückführen:** Bei jeder Simulation einer Suche der aufgebenden Farbe, ab Zug 1, wird neben dem Wert `v`, der
+  zurückgeführt wird, je Gegenrechnung ein Wert `v_g` berechnet. Er wird im selben Rückführungsschritt (Zeile 4849) und in
+  derselben Reihenfolge auf `W_g` addiert.
+- **Mitnahme mit dem Baum:** `_frischeWurzel` übernimmt `W_g` zusammen mit `W`. Über `_tryReuseSubtree` wandern die Summen mit dem
+  Knoten.
+- **An der Aufgabeentscheidung:** `Q_g = W_g / N` des gewählten Kinds, also über alle Besuche dieses Kinds, die übernommenen
+  eingeschlossen.
+- **Zusätzlich beschreibend:** Zu Beginn der Suche an der Aufgabeentscheidung werden `N` und `W_g` jedes Wurzelkinds
+  festgehalten. Daraus folgen der Anteil übernommener Besuche und `Q_g` für übernommene und neue Besuche getrennt.
+- **Grenzen des Eingriffs:**
+  - Das Messmittel verbraucht keinen Zufall und ändert weder Suche noch Zugwahl.
+  - Parameter, die eine Gegenrechnung ändert, gelten nur für die Dauer ihres Aufrufs und werden danach wiederhergestellt.
+  - Die Kopie folgt dem Muster der Q-Untersuchung: Jeder Anker kommt genau einmal vor; ohne Messmittel gleicht sie dem Original
+    (Test).
 
-**Gegenrechnung:** Für den gewählten Zug wird Q aus den aufgezeichneten Simulationen neu berechnet, mit einer geänderten
-Blattbewertung (`tanh(Wert / mctsValueScale)`, gemittelt wie in der Suche):
+**Woraus `v_g` berechnet wird:**
+- **Mit Rollout:** aus demselben Brett, das die Suche bewertet, also dem Endbrett des Rollouts mit dessen Gefangenen
+  (`rollout` gibt `evaluateBoard(_rolloutScratch, rootColor, simCap)` zurück).
+- **Ohne Rollout:** aus dem Blattbrett mit `cap`.
+- **Umrechnung:** `v_g = tanh(Wert′ / mctsValueScale)`, wie in der Suche.
 
 | Gegenrechnung | Änderung |
 |---|---|
-| G0 (Kontrolle) | keine; muss das protokollierte Q exakt ergeben (§7) |
-| G1 ohne Gefangenenterm | `captureWeight` 0 |
+| G0 (Kontrolle) | keine; neu berechnet, `Q_0` muss Q exakt ergeben (§7) |
+| G1 ohne Gefangenensaldo | Gefangene `{1: 0, 2: 0}` an `evaluateBoard`, **alle Parameter unverändert** |
 | G2 ohne `deathTransfer` | `deathTransfer` 0 |
 | G3 Benson-Ausnahme | `bensonAliveExempt` 1 |
-| G4 ohne Rollout | Blatt mit `evaluateBoard` bewertet statt mit dem Rollout-Ergebnis |
+| G4 ohne Rollout | Blattbrett vor dem Rollout mit `cap` statt Endbrett des Rollouts; bei Simulationen ohne Rollout gleich G0 |
+
+**Warum G1 nicht `captureWeight` 0 setzt** (Review vom 18.12.2026):
+- `captureWeight` multipliziert auf `ec417085` nicht nur den Gefangenensaldo (Zeile 4243), sondern auch `deathTransfer`
+  (Zeile 4324).
+- Bei Werten ungleich 0 multipliziert er außerdem `bensonDeathTransfer` und `raumGewicht` (Zeilen 4284 und 4342). Beide stehen auf
+  `ec417085` auf 0.
+- `captureWeight` 0 nähme also `deathTransfer` mit weg, und G1 und G2 wären nicht getrennt.
+- Das Review nennt dazu an der Aufgabestellung von Seed 29600587:
+  - Original −448;
+  - nur der Gefangenensaldo entfernt −368;
+  - `captureWeight` 0: −68.
+
+  Die Codestellen habe ich nachgelesen, die Zahlen nicht nachgerechnet.
 
 Die Pfade bleiben dieselben. Das zeigt, wie Q **auf dieser Suche** ohne den Term ausgefallen wäre, nicht, wie eine neue Suche
 entschieden hätte (§8).
@@ -121,31 +191,54 @@ keine Aufgabe an dieser Entscheidung). Berichtet wird er für Fehlaufgaben und b
 - ΔQ = Q′ − Q je Term und Gruppe (Median, Quartile);
 - Kombinationen, also welche Terme gemeinsam die Schwelle überschreiten;
 - je Farbe;
+- Anteil übernommener Besuche am gewählten Kind je Gruppe, und ΔQ für übernommene und neue Besuche getrennt;
 - der Zusammenhang mit F1: ΔQ bei Fällen, die KataGo vorn sieht, gegen den Rest.
 
 ## 6. Was F1 und F2 zusammen sagen sollen
 
-- **Gibt die Engine nach KataGo überwiegend gewonnene Stellungen auf (F1)**, und wirkt dabei ein Term bei Fehlaufgaben häufiger (F2),
-  dann ist dieser Term der erste Kandidat für eine Korrektur. Eine Korrektur braucht eine eigene Festlegung mit Schalter und Messung.
-- **Waren die Stellungen nach KataGo überwiegend nicht gewonnen**, liegt der Schwerpunkt eher bei den späteren Fehlern des Gegners. Eine
-  Korrektur der Bewertung ist dann weniger dringend als eine Messung der Aufgabe gegen stärkere Gegner (Hypothese).
+- **Sieht KataGo den Aufgebenden überwiegend vorn (F1)**, und wirkt dabei ein Term bei Fehlaufgaben häufiger (F2), dann ist dieser
+  Term der erste Kandidat für eine Korrektur. Eine Korrektur braucht eine eigene Festlegung mit Schalter und Messung.
+- **Sieht KataGo den Aufgebenden überwiegend hinten**, ist eine Wende nach der Aufgabestellung die naheliegende Erklärung, etwa
+  durch spätere Fehler des Gegners. Belegt ist sie damit nicht, denn auch KataGo kann irren. Eine Korrektur der Bewertung wäre
+  dann weniger dringend als eine Messung der Aufgabe gegen stärkere Gegner (Hypothese).
 
 ## 7. Gültigkeit
 
 Nur zwei Zustände. **Ungültig** heißt Bericht „KEIN URTEIL“ mit Grund, und der Lauf wird rot. Das gilt, wenn:
 
-1. **Eingaben:** Archiv, `ergebnis.json` von Lauf 3 oder die Dateien von `ec417085` fehlen oder weichen in der SHA-256 ab; es sind
-   nicht 622 Fälle mit 91 Fehlaufgaben; ein Teil fehlt oder trägt einen anderen Commit; ein Anker kommt nicht genau einmal vor.
+1. **Eingaben:**
+   - Archiv, `ergebnis.json` von Lauf 3 oder die Dateien von `ec417085` fehlen oder weichen in der SHA-256 ab;
+   - es sind nicht 622 Fälle mit 91 Fehlaufgaben;
+   - ein Teil fehlt oder trägt einen anderen Commit;
+   - ein Anker kommt nicht genau einmal vor;
+   - die KataGo-Konfiguration weicht von §4 ab.
 2. **Reproduktion:**
    - Die nachgespielte Aufgabeentscheidung stimmt nicht mit Lauf 3 überein: Zugfolge bis dahin, Zug, Farbe, Text der Begründung
      und Q.
-   - Das Q des Messmittels ist nicht exakt das protokollierte.
-3. **Kontrolle G0:** Die Gegenrechnung ohne Änderung ergibt in einem Fall nicht exakt das protokollierte Q (Abweichung über 1e−12).
-   Dann ist die Aufzeichnung der Pfade unvollständig.
-4. **KataGo:** Mehr als 31 Fälle (5 %) bekommen nicht beide Bewertungen, mit Komi 7,5 und 0; solche Fälle zählen bei F1 nicht. Bis
-   zu 31 nennt der Bericht sie mit Grund. Bei F2 zählen sie, weil F2 nicht von KataGo abhängt.
-5. **Wiederholung:** 20 Fälle (die ersten 20 nach Seed) laufen ein zweites Mal. Aufgezeichnete Pfade, Gegenrechnungen und Antworten
-   von KataGo müssen gleich sein.
+   - Das Q der Suche mit Messmittel ist nicht exakt das protokollierte.
+3. **Kontrolle G0:** `Q_0` weicht in einem Fall um mehr als 1e−12 vom protokollierten Q ab. Dann ist die Schattenführung
+   unvollständig, etwa weil übernommene Besuche fehlen.
+4. **KataGo-Ausfälle:** Ein Fall, der nicht beide Bewertungen bekommt (Komi 7,5 und 0), fällt aus. Die Grenzen sind:
+   - insgesamt höchstens 31 (5 % von 622);
+   - unter den Fehlaufgaben höchstens 4 (5 % von 91, abgerundet);
+   - unter den berechtigten Aufgaben höchstens 26 (5 % von 531, abgerundet).
+
+   Wird eine Grenze überschritten, ist der Lauf ungültig. Innerhalb der Grenzen nennt der Bericht jeden Ausfall mit Grund.
+
+   **Sensitivität:** Hauptwert, Lesart und Fisher-Test werden unter beiden Extremannahmen nachgerechnet: alle fehlenden Fälle vorn,
+   alle hinten.
+   - Gilt eine Lesart nur unter einer der beiden Annahmen, lautet sie „nicht eingegrenzt (Ausfälle)“.
+   - Ein Fisher-Test zählt als signifikant nur, wenn er es unter beiden Annahmen in derselben Richtung ist.
+
+   Bei F2 zählen die Fälle, weil F2 nicht von KataGo abhängt.
+5. **Wiederholung:** 20 Fälle, die ersten 20 nach Seed, laufen ein zweites Mal, im selben Job und auf demselben Runner, nach dem
+   ersten Durchgang.
+   - **F2:** Q, `Q_0` bis `Q_4`, `N` und die übernommenen Besuche müssen bitgleich sein.
+   - **KataGo:** Jede Bewertung läuft auch hier in einem frischen Prozess. „Gleich“ heißt: `rootInfo.visits`, `rootInfo.winrate`,
+     `rootInfo.scoreLead` und `moveInfos[0].move` sind als JSON-Werte identisch, für Komi 7,5 und 0.
+   - Eine Abweichung in einem dieser Felder macht den Lauf ungültig.
+   - Weichen CPU-Modell oder Runner-Abbild zwischen Teilen ab, berichtet der Bericht das. Ungültig wird der Lauf dadurch nicht,
+     denn jeder Fall wird nur innerhalb seines Jobs verglichen.
 
 Kein Teil wird nachgespielt, um ein Ergebnis zu ändern. Ein technischer Abbruch darf einmal identisch wiederholt werden.
 
@@ -153,35 +246,61 @@ Kein Teil wird nachgespielt, um ein Ergebnis zu ändern. Ein technischer Abbruch
 
 - **Gegenrechnung ist keine neue Suche:** Ohne den Term hätte die Suche andere Pfade gewählt. F2 zeigt die Wirkung eines Terms auf
   dieser Suche, nicht das Verhalten einer geänderten Engine. Das misst erst eine eigene Festlegung mit Schalter.
+- **Übernommene Besuche:** Q an der Aufgabeentscheidung enthält Bewertungen aus früheren Suchen, also aus Stellungen vor der
+  Aufgabestellung. Die Gegenrechnung behandelt sie wie die Engine; ihren Anteil weist F2 beschreibend aus.
 - **Nur die letzte Entscheidung:** F2 betrachtet die Aufgabeentscheidung, nicht die vier vorangehenden Züge der Serie.
 - **KataGo ist ein Bewerter, kein Beweis:** 1 000 Besuche sind stark, aber keine exakte Lösung. Seine Sicht ist die Vergleichsgröße,
-  nicht die Wahrheit.
+  nicht die Wahrheit (§4).
 - **Gleiche Bedingungen wie zuvor:** Selbstspiel, 120 Simulationen, Stand `ec417085`.
 
 ## 9. Ablauf und Dauer
 
 1. **Umsetzung**, nach eigenem Go, eigener PR:
    - Werkzeug `auswertung/aufgabe-q-ursache/` mit Kopie, Messmittel, Gegenrechnung, Anfragen an KataGo und Bericht;
-   - Workflow mit den Modi `probe` und `haupt`;
+   - Workflow mit den Modi `probe` und `haupt`; F1 und F2 dürfen in getrennten Jobs laufen.
    - **Tests:**
      - Anker;
-     - ohne Haken gleich dem Original;
-     - das Messmittel verbraucht keinen Zufall und ändert die Entscheidung nicht;
+     - ohne Messmittel gleich dem Original;
+     - **Messmittel ohne Wirkung:** eine ganze Partie bis zur Aufgabe mit und ohne Messmittel ergibt dieselbe Zugfolge,
+       bitgleiches Q und dieselbe Zahl verbrauchter Zufallszahlen;
+     - **Baumübernahme:** Zwei Suchen derselben Farbe laufen mit übernommenem Teilbaum.
+       - Das gewählte Kind hat mehr Besuche als die letzte Suche Simulationen.
+       - `Q_0` ergibt Q exakt.
+       - Eine Attrappe, deren `_frischeWurzel` die Schattensummen nicht übernimmt, fällt durch (Gegenprobe).
+     - **Jede Gegenrechnung ändert nur ihren Term**, geprüft an Brettern mit Gefangenen, mit `deathTransfer`-Gruppen und mit
+       Benson-lebenden Ketten, Toleranz 1e−9:
+       - G1 unterscheidet sich vom Original genau um den Gefangenensaldo;
+       - G2 genau um die Summe der Übertragungen;
+       - G3 nur an Benson-lebenden Ketten;
      - G0 ergibt Q exakt an einer erzwungenen Aufgabe;
-     - jede Gegenrechnung ändert nur ihren Term;
-     - Bericht an Attrappen mit jeder Regel aus §7 und den Lesarten aus §4 und §5.
-2. **Probe**, nach eigenem Go: die ersten 20 Fälle, mit Zeitmessung.
+     - KataGo-Konfiguration nach §4;
+     - Bericht an Attrappen mit jeder Regel aus §7, den Ausfallgrenzen je Gruppe, der Sensitivität und den Lesarten aus §4 und §5.
+2. **Probe**, nach eigenem Go: die ersten 20 Fälle, mit Wiederholung und Zeitmessung für beide Teile.
 3. **Hauptlauf**, nach Review und eigenem Go.
 
 **Dauer, Annahme, nicht gemessen:**
-- Nachspielen bis zur Aufgabestellung: etwa die Hälfte der Zeit je Partie aus Lauf 3.
-- KataGo: zwei Bewertungen mit je 1 000 Besuchen je Fall.
-- Zusammen etwa 3 bis 4 Runner-Stunden, bei 25 Teilen etwa 15 bis 30 Minuten Wandzeit.
+- **Nachspielen mit Messmittel:** etwa 20 bis 60 Sekunden je Fall.
+  - Lauf 3 brauchte rund 29 Sekunden je Partie, samt Fortsetzung und GNU Go.
+  - Hinzu kommen vier zusätzliche Bewertungen je Simulation der aufgebenden Farbe.
+- **KataGo:**
+  - Grundlage ist die Zeitprobe der KataGo-Gebietsstufe (`docs/katago-gebiet-vorabfestlegung.md` §8): 229,86 Sekunden für
+    20 Stellungen bei 128 Besuchen, in einem anderen Aufbau.
+  - Linear hochgerechnet sind das etwa 90 Sekunden je Bewertung bei 1 000 Besuchen.
+  - 1 284 Bewertungen (622 × 2 plus 20 × 2 Wiederholungen) ergeben so rund **32 Runner-Stunden**, dazu die Programmstarts.
+- **Korrektur:** Meine erste Schätzung von 3 bis 4 Runner-Stunden für alles war zu niedrig. Korrigiert nach dem Review vom
+  18.12.2026.
+- **Bemessung nach der Probe:**
+  - Die Probe misst beide Teile.
+  - Die Zahl der Teile wird so gewählt, dass ein Teil nach den Probezeiten höchstens 60 Minuten braucht (Jobgrenze 120 Minuten).
+    Sie steht vor dem Hauptlauf als Nachtrag fest.
+  - Ergibt die Hochrechnung aus der Probe mehr als 40 Runner-Stunden, entscheidet Hazeberry vor dem Hauptlauf über die Besuche.
+    Eine Änderung steht dann als Nachtrag vor dem Hauptlauf, nicht danach.
 
-## 10. Offen, zur Entscheidung durch Hazeberry (vor dem Merge)
+## 10. Entschieden vor dem Merge
 
-1. **Besuche:** KataGo mit 1 000 Besuchen, wie bei den Zählungen mit KataGo, oder mehr?
-2. **Hauptwert F1:** Gewinnwahrscheinlichkeit über 0,5 (Vorschlag) oder Punktvorsprung über 0?
-3. **Neuentscheidung mit Schalter:** zusätzlich eine neue Suche an der Aufgabestellung je Term (`captureWeight` 0, `deathTransfer` 0,
-   `bensonAliveExempt` 1), mit demselben Zufallsstrom? Das kommt einer geänderten Engine näher als die Gegenrechnung, kostet je Term
-   eine Suche und hängt vom wiederverwendeten Baum ab. Mein Vorschlag: zunächst nicht, erst nach dem Ergebnis von F2.
+Entscheidungen aus dem Review vom 18.12.2026, eingebracht von Hazeberry:
+
+1. **Besuche:** 1 000, vorbehaltlich der Zeitprobe (§9).
+2. **Hauptwert F1:** Gewinnwahrscheinlichkeit über 0,5; `scoreLead` > 0 wird zusätzlich berichtet (§4).
+3. **Neuentscheidung mit Schalter je Term:** zunächst nicht. Darüber wird erst nach dem Ergebnis von F2 entschieden, in einer eigenen
+   Festlegung.
