@@ -297,6 +297,14 @@ test('Bericht an Attrappen: gültig; Regeln 1 bis 5 aus §7 (Teil, Konfiguration
     ['Q des Messmittels nicht das protokollierte', X => { X.laeufe[s0].prot.protokoll[0].schatten.q += 1e-15; }, 'Regel 2'],
     ['zweite Aufgabe im Protokoll', X => { X.laeufe[s0].prot.protokoll.push({...X.laeufe[s0].prot.protokoll[0]}); }, 'Regel 2'],
     ['G0 weicht um 1e-10 ab', X => { X.laeufe[s0].prot.protokoll[0].schatten.Ws[0] += 1e-10; }, 'Regel 3'],
+    ['mehr übernommene als gesamte Besuche (8 bei 7)', X => { Object.assign(X.laeufe[s0].prot.protokoll[0].schatten, {N: 7, nVorher: 8,
+      Ws: Array(5).fill(7 * A.e3.get(s0).q), WsVorher: Array(5).fill(8 * A.e3.get(s0).q)}); }, 'Regel 2'],
+    ['übernommene Schattensummen fehlen', X => { delete X.laeufe[s0].prot.protokoll[0].schatten.WsVorher; }, 'Regel 2'],
+    ['übernommene Schattensummen ohne übernommene Besuche', X => { X.laeufe[s0].prot.protokoll[0].schatten.WsVorher = [0.1, 0, 0, 0, 0]; }, 'Regel 2'],
+    ['Wiederholung mit anderen übernommenen Schattensummen', X => { const sc = X.wiederholungen[A.archiv.faelle[9].seed].prot.protokoll[0].schatten;
+      Object.assign(sc, {N: 2, nVorher: 1, Ws: Array(5).fill(2 * sc.q), WsVorher: Array(5).fill(sc.q + 0.5)});
+      const sa = X.laeufe[A.archiv.faelle[9].seed].prot.protokoll[0].schatten;
+      Object.assign(sa, {N: 2, nVorher: 1, Ws: Array(5).fill(2 * sa.q), WsVorher: Array(5).fill(sa.q)}); }, 'Regel 5'],
     ['5 Ausfälle unter den Fehlaufgaben', X => ausfall(X, faelleFehl.slice(0, 5)), 'Regel 4'],
     ['Wiederholung KataGo anders', X => { X.wiederholungen[A.archiv.faelle[3].seed].kg.ohne.antwort.scoreLead += 0.01; }, 'Regel 5'],
     ['Wiederholung F2 anders', X => { X.wiederholungen[A.archiv.faelle[4].seed].prot.protokoll[0].schatten.nVorher = 1; }, 'Regel 5'],

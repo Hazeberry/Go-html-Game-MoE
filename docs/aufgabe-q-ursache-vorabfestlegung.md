@@ -399,3 +399,16 @@ Prüfung ausgehöhlt. Ich habe jeden am Code und am Rohdump bestätigt.
   - Q ist bitgleich mit Lauf 3, G0 exakt.
   - Ohne das Aufgabeereignis ist er ungültig.
 - **Gegenprobe:** Gegen das Werkzeug vor dieser Korrektur schlagen 5 der 13 Tests an, darunter der Durchlauftest.
+
+**Ergänzung (zweites Review zu #544):** Die beschreibende Aufschlüsselung nach übernommenen und neuen Besuchen war ungeprüft.
+Regel 2 verlangt jetzt zusätzlich:
+- ganzzahlige übernommene Besuche zwischen 0 und N;
+- fünf endliche übernommene Schattensummen;
+- Summen von 0, wenn nichts übernommen wurde.
+
+Regel 5 vergleicht in der Wiederholung auch die übernommenen Schattensummen. Drei Regressionstests decken genau diese Fälle ab:
+- 8 übernommene bei 7 Besuchen;
+- fehlende übernommene Summen;
+- abweichende übernommene Summen in der Wiederholung.
+
+Ein vierter Test prüft Summen ungleich 0 ohne übernommene Besuche.

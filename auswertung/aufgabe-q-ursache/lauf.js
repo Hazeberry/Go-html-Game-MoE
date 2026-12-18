@@ -409,8 +409,11 @@ function auswerten(archiv, lauf3, laeufe, opt) {
     const s = p0.schatten;
     if (!s || !Array.isArray(s.Ws) || s.Ws.length !== 5 || !Number.isInteger(s.N) || s.N < 1) { regel(nr, `${wer}: Schattensummen fehlen`); return null; }
     if (s.q !== p0.q) regel(nr, `${wer}: Q des Messmittels ${s.q} ist nicht das protokollierte ${p0.q}`);
-    if (!s.Ws.every(Number.isFinite) || !Number.isInteger(s.nVorher) || !Array.isArray(s.WsVorher) || !s.WsVorher.every(Number.isFinite))
-      { regel(nr, `${wer}: Schattensummen nicht endlich`); return null; }
+    if (!s.Ws.every(Number.isFinite) || !Array.isArray(s.WsVorher) || s.WsVorher.length !== 5 || !s.WsVorher.every(Number.isFinite))
+      { regel(nr, `${wer}: Schattensummen fehlen oder sind nicht endlich`); return null; }
+    /* Übernommene Besuche (Review zu #544): ganzzahlig, höchstens N; ohne übernommene Besuche sind die übernommenen Summen 0 */
+    if (!Number.isInteger(s.nVorher) || s.nVorher < 0 || s.nVorher > s.N) { regel(nr, `${wer}: ${s.nVorher} übernommene Besuche bei ${s.N} Besuchen`); return null; }
+    if (s.nVorher === 0 && s.WsVorher.some(w => w !== 0)) { regel(nr, `${wer}: übernommene Schattensummen ohne übernommene Besuche`); return null; }
     return {q: p0.q, N: s.N, nVorher: s.nVorher, Q: s.Ws.map(w => w / s.N), Ws: s.Ws, WsVorher: s.WsVorher};
   };
   const ergebnisse = [];
@@ -447,7 +450,7 @@ function auswerten(archiv, lauf3, laeufe, opt) {
     if (!b) { regel(5, `${wer} fehlt`); continue; }
     const n0 = gruende.length, sb = reproduktion(b, f, wer, 5), sa = a && !a.fehler ? (() => { const p = a.prot && a.prot.protokoll && a.prot.protokoll[0]; return p && p.schatten; })() : null;
     const pa = a && a.prot && a.prot.protokoll && a.prot.protokoll[0], pb = b.prot && b.prot.protokoll && b.prot.protokoll[0];
-    const f2 = !!sb && !!sa && !!pa && !!pb && JSON.stringify([pa.q, sa.Ws, sa.N, sa.nVorher]) === JSON.stringify([pb.q, pb.schatten.Ws, pb.schatten.N, pb.schatten.nVorher]);
+    const f2 = !!sb && !!sa && !!pa && !!pb && JSON.stringify([pa.q, sa.Ws, sa.N, sa.nVorher, sa.WsVorher]) === JSON.stringify([pb.q, pb.schatten.Ws, pb.schatten.N, pb.schatten.nVorher, pb.schatten.WsVorher]);
     const k1 = kgGleich(a && a.kg && a.kg.mit, b.kg && b.kg.mit, f), k0 = kgGleich(a && a.kg && a.kg.ohne, b.kg && b.kg.ohne, f);
     if (!f2) regel(5, `${wer}: F2 weicht ab oder fehlt`);
     if (!k1 || !k0) regel(5, `${wer}: KataGo weicht ab oder eine Bewertung fehlt (Komi 7,5 ${k1 ? 'gleich' : 'nicht gleich'}, Komi 0 ${k0 ? 'gleich' : 'nicht gleich'})`);
