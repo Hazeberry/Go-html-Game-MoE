@@ -1,0 +1,189 @@
+# Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+name: Ursache der Fehlaufgaben nach Q
+
+# Manueller Lauf aus docs/aufgabe-q-ursache-vorabfestlegung.md. Je Fall:
+#   F2  Die Partie wird auf ec417085 vom ersten Zug an mit ihrem Seed bis zur ursprünglichen Aufgabe nachgespielt; eine
+#       Werkzeug-Kopie der index.html führt für die aufgebende Farbe Schattensummen der Gegenrechnungen G0 bis G4 (§5).
+#   F1  KataGo bewertet die Aufgabestellung mit Komi 7,5 und 0, jede Bewertung in einem frischen Prozess (§4).
+# Jeder Teil wiederholt seine Fälle unter den ersten 20 nach Seed selbst, im selben Job (§7 Nr. 5).
+#
+# Modi (Start nur nach Hazeberrys Go, je Modus ein eigenes):
+#   probe   die ersten 20 Fälle in 5 Teilen zu je 4, mit Wiederholung und Zeitmessung (§9 Schritt 2)
+#   haupt   alle 622 Fälle; die Teilezahl steht vor dem Lauf als Nachtrag fest (§9, Bemessung nach der Probe)
+on:
+  workflow_dispatch:
+    inputs:
+      modus:
+        description: 'probe oder haupt'
+        type: choice
+        required: true
+        options:
+          - probe
+          - haupt
+      teile:
+        description: 'Teilezahl (Probe: 5; Hauptlauf: laut Nachtrag)'
+        type: string
+        required: true
+        default: '5'
+
+concurrency:
+  group: aufgabe-q-ursache
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  KATAGO_URL: https://github.com/lightvector/KataGo/releases/download/v1.18.1/katago-v1.18.1-eigenavx2-linux-x64.zip
+  KATAGO_ZIP_SHA: 33e79780dbe3bf6ee859e16f64952cdfc90f7210c8f71ad978ffcba85ad20d79
+  KATAGO_SHA: 05c3450274bb8008e57e3011a7c80eb6e370ea395d29ab49c400bda9473766b1
+  LIZENZ_URL: https://katagotraining.org/network_license/
+  NETZ_DATEI: 'kata1-b18c384nbt-s9996604416-d4316597426.bin.gz'
+  NETZ_URL: 'https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-b18c384nbt-s9996604416-d4316597426.bin.gz'
+  NETZ_SHA: '9d7a6afed8ff5b74894727e156f04f0cd36060a24824892008fbb6e0cba51f1d'
+
+jobs:
+  plan:
+    name: Teilung
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      teile: ${{ steps.teilung.outputs.teile }}
+    steps:
+      - name: Teilung prüfen
+        id: teilung
+        env:
+          MODUS: ${{ inputs.modus }}
+          TEILE: ${{ inputs.teile }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$TEILE" =~ ^[0-9]+$ ]]; then echo "::error::Teilezahl „$TEILE“ ist keine Zahl"; exit 1; fi
+          if [ "$MODUS" = probe ] && [ "$TEILE" != 5 ]; then echo "::error::Die Probe läuft in 5 Teilen (§9)"; exit 1; fi
+          if [ "$TEILE" -lt 1 ] || [ "$TEILE" -gt 200 ]; then echo "::error::Teilezahl $TEILE nicht in 1..200"; exit 1; fi
+          echo "teile=$(seq -s, 0 $((TEILE - 1)) | sed 's/^/[/; s/$/]/')" >> "$GITHUB_OUTPUT"
+
+  teil:
+    name: Teil ${{ matrix.teil }}
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: ${{ fromJSON(needs.plan.outputs.teile) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: KataGo, Netz und Lizenz
+        run: bash auswertung/zaehlung-katago/einrichten.sh
+
+      - name: Alte Dateien und Kopie mit Messmittel
+        run: node auswertung/aufgabe-q-ursache/lauf.js vorbereiten --aus alt --commit "$GITHUB_SHA"
+
+      - name: Fälle nachspielen und bewerten, dann wiederholen
+        env:
+          MODUS: ${{ inputs.modus }}
+          TEILE: ${{ inputs.teile }}
+          TEIL: ${{ matrix.teil }}
+        run: |
+          set -uo pipefail
+          mkdir -p stand
+          K="$RUNNER_TEMP/katago/squashfs-root/AppRun"; M="$RUNNER_TEMP/netz/$NETZ_DATEI"
+          node auswertung/aufgabe-q-ursache/lauf.js meta --alt alt --aus stand --modus "$MODUS" --teile "$TEILE" --teil "$TEIL" \
+            --katago "$K" --katago-bild "$RUNNER_TEMP/katago/katago" --modell "$M"
+          seeds=$(node auswertung/aufgabe-q-ursache/lauf.js faelle --modus "$MODUS" --teile "$TEILE" --teil "$TEIL")
+          wdh=$(node auswertung/aufgabe-q-ursache/lauf.js faelle --modus "$MODUS" --teile "$TEILE" --teil "$TEIL" --wdh)
+          start=$(date +%s)
+          for s in $seeds; do
+            node auswertung/aufgabe-q-ursache/lauf.js partie --alt alt --seed "$s" --aus stand || echo "::warning::Seed $s: Partie fehlgeschlagen"
+            node auswertung/aufgabe-q-ursache/lauf.js katago --seed "$s" --aus stand --katago "$K" --modell "$M" || echo "::warning::Seed $s: KataGo ohne vollständige Bewertung"
+          done
+          for s in $wdh; do
+            node auswertung/aufgabe-q-ursache/lauf.js partie --alt alt --seed "$s" --aus stand --wdh || echo "::warning::Seed $s: Wiederholung der Partie fehlgeschlagen"
+            node auswertung/aufgabe-q-ursache/lauf.js katago --seed "$s" --aus stand --katago "$K" --modell "$M" --wdh || echo "::warning::Seed $s: Wiederholung KataGo unvollständig"
+          done
+          echo "Teil $TEIL: $(( $(date +%s) - start )) s für $(echo $seeds | wc -w) Fälle und $(echo $wdh | wc -w) Wiederholungen" | tee "stand/zeit-$TEIL.txt"
+
+      - name: Teil sichern
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: stand-${{ matrix.teil }}
+          path: stand/
+          if-no-files-found: warn
+          retention-days: 90
+
+  ergebnis:
+    name: Bericht und Ergebnisbranch
+    needs: [plan, teil]
+    # Auch wenn ein Teil scheitert: Der Bericht nennt, was fehlt, und urteilt dann nicht (KEIN URTEIL).
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    # Nur dieser Job schreibt ins Repo, und nur auf einen neuen Branch.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: stand-*
+          path: stand
+          merge-multiple: true
+
+      - name: Bericht
+        id: bericht
+        env:
+          MODUS: ${{ inputs.modus }}
+          TEILE: ${{ inputs.teile }}
+        run: |
+          status=0
+          node auswertung/aufgabe-q-ursache/lauf.js vorbereiten --aus alt --commit "$GITHUB_SHA" || status=$?
+          node auswertung/aufgabe-q-ursache/lauf.js bericht --alt alt --roh stand --commit "$GITHUB_SHA" --modus "$MODUS" --teile "$TEILE" --aus ergebnisse || status=$?
+          mkdir -p ergebnisse
+          cat stand/zeit-*.txt > ergebnisse/zeiten.txt 2>/dev/null || true
+          tar -czf ergebnisse/rohdaten.tar.gz stand
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+
+      - name: Ergebnisbranch
+        env:
+          LAUF: ${{ github.run_number }}
+          LAUF_ID: ${{ github.run_id }}
+          MODUS: ${{ inputs.modus }}
+        run: |
+          set -euo pipefail
+          zweig="ergebnisse/aufgabe-q-ursache-${MODUS}-lauf${LAUF}"
+          ziel="docs/daten/aufgabe-q-ursache/${MODUS}-lauf${LAUF}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$zweig"
+          mkdir -p "$ziel"
+          cp -r ergebnisse/. "$ziel/"
+          git add "$ziel"
+          git commit -q -m "Ursache der Fehlaufgaben nach Q: ${MODUS}, Lauf ${LAUF}" \
+                     -m "Workflow-Lauf ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${LAUF_ID}"
+          git push origin "$zweig"
+          echo "Ergebnisse auf Branch \`$zweig\` unter \`$ziel\`" >> "$GITHUB_STEP_SUMMARY"
+          [ -f ergebnisse/bericht.md ] && cat ergebnisse/bericht.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Gültigkeit
+        env:
+          STATUS: ${{ steps.bericht.outputs.status }}
+        run: |
+          if [ "$STATUS" != 0 ]; then echo "::error::KEIN URTEIL (Bericht Exit $STATUS, Gründe in bericht.md)"; exit 1; fi

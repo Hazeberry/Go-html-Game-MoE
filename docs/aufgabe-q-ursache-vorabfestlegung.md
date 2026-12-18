@@ -321,3 +321,48 @@ Entscheidungen aus dem Review vom 18.12.2026, von Hazeberry am selben Tag bestä
 2. **Hauptwert F1:** Gewinnwahrscheinlichkeit über 0,5; `scoreLead` > 0 wird zusätzlich berichtet (§4).
 3. **Neuentscheidung mit Schalter je Term:** zunächst nicht. Darüber wird erst nach dem Ergebnis von F2 entschieden, in einer eigenen
    Festlegung.
+
+## Nachtrag 1: Umsetzung (18.12.2026)
+
+Hazeberry hat am 18.12.2026 gesagt: „Go für die Umsetzung der Ursachen-Untersuchung“. Kein Go für Probe oder Hauptlauf.
+
+**Umgesetzt:**
+- **Werkzeug:** `auswertung/aufgabe-q-ursache/` mit `lauf.js`, `vorlade.js` und `katago.cfg`.
+- **Workflow:** `.github/workflows/aufgabe-q-ursache.yml` mit den Modi `probe` (5 Teile) und `haupt` (Teilezahl als Eingabe).
+- **Tests:** `tests/aufgabe-q-ursache.js`, mit 12 Tests zu allen Punkten aus §9 Schritt 1.
+
+**Auslegungen, die das Doc nicht wörtlich festlegt:**
+1. **Ende der Partie:** Die Partie endet mit der ursprünglichen Aufgabe; nichts wird unterdrückt. Regel 2 prüft deshalb:
+   - die Zahl der Züge bis zur Aufgabe;
+   - die Aufgabe durch die erwartete Farbe;
+   - genau einen Protokolleintrag;
+   - Q bitgleich mit Lauf 3 (`ergebnis.json`, Feld `q`).
+2. **Umfang der Schattensummen:** Sie werden für alle Suchen der aufgebenden Farbe ab Zug 1 geführt, sonst nur für diese Farbe.
+3. **Test der Baumübernahme:** In kurzen Harness-Partien trifft die Übernahme das gewählte Kind selten. Der Test „mehr Besuche als
+   Simulationen“ läuft deshalb im Prozess:
+   - erste Suche mit 1 000 Simulationen;
+   - dann eine der meistbesuchten Antworten aus dem gespeicherten Baum;
+   - zweite Suche mit 2 Simulationen.
+
+   Die Gegenprobe ohne Übernahme der Schattensummen läuft als Harness-Partie in einem eigenen Prozess.
+4. **Wiederholung und Ausfälle:** Fehlt eine KataGo-Bewertung im ersten Durchgang oder in der Wiederholung, gilt das als
+   Abweichung (Regel 5). Das entspricht der Q-Untersuchung: Zwei gleiche Fehler sind keine bestandene Wiederholung. Folge: Ein
+   KataGo-Ausfall unter den ersten 20 Fällen macht den Lauf ungültig, auch unterhalb der Grenzen aus Regel 4.
+5. **Ausfallgrenzen in der Probe:** 5 % je Gruppe, abgerundet. Praktisch greift dort vorher Regel 5, weil alle 20 Fälle wiederholt
+   werden.
+6. **KataGo:**
+   - **Frist:** 20 Minuten je Bewertung; eine Überschreitung ist ein Ausfall mit Grund.
+   - **Zufallsquellen:** `searchRandSeed` ist gesetzt. Ob die Analysis-Engine ihn liest, habe ich nicht geprüft; die Bitgleichheit
+     zeigt die Wiederholung.
+   - **Protokoll:** `logToStderr = true`. Die ersten 12 Zeilen der Ausgabe stehen je Bewertung in den Rohdaten, als Nachweis des
+     Backends.
+7. **Hochrechnung:** Der Bericht der Probe rechnet aus den gemessenen Mittelwerten die Runner-Stunden des Hauptlaufs und die
+   Mindestzahl der Teile für höchstens 60 Minuten je Teil hoch. Das ist eine Annahme, kein Messwert.
+
+**Lokal geprüft, kein Messlauf:**
+- **Erzwungene Partie:** 30 Züge, 40 Simulationen, Aufgabe von Schwarz.
+  - Mit und ohne Messmittel ist der Rohdump bytegleich mit dem Original.
+  - Beide verbrauchen 2 618 301 Zufallszahlen.
+  - G0 ergibt Q an allen 16 Suchen exakt.
+- **Gegenprobe ohne Übernahme der Schattensummen:** G0 weicht um 0,071 ab.
+- **Nicht geprüft:** KataGo lief lokal nicht. Der Netz-Host ist im Container nicht erreichbar, und ein Lauf gehört in Actions.
