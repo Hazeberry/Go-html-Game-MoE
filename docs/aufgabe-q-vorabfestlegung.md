@@ -400,6 +400,12 @@ Für eine tatsächliche Verwechslung in der Probe gibt es keinen Hinweis; Partie
 - Drei Tests: vertauschte Urteile, Urteil zu einer anderen Endstellung, Urteil ohne Seed. Am Werkzeug vor der Korrektur (`b5277ee`)
   sind alle drei gültig, also rot, am korrigierten ungültig, also grün.
 - Der GNU-Go-Test prüft Seed und Hash im echten Urteil.
+- **Format der Hashes** (Review zu #541):
+  - Fehlten beide Hashes oder waren beide leer, galten sie als gleich.
+  - Jetzt muss das Endbrett jeder Partie ein SHA-256 aus 64 Hexzeichen sein, und ebenso der Hash in jedem Urteil ohne Fehler; sonst
+    gilt Regel 1.
+  - Drei Tests: beide fehlen, beide leer, kein SHA-256. Am Stand `f9d8f73` waren alle drei gültig, also rot, am korrigierten sind sie
+    ungültig, also grün.
 
 **Lauf 2** ([Workflow-Lauf 50225165821](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/50225165821), Modus `haupt`, auf
 `b5277ee`, gestartet am 18.12.2026 um 05:30 MEZ nach Hazeberrys Go) lief, bevor die Lücke bekannt war. Seine Urteile tragen keine

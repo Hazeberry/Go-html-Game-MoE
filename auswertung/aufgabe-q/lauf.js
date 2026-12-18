@@ -276,7 +276,12 @@ function auswerten(E, archiv, laeufe, opt) {
     else if (!zweiPaesse) regel(2, `${wer}: Fortsetzung endet bei Zug ${ev.length} ohne zwei Pässe und vor dem Zuglimit`);
     /* Zuordnung des Urteils zur Partie: Seed und, bei einem Urteil, der Hash der bewerteten Endstellung gleich dem Endbrett des
        Harness (Review vor Lauf 3). Ein fremdes Urteil ist ein Fehler der Daten, kein fehlendes Urteil. */
+    /* Format der Hashes: zwei fehlende oder leere Hashes wären sonst „gleich“ (Review zu #541) */
+    const istSha = h => typeof h === 'string' && /^[0-9a-f]{64}$/.test(h);
+    if (!istSha(l.roh.final_board_hash)) regel(1, `${wer}: Endbrett-Hash des Harness fehlt oder ist kein SHA-256 (${JSON.stringify(l.roh.final_board_hash)})`);
     if (l.gnu && l.gnu.seed !== f.seed) regel(1, `${wer}: Urteil von GNU Go trägt Seed ${l.gnu.seed}`);
+    else if (l.gnu && !(l.gnu.fehler && l.gnu.fehler.length) && !istSha(l.gnu.hash))
+      regel(1, `${wer}: Urteil von GNU Go ohne gültigen Hash der Endstellung (${JSON.stringify(l.gnu.hash)})`);
     else if (l.gnu && !(l.gnu.fehler && l.gnu.fehler.length) && l.gnu.hash !== l.roh.final_board_hash)
       regel(1, `${wer}: Urteil von GNU Go gehört zu einer anderen Endstellung (${String(l.gnu.hash).slice(0, 12)} statt ${String(l.roh.final_board_hash).slice(0, 12)})`);
     if (!l.gnu) ohne.push('GNU Go: kein Ergebnis');
