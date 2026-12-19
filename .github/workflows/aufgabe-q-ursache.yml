@@ -165,19 +165,24 @@ jobs:
         env:
           LAUF: ${{ github.run_number }}
           LAUF_ID: ${{ github.run_id }}
+          VERSUCH: ${{ github.run_attempt }}
           MODUS: ${{ inputs.modus }}
         run: |
           set -euo pipefail
-          zweig="ergebnisse/aufgabe-q-ursache-${MODUS}-lauf${LAUF}"
-          ziel="docs/daten/aufgabe-q-ursache/${MODUS}-lauf${LAUF}"
+          # Eine Wiederholung fehlgeschlagener Jobs behält die Laufnummer; ab dem zweiten Versuch trägt der Name den Versuch,
+          # sonst kollidiert der Push mit dem Branch des ersten Versuchs (§7, identische Wiederholung eines technischen Abbruchs).
+          name="${MODUS}-lauf${LAUF}"
+          if [ "$VERSUCH" -gt 1 ]; then name="${name}-versuch${VERSUCH}"; fi
+          zweig="ergebnisse/aufgabe-q-ursache-${name}"
+          ziel="docs/daten/aufgabe-q-ursache/${name}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$zweig"
           mkdir -p "$ziel"
           cp -r ergebnisse/. "$ziel/"
           git add "$ziel"
-          git commit -q -m "Ursache der Fehlaufgaben nach Q: ${MODUS}, Lauf ${LAUF}" \
-                     -m "Workflow-Lauf ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${LAUF_ID}"
+          git commit -q -m "Ursache der Fehlaufgaben nach Q: ${MODUS}, Lauf ${LAUF}, Versuch ${VERSUCH}" \
+                     -m "Workflow-Lauf ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${LAUF_ID}/attempts/${VERSUCH}"
           git push origin "$zweig"
           echo "Ergebnisse auf Branch \`$zweig\` unter \`$ziel\`" >> "$GITHUB_STEP_SUMMARY"
           [ -f ergebnisse/bericht.md ] && cat ergebnisse/bericht.md >> "$GITHUB_STEP_SUMMARY"
