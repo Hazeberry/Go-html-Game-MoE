@@ -463,3 +463,88 @@ akzeptiert.“ Damit gilt für den Hauptlauf:
 - **Hochrechnung im Bericht:** „mindestens 83 Teile“ war falsch. Sie verteilt die Gesamtzeit gleichmäßig und übersieht, dass ein Teil
   ganze Fälle bekommt und manche Teile zusätzlich Wiederholungen tragen. Bei 83 Teilen hätten einzelne Teile 8 Fälle und eine
   Wiederholung, rund 70 Minuten. Die Korrektur des Werkzeugs folgt getrennt; sie ändert nichts an Messung und Gültigkeit.
+
+## Nachtrag 5: Hauptlauf (19.12.2026)
+
+[Actions 50372389039](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/50372389039), `main` (`a47eeecc`), Modus `haupt`,
+125 Teile, 1 000 Besuche (Nachtrag 4). Rohdaten unter `docs/daten/aufgabe-q-ursache/haupt-lauf2/`:
+
+| Datei | SHA-256 |
+|---|---|
+| `ergebnis.json` | `ac33649df9b0f744db24acf5f6a9bd20151a6a047ba9f4ba914febb68a344fc5` |
+| `rohdaten.tar.gz` | `7fc8bc7cbba6952c86b584d6f4760df98cfde4ab772ed1c38d59ce961af84e03` |
+
+**Ablauf mit technischem Abbruch:**
+- **Versuch 1** lief ab 18.12. 20:32 MEZ und endete am 19.12. um 01:07 MEZ.
+  - Teil 4 und Teil 50 scheiterten um 21:09 MEZ beim Auschecken des Repos. GitHub antwortete dreimal mit HTTP 503, die Teile
+    rechneten nichts.
+  - Der Bericht urteilte deshalb nicht: KEIN URTEIL, 10 Fälle und eine Wiederholung fehlten.
+  - Sein Ergebnisbranch ist als `ergebnisse/aufgabe-q-ursache-haupt-lauf2-versuch1` gesichert (`25220ce2`). Hazeberry hat die
+    gleiche Commit-SHA unabhängig geprüft.
+- **Versuch 2** wiederholte nach §7 identisch nur die drei fehlgeschlagenen Jobs, also Teil 4, Teil 50 und den Bericht. Er lief am
+  19.12. von 02:12 bis 03:06 MEZ, auf demselben Commit und im selben Lauf.
+  - Der Bericht wertet die Artefakte der 123 Teile aus Versuch 1 zusammen mit den zwei Teilen aus Versuch 2 aus.
+  - Den ursprünglichen Branchnamen hat Hazeberry vorher freigemacht.
+  - Für künftige Wiederholungen trägt der Ergebnisbranch die Versuchsnummer (#548, #549).
+
+**Gültig**, nachgezählt aus `ergebnis.json` und den Rohdaten:
+- 125 von 125 Teilkennungen;
+- 622 von 622 Fällen mit allen Dateien, jeder Seed einmal, davon 91 Fehlaufgaben und 531 berechtigte;
+- 20 von 20 Wiederholungen gleich;
+- kein KataGo-Ausfall;
+- G0 überall exakt, die größte Abweichung ist 0.
+
+**Umgebung:** Die Teile liefen auf sieben CPU-Modellen, alle mit dem Abbild ubuntu24 20261129.29.1.
+
+**Zeiten:**
+- 20,8 s je Partie;
+- 226,7 s je KataGo-Bewertung;
+- rund 85 Runner-Stunden.
+
+Die Angabe „mindestens 85 Teile“ im Bericht ist die alte, falsche Hochrechnung (Nachtrag 4, korrigiert in #547).
+
+**F1, KataGo an der Aufgabestellung** (Komi 7,5, Gewinnwahrscheinlichkeit > 0,5):
+
+| | Fehlaufgaben | berechtigte |
+|---|---|---|
+| Hauptwert: vorn | 60/91 = 65,9 % [55,3 %; 75,5 %] | 24/531 = 4,5 % [2,9 %; 6,7 %] |
+| Nebenwert: `scoreLead` > 0 | 60/91 = 65,9 % | 25/531 = 4,7 % |
+| beschreibend: vorn mit Komi 0 | 42/91 = 46,2 % | 22/531 = 4,1 % |
+| `scoreLead` des Aufgebenden, Median [Quartile] | +4,6 [−9,9; +17,1] | −33,9 [−50,0; −19,6] |
+
+- **Lesart (§4):** „Überwiegend gab die Engine Stellungen auf, in denen KataGo den Aufgebenden vorn sieht“. Die untere Grenze
+  liegt bei 55,3 % und damit über 50 %. Mangels Ausfällen gilt die Lesart unter jeder Annahme.
+- **Vergleich:** Fisher p = 1,2 · 10⁻⁴⁰, also „KataGo sieht den Aufgebenden bei Fehlaufgaben häufiger vorn“.
+- **Je Farbe vorn:**
+  - Fehlaufgaben: Schwarz 14/21, Weiß 46/70.
+  - Berechtigte Aufgaben: Schwarz 6/213, Weiß 18/318.
+- **Komi:** 20 der 91 Fehlaufgaben sieht KataGo mit Komi 7,5 vorn und mit Komi 0 hinten.
+
+**F2, Gegenrechnung auf denselben Suchpfaden** (Anteil Q′ > −0,95; Fisher, α 0,0125):
+
+| Term | Fehlaufgaben | berechtigte | p | Lesart |
+|---|---|---|---|---|
+| G1 ohne Gefangenensaldo | 88/91 = 96,7 % | 516/531 = 97,2 % | 0,737 | kein Unterschied nachgewiesen |
+| G2 ohne `deathTransfer` | 30/91 = 33,0 % | 134/531 = 25,2 % | 0,124 | kein Unterschied nachgewiesen |
+| G3 Benson-Ausnahme | 13/91 = 14,3 % | 42/531 = 7,9 % | 0,069 | kein Unterschied nachgewiesen |
+| G4 ohne Rollout | 10/91 = 11,0 % | 39/531 = 7,3 % | 0,289 | kein Unterschied nachgewiesen |
+
+- **ΔQ durch G1:** im Median +0,27 bei den Fehlaufgaben und +0,26 bei den berechtigten.
+- **Übernommene Besuche:** In keinem der 622 Fälle trug das gewählte Kind übernommene Besuche (`nVorher` 0).
+
+**Was das sagt und was nicht** (§6, §8):
+- **Lage an der Aufgabestellung (gemessen):** An zwei Dritteln der Fehlaufgaben sieht KataGo den Aufgebenden vorn, im Median mit
+  4,6 Punkten. Bei den berechtigten Aufgaben ist das selten. Die Fehlaufgaben sind also überwiegend Aufgaben in Stellungen, die
+  KataGo nicht als verloren sieht. Wie in §8 bleibt das KataGos Sicht, kein Beweis.
+- **Kein Term trennt die Gruppen (gemessen):** Keiner der vier Terme wirkt bei Fehlaufgaben nachweisbar häufiger. Die erste
+  Bedingung aus §6 ist erfüllt (KataGo sieht überwiegend vorn), die zweite nicht. §6 nennt deshalb keinen Kandidaten für eine
+  Korrektur.
+- **Gefangenensaldo (gemessen, gleich häufig in beiden Gruppen):** Ohne ihn läge Q an fast jeder Aufgabestellung über der Schwelle,
+  bei 97 % der Fälle in beiden Gruppen. Er trägt die Q-Aufgabe also allgemein, trennt aber nicht. Die Unterscheidung zwischen
+  berechtigter und falscher Aufgabe leistet er nicht.
+- **Hypothese, nicht gemessen:** Eine Korrektur müsste die Q-Aufgabe von einer Lagebewertung abhängig machen, die die Gruppen trennt,
+  statt einen einzelnen Term zu ändern. Das braucht eine eigene Festlegung.
+- **Gegenrechnung ist keine neue Suche:** Wie eine Engine ohne den Term entschieden hätte, misst F2 nicht (§8). Die zurückgestellte
+  Neuentscheidung mit Schalter (§10 Nr. 3) bleibt offen.
+- **Übernommene Besuche:** Die Baumübernahme spielte an diesen 622 Entscheidungen keine Rolle. Die Schattensummen waren trotzdem
+  nötig, um das sicher zu sagen.
