@@ -548,3 +548,23 @@ Die Angabe „mindestens 85 Teile“ im Bericht ist die alte, falsche Hochrechnu
   Neuentscheidung mit Schalter (§10 Nr. 3) bleibt offen.
 - **Übernommene Besuche:** Die Baumübernahme spielte an diesen 622 Entscheidungen keine Rolle. Die Schattensummen waren trotzdem
   nötig, um das sicher zu sagen.
+
+**Nachprüfung (Review nach dem Lauf, 19.12.2026):**
+- **KataGo über verschiedene CPUs:** Die ersten 20 Fälle liefen in der Probe und im Hauptlauf, meist in anderen Jobs.
+  - Auf demselben CPU-Modell waren die Antworten bitgleich (3 von 3).
+  - Auf verschiedenen Modellen wichen sie in 11 von 17 Fällen in den letzten Stellen ab: Gewinnwahrscheinlichkeit höchstens
+    1,4 · 10⁻⁶, `scoreLead` höchstens 0,007 Punkte. Der beste Zug war gleich.
+  - Bitgleich ist KataGo also nur je Maschine. §7 verlangte das nur im selben Job und ist erfüllt.
+  - Auf das Ergebnis wirkt das nicht: Kein Fall der 622 liegt näher als 0,05 an der Schwelle 0,5 oder näher als 0,5 Punkte an
+    `scoreLead` 0.
+- **F2 über verschiedene CPUs:** Q und alle Schattensummen der 20 Fälle sind zwischen Probe und Hauptlauf bitgleich.
+- **Übernommene Besuche nur außerhalb der Serie:** Ein kurzer Fall (Seed 29600266) wurde lokal mit Protokoll aller Suchen
+  nachgespielt.
+  - In 3 von 35 Suchen der aufgebenden Farbe trug das gewählte Kind übernommene Besuche (4 bis 17).
+  - Bei keiner der fünf Suchen der Q-Serie war das so.
+  - Dass es an allen 622 Entscheidungen null ist, passt dazu. Warum die Übernahme in der Serie ausbleibt, ist offen (Hypothese:
+    Die Antwort des Gegners liegt in hoffnungslosen Stellungen selten im ausgebauten Teilbaum).
+- **Vorzeichen:** Seed 29600000 (Weiß, Fehlaufgabe) als Probe der Umrechnung.
+  - KataGo meldet für Schwarz 0,0006 und `scoreLead` −46,9, also für Weiß 0,9994 und +46,9.
+  - GNU Go wertete das Ende mit Weiß +42,5.
+  - Die Richtung stimmt.
