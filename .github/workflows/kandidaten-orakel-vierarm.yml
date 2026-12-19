@@ -431,12 +431,15 @@ jobs:
         if: env.VOLLSTAENDIG == '1'
         env:
           LAUF: ${{ github.run_number }}
+          VERSUCH: ${{ github.run_attempt }}
           LAUF_ID: ${{ github.run_id }}
           VORLAUF: ${{ inputs.fortsetzen_aus }}
         run: |
           set -euo pipefail
-          zweig="ergebnisse/kandidaten-orakel-vierarm-lauf${LAUF}"
-          ziel="docs/daten/kandidaten-orakel/vierarm-lauf${LAUF}"
+          # Ab dem zweiten Versuch (Wiederholung fehlgeschlagener Jobs) mit Versuchsnummer, sonst kollidiert der Push.
+          if [ "$VERSUCH" -gt 1 ]; then vs="-versuch${VERSUCH}"; else vs=""; fi
+          zweig="ergebnisse/kandidaten-orakel-vierarm-lauf${LAUF}${vs}"
+          ziel="docs/daten/kandidaten-orakel/vierarm-lauf${LAUF}${vs}"
           gzip -9 ergebnisse/roh/*.jsonl
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
