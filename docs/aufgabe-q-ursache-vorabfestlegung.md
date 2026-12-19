@@ -412,3 +412,54 @@ Regel 5 vergleicht in der Wiederholung auch die übernommenen Schattensummen. Dr
 - abweichende übernommene Summen in der Wiederholung.
 
 Ein vierter Test prüft Summen ungleich 0 ohne übernommene Besuche.
+
+## Nachtrag 3: Zeitprobe (18.12.2026)
+
+Hazeberry hat am 18.12.2026 „Go für Zeitprobe“ gesagt. Gelaufen ist
+[Actions 50327497437](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/50327497437) von 16:31 bis 17:42 MEZ, auf
+`main` (`a47eeecc`), im Modus `probe` mit 5 Teilen zu je 4 Fällen. Die Rohdaten liegen unter `docs/daten/aufgabe-q-ursache/probe-lauf1/`.
+
+**Gültig:**
+- Alle 20 Fälle sind reproduziert, mit Q bitgleich zu Lauf 3.
+- G0 ist exakt.
+- Die Wiederholungen sind 20 von 20 gleich, für F2 und für KataGo mit Komi 7,5 und 0.
+- Es gab keinen KataGo-Ausfall. Jede Bewertung hatte genau 1 000 Besuche (`rootInfo.visits`).
+
+**Umgebung:** Die Teile liefen auf vier CPU-Modellen (AMD EPYC 9V74, 9V45 und 7763, Intel Xeon 6975P-C), alle mit Abbild ubuntu24
+20261129.29.1. Die Wiederholung im selben Job war trotzdem überall bitgleich.
+
+**Zeiten, gemessen:**
+
+| Größe | Wert |
+|---|---|
+| Nachspielen bis zur Aufgabe | 21,7 s je Partie (Mittel über 20) |
+| KataGo, 1 000 Besuche | 221,7 s je Bewertung (Mittel über 40, ohne Wiederholungen) |
+| Teile | 2 693 bis 4 180 s, also 45 bis 70 Minuten für 4 Fälle und 4 Wiederholungen |
+
+- **Hochrechnung für den Hauptlauf (Annahme):** (622 + 20) × (21,7 s + 2 × 221,7 s), also rund **83 Runner-Stunden**.
+- **Teile:** Für höchstens 60 Minuten je Teil wären mindestens 83 Teile nötig.
+- **Vergleich mit der Annahme in §9:** Dort standen 90 s je Bewertung und rund 32 Stunden. Die gemessenen 221,7 s sind das 2,5-Fache.
+
+**Folge nach §9:** Die Hochrechnung liegt über 40 Runner-Stunden. Hazeberry entscheidet vor dem Hauptlauf über die Besuche. Eine
+Änderung steht dann als Nachtrag vor dem Hauptlauf.
+
+**Beschreibend, kein Urteil:** Die Probe hat 5 Fehlaufgaben und 15 berechtigte Aufgaben, zu wenig für eine Aussage.
+- **F1:** KataGo sieht alle 5 Fehlaufgaben vorn und keine der 15 berechtigten.
+- **F2:**
+  - G1 hebt Q in 19 von 20 Fällen über die Schwelle, in beiden Gruppen.
+  - Kein Fall hatte übernommene Besuche am gewählten Kind (`nVorher` 0 in allen 20).
+
+## Nachtrag 4: Festlegung vor dem Hauptlauf (18.12.2026, 20:32 MEZ)
+
+Hazeberry hat am 18.12.2026 gesagt: „Go für den Hauptlauf mit 1.000 KataGo-Besuchen und 125 Teiljobs. Die 83 Runner-Stunden sind
+akzeptiert.“ Damit gilt für den Hauptlauf:
+
+- **Besuche:** 1 000, unverändert gegenüber §4. Damit ist die Entscheidung aus §9 getroffen, die nötig wurde, weil die
+  Hochrechnung über 40 Runner-Stunden lag.
+- **Teile:** 125. Bei der Zuteilung `i % 125` trägt jeder Teil 4 bis 6 Einheiten, gezählt als Fälle plus Wiederholungen.
+  - Mit der Probe gerechnet sind das bis zu 6 × 465 s, also etwa 47 Minuten.
+  - Mit dem langsamsten Teil der Probe (522 s je Einheit) sind es etwa 52 Minuten, unter der Grenze von 60 Minuten.
+  - Die Rechnung ist eine Annahme, keine Messung.
+- **Hochrechnung im Bericht:** „mindestens 83 Teile“ war falsch. Sie verteilt die Gesamtzeit gleichmäßig und übersieht, dass ein Teil
+  ganze Fälle bekommt und manche Teile zusätzlich Wiederholungen tragen. Bei 83 Teilen hätten einzelne Teile 8 Fälle und eine
+  Wiederholung, rund 70 Minuten. Die Korrektur des Werkzeugs folgt getrennt; sie ändert nichts an Messung und Gültigkeit.
