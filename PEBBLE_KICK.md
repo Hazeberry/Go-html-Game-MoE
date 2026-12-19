@@ -1,0 +1,41 @@
+<!-- Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE) -->
+<!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
+# PEBBLE_KICK: Fehlerdokumentation
+
+## Ablauf und netzTopSchutz
+
+| Nr. | PR | Fehler und Auswirkung | Korrektur oder Stand |
+|---|---|---|---|
+| 1 | [#527](https://github.com/Hazeberry/Go-html-Game-MoE/pull/527) | Der Entwurf wurde gepusht, obwohl die dokumentierte Freigabe nur das Schreiben der Vorabfestlegung umfasste. | [Ablauf laut Erstfassung](https://github.com/Hazeberry/Go-html-Game-MoE/blob/1d3d5243e981937e6cbba4edd63a5582e5158e68/PEBBLE_KICK.md#L17). |
+| 2 | [#531](https://github.com/Hazeberry/Go-html-Game-MoE/pull/531), [#532](https://github.com/Hazeberry/Go-html-Game-MoE/pull/532) | Der geplante Vergleich verwendete für Arm D Seed 243. Die Referenzpartien liefen mit Seed 241. Damit hätte die Kontrolle unterschiedliche Zufallsfolgen verglichen. | Ein eigener Kontrolljob verwendet Seed 241. |
+| 3 | [#531](https://github.com/Hazeberry/Go-html-Game-MoE/pull/531), [#532](https://github.com/Hazeberry/Go-html-Game-MoE/pull/532) | Die Festlegung sah bei vier Netzfavoriten den Fall `s = 3` vor. Möglich sind höchstens zwei geschützte Verdrängungen. | Der Nachtrag korrigiert die Obergrenze. Der Test für `s = 3` verwendet sechs Favoriten. |
+| 4 | [#532](https://github.com/Hazeberry/Go-html-Game-MoE/pull/532) | Nach Aufnahme von `netzTopSchutz` stimmten die Erwartungen für `PARAMS_DEFAULT` und `params_hash` bei ausgeschaltetem Schutz nicht mehr. Die CI schlug auf `65ee1dd` fehl. | Der Harness nimmt den Schalter bei Wert 0 aus `params_hash` aus. Die Tests berücksichtigen den neuen Standardschlüssel. |
+| 5 | [#532](https://github.com/Hazeberry/Go-html-Game-MoE/pull/532), [#533](https://github.com/Hazeberry/Go-html-Game-MoE/pull/533) | Die Probe verlangte gleiche Protokolle bis zum ersten unterschiedlichen Zug. Schon ab dem ersten Schutzfall konnten die Arme unterschiedlich viele Zufallszahlen verbrauchen. Lauf 1 wurde ungültig. | Der Vergleich endet einschließlich des ersten Schutzfalls. |
+
+## Aufgabe nach Q
+
+| Nr. | PR | Fehler und Auswirkung | Korrektur oder Stand |
+|---|---|---|---|
+| 6 | [#536](https://github.com/Hazeberry/Go-html-Game-MoE/pull/536) | Die ursprüngliche Deutung gewichtete fehlendes Komi als wahrscheinliche Hauptursache. Ein Neustart an der Aufgabestellung mit dem ursprünglichen Seed hätte zudem den Zustand des Zufallsgenerators und des Suchbaums verloren. | Komi und Gefangenenterm sind konkurrierende Hypothesen. Die Reproduktion beginnt bei Zug 1 mit dem Originalseed. |
+| 7 | [#539](https://github.com/Hazeberry/Go-html-Game-MoE/pull/539) | Laut ursprünglichem Protokoll enthielten die Testdaten gemeinsam genutzte Objekte, fehlende `teileMeta`, einen doppelten Namen und negative Wahrscheinlichkeiten. Dadurch konnten sich Testfälle beeinflussen oder ungültige Eingaben verwenden. | In der [Erstfassung](https://github.com/Hazeberry/Go-html-Game-MoE/blob/1d3d5243e981937e6cbba4edd63a5582e5158e68/PEBBLE_KICK.md) als korrigiert vermerkt. |
+| 8 | [#542](https://github.com/Hazeberry/Go-html-Game-MoE/pull/542) | Die Aussage „Die Partien kippten später“ leitete aus der Zählvorschau und dem Endergebnis einen zeitlichen Verlauf ab. Die beiden Werte lassen den Zeitpunkt einer möglichen Wende offen. | Die Deutung wurde zurückgenommen. |
+| 9 | [#542](https://github.com/Hazeberry/Go-html-Game-MoE/pull/542) | Bei den 20.033 weiteren unterdrückten Aufgaben fehlte der Bezug auf beide Farben. | Der Nachtrag bezeichnet die Zahl als Summe beider Farben. |
+| 10 | [#542](https://github.com/Hazeberry/Go-html-Game-MoE/pull/542) | Die Zahl der bereits gespielten Züge wurde als Nummer des Aufgabezugs angegeben. Das verschob die Zugangaben um eins. | Bei Seed 29600000 gab Weiß nach 255 gespielten Zügen bei Zug 256 auf. Der Nachtrag erläutert die Zählweise. |
+
+## Ursachenuntersuchung zu Q-Aufgaben
+
+| Nr. | PR | Fehler und Auswirkung | Korrektur oder Stand |
+|---|---|---|---|
+| 11 | [#543](https://github.com/Hazeberry/Go-html-Game-MoE/pull/543) | `captureWeight = 0` hätte in G1 auch den Beitrag von `deathTransfer` entfernt. Der Effekt des Gefangenensaldos wäre dadurch mit G2 vermischt gewesen. | G1 setzt ausschließlich die übergebenen Gefangenenzahlen auf null. |
+| 12 | [#543](https://github.com/Hazeberry/Go-html-Game-MoE/pull/543) | Die geplante Gegenrechnung erfasste nur die letzte Suche. Im Q-Wert des gewählten Kindes können Besuche aus früheren Suchen enthalten sein. | Schattensummen werden je Knoten geführt und bei der Baumübernahme mitgeführt. |
+| 13 | [#543](https://github.com/Hazeberry/Go-html-Game-MoE/pull/543) | Für die KataGo-Wiederholung fehlten genaue Angaben zu den Prozessbedingungen und den zu vergleichenden Antwortfeldern. | Die Festlegung benennt Threads, Prozessstart, Besuchszahl, Gewinnwahrscheinlichkeit, Punktvorsprung und ersten Zug. |
+| 14 | [#543](https://github.com/Hazeberry/Go-html-Game-MoE/pull/543), [#546](https://github.com/Hazeberry/Go-html-Game-MoE/pull/546) | Die erste Aufwandsschätzung von 3 bis 4 Runner-Stunden unterschätzte die Rechenzeit. | Die Planung schätzte zunächst rund 32 Runner-Stunden für KataGo. Die Zeitprobe ergab 221,7 Sekunden je Bewertung. Daraus und aus der Nachspielzeit wurden rund 83 Runner-Stunden für den Hauptlauf hochgerechnet. |
+| 15 | [#543](https://github.com/Hazeberry/Go-html-Game-MoE/pull/543) | Die Sensitivitätsprüfung des Fisher-Tests berücksichtigte nur zwei gleichgerichtete Annahmen. Gegenläufige Zuordnungen fehlender Fälle konnten die Signifikanz ändern. | Der Test prüft jede zulässige Verteilung der Ausfälle auf beide Gruppen. |
+| 16 | [#544](https://github.com/Hazeberry/Go-html-Game-MoE/pull/544) | Der Entwurf verwendete `searchRandSeed`, obwohl KataGo 1.18.1 diese Einstellung im Analysis-Modus nicht ausliest. | Die Konfiguration verwendet `forDeterministicTesting = true`. |
+| 17 | [#544](https://github.com/Hazeberry/Go-html-Game-MoE/pull/544) | Das Werkzeug schrieb etwa `ab-7.json` und suchte beim Einlesen nach `ab.json-7`. Der Bericht meldete vorhandene Dateien als fehlend. | Schreiben und Lesen verwenden gemeinsam `datei()`. |
+| 18 | [#544](https://github.com/Hazeberry/Go-html-Game-MoE/pull/544) | Der Bericht zählte das Aufgabeereignis als gespielten Zug. Bei Seed 7 verwarf er 31 Ereignisse für 30 gespielte Halbzüge. | Die Reproduktionsprüfung vergleicht die Zugfolge und prüft das abschließende Aufgabeereignis gesondert. |
+| 19 | [#544](https://github.com/Hazeberry/Go-html-Game-MoE/pull/544) | Die Wiederholungsprüfung akzeptierte unter anderem zwei übereinstimmende KataGo-Antworten mit nur einem Besuch und fehlendem besten Zug. | Beide Antworten werden vor dem Vergleich auf Stellung, Zugrecht, mindestens 1.000 Besuche und vollständige Antwortfelder geprüft. |
+| 20 | [#544](https://github.com/Hazeberry/Go-html-Game-MoE/pull/544) | Der Bericht akzeptierte acht übernommene bei sieben gesamten Besuchen, leere Schattensummen und Abweichungen der übernommenen Summen in der Wiederholung. | Die Prüfung begrenzt die Besuchszahl, verlangt fünf endliche Summen, prüft den Nullfall und vergleicht die übernommenen Summen beider Durchgänge. |
+| 21 | [#544](https://github.com/Hazeberry/Go-html-Game-MoE/pull/544) | Die Berichtstests bauten ihre Eingaben direkt im Speicher auf. Dadurch blieben die Übergabefehler aus Nr. 17 und 18 trotz grüner CI unentdeckt. | Ein Durchlauftest mit Seed 29600266 führt vom historischen Harness über die geschriebenen Dateien und eine KataGo-Attrappe bis zum Bericht. |
+| 22 | [#547](https://github.com/Hazeberry/Go-html-Game-MoE/pull/547) | Die Hochrechnung verteilte die Gesamtzeit gleichmäßig auf 83 Teile. Teil 0 hätte mit acht Hauptfällen und einer Wiederholung rund 70 Minuten gebraucht. | Der Änderungsvorschlag berechnet die größte Belegung je Teil. Mit den Mittelwerten der Probe reichen rechnerisch 104 Teile für das 60-Minuten-Ziel. |
+| 23 | [#548](https://github.com/Hazeberry/Go-html-Game-MoE/pull/548), [#549](https://github.com/Hazeberry/Go-html-Game-MoE/pull/549) | Der Ergebnisbranch enthielt nur die Laufnummer. Bei einer Wiederholung bleibt diese gleich. Ein neuer Berichtscommit hätte beim Push mit dem gesicherten ersten Versuch kollidieren können. | Die Änderungsvorschläge ergänzen ab Versuch 2 die Versuchsnummer im Branchnamen und im Datenordner. |
