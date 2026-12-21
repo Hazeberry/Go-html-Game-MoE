@@ -250,6 +250,12 @@ test('Teilung: Probe 5 × 4; Hauptlauf ohne Lücke und Doppel; Wiederholungen ge
     pruefeGleich(Array.from({length: T}, (_, t) => U.wdhTeil(faelle, 'haupt', T, t)).flat().map(f => f.seed).sort().join(), erste, `${T} Teile: Wiederholungen die ersten 20`);
   }
   pruefe(U.pruefeTeile('probe', 4) && U.pruefeTeile('haupt', 0) && U.pruefeTeile('haupt', 201) && !U.pruefeTeile('haupt', 40), 'Teilezahl geprüft');
+  /* Hochrechnung der Teilezahl (Nachtrag 4): ganze Fälle und Wiederholungen je Teil, nicht die gleichmäßig verteilte Gesamtzeit */
+  const ms = 21733 + 2 * 221720, h = U.teileFuer(faelle, ms, 3.6e6);
+  const last = T => Math.max(...Array.from({length: T}, (_, t) => U.faelleTeil(faelle, 'haupt', T, t).length + U.wdhTeil(faelle, 'haupt', T, t).length));
+  pruefe(h.teileFuer60Min === 104 && h.einheitenMax === 7 && last(104) * ms <= 3.6e6 && last(103) * ms > 3.6e6,
+    `Probezeiten: kleinste Teilezahl ${h.teileFuer60Min} (${h.einheitenMax} Einheiten); mit 103 Teilen ${last(103)} Einheiten`);
+  pruefe(Math.ceil(642 * ms / 3.6e6) === 83 && last(83) * ms > 3.6e6, `die alte Rechnung (83 Teile) überschreitet 60 Minuten: ${last(83)} Einheiten`);
 });
 
 /* ───── 9. Bericht an Attrappen ───── */

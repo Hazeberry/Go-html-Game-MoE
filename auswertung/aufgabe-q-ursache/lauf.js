@@ -501,12 +501,26 @@ function auswerten(archiv, lauf3, laeufe, opt) {
   if (zeit.partieMs !== null && zeit.katagoMs !== null) {
     const fallMs = zeit.partieMs + 2 * zeit.katagoMs, gesamtMs = (N_FAELLE + WIEDERHOLUNGEN) * fallMs;
     zeit.hauptRunnerStunden = gesamtMs / 3.6e6;
-    zeit.teileFuer60Min = Math.ceil(gesamtMs / 3.6e6);
+    Object.assign(zeit, teileFuer(faelleAlle, fallMs, 3.6e6));
   }
   return {modus, teile, gueltig: gruende.length === 0, gruende: [...new Set(gruende)], commit: opt.commit, stand: STAND, meta: opt.meta,
           sha: {archiv: archiv.sha.archiv, lauf3: lauf3.sha}, faelle: faelle.length, grenzen,
           ausfaelle: ergebnisse.filter(e => e.ausfall).map(e => ({seed: e.seed, gruppe: e.gruppe, gruende: e.ausfall})),
           f1, f2, wiederholung: wdh, umgebungen, zeit, ergebnisse};
+}
+
+/* Kleinste Teilezahl für den Hauptlauf, bei der kein Teil länger als grenzeMs braucht (Annahme: jede Einheit, Fall oder Wiederholung,
+   dauert fallMs). Ganze Fälle je Teil und die Wiederholungen der ersten 20 zählen mit; die gleichmäßige Verteilung der Gesamtzeit
+   (Math.ceil(gesamt / grenze)) unterschätzt das (Nachtrag 4). */
+function teileFuer(faelle, fallMs, grenzeMs) {
+  if (!(fallMs > 0)) return {teileFuer60Min: null, einheitenMax: null};
+  for (let T = 1; T <= MAX_TEILE; T++) {
+    const n = new Array(T).fill(0);
+    faelle.forEach((_, i) => { n[i % T] += i < WIEDERHOLUNGEN ? 2 : 1; });
+    const mx = Math.max(...n);
+    if (mx * fallMs <= grenzeMs) return {teileFuer60Min: T, einheitenMax: mx};
+  }
+  return {teileFuer60Min: null, einheitenMax: null};
 }
 
 /* ── Bericht ────────────────────────────────────────────────────────────── */
@@ -551,12 +565,12 @@ function bericht(a) {
   const um = Object.entries(a.umgebungen), cpus = [...new Set(um.map(([, u]) => u.cpu))], bilder = [...new Set(um.map(([, u]) => `${u.imageOS} ${u.imageVersion}`))];
   L.push(`CPU-Modelle: ${cpus.join(' · ') || '–'}. Runner-Abbilder: ${bilder.join(' · ') || '–'}.` + (cpus.length > 1 || bilder.length > 1 ? ' Die Teile liefen nicht alle auf derselben Umgebung (berichtet, kein Ungültigkeitsgrund).' : ''));
   if (a.zeit.partieMs !== null) L.push(`Zeit: Nachspielen im Mittel ${zahl(a.zeit.partieMs / 1000, 1)} s je Partie (${a.zeit.partien}), KataGo ${zahl(a.zeit.katagoMs / 1000, 1)} s je Bewertung (${a.zeit.bewertungen}).`
-    + (a.zeit.hauptRunnerStunden !== undefined ? ` Hochrechnung für den Hauptlauf (Annahme): ${zahl(a.zeit.hauptRunnerStunden, 1)} Runner-Stunden, mindestens ${a.zeit.teileFuer60Min} Teile für höchstens 60 Minuten je Teil.` : ''));
+    + (a.zeit.hauptRunnerStunden !== undefined ? ` Hochrechnung für den Hauptlauf (Annahme): ${zahl(a.zeit.hauptRunnerStunden, 1)} Runner-Stunden, mindestens ${a.zeit.teileFuer60Min} Teile für höchstens 60 Minuten je Teil (bis zu ${a.zeit.einheitenMax} Einheiten aus Fällen und Wiederholungen je Teil).` : ''));
   return L.join('\n') + '\n';
 }
 
 module.exports = {STELLEN, HILFE, kopie, datei, partie, katago, zaehle, vorbereiten, liesCfg, pruefeKatagoCfg, liesLauf3, faelleTeil, wdhTeil, pruefeTeile, katagoAnfrage, katagoBewerten,
-                  kgWert, fisher, vergleich, quantil, lesartF1, lesartTerm, auswerten, bericht, ladeFall, zuGtp,
+                  kgWert, fisher, vergleich, teileFuer, quantil, lesartF1, lesartTerm, auswerten, bericht, ladeFall, zuGtp,
                   STAND, SHA_LAUF3, COMMIT_LAUF3, KATAGO_SHA, NETZ_SHA, KATAGO_CFG, N_FAELLE, N_FEHL, N_BER, WIEDERHOLUNGEN, PROBE, PROBE_TEILE, BESUCHE, GRENZEN_HAUPT, TOL_G0};
 
 if (require.main === module) {
