@@ -26,8 +26,17 @@ Trainings, sie ist kein Versuch, den man ein- und ausschalten sollte.
 - `_trained` wird nur im Hauptskript gelesen: Puffer-Push in `applyAIResult` (Z. 6161), `showFinalScore` (Z. 6126), der
   Aufgabe-Pfad (Z. 6195) und die Protokollzeile nach Undo (Z. 5914). `shared-go-logic` und `worker-ai` lesen es nicht, und
   `getAIMove` erreicht weder `reset()` noch `trainGame()`.
-- Kein Node-Werkzeug ruft `reset()`, `trainGame()` oder liest `_trained`. Geprüft mit `grep` über `auswertung/*.js` und
-  `gtp-ki.js`, ohne Treffer. Ein Messlauf oder ein Engine-Vergleich wäre deshalb blind wie bei NET-1 §8 und entfällt.
+- **Drei Node-Werkzeuge rufen `trainGame()`:** `ab-harness.js` Z. 1508 (nur mit `--net-train`),
+  `auswertung/diagnose/prior-seeds.js` Z. 111 und `auswertung/diagnose/prior-reproduktion.js` Z. 101. Über den Divergenzpfad
+  erreichen sie auch `reset()`. **Berichtigt nach Review am 22.12.2026:** Zuerst stand hier, kein Node-Werkzeug rufe
+  `trainGame()`. Das war falsch; mein `grep` lief nur über `auswertung/*.js` und `gtp-ki.js`, nicht rekursiv und nicht über
+  `ab-harness.js`.
+- **Für diese Werkzeuge ändert sich trotzdem nichts.** Der einzige Unterschied nach `reset()` ist der Wert von `_trained`.
+  Gewichte, Zähler, Puffer, `_healthy`, `_divergences` und `save()` laufen wie bisher. `_trained` liest außerhalb der Tests nur
+  das Hauptskript von `index.html` (Stellen oben). Geprüft mit `grep -rn _trained` über alle `.js`- und `.html`-Dateien. Weitere
+  Treffer gibt es nur in `vergleich/pwa-index.html`, einer eingefrorenen Vergleichskopie, die die Korrektur nicht berührt. Kein
+  Werkzeug und kein Engine-Block liest den Wert. Ein Messlauf oder ein Engine-Vergleich wäre deshalb blind wie bei NET-1 §8 und
+  entfällt.
 - Bei `netMaxBlend` 0 (Standard) wirkt das PolicyNet ohnehin nicht auf die Zugwahl (`docs/korrektur-h1-vorabfestlegung.md` §2).
 
 ## 2. Befund
@@ -47,6 +56,10 @@ else { this.reset(); }
 2. **Bei der dritten Divergenz in Folge**, auch wenn ein Stand gespeichert ist.
 
 Hinzu kommt der Dashboard-Knopf „🗑 Netz zurücksetzen“ (Z. 8194), der ebenfalls `reset()` ruft.
+
+**Die Meldung nach Undo passt im Divergenzfall nicht.** Nach jedem Undo einer abgeschlossenen Partie schreibt `undo`
+„! Partie ist bereits gelernt — die Fortsetzung geht nicht ins Training.“ (Z. 5915). Nach einer Divergenz wurde die Partie
+aber verworfen, nicht gelernt. Dasselbe gilt, wenn der Puffer leer war (T-F2). Hinweis aus dem Review vom 22.12.2026.
 
 **Folge:** Wer danach zurücknimmt und weiterspielt, dessen Fortsetzung wird beim nächsten Spielende gesammelt und gelernt.
 Auch die Protokollzeile „Partie ist bereits gelernt“ nach einem Undo (Z. 5914) fehlt dann. Beides verletzt TRAIN-1,
@@ -71,6 +84,9 @@ Variante a: „Das erste abgeschlossene Ergebnis gilt dauerhaft“ (`docs/korrek
 **Entschieden von Hazeberry am 22.12.2026: Variante (a)**, „reset() lässt _trained unverändert“. Der Prototyp in §6 und die
 Tests in §4 setzen sie um.
 
+**Die Meldung nach Undo wird neutral:** „! Die Fortsetzung dieser Partie geht nicht ins Training.“ Sie stimmt in allen drei
+Fällen: gelernt, verworfen nach Divergenz, nichts zu lernen. Die Stelle liegt im Hauptskript, nicht in einem Engine-Block.
+
 **`_gameBuffer` bleibt in `reset()` geleert.** Die Einträge tragen verdeckte Aktivierungen des alten Netzes und passen nicht zu
 neuen Gewichten. Nach Spielende ist der Puffer ohnehin leer.
 
@@ -90,7 +106,7 @@ In `tests/browser-ui.js` bei den TRAIN-1-Tests:
 
 - **T-B1-4, im Browser, von Anfang bis Ende:** Spiel mit zwei echten KI-Zügen wie in `t1BisUndo`. Vor dem Spielende wird
   `go_pnet` entfernt und `W1[0] = NaN` gesetzt, das ist Fall 1. Zwei Pässe beenden das Spiel. Nach Undo und einem weiteren
-  KI-Zug bleibt der Puffer leer und die Protokollzeile „bereits gelernt“ steht da. Nach einem zweiten Spielende wurde
+  KI-Zug bleibt der Puffer leer und die Protokollzeile „Die Fortsetzung dieser Partie geht nicht ins Training“ steht da. Nach einem zweiten Spielende wurde
   `trainGame` genau einmal aufgerufen.
 
 **Ein bestehender Test, der durch die Korrektur rot würde:** `tests/browser-undo-aufgabe.js` „Engine-Blöcke unverändert
@@ -99,25 +115,51 @@ Undo-Korrektur. Er soll zeigen, dass die Undo-Korrektur die Engine nicht berühr
 Undo-Korrektur weiterhin nichts geändert hat. Er vergleicht künftig den Merge der Undo-Korrektur (`8341d48a`, #538) mit
 `6ac7fd01`. Damit behält er seine Aussage und hängt nicht mehr von späteren Änderungen ab.
 
-`tests/README.md` bekommt die neuen Tests in den Zeilen zu `nan-guards.js` und `browser-ui.js`.
+**Meldung:** `t1Zeilen` und die drei Prüfungen auf `/bereits gelernt/` in `tests/browser-ui.js` (Z. 1291, 1375, 1379, 1406)
+prüfen künftig auf den neuen Wortlaut. `docs/korrektur-train1-vorabfestlegung.md` Z. 77 zeigt den alten Wortlaut als Stand
+von damals und bleibt unverändert.
+
+**Prüflücke in der CI (Hinweis aus dem Review):** Der Blockvergleich in `tests/browser-undo-aufgabe.js` ist in der CI noch nie
+gelaufen. Der Browser-Job checkt flach aus, ohne `fetch-depth: 0`. `engineOderSkip` findet das Git-Objekt von `6ac7fd01`
+nicht, und der Test wird übersprungen. Belegt im Browser-Job von #554 auf `681fa4eb`: „übersprungen: Engine-Datei von
+6ac7fd010a42 nicht verfügbar (Git-Objekt fehlt, flacher Klon)“, als Warnung „1 Tests nicht geprüft“. Die Umstellung auf
+`8341d48a` allein ändert daran nichts. Deshalb:
+
+- Der Vergleich zieht aus `tests/browser-undo-aufgabe.js` in eine **neue Node-Testdatei `tests/engine-bloecke.js`**. Sie braucht
+  keinen Browser, nur Git. Im Node-Job gibt es volle Historie (`fetch-depth: 0`), und `REQUIRE_GIT_ENGINE=1` macht ein fehlendes
+  Objekt dort zum Fehlschlag statt zum Überspringen.
+- Sie prüft Paare fester Commits, jeweils mit den drei Blöcken über `auswertung/netz-zugkontext/meta.js`. Erstes Paar:
+  Undo-Korrektur, `6ac7fd01` gegen `8341d48a`, alle drei Blöcke gleich.
+- Eingetragen in `ALLE` in `tests/run.js` und in die Tabelle in `tests/README.md`. Der Workflow nennt keine Datei
+  (`tests/testlauf.js`).
+- Die Warnung „1 Tests nicht geprüft“ im Browser-Job verschwindet damit.
+
+`tests/README.md` bekommt die neuen Tests in den Zeilen zu `nan-guards.js`, `browser-ui.js` und `engine-bloecke.js`.
 
 ## 5. Abnahme
 
 - **Gegenprobe:** `node tests/nan-guards.js <index.html von b03ac6e2>` muss T-B1-1, T-B1-2 und T-B1-3 rot zeigen, am neuen Stand
   grün. Der Browser-Test wird am alten Stand einmal lokal gegengeprüft, er muss dort rot sein.
 - Prüfsummen wie §1: `shared-go-logic` und `worker-ai` gleich, `policy-net` gleich dem Wert aus §6.
+- `tests/engine-bloecke.js` läuft im Node-Job und wird nicht übersprungen. Das zeigt das Log mit „bestanden“ statt „übersprungen“.
 - CI grün in allen vier Jobs.
 - Gültig oder ungültig: Ist eine Gegenprobe nicht rot oder eine Prüfsumme anders, ist die Abnahme ungültig. Dann gibt es keinen
   Merge, sondern einen Bericht mit dem Grund.
 
 ## 6. Prototyp (lokal, nicht eingecheckt)
 
-Einzige Änderung in `reset()`, Z. 7690: `this._gameBuffer=[]; this._trained=false;` wird zu `this._gameBuffer=[];`, dazu ein
-Kommentar mit dem Grund. Am Prototyp:
+Zwei Änderungen:
+
+- In `reset()`, Z. 7690, wird `this._gameBuffer=[]; this._trained=false;` zu `this._gameBuffer=[];`, dazu ein Kommentar mit dem
+  Grund.
+- In `undo`, Z. 5915, bekommt die Meldung den neuen Wortlaut aus §3.
+
+Am Prototyp:
 
 - Fall 1: `_trained` true, `gamesPlayed` 0.
 - Fall 2: true / true / true, `gamesPlayed` 4 / 4 / 0.
-- Prüfsummen wie §1, `index.html` neu `a193f76e377ca966e7f4ac7c64e409397879f90009b6e9469118800373205636`.
+- Prüfsummen wie §1, `index.html` neu `cdb00d7082b84f9d47bf2d05c9cd6faf1002d7faaf1b015bff7b01a953eddf80`. Die Meldung ändert
+  `policy-net` nicht.
 
 Der Kommentar gehört zum Block. Eine andere Formulierung in der Umsetzung ändert die Prüfsumme von `policy-net`. Dann wird
 §6 im Umsetzungs-PR berichtigt, mit dem neuen Wert.
