@@ -99,6 +99,11 @@ test('Workflow: keine einzelne Testdatei, je Job der Runner mit dem richtigen Sc
   pruefe(/node tests\/run\.js --nur-gnugo\b/.test(job('gnugo')), 'gnugo: --nur-gnugo');
   pruefe(/node tests\/run\.js --nur-browser\b/.test(job('browser')), 'browser: --nur-browser');
   pruefe(/REQUIRE_GNUGO: '1'/.test(job('gnugo')), 'gnugo: REQUIRE_GNUGO');
+  /* Beide Jobs prüfen gegen alte Commits; im flachen Klon ohne die Variable überspringen die Tests nur. */
+  for (const j of ['node', 'gnugo']) {
+    pruefe(/fetch-depth: 0\b/.test(job(j)), `${j}: volle Historie`);
+    pruefe(/REQUIRE_GIT_ENGINE: '1'/.test(job(j)), `${j}: REQUIRE_GIT_ENGINE`);
+  }
   pruefe(/REQUIRE_BROWSER: '1'/.test(job('browser')), 'browser: REQUIRE_BROWSER');
   pruefe(/apt-get install[^\n]*gnugo/.test(job('gnugo')), 'gnugo: GNU Go wird installiert');
   pruefe(!/gnugo/i.test(job('node').replace(/--ohne-gnugo/g, '')), 'node: kein GNU Go');

@@ -1,0 +1,128 @@
+# Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+name: Endspiel-Nachbewertung
+run-name: "Endspiel-Nachbewertung (${{ inputs.modus }})"
+
+# Offline-Prüfung aus docs/endspiel-nachbewertung-vorabfestlegung.md: Ordnet eine Nachbewertung der 16 Wurzelkinder (Kandidatenzug, Antwort mit dem höchsten
+# Startgewicht ohne Suche, Flächenstand) die Kandidaten so um, dass GNU Gos Zug öfter aufsteigt als absteigt? Keine Partie, keine Änderung am Spiel.
+#   zeitprobe: 20 Stellungen des Entwicklungsteils, Zeiten und Hochrechnung (§9 Schritt 2). Start nur nach Hazeberrys Go.
+#   pruefsatz: die 80 Prüfpartien (2 400 Stellungen) in 16 Paketen, danach Wiederholung von 20 Stellungen in eigenem Prozess und Bericht (§9 Schritt 3).
+#              Start nur nach Hazeberrys Go; der Prüfsatz wird genau einmal ausgewertet.
+# Messstand ist der Commit 8555d646… (index.html per git show), nicht der Stand des Laufs.
+on:
+  workflow_dispatch:
+    inputs:
+      modus:
+        description: 'zeitprobe oder pruefsatz'
+        type: choice
+        options: [zeitprobe, pruefsatz]
+        required: true
+
+concurrency:
+  group: endspiel-nachbewertung-${{ inputs.modus }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  MESSSTAND: 8555d646bfd98243e03d07f4ba0692199dbce328
+
+jobs:
+  zeitprobe:
+    if: github.ref == 'refs/heads/main' && inputs.modus == 'zeitprobe'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Zeitprobe an 20 Stellungen des Entwicklungsteils
+        run: |
+          set -euo pipefail
+          mkdir -p probe
+          git show "$MESSSTAND:index.html" > probe/messstand.html
+          { echo "Node: $(node -v)"; echo "Kerne: $(nproc)"; echo "CPU: $(awk -F': ' '/model name/{print $2; exit}' /proc/cpuinfo)"; } | tee probe/runner.txt
+          status=0
+          node auswertung/endspiel-nachbewertung/lauf.js lauf --html probe/messstand.html --commit "$MESSSTAND" --teil probe --aus probe/probe.jsonl || status=$?
+          node auswertung/endspiel-nachbewertung/lauf.js zeit --roh probe/probe.jsonl --aus probe | tee -a "$GITHUB_STEP_SUMMARY" || true
+          exit "$status"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: endspiel-nachbewertung-zeitprobe
+          path: probe/
+          if-no-files-found: warn
+
+  pakete:
+    if: github.ref == 'refs/heads/main' && inputs.modus == 'pruefsatz'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        archiv: [leeres-brett-g-D, muster-ohne-vorgabe-g-D, muster-ohne-vorgabe-f-D, fuego-siege-D]
+        paket: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Paket ${{ matrix.paket }} von ${{ matrix.archiv }} (je 5 der 20 Prüfpartien)
+        run: |
+          set -euo pipefail
+          mkdir -p roh
+          git show "$MESSSTAND:index.html" > messstand.html
+          von=$(( ${{ matrix.paket }} * 5 ))
+          node auswertung/endspiel-nachbewertung/lauf.js lauf --html messstand.html --commit "$MESSSTAND" --teil pruefsatz --archiv "${{ matrix.archiv }}" \
+            --von "$von" --bis $(( von + 5 )) --aus "roh/pruefsatz-${{ matrix.archiv }}-${{ matrix.paket }}.jsonl"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pruefsatz-${{ matrix.archiv }}-${{ matrix.paket }}
+          path: roh/
+          if-no-files-found: warn
+
+  bericht:
+    if: always() && github.ref == 'refs/heads/main' && inputs.modus == 'pruefsatz'
+    needs: pakete
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: pruefsatz-*
+          path: roh
+          merge-multiple: true
+      - name: Wiederholung von 20 Stellungen in eigenem Prozess, dann Bericht
+        run: |
+          set -euo pipefail
+          mkdir -p bericht
+          git show "$MESSSTAND:index.html" > messstand.html
+          node auswertung/endspiel-nachbewertung/lauf.js wiederhole --html messstand.html --commit "$MESSSTAND" --roh roh --aus bericht/wiederholung.jsonl
+          status=0
+          node auswertung/endspiel-nachbewertung/lauf.js bericht --html messstand.html --commit "$MESSSTAND" --roh roh --wiederholung bericht/wiederholung.jsonl --aus bericht || status=$?
+          cat bericht/bericht.md >> "$GITHUB_STEP_SUMMARY" || true
+          exit "$status"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: endspiel-nachbewertung-bericht
+          path: |
+            bericht/
+            roh/
+          if-no-files-found: warn

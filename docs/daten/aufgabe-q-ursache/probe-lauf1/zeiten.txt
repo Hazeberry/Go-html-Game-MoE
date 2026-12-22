@@ -1,0 +1,5 @@
+Teil 0: 3662 s für 4 Fälle und 4 Wiederholungen
+Teil 1: 4180 s für 4 Fälle und 4 Wiederholungen
+Teil 2: 2693 s für 4 Fälle und 4 Wiederholungen
+Teil 3: 4159 s für 4 Fälle und 4 Wiederholungen
+Teil 4: 3712 s für 4 Fälle und 4 Wiederholungen

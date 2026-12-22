@@ -84,8 +84,12 @@
         Spielende nicht ab.
     44. T-N4: dasselbe im Aufgabe-Pfad.
 
+   Befund B-3 (docs/bughunt-20261219.md, T-B3-1/T-B3-2): Favicon als data:-Adresse,
+   keine Anfrage an /favicon.ico.
+
    Aufruf:  node tests/browser-ui.js [pfad/zur/index.html] */
 'use strict';
+const fs = require('fs'), os = require('os'), path = require('path');
 const {test, pruefe, pruefeGleich, laufeTests, STANDARD_HTML} = require('./rahmen');
 const {ladePlaywright, sucheChromium, starteServer} = require('./browser-rahmen');
 
@@ -116,6 +120,15 @@ async function seite(init, initArg, kontext) {
   if (init) await s.addInitScript(init, initArg);
   await s.goto(`http://127.0.0.1:${port}/spiel.html`, {waitUntil: 'load'});
   await s.waitForFunction(() => typeof state !== 'undefined' && typeof placeStone === 'function');
+  /* Eigene Stellung mit stimmiger Geschichte (Korrektur B-2, docs/korrektur-b2-vorabfestlegung.md §4): Brett, Hash,
+     Hash- und Brettliste und die Stellungsgeschichte, die Superko und KI tatsächlich lesen. */
+  await s.evaluate(() => {
+    globalThis.testStellungSetzen = b => {
+      state.board = b; state.currentHash = computeZobrist(b);
+      state.hashListe = [state.currentHash]; state.brettListe = [cloneBoard(b)];
+      state.stellungen = Stellungsgeschichte.aus(state.hashListe, state.brettListe);
+    };
+  });
   return {s, ctx, fehler};
 }
 
@@ -124,19 +137,28 @@ test('Undo nach 60 Zügen: die Superko-Prüfung kennt alle Stellungen', async ()
   const {s, ctx, fehler} = await seite();
   const r = await s.evaluate(() => {
     state.aiEnabled = false;
-    let h1 = null, n = 0;
+    /* Alle Stellungen unabhängig sichern: bretter[k] ist die Stellung nach Zug k, bretter[0] das leere Brett */
+    const bretter = [cloneBoard(state.board)];
+    let letzter = null, n = 0;
     for (let y = 0; y < 19 && n < 60; y += 2) for (let x = 0; x < 19 && n < 60; x += 2) {
       if (!placeStone(x, y).ok) return {fehler: `Zug ${n} abgelehnt`};
-      n++; if (n === 1) h1 = state.currentHash;
+      n++; bretter.push(cloneBoard(state.board)); letzter = {x, y};
     }
     undo();
-    return {groesse: state.boardHistory.size, ersteBekannt: state.boardHistory.has(h1), zuege: state.moveCount};
+    const g = state.stellungen;
+    return {groesse: g.size, unbekannt: bretter.slice(0, 60).map((b, k) => g.enthaelt(b) ? -1 : k).filter(k => k >= 0),
+            zurueckBekannt: g.enthaelt(bretter[60]), bretter: state.brettListe.length, hashes: state.hashListe.length,
+            zuege: state.moveCount, wiederSetzbar: placeStone(letzter.x, letzter.y).ok};
   });
   await ctx.close();
   pruefe(!r.fehler, r.fehler || '');
   pruefeGleich(r.zuege, 59, 'ein Zug zurückgenommen');
-  pruefe(r.ersteBekannt, 'die Stellung nach Zug 1 ist noch bekannt');
-  pruefeGleich(r.groesse, 60, 'leeres Brett + 59 Stellungen');
+  pruefeGleich(r.groesse, 60, 'state.stellungen: leeres Brett + 59 Stellungen');
+  pruefeGleich(JSON.stringify(r.unbekannt), '[]', 'jede der 60 Stellungen (leeres Brett bis Zug 59) einzeln bekannt, per Brettvergleich');
+  pruefe(!r.zurueckBekannt, 'die zurückgenommene Stellung nach Zug 60 ist nicht mehr bekannt');
+  pruefeGleich(r.bretter, r.hashes, 'Brett- und Hash-Liste gleich lang');
+  pruefeGleich(r.bretter, 60, 'je 60 Einträge');
+  pruefe(r.wiederSetzbar, 'der zurückgenommene Zug ist wieder erlaubt (kein falsches Superko)');
   pruefeGleich(fehler.length, 0, `keine Seitenfehler ${fehler[0] || ''}`);
 });
 
@@ -625,7 +647,9 @@ test('T-L1: nach dem Verkleinern hat das Brett die Soll-Größe, die Seite scrol
   const {s, ctx, fehler} = await seite(null, undefined, GROSS);
   const vorher = await s.evaluate(() => document.getElementById('board').width);
   await s.setViewportSize(KLEIN);
-  await s.waitForTimeout(400);
+  /* Wie T-L2: auf die Soll-Größe warten statt fest 400 ms (docs/bughunt-20261219.md A-1), höchstens 10 s; die Prüfung unten
+     bleibt, ein Brett, das sich nicht anpasst, fällt weiter durch. */
+  await s.waitForFunction(() => document.getElementById('board').width === computeLayout().S, null, {timeout: 10000}).catch(() => {});
   const r = await s.evaluate(() => ({breite: document.getElementById('board').width, soll: computeLayout().S,
     scroll: document.documentElement.scrollWidth, fenster: innerWidth}));
   await ctx.close();
@@ -640,7 +664,11 @@ test('T-L2: nach dem Verkleinern bleiben Stein und Zählvorschau, Klicks treffen
   const {s, ctx, fehler} = await seite(null, undefined, GROSS);
   await s.evaluate(() => { placeStone(3, 3); drawStateToCache(); render(); vorschauOeffnen(); });
   await s.setViewportSize(KLEIN);
-  await s.waitForTimeout(400);
+  /* Nicht fest warten: Das Spiel zeichnet 150 ms nach dem letzten resize neu, auf einem ausgelasteten Runner auch später; nach
+     400 ms las der Test dort noch die alte Lage (Holzfarbe, docs/bughunt-20261219.md A-1). Gewartet wird, bis das Canvas die
+     Soll-Größe hat, höchstens 10 s; danach prüft der Test wie bisher und meldet einen echten Fehler als Fehler. */
+  const angepasst = await s.waitForFunction(() => document.getElementById('board').width === computeLayout().S, null, {timeout: 10000})
+    .then(() => true, () => false);
   /* Pixel an der SOLL-Lage nach computeLayout(), nicht nach der gespeicherten
      Variable layout: die bliebe am alten Code die alte Lage (§6). */
   const pixel = await s.evaluate(() => {
@@ -657,6 +685,7 @@ test('T-L2: nach dem Verkleinern bleiben Stein und Zählvorschau, Klicks treffen
   await s.waitForTimeout(100);
   const klick = await s.evaluate(() => state.board[idx(15, 15)]);
   await ctx.close();
+  pruefe(angepasst, 'Brett hat nach dem Verkleinern die Soll-Größe (höchstens 10 s)');
   pruefe(Math.max(...pixel) < 80, `schwarzer Stein an der neuen Lage (RGB ${pixel.join('/')})`);
   pruefe(vorschau, 'Zählvorschau bleibt offen');
   pruefeGleich(klick, 2, 'Klick setzt auf 15/15 (Weiß am Zug)');
@@ -728,8 +757,7 @@ test('T-R3: ohne legalen Zug passt die KI nach dem Fehler', async () => {
     const b = createBoard();
     for (let i = 0; i < BOARD_SIZE; i++) b[i] = 1;
     b[idx(0, 0)] = 0; b[idx(2, 0)] = 0;
-    state.board = b; state.currentHash = computeZobrist(b);
-    state.boardHistory = new Set([state.currentHash]); state.hashListe = [state.currentHash];
+    testStellungSetzen(b);
     state.currentPlayer = 2; state.aiColor = 2; state.aiDifficulty = 'easy'; state.aiEnabled = true;
     triggerAIMove();
   });
@@ -793,8 +821,7 @@ function stellungB2() {
   const b = createBoard();
   for (let x = 0; x < 19; x++) { b[idx(x, 2)] = 1; b[idx(x, 4)] = 2; }
   b[idx(5, 0)] = 2;
-  state.board = b; state.currentHash = computeZobrist(b);
-  state.boardHistory = new Set([state.currentHash]); state.hashListe = [state.currentHash];
+  testStellungSetzen(b);
   drawStateToCache(); render();
 }
 /* Pixel auf dem Kreuzarm von F19 (ein Fünftel einer Zelle nach rechts unten) */
@@ -1281,7 +1308,7 @@ const t1Init = () => {
     state.aiRequestId = reqId;
     applyAIResult({type: 'stone', x, y}, reqId, inp, probs, hidden);
   };
-  globalThis.t1Zeilen = () => state.log.filter(z => /bereits gelernt/.test(z)).length;
+  globalThis.t1Zeilen = () => state.log.filter(z => /Fortsetzung dieser Partie geht nicht ins Training/.test(z)).length;
 };
 
 /* Zwei KI-Zuege mit echten Eingaben, dann Spielende durch zwei Paesse.
@@ -1365,12 +1392,50 @@ test('T-T3: die Zeile steht nach JEDEM Undo einer gelernten Partie, genau einmal
   })()`);
   await ctx.close();
   pruefeGleich(r.nachErstem.zeilen, 1, 'nach dem ersten Undo steht die Zeile einmal');
-  pruefe(/bereits gelernt/.test(r.nachErstem.letzte || ''), `als letzte Zeile: ${r.nachErstem.letzte}`);
+  pruefe(/Fortsetzung dieser Partie geht nicht ins Training/.test(r.nachErstem.letzte || ''), `als letzte Zeile: ${r.nachErstem.letzte}`);
   /* Der Kern von T-T3: undo kuerzt auf prev.logLength, ein nur einmal
      geschriebener Hinweis waere jetzt weg. */
   pruefeGleich(r.nachZweitem.zeilen, 1, 'nach dem ZWEITEN Undo steht sie noch da, und nur einmal');
-  pruefe(/bereits gelernt/.test(r.nachZweitem.letzte || ''), `wieder als letzte Zeile: ${r.nachZweitem.letzte}`);
+  pruefe(/Fortsetzung dieser Partie geht nicht ins Training/.test(r.nachZweitem.letzte || ''), `wieder als letzte Zeile: ${r.nachZweitem.letzte}`);
   pruefeGleich(r.trained, true, '_trained bleibt true');
+  pruefeGleich(fehler.length, 0, `keine Seitenfehler ${fehler[0] || ''}`);
+});
+
+/* Korrektur B-1 (docs/korrektur-b1-vorabfestlegung.md §4): Divergiert das
+   Training am Spielende ohne gespeicherten Netzstand, ruft trainGame reset().
+   Vorher setzte reset() _trained zurück, und nach einem Undo wurde die
+   Fortsetzung gesammelt und beim zweiten Spielende ein zweites Mal gelernt. */
+test('T-B1-4: Divergenz am Spielende ohne gespeicherten Stand — nach Undo wird nicht erneut gelernt', async () => {
+  if (!(await vorbereiten())) return 'skip';
+  const {s, ctx, fehler} = await seite(t1Init);
+  const r = await s.evaluate(`(() => {
+    state.aiEnabled = false; state.aiColor = 2;
+    const aufrufe = [], echt = policyNet.trainGame.bind(policyNet);
+    policyNet.trainGame = x => { aufrufe.push(x); return echt(x); };
+    placeStone(3, 3); t1KiZug(15, 15, 1); placeStone(4, 4); t1KiZug(16, 16, 2);
+    const vorEnde = policyNet._gameBuffer.length;
+    localStorage.removeItem('go_pnet');   /* kein gespeicherter Stand: load() scheitert */
+    policyNet.W1[0] = NaN;                /* Divergenz beim Training erzwingen */
+    pass(); pass();                       /* Spielende, Training divergiert, reset() */
+    const nachEnde = {trained: policyNet._trained, spiele: policyNet.gamesPlayed, finit: Number.isFinite(policyNet.W1[0])};
+    undo();
+    const meldung = state.log[state.log.length - 1];
+    t1KiZug(17, 17, 3);
+    const nachFortsetzung = {puffer: policyNet._gameBuffer.length, gesetzt: state.board[idx(17, 17)]};
+    pass(); pass();                       /* zweites Spielende */
+    return {vorEnde, nachEnde, meldung, nachFortsetzung, aufrufe: aufrufe.length,
+            trained: policyNet._trained, beendet: state.gameOver};
+  })()`);
+  await ctx.close();
+  pruefeGleich(r.vorEnde, 2, 'Vorbedingung: zwei KI-Züge im Puffer');
+  pruefeGleich(r.nachEnde.spiele, 0, 'die Divergenz hat zum reset() geführt (gamesPlayed 0)');
+  pruefeGleich(r.nachEnde.finit, true, 'das Netz ist wieder finit');
+  pruefeGleich(r.nachEnde.trained, true, '_trained bleibt nach der Divergenz true');
+  pruefe(/Fortsetzung dieser Partie geht nicht ins Training/.test(r.meldung || ''), `Meldung nach dem Undo: ${r.meldung}`);
+  pruefeGleich(r.nachFortsetzung.gesetzt, 2, 'der Fortsetzungszug der KI liegt auf dem Brett');
+  pruefeGleich(r.nachFortsetzung.puffer, 0, 'die Fortsetzung wird nicht gesammelt');
+  pruefeGleich(r.beendet, true, 'die Partie ist wieder beendet');
+  pruefeGleich(r.aufrufe, 1, 'genau ein Trainingsaufruf für die ganze Partie');
   pruefeGleich(fehler.length, 0, `keine Seitenfehler ${fehler[0] || ''}`);
 });
 
@@ -1396,7 +1461,7 @@ test('T-T4: nach Aufgabe der KI und einem Undo steht die Zeile ebenfalls', async
   pruefeGleich(r.nachAufgabe.trained, true, 'der Aufgabe-Pfad hat gelernt');
   pruefeGleich(r.nachAufgabe.zeilen, 0, 'vor dem Undo steht die Zeile nicht');
   pruefeGleich(r.zeilen, 1, 'nach dem Undo steht sie');
-  pruefe(/bereits gelernt/.test(r.letzte || ''), `als letzte Zeile: ${r.letzte}`);
+  pruefe(/Fortsetzung dieser Partie geht nicht ins Training/.test(r.letzte || ''), `als letzte Zeile: ${r.letzte}`);
   pruefeGleich(r.trained, true, '_trained bleibt true');
   pruefeGleich(r.resignedBy, null, 'die Aufgabe gilt nicht mehr');
   pruefeGleich(fehler.length, 0, `keine Seitenfehler ${fehler[0] || ''}`);
@@ -1944,6 +2009,59 @@ test('T-BR5: Nachstellung aus dem exportierten Bericht mit Brettgeschichte; alte
   pruefe(!hat(r.listeUebergebenAlt, r.s7), 'auch in der an getAIMove übergebenen Hash-Menge');
   pruefe(r.ausAlt.typ === 'stone' || r.ausAlt.typ === 'pass', `und die Nachstellung läuft durch (${r.ausAlt.typ})`);
   pruefeGleich(fehler.length, 0, `keine Seitenfehler ${fehler[0] || ''}`);
+});
+
+/* Befund B-3 (docs/bughunt-20261219.md): Favicon eingebettet, keine Anfrage an den Server. */
+test('T-B3-1: Favicon ist eine data:-Adresse, lädt als Bild und zeigt Brett, schwarzen und weißen Stein', async () => {
+  if (!(await vorbereiten())) return 'skip';
+  const {s, ctx, fehler} = await seite();
+  const r = await s.evaluate(async () => {
+    const links = [...document.querySelectorAll('link[rel~="icon"]')];
+    const href = links.length ? links[0].getAttribute('href') : '';
+    const bild = new Image();
+    const geladen = await new Promise(f => { bild.onload = () => f(true); bild.onerror = () => f(false); bild.src = href; });
+    const c = document.createElement('canvas'); c.width = c.height = 32;
+    const x = c.getContext('2d');
+    if (geladen) x.drawImage(bild, 0, 0, 32, 32);
+    const px = (a, b) => [...x.getImageData(a, b, 1, 1).data].join(',');
+    return {anzahl: links.length, data: href.startsWith('data:image/svg+xml,'), inhalt: decodeURIComponent(href), geladen,
+            schwarz: px(11, 11), weiss: px(21, 21), holz: px(26, 5)};
+  });
+  await ctx.close();
+  pruefeGleich(r.anzahl, 1, 'genau ein Verweis auf ein Favicon');
+  pruefe(r.data, 'Adresse beginnt mit data:image/svg+xml');
+  pruefe(!/href=|url\(|<image|<use|@import/.test(r.inhalt), 'das Bild verweist auf nichts Weiteres');
+  pruefe(r.geladen, 'der Browser lädt es als Bild');
+  pruefeGleich(r.schwarz, '17,17,17,255', 'schwarzer Stein');
+  pruefeGleich(r.weiss, '255,255,255,255', 'weißer Stein');
+  pruefeGleich(r.holz, '200,160,90,255', 'Holz');
+  pruefeGleich(fehler.length, 0, `keine Seitenfehler ${fehler[0] || ''}`);
+});
+
+/* Playwright meldet die Favicon-Anfrage nicht als Ereignis der Seite; deshalb zählt der Server mit. Die Kontrolle ohne
+   den Verweis zeigt, dass dieser Browser überhaupt fragt (die schlanke chrome-headless-shell tut es nicht). */
+test('T-B3-2: der Browser fragt /favicon.ico nicht mehr an; ohne den Verweis tut er es (Kontrolle)', async () => {
+  if (!(await vorbereiten())) return 'skip';
+  const html = fs.readFileSync(HTML_PFAD, 'utf8');
+  const ohne = html.replace(/<link rel="icon"[^>]*>/, '');
+  const ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'favicon-'));
+  const datei = path.join(ordner, 'ohne.html');
+  fs.writeFileSync(datei, ohne);
+  const auf = async pfad => {
+    const {server: srv, port: p} = await starteServer(pfad);
+    const anfragen = [];
+    srv.on('request', q => anfragen.push(q.url));
+    const ctx = await browser.newContext(), s = await ctx.newPage();
+    await s.goto(`http://127.0.0.1:${p}/spiel.html`, {waitUntil: 'load'});
+    return {anfragen, zu: async () => { await ctx.close(); srv.close(); }};
+  };
+  const mit = await auf(HTML_PFAD), kontrolle = await auf(datei);
+  for (let i = 0; i < 100 && !kontrolle.anfragen.includes('/favicon.ico'); i++) await new Promise(f => setTimeout(f, 100));
+  await new Promise(f => setTimeout(f, 500));
+  await mit.zu(); await kontrolle.zu();
+  fs.rmSync(ordner, {recursive: true, force: true});
+  pruefe(kontrolle.anfragen.includes('/favicon.ico'), `Kontrolle: ohne den Verweis fragt der Browser /favicon.ico an (${kontrolle.anfragen})`);
+  pruefeGleich(mit.anfragen.join(' '), '/spiel.html', 'das Spiel fragt nur die Seite selbst an');
 });
 
 laufeTests('Review-Korrekturen im echten Browser').then(ok => {

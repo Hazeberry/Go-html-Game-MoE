@@ -1,0 +1,333 @@
+{
+  "gueltig": true,
+  "gruende": [],
+  "auswertung": {
+    "stellungen": 4800,
+    "ok": 4800,
+    "keineWurzel": 0,
+    "fehler": 0,
+    "keineWurzelTeil": {
+      "N": 0,
+      "K": 0
+    },
+    "zweig": [
+      0,
+      0
+    ],
+    "primaer": {
+      "partien": 160,
+      "mitStellung": 160,
+      "ohneStellung": 0,
+      "positiv": 160,
+      "negativ": 0,
+      "null": 0,
+      "p": 1.3684555315672045e-48,
+      "urteil": "N instabiler (Netz macht die Spitze abhängig von der Ausrichtung)",
+      "ci": {
+        "k": 160,
+        "n": 160,
+        "anteil": 1,
+        "unten": 0.9772082505445272,
+        "oben": 1
+      }
+    },
+    "sensitivitaet": {
+      "partien": 120,
+      "mitStellung": 120,
+      "ohneStellung": 0,
+      "positiv": 120,
+      "negativ": 0,
+      "null": 0,
+      "p": 1.5046327690525337e-36,
+      "urteil": "N instabiler (Netz macht die Spitze abhängig von der Ausrichtung)",
+      "ci": {
+        "k": 120,
+        "n": 120,
+        "anteil": 1,
+        "unten": 0.9697270274225755,
+        "oben": 1
+      }
+    },
+    "stellungsebene": {
+      "nurAinstabil": 3571,
+      "nurBinstabil": 0,
+      "beideInstabil": 1,
+      "beideStabil": 1228,
+      "n": 4800,
+      "p": 0,
+      "instabilA": {
+        "k": 3572,
+        "n": 4800,
+        "anteil": 0.7441666666666666,
+        "unten": 0.7315727478029843,
+        "oben": 0.7564629366372593
+      },
+      "instabilB": {
+        "k": 1,
+        "n": 4800,
+        "anteil": 0.00020833333333333335,
+        "unten": 0.000005274529419729834,
+        "oben": 0.001160206422273824
+      }
+    },
+    "robust": {
+      "primaer": {
+        "partien": 160,
+        "mitStellung": 160,
+        "ohneStellung": 0,
+        "positiv": 160,
+        "negativ": 0,
+        "null": 0,
+        "p": 1.3684555315672045e-48,
+        "urteil": "N2 instabiler (Netz macht die Spitze abhängig von der Ausrichtung)",
+        "ci": {
+          "k": 160,
+          "n": 160,
+          "anteil": 1,
+          "unten": 0.9772082505445272,
+          "oben": 1
+        }
+      },
+      "sensitivitaet": {
+        "partien": 120,
+        "mitStellung": 120,
+        "ohneStellung": 0,
+        "positiv": 120,
+        "negativ": 0,
+        "null": 0,
+        "p": 1.5046327690525337e-36,
+        "urteil": "N2 instabiler (Netz macht die Spitze abhängig von der Ausrichtung)",
+        "ci": {
+          "k": 120,
+          "n": 120,
+          "anteil": 1,
+          "unten": 0.9697270274225755,
+          "oben": 1
+        }
+      },
+      "stellungsebene": {
+        "nurAinstabil": 3476,
+        "nurBinstabil": 24,
+        "beideInstabil": 96,
+        "beideStabil": 1204,
+        "n": 4800,
+        "p": 0,
+        "instabilA": {
+          "k": 3572,
+          "n": 4800,
+          "anteil": 0.7441666666666666,
+          "unten": 0.7315727478029843,
+          "oben": 0.7564629366372593
+        },
+        "instabilB": {
+          "k": 120,
+          "n": 4800,
+          "anteil": 0.025,
+          "unten": 0.02076993589657833,
+          "oben": 0.0298203943460546
+        }
+      }
+    },
+    "netz": {
+      "tvMax": {
+        "n": 4800,
+        "median": 0.3640620928751574,
+        "p90": 0.44568297404120216,
+        "max": 0.6269112623459845
+      },
+      "qArgmaxInstabil": 3703,
+      "top4Instabil": 4755
+    },
+    "wurzel": {
+      "kinderUngleich": {
+        "N": 4626,
+        "K": 420
+      },
+      "kinderUngleichMitGrenzGleich": {
+        "N": 125,
+        "K": 393
+      },
+      "verhSpitze": {
+        "N": {
+          "n": 3908,
+          "median": 2.3764854964591207,
+          "p90": 4.369567701229909,
+          "max": 16.049100559124245
+        },
+        "K": {
+          "n": 4800,
+          "median": 1,
+          "p90": 1,
+          "max": 1.5373954245222867
+        }
+      }
+    },
+    "heuristik": {
+      "nichtSymmetrisch": 500
+    },
+    "zuordnung": {
+      "nInstabil": 3572,
+      "qArgmaxWechselt": 3528,
+      "kinderWechseln": 3449
+    },
+    "nachArchiv": {
+      "fuego-siege-D": {
+        "nurAinstabil": 893,
+        "nurBinstabil": 0,
+        "beideInstabil": 0,
+        "beideStabil": 307,
+        "n": 1200,
+        "p": 3.0286135965868942e-269,
+        "instabilA": {
+          "k": 893,
+          "n": 1200,
+          "anteil": 0.7441666666666666,
+          "unten": 0.7184833033095872,
+          "oben": 0.7686475260029115
+        },
+        "instabilB": {
+          "k": 0,
+          "n": 1200,
+          "anteil": 0,
+          "unten": 0,
+          "oben": 0.003069346108100335
+        }
+      },
+      "leeres-brett-g-D": {
+        "nurAinstabil": 886,
+        "nurBinstabil": 0,
+        "beideInstabil": 0,
+        "beideStabil": 314,
+        "n": 1200,
+        "p": 3.876625403631496e-267,
+        "instabilA": {
+          "k": 886,
+          "n": 1200,
+          "anteil": 0.7383333333333333,
+          "unten": 0.7124830199097509,
+          "oben": 0.763010055654674
+        },
+        "instabilB": {
+          "k": 0,
+          "n": 1200,
+          "anteil": 0,
+          "unten": 0,
+          "oben": 0.003069346108100335
+        }
+      },
+      "muster-ohne-vorgabe-f-D": {
+        "nurAinstabil": 894,
+        "nurBinstabil": 0,
+        "beideInstabil": 1,
+        "beideStabil": 305,
+        "n": 1200,
+        "p": 1.51430679829353e-269,
+        "instabilA": {
+          "k": 895,
+          "n": 1200,
+          "anteil": 0.7458333333333333,
+          "unten": 0.7201987242569905,
+          "oben": 0.770257174271467
+        },
+        "instabilB": {
+          "k": 1,
+          "n": 1200,
+          "anteil": 0.0008333333333333334,
+          "unten": 0.000021097950755388784,
+          "oben": 0.004634201514946368
+        }
+      },
+      "muster-ohne-vorgabe-g-D": {
+        "nurAinstabil": 898,
+        "nurBinstabil": 0,
+        "beideInstabil": 0,
+        "beideStabil": 302,
+        "n": 1200,
+        "p": 9.464417489334494e-271,
+        "instabilA": {
+          "k": 898,
+          "n": 1200,
+          "anteil": 0.7483333333333333,
+          "unten": 0.7227727455116673,
+          "oben": 0.7726707540076683
+        },
+        "instabilB": {
+          "k": 0,
+          "n": 1200,
+          "anteil": 0,
+          "unten": 0,
+          "oben": 0.003069346108100335
+        }
+      }
+    },
+    "nachPhase": {
+      "81–120": {
+        "nurAinstabil": 1250,
+        "nurBinstabil": 0,
+        "beideInstabil": 0,
+        "beideStabil": 350,
+        "n": 1600,
+        "p": 0,
+        "instabilA": {
+          "k": 1250,
+          "n": 1600,
+          "anteil": 0.78125,
+          "unten": 0.7601747998415835,
+          "oben": 0.80128795481861
+        },
+        "instabilB": {
+          "k": 0,
+          "n": 1600,
+          "anteil": 0,
+          "unten": 0,
+          "oben": 0.00230289392057742
+        }
+      },
+      "121–160": {
+        "nurAinstabil": 1188,
+        "nurBinstabil": 0,
+        "beideInstabil": 1,
+        "beideStabil": 411,
+        "n": 1600,
+        "p": 0,
+        "instabilA": {
+          "k": 1189,
+          "n": 1600,
+          "anteil": 0.743125,
+          "unten": 0.7209705315574175,
+          "oben": 0.7643837780754605
+        },
+        "instabilB": {
+          "k": 1,
+          "n": 1600,
+          "anteil": 0.000625,
+          "unten": 0.000015823504797174426,
+          "oben": 0.003477306275796399
+        }
+      },
+      "161–200": {
+        "nurAinstabil": 1133,
+        "nurBinstabil": 0,
+        "beideInstabil": 0,
+        "beideStabil": 467,
+        "n": 1600,
+        "p": 0,
+        "instabilA": {
+          "k": 1133,
+          "n": 1600,
+          "anteil": 0.708125,
+          "unten": 0.6851687016609747,
+          "oben": 0.7303151086097186
+        },
+        "instabilB": {
+          "k": 0,
+          "n": 1600,
+          "anteil": 0,
+          "unten": 0,
+          "oben": 0.00230289392057742
+        }
+      }
+    }
+  },
+  "wiederholungAbweichungen": 0
+}

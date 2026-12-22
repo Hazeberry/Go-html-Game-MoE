@@ -1,0 +1,148 @@
+{
+  "gueltig": true,
+  "gruende": [],
+  "auswertung": {
+    "stellungen": 2400,
+    "ausgewertet": 2400,
+    "fehler": 0,
+    "keineWurzel": 0,
+    "orakel": {
+      "drin": 963,
+      "fehlt": 1415,
+      "gnugoPasst": 22
+    },
+    "primaer": {
+      "partien": 79,
+      "positiv": 16,
+      "negativ": 53,
+      "null": 10,
+      "p": 0.00000909506305518594,
+      "urteil": "negativ",
+      "ci": {
+        "k": 16,
+        "n": 69,
+        "anteil": 0.2318840579710145,
+        "unten": 0.13873517686376496,
+        "oben": 0.34906948071114574
+      }
+    },
+    "primaerOhneFuego": {
+      "partien": 59,
+      "positiv": 11,
+      "negativ": 39,
+      "null": 9,
+      "p": 0.00009021490107130752,
+      "urteil": "negativ",
+      "ci": {
+        "k": 11,
+        "n": 50,
+        "anteil": 0.22,
+        "unten": 0.11526582603785801,
+        "oben": 0.35961188856578985
+      }
+    },
+    "stellungsebene": {
+      "auf": 153,
+      "gleich": 481,
+      "ab": 329,
+      "p": 7.529801604616978e-16,
+      "ci": {
+        "k": 153,
+        "n": 482,
+        "anteil": 0.31742738589211617,
+        "unten": 0.27606577015380396,
+        "oben": 0.36104640728834114
+      },
+      "mittlereRangaenderung": -1.0602284527518173
+    },
+    "nachArchiv": {
+      "fuego-siege-D": {
+        "auf": 36,
+        "gleich": 131,
+        "ab": 76
+      },
+      "leeres-brett-g-D": {
+        "auf": 31,
+        "gleich": 112,
+        "ab": 108
+      },
+      "muster-ohne-vorgabe-f-D": {
+        "auf": 21,
+        "gleich": 110,
+        "ab": 59
+      },
+      "muster-ohne-vorgabe-g-D": {
+        "auf": 65,
+        "gleich": 128,
+        "ab": 86
+      }
+    },
+    "nachPhase": {
+      "121–160": {
+        "auf": 50,
+        "gleich": 170,
+        "ab": 105
+      },
+      "161–200": {
+        "auf": 59,
+        "gleich": 134,
+        "ab": 156
+      },
+      "81–120": {
+        "auf": 44,
+        "gleich": 177,
+        "ab": 68
+      }
+    },
+    "nachAusgangsrang": {
+      "1": {
+        "auf": 0,
+        "gleich": 162,
+        "ab": 148
+      },
+      "2–8": {
+        "auf": 102,
+        "gleich": 249,
+        "ab": 167
+      },
+      "9–16": {
+        "auf": 51,
+        "gleich": 70,
+        "ab": 14
+      }
+    },
+    "verdraengung": {
+      "spitzeVerdraengt": 1067,
+      "davonOrakelNeueSpitze": 40,
+      "orakelVonRang1Verdraengt": 148,
+      "gespieltNichtMehrRang1": 778,
+      "gespieltWarRang1": 1848,
+      "von": 2400
+    },
+    "nachwert": {
+      "alleGleich": 637,
+      "von": 2400,
+      "mittlereZahlVerschiedener": 2.5283333333333333,
+      "passAntworten": {}
+    },
+    "zeit": {
+      "basis": {
+        "median": 51,
+        "p90": 61,
+        "max": 148
+      },
+      "nach": {
+        "median": 831,
+        "p90": 997,
+        "max": 1349
+      },
+      "suche": {
+        "median": 91,
+        "p90": 107,
+        "max": 149
+      },
+      "faktorMedian": 9.131868131868131
+    }
+  },
+  "wiederholungAbweichungen": 0
+}

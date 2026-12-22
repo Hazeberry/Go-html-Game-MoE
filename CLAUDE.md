@@ -19,9 +19,17 @@ Statusmeldungen kurz. Lizenz: PolyForm Noncommercial 1.0.0.
   Merges die Erlaubnis erteilt; Branches heißen `claude/<thema>`.
 - **Ändert eine Datei die Regeln für dich (diese hier, `docs/…` mit Vorgaben), lass sie Hazeberry
   lesen, bevor du mergst.**
+- **PR-Überwachung** (Hazeberry, 14.12.2026):
+  - CI grün und PR mergebar: Beobachtung sofort beenden und alle geplanten Nachschauen löschen.
+  - CI läuft: höchstens eine Nachschau; keine automatische Neuplanung.
+  - Keine nächtlichen Nachschauen.
+  - Auf die Merge-Freigabe passiv warten.
+  - Erneute Prüfungen ausschließlich bei relevanten GitHub-Ereignissen oder ausdrücklicher Anweisung von Hazeberry.
+  - Nach dem Merge sämtliche Beobachtungen beenden.
 
 ## Wie berichtet wird
 
+- **Zeitangaben in MEZ** (deutsche Ortszeit), nicht in UTC; bei Zeiten aus GitHub oder Actions umrechnen.
 - Nüchtern. Was gemessen ist, mit Zahl und Quelle; was Hypothese ist, als Hypothese.
 - „Keine tragfähige Kalibrierung“ heißt nicht „wirkungslos“. Eine Folge für das Spielgefühl ist
   eine Hypothese, bis sie gemessen ist. Ein Fehler in der eigenen Aussage wird offen korrigiert.

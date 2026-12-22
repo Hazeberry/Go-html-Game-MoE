@@ -1,0 +1,88 @@
+# Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+name: Komi und strukturelle Aufgabe – Zeitprobe
+run-name: "Komi und strukturelle Aufgabe, Zeitprobe (120 Simulationen)"
+
+# Zeitprobe zu docs/komi-aufgabe-vorabfestlegung.md §3 und §11: Wie lange dauert eine Partie mit den vorgesehenen Bedingungen (Standardmodus, `--games 1`, zwei
+# identische Arme mit mctsFixedSims=120, Zug-Limit 400) auf einem Actions-Runner? Der Messlauf legt 40 Partien seriell in einen Job mit 300 Minuten Zeitlimit, im Mittel
+# also höchstens 7,5 Minuten je Partie einschließlich Overhead. Diese Probe spielt 5 Partien mit eigenen Seeds (29609000 bis 29609004, nicht Teil der Messung) und
+# nennt Zeit je Partie, Streuung und die daraus folgende Schätzung für 40 Partien. Sie schreibt nichts ins Repository und ist keine Messung der Häufigkeit.
+# Start nur nach Hazeberrys Go.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: komi-aufgabe-zeitprobe
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  zeit:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Runner-Kontext
+        run: |
+          set -euo pipefail
+          mkdir -p probe
+          {
+            echo "Lauf:      #${GITHUB_RUN_NUMBER} · $(date -u +%FT%TZ)"
+            echo "Commit:    ${GITHUB_SHA}"
+            echo "Node:      $(node -v)"
+            echo "Kerne:     $(nproc)"
+            echo "CPU:       $(awk -F': ' '/model name/{print $2; exit}' /proc/cpuinfo)"
+            echo "RAM:       $(awk '/MemTotal/{printf "%.1f GB", $2/1048576}' /proc/meminfo)"
+          } | tee probe/runner.txt
+      - name: Fünf Partien mit 120 Simulationen, je Partie ein frischer Prozess
+        id: partien
+        run: |
+          fehler=0
+          : > probe/zeiten.txt
+          for s in 29609000 29609001 29609002 29609003 29609004; do
+            t0=$(date +%s)
+            node ab-harness.js --games 1 --seed "$s" --budget 250 --maxmoves 400 --A mctsFixedSims=120 --B mctsFixedSims=120 \
+              --json "probe/ab-${s}.json" --roh "probe/roh-${s}.jsonl" > "probe/log-${s}.txt" 2>&1 || { echo "::warning::Seed $s fehlgeschlagen"; fehler=$((fehler + 1)); }
+            t1=$(date +%s)
+            echo "$s $((t1 - t0))" >> probe/zeiten.txt
+          done
+          echo "fehler=$fehler" >> "$GITHUB_OUTPUT"
+      - name: Auswertung der Zeiten
+        if: always()
+        run: |
+          set -euo pipefail
+          node -e '
+            const fs = require("fs");
+            const z = fs.readFileSync("probe/zeiten.txt", "utf8").trim().split("\n").filter(Boolean).map(l => { const [s, t] = l.split(" "); return {seed: s, sek: +t}; });
+            const info = z.map(x => {
+              let j = null; try { j = JSON.parse(fs.readFileSync(`probe/ab-${x.seed}.json`, "utf8")); } catch (e) {}
+              const p = j && j.partien && j.partien[0];
+              return {...x, zuege: p ? p.zuege : null, aufgabe: p ? p.aufgabe : null, grund: p ? p.aufgabeGrund : null};
+            });
+            const mittel = info.reduce((a, x) => a + x.sek, 0) / (info.length || 1), max = Math.max(...info.map(x => x.sek));
+            const min = x => (x / 60).toFixed(1).replace(".", ",");
+            const t = ["## Zeitprobe: " + info.length + " Partien mit mctsFixedSims=120", "", "| Seed | Dauer (min) | Züge | Aufgabe | Begründung |", "| --- | ---: | ---: | --- | --- |"];
+            for (const x of info) t.push("| " + x.seed + " | " + min(x.sek) + " | " + x.zuege + " | " + (x.aufgabe || "–") + " | " + (x.grund || "–") + " |");
+            t.push("", "Mittel " + min(mittel) + " min, längste Partie " + min(max) + " min je Partie, bei 40 seriellen Partien rund " + min(40 * mittel) + " min (Zeitlimit 300 min, im Mittel 7,5 min je Partie verfügbar); mit der längsten Partie gerechnet " + min(40 * max) + " min.");
+            t.push("", "Fünf Partien sind eine Stichprobe: Die Streuung der Partielängen und die Last der Runner sind damit nicht ausgemessen. Die Schätzung gilt nur für diesen Runner-Typ und diesen Stand.");
+            fs.writeFileSync("probe/zeitprobe.md", t.join("\n") + "\n");
+          '
+          cat probe/zeitprobe.md >> "$GITHUB_STEP_SUMMARY"
+          cat probe/zeitprobe.md
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: komi-zeitprobe
+          path: probe
+      - name: Fehler bei den Partien
+        env:
+          FEHLER: ${{ steps.partien.outputs.fehler }}
+        run: |
+          if [ "${FEHLER:-1}" != 0 ]; then echo "::error::${FEHLER:-?} Partien der Zeitprobe sind fehlgeschlagen"; exit 1; fi

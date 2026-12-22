@@ -54,14 +54,14 @@ function ladeKI({htmlPfad = STANDARD_HTML, mitNetz = true, speicher = null} = {}
   const namen = ['_mctsKids', 'mctsPUCT', 'getAIMove', 'getLegalMoves',
                  'gebietSagtVerloren', 'estimateArea', 'evaluateBoard',
                  'evaluateMove', 'primeInfluenceCache', 'influenceZone', 'primeEndTieBreak', 'tbBilanzNach', 'bouzyBilanz', 'primeRaum', 'leseRaumWaechter', '_raumK3', 'gebietBilanz',
-                 'primeAreaCache', 'bouzyKarte', 'buildCrisisMap', '_bnBornDead', 'phaseWeights',
+                 'primeAreaCache', 'bouzyKarte', 'buildCrisisMap', '_bnBornDead', 'koNachZug', 'aufgabeKomiAus', 'phaseWeights',
                  'aufgabeGebiet', 'setzeFfEpoche', 'fuelltEigenesAuge', 'findEyes', 'vergeblicherZug', 'gegnerzugUnabwendbar', 'leseAngriff', 'leseVerteidigung',
                  'leseTransferWaechter', 'removeDeadGroups', 'bensonClassify',
                  '_bnDead', '_bnAlive', 'floodFill', 'computeZobrist', 'getCrisisWeight', 'evalOpening', 'evalMidgame', 'evalEndgame', 'evalTsumego', 'leseWurzelWaechter', 'quickEval',
                  '_mctsKidsOrakel', '_kandSoftmax', '_kandAnheben', '_kandMax', 'leseKandidatenOrakel',
                  'musterWert', 'musterSchluessel', 'MUSTER_TABELLE', 'setzeLebensurteil', 'lsNach', 'lsOhneTote', 'countLiberties', 'toteSteineAmEnde', '_diagIsTrueEye', 'zaehlVorschau', 'passNachGegnerpassPruefung',
                  'PARAMS', 'PARAMS_DEFAULT', 'BOARD_SIZE', 'NEIGHBORS', 'idx', 'xOf', 'yOf',
-                 'Stellungsgeschichte', '_wiederholt', 'packeBretter', 'endspielNetzProtokoll', 'endspielNetzMerke',
+                 'Stellungsgeschichte', '_wiederholt', 'packeBretter', 'endspielNetzProtokoll', 'endspielNetzMerke', '_enNachruecken', 'endspielNetzWurzel',
                  'musterAnkerProtokoll', 'bretterAlsText', 'bretterAusText', 'gleichesBrett', '_enPuffer'];
   quelle += `
     ;globalThis.__test = {};
@@ -179,7 +179,9 @@ async function laufeTests(titel) {
 const MESSSTAND = {
   skalierung:   '98aa1ad586c9de23f64ca76c26af1d7b199b7b3a',   /* Skalierung heute, K3 (skalierung-heute-vorabfestlegung.md §6) */
   evalStreuung: 'c75676396bc1841ad452cdf3840e71b2a057afd0',   /* Rauschterm S1/S2 (eval-streuung-vorabfestlegung.md) */
-  vielfalt:     '6b1332d8954735a4ec5db925abe8f3b378e5c25d'    /* Vielfalt (eval-streuung-vielfalt-vorabfestlegung.md) */
+  vielfalt:     '6b1332d8954735a4ec5db925abe8f3b378e5c25d',   /* Vielfalt (eval-streuung-vielfalt-vorabfestlegung.md) */
+  endspielNachbewertung: '8555d646bfd98243e03d07f4ba0692199dbce328',  /* main nach #494, resignKomi 0 (endspiel-nachbewertung-vorabfestlegung.md §2) */
+  netzSymmetrie: '8555d646bfd98243e03d07f4ba0692199dbce328'           /* derselbe Stand (netz-symmetrie-vorabfestlegung.md §2) */
 };
 const _engineDateien = new Map();
 function engineDatei(commit) {

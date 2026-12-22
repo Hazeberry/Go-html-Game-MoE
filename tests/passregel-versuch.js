@@ -252,6 +252,11 @@ const BESTAND = {
   'auswertung/diagnose/wurzel-replay.js':         'waechter',
   'auswertung/lerner-pruefung.js':                'waechter',
   'auswertung/endspiel/passregel-fortsetzung.js': 'waechter',
+  /* Neu am 11.12.2026 (docs/endspiel-nachbewertung-vorabfestlegung.md §12): extra nur mit zugKontext */
+  'auswertung/endspiel-nachbewertung/lauf.js':    'waechter',
+  /* Neu am 14.12.2026 (docs/netz-symmetrie-vorabfestlegung.md): extra nur mit zugKontext */
+  'auswertung/netz-symmetrie/lauf.js':            'waechter',
+  'auswertung/katago-zugdiagnose/replay.js':       'waechter',
   /* Klasse `feste-literale`: Die Datei kann den Schalter nicht einschalten.
      Geprueft wird die Eigenschaft, auf der das beruht -- sie nennt
      passNachGegnerpass nirgends -- und das traegt nur, weil es in keiner dieser
@@ -305,7 +310,7 @@ test('T-PR1: der Bestand der Engine-Aufrufer ist geschlossen, jede Klasse haelt 
   pruefe(verschwunden.length === 0, verschwunden.length
     ? `verzeichnete Datei ruft die Engine nicht mehr an: ${verschwunden.join(', ')} -- BESTAND kuerzen`
     : 'keine verzeichnete Datei ist verschwunden');
-  pruefeGleich(ruft.length, 23, '23 Engine-Aufrufer einschließlich Musteranker-Auswertung');
+  pruefeGleich(ruft.length, 26, '26 Engine-Aufrufer einschließlich KataGo-Zugdiagnose');
 
   /* 2. Geschlossene Welt der Schalterstellen: auch eine Datei, die den
         Schalter anfasst, ohne die Engine zu rufen, soll auffallen. */
@@ -335,8 +340,8 @@ test('T-PR1: der Bestand der Engine-Aufrufer ist geschlossen, jede Klasse haelt 
              `${rel}: nennt den Schalter nicht (feste Literale, §1.4)`);
   }
   pruefeGleich(JSON.stringify(gezaehlt), JSON.stringify(
-    {versorgt: 3, 'versorgt-direkt': 2, waechter: 5, 'feste-literale': 13}),
-    'die vier Klassen sind 3 + 2 + 5 + 13');
+    {versorgt: 3, 'versorgt-direkt': 2, waechter: 8, 'feste-literale': 13}),
+    'die vier Klassen sind 3 + 2 + 8 + 13');
 });
 
 laufeTests('Versuchsregel Pass nach Gegnerpass').then(ok => process.exit(ok ? 0 : 1));

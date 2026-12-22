@@ -19,7 +19,7 @@
 const fs = require('fs'), os = require('os'), path = require('path');
 const crypto = require('crypto');
 const {spawnSync} = require('child_process');
-const {test, pruefe, pruefeGleich, laufeTests, ladeKI, STANDARD_HTML} = require('./rahmen');
+const {test, pruefe, pruefeGleich, laufeTests, ladeKI, STANDARD_HTML, engineOderSkip} = require('./rahmen');
 
 const HTML = process.argv[2] || STANDARD_HTML;
 const wurzel = path.join(__dirname, '..');
@@ -70,9 +70,9 @@ test('Koordinaten streng nach GTP: gebrochene Zeilen, führende Nullen und Zahls
 
 /* ───── Harness-Läufe ───── */
 let zaehler = 0;
-function harness(args) {
+function harness(args, html = HTML) {
   const n = ++zaehler, roh = path.join(ordner, `roh-${n}.jsonl`), json = path.join(ordner, `lauf-${n}.json`);
-  const p = spawnSync(process.execPath, [path.join(wurzel, 'ab-harness.js'), '--html', HTML, '--seed', '5',
+  const p = spawnSync(process.execPath, [path.join(wurzel, 'ab-harness.js'), '--html', html, '--seed', '5',
     '--roh', roh, '--json', json, ...args], {encoding: 'utf8', timeout: 240000});
   pruefeGleich(p.status, 0, 'Harness läuft: ' + (p.stderr || '').slice(-300));
   const zeilen = fs.readFileSync(roh, 'utf8').trim().split('\n').map(z => JSON.parse(z));
@@ -91,7 +91,10 @@ function kanonisch(o) {
 }
 function alteKennung(komi, maxMoves, a, b) {
   const K = ladeKI({htmlPfad: HTML, mitNetz: false});
-  const {musterAnkerPass, ...alterDefault} = K.PARAMS_DEFAULT;
+  /* Schalter mit Wert 0 bleiben aus der Kennung (ab-harness.js _paramsHash): musterAnkerPass, resignKomi, netzTopSchutz;
+     netzTopSchutz ist seit docs/netz-top-schutz-vorabfestlegung.md Nachtrag 4 standardmäßig 1 und steht dann darin */
+  const {musterAnkerPass, resignKomi, ...alterDefault} = K.PARAMS_DEFAULT;
+  if (alterDefault.netzTopSchutz === 0) delete alterDefault.netzTopSchutz;
   const eff = plain => Object.assign({}, alterDefault, {aiTimeBudget: 250, adaptiveBudgetEnabled: 0}, plain);
   return crypto.createHash('sha256').update(kanonisch({A: eff(a), B: eff(b), budget: 250, maxMoves, komi,
     modus: 'standard', opening: 20})).digest('hex');
@@ -102,6 +105,40 @@ test('params_hash ohne Umschaltzug: Zeichen für Zeichen die frühere Kennung (B
   pruefeGleich(r.hash.length, 1, 'eine Kennung je Lauf');
   const plain = {mctsFixedSims: 4, resignEnabled: 0};
   pruefeGleich(r.hash[0], alteKennung(7.5, 8, plain, plain), 'gleich der früheren Formel');
+});
+
+/* Feste Referenzen: die Kennung der festen Testkonfiguration (--games 2 --maxmoves 8 --komi 7.5, beide Arme
+   mctsFixedSims=4,resignEnabled=0, Seed 5), jeweils mit dem ab-harness.js und der index.html des Commits bestimmt, in
+   einem eigenen Prozess (git worktree).
+   - ff34a94: Stand vor Einführung von resignKomi, bestimmt am 11.12.2026.
+   - bf9cd7c: Merge von #535, netzTopSchutz Default 1, bestimmt am 22.12.2026.
+   Zwei Prüfungen, keine wird übersprungen (Bug Hunt 19.12.2026, A-3; vorher wurde der Vergleich mit dem heutigen Stand
+   seit #535 immer übersprungen, weil sich die Standardwerte gegenüber ff34a94 geändert hatten):
+   1. Je Referenz: das heutige ab-harness.js mit der index.html des Commits ergibt dieselbe Kennung (die Formel ist gleich).
+   2. Das heutige ab-harness.js mit der heutigen index.html ergibt die Kennung der jüngsten Referenz. Ändert sich ein
+      Standardwert, der in die Kennung dieser Konfiguration eingeht, schlägt der Test fehl, und die Änderung trägt eine neue
+      Referenz ein. Nicht ein geht, was die Konfiguration selbst setzt: mctsFixedSims und resignEnabled (beide Arme) sowie
+      aiTimeBudget und adaptiveBudgetEnabled (das Harness); eine Änderung ihrer Standardwerte lässt den Test grün
+      (Gegenprobe: mctsFixedSims 0 → 7). Ebenso fällt ein neuer Schalter auf, auch mit Wert 0: _paramsHash in ab-harness.js lässt nur die
+      dort genannten Schalter (musterAnkerPass, resignKomi, netzTopSchutz) bei 0 weg. Ein neuer Schalter, der alte
+      Kennungen erhalten soll, gehört dort eingetragen; sonst braucht es eine neue Referenz. Gegenprobe am 22.12.2026:
+      netzTopSchutz 0 statt 1 und ein zusätzlicher Schalter mit Wert 0 machen diese Prüfung jeweils rot. */
+const REFERENZEN = [
+  {commit: 'ff34a942aad8376bf30cdfad67847f1147e9038d', hash: '762a2680b96412ed0cbebc9b9c8dd247deb946fb5a9512948b43890cf3125256', stand: 'vor resignKomi'},
+  {commit: 'bf9cd7ca914e8e5f3a899a94664ef3bc8086d8db', hash: 'd712b8d6d3f070ae24fb4e751200c05b9da9871820956145c76c47f7e584915b', stand: 'netzTopSchutz Default 1 (#535)'},
+];
+const REFERENZ_BASIS = [...GRUND, '--komi', '7.5', '--A', KI, '--B', KI];
+for (const ref of REFERENZEN) {
+  test(`params_hash: Referenz ${ref.commit.slice(0, 7)} (${ref.stand}): das heutige Harness rechnet mit der index.html von damals dieselbe Kennung`, () => {
+    const e = engineOderSkip(ref.commit);
+    if (e.skip) return {skip: e.skip};
+    pruefeGleich(harness(REFERENZ_BASIS, e.datei).hash[0], ref.hash, 'dieselbe Kennung wie damals (die Formel ist unverändert)');
+  });
+}
+test('params_hash: das heutige Harness mit der heutigen index.html ergibt die Kennung der jüngsten Referenz', () => {
+  const ref = REFERENZEN[REFERENZEN.length - 1];
+  pruefeGleich(harness(REFERENZ_BASIS).hash[0], ref.hash,
+    `Kennung wie bei ${ref.commit.slice(0, 7)}; sonst hat sich ein Standardwert geändert, der in die Kennung dieser Konfiguration eingeht, dann eine neue Referenz in REFERENZEN eintragen`);
 });
 
 test('params_hash: ein Umschaltzug ab Zug 3 oder 5 ändert die Kennung, ein anderer Wert ebenfalls (Befund 2)', () => {

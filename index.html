@@ -17,6 +17,8 @@
   <link rel="license" href="https://polyformproject.org/licenses/noncommercial/1.0.0">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Go – 囲碁</title>
+  <!-- Favicon eingebettet (Befund B-3): sonst fragt der Browser /favicon.ico ab und meldet 404. -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23c8a05a'/%3E%3Cpath d='M11 0v32M21 0v32M0 11h32M0 21h32' stroke='%234a3520'/%3E%3Ccircle cx='11' cy='11' r='8' fill='%23111'/%3E%3Ccircle cx='21' cy='21' r='8' fill='%23fff' stroke='%234a3520'/%3E%3C/svg%3E">
   <style>
     /* Schriften nur lokal: kein Abruf von Google Fonts oder anderen fremden
        Servern (Datenschutz: keine IP-Adresse an Dritte). Ist Noto installiert,
@@ -2230,6 +2232,16 @@ globalThis.PARAMS = {
   endspielNetz:      0.8,
   endspielNetzTop:   4,
   endspielNetzAb:   80,
+  /* Schutz der Netz-Favoriten beim Nachrücken (docs/netz-top-schutz-vorabfestlegung.md §2). Bei 0
+     (bisher) können die endspielNetzTop besten Netzpunkte einander aus den mctsRootChildren
+     Kandidaten verdrängen; bei 1 werden nur Kandidaten verdrängt, die nicht dazugehören.
+     0 = bitgleich zum Stand vor dem Schalter.
+     GEMESSEN (ebenda Nachtrag 3, Seed 243, je 480 Paare ohne Vorgabe): 1 gegen 0 keine Wirkung
+     nachgewiesen, GNU Go 3 zu 8 (p 0,23), Fuego 36 zu 33 (p 0,81); Endstand gegen GNU Go
+     beschreibend −4,70 [−8,61; −0,78], gegen Fuego +2,07 [−3,05; +7,19]. Default 1 nach der
+     vorab festgelegten Regel (§9 b): Korrektur zur Zusage „die endspielNetzTop besten Netzpunkte
+     kommen unter die Kandidaten“, da im Hauptwert gegen keinen Gegner signifikant schlechter. */
+  netzTopSchutz:     1,
   /* Ebene 11 und 12 des Endspiel-Netzes aus der Zugfolge wie in den Lehrdaten: letzter Zug,
      Zug davor, ein Pass ist leer (docs/korrektur-gruppe2-vorabfestlegung.md §3, Befund 3).
      0 = altes Verhalten (lastMove und eigenes Gedächtnis der Engine), bitgleich; für A/B. */
@@ -3028,6 +3040,11 @@ globalThis.PARAMS = {
      todgeboren wäre. Anders als resignQ ist das bewiesen, nicht geschätzt —
      daher genügt eine kürzere Serie, und es wirkt auf allen Stufen. */
   resignAllDeadStreak: 3,
+  /* VERSUCH, Standard 0 = aus (Verhalten bit-gleich zu vorher, docs/komi-aufgabe-schalter-vorabfestlegung.md).
+     1 = im Zweig „alle legalen Züge todgeboren“ gibt die KI nur auf, wenn sie auch mit dem eingestellten Komi
+     hinten liegt (Rohfläche estimateArea, Flächenwertung). Gleichstand oder Führung: Pass. Das Komi kommt aus
+     extra.komi (passExtra); fehlt es oder gilt die Territory-Wertung, bleibt das bisherige Verhalten. */
+  resignKomi: 0,
 };
 globalThis.PARAMS_DEFAULT = Object.freeze({...PARAMS});
 
@@ -3044,6 +3061,7 @@ let _lastMsPerSim = null;
 let _lastMoveIdx  = -1;   /* letzter gegnerischer Zug, für Lokalitätsterm */
 let _hopelessStreak = 0;  /* aufeinanderfolgende KI-Züge mit Q ≤ -resignQ (für Aufgabe) */
 let _allDeadStreak  = 0;  /* aufeinanderfolgende Züge, in denen JEDER legale Zug todgeboren wäre */
+let _aufgabeKomi    = null; /* Komi für den Zweig „alle Züge todgeboren“ (nur bei resignKomi=1); jeder getAIMove-Aufruf setzt es neu */
 
 /* Stufenlose Zeitbudget-Skalierung nach freien Feldern ALS BASIS, plus
    Feedback-Korrektur aus der tatsächlich gemessenen letzten Simulation.
@@ -5310,28 +5328,49 @@ function endspielNetzWurzel(board, aiColor, mc, scored, koPoint) {
   const zk = _zugKontext, e = _enEigen[aiColor];
   const letzt = zk ? _zkPunkt(zk.gegnerzug) : _lastMoveIdx;
   const vorletzt = zk ? _zkPunkt(zk.eigenerVorzug) : (e.mc === mc - 2 ? e.idx : -1);
+  let protEintrag = null;
   if (_enProtokoll) {
     const altL = _lastMoveIdx, altV = e.mc === mc - 2 ? e.idx : -1, d = _zkDiag;
     const neuL = d ? _zkPunkt(d.gegnerzug) : altL, neuV = d ? _zkPunkt(d.eigenerVorzug) : altV;
     /* f Farbe, v 1 = Varianten verschieden, zk 0 = kein zugKontext übergeben (dann nicht vergleichbar) */
-    _enProtokoll.push({mc, f: aiColor, v: (altL !== neuL || altV !== neuV) ? 1 : 0, zk: d ? 1 : 0});
+    /* s (docs/netz-top-schutz-vorabfestlegung.md §2): verdrängte Netz-Favoriten nach der Regel von 0, unten gesetzt */
+    _enProtokoll.push(protEintrag = {mc, f: aiColor, v: (altL !== neuL || altV !== neuV) ? 1 : 0, zk: d ? 1 : 0, s: 0});
   }
   _enEbenen(board, aiColor, letzt, vorletzt, koPoint, mc, _enPuffer);
   const p = endspielNetzWahrscheinlichkeiten(_enPuffer);
-  const K = PARAMS.mctsRootChildren, top = PARAMS.endspielNetzTop;
-  if (top > 0 && scored.length > K) {
-    const kopf = scored.slice(0, K), drin = new Set(kopf.map(s => s.m.idx));
-    const rest = scored.slice(K).sort((a, b) => p[b.m.idx] - p[a.m.idx]);
-    const beste = [...scored].sort((a, b) => p[b.m.idx] - p[a.m.idx]).slice(0, top);
-    const fehlt = beste.filter(s => !drin.has(s.m.idx));
-    if (fehlt.length) {
-      const weg = new Set(fehlt.map(s => s.m.idx));
-      const neu = [...kopf.slice(0, K - fehlt.length), ...fehlt, ...kopf.slice(K - fehlt.length), ...rest.filter(s => !weg.has(s.m.idx))];
-      scored.splice(0, scored.length, ...neu);
-    }
-  }
+  const s = _enNachruecken(scored, p, PARAMS.mctsRootChildren, PARAMS.endspielNetzTop, PARAMS.netzTopSchutz);
+  if (protEintrag) protEintrag.s = s;
   scored.__pNetz = p; scored.__lambda = PARAMS.endspielNetz;
   _zeit.netzMs = Date.now() - _tNetz;
+}
+
+/* Die top besten Netzpunkte unter die ersten K Kandidaten bringen (docs/netz-top-schutz-vorabfestlegung.md §2).
+   kopf = erste K, beste = top Kandidaten mit dem höchsten p, fehlt = beste außerhalb des kopf (f Stück).
+   schutz 0 (bisher): kopf[0 … K−f−1], fehlt, kopf[K−f … K−1], Rest. Steht unter kopf[K−f … K−1] selbst ein
+     Punkt aus beste, fällt er aus den ersten K heraus (Schutzfall).
+   schutz 1: im Schutzfall werden die f letzten nicht geschützten Einträge des kopf verdrängt; sonst wie 0.
+   Rückgabe s: so viele Punkte aus beste verdrängt die Regel von 0 hier (0 = kein Schutzfall). Bei top > K
+   gilt die Zusage nicht; dann ist s = 0 und schutz ohne Wirkung. Ändert scored an Ort und Stelle. */
+function _enNachruecken(scored, p, K, top, schutz) {
+  if (!(top > 0 && scored.length > K)) return 0;
+  const kopf = scored.slice(0, K), drin = new Set(kopf.map(x => x.m.idx));
+  const rest = scored.slice(K).sort((a, b) => p[b.m.idx] - p[a.m.idx]);
+  const beste = [...scored].sort((a, b) => p[b.m.idx] - p[a.m.idx]).slice(0, top);
+  const fehlt = beste.filter(x => !drin.has(x.m.idx));
+  if (!fehlt.length) return 0;
+  const f = fehlt.length, weg = new Set(fehlt.map(x => x.m.idx)), geschuetzt = new Set(beste.map(x => x.m.idx));
+  const s = top <= K ? kopf.slice(K - f).filter(x => geschuetzt.has(x.m.idx)).length : 0;
+  let neu;
+  if (schutz >= 1 && s > 0) {
+    const verdraengt = [];
+    for (let i = K - 1; i >= 0 && verdraengt.length < f; i--) if (!geschuetzt.has(kopf[i].m.idx)) verdraengt.unshift(kopf[i]);
+    const vs = new Set(verdraengt);
+    neu = [...kopf.filter(x => !vs.has(x)), ...fehlt, ...verdraengt, ...rest.filter(x => !weg.has(x.m.idx))];
+  } else {
+    neu = [...kopf.slice(0, K - f), ...fehlt, ...kopf.slice(K - f), ...rest.filter(x => !weg.has(x.m.idx))];
+  }
+  scored.splice(0, scored.length, ...neu);
+  return s;
 }
 
 /* Zeitmesspunkte eines KI-Zuges (docs/zeitbudget.md). Reine Diagnose: nur Date.now(),
@@ -5369,8 +5408,17 @@ function passNachGegnerpassPruefung(board, aiColor, captures, extra) {
   return {pass: grund === null, grund, mit, nur, spanne, gemischt, wertung};
 }
 
+/* Komi für die Aufgabe im Zweig „alle Züge todgeboren“ (PARAMS.resignKomi): eine endliche Zahl aus extra.komi, sonst null.
+   Das Komi 0 ist ein gültiger Wert. Null (= bisheriges Verhalten) bei fehlendem extra, fehlendem, nicht endlichem oder
+   nicht numerischem Komi und bei der Territory-Wertung. */
+function aufgabeKomiAus(extra) {
+  if (!extra || typeof extra.komi !== 'number' || !Number.isFinite(extra.komi)) return null;
+  if (extra.wertung === 'territory') return null;
+  return extra.komi;
+}
+
 /* Merkt sich den eigenen Zug je Farbe für das Endspiel-Netz; sonst unverändert.
-   extra (optional): {gegnerPasste, wertung, komi} für die Versuchsregel. */
+   extra (optional): {gegnerPasste, wertung, komi} für die Versuchsregel und für resignKomi. */
 function getAIMove(board, aiColor, histHashes, captures, mc, diff, reqId, koPoint, lastMove, extra) {
   let r;
   const _t0 = Date.now();
@@ -5383,6 +5431,7 @@ function getAIMove(board, aiColor, histHashes, captures, mc, diff, reqId, koPoin
   _musterGegnerPasste = extra?.gegnerPasste === true;
   _musterOhneAnker = PARAMS.musterAnkerPass >= 1 && _musterGegnerPasste;
   _musterAnkerDiagnose = extra?.musterAnkerDiagnose || null;
+  _aufgabeKomi = aufgabeKomiAus(extra);
   try {
     if (vp && vp.pass) {
       r = {type: 'pass', requestId: reqId,
@@ -5398,6 +5447,7 @@ function getAIMove(board, aiColor, histHashes, captures, mc, diff, reqId, koPoin
     _musterGegnerPasste = false;
     _musterOhneAnker = false;
     _musterAnkerDiagnose = null;
+    _aufgabeKomi = null;
   }
   _zeit.tEnde = Date.now();
   endspielNetzMerke(aiColor, r && r.type === 'stone' ? r.y * 19 + r.x : -1, mc);
@@ -5434,13 +5484,19 @@ function _getAIMoveKern(board, aiColor, histHashes, captures, mc, diff, reqId, k
       /* Fläche allein: Gefangene zählen bei Flächenzählung nicht (vorher
          doppelt, Code-Review 13.10.). Komi bleibt draußen wie überall in
          der Engine. */
-      const zurueck = estimateArea(board, aiColor) < estimateArea(board, opp);
-      if (PARAMS.resignEnabled >= 1 && mc >= PARAMS.resignMinMoves &&
-          zurueck && _allDeadStreak >= PARAMS.resignAllDeadStreak)
+      const eigen = estimateArea(board, aiColor), fremd = estimateArea(board, opp);
+      const zurueck = eigen < fremd;
+      /* resignKomi: zusätzlich muss die aufgebende Farbe auch mit dem eingestellten Komi hinten liegen
+         (Weiß bekommt es gutgeschrieben, Schwarz muss es aufholen). Gleichstand oder Führung: Pass. */
+      const komiHalt = PARAMS.resignKomi >= 1 && _aufgabeKomi !== null && zurueck
+        && !(eigen + (aiColor === 2 ? _aufgabeKomi : 0) < fremd + (aiColor === 1 ? _aufgabeKomi : 0));
+      const aufgabeMoeglich = PARAMS.resignEnabled >= 1 && mc >= PARAMS.resignMinMoves &&
+          zurueck && _allDeadStreak >= PARAMS.resignAllDeadStreak;
+      if (aufgabeMoeglich && !komiHalt)
         return {type:'resign', requestId:reqId,
           info:`alle Züge todgeboren, ${_allDeadStreak}× in Folge, Rückstand`};
       return {type:'pass', requestId:reqId,
-        info:`Pass — alle ${legal.length} legalen Züge wären todgeboren (Benson)`};
+        info:`Pass — alle ${legal.length} legalen Züge wären todgeboren (Benson)` + (aufgabeMoeglich && komiHalt ? ', Rückstand nur ohne Komi' : '')};
     }
     _allDeadStreak = 0;
     legal = kept;
@@ -5789,7 +5845,6 @@ function _getAIMoveKern(board, aiColor, histHashes, captures, mc, diff, reqId, k
 const KOMI = 7.5;
 const state = {
   board: createBoard(), currentPlayer: 1, captures: {1:0,2:0},
-  boardHistory: new Set([computeZobrist(createBoard())]),
   /* Dieselben Hashes in Zugfolge: undo() kürzt die Liste und baut die Menge
      daraus neu. Vorher nahm undo() nur die letzten 50 Undo-Einträge, und
      ältere Stellungen fielen aus der Superko-Prüfung. */
@@ -5814,7 +5869,8 @@ const state = {
   workerNeustarts: 0,   /* Worker neu gestartet, weil während der Rechnung eine neue Anfrage kam (W-1) */
   aiEnabled: false, aiColor: 2, aiDifficulty: 'easy',
   aiThinking: false, aiRequestId: 0, aiWorker: null, aiWorkerCtx: null, deadStones: new Set(), deadFarben: new Map(), undoStack: [],
-  vorschau: null   /* Zählvorschau: {schluessel, v}; nur Anzeige, nie Teil des Spiels */
+  vorschau: null,  /* Zählvorschau: {schluessel, v}; nur Anzeige, nie Teil des Spiels */
+  serienZuruecksetzen: false   /* nach Rückgängig: nächste Worker-Anfrage setzt die Aufgabeserien zurück */
 };
 
 /* Touch-Bedienung: erster Tipp = Vorschau, zweiter Tipp = setzen */
@@ -5857,16 +5913,20 @@ function undo() {
      prev.logLength, und ein nur einmal geschriebener Hinweis wäre beim nächsten
      Undo wieder weg, obwohl die Festlegung weiter gilt. */
   if (globalThis.policyNet && policyNet._trained)
-    state.log.push('! Partie ist bereits gelernt — die Fortsetzung geht nicht ins Training.');
+    state.log.push('! Die Fortsetzung dieser Partie geht nicht ins Training.');
   state.hashListe.length = prev.hashLen;
   state.brettListe.length = prev.hashLen;
-  state.boardHistory = new Set(state.hashListe);
   state.stellungen = Stellungsgeschichte.aus(state.hashListe, state.brettListe);
   if (globalThis.policyNet && policyNet._gameBuffer && policyNet._gameBuffer.length > prev.netBufLen)
     policyNet._gameBuffer.length = prev.netBufLen;
   /* Eine Aufgabe der KI hat keinen eigenen Undo-Eintrag; wer danach
      zurücknimmt, spielt weiter, die Aufgabe gilt nicht mehr (SGF RE). */
   state.resignedBy = null; state.finalMargin = null;
+  /* Aufgabeserien neu beginnen (docs/undo-aufgabeserie-vorabfestlegung.md): zurückgenommene Züge
+     dürfen nicht weiter zählen. Hier die Kopien des Hauptthreads (Rückfall, Leicht/Mittel); die
+     des Worker setzt die nächste Anfrage mit serienZuruecksetzen zurück. */
+  _hopelessStreak = 0; _allDeadStreak = 0;
+  state.serienZuruecksetzen = true;
   document.getElementById('territory-panel').style.display = 'none';
   drawStateToCache(); render(); updateUI(); updateAIStatus(); updateUndoButton();
 }
@@ -5892,7 +5952,7 @@ function placeStone(x, y) {
   if (_wiederholt(state.stellungen, test)) return {ok:false,reason:'Superko verboten.'};
   saveUndoState();
   state.board = test; state.captures[state.currentPlayer] += cap;
-  state.currentHash = newHash; state.boardHistory.add(newHash); state.hashListe.push(newHash);
+  state.currentHash = newHash; state.hashListe.push(newHash);
   state.brettListe.push(cloneBoard(test)); state.stellungen.add(newHash, test);
   state.consecutivePasses = 0; state.moveCount++;
   state.lastMove = i; pendingTouch = null;
@@ -5949,14 +6009,15 @@ function resetGame() {
   const eb = createBoard(), eh = computeZobrist(eb);
   Object.assign(state, {
     board: eb, currentPlayer: 1, captures: {1:0,2:0},
-    boardHistory: new Set([eh]), hashListe: [eh], currentHash: eh,
+    hashListe: [eh], currentHash: eh,
     brettListe: [cloneBoard(eb)], stellungen: new Stellungsgeschichte().add(eh, eb),
     consecutivePasses: 0, moveCount: 0, gameOver: false, lastMove: null,
     koPoint: null,                         // Fix 7
     sgfMoves: [],
     resignedBy: null, finalMargin: null,
     log: [], aiThinking: false, deadStones: new Set(), deadFarben: new Map(), undoStack: [],
-    aiDiag: [], lastAIRequest: null, aiReqT0: 0, aiReqBudget: 0
+    aiDiag: [], lastAIRequest: null, aiReqT0: 0, aiReqBudget: 0,
+    serienZuruecksetzen: false
   });
   _hopelessStreak = 0;   /* Hauptthread-Kopien der Aufgabe-Serien zurücksetzen
                             (die Worker-Kopien sterben mit cleanupWorker oben) */
@@ -6188,6 +6249,8 @@ function buildWorkerSource() {
          zurück, auch im Fehlerfall. */
       try {
         Object.assign(PARAMS, d.params);
+        /* Nach Rückgängig im Hauptthread: Aufgabeserien neu beginnen (docs/undo-aufgabeserie-vorabfestlegung.md) */
+        if (d.serienZuruecksetzen) { _hopelessStreak = 0; _allDeadStreak = 0; }
         if (d.netPriors) {
           globalThis.policyNet = {
             _netPriors: new Float32Array(d.netPriors),
@@ -6470,8 +6533,11 @@ function triggerAIMove() {
         extra:    passExtra(),                 /* Versuchsregel Pass nach Gegnerpass */
         params:   JSON.parse(JSON.stringify(PARAMS)),
         netPriors: _netPriors ? Array.from(_netPriors) : null,
-        netBlend:  _netPriors ? policyNet.blendWeight : 0
+        netBlend:  _netPriors ? policyNet.blendWeight : 0,
+        /* nach Rückgängig: Aufgabeserien im Worker auf 0 (docs/undo-aufgabeserie-vorabfestlegung.md) */
+        ...(state.serienZuruecksetzen ? {serienZuruecksetzen: true} : {})
       };
+      state.serienZuruecksetzen = false;
       state.aiWorkerCtx.letzteAnfrage = anfrage;   /* für den Wechsel data: → blob: in onerror */
       state.aiReqSend = Date.now();
       state.aiWorker.postMessage(anfrage);
@@ -7621,7 +7687,12 @@ class PolicyNet {
     this.W2=this._rand(this.OUT*this.HID, he(this.HID));
     this.b2=new Float32Array(this.OUT);
     this.gamesPlayed=0; this.wins=0; this.lastResult=null;
-    this._gameBuffer=[]; this._trained=false;
+    /* _trained bleibt, wie es ist: Es gehört zur laufenden Partie, nicht zum
+       Netz. Nur resetGame setzt es zurück. Vorher setzte reset() es auf false,
+       und nach einer Divergenz am Spielende (oder nach „Netz zurücksetzen“)
+       wurde die Fortsetzung nach einem Undo ein zweites Mal gelernt — gegen
+       TRAIN-1 (docs/korrektur-b1-vorabfestlegung.md). */
+    this._gameBuffer=[];
     this._healthy=true; this._divergences=0;
     this.save(); this.dashUpdate();
     console.log('[PolicyNet] Zurückgesetzt.');
@@ -7984,6 +8055,8 @@ console.info(`Go – 囲碁 · © 2026 Hazeberry · PolyForm Noncommercial 1.0.0
          tip:'Q-Schwelle (aus KI-Sicht negativ) für die Aufgabe-Serie'},
         {key:'resignStreak', label:'Aufgabe-Serie', step:1, min:2, max:20,
          tip:'So viele KI-Züge in Folge mit Q ≤ -Schwelle → KI gibt auf. resignEnabled=0 in PARAMS schaltet ab.'},
+        {key:'resignKomi', label:'Aufgabe mit Komi (alle Züge todgeboren)', step:1, min:0, max:1,
+         tip:'VERSUCH, Standard 0 = aus (Verhalten bit-gleich zu vorher). 1 = im Zweig alle legalen Züge todgeboren gibt die KI nur auf, wenn sie auch mit dem eingestellten Komi hinten liegt (Rohfläche, Flächenwertung); bei Gleichstand oder Führung passt sie. Ohne Komi-Angabe oder bei Territory-Wertung gilt das bisherige Verhalten. Kein Nachweis einer besseren Spielstärke (docs/komi-aufgabe-schalter-vorabfestlegung.md).'},
         {key:'passNachGegnerpass', label:'Pass nach Gegnerpass', step:1, min:0, max:1,
          tip:'VERSUCH, Standard 0 = aus. 1 = die KI passt, wenn der Gegner gerade gepasst hat und die Zählvorschau in der eingestellten Wertung einen klaren, geklärten Vorsprung zeigt. Kein Sicherheitsnachweis (Seki/Ko, unbewiesene Gruppen) und keine Aussage, ob weitere Züge sinnvoll wären. docs/passregel-versuch.md'},
         {key:'passMarge', label:'Pass-Marge (Punkte)', step:5, min:5, max:200,

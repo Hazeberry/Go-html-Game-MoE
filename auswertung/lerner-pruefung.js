@@ -19,7 +19,9 @@
    Aufruf:
      node auswertung/lerner-pruefung.js <lehr.jsonl[.gz]> [...] --netz netz.json
           [--lambda 0.5] [--top 4] (netz.json oder netz.json.gz) [--ab 80] [--jede 1] [--rest 0] [--aus ergebnis.jsonl]
-          [--ohne-nr 1,2] [--ki k=v,...]
+          [--ohne-nr 1,2] [--ki k=v,...] [--top-schutz]
+   --top-schutz: Netz-Favoriten verdrängen einander nicht (docs/netz-top-schutz-vorabfestlegung.md §2);
+   ohne die Option wie bisher und wie die archivierten Prüfungen.
    --jede n --rest r: nur jede n-te Stellung (Index mod n = r), für Teilläufe. */
 'use strict';
 const fs = require('fs');
@@ -72,22 +74,38 @@ function haken(E, netz, opt, zustand) {
     const p = LN.softmax(LN.vorwaerts(netz, ebenen));
     let best = -1; for (let i = 0; i < 361; i++) if (best < 0 || p[i] > p[best]) best = i;
     zustand.netzBest = best;
-    const K = E.PARAMS.mctsRootChildren;
-    if (opt.top > 0 && scored.length > K) {
-      const kopf = scored.slice(0, K), drin = new Set(kopf.map(s => s.m.idx));
-      const rest = scored.slice(K).sort((a, b) => p[b.m.idx] - p[a.m.idx]);
-      const besteNetz = [...scored].sort((a, b) => p[b.m.idx] - p[a.m.idx]).slice(0, opt.top);
-      const fehlt = besteNetz.filter(s => !drin.has(s.m.idx));
-      if (fehlt.length) {
-        const fehltSet = new Set(fehlt.map(s => s.m.idx));
-        const neu = [...kopf.slice(0, K - fehlt.length), ...fehlt, ...kopf.slice(K - fehlt.length),
-                     ...rest.filter(s => !fehltSet.has(s.m.idx))];
-        scored.splice(0, scored.length, ...neu);
-        zustand.aufgenommen += fehlt.length;
-      }
-    }
+    zustand.aufgenommen += nachruecken(scored, p, E.PARAMS.mctsRootChildren, opt.top, opt.topSchutz ? 1 : 0);
     scored.__pNetz = p; scored.__lambda = opt.lambda;
   };
+}
+
+/* Die besten top Netzpunkte unter die ersten K Kandidaten; Rückgabe: so viele kamen neu hinzu.
+   ACHTUNG (docs/netz-top-schutz-vorabfestlegung.md §1): Ohne Schutz (schutz 0, so sind alle archivierten
+   Prüfungen gerechnet, docs/endspiel-lerner.md §8) können die Netzpunkte einander verdrängen: steht unter den
+   letzten f Einträgen des Kopfs selbst ein Netz-Favorit, fällt er heraus. Das bleibt so, damit die archivierten
+   Zahlen reproduzierbar bleiben. --top-schutz (schutz 1) verdrängt nur Einträge, die nicht zu den besten top
+   Netzpunkten gehören, wie netzTopSchutz 1 in index.html. */
+function nachruecken(scored, p, K, top, schutz) {
+  if (!(top > 0 && scored.length > K)) return 0;
+  const kopf = scored.slice(0, K), drin = new Set(kopf.map(s => s.m.idx));
+  const rest = scored.slice(K).sort((a, b) => p[b.m.idx] - p[a.m.idx]);
+  const besteNetz = [...scored].sort((a, b) => p[b.m.idx] - p[a.m.idx]).slice(0, top);
+  const fehlt = besteNetz.filter(s => !drin.has(s.m.idx));
+  if (!fehlt.length) return 0;
+  const fehltSet = new Set(fehlt.map(s => s.m.idx)), geschuetzt = new Set(besteNetz.map(s => s.m.idx));
+  const schutzfall = top <= K && kopf.slice(K - fehlt.length).some(s => geschuetzt.has(s.m.idx));
+  let neu;
+  if (schutz >= 1 && schutzfall) {
+    const verdraengt = [];
+    for (let i = K - 1; i >= 0 && verdraengt.length < fehlt.length; i--) if (!geschuetzt.has(kopf[i].m.idx)) verdraengt.unshift(kopf[i]);
+    const vs = new Set(verdraengt);
+    neu = [...kopf.filter(s => !vs.has(s)), ...fehlt, ...verdraengt, ...rest.filter(s => !fehltSet.has(s.m.idx))];
+  } else {
+    neu = [...kopf.slice(0, K - fehlt.length), ...fehlt, ...kopf.slice(K - fehlt.length),
+           ...rest.filter(s => !fehltSet.has(s.m.idx))];
+  }
+  scored.splice(0, scored.length, ...neu);
+  return fehlt.length;
 }
 
 function pruefe(dateien, opt) {
@@ -147,7 +165,7 @@ function zusammenfassung(ergebnisse) {
 
 if (require.main === module) {
   const a = process.argv.slice(2), dateien = [];
-  const opt = {netz: null, lambda: 0.5, top: 4, ab: 80, jede: 1, rest: 0, aus: null, ohneNr: [], ki: {}, fortschritt: true};
+  const opt = {netz: null, lambda: 0.5, top: 4, ab: 80, jede: 1, rest: 0, aus: null, ohneNr: [], ki: {}, fortschritt: true, topSchutz: false};
   for (let i = 0; i < a.length; i++) {
     if (a[i] === '--netz') opt.netz = a[++i];
     else if (a[i] === '--lambda') opt.lambda = +a[++i];
@@ -156,6 +174,7 @@ if (require.main === module) {
     else if (a[i] === '--jede') opt.jede = +a[++i];
     else if (a[i] === '--rest') opt.rest = +a[++i];
     else if (a[i] === '--aus') opt.aus = a[++i];
+    else if (a[i] === '--top-schutz') opt.topSchutz = true;
     else if (a[i] === '--ohne-nr') opt.ohneNr = a[++i].split(',').map(Number);
     else if (a[i] === '--ki') for (const kv of a[++i].split(',')) { const [k, w] = kv.split('='); opt.ki[k] = +w; }
     else dateien.push(a[i]);
@@ -163,7 +182,7 @@ if (require.main === module) {
   if (!dateien.length) { console.error('Aufruf: siehe Kopf der Datei'); process.exit(1); }
   const {ergebnisse, aufgenommen} = pruefe(dateien, opt);
   if (opt.aus) fs.writeFileSync(opt.aus, ergebnisse.map(e => JSON.stringify(e)).join('\n') + '\n');
-  console.log(JSON.stringify({...zusammenfassung(ergebnisse), aufgenommen, lambda: opt.lambda, top: opt.top}));
+  console.log(JSON.stringify({...zusammenfassung(ergebnisse), aufgenommen, lambda: opt.lambda, top: opt.top, ...(opt.topSchutz ? {topSchutz: 1} : {})}));
 }
 
-module.exports = {gepatcht, haken, pruefe, zusammenfassung, mulberry32, ANKER_SUCHE, ANKER_PRIOR};
+module.exports = {gepatcht, haken, nachruecken, pruefe, zusammenfassung, mulberry32, ANKER_SUCHE, ANKER_PRIOR};

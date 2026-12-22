@@ -131,8 +131,11 @@ test('Harness-Rohdump mit Schalter 0 bleibt gegenüber dem bisherigen Engine-Sta
   const alt = engineOderSkip('ecd555f32c50bc042df33ec09e93dd9fbd5c3ae2');
   if (alt.skip) return alt;
   const roh0 = path.join(ordner, 'alt.jsonl'), roh1 = path.join(ordner, 'neu.jsonl');
-  harness(alt.datei, ['--games', '1', '--maxmoves', '8', '--roh', roh0]);
-  harness(STANDARD_HTML, ['--games', '1', '--maxmoves', '8', '--roh', roh1]);
+  /* netzTopSchutz ist seit docs/netz-top-schutz-vorabfestlegung.md Nachtrag 4 standardmäßig 1; mit 0 (dem Verhalten von
+     ecd555f) fällt er aus der Kennung, und der Vergleich prüft weiter nur musterAnkerPass 0 gegen den alten Stand. */
+  const alterStand = fest + ',netzTopSchutz=0';
+  aufruf('ab-harness.js', ['--html', alt.datei, '--seed', '79', '--A', alterStand, '--B', alterStand, '--games', '1', '--maxmoves', '8', '--roh', roh0]);
+  aufruf('ab-harness.js', ['--html', STANDARD_HTML, '--seed', '79', '--A', alterStand, '--B', alterStand, '--games', '1', '--maxmoves', '8', '--roh', roh1]);
   pruefe(fs.readFileSync(roh0).equals(fs.readFileSync(roh1)), 'Rohdumps einschließlich params_hash bytegleich');
 });
 

@@ -1,0 +1,52 @@
+# Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+name: KataGo Gruppenstärke Stufe G
+# Reine Archivrechnung aus docs/katago-gruppenstaerke-vorabfestlegung.md auf den Daten von Stufe E (Commit 0f7de7b). Keine KataGo-Anfrage,
+# keine Partie. Start nur nach Hazeberrys Go.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  auswertung:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Archiv prüfen und Gruppenstärke rechnen
+        id: bericht
+        run: |
+          status=0
+          python3 -B auswertung/katago-gruppenstaerke/gruppen.py ergebnisse || status=$?
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          cat ergebnisse/bericht.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: gruppenstaerke-versuch${{ github.run_attempt }}
+          path: ergebnisse/
+          if-no-files-found: error
+      - name: Ergebnisbranch sichern
+        if: ${{ !cancelled() && steps.bericht.outcome == 'success' }}
+        run: |
+          nummer="lauf${GITHUB_RUN_NUMBER}"
+          if [ "$GITHUB_RUN_ATTEMPT" != 1 ]; then nummer="$nummer-versuch$GITHUB_RUN_ATTEMPT"; fi
+          ziel="docs/daten/katago-gruppenstaerke/$nummer"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "ergebnisse/katago-gruppenstaerke-$nummer"
+          mkdir -p "$ziel"
+          cp -r ergebnisse/. "$ziel/"
+          git add -f "$ziel"
+          git commit -m "KataGo-Gruppenstärke $nummer, Actions $GITHUB_RUN_ID"
+          git push origin HEAD
+      - name: Gültigkeit
+        if: ${{ !cancelled() && steps.bericht.outputs.status != '0' }}
+        run: |
+          echo "::error::KEIN URTEIL – Grund siehe bericht.md"
+          exit 1

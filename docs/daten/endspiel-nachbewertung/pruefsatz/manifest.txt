@@ -1,0 +1,23 @@
+Artefakt endspiel-nachbewertung-bericht, Lauf 48769521662, ID 16516115907
+Artefakt-ZIP sha256 59abc10a1d28f045256f92b938667bfc88a0855ac802a4435edc3aa5ef23814d (gleich dem Digest von GitHub)
+roh.jsonl.gz: die 16 Dateien roh/pruefsatz-*.jsonl, nach Namen sortiert, unverändert aneinandergehängt
+
+77ad5d3d4e078533ac3663dcc2f81b1101032ebb2e66de7428c5f04c7435e6d4  bericht/bericht.md
+4c7d3ed35ce139fe7ca16c07f463bb2ce6154dd223baa6bef11e39b351529893  bericht/ergebnis.json
+d808e12b392e35caeaf791ace8208b2f46a6ebf1960fd642f182586c24047a11  bericht/wiederholung.jsonl
+531f509bec733c86c68915db15943593fe06b872c31f219d57110d2b52b40961  roh/pruefsatz-fuego-siege-D-0.jsonl
+2f1f91002cb05ff94e552c3a780cfdc43b39f6e481ec45c6f0f026506b8a85e7  roh/pruefsatz-fuego-siege-D-1.jsonl
+a07dd6afc0349e74a4271bb054a0ff789ef5b83bd3e2f3731bf51f5efcec815a  roh/pruefsatz-fuego-siege-D-2.jsonl
+4b9e0a854b47231bf4b66468044148e8adf3e86380008930c144b5475568f412  roh/pruefsatz-fuego-siege-D-3.jsonl
+8874837f160c438c55211efb05777a0ea3bc90f3119e48afcd5bb9f4fe33092d  roh/pruefsatz-leeres-brett-g-D-0.jsonl
+da2a1c4874d360d162cb8e80dd19f7c1655590aee15a04a25e3d400313b77a36  roh/pruefsatz-leeres-brett-g-D-1.jsonl
+9665668ad2d03005c2fb5cc2bfc3d8769b9505e255261c4bb0c7c5a8d6b98732  roh/pruefsatz-leeres-brett-g-D-2.jsonl
+f7e588e3b510dbfa0bd060f703fd415471e0e81920e82bba0d22b3a1990c4f1e  roh/pruefsatz-leeres-brett-g-D-3.jsonl
+8dc5a6416a4fa1e46cb988f8ae021b63d488838bba33c424e2d31990f2c94833  roh/pruefsatz-muster-ohne-vorgabe-f-D-0.jsonl
+1915fd4b342a997bbdd97ba50cfcf7ae4bf21c25472f8650ee4aa4c02cc84b73  roh/pruefsatz-muster-ohne-vorgabe-f-D-1.jsonl
+c670d464e6451489040bcff5cee579fcc157ecc6b63b4cb5a99b9ee8e070b796  roh/pruefsatz-muster-ohne-vorgabe-f-D-2.jsonl
+fa4852e754d44ad1d41b01dc4e31ab839c04562731af8873b3e43bcc94770b8d  roh/pruefsatz-muster-ohne-vorgabe-f-D-3.jsonl
+26c7cf302f2d7ecf5b0506a9304395e391fb457cdf0911b9f33b59d602a57be6  roh/pruefsatz-muster-ohne-vorgabe-g-D-0.jsonl
+7b212fe3b2b5d231f38c3dbe9bb5eac5baec3187579e01fd2896cafefecf0ffd  roh/pruefsatz-muster-ohne-vorgabe-g-D-1.jsonl
+07c296331d9743eb3a8992edc364128c0a09ede2fe7cafe13ace532b8c70ede9  roh/pruefsatz-muster-ohne-vorgabe-g-D-2.jsonl
+a44a473782ca31a5ba3f5a245394ca768b34dcfc3be2d2df70da30e754d91f76  roh/pruefsatz-muster-ohne-vorgabe-g-D-3.jsonl

@@ -1,0 +1,154 @@
+# Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+name: Aufgabe nach Q
+
+# Manueller Lauf aus docs/aufgabe-q-vorabfestlegung.md. Alle 622 Q-Aufgaben der Komi-Untersuchung werden auf ec417085 vom ersten Zug an
+# mit ihrem Seed reproduziert; eine Werkzeug-Kopie der damaligen index.html protokolliert jede Aufgabe und spielt statt `resign` den
+# bereits berechneten Zug (Suchbaum und Zufall bleiben erhalten). Beide Farben spielen ohne Aufgabe weiter, höchstens 600 Züge.
+# GNU Go Stufe 1 bewertet die Endstellung mit Komi 7,5 und 0 (final_score), die Zählung des Harness ist die Gegenprobe.
+#
+# Modi (Start nur nach Hazeberrys Go, je Modus ein eigenes):
+#   probe   Reproduktionsprobe: die ersten 20 Q-Aufgaben nach Seed, mit Zeitmessung (§9 Schritt 2)
+#   haupt   Hauptlauf: 622 Fortsetzungen in 25 Teilen und 20 Wiederholungen (§9 Schritt 3, erst nach Review)
+on:
+  workflow_dispatch:
+    inputs:
+      modus:
+        description: 'probe oder haupt'
+        type: choice
+        required: true
+        options:
+          - probe
+          - haupt
+
+concurrency:
+  group: aufgabe-q
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  spielen:
+    name: Teil ${{ matrix.teil }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: ${{ fromJSON(inputs.modus == 'probe' && '["probe"]' || '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,"wdh"]') }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: GNU Go installieren
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gnugo
+
+      - name: Alte Dateien und Kopie mit Haken
+        run: node auswertung/aufgabe-q/lauf.js vorbereiten --aus alt --commit "$GITHUB_SHA"
+
+      - name: Partien fortsetzen und bewerten
+        env:
+          TEIL: ${{ matrix.teil }}
+        run: |
+          set -uo pipefail
+          mkdir -p stand
+          case "$TEIL" in
+            probe) seeds=$(node auswertung/aufgabe-q/lauf.js seeds --probe); wdh="" ;;
+            wdh)   seeds=$(node auswertung/aufgabe-q/lauf.js seeds --wiederholung); wdh="--wdh" ;;
+            *)     seeds=$(node auswertung/aufgabe-q/lauf.js seeds --teil "$TEIL"); wdh="" ;;
+          esac
+          start=$(date +%s)
+          for s in $seeds; do
+            node auswertung/aufgabe-q/lauf.js partie --alt alt --seed "$s" --aus stand $wdh || echo "::warning::Seed $s: Partie fehlgeschlagen"
+            node auswertung/aufgabe-q/lauf.js schiedsrichter --alt alt --seed "$s" --aus stand --gnugo /usr/games/gnugo $wdh || echo "::warning::Seed $s: Schiedsrichter fehlgeschlagen"
+          done
+          echo "Teil $TEIL: $(( $(date +%s) - start )) s für $(echo $seeds | wc -w) Partien" | tee "stand/zeit-$TEIL.txt"
+          cp alt/meta.json "stand/meta-$TEIL.json"
+
+      - name: Partien sichern
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: stand-${{ matrix.teil }}
+          path: stand/
+          if-no-files-found: warn
+          retention-days: 90
+
+  ergebnis:
+    name: Bericht und Ergebnisbranch
+    needs: spielen
+    # Auch wenn ein Teil scheitert: Der Bericht nennt, was fehlt, und urteilt dann nicht (KEIN URTEIL).
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    # Nur dieser Job schreibt ins Repo, und nur auf einen neuen Branch.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: stand-*
+          path: stand
+          merge-multiple: true
+
+      - name: Bericht
+        id: bericht
+        env:
+          MODUS: ${{ inputs.modus }}
+        run: |
+          status=0
+          node auswertung/aufgabe-q/lauf.js vorbereiten --aus alt --commit "$GITHUB_SHA" || status=$?
+          node auswertung/aufgabe-q/lauf.js bericht --alt alt --roh stand --commit "$GITHUB_SHA" --modus "$MODUS" --aus ergebnisse || status=$?
+          mkdir -p ergebnisse
+          cat stand/zeit-*.txt > ergebnisse/zeiten.txt 2>/dev/null || true
+          tar -czf ergebnisse/rohdaten.tar.gz stand
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+
+      - name: Ergebnisbranch
+        env:
+          LAUF: ${{ github.run_number }}
+          VERSUCH: ${{ github.run_attempt }}
+          LAUF_ID: ${{ github.run_id }}
+          MODUS: ${{ inputs.modus }}
+        run: |
+          set -euo pipefail
+          # Ab dem zweiten Versuch (Wiederholung fehlgeschlagener Jobs) mit Versuchsnummer, sonst kollidiert der Push.
+          if [ "$VERSUCH" -gt 1 ]; then vs="-versuch${VERSUCH}"; else vs=""; fi
+          zweig="ergebnisse/aufgabe-q-${MODUS}-lauf${LAUF}${vs}"
+          ziel="docs/daten/aufgabe-q/${MODUS}-lauf${LAUF}${vs}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$zweig"
+          mkdir -p "$ziel"
+          cp -r ergebnisse/. "$ziel/"
+          git add "$ziel"
+          git commit -q -m "Aufgabe nach Q: ${MODUS}, Lauf ${LAUF}" \
+                     -m "Workflow-Lauf ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${LAUF_ID}"
+          git push origin "$zweig"
+          echo "Ergebnisse auf Branch \`$zweig\` unter \`$ziel\`" >> "$GITHUB_STEP_SUMMARY"
+          [ -f ergebnisse/bericht.md ] && cat ergebnisse/bericht.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Gültigkeit
+        env:
+          STATUS: ${{ steps.bericht.outputs.status }}
+        run: |
+          if [ "$STATUS" != 0 ]; then echo "::error::KEIN URTEIL (Bericht Exit $STATUS, Gründe in bericht.md)"; exit 1; fi
