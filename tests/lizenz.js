@@ -4,7 +4,7 @@
 
    Die Lizenz verlangt, dass jeder, der einen Teil der Software bekommt, auch
    die Zeilen bekommt, die mit „Required Notice:“ beginnen. Geprüft wird:
-   jede versionierte Quelldatei (.html, .js, .py, .sh) trägt genau die Zeile
+   jede versionierte Quelldatei (.html, .js, .cjs, .mjs, .py, .sh) trägt genau die Zeile
    aus LICENSE und die SPDX-Kennung, Dateien unter vergleich/ (unverändert
    übernommene Fassungen aus anderen Repos von Hazeberry) die Zeile ihres
    Herkunftsrepos; index.html dazu die Lizenz-URL,
@@ -20,15 +20,23 @@ const wurzel = path.join(__dirname, '..');
 const notiz = fs.readFileSync(path.join(wurzel, 'LICENSE'), 'utf8').split('\n')
   .find(z => z.startsWith('Required Notice:'));
 
+/* .cjs fehlte bis zum 22.12.2026, zwei Skripte ohne Hinweis blieben deshalb unbemerkt; .mjs steht vorsorglich hier. */
+const istQuelldatei = f => /\.(html|js|cjs|mjs|py|sh)$/.test(f);
+
 test('LICENSE enthält die Zeile „Required Notice:“', () => {
   pruefe(!!notiz, 'Zeile in LICENSE gefunden');
+});
+
+test('Auswahl der Quelldateien: auch .cjs und .mjs, keine Daten', () => {
+  for (const f of ['index.html', 'a/b.js', 'a/b.cjs', 'a/b.mjs', 'a/b.py', 'a/b.sh']) pruefe(istQuelldatei(f), `${f} wird geprüft`);
+  for (const f of ['a/b.json', 'a/b.jsonl', 'a/b.js.txt', 'a/bcjs', 'a/b.md', 'a/b.csv']) pruefe(!istQuelldatei(f), `${f} wird nicht geprüft`);
 });
 
 test('jede Quelldatei trägt Required Notice und SPDX-Kennung', () => {
   let dateien;
   try { dateien = execFileSync('git', ['ls-files'], {cwd: wurzel, encoding: 'utf8'}).split('\n'); }
   catch { return {skip: 'git ls-files nicht ausführbar (kein Git-Verzeichnis)'}; }
-  dateien = dateien.filter(f => /\.(html|js|py|sh)$/.test(f));
+  dateien = dateien.filter(istQuelldatei);
   pruefe(dateien.length > 0, 'Quelldateien gefunden');
   for (const f of dateien) {
     const t = fs.readFileSync(path.join(wurzel, f), 'utf8');
