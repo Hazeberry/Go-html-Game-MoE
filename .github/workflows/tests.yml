@@ -99,7 +99,11 @@ jobs:
       uebersprungen: ${{ steps.tests.outputs.uebersprungen }}
       liste: ${{ steps.tests.outputs.liste }}
     steps:
+      # Volle Historie: tests/aufgabe-q-gnugo.js braucht die Dateien von ec417085. Im flachen Klon wurde der Test seit
+      # #539 in jedem Lauf übersprungen.
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v7
         with:
@@ -117,6 +121,7 @@ jobs:
         id: tests
         env:
           REQUIRE_GNUGO: '1'
+          REQUIRE_GIT_ENGINE: '1'   # fehlt der Commit eines Messstands, ist das ein Fehlschlag
         run: node tests/run.js --nur-gnugo
 
   browser:
