@@ -51,7 +51,9 @@ jobs:
     # Suiten außer den Gruppen Browser und GNU Go, die eigene Jobs haben.
     name: Node (ohne Browser und GNU Go)
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    # Am 22.12.2026 brauchte der Job 6 bis 9:39 Minuten; auf einem um 27 % langsameren Runner brach das alte Limit von
+    # 10 Minuten ihn ab, obwohl alle Tests bestanden hatten (#566).
+    timeout-minutes: 20
     outputs:
       uebersprungen: ${{ steps.tests.outputs.uebersprungen }}
       liste: ${{ steps.tests.outputs.liste }}
