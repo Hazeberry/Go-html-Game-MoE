@@ -16,11 +16,12 @@
         Partien und Raten nahe 90 %), Urteil nach der vorab festgelegten
         Regel, Gleichstandsprobe, Kontrolle.
      5. pwa-ergebnis.sh fügt Teile und Kontrolle zusammen und nennt fehlende.
+     6. gtp-ki.js beendet sich erst, wenn alle Antworten geschrieben sind (T-G6).
 
    Aufruf:  node tests/pwa.js */
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto');
-const {execFileSync, spawnSync} = require('child_process');
+const {execFileSync, spawn, spawnSync} = require('child_process');
 const {test, pruefe, pruefeGleich, laufeTests} = require('./rahmen');
 const P = require('../auswertung/pwa-bericht.js');
 
@@ -306,6 +307,36 @@ test('T-G5: Kontrolle — gewoehnlicher Ablauf und Zugwahl unveraendert', () => 
   pruefeGleich(a[7], '= Q16', 'Schwarz steht auf Q16');
   const b = gtp(IDX, ['boardsize 19', 'clear_board', 'set_random_seed 7', 'play b Q16', 'genmove w'], KI_KURZ);
   pruefeGleich(b[4], a[6], 'gleicher Seed, gleicher Zug');
+});
+
+/* Startet gtp-ki.js, schickt alles auf einmal und liest erst nach einer Pause. Die Antworten (rund 1,5 MB) passen nicht in
+   die Pipe; was sie nicht annimmt, hält der Adapter noch im Speicher, wenn er quit oder das Ende der Eingabe sieht. */
+function gtpSpaetGelesen(eingabe) {
+  return new Promise((fertig, fehler) => {
+    const p = spawn(process.execPath, [GTP, '--html', IDX, '--ki', KI_KURZ], {stdio: ['pipe', 'pipe', 'inherit']});
+    const wache = setTimeout(() => { p.kill(); fehler(new Error('gtp-ki.js beendet sich nicht')); }, 60000);
+    let aus = '';
+    p.stdout.setEncoding('utf8');
+    p.on('error', fehler);
+    p.stdin.on('error', () => {});   /* der alte Adapter war schon weg */
+    p.on('close', code => { clearTimeout(wache); fertig({code, antworten: aus.split('\n\n').filter(Boolean)}); });
+    p.stdin.end(eingabe);
+    /* Zuhörer sofort, aber angehalten: ohne Zuhörer verwirft Node beim Prozessende selbst, was schon in der Pipe liegt. */
+    p.stdout.on('data', d => { aus += d; });
+    p.stdout.pause();
+    setTimeout(() => p.stdout.resume(), 1500);
+  });
+}
+
+test('T-G6: bei quit und am Ende der Eingabe gehen keine Antworten verloren, auch wenn der Leser langsam ist', async () => {
+  const n = 10000, viele = '1 list_commands\n'.repeat(n);
+  const [mitQuit, ohneQuit] = await Promise.all([gtpSpaetGelesen(viele + '2 quit\n3 name\n'), gtpSpaetGelesen(viele)]);
+  pruefeGleich(mitQuit.antworten.length, n + 1, 'mit quit: alle Antworten und die auf quit');
+  pruefe(mitQuit.antworten[n - 1].startsWith('=1 protocol_version') && mitQuit.antworten[n - 1].endsWith('quit'), 'die letzte Antwort vor quit ist vollständig');
+  pruefeGleich(mitQuit.antworten[n].trim(), '=2', 'dann die Antwort auf quit, nach quit nichts mehr');
+  pruefeGleich(mitQuit.code, 0, 'mit quit: Exit 0');
+  pruefeGleich(ohneQuit.antworten.length, n, 'Ende der Eingabe ohne quit: alle Antworten');
+  pruefeGleich(ohneQuit.code, 0, 'ohne quit: Exit 0');
 });
 
 laufeTests('Vergleich mit der PWA').then(ok => { fs.rmSync(ordner, {recursive: true, force: true}); process.exit(ok ? 0 : 1); });

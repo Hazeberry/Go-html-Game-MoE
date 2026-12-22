@@ -207,9 +207,18 @@ function antworte(zeile) {
   }
 }
 
+/* Erst beenden, wenn alle Antworten auf der Pipe sind: process.exit() direkt nach write verwirft, was die Pipe noch
+   nicht angenommen hat, und meldet trotzdem Erfolg. */
+let beendet = false;
+function beende(text) {
+  beendet = true;
+  process.stdout.write(text, () => process.exit(0));
+}
+
 let puffer = '';
 process.stdin.setEncoding('utf8');
 process.stdin.on('data', d => {
+  if (beendet) return;
   puffer += d;
   let k;
   while ((k = puffer.indexOf('\n')) >= 0) {
@@ -218,9 +227,9 @@ process.stdin.on('data', d => {
     let aus;
     try {
       aus = antworte(zeile);
-      if (aus === null) { process.stdout.write('=' + kennung + '\n\n'); process.exit(0); }
+      if (aus === null) return beende('=' + kennung + '\n\n');
       process.stdout.write('=' + kennung + ' ' + aus + '\n\n');
     } catch (e) { process.stdout.write('?' + kennung + ' ' + e.message + '\n\n'); }
   }
 });
-process.stdin.on('end', () => process.exit(0));
+process.stdin.on('end', () => { if (!beendet) beende(''); });
