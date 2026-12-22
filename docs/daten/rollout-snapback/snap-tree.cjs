@@ -1,3 +1,5 @@
+// Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 const fs=require('fs');
 const html=fs.readFileSync(process.argv[2],'utf8');
 let src=['shared-go-logic','worker-ai'].map(id=>html.split('<script id="'+id+'">')[1].split('</script>')[0]).join('\n');
