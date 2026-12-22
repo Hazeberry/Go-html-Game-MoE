@@ -5843,7 +5843,6 @@ function _getAIMoveKern(board, aiColor, histHashes, captures, mc, diff, reqId, k
 const KOMI = 7.5;
 const state = {
   board: createBoard(), currentPlayer: 1, captures: {1:0,2:0},
-  boardHistory: new Set([computeZobrist(createBoard())]),
   /* Dieselben Hashes in Zugfolge: undo() kürzt die Liste und baut die Menge
      daraus neu. Vorher nahm undo() nur die letzten 50 Undo-Einträge, und
      ältere Stellungen fielen aus der Superko-Prüfung. */
@@ -5915,7 +5914,6 @@ function undo() {
     state.log.push('! Die Fortsetzung dieser Partie geht nicht ins Training.');
   state.hashListe.length = prev.hashLen;
   state.brettListe.length = prev.hashLen;
-  state.boardHistory = new Set(state.hashListe);
   state.stellungen = Stellungsgeschichte.aus(state.hashListe, state.brettListe);
   if (globalThis.policyNet && policyNet._gameBuffer && policyNet._gameBuffer.length > prev.netBufLen)
     policyNet._gameBuffer.length = prev.netBufLen;
@@ -5952,7 +5950,7 @@ function placeStone(x, y) {
   if (_wiederholt(state.stellungen, test)) return {ok:false,reason:'Superko verboten.'};
   saveUndoState();
   state.board = test; state.captures[state.currentPlayer] += cap;
-  state.currentHash = newHash; state.boardHistory.add(newHash); state.hashListe.push(newHash);
+  state.currentHash = newHash; state.hashListe.push(newHash);
   state.brettListe.push(cloneBoard(test)); state.stellungen.add(newHash, test);
   state.consecutivePasses = 0; state.moveCount++;
   state.lastMove = i; pendingTouch = null;
@@ -6009,7 +6007,7 @@ function resetGame() {
   const eb = createBoard(), eh = computeZobrist(eb);
   Object.assign(state, {
     board: eb, currentPlayer: 1, captures: {1:0,2:0},
-    boardHistory: new Set([eh]), hashListe: [eh], currentHash: eh,
+    hashListe: [eh], currentHash: eh,
     brettListe: [cloneBoard(eb)], stellungen: new Stellungsgeschichte().add(eh, eb),
     consecutivePasses: 0, moveCount: 0, gameOver: false, lastMove: null,
     koPoint: null,                         // Fix 7

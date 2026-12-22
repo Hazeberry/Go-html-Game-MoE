@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # Korrektur B-2: Vorabfestlegung
 
-**Stand: 22.12.2026. Status: Vorabfestlegung mit Gegenprobe, nicht umgesetzt.** Befund B-2 aus `docs/bughunt-20261219.md`.
+**Stand: 22.12.2026. Status: umgesetzt (§7), Abnahme lokal gültig, CI steht aus.** Befund B-2 aus `docs/bughunt-20261219.md`.
 Die Prüflücke in den Tests hat Hazeberry am 22.12.2026 aufgezeigt; Empfehlung von Hazeberry: B-2 vorziehen, den alten Zustand
 entfernen, die Tests auf die tatsächlich verwendete Stellungsgeschichte umstellen und mit einer absichtlich fehlerhaften
 Wiederherstellung gegenprüfen. Go am 22.12.2026: „Go für die Vorabfestlegung zu B-2 und die Gegenprobe“.
@@ -114,3 +114,31 @@ Vergleichskopie aus; Dokumente wie dieses nennen den Namen weiter (Hinweis aus d
 - `vergleich/pwa-index.html` bleibt, wie es ist.
 - Weitere Tests, die eigene Stellungen ohne stimmige Geschichte setzen, über die drei Stellen hinaus. Gesucht wurde nur nach
   `boardHistory`; eine breitere Durchsicht wäre ein eigener Punkt.
+
+## 7. Nachtrag: Umsetzung (22.12.2026)
+
+Go von Hazeberry am 22.12.2026: „Merge #558 und Go für die Umsetzung von B-2“. Umgesetzt auf `claude/korrektur-b2-umsetzung`.
+
+**`index.html`:** die vier Stellen aus §2 entfernt. Prüfsummen vor und nach der Änderung gleich:
+
+| Block | SHA-256 |
+|---|---|
+| `shared-go-logic` | `0cd18dcc66baa0f1277316c91ab470333acc4db19428040c356c14da11265008` |
+| `worker-ai` | `59f8d0d57ca167cedb2493543d9dc7b614a0653a1f575463dd9eb10594c27a3c` |
+| `policy-net` | `f15990ca772299bf075781353b60e8a6bd098fc5c6da4db3b6c3ade98cae8a5e` |
+
+**Tests:** „Undo nach 60 Zügen“ wie §4, alle 60 Stellungen einzeln. Die gemeinsame Hilfsfunktion heißt `testStellungSetzen(b)`;
+`seite()` legt sie nach dem Laden in jeder Testseite an. Die Tests Z. 739 und 804 (jetzt Z. 748 und 813) rufen sie.
+`browser-passregel.js` übergibt `state.stellungen`.
+
+**Suche aus §4:** `git grep -n boardHistory -- '*.js' '*.html' ':!vergleich/pwa-index.html'` findet 0 Stellen (vorher 8).
+
+**Gegenprobe**, F1 bis F3 neu gebaut auf dem umgesetzten Stand, je eine Zeile in `undo` wie in §3:
+
+| | neuer Stand | F1 | F2 | F3 |
+|---|---|---|---|---|
+| „Undo nach 60 Zügen“ | grün, 9 Prüfungen | rot: Größe 61 statt 60 | rot: Größe 1 statt 60 | rot: unbekannt `[30,31]` |
+
+**Lokal am neuen Stand:** alle zehn Browser-Suiten grün (`browser-ui.js` 65/65, `browser-passregel.js` 3/3,
+`browser-korrektur-gruppe2.js` 4/4, `browser-undo-aufgabe.js` 9/9, `browser-undo-farbwechsel.js` 4/4, `browser-nan.js` 3/3,
+`browser-zaehlvorschau.js` 7/7, `browser-diagonalauge.js` 7/7, `browser-zeiten.js` 3/3, `browser-resign-komi.js` 2/2).
