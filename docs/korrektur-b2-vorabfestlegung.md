@@ -52,20 +52,27 @@ Zwei absichtlich fehlerhafte Kopien von `index.html` (`main` `bbf3732c`), je ein
   zurückgenommenen Zug erneut, wäre er fälschlich Superko.
 - **F2:** `state.stellungen` wird nur aus dem **leeren Brett** aufgebaut. Alle früheren Stellungen sind vergessen; Superko greift
   nicht mehr.
+- **F3** (ergänzt nach Review von Hazeberry): Beim Neuaufbau sind die **Bretter 30 und 31 vertauscht**. Größe, Zugzahl, Länge
+  der Listen und der zurückgenommene Zug bleiben richtig; nur die Stellungen nach Zug 30 und 31 erkennt Superko nicht mehr,
+  weil unter ihrem Hash das jeweils andere Brett liegt.
 
-| | heute | F1 | F2 |
-|---|---|---|---|
-| Test Z. 133 heute (`boardHistory`) | grün | **grün** | **grün** |
-| `browser-ui.js` gesamt, heute | 65/65 | **65/65** | **65/65** |
-| Test Z. 133 neu (§4, Entwurf) | grün, 10 Prüfungen | rot: Größe 61 statt 60 | rot: Größe 1 statt 60 |
-| `browser-korrektur-gruppe2.js` | grün | rot (1 von 4) | rot (1 von 4) |
-| `browser-undo-aufgabe.js` | grün | rot (6 von 9) | grün |
-| `browser-undo-farbwechsel.js`, `browser-passregel.js` | grün | grün | grün |
+| | heute | F1 | F2 | F3 |
+|---|---|---|---|---|
+| Test Z. 133 heute (`boardHistory`) | grün | **grün** | **grün** | **grün** |
+| `browser-ui.js` gesamt, heute | 65/65 | **65/65** | **65/65** | **65/65** |
+| Test Z. 133 neu, erster Entwurf (Stellungen nach Zug 1 und 59) | grün, 10 Prüfungen | rot: Größe 61 statt 60 | rot: Größe 1 statt 60 | **grün** |
+| Test Z. 133 neu, Entwurf nach Review (§4, alle 60 Stellungen) | grün, 9 Prüfungen | rot: Größe 61 statt 60 | rot: Größe 1 statt 60 | rot: unbekannt `[30,31]` |
+| `browser-korrektur-gruppe2.js` | grün | rot (1 von 4) | rot (1 von 4) | **grün** |
+| `browser-undo-aufgabe.js` | grün | rot (6 von 9) | grün | **grün** |
+| `browser-undo-farbwechsel.js`, `browser-passregel.js` | grün | grün | grün | **grün** |
 
-**Lesart:** Die Lücke ist belegt: Test Z. 133 und ganz `browser-ui.js` sind für beide Fehler blind. **Die CI als Ganzes war es
-nicht:** `browser-korrektur-gruppe2.js` („Rückgängig hält Brett- und Hash-Liste gleich lang“, mit S7-Superko) fällt bei beiden
-durch. Die Lücke ist also eine im Test, der genau das zu prüfen behauptet, nicht eine der ganzen Suite. Der neue Test Z. 133
-schließt sie dort, wo sie steht.
+F3 wurde an `main` `bbf3732c` gebaut wie F1 und F2.
+
+**Lesart:** Die Lücke ist belegt: Test Z. 133 und ganz `browser-ui.js` sind für alle drei Fehler blind. Für F1 und F2 war es die
+CI als Ganzes nicht: `browser-korrektur-gruppe2.js` („Rückgängig hält Brett- und Hash-Liste gleich lang“, mit S7-Superko) fällt
+bei beiden durch. **Für F3 war es die ganze Suite:** Keine der geprüften Browser-Suiten bemerkt vertauschte Zwischenstellungen.
+Der erste Entwurf des neuen Tests hätte F3 ebenfalls übersehen, weil er nur die Stellungen nach Zug 1 und 59 prüfte. Deshalb
+prüft der Test nach dem Review jede der 60 Stellungen einzeln (§4).
 
 ## 4. Umsetzung
 
@@ -76,7 +83,9 @@ schließt sie dort, wo sie steht.
 
 - `moveCount` 59;
 - `state.stellungen.size` 60 (leeres Brett und 59 Stellungen);
-- die Stellung nach Zug 1 und die nach Zug 59 sind bekannt, per `enthaelt` (Brettvergleich, nicht nur Hash);
+- **jede** der 60 Stellungen, vom leeren Brett bis nach Zug 59, ist bekannt, per `enthaelt` (Brettvergleich, nicht nur Hash).
+  Die Bretter werden während der Züge unabhängig gesichert (`cloneBoard` nach jedem Zug), nicht aus `state.brettListe`
+  gelesen; der Test meldet die Nummern der unbekannten Stellungen;
 - die zurückgenommene Stellung nach Zug 60 ist nicht mehr bekannt;
 - `brettListe` und `hashListe` sind gleich lang, je 60;
 - der zurückgenommene Zug ist wieder erlaubt (`placeStone` gelingt, kein falsches Superko).
@@ -86,16 +95,17 @@ Geschichte stimmig setzt: `board`, `currentHash`, `hashListe`, `brettListe` und 
 
 **`tests/browser-passregel.js` Z. 83:** `getLegalMoves(…, state.stellungen, …)` statt `state.boardHistory`.
 
-**Kontrolle:** Nach der Umsetzung darf `grep -rn boardHistory` außer in `vergleich/pwa-index.html` nichts mehr finden, auch
-nicht in den Tests. `tests/README.md` bekommt bei `browser-ui.js` den Hinweis auf B-2.
+**Kontrolle:** Nach der Umsetzung findet `git grep -n boardHistory -- '*.js' '*.html' ':!vergleich/pwa-index.html'` nichts mehr,
+auch nicht in den Tests. Die Suche ist auf versionierte `.js`- und `.html`-Dateien beschränkt und nimmt die eingefrorene
+Vergleichskopie aus; Dokumente wie dieses nennen den Namen weiter (Hinweis aus dem Review: `grep -rn` fand auch sie). `tests/README.md` bekommt bei `browser-ui.js` den Hinweis auf B-2.
 
 ## 5. Abnahme
 
-- **Gegenprobe wie §3** an F1 und F2, mit dem umgesetzten Test: Z. 133 rot an beiden, grün am neuen Stand.
+- **Gegenprobe wie §3** an F1, F2 und F3, mit dem umgesetzten Test: Z. 133 rot an allen dreien, grün am neuen Stand.
 - **Prüfsummen:** `shared-go-logic`, `worker-ai` und `policy-net` gleich vor und nach der Änderung.
 - **Lokal:** die Browser-Suiten aus §3 und `browser-ui.js` grün am neuen Stand; volle Node-Gruppe vor dem Push.
 - **CI** grün in allen vier Jobs.
-- Gültig oder ungültig: Ist eine Gegenprobe nicht rot, eine Prüfsumme anders oder findet `grep` noch `boardHistory`, ist die
+- Gültig oder ungültig: Ist eine Gegenprobe nicht rot, eine Prüfsumme anders oder findet die Suche aus §4 noch `boardHistory`, ist die
   Abnahme ungültig. Dann gibt es keinen Merge, sondern einen Bericht mit dem Grund.
 
 ## 6. Nicht Teil dieser Korrektur
