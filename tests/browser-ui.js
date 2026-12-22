@@ -116,6 +116,15 @@ async function seite(init, initArg, kontext) {
   if (init) await s.addInitScript(init, initArg);
   await s.goto(`http://127.0.0.1:${port}/spiel.html`, {waitUntil: 'load'});
   await s.waitForFunction(() => typeof state !== 'undefined' && typeof placeStone === 'function');
+  /* Eigene Stellung mit stimmiger Geschichte (Korrektur B-2, docs/korrektur-b2-vorabfestlegung.md §4): Brett, Hash,
+     Hash- und Brettliste und die Stellungsgeschichte, die Superko und KI tatsächlich lesen. */
+  await s.evaluate(() => {
+    globalThis.testStellungSetzen = b => {
+      state.board = b; state.currentHash = computeZobrist(b);
+      state.hashListe = [state.currentHash]; state.brettListe = [cloneBoard(b)];
+      state.stellungen = Stellungsgeschichte.aus(state.hashListe, state.brettListe);
+    };
+  });
   return {s, ctx, fehler};
 }
 
@@ -124,19 +133,28 @@ test('Undo nach 60 Zügen: die Superko-Prüfung kennt alle Stellungen', async ()
   const {s, ctx, fehler} = await seite();
   const r = await s.evaluate(() => {
     state.aiEnabled = false;
-    let h1 = null, n = 0;
+    /* Alle Stellungen unabhängig sichern: bretter[k] ist die Stellung nach Zug k, bretter[0] das leere Brett */
+    const bretter = [cloneBoard(state.board)];
+    let letzter = null, n = 0;
     for (let y = 0; y < 19 && n < 60; y += 2) for (let x = 0; x < 19 && n < 60; x += 2) {
       if (!placeStone(x, y).ok) return {fehler: `Zug ${n} abgelehnt`};
-      n++; if (n === 1) h1 = state.currentHash;
+      n++; bretter.push(cloneBoard(state.board)); letzter = {x, y};
     }
     undo();
-    return {groesse: state.boardHistory.size, ersteBekannt: state.boardHistory.has(h1), zuege: state.moveCount};
+    const g = state.stellungen;
+    return {groesse: g.size, unbekannt: bretter.slice(0, 60).map((b, k) => g.enthaelt(b) ? -1 : k).filter(k => k >= 0),
+            zurueckBekannt: g.enthaelt(bretter[60]), bretter: state.brettListe.length, hashes: state.hashListe.length,
+            zuege: state.moveCount, wiederSetzbar: placeStone(letzter.x, letzter.y).ok};
   });
   await ctx.close();
   pruefe(!r.fehler, r.fehler || '');
   pruefeGleich(r.zuege, 59, 'ein Zug zurückgenommen');
-  pruefe(r.ersteBekannt, 'die Stellung nach Zug 1 ist noch bekannt');
-  pruefeGleich(r.groesse, 60, 'leeres Brett + 59 Stellungen');
+  pruefeGleich(r.groesse, 60, 'state.stellungen: leeres Brett + 59 Stellungen');
+  pruefeGleich(JSON.stringify(r.unbekannt), '[]', 'jede der 60 Stellungen (leeres Brett bis Zug 59) einzeln bekannt, per Brettvergleich');
+  pruefe(!r.zurueckBekannt, 'die zurückgenommene Stellung nach Zug 60 ist nicht mehr bekannt');
+  pruefeGleich(r.bretter, r.hashes, 'Brett- und Hash-Liste gleich lang');
+  pruefeGleich(r.bretter, 60, 'je 60 Einträge');
+  pruefe(r.wiederSetzbar, 'der zurückgenommene Zug ist wieder erlaubt (kein falsches Superko)');
   pruefeGleich(fehler.length, 0, `keine Seitenfehler ${fehler[0] || ''}`);
 });
 
@@ -735,8 +753,7 @@ test('T-R3: ohne legalen Zug passt die KI nach dem Fehler', async () => {
     const b = createBoard();
     for (let i = 0; i < BOARD_SIZE; i++) b[i] = 1;
     b[idx(0, 0)] = 0; b[idx(2, 0)] = 0;
-    state.board = b; state.currentHash = computeZobrist(b);
-    state.boardHistory = new Set([state.currentHash]); state.hashListe = [state.currentHash];
+    testStellungSetzen(b);
     state.currentPlayer = 2; state.aiColor = 2; state.aiDifficulty = 'easy'; state.aiEnabled = true;
     triggerAIMove();
   });
@@ -800,8 +817,7 @@ function stellungB2() {
   const b = createBoard();
   for (let x = 0; x < 19; x++) { b[idx(x, 2)] = 1; b[idx(x, 4)] = 2; }
   b[idx(5, 0)] = 2;
-  state.board = b; state.currentHash = computeZobrist(b);
-  state.boardHistory = new Set([state.currentHash]); state.hashListe = [state.currentHash];
+  testStellungSetzen(b);
   drawStateToCache(); render();
 }
 /* Pixel auf dem Kreuzarm von F19 (ein Fünftel einer Zelle nach rechts unten) */

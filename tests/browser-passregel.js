@@ -80,7 +80,7 @@ test('Schalter aus: dieselbe Lage, die Versuchsregel greift nicht', async () => 
 test('Schalter an, aber der Mensch hat nicht gepasst: die Regel greift nicht', async () => {
   if (!(await vorbereiten())) return 'skip';
   const {s, ctx} = await aufbau(1);
-  const frei = await s.evaluate(() => { for (let i = 0; i < BOARD_SIZE; i++) if (!state.board[i] && getLegalMoves(state.board, 2, state.boardHistory, state.koPoint).some(m => m.idx === i)) return i; return -1; });
+  const frei = await s.evaluate(() => { for (let i = 0; i < BOARD_SIZE; i++) if (!state.board[i] && getLegalMoves(state.board, 2, state.stellungen, state.koPoint).some(m => m.idx === i)) return i; return -1; });
   await s.evaluate(i => { placeStone(xOf(i), yOf(i)); updateUI(); triggerAIMove(); }, frei);
   await s.waitForFunction(() => !state.aiThinking, null, {timeout: 30000});
   await s.waitForTimeout(500);
