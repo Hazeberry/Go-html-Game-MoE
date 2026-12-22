@@ -84,8 +84,12 @@
         Spielende nicht ab.
     44. T-N4: dasselbe im Aufgabe-Pfad.
 
+   Befund B-3 (docs/bughunt-20261219.md, T-B3-1/T-B3-2): Favicon als data:-Adresse,
+   keine Anfrage an /favicon.ico.
+
    Aufruf:  node tests/browser-ui.js [pfad/zur/index.html] */
 'use strict';
+const fs = require('fs'), os = require('os'), path = require('path');
 const {test, pruefe, pruefeGleich, laufeTests, STANDARD_HTML} = require('./rahmen');
 const {ladePlaywright, sucheChromium, starteServer} = require('./browser-rahmen');
 
@@ -2005,6 +2009,59 @@ test('T-BR5: Nachstellung aus dem exportierten Bericht mit Brettgeschichte; alte
   pruefe(!hat(r.listeUebergebenAlt, r.s7), 'auch in der an getAIMove übergebenen Hash-Menge');
   pruefe(r.ausAlt.typ === 'stone' || r.ausAlt.typ === 'pass', `und die Nachstellung läuft durch (${r.ausAlt.typ})`);
   pruefeGleich(fehler.length, 0, `keine Seitenfehler ${fehler[0] || ''}`);
+});
+
+/* Befund B-3 (docs/bughunt-20261219.md): Favicon eingebettet, keine Anfrage an den Server. */
+test('T-B3-1: Favicon ist eine data:-Adresse, lädt als Bild und zeigt Brett, schwarzen und weißen Stein', async () => {
+  if (!(await vorbereiten())) return 'skip';
+  const {s, ctx, fehler} = await seite();
+  const r = await s.evaluate(async () => {
+    const links = [...document.querySelectorAll('link[rel~="icon"]')];
+    const href = links.length ? links[0].getAttribute('href') : '';
+    const bild = new Image();
+    const geladen = await new Promise(f => { bild.onload = () => f(true); bild.onerror = () => f(false); bild.src = href; });
+    const c = document.createElement('canvas'); c.width = c.height = 32;
+    const x = c.getContext('2d');
+    if (geladen) x.drawImage(bild, 0, 0, 32, 32);
+    const px = (a, b) => [...x.getImageData(a, b, 1, 1).data].join(',');
+    return {anzahl: links.length, data: href.startsWith('data:image/svg+xml,'), inhalt: decodeURIComponent(href), geladen,
+            schwarz: px(11, 11), weiss: px(21, 21), holz: px(26, 5)};
+  });
+  await ctx.close();
+  pruefeGleich(r.anzahl, 1, 'genau ein Verweis auf ein Favicon');
+  pruefe(r.data, 'Adresse beginnt mit data:image/svg+xml');
+  pruefe(!/href=|url\(|<image|<use|@import/.test(r.inhalt), 'das Bild verweist auf nichts Weiteres');
+  pruefe(r.geladen, 'der Browser lädt es als Bild');
+  pruefeGleich(r.schwarz, '17,17,17,255', 'schwarzer Stein');
+  pruefeGleich(r.weiss, '255,255,255,255', 'weißer Stein');
+  pruefeGleich(r.holz, '200,160,90,255', 'Holz');
+  pruefeGleich(fehler.length, 0, `keine Seitenfehler ${fehler[0] || ''}`);
+});
+
+/* Playwright meldet die Favicon-Anfrage nicht als Ereignis der Seite; deshalb zählt der Server mit. Die Kontrolle ohne
+   den Verweis zeigt, dass dieser Browser überhaupt fragt (die schlanke chrome-headless-shell tut es nicht). */
+test('T-B3-2: der Browser fragt /favicon.ico nicht mehr an; ohne den Verweis tut er es (Kontrolle)', async () => {
+  if (!(await vorbereiten())) return 'skip';
+  const html = fs.readFileSync(HTML_PFAD, 'utf8');
+  const ohne = html.replace(/<link rel="icon"[^>]*>/, '');
+  const ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'favicon-'));
+  const datei = path.join(ordner, 'ohne.html');
+  fs.writeFileSync(datei, ohne);
+  const auf = async pfad => {
+    const {server: srv, port: p} = await starteServer(pfad);
+    const anfragen = [];
+    srv.on('request', q => anfragen.push(q.url));
+    const ctx = await browser.newContext(), s = await ctx.newPage();
+    await s.goto(`http://127.0.0.1:${p}/spiel.html`, {waitUntil: 'load'});
+    return {anfragen, zu: async () => { await ctx.close(); srv.close(); }};
+  };
+  const mit = await auf(HTML_PFAD), kontrolle = await auf(datei);
+  for (let i = 0; i < 100 && !kontrolle.anfragen.includes('/favicon.ico'); i++) await new Promise(f => setTimeout(f, 100));
+  await new Promise(f => setTimeout(f, 500));
+  await mit.zu(); await kontrolle.zu();
+  fs.rmSync(ordner, {recursive: true, force: true});
+  pruefe(kontrolle.anfragen.includes('/favicon.ico'), `Kontrolle: ohne den Verweis fragt der Browser /favicon.ico an (${kontrolle.anfragen})`);
+  pruefeGleich(mit.anfragen.join(' '), '/spiel.html', 'das Spiel fragt nur die Seite selbst an');
 });
 
 laufeTests('Review-Korrekturen im echten Browser').then(ok => {
