@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # `resignKomi` im normalen Spiel einschalten: Vorabfestlegung
 
-**Stand: 22.12.2026. Status: umgesetzt (§12), Abnahme lokal gültig, CI steht aus.** Go von Hazeberry am 22.12.2026: „Go für
+**Stand: 22.12.2026. Status: umgesetzt (§12, #568), Abnahme gültig, CI grün.** Go von Hazeberry am 22.12.2026: „Go für
 die Vorabfestlegung zur Aktivierung von resignKomi“. `docs/komi-aufgabe-schalter-vorabfestlegung.md` §4 verlangt für den
 Standard 1 eine eigene Vorabfestlegung; das ist diese.
 
@@ -240,3 +240,7 @@ der Harness durchläuft. `makeOpening()` hat aber keinen Wächter. Fehlte dort d
 der Test bliebe grün; nachgestellt am 22.12.2026. Jetzt liest der Test den wirksamen Wert bei jedem Aufruf von `getAIMove` mit,
 getrennt nach Eröffnung und Partien. Gegenprobe: Nur `resignKomi: 0` aus `makeOpening()` entfernt, der Rest unverändert: Der neue Test
 ist rot („erwartet 0,0,0,0, bekommen 1,1,1,1“), die übrigen zwölf bleiben grün. Der Harness selbst war richtig und ist unverändert.
+
+**Abschluss (22.12.2026): Abnahme gültig.** Vor dem Push auf `8ef4195a`: Node-, GNU-Go- und Browser-Gruppe, zusammen 118 Dateien,
+bestanden, nichts übersprungen. CI-Lauf 51161615202 auf dem PR-Kopf `ca4533c0`: alle vier Jobs grün, nichts übersprungen; der Test
+zur Paareröffnung lief im Node-Job und bestand. Gemergt mit #568 (`959daf92`). Damit gilt Standard 1 auf `main`.
