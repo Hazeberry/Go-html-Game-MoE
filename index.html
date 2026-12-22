@@ -3040,11 +3040,12 @@ globalThis.PARAMS = {
      todgeboren wäre. Anders als resignQ ist das bewiesen, nicht geschätzt —
      daher genügt eine kürzere Serie, und es wirkt auf allen Stufen. */
   resignAllDeadStreak: 3,
-  /* VERSUCH, Standard 0 = aus (Verhalten bit-gleich zu vorher, docs/komi-aufgabe-schalter-vorabfestlegung.md).
-     1 = im Zweig „alle legalen Züge todgeboren“ gibt die KI nur auf, wenn sie auch mit dem eingestellten Komi
-     hinten liegt (Rohfläche estimateArea, Flächenwertung). Gleichstand oder Führung: Pass. Das Komi kommt aus
-     extra.komi (passExtra); fehlt es oder gilt die Territory-Wertung, bleibt das bisherige Verhalten. */
-  resignKomi: 0,
+  /* 1 (Standard seit dem 22.12.2026, docs/resign-komi-aktivierung-vorabfestlegung.md): Im Zweig „alle legalen Züge
+     todgeboren“ gibt die KI nur auf, wenn sie auch mit dem eingestellten Komi hinten liegt (Rohfläche estimateArea,
+     Flächenwertung). Gleichstand oder Führung: Pass. Das Komi kommt aus extra.komi (passExtra); fehlt es oder gilt die
+     Territory-Wertung, zählt es wie bei 0 nicht mit. 0 = das Verhalten davor. Grenze: Die Rohfläche zählt tote, noch
+     stehende Steine als lebend; dann passt die KI auch in verlorener Stellung, und die Schlusszählung entscheidet. */
+  resignKomi: 1,
 };
 globalThis.PARAMS_DEFAULT = Object.freeze({...PARAMS});
 
@@ -3061,7 +3062,7 @@ let _lastMsPerSim = null;
 let _lastMoveIdx  = -1;   /* letzter gegnerischer Zug, für Lokalitätsterm */
 let _hopelessStreak = 0;  /* aufeinanderfolgende KI-Züge mit Q ≤ -resignQ (für Aufgabe) */
 let _allDeadStreak  = 0;  /* aufeinanderfolgende Züge, in denen JEDER legale Zug todgeboren wäre */
-let _aufgabeKomi    = null; /* Komi für den Zweig „alle Züge todgeboren“ (nur bei resignKomi=1); jeder getAIMove-Aufruf setzt es neu */
+let _aufgabeKomi    = null; /* Komi für den Zweig „alle Züge todgeboren“ (wirkt nur mit resignKomi 1, dem Standard); jeder getAIMove-Aufruf setzt es neu */
 
 /* Stufenlose Zeitbudget-Skalierung nach freien Feldern ALS BASIS, plus
    Feedback-Korrektur aus der tatsächlich gemessenen letzten Simulation.
@@ -8056,7 +8057,7 @@ console.info(`Go – 囲碁 · © 2026 Hazeberry · PolyForm Noncommercial 1.0.0
         {key:'resignStreak', label:'Aufgabe-Serie', step:1, min:2, max:20,
          tip:'So viele KI-Züge in Folge mit Q ≤ -Schwelle → KI gibt auf. resignEnabled=0 in PARAMS schaltet ab.'},
         {key:'resignKomi', label:'Aufgabe mit Komi (alle Züge todgeboren)', step:1, min:0, max:1,
-         tip:'VERSUCH, Standard 0 = aus (Verhalten bit-gleich zu vorher). 1 = im Zweig alle legalen Züge todgeboren gibt die KI nur auf, wenn sie auch mit dem eingestellten Komi hinten liegt (Rohfläche, Flächenwertung); bei Gleichstand oder Führung passt sie. Ohne Komi-Angabe oder bei Territory-Wertung gilt das bisherige Verhalten. Kein Nachweis einer besseren Spielstärke (docs/komi-aufgabe-schalter-vorabfestlegung.md).'},
+         tip:'Standard 1: Sind alle legalen Züge todgeboren, gibt die KI nur auf, wenn sie auch mit dem eingestellten Komi hinten liegt (Rohfläche, Flächenwertung); bei Gleichstand oder Führung passt sie. 0 = Komi zählt dabei nicht (Verhalten vor dem 22.12.2026). Bei Territory-Wertung gilt immer das Verhalten von 0. Tote, noch stehende Steine zählen als lebend, die KI kann also auch in verlorener Stellung passen. Kein Nachweis einer besseren Spielstärke (docs/resign-komi-aktivierung-vorabfestlegung.md).'},
         {key:'passNachGegnerpass', label:'Pass nach Gegnerpass', step:1, min:0, max:1,
          tip:'VERSUCH, Standard 0 = aus. 1 = die KI passt, wenn der Gegner gerade gepasst hat und die Zählvorschau in der eingestellten Wertung einen klaren, geklärten Vorsprung zeigt. Kein Sicherheitsnachweis (Seki/Ko, unbewiesene Gruppen) und keine Aussage, ob weitere Züge sinnvoll wären. docs/passregel-versuch.md'},
         {key:'passMarge', label:'Pass-Marge (Punkte)', step:5, min:5, max:200,

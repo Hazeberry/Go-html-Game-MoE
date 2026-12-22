@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # `resignKomi` im normalen Spiel einschalten: Vorabfestlegung
 
-**Stand: 22.12.2026. Status: Entwurf, nach Review ergänzt (§2, §5a), nichts umgesetzt.** Go von Hazeberry am 22.12.2026: „Go für
+**Stand: 22.12.2026. Status: umgesetzt (§12), Abnahme lokal gültig, CI steht aus.** Go von Hazeberry am 22.12.2026: „Go für
 die Vorabfestlegung zur Aktivierung von resignKomi“. `docs/komi-aufgabe-schalter-vorabfestlegung.md` §4 verlangt für den
 Standard 1 eine eigene Vorabfestlegung; das ist diese.
 
@@ -204,3 +204,33 @@ liefen am Prototyp nicht.
 **Unabhängige Gegenprobe (Hazeberry, 22.12.2026):** Hazeberry hat Weg B selbst nachgebaut. Standard 1 ohne Anpassung bricht ab wie
 erwartet, Weg B läuft, beide Endbrett-Hashes und `params_hash` sind gleich, und ein ausdrückliches `resignKomi=1` in Arm A oder B
 wird weiter abgelehnt.
+
+## 12. Nachtrag: Umsetzung (22.12.2026)
+
+Go von Hazeberry am 22.12.2026: „Merge #567 und Go für die Umsetzung von Standard 1“. Die Vorschläge aus §10 gelten mit dem Merge von
+#565; die Voraussetzung aus §5a ist mit #566 erfüllt. Umgesetzt auf `claude/resign-komi-standard1` von `main` `f216a743`.
+
+**`index.html`:** `resignKomi: 1`, Kommentare und Tooltip. Ohne Kommentare verglichen, unterscheidet sich `worker-ai` in genau einer
+Zeile, dem Standardwert.
+
+| | SHA-256 |
+|---|---|
+| `shared-go-logic` | `0cd18dcc66baa0f1277316c91ab470333acc4db19428040c356c14da11265008` (gleich) |
+| `worker-ai` | `a602a0359f5a7d2f62157480df1d11929fc0887699bdbe7e97737790a55cb3e9` |
+| `policy-net` | `f15990ca772299bf075781353b60e8a6bd098fc5c6da4db3b6c3ade98cae8a5e` (gleich) |
+| `index.html` | `b3bcf66975342707a03d8810861ff4a04102c9ce75937d8bbd92d88e8d3ef04e` |
+
+**`ab-harness.js`:** Weg B an den drei Stellen, Hilfe und Kommentare. `params_hash` am neuen Stand gleich der Referenz `bf9cd7c`.
+
+**Tests:** wie §7. `resign-komi.js` 12/12, `benson-komi.js` 7/7, `browser-resign-komi.js` 8/8. Der Test mit der ganzen Zugfolge aus #489
+braucht im Browser rund 20 Sekunden, fast nur für das Setzen der Steine.
+
+**Gegenproben:**
+
+| Änderung | Ergebnis |
+|---|---|
+| Standard 0 | `benson-komi.js`: 1 von 7 rot. `browser-resign-komi.js`: 5 von 8 rot, bei den Stufen und bei #489 mit „Weiß gibt auf“ |
+| Harness ohne Grundeinstellung 0 | Lauf ohne Angabe rot; `korrektur-gruppe1.js` 7 von 12 rot |
+
+Grün bleiben mit Standard 0 im Browser die zwei Fälle, die den Schalter selbst setzen, und Territory. Das ist richtig so, dort ändert
+der Standard nichts.

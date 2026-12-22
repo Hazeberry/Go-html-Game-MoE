@@ -108,3 +108,8 @@ Hazeberry hat am 11.12.2026 das Go für die Umsetzung und die lokalen Regression
 ## 12. Nachtrag: Regressionstest aus #489 (22.12.2026)
 
 Wie in §6 Nr. 8 vorgesehen: Skript und Zugfolge aus #489 liegen unter `docs/daten/benson-komi/`, und `tests/benson-komi.js` spielt die 2 141 Halbzüge nach. Mit `resignKomi` 0 gibt Weiß bei Komi 0 und 7,5 nach Halbzug 2141 auf, mit 1 nur bei Komi 0 (§6 Nr. 3). Damit ist der Satz in §11, die Stellung sei nicht im Repository, überholt. Der Standard bleibt 0; die Aktivierung im normalen Spiel ist weiter eine eigene Entscheidung.
+
+## 13. Nachtrag: Standard 1 (22.12.2026)
+
+Der Schalter ist im normalen Spiel eingeschaltet. Entscheidung, Grenzen und Umsetzung stehen in
+[`resign-komi-aktivierung-vorabfestlegung.md`](resign-komi-aktivierung-vorabfestlegung.md). „Standard 0“ in diesem Doc beschreibt den Stand davor. Der Harness rechnet ohne Angabe weiter mit 0.

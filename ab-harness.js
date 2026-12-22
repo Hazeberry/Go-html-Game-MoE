@@ -55,6 +55,9 @@
                        still ausfallen; docs/passregel-wege-vorabfestlegung.md)
                        oder resignKomi=1 (derselbe Grund;
                        docs/komi-aufgabe-schalter-vorabfestlegung.md).
+                       Der Spielstandard resignKomi 1 gilt hier deshalb
+                       nicht: Ohne Angabe rechnet der Harness mit 0
+                       (docs/resign-komi-aktivierung-vorabfestlegung.md).
      --A k=v,k=v       PARAMS für Konfiguration A (Baseline)
      --B k=v,k=v       PARAMS für Konfiguration B (Kandidat)
                        Phasenabhängig: k@N=v setzt k AB Zug N. Beispiel
@@ -1010,10 +1013,10 @@ const driver = `
   function _paramsHash() {
     const eff = cfg => {
       const params = Object.assign({}, PARAMS_DEFAULT,
-        {aiTimeBudget: AB.budget, adaptiveBudgetEnabled: 0}, cfgAt(cfg, 0));
+        {aiTimeBudget: AB.budget, adaptiveBudgetEnabled: 0, resignKomi: 0}, cfgAt(cfg, 0));
       /* Aus entspricht dem Verhalten alter Rohdumps samt Kennung. */
       if (params.musterAnkerPass === 0) delete params.musterAnkerPass;
-      /* resignKomi: ausgeschaltet dieselbe Kennung wie vor dem Schalter (der Harness bricht bei 1 ohnehin ab). */
+      /* resignKomi: steht im Harness immer auf 0 (Grundeinstellung oben; bei 1 bricht er ab), dieselbe Kennung wie vor dem Schalter. */
       if (params.resignKomi === 0) delete params.resignKomi;
       /* netzTopSchutz (docs/netz-top-schutz-vorabfestlegung.md): ausgeschaltet dieselbe Kennung wie vor dem Schalter. */
       if (params.netzTopSchutz === 0) delete params.netzTopSchutz;
@@ -1217,7 +1220,7 @@ const driver = `
       const color = (mc % 2 === 0) ? 1 : 2;
       const cfg = cfgAt(color === 1 ? cfgBlack : cfgWhite, mc);
       Object.assign(PARAMS, PARAMS_DEFAULT,
-        {aiTimeBudget: AB.budget, adaptiveBudgetEnabled: 0}, cfg);
+        {aiTimeBudget: AB.budget, adaptiveBudgetEnabled: 0, resignKomi: 0}, cfg);
       /* Dieses Werkzeug versorgt extra nicht, und es soll es auch nicht: --komi
          aendert hier NUR die Abrechnung, nie einen Zug (Hilfe oben). extra.komi
          wuerde das aufheben. Ohne extra fiele die Regel aber STILL aus, und der
@@ -1227,7 +1230,8 @@ const driver = `
         throw new Error('passNachGegnerpass: dieses Werkzeug versorgt extra nicht, die Regel wuerde '
           + 'still ausfallen (docs/passregel-wege-vorabfestlegung.md)');
       /* resignKomi liest extra.komi: ohne extra fiele der Schalter hier still aus und der Lauf saehe aus
-         wie einer mit Schalter (docs/komi-aufgabe-schalter-vorabfestlegung.md §5). */
+         wie einer mit Schalter (docs/komi-aufgabe-schalter-vorabfestlegung.md §5). Der Spielstandard 1 kommt hier nicht an,
+         die Grundeinstellung oben setzt 0; hierher führt nur eine ausdrückliche Angabe. */
       if (PARAMS.resignKomi >= 1)
         throw new Error('resignKomi: dieses Werkzeug versorgt extra nicht, der Schalter wuerde '
           + 'still ausfallen (docs/komi-aufgabe-schalter-vorabfestlegung.md)');
@@ -1535,7 +1539,7 @@ const driver = `
     while (mc < plies && passes < 2) {
       const color = (mc % 2 === 0) ? 1 : 2;
       Object.assign(PARAMS, PARAMS_DEFAULT,
-        {aiTimeBudget: AB.openingBudget, adaptiveBudgetEnabled: 0});
+        {aiTimeBudget: AB.openingBudget, adaptiveBudgetEnabled: 0, resignKomi: 0});
       const res = getAIMove(board, color, _anKi(hist), {...caps},
                             mc, 'hard', 1, ko.point, lastIdx, {zugKontext: zk, gegnerPasste: passes >= 1});
       if (res.type !== 'stone') { passes++; ko.point = null; zkWeiter(-1); mc++; continue; }

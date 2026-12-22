@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 /* Befund aus PR #489: Weiß gibt nach Halbzug 2141 auf, obwohl es mit Komi 7,5 führt. Spielt komi-superko.sgf (neben diesem
    Skript) nach und fragt die Engine nach den Halbzügen 2137, 2139 und 2141, je Komi 0 und 7,5 und je Schalterstellung
-   resignKomi 0 (Standard, der Befund) und 1 (docs/komi-aufgabe-schalter-vorabfestlegung.md).
+   resignKomi 0 (der Befund) und 1 (Standard seit dem 22.12.2026, docs/resign-komi-aktivierung-vorabfestlegung.md).
 
    Aufruf:  node docs/daten/benson-komi/komi-regression.cjs [pfad/zur/index.html] [0|1]
             ohne zweite Angabe beide Schalterstellungen; Exit 1, wenn eine Entscheidung von FAELLE abweicht.
