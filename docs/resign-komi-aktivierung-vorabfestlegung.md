@@ -2,9 +2,9 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # `resignKomi` im normalen Spiel einschalten: Vorabfestlegung
 
-**Stand: 22.12.2026. Status: Entwurf, nichts umgesetzt.** Go von Hazeberry am 22.12.2026: „Go für die Vorabfestlegung zur
-Aktivierung von resignKomi“. `docs/komi-aufgabe-schalter-vorabfestlegung.md` §4 verlangt für den Standard 1 eine eigene
-Vorabfestlegung; das ist diese.
+**Stand: 22.12.2026. Status: Entwurf, nach Review ergänzt (§2, §5a), nichts umgesetzt.** Go von Hazeberry am 22.12.2026: „Go für
+die Vorabfestlegung zur Aktivierung von resignKomi“. `docs/komi-aufgabe-schalter-vorabfestlegung.md` §4 verlangt für den
+Standard 1 eine eigene Vorabfestlegung; das ist diese.
 
 Dieses Doc gibt die Umsetzung vor, Hazeberry liest es vor dem Merge. Der Merge ist **kein** Go für die Umsetzung. Angaben zum
 Code beziehen sich auf `main` `cbede7f9`.
@@ -28,7 +28,14 @@ Geprüft am 22.12.2026 lokal im Browser (Chromium), `main` gegen einen nicht ein
 | Standard 0 (heute) | Pass, Pass | **Aufgabe** | Weiß verliert durch Aufgabe |
 | Standard 1 | Pass, Pass | Pass | nach dem Pass von Schwarz: Weiß 185,5, Schwarz 183, **Weiß gewinnt mit 2,5** |
 
-**Die KI spielt Schwarz:** keine Änderung. Wer ohne Komi hinten liegt, liegt mit Komi erst recht hinten.
+**Die KI spielt Schwarz:** im Browser keine Änderung. Dort ist das Komi fest 7,5; wer als Schwarz ohne Komi hinten liegt, liegt
+mit Komi erst recht hinten. Das gilt für jedes Komi ab 0.
+
+**Bei negativem Komi** wirkt die Regel umgekehrt (berichtigt nach dem Review von Hazeberry vom 22.12.2026, zuerst stand hier „keine
+Änderung“ ohne Einschränkung). Der Browser kennt kein negatives Komi, `gtp-ki.js` nimmt es aber an. Geprüft an der Teststellung
+„Schwarz 5 hinten“ mit Schalter 1: Komi −4,5 Aufgabe, −5 (Gleichstand), −5,5 und −7,5 Pass. Mit Schalter 0 gibt Schwarz in allen
+Fällen auf. Für Weiß ändert ein negatives Komi nichts. So steht es schon in
+`docs/komi-aufgabe-schalter-vorabfestlegung.md` §8: nicht vorgesehen, aber dieselbe Formel.
 
 **Alle Stufen:** Leicht, Mittel und Schwer verhalten sich gleich, der Zweig liegt vor der Suche. Geprüft an der Teststellung
 „Weiß 5 hinten“, mit der nötigen Serie auf 1 statt 3 gesetzt.
@@ -91,12 +98,39 @@ Paareröffnung), kommt `resignKomi: 0` neben `adaptiveBudgetEnabled: 0` in die G
 
 **Die übrigen Werkzeuge:**
 - `gnugo-duell.js` und `gtp-ki.js` geben Komi und Flächenwertung mit; dort gilt der neue Standard. Das betrifft nur Läufe mit
-  eingeschalteter Aufgabe. Unsere Standardmessungen laufen ohne Aufgabe.
+  eingeschalteter Aufgabe. Unsere Standardmessungen laufen ohne Aufgabe. Zu `gtp-ki.js` siehe §5a.
 - `auswertung/endspiel-nachbewertung/lauf.js` und `auswertung/netz-symmetrie/lauf.js` verlangen `resignKomi` 0. Sie laufen auf
   ihrem festen Messstand und bleiben unverändert. Auf einem neuen Stand brächen sie ab, und das ist richtig so.
 - Wer ältere Läufe mit Aufgabe auf dem neuen Stand nachspielt, muss `resignKomi=0` setzen.
 
+## 5a. Der GTP-Adapter vergisst das Komi
+
+**Befund (Review von Hazeberry, 22.12.2026):** `clear_board` setzt in `gtp-ki.js` (Z. 104, `neu()`) das Komi auf 7,5 zurück. Wer erst
+`komi 0` und dann `clear_board` schickt, spielt mit 7,5 weiter, ohne es zu merken. Nachgestellt mit der ganzen Zugfolge aus #489,
+Entscheidungen von Weiß nach 2137, 2139 und 2141:
+
+| Schalter | Komi | erst `clear_board`, dann `komi` | erst `komi`, dann `clear_board` |
+|---|---:|---|---|
+| 0 | 0 | Pass, Pass, Aufgabe | Pass, Pass, Aufgabe |
+| 0 | 7,5 | Pass, Pass, Aufgabe | Pass, Pass, Aufgabe |
+| 1 | 0 | Pass, Pass, Aufgabe | Pass, Pass, **Pass (falsch)** |
+| 1 | 7,5 | Pass, Pass, Pass | Pass, Pass, Pass |
+
+Mit Schalter 0 bleibt der Fehler an dieser Stelle verborgen, mit Standard 1 führt er zu einer falschen Entscheidung.
+
+- **Herkunft:** Das Zurücksetzen war in `docs/korrektur-gtp-vorabfestlegung.md` so festgelegt, weil alle Aufrufer das Komi danach
+  schicken. T-G3 in `tests/pwa.js` hält es fest. GNU Go 3.8 behält das Komi über `clear_board` und `boardsize` hinweg (nachgeprüft).
+- **Frühere Messungen:** nicht betroffen. `gnugo-duell.js` und `auswertung/endspiel/passregel-fortsetzung.js`, die den Adapter
+  starten, schicken `komi` nach `clear_board` (aus dem Code gelesen).
+- **Vorgabe:** Das Komi wird nur beim Start auf 7,5 gesetzt und überlebt `clear_board`. T-G3 wird entsprechend geändert, die vier
+  Fälle der Tabelle mit Schalter 1 kommen als Test dazu. Gegenprobe: Mit dem alten Adapter ist „`komi 0`, dann `clear_board`“ rot.
+  Am Prototyp erprobt: Alle acht Fälle stimmen dann, und in `tests/pwa.js` wird wie erwartet nur T-G3 rot.
+- **Reihenfolge:** eigener kleiner PR nach eigenem Go, **vor** der Umsetzung des Standards 1. Der Fehler besteht unabhängig davon und
+  betrifft auch die Versuchsregel „Pass nach Gegnerpass“, die dasselbe Komi liest.
+
 ## 6. Umsetzung
+
+Voraussetzung: Die Korrektur aus §5a ist gemergt.
 
 1. **`index.html`:** `resignKomi: 1` in `PARAMS`; Kommentar dort, Kommentar an `_aufgabeKomi` und Dashboard-Tooltip vom
    „VERSUCH, Standard 0“ auf den neuen Stand, mit der Schwäche aus §4. Keine weitere Codezeile. `shared-go-logic` und
@@ -120,6 +154,7 @@ neuen Wert. Wer zurück will, stellt im Dashboard 0 ein und speichert; das bleib
   - Territory: Weiß gibt weiter auf (hält die Grenze aus §3 fest).
   - Teststellung „Weiß 5 hinten“ bis zum Ende: Weiß passt, die Schlusszählung entfernt die toten Steine, Schwarz gewinnt (§4).
   - Dashboard: eine gespeicherte 0 gilt nach dem Neuladen weiter.
+- **`tests/resign-komi.js`, Schwarz bei negativem Komi:** −4,5 Aufgabe, −5 und −5,5 Pass; mit Schalter 0 immer Aufgabe (§2).
 - **Harness:** ein Lauf ohne Angabe zum Schalter läuft durch; `resignKomi=1` in `--A` und `--B` bricht ab; `params_hash` wie `bf9cd7c`.
 
 **Gegenproben:** Mit Standard 0 müssen die neuen Prüfungen in `benson-komi.js` und `browser-resign-komi.js` rot sein. Ohne die
@@ -145,6 +180,7 @@ Zweig liegt davor. Über die Spielstärke sagt diese Änderung nichts aus.
 2. **Harness nach Weg B (§5)?** Vorschlag: ja. Ohne diese Änderung ist der Standard 1 nicht möglich.
 3. **Territory unverändert lassen?** Vorschlag: ja, eine Änderung dort bräuchte eine eigene Regel mit Gefangenen.
 4. **Keine Messung (§9)?** Vorschlag: ja.
+5. **Zuerst den GTP-Adapter korrigieren (§5a)?** Vorschlag: ja, als eigener kleiner PR.
 
 Mit dem Merge gelten die Vorschläge als angenommen, soweit Hazeberry nichts anderes sagt. Die Umsetzung folgt in einem eigenen PR
 nach eigenem Go.
@@ -160,3 +196,7 @@ Rot bei A: `k3-diagnose-gnugo.js`, `harness-smoke.js`, `roh-dump.js`, `k3-ueberg
 `komi-aufgabe-harness.js`. Rot bei B: nur `resign-komi.js`, 2 von 11 Prüfungen. Vier Browser-Suiten an B grün:
 `browser-ui.js` 67/67, `browser-undo-aufgabe.js` 9/9, `browser-passregel.js` 3/3, `browser-resign-komi.js` 2/2. Die übrigen sechs
 liefen am Prototyp nicht.
+
+**Unabhängige Gegenprobe (Hazeberry, 22.12.2026):** Hazeberry hat Weg B selbst nachgebaut. Standard 1 ohne Anpassung bricht ab wie
+erwartet, Weg B läuft, beide Endbrett-Hashes und `params_hash` sind gleich, und ein ausdrückliches `resignKomi=1` in Arm A oder B
+wird weiter abgelehnt.
