@@ -26,7 +26,7 @@ Trainings, sie ist kein Versuch, den man ein- und ausschalten sollte.
 - `_trained` wird nur im Hauptskript gelesen: Puffer-Push in `applyAIResult` (Z. 6161), `showFinalScore` (Z. 6126), der
   Aufgabe-Pfad (Z. 6195) und die Protokollzeile nach Undo (Z. 5914). `shared-go-logic` und `worker-ai` lesen es nicht, und
   `getAIMove` erreicht weder `reset()` noch `trainGame()`.
-- **Drei Node-Werkzeuge rufen `trainGame()`:** `ab-harness.js` Z. 1508 (nur mit `--net-train`),
+- **Drei Node-Werkzeuge rufen `trainGame()`:** `ab-harness.js` Z. 1508 (nur mit `--nettrain`, Z. 825),
   `auswertung/diagnose/prior-seeds.js` Z. 111 und `auswertung/diagnose/prior-reproduktion.js` Z. 101. Über den Divergenzpfad
   erreichen sie auch `reset()`. **Berichtigt nach Review am 22.12.2026:** Zuerst stand hier, kein Node-Werkzeug rufe
   `trainGame()`. Das war falsch; mein `grep` lief nur über `auswertung/*.js` und `gtp-ki.js`, nicht rekursiv und nicht über
