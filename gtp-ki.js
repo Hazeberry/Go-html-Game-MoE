@@ -12,8 +12,9 @@
    Befehle: protocol_version, name, version, list_commands, known_command,
    boardsize 19, clear_board, komi, set_random_seed, play, genmove,
    set_free_handicap, list_stones, quit. Jedem Befehl darf eine Nummer
-   vorangehen; die Antwort traegt sie dann ebenfalls (GTP-3). Der Zufall ist
-   je Partie geseedet: set_random_seed N setzt Math.random neu (mulberry32
+   vorangehen; die Antwort traegt sie dann ebenfalls (GTP-3). Das Komi ist
+   beim Start 7,5 und gilt, bis ein neues kommt, auch ueber clear_board.
+   Der Zufall ist je Partie geseedet: set_random_seed N setzt Math.random neu (mulberry32
    wie in gnugo-duell.js); ohne den Befehl gilt Seed 1.
 
    play lehnt regelwidrige Zuege ab -- Ko, positionelle Wiederholung und
@@ -94,14 +95,17 @@ const neueGeschichte = b => E.Geschichte ? new E.Geschichte().add(E.computeZobri
 const merke = (h, b) => (E.Geschichte ? h.add(E.computeZobrist(b), b) : h.add(E.computeZobrist(b)));
 const wiederholt = (h, b) => (E.wiederholt ? E.wiederholt(h, b) : h.has(E.computeZobrist(b)));
 
-let board, caps, hist, ko, last, mc, vorgabe, letzterPass, komi, verlauf;
+let board, caps, hist, ko, last, mc, vorgabe, letzterPass, verlauf;
+/* Das Komi gehört zur Einstellung, nicht zur Partie: clear_board lässt es stehen, wie bei GNU Go
+   (docs/resign-komi-aktivierung-vorabfestlegung.md §5a). */
+let komi = 7.5;
 function neu() {
   board = new Uint8Array(E.BOARD_SIZE); caps = {1: 0, 2: 0}; hist = neueGeschichte(board);
   /* Die letzten zwei Aktionen mit Farbe, ein Pass ist -1: daraus Ebene 11 und 12 des
      Endspiel-Netzes (Befund 3, korrektur-gruppe2 §3), siehe zugKontextFuer. last bleibt der
      letzte gesetzte Stein. */
   verlauf = [];
-  ko = null; last = null; mc = 0; vorgabe = 0; letzterPass = null; komi = 7.5; E.neuePartie();
+  ko = null; last = null; mc = 0; vorgabe = 0; letzterPass = null; E.neuePartie();
 }
 neu();
 Math.random = mulberry32(1);
