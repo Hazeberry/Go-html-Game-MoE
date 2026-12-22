@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # Korrektur B-2: Vorabfestlegung
 
-**Stand: 22.12.2026. Status: umgesetzt (§7), Abnahme lokal gültig, CI steht aus.** Befund B-2 aus `docs/bughunt-20261219.md`.
+**Stand: 22.12.2026. Status: umgesetzt (§7, #559), Abnahme gültig, CI grün.** Befund B-2 aus `docs/bughunt-20261219.md`.
 Die Prüflücke in den Tests hat Hazeberry am 22.12.2026 aufgezeigt; Empfehlung von Hazeberry: B-2 vorziehen, den alten Zustand
 entfernen, die Tests auf die tatsächlich verwendete Stellungsgeschichte umstellen und mit einer absichtlich fehlerhaften
 Wiederherstellung gegenprüfen. Go am 22.12.2026: „Go für die Vorabfestlegung zu B-2 und die Gegenprobe“.
@@ -142,3 +142,7 @@ Go von Hazeberry am 22.12.2026: „Merge #558 und Go für die Umsetzung von B-2�
 **Lokal am neuen Stand:** alle zehn Browser-Suiten grün (`browser-ui.js` 65/65, `browser-passregel.js` 3/3,
 `browser-korrektur-gruppe2.js` 4/4, `browser-undo-aufgabe.js` 9/9, `browser-undo-farbwechsel.js` 4/4, `browser-nan.js` 3/3,
 `browser-zaehlvorschau.js` 7/7, `browser-diagonalauge.js` 7/7, `browser-zeiten.js` 3/3, `browser-resign-komi.js` 2/2).
+
+**Abschluss (22.12.2026): Abnahme gültig.** Volle Node-Gruppe vor dem Push auf `8371a67`: alle 101 Testdateien bestanden, nichts
+übersprungen. CI-Lauf 51055877042 auf dem PR-Kopf `cfbd71c8`: alle vier Jobs grün. Im Browser-Job bestand „Undo nach 60 Zügen“
+mit 9 Prüfungen, vorher waren es 5. Gemergt mit #559 (`37113333`).
