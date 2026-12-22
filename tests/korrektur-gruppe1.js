@@ -116,8 +116,10 @@ test('params_hash ohne Umschaltzug: Zeichen für Zeichen die frühere Kennung (B
    seit #535 immer übersprungen, weil sich die Standardwerte gegenüber ff34a94 geändert hatten):
    1. Je Referenz: das heutige ab-harness.js mit der index.html des Commits ergibt dieselbe Kennung (die Formel ist gleich).
    2. Das heutige ab-harness.js mit der heutigen index.html ergibt die Kennung der jüngsten Referenz. Ändert sich ein
-      Standardwert, ändert sich die Kennung künftiger Läufe: Dann schlägt der Test fehl, und die Änderung trägt eine neue
-      Referenz ein. Ebenso fällt ein neuer Schalter auf, auch mit Wert 0: _paramsHash in ab-harness.js lässt nur die
+      Standardwert, der in die Kennung dieser Konfiguration eingeht, schlägt der Test fehl, und die Änderung trägt eine neue
+      Referenz ein. Nicht ein geht, was die Konfiguration selbst setzt: mctsFixedSims und resignEnabled (beide Arme) sowie
+      aiTimeBudget und adaptiveBudgetEnabled (das Harness); eine Änderung ihrer Standardwerte lässt den Test grün
+      (Gegenprobe: mctsFixedSims 0 → 7). Ebenso fällt ein neuer Schalter auf, auch mit Wert 0: _paramsHash in ab-harness.js lässt nur die
       dort genannten Schalter (musterAnkerPass, resignKomi, netzTopSchutz) bei 0 weg. Ein neuer Schalter, der alte
       Kennungen erhalten soll, gehört dort eingetragen; sonst braucht es eine neue Referenz. Gegenprobe am 22.12.2026:
       netzTopSchutz 0 statt 1 und ein zusätzlicher Schalter mit Wert 0 machen diese Prüfung jeweils rot. */
@@ -136,7 +138,7 @@ for (const ref of REFERENZEN) {
 test('params_hash: das heutige Harness mit der heutigen index.html ergibt die Kennung der jüngsten Referenz', () => {
   const ref = REFERENZEN[REFERENZEN.length - 1];
   pruefeGleich(harness(REFERENZ_BASIS).hash[0], ref.hash,
-    `Kennung wie bei ${ref.commit.slice(0, 7)}; sonst haben sich Standardwerte geändert, dann eine neue Referenz in REFERENZEN eintragen`);
+    `Kennung wie bei ${ref.commit.slice(0, 7)}; sonst hat sich ein Standardwert geändert, der in die Kennung dieser Konfiguration eingeht, dann eine neue Referenz in REFERENZEN eintragen`);
 });
 
 test('params_hash: ein Umschaltzug ab Zug 3 oder 5 ändert die Kennung, ein anderer Wert ebenfalls (Befund 2)', () => {
