@@ -16,11 +16,13 @@
         Partien und Raten nahe 90 %), Urteil nach der vorab festgelegten
         Regel, Gleichstandsprobe, Kontrolle.
      5. pwa-ergebnis.sh fügt Teile und Kontrolle zusammen und nennt fehlende.
+     6. gtp-ki.js beendet sich erst, wenn alle Antworten geschrieben sind (T-G6),
+        und meldet einen Schreibfehler mit Exit 1 (T-G7).
 
    Aufruf:  node tests/pwa.js */
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto');
-const {execFileSync, spawnSync} = require('child_process');
+const {execFileSync, spawn, spawnSync} = require('child_process');
 const {test, pruefe, pruefeGleich, laufeTests} = require('./rahmen');
 const P = require('../auswertung/pwa-bericht.js');
 
@@ -306,6 +308,66 @@ test('T-G5: Kontrolle — gewoehnlicher Ablauf und Zugwahl unveraendert', () => 
   pruefeGleich(a[7], '= Q16', 'Schwarz steht auf Q16');
   const b = gtp(IDX, ['boardsize 19', 'clear_board', 'set_random_seed 7', 'play b Q16', 'genmove w'], KI_KURZ);
   pruefeGleich(b[4], a[6], 'gleicher Seed, gleicher Zug');
+});
+
+/* Startet gtp-ki.js, schickt alles auf einmal und liest erst nach einer Pause. Die Antworten (rund 1,5 MB) passen nicht in
+   die Pipe; was sie nicht annimmt, hält der Adapter noch im Speicher, wenn er quit oder das Ende der Eingabe sieht. */
+function gtpSpaetGelesen(eingabe) {
+  return new Promise((fertig, fehler) => {
+    const p = spawn(process.execPath, [GTP, '--html', IDX, '--ki', KI_KURZ], {stdio: ['pipe', 'pipe', 'inherit']});
+    const wache = setTimeout(() => { p.kill(); fehler(new Error('gtp-ki.js beendet sich nicht')); }, 60000);
+    let aus = '';
+    p.stdout.setEncoding('utf8');
+    p.on('error', fehler);
+    p.stdin.on('error', () => {});   /* der alte Adapter war schon weg */
+    p.on('close', code => { clearTimeout(wache); fertig({code, antworten: aus.split('\n\n').filter(Boolean)}); });
+    p.stdin.end(eingabe);
+    /* Zuhörer sofort, aber angehalten: ohne Zuhörer verwirft Node beim Prozessende selbst, was schon in der Pipe liegt. */
+    p.stdout.on('data', d => { aus += d; });
+    p.stdout.pause();
+    setTimeout(() => p.stdout.resume(), 1500);
+  });
+}
+
+test('T-G6: bei quit und am Ende der Eingabe gehen keine Antworten verloren, auch wenn der Leser langsam ist', async () => {
+  const n = 10000, viele = '1 list_commands\n'.repeat(n);
+  const [mitQuit, ohneQuit] = await Promise.all([gtpSpaetGelesen(viele + '2 quit\n3 name\n'), gtpSpaetGelesen(viele)]);
+  pruefeGleich(mitQuit.antworten.length, n + 1, 'mit quit: alle Antworten und die auf quit');
+  pruefe(mitQuit.antworten[n - 1].startsWith('=1 protocol_version') && mitQuit.antworten[n - 1].endsWith('quit'), 'die letzte Antwort vor quit ist vollständig');
+  pruefeGleich(mitQuit.antworten[n].trim(), '=2', 'dann die Antwort auf quit, nach quit nichts mehr');
+  pruefeGleich(mitQuit.code, 0, 'mit quit: Exit 0');
+  pruefeGleich(ohneQuit.antworten.length, n, 'Ende der Eingabe ohne quit: alle Antworten');
+  pruefeGleich(ohneQuit.code, 0, 'ohne quit: Exit 0');
+});
+
+/* Der Leser schließt die Pipe: sofort (warten 0) oder erst, wenn der Adapter schon auf das Schreiben wartet. */
+function gtpLeserZu(eingabe, warten) {
+  return new Promise((fertig, fehler) => {
+    const p = spawn(process.execPath, [GTP, '--html', IDX, '--ki', KI_KURZ], {stdio: ['pipe', 'pipe', 'pipe']});
+    const wache = setTimeout(() => { p.kill('SIGKILL'); fehler(new Error('gtp-ki.js beendet sich nicht')); }, 60000);
+    let stderr = '';
+    p.stderr.setEncoding('utf8');
+    p.stderr.on('data', d => { stderr += d; });
+    p.on('error', fehler);
+    p.stdin.on('error', () => {});
+    p.stdout.on('error', () => {});
+    p.stdout.on('data', () => {});
+    p.stdout.pause();
+    p.on('close', code => { clearTimeout(wache); fertig({code, stderr}); });
+    if (warten) setTimeout(() => p.stdout.destroy(), warten); else p.stdout.destroy();
+    p.stdin.end(eingabe);
+  });
+}
+
+test('T-G7: schließt der Leser die Pipe, endet der Adapter mit Exit 1 und einer Zeile auf stderr, nicht mit Erfolg', async () => {
+  const viele = '1 list_commands\n'.repeat(10000);
+  const faelle = [['nur quit, sofort zu', 'quit\n', 0], ['wenig, quit, sofort zu', 'name\nquit\n', 0], ['wenig, Ende der Eingabe, sofort zu', 'name\n', 0],
+                  ['viel, quit, später zu', viele + 'quit\n', 1500], ['viel, Ende der Eingabe, später zu', viele, 1500]];
+  const erg = await Promise.all(faelle.map(([, eingabe, warten]) => gtpLeserZu(eingabe, warten)));
+  erg.forEach((r, i) => {
+    pruefeGleich(r.code, 1, `${faelle[i][0]}: Exit 1`);
+    pruefe(/^gtp-ki\.js: Antworten nicht vollständig geschrieben \(E[A-Z]+\)\n$/.test(r.stderr), `${faelle[i][0]}: genau eine Zeile auf stderr: ${r.stderr.slice(0, 200)}`);
+  });
 });
 
 laufeTests('Vergleich mit der PWA').then(ok => { fs.rmSync(ordner, {recursive: true, force: true}); process.exit(ok ? 0 : 1); });

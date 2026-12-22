@@ -22,6 +22,9 @@
    'Pass nach Gegnerpass' ueberhaupt ausloesen kann (GTP-2).
    Alles nach docs/korrektur-gtp-vorabfestlegung.md.
 
+   Exit 0: alle Antworten geschrieben; 1: Schreibfehler, Antworten verloren;
+   2: Bedienfehler.
+
    Aufruf:  node gtp-ki.js --html pfad/index.html [--ki k=v,...] */
 'use strict';
 const fs = require('fs');
@@ -207,9 +210,24 @@ function antworte(zeile) {
   }
 }
 
+/* Erst beenden, wenn alle Antworten auf der Pipe sind: process.exit() direkt nach write verwirft, was die Pipe noch
+   nicht angenommen hat, und meldet trotzdem Erfolg. Scheitert das Schreiben (der Leser hat die Pipe geschlossen), sind
+   Antworten verloren: eine Zeile auf stderr und Exit 1. */
+function schreibfehler(e) {
+  try { fs.writeSync(2, `gtp-ki.js: Antworten nicht vollständig geschrieben (${e.code || e.message})\n`); } catch (_) { /* stderr auch zu */ }
+  process.exit(1);
+}
+process.stdout.on('error', schreibfehler);
+let beendet = false;
+function beende(text) {
+  beendet = true;
+  process.stdout.write(text, e => e ? schreibfehler(e) : process.exit(0));
+}
+
 let puffer = '';
 process.stdin.setEncoding('utf8');
 process.stdin.on('data', d => {
+  if (beendet) return;
   puffer += d;
   let k;
   while ((k = puffer.indexOf('\n')) >= 0) {
@@ -218,9 +236,9 @@ process.stdin.on('data', d => {
     let aus;
     try {
       aus = antworte(zeile);
-      if (aus === null) { process.stdout.write('=' + kennung + '\n\n'); process.exit(0); }
+      if (aus === null) return beende('=' + kennung + '\n\n');
       process.stdout.write('=' + kennung + ' ' + aus + '\n\n');
     } catch (e) { process.stdout.write('?' + kennung + ' ' + e.message + '\n\n'); }
   }
 });
-process.stdin.on('end', () => process.exit(0));
+process.stdin.on('end', () => { if (!beendet) beende(''); });
