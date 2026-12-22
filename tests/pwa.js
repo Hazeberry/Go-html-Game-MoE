@@ -16,7 +16,8 @@
         Partien und Raten nahe 90 %), Urteil nach der vorab festgelegten
         Regel, Gleichstandsprobe, Kontrolle.
      5. pwa-ergebnis.sh fügt Teile und Kontrolle zusammen und nennt fehlende.
-     6. gtp-ki.js beendet sich erst, wenn alle Antworten geschrieben sind (T-G6).
+     6. gtp-ki.js beendet sich erst, wenn alle Antworten geschrieben sind (T-G6),
+        und meldet einen Schreibfehler mit Exit 1 (T-G7).
 
    Aufruf:  node tests/pwa.js */
 'use strict';
@@ -337,6 +338,36 @@ test('T-G6: bei quit und am Ende der Eingabe gehen keine Antworten verloren, auc
   pruefeGleich(mitQuit.code, 0, 'mit quit: Exit 0');
   pruefeGleich(ohneQuit.antworten.length, n, 'Ende der Eingabe ohne quit: alle Antworten');
   pruefeGleich(ohneQuit.code, 0, 'ohne quit: Exit 0');
+});
+
+/* Der Leser schließt die Pipe: sofort (warten 0) oder erst, wenn der Adapter schon auf das Schreiben wartet. */
+function gtpLeserZu(eingabe, warten) {
+  return new Promise((fertig, fehler) => {
+    const p = spawn(process.execPath, [GTP, '--html', IDX, '--ki', KI_KURZ], {stdio: ['pipe', 'pipe', 'pipe']});
+    const wache = setTimeout(() => { p.kill('SIGKILL'); fehler(new Error('gtp-ki.js beendet sich nicht')); }, 60000);
+    let stderr = '';
+    p.stderr.setEncoding('utf8');
+    p.stderr.on('data', d => { stderr += d; });
+    p.on('error', fehler);
+    p.stdin.on('error', () => {});
+    p.stdout.on('error', () => {});
+    p.stdout.on('data', () => {});
+    p.stdout.pause();
+    p.on('close', code => { clearTimeout(wache); fertig({code, stderr}); });
+    if (warten) setTimeout(() => p.stdout.destroy(), warten); else p.stdout.destroy();
+    p.stdin.end(eingabe);
+  });
+}
+
+test('T-G7: schließt der Leser die Pipe, endet der Adapter mit Exit 1 und einer Zeile auf stderr, nicht mit Erfolg', async () => {
+  const viele = '1 list_commands\n'.repeat(10000);
+  const faelle = [['nur quit, sofort zu', 'quit\n', 0], ['wenig, quit, sofort zu', 'name\nquit\n', 0], ['wenig, Ende der Eingabe, sofort zu', 'name\n', 0],
+                  ['viel, quit, später zu', viele + 'quit\n', 1500], ['viel, Ende der Eingabe, später zu', viele, 1500]];
+  const erg = await Promise.all(faelle.map(([, eingabe, warten]) => gtpLeserZu(eingabe, warten)));
+  erg.forEach((r, i) => {
+    pruefeGleich(r.code, 1, `${faelle[i][0]}: Exit 1`);
+    pruefe(/^gtp-ki\.js: Antworten nicht vollständig geschrieben \(E[A-Z]+\)\n$/.test(r.stderr), `${faelle[i][0]}: genau eine Zeile auf stderr: ${r.stderr.slice(0, 200)}`);
+  });
 });
 
 laufeTests('Vergleich mit der PWA').then(ok => { fs.rmSync(ordner, {recursive: true, force: true}); process.exit(ok ? 0 : 1); });

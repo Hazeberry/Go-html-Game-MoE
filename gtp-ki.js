@@ -22,6 +22,9 @@
    'Pass nach Gegnerpass' ueberhaupt ausloesen kann (GTP-2).
    Alles nach docs/korrektur-gtp-vorabfestlegung.md.
 
+   Exit 0: alle Antworten geschrieben; 1: Schreibfehler, Antworten verloren;
+   2: Bedienfehler.
+
    Aufruf:  node gtp-ki.js --html pfad/index.html [--ki k=v,...] */
 'use strict';
 const fs = require('fs');
@@ -208,11 +211,17 @@ function antworte(zeile) {
 }
 
 /* Erst beenden, wenn alle Antworten auf der Pipe sind: process.exit() direkt nach write verwirft, was die Pipe noch
-   nicht angenommen hat, und meldet trotzdem Erfolg. */
+   nicht angenommen hat, und meldet trotzdem Erfolg. Scheitert das Schreiben (der Leser hat die Pipe geschlossen), sind
+   Antworten verloren: eine Zeile auf stderr und Exit 1. */
+function schreibfehler(e) {
+  try { fs.writeSync(2, `gtp-ki.js: Antworten nicht vollständig geschrieben (${e.code || e.message})\n`); } catch (_) { /* stderr auch zu */ }
+  process.exit(1);
+}
+process.stdout.on('error', schreibfehler);
 let beendet = false;
 function beende(text) {
   beendet = true;
-  process.stdout.write(text, () => process.exit(0));
+  process.stdout.write(text, e => e ? schreibfehler(e) : process.exit(0));
 }
 
 let puffer = '';
