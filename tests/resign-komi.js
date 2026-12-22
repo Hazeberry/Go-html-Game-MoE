@@ -11,10 +11,11 @@
      6. Serie und Passgrund: Die Serie zählt weiter, der Zusatz steht nur im Pass, den allein die Komiprüfung verhindert hat.
      7. Ausgeschaltet: auf den geprüften Stellungen identisch zum Stand vor der Änderung (eigener Prozess); PARAMS_DEFAULT nur um resignKomi erweitert.
         Ohne Angabe gilt der Standard 1: dieselben Entscheidungen wie mit ausdrücklicher 1.
-     8. Harness: bricht bei ausdrücklichem resignKomi=1 ab, läuft ohne Angabe trotz Standard 1 durch.
+     8. Harness: bricht bei ausdrücklichem resignKomi=1 ab, läuft ohne Angabe trotz Standard 1 durch. Im Paarmodus ist der Wert in der
+        Paareröffnung und in den Partien wirksam 0 (mitgelesen bei jedem Aufruf von getAIMove).
      9. Negatives Komi (nur über GTP möglich): Dort schränkt die Regel die Aufgabe von Schwarz ein.
    Aufruf:  node tests/resign-komi.js */
-const path = require('path'), {spawnSync} = require('child_process');
+const fs = require('fs'), os = require('os'), path = require('path'), {spawnSync} = require('child_process');
 const {test, pruefe, pruefeGleich, laufeTests, ladeKI, engineOderSkip} = require('./rahmen');
 const R = require('./resign-komi-stellungen');
 
@@ -142,15 +143,45 @@ test('Harness: resignKomi=1 in einem Arm bricht mit klarer Meldung ab (er versor
     const r = spawnSync(process.execPath, [path.join(__dirname, '..', 'ab-harness.js'), ...kopf, arm, 'resignKomi=1'], {encoding: 'utf8', timeout: 120000});
     pruefe(r.status !== 0 && /resignKomi/.test(r.stderr) && /extra/.test(r.stderr), `${arm} resignKomi=1: Abbruch (${r.status}) mit Meldung`);
   }
-  /* Der Standard im Spiel ist 1; ohne die Grundeinstellung 0 im Harness bräche hier jeder Lauf ab. Beide Wege: Partie und Paareröffnung. */
+  /* Der Standard im Spiel ist 1; ohne die Grundeinstellung 0 in der Partie bräche hier jeder Lauf ab. Die Paareröffnung hat keinen
+     Wächter und bräche nicht ab; sie prüft der nächste Test. */
   const ohne = spawnSync(process.execPath, [path.join(__dirname, '..', 'ab-harness.js'), ...kopf], {encoding: 'utf8', timeout: 120000});
   pruefeGleich(ohne.status, 0, 'ohne Angabe läuft er durch: ' + ohne.stderr.slice(0, 200));
-  const paar = spawnSync(process.execPath, [path.join(__dirname, '..', 'ab-harness.js'), '--paired', '1', '--opening', '2', '--obudget', '20', '--maxmoves', '4', '--budget', '20', '--seed', '1'], {encoding: 'utf8', timeout: 120000});
-  pruefeGleich(paar.status, 0, 'auch im Paarmodus: ' + paar.stderr.slice(0, 200));
   const ok = spawnSync(process.execPath, [path.join(__dirname, '..', 'ab-harness.js'), ...kopf, '--A', 'resignKomi=0'], {encoding: 'utf8', timeout: 120000});
   pruefeGleich(ok.status, 0, 'resignKomi=0 läuft durch');
   const hilfe = spawnSync(process.execPath, [path.join(__dirname, '..', 'ab-harness.js'), '--help'], {encoding: 'utf8'});
   pruefe(/resignKomi=1/.test(hilfe.stdout + hilfe.stderr), 'die Hilfe nennt den Wächter');
+});
+
+/* makeOpening() setzt PARAMS selbst und hat keinen Wächter: Fehlt dort die 0, läuft der Harness still mit dem Spielstandard 1 weiter. Deshalb
+   liest eine Kopie der index.html bei jedem Aufruf von getAIMove den wirksamen Wert mit. Eröffnung und Partie haben verschiedene Zeitbudgets
+   (21 und 20 ms) und sind daran zu unterscheiden. */
+test('Harness, Paarmodus: In der Paareröffnung und in beiden Partien ist resignKomi wirksam 0, obwohl der Standard 1 ist', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const m = /<script id="worker-ai">([\s\S]*?)<\/script>/.exec(html), ende = m.index + m[0].length - '</script>'.length;
+  const mitlesen = `
+const _echtesGetAIMove = getAIMove;
+getAIMove = function (...a) {
+  console.error('WIRKSAM ' + JSON.stringify({mc: a[4], budget: PARAMS.aiTimeBudget, resignKomi: PARAMS.resignKomi, standard: PARAMS_DEFAULT.resignKomi}));
+  return _echtesGetAIMove.apply(this, a);
+};
+`;
+  const ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'resign-komi-paar-'));
+  try {
+    const kopie = path.join(ordner, 'mitlesen.html');
+    fs.writeFileSync(kopie, html.slice(0, ende) + mitlesen + html.slice(ende));
+    const r = spawnSync(process.execPath, [path.join(__dirname, '..', 'ab-harness.js'), '--html', kopie, '--paired', '1', '--opening', '4', '--obudget', '21',
+      '--maxmoves', '6', '--budget', '20', '--seed', '1'], {encoding: 'utf8', timeout: 120000});
+    pruefeGleich(r.status, 0, 'der Lauf geht durch: ' + r.stderr.slice(-300));
+    const alle = r.stderr.split('\n').filter(z => z.startsWith('WIRKSAM ')).map(z => JSON.parse(z.slice(8)));
+    const eroeffnung = alle.filter(x => x.budget === 21), partie = alle.filter(x => x.budget === 20);
+    pruefeGleich(eroeffnung.map(x => x.mc).join(), '0,1,2,3', 'vier Aufrufe in der Paareröffnung');
+    pruefeGleich(partie.map(x => x.mc).join(), '4,5,4,5', 'je zwei Aufrufe in den beiden Partien danach');
+    pruefeGleich(eroeffnung.length + partie.length, alle.length, 'jeder Aufruf zugeordnet');
+    pruefe(alle.every(x => x.standard === 1), 'der Standard der geladenen Engine ist 1');
+    pruefeGleich(eroeffnung.map(x => x.resignKomi).join(), '0,0,0,0', 'wirksames resignKomi in der Paareröffnung');
+    pruefeGleich(partie.map(x => x.resignKomi).join(), '0,0,0,0', 'wirksames resignKomi in den Partien');
+  } finally { fs.rmSync(ordner, {recursive: true, force: true}); }
 });
 
 laufeTests('Schalter resignKomi').then(ok => process.exit(ok ? 0 : 1));

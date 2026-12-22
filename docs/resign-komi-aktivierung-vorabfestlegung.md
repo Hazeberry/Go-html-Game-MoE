@@ -222,7 +222,7 @@ Zeile, dem Standardwert.
 
 **`ab-harness.js`:** Weg B an den drei Stellen, Hilfe und Kommentare. `params_hash` am neuen Stand gleich der Referenz `bf9cd7c`.
 
-**Tests:** wie §7. `resign-komi.js` 12/12, `benson-komi.js` 7/7, `browser-resign-komi.js` 8/8. Der Test mit der ganzen Zugfolge aus #489
+**Tests:** wie §7. `resign-komi.js` 13/13, `benson-komi.js` 7/7, `browser-resign-komi.js` 8/8. Der Test mit der ganzen Zugfolge aus #489
 braucht im Browser rund 20 Sekunden, fast nur für das Setzen der Steine.
 
 **Gegenproben:**
@@ -234,3 +234,9 @@ braucht im Browser rund 20 Sekunden, fast nur für das Setzen der Steine.
 
 Grün bleiben mit Standard 0 im Browser die zwei Fälle, die den Schalter selbst setzen, und Territory. Das ist richtig so, dort ändert
 der Standard nichts.
+
+**Korrektur des Tests zur Paareröffnung (22.12.2026, Befund Nr. 37, Go von Hazeberry):** Mein erster Test prüfte im Paarmodus nur, dass
+der Harness durchläuft. `makeOpening()` hat aber keinen Wächter. Fehlte dort die 0, liefe die Eröffnung still mit dem Standard 1, und
+der Test bliebe grün; nachgestellt am 22.12.2026. Jetzt liest der Test den wirksamen Wert bei jedem Aufruf von `getAIMove` mit,
+getrennt nach Eröffnung und Partien. Gegenprobe: Nur `resignKomi: 0` aus `makeOpening()` entfernt, der Rest unverändert: Der neue Test
+ist rot („erwartet 0,0,0,0, bekommen 1,1,1,1“), die übrigen zwölf bleiben grün. Der Harness selbst war richtig und ist unverändert.
