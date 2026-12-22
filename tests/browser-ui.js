@@ -1288,7 +1288,7 @@ const t1Init = () => {
     state.aiRequestId = reqId;
     applyAIResult({type: 'stone', x, y}, reqId, inp, probs, hidden);
   };
-  globalThis.t1Zeilen = () => state.log.filter(z => /bereits gelernt/.test(z)).length;
+  globalThis.t1Zeilen = () => state.log.filter(z => /Fortsetzung dieser Partie geht nicht ins Training/.test(z)).length;
 };
 
 /* Zwei KI-Zuege mit echten Eingaben, dann Spielende durch zwei Paesse.
@@ -1372,12 +1372,50 @@ test('T-T3: die Zeile steht nach JEDEM Undo einer gelernten Partie, genau einmal
   })()`);
   await ctx.close();
   pruefeGleich(r.nachErstem.zeilen, 1, 'nach dem ersten Undo steht die Zeile einmal');
-  pruefe(/bereits gelernt/.test(r.nachErstem.letzte || ''), `als letzte Zeile: ${r.nachErstem.letzte}`);
+  pruefe(/Fortsetzung dieser Partie geht nicht ins Training/.test(r.nachErstem.letzte || ''), `als letzte Zeile: ${r.nachErstem.letzte}`);
   /* Der Kern von T-T3: undo kuerzt auf prev.logLength, ein nur einmal
      geschriebener Hinweis waere jetzt weg. */
   pruefeGleich(r.nachZweitem.zeilen, 1, 'nach dem ZWEITEN Undo steht sie noch da, und nur einmal');
-  pruefe(/bereits gelernt/.test(r.nachZweitem.letzte || ''), `wieder als letzte Zeile: ${r.nachZweitem.letzte}`);
+  pruefe(/Fortsetzung dieser Partie geht nicht ins Training/.test(r.nachZweitem.letzte || ''), `wieder als letzte Zeile: ${r.nachZweitem.letzte}`);
   pruefeGleich(r.trained, true, '_trained bleibt true');
+  pruefeGleich(fehler.length, 0, `keine Seitenfehler ${fehler[0] || ''}`);
+});
+
+/* Korrektur B-1 (docs/korrektur-b1-vorabfestlegung.md §4): Divergiert das
+   Training am Spielende ohne gespeicherten Netzstand, ruft trainGame reset().
+   Vorher setzte reset() _trained zurück, und nach einem Undo wurde die
+   Fortsetzung gesammelt und beim zweiten Spielende ein zweites Mal gelernt. */
+test('T-B1-4: Divergenz am Spielende ohne gespeicherten Stand — nach Undo wird nicht erneut gelernt', async () => {
+  if (!(await vorbereiten())) return 'skip';
+  const {s, ctx, fehler} = await seite(t1Init);
+  const r = await s.evaluate(`(() => {
+    state.aiEnabled = false; state.aiColor = 2;
+    const aufrufe = [], echt = policyNet.trainGame.bind(policyNet);
+    policyNet.trainGame = x => { aufrufe.push(x); return echt(x); };
+    placeStone(3, 3); t1KiZug(15, 15, 1); placeStone(4, 4); t1KiZug(16, 16, 2);
+    const vorEnde = policyNet._gameBuffer.length;
+    localStorage.removeItem('go_pnet');   /* kein gespeicherter Stand: load() scheitert */
+    policyNet.W1[0] = NaN;                /* Divergenz beim Training erzwingen */
+    pass(); pass();                       /* Spielende, Training divergiert, reset() */
+    const nachEnde = {trained: policyNet._trained, spiele: policyNet.gamesPlayed, finit: Number.isFinite(policyNet.W1[0])};
+    undo();
+    const meldung = state.log[state.log.length - 1];
+    t1KiZug(17, 17, 3);
+    const nachFortsetzung = {puffer: policyNet._gameBuffer.length, gesetzt: state.board[idx(17, 17)]};
+    pass(); pass();                       /* zweites Spielende */
+    return {vorEnde, nachEnde, meldung, nachFortsetzung, aufrufe: aufrufe.length,
+            trained: policyNet._trained, beendet: state.gameOver};
+  })()`);
+  await ctx.close();
+  pruefeGleich(r.vorEnde, 2, 'Vorbedingung: zwei KI-Züge im Puffer');
+  pruefeGleich(r.nachEnde.spiele, 0, 'die Divergenz hat zum reset() geführt (gamesPlayed 0)');
+  pruefeGleich(r.nachEnde.finit, true, 'das Netz ist wieder finit');
+  pruefeGleich(r.nachEnde.trained, true, '_trained bleibt nach der Divergenz true');
+  pruefe(/Fortsetzung dieser Partie geht nicht ins Training/.test(r.meldung || ''), `Meldung nach dem Undo: ${r.meldung}`);
+  pruefeGleich(r.nachFortsetzung.gesetzt, 2, 'der Fortsetzungszug der KI liegt auf dem Brett');
+  pruefeGleich(r.nachFortsetzung.puffer, 0, 'die Fortsetzung wird nicht gesammelt');
+  pruefeGleich(r.beendet, true, 'die Partie ist wieder beendet');
+  pruefeGleich(r.aufrufe, 1, 'genau ein Trainingsaufruf für die ganze Partie');
   pruefeGleich(fehler.length, 0, `keine Seitenfehler ${fehler[0] || ''}`);
 });
 
@@ -1403,7 +1441,7 @@ test('T-T4: nach Aufgabe der KI und einem Undo steht die Zeile ebenfalls', async
   pruefeGleich(r.nachAufgabe.trained, true, 'der Aufgabe-Pfad hat gelernt');
   pruefeGleich(r.nachAufgabe.zeilen, 0, 'vor dem Undo steht die Zeile nicht');
   pruefeGleich(r.zeilen, 1, 'nach dem Undo steht sie');
-  pruefe(/bereits gelernt/.test(r.letzte || ''), `als letzte Zeile: ${r.letzte}`);
+  pruefe(/Fortsetzung dieser Partie geht nicht ins Training/.test(r.letzte || ''), `als letzte Zeile: ${r.letzte}`);
   pruefeGleich(r.trained, true, '_trained bleibt true');
   pruefeGleich(r.resignedBy, null, 'die Aufgabe gilt nicht mehr');
   pruefeGleich(fehler.length, 0, `keine Seitenfehler ${fehler[0] || ''}`);

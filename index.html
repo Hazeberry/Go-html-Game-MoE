@@ -5912,7 +5912,7 @@ function undo() {
      prev.logLength, und ein nur einmal geschriebener Hinweis wäre beim nächsten
      Undo wieder weg, obwohl die Festlegung weiter gilt. */
   if (globalThis.policyNet && policyNet._trained)
-    state.log.push('! Partie ist bereits gelernt — die Fortsetzung geht nicht ins Training.');
+    state.log.push('! Die Fortsetzung dieser Partie geht nicht ins Training.');
   state.hashListe.length = prev.hashLen;
   state.brettListe.length = prev.hashLen;
   state.boardHistory = new Set(state.hashListe);
@@ -7687,7 +7687,12 @@ class PolicyNet {
     this.W2=this._rand(this.OUT*this.HID, he(this.HID));
     this.b2=new Float32Array(this.OUT);
     this.gamesPlayed=0; this.wins=0; this.lastResult=null;
-    this._gameBuffer=[]; this._trained=false;
+    /* _trained bleibt, wie es ist: Es gehört zur laufenden Partie, nicht zum
+       Netz. Nur resetGame setzt es zurück. Vorher setzte reset() es auf false,
+       und nach einer Divergenz am Spielende (oder nach „Netz zurücksetzen“)
+       wurde die Fortsetzung nach einem Undo ein zweites Mal gelernt — gegen
+       TRAIN-1 (docs/korrektur-b1-vorabfestlegung.md). */
+    this._gameBuffer=[];
     this._healthy=true; this._divergences=0;
     this.save(); this.dashUpdate();
     console.log('[PolicyNet] Zurückgesetzt.');
