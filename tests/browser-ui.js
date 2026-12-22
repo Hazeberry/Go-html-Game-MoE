@@ -640,7 +640,11 @@ test('T-L2: nach dem Verkleinern bleiben Stein und Zählvorschau, Klicks treffen
   const {s, ctx, fehler} = await seite(null, undefined, GROSS);
   await s.evaluate(() => { placeStone(3, 3); drawStateToCache(); render(); vorschauOeffnen(); });
   await s.setViewportSize(KLEIN);
-  await s.waitForTimeout(400);
+  /* Nicht fest warten: Das Spiel zeichnet 150 ms nach dem letzten resize neu, auf einem ausgelasteten Runner auch später; nach
+     400 ms las der Test dort noch die alte Lage (Holzfarbe, docs/bughunt-20261219.md A-1). Gewartet wird, bis das Canvas die
+     Soll-Größe hat, höchstens 10 s; danach prüft der Test wie bisher und meldet einen echten Fehler als Fehler. */
+  const angepasst = await s.waitForFunction(() => document.getElementById('board').width === computeLayout().S, null, {timeout: 10000})
+    .then(() => true, () => false);
   /* Pixel an der SOLL-Lage nach computeLayout(), nicht nach der gespeicherten
      Variable layout: die bliebe am alten Code die alte Lage (§6). */
   const pixel = await s.evaluate(() => {
@@ -657,6 +661,7 @@ test('T-L2: nach dem Verkleinern bleiben Stein und Zählvorschau, Klicks treffen
   await s.waitForTimeout(100);
   const klick = await s.evaluate(() => state.board[idx(15, 15)]);
   await ctx.close();
+  pruefe(angepasst, 'Brett hat nach dem Verkleinern die Soll-Größe (höchstens 10 s)');
   pruefe(Math.max(...pixel) < 80, `schwarzer Stein an der neuen Lage (RGB ${pixel.join('/')})`);
   pruefe(vorschau, 'Zählvorschau bleibt offen');
   pruefeGleich(klick, 2, 'Klick setzt auf 15/15 (Weiß am Zug)');
