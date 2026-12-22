@@ -68,8 +68,8 @@ Variante a: „Das erste abgeschlossene Ergebnis gilt dauerhaft“ (`docs/korrek
 - **(b) Nur der Divergenzpfad rettet `_trained`** (vor `reset()` merken, danach zurückschreiben). Der Knopf setzt es weiter
   zurück. Das ist enger, lässt aber den Knopf am Spielende als zweiten Weg zum doppelten Lernen offen.
 
-**Zu entscheiden von Hazeberry:** (a) oder (b). Der Prototyp in §6 und die Tests in §4 setzen (a) um. Bei (b) entfallen
-T-B1-3 und die Änderung an T-N1.
+**Entschieden von Hazeberry am 22.12.2026: Variante (a)**, „reset() lässt _trained unverändert“. Der Prototyp in §6 und die
+Tests in §4 setzen sie um.
 
 **`_gameBuffer` bleibt in `reset()` geleert.** Die Einträge tragen verdeckte Aktivierungen des alten Netzes und passen nicht zu
 neuen Gewichten. Nach Spielende ist der Puffer ohnehin leer.
