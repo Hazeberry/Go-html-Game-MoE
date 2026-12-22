@@ -128,6 +128,10 @@ Mit Schalter 0 bleibt der Fehler an dieser Stelle verborgen, mit Standard 1 füh
 - **Reihenfolge:** eigener kleiner PR nach eigenem Go, **vor** der Umsetzung des Standards 1. Der Fehler besteht unabhängig davon und
   betrifft auch die Versuchsregel „Pass nach Gegnerpass“, die dasselbe Komi liest.
 
+**Umgesetzt (22.12.2026, Go von Hazeberry „Go für die Komi-Korrektur im GTP-Adapter“):** wie vorgegeben. T-G3 ist geändert, T-G8 in
+`tests/pwa.js` spielt die vier Fälle mit Schalter 1. Am alten Adapter sind beide rot. Einzelheiten in
+`docs/korrektur-gtp-vorabfestlegung.md` §12.
+
 ## 6. Umsetzung
 
 Voraussetzung: Die Korrektur aus §5a ist gemergt.

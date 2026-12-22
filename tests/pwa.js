@@ -18,6 +18,7 @@
      5. pwa-ergebnis.sh fügt Teile und Kontrolle zusammen und nennt fehlende.
      6. gtp-ki.js beendet sich erst, wenn alle Antworten geschrieben sind (T-G6),
         und meldet einen Schreibfehler mit Exit 1 (T-G7).
+     7. Das Komi gilt über clear_board hinweg, auch in der Entscheidung (T-G8).
 
    Aufruf:  node tests/pwa.js */
 'use strict';
@@ -242,19 +243,24 @@ getAIMove = function (board, aiColor, histHashes, captures, mc, diff, reqId, koP
 
   const r = gtpVoll(kopie, [
     'boardsize 19', 'clear_board', 'komi 6.5', 'play W pass', 'genmove B',   /* 1: Gegnerpass, Komi 6,5 */
-    'clear_board', 'play W pass', 'genmove B',                              /* 2: clear_board setzt Komi zurueck */
+    'clear_board', 'play W pass', 'genmove B',                              /* 2: clear_board laesst das Komi stehen */
     'clear_board', 'play W pass', 'play B C3', 'genmove W',                  /* 3: ein Stein loescht letzterPass */
-    'clear_board', 'play W pass', 'genmove W'                               /* 4: Farbpruefung */
+    'clear_board', 'play W pass', 'genmove W',                               /* 4: Farbpruefung */
+    'play W pass', 'komi 0', 'clear_board', 'boardsize 19', 'genmove B'      /* 5: Komi 0 bleibt, der Pass davor nicht */
   ], KI_KURZ);
   const prot = r.stderr.split('\n').filter(z => z.startsWith('EXTRA ')).map(z => JSON.parse(z.slice(6)));
-  pruefeGleich(prot.length, 4, `vier Aufrufe protokolliert: ${r.stderr.slice(-300)}`);
+  pruefeGleich(prot.length, 5, `fuenf Aufrufe protokolliert: ${r.stderr.slice(-300)}`);
   pruefeGleich(prot[0].argc, 10, 'zehn Argumente — extra geht mit');
   pruefeGleich(prot[0].gp, true, 'gegnerPasste true nach play W pass');
   pruefeGleich(prot[0].w, 'flaeche', 'Wertung flaeche');
   pruefeGleich(prot[0].k, 6.5, 'das ueber komi gesetzte Komi kommt an');
-  pruefeGleich(prot[1].k, 7.5, 'clear_board setzt Komi auf 7,5 zurueck');
+  pruefeGleich(prot[1].k, 6.5, 'das Komi ueberlebt clear_board');
   pruefeGleich(prot[2].gp, false, 'ein Steinzug loescht letzterPass');
   pruefeGleich(prot[3].gp, false, 'der Pass war Weiss, Weiss ist am Zug: kein Gegnerpass');
+  pruefeGleich(prot[4].k, 0, 'auch Komi 0 ueberlebt clear_board und boardsize');
+  pruefeGleich(prot[4].gp, false, 'ein Pass vor clear_board gilt nicht mehr');
+  const ohne = gtpVoll(kopie, ['clear_board', 'genmove B'], KI_KURZ);
+  pruefeGleich(JSON.parse(/EXTRA (.*)/.exec(ohne.stderr)[1]).k, 7.5, 'ohne komi-Befehl gilt 7,5');
 });
 
 /* Zuege aus einem SGF als GTP-Befehle; Paesse uebersprungen, wie im Parser von
@@ -368,6 +374,31 @@ test('T-G7: schließt der Leser die Pipe, endet der Adapter mit Exit 1 und einer
     pruefeGleich(r.code, 1, `${faelle[i][0]}: Exit 1`);
     pruefe(/^gtp-ki\.js: Antworten nicht vollständig geschrieben \(E[A-Z]+\)\n$/.test(r.stderr), `${faelle[i][0]}: genau eine Zeile auf stderr: ${r.stderr.slice(0, 200)}`);
   });
+});
+
+/* docs/resign-komi-aktivierung-vorabfestlegung.md §5a: die ganze Zugfolge aus #489 durch den Adapter, Weiß entscheidet nach 2137, 2139
+   und 2141. Mit resignKomi 1 hängt die letzte Entscheidung am Komi. */
+test('T-G8: #489 über GTP mit resignKomi 1: dieselben Entscheidungen, ob das Komi vor oder nach clear_board kommt', () => {
+  const SP = 'ABCDEFGHJKLMNOPQRST';
+  const sgf = fs.readFileSync(path.join(wurzel, 'docs', 'daten', 'benson-komi', 'komi-superko.sgf'), 'utf8');
+  const zuege = [...sgf.matchAll(/;([BW])\[([a-s]{2})?\]/g)].map(([, f, p]) => ({f, p: p ? SP[p.charCodeAt(0) - 97] + (19 - (p.charCodeAt(1) - 97)) : 'pass'}));
+  pruefeGleich(zuege.length, 2141, 'alle Halbzüge');
+  const lauf = kopf => {
+    const befehle = [...kopf], stellen = [];
+    zuege.forEach((z, i) => {
+      if (i === 2137 || i === 2139) {   /* hier passt Weiß in der Vorlage; stattdessen entscheidet die KI */
+        stellen.push(befehle.length); befehle.push('genmove W');
+      } else befehle.push(`play ${z.f} ${z.p}`);
+    });
+    stellen.push(befehle.length); befehle.push('genmove W');
+    const r = gtpVoll(IDX, befehle, 'mctsFixedSims=20,resignKomi=1');
+    pruefeGleich(r.antworten.filter(a => a.startsWith('?')).length, 0, 'kein Befehl abgelehnt');
+    return stellen.map(i => r.antworten[i].slice(2)).join(',');
+  };
+  for (const [komi, erwartet] of [['0', 'pass,pass,resign'], ['7.5', 'pass,pass,pass']]) {
+    pruefeGleich(lauf(['clear_board', `komi ${komi}`]), erwartet, `clear_board, dann Komi ${komi}`);
+    pruefeGleich(lauf([`komi ${komi}`, 'clear_board']), erwartet, `Komi ${komi}, dann clear_board`);
+  }
 });
 
 laufeTests('Vergleich mit der PWA').then(ok => { fs.rmSync(ordner, {recursive: true, force: true}); process.exit(ok ? 0 : 1); });

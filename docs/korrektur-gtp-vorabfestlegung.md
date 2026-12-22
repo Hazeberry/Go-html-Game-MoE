@@ -158,7 +158,7 @@ hat; `setze` setzt es bei einem Pass und löscht es bei einem Zug) und `komi` (a
 `clear_board` in die nächste Partie — im Prozess je Partie fällt das nicht auf, in `tests/pwa.js` aber schon, weil es
 mitten im Prozess `clear_board` schickt. Und `komi` auf 7,5. Alle heutigen Aufrufer senden `komi` **nach**
 `clear_board` (`gnugo-duell.js` Z. 293, `passregel-fortsetzung.js` Z. 354 und 365), das Zurücksetzen ist also
-gefahrlos; es ist aber eine Festlegung und steht deshalb hier.
+gefahrlos; es ist aber eine Festlegung und steht deshalb hier. **Für das Komi aufgehoben am 22.12.2026, siehe §12.**
 
 ```js
 const r = E.getAIMove(board, f, Array.from(hist), {...caps}, mc, 'hard', 1, ko, last,
@@ -424,3 +424,15 @@ Kennung in `antworte` und an den drei Ausgabestellen, und der Kopfkommentar. Die
 - Ob je ein Lauf den Adapter anders getrieben hat als über die drei Aufrufer aus §2.
 - Kein Messlauf: dass die Korrektur eine Messung verändert, ist nicht behauptet und nicht geprüft. T-G5 zeigt die
   Zugwahl an einer Stellung unverändert, nicht an allen.
+
+## 12. Nachtrag: Das Komi überlebt `clear_board` (22.12.2026)
+
+Die Festlegung in GTP-2, dass `neu()` das Komi auf 7,5 zurücksetzt, ist **aufgehoben**. Befund aus dem Review von Hazeberry; Go am
+22.12.2026: „Go für die Komi-Korrektur im GTP-Adapter“. Grund und Vorgabe stehen in
+`docs/resign-komi-aktivierung-vorabfestlegung.md` §5a: Nach `komi 0`, `clear_board` rechnete der Adapter still mit 7,5 weiter; mit
+`resignKomi` 1 führt das zu einem falschen Pass. GNU Go 3.8 behält das Komi.
+
+- **Jetzt:** 7,5 nur beim Start; danach gilt das zuletzt gesetzte Komi, auch über `clear_board` und `boardsize`. `letzterPass`
+  wird weiter zurückgesetzt.
+- **Tests:** T-G3 verlangt das neue Verhalten (vorher „nach `clear_board` wieder als 7,5“, §11.2), T-G8 spielt die Zugfolge aus #489.
+- **Frühere Messungen:** nicht betroffen, die Aufrufer schicken `komi` nach `clear_board` (GTP-2, oben).
