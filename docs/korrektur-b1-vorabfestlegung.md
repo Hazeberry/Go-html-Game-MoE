@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # Korrektur B-1: Vorabfestlegung
 
-**Stand: 22.12.2026. Status: umgesetzt (§8), Abnahme lokal gültig, CI steht aus.** Befund B-1 aus `docs/bughunt-20261219.md`; die Beschreibung
+**Stand: 22.12.2026. Status: umgesetzt (§8, #555), Abnahme gültig, CI grün.** Befund B-1 aus `docs/bughunt-20261219.md`; die Beschreibung
 dort hat Hazeberry am 22.12.2026 berichtigt. Go von Hazeberry am 22.12.2026: „Go für die Korrektur von B-1“.
 
 Dieses Doc gibt die Umsetzung vor. Hazeberry liest es vor dem Merge. Die Umsetzung folgt danach in einem eigenen PR, wie bei
@@ -202,3 +202,7 @@ Go von Hazeberry am 22.12.2026: „Merge #554 und Go für die Umsetzung von B-1�
 wie in §4 „T-B1-1“ bis „T-B1-4“; die Namen unterscheiden sich, und die Testbeschreibung nennt jeweils die Korrektur.
 
 Ob `engine-bloecke.js` in der CI wirklich läuft und nicht übersprungen wird (§5), zeigt erst das Log des Node-Jobs.
+
+**Abschluss (22.12.2026): Abnahme gültig.** CI-Lauf 51024945284 auf dem PR-Kopf `3e4a6903`: alle vier Jobs grün. Im
+Node-Job 157534078734 lief `engine-bloecke.js` und bestand, 1 von 1, nicht übersprungen. Der eine dort noch übersprungene
+Test war `params_hash` (Befund A-3, danach mit #556 behoben). Im Browser-Job bestand T-B1-4. Gemergt mit #555 (`3bac69ef`).
