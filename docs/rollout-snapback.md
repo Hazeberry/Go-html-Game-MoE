@@ -56,7 +56,9 @@ denselben fünf Brettern. Der Vergleich enthält keine gespielten Partien.
 
 Node.js v24.22.3, SHA-256 der index.html
 `89c81af83ef91f1d8f0c9cfd410c00bbf5c5d61173f939db6662dbf6fd2d6378`.
-Die archivierten Skripte instrumentieren die Engine im Speicher.
+Die archivierten Skripte instrumentieren die Engine im Speicher. Am 22.12.2026
+kamen in beiden nur die zwei Kopfzeilen mit Lizenzhinweis und SPDX-Kennung
+dazu, der übrige Inhalt ist byteidentisch.
 Vom Repository-Stamm aus:
 
 ```sh
