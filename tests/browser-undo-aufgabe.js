@@ -9,18 +9,16 @@
      a) dreimal derselbe menschliche Zug, KI-Antwort, Rückgängig: keine Aufgabe (am Stand vor der Korrektur rot);
      b) ohne Rückgängig gibt die KI nach zwei Zügen der Serie auf wie bisher;
      c) nach einer Aufgabe und Rückgängig gibt die KI nicht beim nächsten Zug auf, sondern erst nach zwei weiteren.
-   Dazu: Die Engine-Blöcke behalten ihre Prüfsummen gegenüber dem Stand vor der Korrektur (6ac7fd0).
+   Der Vergleich der Engine-Blöcke gegen 6ac7fd0 steht seit der Korrektur B-1 in tests/engine-bloecke.js (Node-Job mit
+   voller Historie; hier im flachen Browser-Job wurde er immer übersprungen).
 
    Aufruf:  node tests/browser-undo-aufgabe.js [pfad/zur/index.html] */
 'use strict';
-const path = require('path');
-const {execFileSync} = require('child_process');
-const {test, pruefe, pruefeGleich, laufeTests, ladeKI, STANDARD_HTML, engineOderSkip} = require('./rahmen');
+const {test, pruefe, pruefeGleich, laufeTests, ladeKI, STANDARD_HTML} = require('./rahmen');
 const {ladePlaywright, sucheChromium, starteServer} = require('./browser-rahmen');
 const R = require('./resign-komi-stellungen');
 
 const HTML_PFAD = process.argv[2] || STANDARD_HTML;
-const VORHER = '6ac7fd010a420ecf998b2bc65ee8d3b0add385f7';   /* main vor der Korrektur (nach #537) */
 const playwright = ladePlaywright();
 const chromePfad = sucheChromium(playwright);
 const PFLICHT = process.env.REQUIRE_BROWSER === '1';
@@ -141,13 +139,6 @@ test('Suchbaum, an einer Stellung (D16, Zug 101): nach Rückgängig derselbe Zug
   pruefeGleich(ersteAntwort, neuePartie, 'und wie bei der ersten Antwort');
 });
 
-test('Engine-Blöcke unverändert gegenüber dem Stand vor der Korrektur', () => {
-  if (HTML_PFAD !== STANDARD_HTML) return {skip: 'nur für die index.html des Arbeitsstands'};
-  const e = engineOderSkip(VORHER);
-  if (e.skip) return e;
-  const meta = datei => JSON.parse(execFileSync(process.execPath, [path.join(__dirname, '..', 'auswertung', 'netz-zugkontext', 'meta.js'), 'x', VORHER, datei], {encoding: 'utf8'})).bloecke;
-  pruefeGleich(JSON.stringify(meta(STANDARD_HTML)), JSON.stringify(meta(e.datei)), 'shared-go-logic, worker-ai und policy-net gleich');
-});
 
 laufeTests('Rückgängig setzt die Aufgabeserien zurück (Browser)').then(async ok => {
   if (browser) await browser.close();

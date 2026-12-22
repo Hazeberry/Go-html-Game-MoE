@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # Korrektur B-1: Vorabfestlegung
 
-**Stand: 22.12.2026. Status: Vorabfestlegung, nicht umgesetzt.** Befund B-1 aus `docs/bughunt-20261219.md`; die Beschreibung
+**Stand: 22.12.2026. Status: umgesetzt (§8), Abnahme lokal gültig, CI steht aus.** Befund B-1 aus `docs/bughunt-20261219.md`; die Beschreibung
 dort hat Hazeberry am 22.12.2026 berichtigt. Go von Hazeberry am 22.12.2026: „Go für die Korrektur von B-1“.
 
 Dieses Doc gibt die Umsetzung vor. Hazeberry liest es vor dem Merge. Die Umsetzung folgt danach in einem eigenen PR, wie bei
@@ -169,3 +169,36 @@ Der Kommentar gehört zum Block. Eine andere Formulierung in der Umsetzung ände
 - B-2 (`state.boardHistory`) und B-3 (Favicon).
 - Ob ein zurückgesetztes Netz das Spielgefühl ändert: Bei `netMaxBlend` 0 lenkt es die Zugwahl nicht (§1).
 - Kein Messlauf, kein Engine-Vergleich (§1).
+
+## 8. Nachtrag: Umsetzung (22.12.2026)
+
+Go von Hazeberry am 22.12.2026: „Merge #554 und Go für die Umsetzung von B-1“. Vorabfestlegung gemergt mit #554
+(`9a657695`). Umgesetzt auf `claude/korrektur-b1-umsetzung` von `main` `9a657695`; `index.html` dort gleich `b03ac6e2`.
+
+**Änderung:** genau der Prototyp aus §6, `reset()` ohne `this._trained=false` und neue Meldung nach Undo. Prüfsummen wie
+§1 und §6, unverändert gegenüber dem Prototyp:
+
+| | SHA-256 |
+|---|---|
+| `shared-go-logic` | `0cd18dcc66baa0f1277316c91ab470333acc4db19428040c356c14da11265008` (gleich) |
+| `worker-ai` | `59f8d0d57ca167cedb2493543d9dc7b614a0653a1f575463dd9eb10594c27a3c` (gleich) |
+| `policy-net` | `f15990ca772299bf075781353b60e8a6bd098fc5c6da4db3b6c3ade98cae8a5e` |
+| `index.html` | `cdb00d7082b84f9d47bf2d05c9cd6faf1002d7faaf1b015bff7b01a953eddf80` |
+
+**Gegenprobe (lokal):**
+
+| Test | alter Stand `b03ac6e2` | neuer Stand |
+|---|---|---|
+| T-B1-1, T-B1-2, T-B1-3 (`nan-guards.js`) | rot | grün |
+| T-N1 angepasst | rot (`_trained` false) | grün |
+| T-B1-4 (`browser-ui.js`) | rot: „_trained bleibt nach der Divergenz true: erwartet true, bekommen false“ | grün |
+| T-T3, T-T4 | rot, nur am Wortlaut der Meldung | grün |
+| `engine-bloecke.js` | — (prüft feste Commits) | grün, auch mit `REQUIRE_GIT_ENGINE=1` |
+
+`nan-guards.js` 19/19, `browser-ui.js` 65/65, `browser-undo-aufgabe.js` 9/9, `engine-bloecke.js` 1/1, `testlauf.js` 9/9,
+`lizenz.js` 3/3.
+
+**Zur Benennung:** In `browser-ui.js` gibt es schon „T-B1“ (Dashboard-Feld, aus einer früheren Reihe). Die neuen Tests heißen
+wie in §4 „T-B1-1“ bis „T-B1-4“; die Namen unterscheiden sich, und die Testbeschreibung nennt jeweils die Korrektur.
+
+Ob `engine-bloecke.js` in der CI wirklich läuft und nicht übersprungen wird (§5), zeigt erst das Log des Node-Jobs.

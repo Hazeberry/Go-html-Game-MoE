@@ -212,7 +212,7 @@ test('T-N1: reset() bei gesperrtem localStorage wirft nicht und setzt trotzdem z
   pruefeFinit(netz.W1, 'W1 nach dem Reset finit');
   pruefeGleich(netz.gamesPlayed, 0, 'gamesPlayed zurückgesetzt');
   pruefeGleich(netz.wins, 0, 'wins zurückgesetzt');
-  pruefeGleich(netz._trained, false, '_trained zurückgesetzt');
+  pruefeGleich(netz._trained, true, '_trained bleibt erhalten (B-1: es gehört zur Partie, nicht zum Netz)');
   pruefeGleich(netz._healthy, true, 'das Netz gilt wieder als gesund');
 });
 
@@ -330,6 +330,47 @@ test('T-N7: blockierter Storage — jede Divergenz ist ein Vollreset, der Rollba
     pruefeGleich(e.spiele, 0, `Lauf ${i}: die 5 Spiele sind weg`);
     pruefeFinit(netz.W1, `Lauf ${i}: W1 finit`);
   }
+});
+
+/* ══ Korrektur B-1 (docs/korrektur-b1-vorabfestlegung.md §4) ══════════
+   reset() lässt _trained unverändert. Vorher setzte der Divergenzpfad von
+   trainGame über reset() _trained auf false, schon bei der ersten Divergenz
+   ohne gespeicherten Stand, sonst bei der dritten in Folge. */
+function b1Divergenz() {
+  const inp = netz.boardToInput(new Uint8Array(361), 1, null, null);
+  netz._gameBuffer = [{inp, probs: new Float32Array(netz.OUT).fill(1 / netz.OUT),
+    hidden: new Float32Array(netz.HID).fill(0.5), moveIdx: 5}];
+  netz.W1[0] = NaN;                     /* Divergenz erzwingen wie in T-N2 */
+  netz._trained = true;                 /* wie nach showFinalScore */
+  still(() => netz.trainGame(1));
+}
+
+test('T-B1-1: erste Divergenz ohne gespeicherten Stand — Netz zurückgesetzt, _trained bleibt', () => {
+  still(() => netz.reset());
+  KI.ablage.delete('go_pnet'); netz.gamesPlayed = 5; netz._divergences = 0;
+  b1Divergenz();
+  pruefeGleich(netz.gamesPlayed, 0, 'der reset()-Zweig hat gegriffen');
+  pruefeFinit(netz.W1, 'W1 finit');
+  pruefeGleich(netz._trained, true, '_trained bleibt true');
+  pruefeGleich(netz._gameBuffer.length, 0, 'Puffer leer');
+});
+
+test('T-B1-2: mit gespeichertem Stand drei Divergenzen in Folge — _trained bleibt nach jeder', () => {
+  still(() => netz.reset());
+  netz.gamesPlayed = 4; still(() => netz.save()); netz._divergences = 0;
+  const r = [];
+  for (let i = 0; i < 3; i++) { b1Divergenz(); r.push({trained: netz._trained, spiele: netz.gamesPlayed}); }
+  pruefeGleich(JSON.stringify(r.map(x => x.spiele)), JSON.stringify([4, 4, 0]), 'zweimal Rollback, beim dritten Mal reset()');
+  pruefeGleich(JSON.stringify(r.map(x => x.trained)), JSON.stringify([true, true, true]), '_trained bleibt jedes Mal true');
+});
+
+test('T-B1-3: reset() direkt (wie der Dashboard-Knopf) lässt _trained unverändert', () => {
+  for (const w of [true, false]) {
+    netz._trained = w;
+    still(() => netz.reset());
+    pruefeGleich(netz._trained, w, `_trained ${w} bleibt ${w}`);
+  }
+  pruefeGleich(netz.gamesPlayed, 0, 'das Netz selbst ist zurückgesetzt');
 });
 
 laufeTests('NaN-Schutz in MCTS/PUCT und Policy-Netz')
