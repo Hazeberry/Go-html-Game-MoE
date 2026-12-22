@@ -145,4 +145,4 @@ Go von Hazeberry am 22.12.2026: „Merge #558 und Go für die Umsetzung von B-2�
 
 **Abschluss (22.12.2026): Abnahme gültig.** Volle Node-Gruppe vor dem Push auf `8371a67`: alle 101 Testdateien bestanden, nichts
 übersprungen. CI-Lauf 51055877042 auf dem PR-Kopf `cfbd71c8`: alle vier Jobs grün. Im Browser-Job bestand „Undo nach 60 Zügen“
-mit 9 Prüfungen, vorher waren es 5.
+mit 9 Prüfungen, vorher waren es 5. Gemergt mit #559 (`37113333`).
