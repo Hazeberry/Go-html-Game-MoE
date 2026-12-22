@@ -476,7 +476,7 @@ function auswerten(archiv, lauf3, laeufe, opt) {
     scoreLead: Object.fromEntries(['fehl', 'ber'].flatMap(g => ['S', 'W', 'alle'].map(c => [`${g}-${c}`, quartile(mitKg(grp(g)).filter(e => c === 'alle' || e.farbe === c).map(e => e.kg.mit.sl))]))),
     /* je Gruppe und Farbe (docs/bughunt-20261219.md A-2: die Summe beider Gruppen war als Fehlaufgaben gelesen worden) */
     vornMitHintenOhne: Object.fromEntries(['fehl', 'ber'].map(g => [g, Object.fromEntries(['S', 'W'].map(c =>
-      [c, mitKg(grp(g)).filter(e => e.farbe === c && e.kg.vorn && !e.kg.vorn0).length]))])),
+      [c, mitKg(grp(g)).filter(e => e.farbe === c && e.kg.vorn && e.kg.ohne.wr < 0.5).length]))])),   /* hinten heißt < 0,5; genau 0,5 ist weder vorn noch hinten */
     berechtigtVorn: mitKg(grp('ber')).filter(e => e.kg.vorn).map(e => e.seed)
   };
   /* F2: je Term Anteil Q' > −0,95, Fisher mit Bonferroni */
@@ -554,9 +554,12 @@ function bericht(a) {
     `Fisher (α 0,05): p ${pw(a.f1.vergleich.p)}` + (a.f1.vergleich.kombinationen ? `; ${a.f1.vergleich.kombinationen} Verteilungen der Ausfälle, größter p ${pw(a.f1.vergleich.groesster.p)} (Fehlaufgaben vorn ${a.f1.vergleich.groesster.kf}, berechtigte vorn ${a.f1.vergleich.groesster.kc})` : '') + '.', '',
     'scoreLead aus Sicht des Aufgebenden, Median [Quartile]:', '', '| | Schwarz | Weiß | alle |', '|---|---|---|---|');
   for (const [g, n] of [['fehl', 'Fehlaufgaben'], ['ber', 'berechtigte']]) L.push(`| ${n} | ${['S', 'W', 'alle'].map(c => qt(a.f1.beschreibend.scoreLead[`${g}-${c}`])).join(' | ')} |`);
-  const vmh = a.f1.beschreibend.vornMitHintenOhne;
-  L.push('', `Mit Komi 7,5 vorn, mit Komi 0 hinten: Fehlaufgaben Schwarz ${vmh.fehl.S}, Weiß ${vmh.fehl.W}; `
-    + `berechtigte Aufgaben Schwarz ${vmh.ber.S}, Weiß ${vmh.ber.W}. `
+  /* Auch archivierte ergebnis.json (vor #553: {S, W} über beide Gruppen) bleiben lesbar */
+  const vmh = a.f1.beschreibend.vornMitHintenOhne || {};
+  const vmhText = vmh.fehl && vmh.ber
+    ? `Fehlaufgaben Schwarz ${vmh.fehl.S}, Weiß ${vmh.fehl.W}; berechtigte Aufgaben Schwarz ${vmh.ber.S}, Weiß ${vmh.ber.W}`
+    : `beide Gruppen zusammen Schwarz ${vmh.S}, Weiß ${vmh.W} (älteres Format)`;
+  L.push('', `Mit Komi 7,5 vorn, mit Komi 0 hinten: ${vmhText}. `
     + `Berechtigte Aufgaben, die KataGo vorn sieht: ${a.f1.beschreibend.berechtigtVorn.length}.`, '');
   if (a.ausfaelle.length) L.push('Ausfälle: ' + a.ausfaelle.map(e => `${e.seed} (${e.gruppe}): ${e.gruende.join('; ')}`).join(' · '), '');
   L.push('## F2: Gegenrechnung auf denselben Suchpfaden (Q′ > −0,95)', '', '| Term | Fehlaufgaben | berechtigte | p (α 0,0125) | ΔQ Fehl. Median [Q] | ΔQ ber. Median [Q] | ΔQ alt/neu Fehl. | ΔQ alt/neu ber. |', '|---|---|---|---|---|---|---|---|');

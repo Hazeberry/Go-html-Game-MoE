@@ -373,7 +373,12 @@ test('Bericht an Attrappen: „mit Komi 7,5 vorn, mit Komi 0 hinten“ je Gruppe
      des Aufgebenden), hinten mit Komi 0 (0,3) */
   const setze = (f, l) => { const s = f.farbe === 'S' ? 1 : -1, w = p => s > 0 ? p : 1 - p;
     l.kg.mit.antwort.winrate = w(0.7); l.kg.mit.antwort.scoreLead = s * 2; l.kg.ohne.antwort.winrate = w(0.3); l.kg.ohne.antwort.scoreLead = -s * 2; };
+  const setze50 = (f, l) => { const s = f.farbe === 'S' ? 1 : -1, w = p => s > 0 ? p : 1 - p;
+    l.kg.mit.antwort.winrate = w(0.7); l.kg.mit.antwort.scoreLead = s * 2; l.kg.ohne.antwort.winrate = 0.5; l.kg.ohne.antwort.scoreLead = 0; };
   const fehlW = A.archiv.faelle.filter(f => A.e3.get(f.seed).gewinntMit && f.farbe === 'W').slice(0, 3);
+  /* genau 0,5 ohne Komi zählt nicht als hinten (Review zu #553) */
+  const fehl50 = A.archiv.faelle.filter(f => A.e3.get(f.seed).gewinntMit && f.farbe === 'W').slice(3, 5);
+  for (const f of fehl50) for (const l of [A.laeufe[f.seed], A.wiederholungen[f.seed]].filter(Boolean)) setze50(f, l);
   const berW = A.archiv.faelle.filter(f => !A.e3.get(f.seed).gewinntMit && f.farbe === 'W').slice(0, 2);
   for (const f of [...fehlW, ...berW]) for (const l of [A.laeufe[f.seed], A.wiederholungen[f.seed]].filter(Boolean)) setze(f, l);
   const a = U.auswerten(A.archiv, A.lauf3, A.laeufe, A.opt);
@@ -381,6 +386,13 @@ test('Bericht an Attrappen: „mit Komi 7,5 vorn, mit Komi 0 hinten“ je Gruppe
   pruefeGleich(JSON.stringify(a.f1.beschreibend.vornMitHintenOhne), JSON.stringify({fehl: {S: 0, W: 3}, ber: {S: 0, W: 2}}), 'je Gruppe und Farbe gezählt');
   pruefe(U.bericht(a).includes('Mit Komi 7,5 vorn, mit Komi 0 hinten: Fehlaufgaben Schwarz 0, Weiß 3; berechtigte Aufgaben Schwarz 0, Weiß 2.'),
     'Berichtszeile nennt beide Gruppen getrennt');
+  /* archivierte Ergebnisse im alten Format bleiben lesbar (Review zu #553) */
+  for (const d of ['probe-lauf1', 'haupt-lauf2']) {
+    const alt = JSON.parse(fs.readFileSync(path.join(wurzel, 'docs/daten/aufgabe-q-ursache', d, 'ergebnis.json'), 'utf8'));
+    let text = null, fehler = null;
+    try { text = U.bericht(alt); } catch (e) { fehler = e.message; }
+    pruefe(text && /beide Gruppen zusammen Schwarz \d+, Weiß \d+ \(älteres Format\)/.test(text), `${d}: Bericht aus dem archivierten Ergebnis ${fehler || 'lesbar'}`);
+  }
 });
 test('Bericht an Attrappen: Probe mit 5 Teilen gültig, mit anderer Teilezahl ungültig', () => {
   const A = attrappe('probe', 5), a = U.auswerten(A.archiv, A.lauf3, A.laeufe, A.opt);
