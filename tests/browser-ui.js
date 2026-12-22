@@ -625,7 +625,9 @@ test('T-L1: nach dem Verkleinern hat das Brett die Soll-Größe, die Seite scrol
   const {s, ctx, fehler} = await seite(null, undefined, GROSS);
   const vorher = await s.evaluate(() => document.getElementById('board').width);
   await s.setViewportSize(KLEIN);
-  await s.waitForTimeout(400);
+  /* Wie T-L2: auf die Soll-Größe warten statt fest 400 ms (docs/bughunt-20261219.md A-1), höchstens 10 s; die Prüfung unten
+     bleibt, ein Brett, das sich nicht anpasst, fällt weiter durch. */
+  await s.waitForFunction(() => document.getElementById('board').width === computeLayout().S, null, {timeout: 10000}).catch(() => {});
   const r = await s.evaluate(() => ({breite: document.getElementById('board').width, soll: computeLayout().S,
     scroll: document.documentElement.scrollWidth, fenster: innerWidth}));
   await ctx.close();
