@@ -1,6 +1,6 @@
 # Übergabe: Querverweis zwischen Go-html-Game-MoE und codex
 
-Stand 12.11.2026, `main` dieses Repos bei `a229458` (Merge von #297; davor `0887732`, `12ec527`, `35e3581`). Ergänzt am 15. und 16.11.2026 (Diagonalprüfung, §2 und §4), am 03.12.2026 (Messungen im Umfeld von Befund 3, §2), am 06.12.2026 (K3-Abschluss) und am 11.12.2026 (Abgleich mit `main` bei `de98e8e`, Merge von #496, und mit codex bei `d465996`; §1, §2, §4) und am 14.12.2026 (Endspiel-Nachbewertung abgeschlossen, #498 und #499; Rückschläge im Rollout, #500; §2) und am 16.12.2026 (Zufall in den Startgewichten, Netz-Symmetrie, KataGo-Stufen A bis C, #502 bis #517; §2). **Zweck:** zeigen, was wo steht, damit nichts doppelt geschrieben oder gepflegt wird. Diese Datei enthält **keine Regeln**
+Stand 12.11.2026, `main` dieses Repos bei `a229458` (Merge von #297; davor `0887732`, `12ec527`, `35e3581`). Ergänzt am 15. und 16.11.2026 (Diagonalprüfung, §2 und §4), am 03.12.2026 (Messungen im Umfeld von Befund 3, §2), am 06.12.2026 (K3-Abschluss) und am 11.12.2026 (Abgleich mit `main` bei `de98e8e`, Merge von #496, und mit codex bei `d465996`; §1, §2, §4) und am 14.12.2026 (Endspiel-Nachbewertung abgeschlossen, #498 und #499; Rückschläge im Rollout, #500; §2) und am 16.12.2026 (Zufall in den Startgewichten, Netz-Symmetrie, KataGo-Stufen A bis C, #502 bis #517; §2) und am 19.12.2026 (KataGo-Stufen D bis G, netzTopSchutz, Rückgängig und Aufgabeserien, Aufgabe nach Q, Ursache der Fehlaufgaben, Versuchsnummer im Ergebnisbranch, Bug Hunt vom 19.12.; #519 bis #550; §2 und §4). **Zweck:** zeigen, was wo steht, damit nichts doppelt geschrieben oder gepflegt wird. Diese Datei enthält **keine Regeln**
 (die stehen in `CLAUDE.md`) und **keine Ergebnisse** (die stehen in den jeweils genannten Docs). Sie erteilt kein Go.
 
 ## K3: vorerst abgeschlossen (06.12.2026)
@@ -85,6 +85,17 @@ Gruppe 1 (2, 4, 5, 6) lässt die Engine-Blöcke unverändert (`shared-go-logic 5
 | KataGo, Stufe A: Rückgang des Vorsprungs zwischen Halbzug 100 und 200, mit KataGo statt GNU Go bewertet (15.12.2026, #509 bis #511) | dieses Repo | `docs/katago-gebiet-vorabfestlegung.md` (§10 Ergebnis), `.github/workflows/katago-gebiet.yml`, Rohdaten `docs/daten/katago-gebiet/` |
 | KataGo, Stufe B: Welche KI-Züge bewertet KataGo günstiger, und fehlt sein Vorschlag unter den Wurzelkindern? (15.12.2026, #512 bis #514) | dieses Repo | `docs/katago-zugdiagnose-vorabfestlegung.md` (§9 Ergebnis), `auswertung/katago-zugdiagnose/`, `.github/workflows/katago-zugdiagnose.yml`, Rohdaten `docs/daten/katago-zugdiagnose/` |
 | KataGo, Stufe C: Wie weit hinter Rang 16 liegen KataGos Vorschläge? (15. und 16.12.2026, #515 bis #517) | dieses Repo | `docs/katago-rangdiagnose-vorabfestlegung.md` (§10 Ergebnis), `auswertung/katago-rangdiagnose/`, `.github/workflows/katago-rangdiagnose.yml`, Ergebnis `docs/daten/katago-rangdiagnose/` |
+| KataGo, Stufe D: Zerlegung der Zugbewertung ab Rang 33 (#519 bis #521) | dieses Repo | `docs/katago-zugzerlegung-vorabfestlegung.md` (§10 Ergebnis von Lauf 1), `auswertung/katago-zugzerlegung/`, Rohdaten `docs/daten/katago-zugzerlegung/` |
+| KataGo, Stufe E: Bleibt der Gebietsvorteil nach einer Antwort erhalten? (#522 bis #525) | dieses Repo | `docs/katago-bouzy-vorabfestlegung.md` (§11 Zeitprobe, §12 Ergebnis), `auswertung/katago-bouzy/`, Rohdaten `docs/daten/katago-bouzy/` |
+| KataGo, Stufe F: explorative Auswertung zur Gebietssicherung (#526) | dieses Repo | `docs/katago-gebietssicherung.md`, `auswertung/katago-gebietssicherung/`, Daten `docs/daten/katago-gebietssicherung/` |
+| KataGo, Stufe G: Gruppenstärke (#527 bis #530) | dieses Repo | `docs/katago-gruppenstaerke-vorabfestlegung.md` (§11 erster Lauf ungültig, §12 Ergebnis), `auswertung/katago-gruppenstaerke/`, `.github/workflows/katago-gruppenstaerke.yml`, Rohdaten `docs/daten/katago-gruppenstaerke/` |
+| `netzTopSchutz`: Schutz der Netz-Spitze unter den Wurzelkindern (#531 bis #535); **seit #535 Standard 1** | dieses Repo | `docs/netz-top-schutz-vorabfestlegung.md` (Nachträge 1 bis 4), `auswertung/netz-top-schutz/`, `.github/workflows/netz-top-schutz.yml`, Rohdaten `docs/daten/netz-top-schutz/` |
+| Rückgängig setzt die Aufgabeserien zurück (`_hopelessStreak`, `_allDeadStreak`; #537, #538) | dieses Repo | `docs/undo-aufgabeserie-vorabfestlegung.md`, `tests/browser-undo-aufgabe.js` |
+| Aufgabe nach Q: Hätte der Aufgebende noch gewonnen? Alle 622 Q-Aufgaben auf `ec417085` fortgesetzt (#536, #539 bis #542) | dieses Repo | `docs/aufgabe-q-vorabfestlegung.md` (Nachträge 2 bis 4), `auswertung/aufgabe-q/`, `.github/workflows/aufgabe-q.yml`, Rohdaten `docs/daten/aufgabe-q/` |
+| Ursache der Fehlaufgaben nach Q: KataGo an der Aufgabestellung (F1) und Gegenrechnung der Bewertungsterme (F2) (#543, #544, #546, #547; Nachtrag 5 mit dem Hauptlauf in #550) | dieses Repo | `docs/aufgabe-q-ursache-vorabfestlegung.md` (Nachträge 1 bis 5), `auswertung/aufgabe-q-ursache/`, `.github/workflows/aufgabe-q-ursache.yml`, Rohdaten `docs/daten/aufgabe-q-ursache/` |
+| Ergebnisbranch einer Wiederholung trägt die Versuchsnummer (`-versuchN`; #548 für `aufgabe-q-ursache.yml`, #549 für 45 weitere Workflows) | dieses Repo | die Workflows unter `.github/workflows/`, Schritt „Ergebnisbranch“ |
+| Bug Hunt 19.12.2026: Werkzeug der Ursachen-Untersuchung, Workflow-Korrekturen und `index.html` (Befunde, keine Korrektur) | dieses Repo | `docs/bughunt-20261219.md` |
+| Fehlerdokumentation: Fehler von Claude mit Fundweg, Folge und Korrektur (PR #545) | dieses Repo | `PEBBLE_KICK.md` |
 | Passregel: Versuch, Vergleich (Stufen A bis C), Zähldiagnose, Vorsprung-Untersuchung | dieses Repo | `docs/passregel-versuch.md`, `docs/passregel-vergleich.md` (§13 bis §15), `docs/passregel-zaehldiagnose.md`, `docs/passregel-vorsprung.md` (§9) |
 | Stärkemessungen, Komponenten, Skalierung, Fuego, PWA-Vergleich, Kandidaten-Orakel (älterer Stand) | dieses Repo (in codex als übernommene Historie) | `docs/skalierung.md`, `docs/komponenten.md`, `docs/fuego.md`, `docs/pwa-vergleich.md`, `docs/kandidaten-orakel.md`, `docs/kandidaten-orakel-vierarm.md` |
 
@@ -115,6 +126,14 @@ Stand der Diagnose: `docs/zaehlung-mechanismus.md` (lokal, nur lesend; keine Spi
   **Präzisierung, die §10.5 dort ausdrücklich für diesen Abschnitt verlangt:** Der frühere Satz „eingehende `play`-Züge sind durch GNU Go vorgeschaltet geschützt“ galt nur **gegen Selbstmord und einfaches Ko**, nicht gegen positionelle Wiederholung. GNU Go 3.8 nimmt die Wiederholung nach zwei Pässen mit `=` an, auch ohne `--chinese-rules` (gemessen in Actions, Lauf 45176376828, Paket `3.8-11build2`; `docs/gnugo-superko-vorabfestlegung.md` §8). Der Schutz war also teilweise, nicht vollständig.
   **Seit #448 (06.12.2026)** prüft ein Test die vom Adapter mit `genmove` erzeugten Züge an 13 festgelegten Ausgangsstellungen auf Legalität (`tests/gtp-genmove-legal.js`, `DOKU.md`). **Offen bleibt**, ob der Adapter bei der Zugwahl alle legalen Kandidaten berücksichtigt, und „PWA-Läufe nicht betroffen“ ist nicht gesichert.
 - Korrekturen der Bughunt-Befunde: eigene Vorabfestlegung und Go. **Maßgeblich für den Stand ist `docs/bughunt-20261116.md` §3**, dort steht je Befund, ob und seit wann er behoben ist. Zur Orientierung, Stand 23.11.2026: UI-1 bis UI-3, H-1, NET-1, TRAIN-1, DASH-1 und GTP-1 bis GTP-3 sind behoben; TRAIN-2 liegt als Vorabfestlegung und Umsetzung vor.
+
+- **Stand 19.12.2026, ohne Go:**
+  - #545 (`PEBBLE_KICK.md`) und #550 (Nachtrag 5 und Rohdaten des Hauptlaufs der Ursachen-Untersuchung) warten auf den Merge.
+  - Befunde des Bug Hunts vom 19.12.2026 sind ohne Korrektur: das Zeitrennen in T-L2, die Berichtszeile zu Komi je Gruppe, der
+    übersprungene Test `params_hash` und das erneute Lernen nach einer Divergenz (`docs/bughunt-20261219.md` §2 und §5).
+  - In der Ursachen-Untersuchung ist die Neuentscheidung mit Schalter je Term zurückgestellt
+    (`docs/aufgabe-q-ursache-vorabfestlegung.md` §10 Nr. 3). Ein Kandidat für eine Korrektur eines einzelnen Terms ergab sich
+    nach §6 nicht (Nachtrag 5).
 
 ## 5. Pflege
 
