@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # Rohfläche als Aufgabebremse: Messung an neuen Partien (Vorabfestlegung)
 
-**Stand: 23.12.2026. Status: Entwurf, nichts umgesetzt, nichts gemessen.** Grundlage sind die Vorgaben von Hazeberry vom 23.12.2026 (§11).
+**Stand: 23.12.2026. Status: Entwurf, nichts umgesetzt, nichts gemessen.** Grundlage sind die Vorgaben und das Review von Hazeberry vom 23.12.2026 (§11).
 
 Dieses Doc enthält Vorgaben für Werkzeug, Workflow und Auswertung; Hazeberry liest es vor dem Merge. Der Merge ist **kein** Go für die Umsetzung und
 keines für einen Lauf (§9). **Das Spiel bleibt unverändert.** Ergebnisse kommen als Nachtrag darunter; §1 bis §10 werden danach nicht mehr geändert.
@@ -52,7 +52,8 @@ Alle Regeln gelten für beide Farben, und es zählt die erste Aufgabe, gleich we
   Gezählt werden Steine und leere Gebiete, die nur an eine Farbe grenzen. Tote Steine werden nicht herausgenommen. Gerechnet wird an der Stellung, in der
   die KI am Zug ist.
 - **Gesperrte Aufgabe:** Die KI spielt den schon gefundenen Zug, die Serie läuft weiter, und bei der nächsten fälligen Aufgabe wird neu geprüft.
-- **Strukturelle Aufgabe** („alle Züge todgeboren“, Stelle S): bleibt bei allen Regeln wie heute, also mit `resignKomi` 1.
+- **Strukturelle Aufgabe** („alle Züge todgeboren“, Stelle S): bleibt bei allen Regeln wie heute im Spiel, also mit `resignKomi` 1 und Komi 7,5. Wer mit
+  Komi vorn liegt oder gleichauf ist, passt dort und gibt nicht auf. Das Harness des Messstands spielt anders; §4 regelt das.
 - Die Werte 25, 11 und 12 stehen fest. **An den neuen Partien wird nichts ausgewählt**, und weitere Grenzen werden nicht gerechnet.
 
 ## 4. Messstand und Partien
@@ -71,28 +72,64 @@ Alle Regeln gelten für beide Farben, und es zählt die erste Aufgabe, gleich we
 - Die Zahl der **Partien** steht fest, nicht die Zahl der Aufgaben. Im Archiv kam es in 622 von 1 000 Partien zu einer Q-Aufgabe; ob das auf dem neuen
   Stand so bleibt, ist offen.
 
-**Bedingungen wie bisher:** ein eigener Prozess je Partie, `--games 1 --seed <Seed> --budget 250 --maxmoves 600 --A mctsFixedSims=120
---B mctsFixedSims=120`, Komi 7,5, ohne Vorgabe, Aufgabe eingeschaltet.
+**Bedingungen wie bisher:** ein eigener Prozess je Partie, `--games 1 --seed <Seed> --budget 250 --maxmoves 600 --komi 7.5 --A mctsFixedSims=120
+--B mctsFixedSims=120`, ohne Vorgabe, Aufgabe eingeschaltet.
 
-**Der Eingriff** ist der aus `docs/aufgabe-q-vorabfestlegung.md` §4: Eine Werkzeug-Kopie der `index.html` protokolliert jede fällige Aufgabe und gibt statt
+### Kopie der Engine: Aufgaben protokollieren
+
+Der Eingriff ist der aus `docs/aufgabe-q-vorabfestlegung.md` §4: Eine Werkzeug-Kopie der `index.html` protokolliert jede fällige Aufgabe und gibt statt
 `resign` den schon berechneten Zug zurück (Stelle Q) oder den Pass (Stelle S). Suchbaum und Zufallsstrom bleiben erhalten. Beide Farben spielen so bis zu
 zwei Pässen oder 600 Zügen weiter.
 - **Alle Regeln werden an derselben Partie ausgewertet.** Bis zu ihrer Aufgabe hätte jede Regel genau diese Partie gespielt. Ein Schalter im Spiel ist für
   die Messung deshalb nicht nötig.
 - **Lokal geprüft (23.12.2026, nur der Textersatz, keine Partie):** Beide Ankerstellen kommen in der `index.html` des Messstands genau einmal vor.
 
-**Fall:** eine Partie, deren erster Protokolleintrag eine Q-Aufgabe ist. In allen anderen Partien enden sämtliche Regeln gleich; sie werden gezählt, gehen
-aber in keinen Vergleich ein.
+### Kopie des Harness: `resignKomi` 1 und Komi an die Engine
 
-**Schiedsrichter:** GNU Go Stufe 1 bewertet die Endstellung jedes Falls (`final_score`, Komi 7,5 und 0, Brett über `list_stones` geprüft). Die Zählung des
-Harness ist Gegenprobe und ersetzt kein fehlendes Urteil: Im Archiv wich sie in 9 von 622 Partien ab.
+**Das unveränderte `ab-harness.js` spielt an Stelle S nicht das heutige Spiel** (gefunden von Hazeberry im Review):
+- Es setzt vor jedem Zug `resignKomi: 0` (Zeile 1223), bricht bei `resignKomi=1` ab (Zeile 1235) und gibt der Engine kein Komi mit (Zeile 1293).
+- **Folge:** Eine Seite, die nur mit Komi vorn liegt, gäbe dort auf, obwohl sie im Spiel passt. Ein solcher Eintrag stünde im Protokoll vor einer späteren
+  Q-Aufgabe, und die Partie fiele zu Unrecht aus der Untersuchung.
+
+Deshalb bekommt auch das Harness eine Werkzeug-Kopie, per Textersatz an **genau vier Stellen**. Jeder Anker muss genau einmal vorkommen, sonst bricht das
+Werkzeug ab. `ab-harness.js` im Repository bleibt unverändert.
+
+| Stelle | Änderung |
+|---|---|
+| Grundeinstellung vor jedem Zug | `resignKomi: 1` statt 0 |
+| Grundeinstellung in `_paramsHash` | `resignKomi: 1` statt 0; der Wert steht damit in der Kennung |
+| Wächter vor dem Zug | bricht jetzt ab, wenn `resignKomi` **nicht** 1 ist, mit eigener Meldung |
+| Aufruf von `getAIMove` | `extra` bekommt `komi: AB.komi` und `wertung: 'flaeche'` dazu, also dieselben vier Angaben wie `passExtra()` im Spiel |
+
+- **Reichweite:** Die Engine liest `extra.komi` nur für Stelle S und für die Versuchsregel „Pass nach Gegnerpass“, die ausgeschaltet ist. Die Eröffnung
+  (`makeOpening`) hat dieselbe Grundeinstellung mit 0, läuft aber nur im Paarmodus und wird hier nicht benutzt.
+- **Kennung:** Jede Partie muss `params_hash` `cffe22456b9f7e8e1e26f4144315a1f2ebfe6f9d9e4bf5da94bcfb34d4c77162` tragen. Der Wert ist unabhängig vom Harness aus
+  `PARAMS_DEFAULT` des Messstands und den Einstellungen oben berechnet. Das unveränderte Harness ergäbe `f0deaa76…`, eine Verwechslung fällt also auf.
+- **Alle Partien** laufen mit dieser Harness-Kopie, auch die Kontrollpartien und die Probe. Der Bericht nennt die SHA-256 beider Kopien.
+- **Lokal geprüft (23.12.2026, kurze Funktionstests):**
+  - Alle vier Anker kommen genau einmal vor.
+  - In einer Testpartie von 24 Zügen mit 20 Simulationen (Seed 29809900, nicht Teil von Messung oder Probe) spielten altes Harness und Kopie dieselben Züge.
+    Die Kennungen unterschieden sich wie erwartet, und beide stimmten mit der unabhängigen Rechnung überein.
+  - An der Teststellung „Weiß 5 hinten“ (`tests/resign-komi-stellungen.js`) entsteht mit den Werten des alten Harness ein Eintrag an Stelle S, mit denen der
+    Kopie keiner. Liegt Schwarz 5 hinten, entsteht er in beiden Fällen, wie im Spiel.
+
+### Fälle und Schiedsrichter
+
+**Fall:** eine Partie, deren erster Protokolleintrag eine Q-Aufgabe ist. Weil das Protokoll mit der Harness-Kopie nur Aufgaben enthält, die das heutige Spiel
+wirklich gäbe, braucht es keine nachträgliche Filterung an Stelle S. Beginnt das Protokoll mit Stelle S oder ist es leer, enden alle Regeln gleich; diese
+Partien werden gezählt, gehen aber in keinen Vergleich ein.
+
+**Schiedsrichter:** GNU Go Stufe 1 bewertet die Endstellung jedes regulär beendeten Falls (`final_score`, Komi 7,5 und 0, Brett über `list_stones` geprüft).
+Partien ohne Q-Fall brauchen kein Urteil, Fälle am Zuglimit bekommen keines (§8). Die Zählung des Harness ist Gegenprobe und ersetzt kein fehlendes Urteil:
+Im Archiv wich sie in 9 von 622 Partien ab.
 
 ## 5. Maße
 
 Wie in `docs/aufgabebremse-vorabfestlegung.md` §5:
 
 - **Falsches Ende:** Eine Seite gibt auf, die die Fortsetzung nach GNU Go mit Komi 7,5 gewinnt. Auch eine falsche Aufgabe des Gegners nach einer gesperrten
-  Aufgabe zählt. Eine ausgespielte Partie hat kein falsches Ende.
+  Aufgabe zählt. Eine **ausgespielte** Partie hat kein falsches Ende. Ausgespielt heißt: Die Regel hat nicht aufgegeben, **und** die Partie endet mit zwei
+  Pässen. Am Zuglimit ist eine solche Partie nicht ausgespielt, sondern **offen** (§8).
 - **Berechtigte Aufgabe:** ein Fall, in dem die heutige Aufgabe kein falsches Ende ist.
 - **Aufwand:** zusätzliche Halbzüge von der heutigen Aufgabe bis zum Ende nach der Regel, gemittelt über die berechtigten Aufgaben, verglichen ohne Rundung.
 - **Lange Fälle:** 90. Perzentil des Aufwands (kleinster Wert, den mindestens 90 % nicht überschreiten) und Anzahl der berechtigten Aufgaben mit mehr als 60
@@ -115,15 +152,19 @@ exakte McNemar-Test, zweiseitig, gepaart je Fall über „falsches Ende ja/nein�
 |---|---|---|
 | Kosten nicht erfüllt | „Zu teuer“ | dieser Weg endet |
 | Kosten erfüllt, Wirkung nicht | „Keine ausreichende Wirkung“ | dieser Weg endet |
-| 1 und 2 erfüllt, Stufe 1 nicht | „Kein belegter Vorteil gegenüber Abwarten“ | keine Rohflächenbremse; ob `resignStreak` geändert wird, wäre eine eigene Frage |
-| 1 bis 3 erfüllt, Stufe 2 nicht | „Besser als W(11), gegenüber W(12) offen“ | positives Ergebnis; Grundlage für eine eigene Festlegung mit Schalter |
-| alle vier erfüllt | „Besser als W(11) und W(12)“ | wie oben, mit stärkerer Begründung |
+| 1 und 2 erfüllt, W(11) nachweisbar besser | „Abwarten W(11) ist besser“ | keine Rohflächenbremse; ob `resignStreak` geändert wird, wäre eine eigene Frage |
+| 1 und 2 erfüllt, gegen W(11) kein Nachweis in eine Richtung | „Kein belegter Vorteil gegenüber Abwarten“ | wie eine Zeile darüber |
+| 1 bis 3 erfüllt, W(12) nachweisbar besser | „Besser als W(11), aber schlechter als W(12)“ | nicht von selbst Grundlage für einen Schalter: Längeres Abwarten verhindert dann mehr, zu dem Aufwand, der daneben steht; Hazeberry entscheidet |
+| 1 bis 3 erfüllt, gegen W(12) kein Nachweis in eine Richtung | „Besser als W(11), gegenüber W(12) offen“ | positives Ergebnis; Grundlage für eine eigene Festlegung mit Schalter |
+| alle vier erfüllt | „Besser als W(11) und W(12)“ | wie eine Zeile darüber, mit stärkerer Begründung |
+
+**„Nachweisbar besser“** heißt für das Abwarten: weniger falsche Enden als R(25) mit p < 0,05 im selben zweiseitigen Test, und zwar in der Hauptrechnung und in
+der Rechnung, die für das Abwarten ungünstig ist (§8). „Offen“ steht nur dort, wo keine Richtung nachgewiesen ist.
 
 **Warum keine Korrektur für mehrfaches Testen nötig ist:** Für ein positives Urteil müssen die Kriterien 1 bis 3 alle erfüllt sein; das erhöht die Gefahr
 eines falschen positiven Urteils nicht. Stufe 2 folgt in fester Reihenfolge und nur nach bestandener Stufe 1. Beide Vergleichswerte stehen vorher fest.
 
-**Ein nicht erfülltes Kriterium heißt nicht „wirkungslos“.** Schneidet das Abwarten nachweisbar besser ab (p < 0,05 in der Gegenrichtung), nennt der Bericht
-das ausdrücklich.
+**Ein nicht erfülltes Kriterium heißt nicht „wirkungslos“.** Die Kriterien 1 bis 3 werden immer berichtet, auch wenn schon das erste entscheidet.
 
 ### Aufwand im Vergleich
 
@@ -177,24 +218,43 @@ Bei kleinerem Vorteil bleibt dabei gleich, wie oft sich die Regeln unterscheiden
 
 ### Fälle ohne Urteil
 
-Ein Fall hat **kein Urteil**, wenn
-- die Partie nach 600 Zügen nicht mit zwei Pässen beendet ist (**Zuglimit**). Zwei Pässe genau bei Zug 600 sind ein reguläres Ende;
-- GNU Go keinen lesbaren Stand liefert oder abbricht (**fehlendes Urteil**);
-- das Brett in GNU Go nicht mit der Endstellung übereinstimmt.
+Es gibt zwei Arten, und sie werden verschieden behandelt:
+
+- **Fehlendes Urteil:** Die Partie ist regulär mit zwei Pässen beendet, die Fortsetzung also **vollständig**. GNU Go liefert aber keinen lesbaren Stand, bricht
+  ab, oder sein Brett stimmt nicht mit der Endstellung überein. Unbekannt ist nur der Sieger.
+- **Zuglimit:** Die Partie ist nach 600 Zügen nicht mit zwei Pässen beendet, die Fortsetzung also **abgeschnitten**. Unbekannt sind der Sieger und alles, was
+  danach geschehen wäre. GNU Go wird hier nicht gefragt. Zwei Pässe genau bei Zug 600 sind ein reguläres Ende.
 
 Scheitert GNU Go, läuft es im selben Job **einmal** mit identischem Aufruf erneut. Ein vorhandenes Urteil wird nie wiederholt oder ersetzt.
 
-**Behandlung:**
-1. In der **Hauptrechnung** fehlt der Fall bei allen Regeln.
-2. In der **ungünstigen Rechnung** zählt er mit, und zwar je Kriterium mit dem Sieger, der für R(25) schlechter ist:
-   - Kosten: Der Fall gilt als berechtigt, wenn sein Aufwand über 30 liegt, sonst fehlt er.
-   - Wirkung: Es gilt der Sieger, bei dem 3 × (R(25) falsch) − 2 × (heute falsch) größer ist, mit 1 für ein falsches Ende und 0 sonst.
-   - Stufe 1 und 2: Es gilt der Sieger, bei dem (R(25) falsch) − (Abwarten falsch) größer ist.
-3. **Ein Kriterium ist nur erfüllt, wenn beide Rechnungen es erfüllen.** Scheitert es allein an der ungünstigen, steht dort „hängt an den fehlenden Urteilen“.
-4. **Mehr als 2 % der Fälle ohne Urteil** (abgerundet, bei 2 177 Fällen mehr als 43) machen den Lauf ungültig. Ein Fall mit mehreren Gründen zählt einmal.
+**Hauptrechnung:** Fälle ohne Urteil fehlen bei allen Regeln.
 
-In der Messung vom 18.12. fehlte bei 622 Fällen kein einziges Urteil, und die längste Partie hatte 499 Züge. Eine Partie ohne Q-Aufgabe, die am Zuglimit
-endet, ist kein Fall; sie wird nur genannt.
+**Ungünstige Rechnung:** Sie zählen mit, und zwar so schlecht wie möglich für R(25). Was eine Regel in einem solchen Fall ergibt:
+
+| Die Regel hat bis zum Ende der Aufzeichnung … | fehlendes Urteil | Zuglimit |
+|---|---|---|
+| aufgegeben | falsch oder richtig, je nach angenommenem Sieger | falsch oder richtig, je nach angenommenem Sieger |
+| nicht aufgegeben | ausgespielt, kein falsches Ende | **offen**: bei R(25) als falsches Ende gezählt, beim Abwarten als richtiges |
+
+„Bis Zug 600 keine Aufgabe“ gilt also nie als ausgespielt, denn die Regel hätte danach noch falsch aufgeben können. Heute, W(5), ist nie offen, weil jeder Fall
+mit einer fälligen Aufgabe beginnt.
+
+Der angenommene Sieger wird je Kriterium gewählt, in einem Fall für beide verglichenen Regeln derselbe:
+- **Wirkung:** der Sieger, bei dem 3 × (R(25) falsch) − 2 × (heute falsch) größer ist, mit 1 für ein falsches Ende und 0 sonst.
+- **Stufe 1 und 2:** der Sieger, bei dem (R(25) falsch) − (Abwarten falsch) größer ist.
+- **Kosten:** Der Fall gilt als berechtigt, wenn sein Aufwand über 30 liegt, sonst fehlt er. Ist R(25) offen, reicht der Aufwand bis Zug 600 und ist nur ein
+  **Mindestwert**. Der Bericht schreibt dann „mindestens“ dazu und nennt, wie viele Halbzüge jeder offene Fall im Mittel noch dauern dürfte, bevor die
+  Kostengrenze fällt. Eine Obergrenze lässt sich aus einer abgeschnittenen Partie nicht berechnen.
+
+**Folgen:**
+1. **Ein Kriterium ist nur erfüllt, wenn beide Rechnungen es erfüllen.** Scheitert es allein an der ungünstigen, steht dort „hängt an den fehlenden Urteilen“.
+2. **Für „Abwarten ist nachweisbar besser“ gilt es spiegelbildlich:** Dann zählt die Rechnung, die für das Abwarten ungünstig ist. Offen wird dort beim Abwarten als
+   falsches und bei R(25) als richtiges Ende gezählt.
+3. **Mehr als 2 % der Fälle ohne Urteil** (abgerundet, bei 2 177 Fällen mehr als 43) machen den Lauf ungültig, beide Arten zusammen. Der Bericht nennt sie
+   getrennt, dazu die Zahl der offenen Fälle je Regel.
+
+In der Messung vom 18.12. fehlte bei 622 Fällen kein einziges Urteil, und die längste Partie hatte 499 Züge. Eine Partie, die am Zuglimit endet und bis dahin keine
+Q-Aufgabe hatte, ist kein Fall; sie wird nur genannt.
 
 ### Technische Ausfälle
 
@@ -209,32 +269,45 @@ endet, ist kein Fall; sie wird nur genannt.
 Nur zwei Zustände. **Ungültig** heißt „KEIN URTEIL“ mit allen Gründen, und der Lauf wird rot. **Der Bericht nennt dann keine Zahlen zu den Regeln**, damit eine
 Entscheidung über einen neuen Lauf nicht vom Ergebnis abhängt. Ungültig ist der Lauf, wenn:
 
-1. **Eingaben:** Messstand oder eine SHA-256 weicht ab, ein Anker kommt nicht genau einmal vor, ein Teil trägt einen anderen Werkzeug-Commit, oder Seeds und
-   Konfiguration einer Partie stimmen nicht.
+1. **Eingaben:** Messstand oder eine SHA-256 weicht ab, einer der sechs Anker (zwei in der Engine, vier im Harness) kommt nicht genau einmal vor, ein Teil trägt
+   einen anderen Werkzeug-Commit oder andere Kopien, oder Seed, Konfiguration oder `params_hash` einer Partie stimmen nicht (§4).
 2. **Vollständigkeit:** Es liegen nicht genau 3 500 verschiedene Partien vor, oder die Schwelle von 2 % ist überschritten.
 3. **Zugfolge:** Eine Partie lässt sich nicht regelgerecht nachspielen, ihr Endbrett-Hash weicht ab, oder sie endet vor Zug 600 ohne zwei Pässe.
 4. **Protokoll:** Die aus der Zugfolge nachgerechneten Q-Serien passen nicht zu den Einträgen (Verfahren wie in der Aufgabebremse, dortiger Nachtrag 1), der
-   erste Eintrag eines Falls hat nicht die Serie 5, oder Einträge an Stelle S passen nicht zur Regel mit `resignKomi` 1.
+   erste Eintrag eines Falls hat nicht die Serie 5, oder die Einträge an Stelle S passen nicht zur Regel mit `resignKomi` 1. Fällig ist eine Aufgabe dort nur,
+   wenn die Seite ohne **und** mit Komi 7,5 nach der Rohfläche hinten liegt; ein fehlender Eintrag zählt ebenso als Fehler wie ein überzähliger.
 5. **Rohfläche:** Der nachgerechnete Wert weicht bei einem Q-Eintrag von den Zahlen ab, die die Engine selbst in die Begründung geschrieben hat („roh a:b“).
 6. **Zuordnung:** Ein Urteil von GNU Go trägt einen anderen Seed oder einen anderen Hash der Endstellung als die Partie.
-7. **Wiederholung:** Die ersten **20** Seeds laufen ein zweites Mal. Zugfolge, Protokoll, Hash und Urteil müssen gleich sein.
-8. **Original ohne Eingriff:** Die ersten **40** Seeds laufen zusätzlich mit der unveränderten `index.html` des Messstands. Sie müssen genau beim ersten
-   Protokolleintrag aufgeben, mit derselben Farbe und Begründung und derselben Zugfolge bis dahin. Partien ohne Eintrag müssen ganz gleich sein. Das belegt,
-   dass W(5) wirklich das heutige Spiel ist; ein Archiv zum Abgleich gibt es für die neuen Partien nicht.
-9. **Rechenkontrolle:** W(5) hat Aufwand 0, und ohne jede Aufgabe gibt es kein falsches Ende.
+7. **Wiederholung:** Die ersten **20** Seeds laufen ein zweites Mal in einem frischen Prozess. Zugfolge, Protokoll und Hash der Endstellung müssen gleich sein.
+   Dazu gilt je Art der Partie:
+   - **Regulär beendeter Fall:** Beide Durchgänge brauchen ein gültiges Urteil von GNU Go, und beide Urteile müssen gleich sein. Fehlt es auf einer Seite oder auf
+     beiden, ist die Wiederholung **nicht bestanden**; zwei gleiche technische Fehler sind keine Übereinstimmung. Die 2 % aus dem vorigen Abschnitt helfen hier nicht.
+   - **Fall am Zuglimit:** Zugfolge, Protokoll und Hash genügen.
+   - **Partie ohne Q-Fall:** Zugfolge, Protokoll und Hash genügen, ein Urteil ist nicht nötig.
+8. **Spiel ohne Eingriff:** Die ersten **40** Seeds laufen zusätzlich mit der **unveränderten `index.html`** des Messstands und derselben **Harness-Kopie**, also mit
+   `resignKomi` 1 und Komi 7,5. Sie müssen genau beim ersten Protokolleintrag aufgeben, mit derselben Farbe und Begründung und derselben Zugfolge bis dahin. Partien
+   ohne Eintrag müssen ganz gleich sein. Das belegt, dass W(5) wirklich das heutige Spiel ist; ein Archiv zum Abgleich gibt es für die neuen Partien nicht.
+9. **Rechenkontrolle:** W(5) hat Aufwand 0, und ohne jede Aufgabe gibt es in den Fällen mit Urteil kein falsches Ende.
 
 Die 60 Kontrollpartien zählen in keinem Vergleich.
 
 ## 9. Ablauf
 
 1. **Umsetzung**, eigenes Go, eigener PR: Werkzeug `auswertung/aufgabe-rohflaeche/`, Workflow `aufgabe-rohflaeche.yml` (nur manuell, nur `main`, Modi `probe`
-   und `haupt`), Tests. Regeln, Maße und McNemar-Test kommen aus dem vorhandenen Werkzeug der Aufgabebremse. Die Tests decken ab:
+   und `haupt`), Tests. Regeln, Maße und McNemar-Test kommen aus dem vorhandenen Werkzeug der Aufgabebremse. Dessen Protokollprüfung an Stelle S gilt
+   für `ec417085`, also ohne Komi, und wird hier an `resignKomi` 1 angepasst. Die Tests decken ab:
    - jede Regel an kleinen Attrappen, auch die Aufgabe des Gegners und Stelle S;
-   - alle fünf Urteile, und Stufe 2 nach nicht bestandener Stufe 1: „nicht gewertet“, kein p-Wert;
+   - alle sieben Urteile, auch „Abwarten W(11) ist besser“ und „schlechter als W(12)“, und Stufe 2 nach nicht bestandener Stufe 1: „nicht gewertet“, kein p-Wert;
    - die Grenzen: Aufwand genau 30 und knapp darüber, genau ein Drittel weniger, genau 2 Halbzüge über W(11) und knapp darüber;
-   - Fälle ohne Urteil: Hauptrechnung, ungünstige Rechnung, ein Kriterium, das nur an ihr scheitert, und die Schwelle von 2 %;
+   - Fälle ohne Urteil: Hauptrechnung, beide ungünstigen Rechnungen, ein Kriterium, das nur an ihnen scheitert, und die Schwelle von 2 %;
+   - dieselbe Partie ohne Aufgabe der Regel, einmal regulär beendet (ausgespielt) und einmal bei Zug 600 abgeschnitten (offen);
+   - die Wiederholung: zwei gleiche technische Fehler, ein einseitig fehlendes Urteil, ein Fall am Zuglimit und eine Partie ohne Q-Fall;
    - jede Gültigkeitsregel mit einer absichtlich verfälschten Eingabe, und dass ein ungültiger Bericht keine Zahlen zu den Regeln enthält;
-   - auf dem Messstand: Ohne Haken gleicht die Kopie dem Original, mit Haken wird an beiden Stellen protokolliert und weitergespielt.
+   - auf dem Messstand: Ohne Haken gleicht die Engine-Kopie dem Original, mit Haken wird an beiden Stellen protokolliert und weitergespielt;
+   - die Harness-Kopie: jeder der vier Anker, `resignKomi` 1 und Komi 7,5 kommen bei jedem Aufruf der Engine an, eine ausdrückliche 0 bricht ab, und `params_hash`
+     gleicht der unabhängigen Rechnung;
+   - Stelle S durch Harness-Kopie und Engine zusammen: Weiß hinten, aber mit Komi vorn, ergibt keinen Eintrag, und eine spätere Q-Aufgabe bleibt ein Fall. Mit dem
+     unveränderten Harness muss dieser Test rot sein.
 2. **Probe**, eigenes Go, in Actions: 20 Partien mit eigenen Seeds (29809000 bis 29809019), nicht Teil der Messung. Sie prüft Technik und Dauer. Ihr Bericht
    nennt die Zahl der Fälle, wertet aber keine Regel aus. Der Umfang ändert sich danach nicht.
 3. **Hauptlauf**, eigenes Go, in Actions: 50 Teile zu 70 Partien und ein Job für die 60 Kontrollpartien.
@@ -259,10 +332,18 @@ Die 60 Kontrollpartien zählen in keinem Vergleich.
 verpflichtend, W(12) hierarchisch danach; B(35), B(0) und R(27) nur beschreibend; Kostengrenze und Mindestwirkung unverändert; fester Engine-Commit; Regeln für
 Zuglimit, fehlende Urteile und technische Ausfälle; Aufwand und lange Partien im Vergleich ausdrücklich ausweisen und den ähnlichen Aufwand neu prüfen.
 
-**Meine Setzungen, von Hazeberry vor dem Merge zu bestätigen:**
+**Meine Setzungen, von Hazeberry im Review bestätigt (23.12.2026), Nr. 2 mit den Präzisierungen darunter:**
 1. **„Ähnlicher Aufwand“** heißt höchstens 2 Halbzüge über dem Abwarten; darüber trägt ein positives Urteil einen Zusatz (§6).
 2. **Fehlende Urteile:** höchstens 2 % der Fälle, und jedes Kriterium muss auch in der ungünstigen Rechnung erfüllt sein (§8).
 3. **Fehlt eine Partie auch nach einer Wiederholung, ist der Lauf ungültig,** und ein ungültiger Bericht nennt keine Zahlen zu den Regeln (§8).
+
+**Aus dem Review vom 23.12.2026 geändert:**
+4. **Fehler im Messaufbau:** Der erste Entwurf verlangte `resignKomi` 1, ließ die Partien aber mit dem unveränderten Harness laufen, das 0 setzt und kein Komi
+   übergibt. Strukturelle Aufgaben und damit die Auswahl der Fälle hätten nicht dem heutigen Spiel entsprochen. Jetzt gibt es eine Harness-Kopie, auch für die
+   Kontrollpartien, und eine vorab berechnete Kennung (§4).
+5. **Wiederholung:** Zwei gleiche technische Fehler von GNU Go gelten als nicht bestanden; Partien ohne Q-Fall und Fälle am Zuglimit brauchen kein Urteil (§8).
+6. **Zuglimit:** Abgeschnittene Fortsetzungen sind von vollständigen getrennt; eine Regel ohne Aufgabe bis Zug 600 ist „offen“, nicht „ausgespielt“ (§5, §8).
+7. **Abwarten nachweisbar besser:** eigene Urteile für W(11) und W(12) statt „offen“ (§6).
 
 ## 12. Vorab bekannt
 
