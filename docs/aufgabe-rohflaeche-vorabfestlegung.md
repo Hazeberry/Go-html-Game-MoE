@@ -565,3 +565,61 @@ unter [`docs/daten/aufgabe-rohflaeche/`](daten/aufgabe-rohflaeche/):
 | `haupt-lauf2/faelle.json.gz` | `02572ccb5181f7087cf62f32ff6619929402c2aa867884294afe9e0179b96835` |
 | `haupt-lauf2/partien.jsonl.gz` | `dc5ab00f65c114796d5455e7f14a06722c269aa8cffc092b0e42a112a292cca1` |
 | `haupt-lauf2/zeiten.txt` | `911e397b02b013573360150813f5033807cb42f6f232e0c0bc385c1e62b9d9e4` |
+
+## Nachtrag 3: Paartabelle B(0) gegen W(11) (Vorabfestlegung der Rechnung, 23.12.2026)
+
+**Stand: festgelegt, noch nicht gerechnet.** Go von Hazeberry am 23.12.2026. Diese Rechnung spielt keine Partie und ändert nichts am Spiel.
+
+### 1. Anlass
+
+Nachtrag 2 berichtet B(0) nur beschreibend und nennt seine Paarzahlen allein gegen R(25) (56 zu 18). Die Paare **B(0) gegen W(11)** fehlen, und damit die
+Antwort auf die Frage, ob sich die beiden Regeln ergänzen oder dieselben Fälle treffen. Aus den gedruckten Zahlen folgt nur eine Spanne: Weil keine Regel
+ein falsches Ende neu erzeugt („Aufgabe des Gegners“, Nachtrag 2) und R(25) damit Teilmenge der heutigen Fehlerliste ist, liegt „nur W(11) falsch“ zwischen
+0 und 60 und „nur B(0) falsch“ 28 darüber. Der exakte McNemar-Test ergäbe über diese Spanne p zwischen 7,5 · 10⁻⁹ und 0,026 — gerichtet, am pessimistischen
+Ende aber knapp. Für eine Zahl im Doc reicht das nicht.
+
+### 2. Was gerechnet wird
+
+Allein auf [`docs/daten/aufgabe-rohflaeche/haupt-lauf2/faelle.json.gz`](daten/aufgabe-rohflaeche/haupt-lauf2/) (SHA-256
+`02572ccb5181f7087cf62f32ff6619929402c2aa867884294afe9e0179b96835`), den 2 137 archivierten Fällen des Hauptlaufs:
+
+1. **Vier-Felder-Tafel B(0) gegen W(11)** über „falsches Ende ja/nein“, gepaart je Fall, mit Randsummen und exaktem McNemar-Test, zweiseitig.
+2. **Vollständige Überschneidung der verhinderten Fehlaufgaben:** Von den 251 heute falschen Enden, wie viele verhindern beide Regeln, wie viele nur B(0),
+   wie viele nur W(11), wie viele keine. Dazu je Regel die Zahl der **neu** entstehenden falschen Enden; nach Nachtrag 2 muss sie null sein.
+3. **Beides je Farbe des heute Aufgebenden**, dazu je Farbe Aufwand und lange Fälle von B(0) und W(11).
+
+**Was nicht gerechnet wird:** keine neue Grenze, keine weitere Regel, keine Auswahl. B(0) und W(11) stehen in §3; §3 bleibt in Kraft. Das Werkzeug kennt
+nur die dort festgelegten Regeln, und ein Test prüft das.
+
+### 3. Wo und womit
+
+In GitHub Actions über `.github/workflows/aufgabe-rohflaeche-paare.yml`, nur von `main` und nur nach Go. Das Werkzeug ist
+`auswertung/aufgabe-rohflaeche/paare.js`; die Regelsemantik (`ende`, `masse`, `vergleich`, `mcnemar`) kommt unverändert aus
+`auswertung/aufgabebremse/lauf.js`, demselben Code, der die Zahlen in Nachtrag 2 erzeugt hat. Lokal laufen nur die kurzen Funktionstests
+(`tests/aufgabe-rohflaeche-paare.js`), nicht die Rechnung.
+
+### 4. Gültigkeit
+
+Zwei Zustände, gültig oder ungültig. **Ungültig heißt „kein Urteil“ mit Grund, und der Lauf wird rot.** Der Bericht nennt dann keine einzige Zahl zu den
+Regeln. Ungültig ist der Lauf, wenn eine der folgenden Gegenproben an Nachtrag 2 nicht aufgeht:
+
+- die Prüfsumme der Eingabe oder die Fallzahl 2 137;
+- je Regel (heute, B(0), W(11), R(25), W(12)): falsche Enden, Aufwand im Mittel auf zwei Stellen, 90. Perzentil, Zahl der Fälle über 60 Halbzüge, Zahl der
+  berechtigten Aufgaben (1 886) und null falsche Enden durch eine Aufgabe des Gegners;
+- alle vier in Nachtrag 2 gedruckten Paarzahlen: R(25) gegen heute 0 zu 98, gegen W(11) 35 zu 45, gegen W(12) 46 zu 41, B(0) gegen R(25) 56 zu 18;
+- die 74 nur durch Komi gewonnenen Fälle, alle heute falsch, mit R(25) 36, W(11) 48 und W(12) 46;
+- die innere Stimmigkeit der neuen Tafel: Randsummen, Summe über alle vier Felder, und null neu entstandene falsche Enden.
+
+### 5. Was das Ergebnis nicht aussagt
+
+- **Der Vergleich war nicht vorab als Test festgelegt.** §6 nennt als Tests nur R(25) gegen heute, gegen W(11) und gegen W(12). Der p-Wert dieser Rechnung
+  ist nachträglich und beschreibend, so wie B(0) selbst (§5, „Beschreibend“).
+- **Die Rechnung prüft die Eingabe nicht unabhängig nach.** Die Serie stammt aus dem Protokoll der Engine, die Zählvorschau hinter B(0) aus demselben Lauf
+  (Nachtrag 2, „Nachgerechnet“). Was dort nicht unabhängig geprüft ist, bleibt es hier auch.
+- **Nichts hieran betrifft die Spielstärke** oder die Frage, wie ein Mensch längere Partien erlebt. Beides bleibt Hypothese.
+- Es gelten die Grenzen aus §10.
+
+### 6. Folge
+
+Das Ergebnis kommt als Nachtrag 4 darunter, die Rohdaten unter `docs/daten/aufgabe-rohflaeche-paare/`. Ein Einbau von B(0) in das Spiel folgt daraus
+**nicht**; dafür braucht es eine eigene Vorabfestlegung mit Schalter, Standard aus und Bitgleichheits-Test, und ein eigenes Go.
