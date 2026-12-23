@@ -507,8 +507,9 @@ Farbe nur die falschen Enden. Die Differenzen sind aus ungerundeten Werten gerec
 - **Bei beiden Farben hat die Regel mit dem höheren Aufwand weniger falsche Enden:** bei Schwarz W(11), bei Weiß R(25). R(25) lässt Weiß bei berechtigten
   Aufgaben im Mittel fast zehn Halbzüge länger weiterspielen als W(11). **Ob sie bei Weiß besser trifft, weil sie die Stellung besser bewertet, oder nur,
   weil sie länger wartet, bleibt offen.** Ein Beleg für die Rohfläche ist das bessere Ergebnis bei Weiß nicht.
-- **Das Komi trägt rechnerisch dazu bei:** Schwarz erreicht −25 schon bei 17,5 Punkten Rückstand auf dem Brett, Weiß erst bei 32,5. Dieselbe Grenze bremst
-  Weiß also stärker. Ob das den Unterschied allein erklärt, ist nicht geprüft.
+- **Das Komi trägt rechnerisch dazu bei:** Die Grenze −25 entspricht auf dem Brett 17,5 Punkten Rückstand für Schwarz und 32,5 für Weiß. Die Rohfläche ist
+  ganzzahlig, die Regel greift also erstmals bei **18 Punkten Rückstand für Schwarz und 33 für Weiß**. Dieselbe Grenze bremst Weiß damit stärker. Ob das den
+  Unterschied allein erklärt, ist nicht geprüft.
 - **Im Archiv** war der Aufwand ebenso verschoben (Schwarz 11,95 gegen 26,32, Weiß 29,08 gegen 22,14), das habe ich vor der Messung nicht ausgewiesen. Bei
   den falschen Enden zeigte sich dort nur bei Weiß ein Unterschied (nur R(25) falsch 8, nur W(11) falsch 21), bei Schwarz keiner (4 gegen 5).
 - **Keine Folge für das Urteil:** §6 vergleicht über beide Farben zusammen, und dabei bleibt es. Klären ließe sich die Frage nur bei gleichem Aufwand je
