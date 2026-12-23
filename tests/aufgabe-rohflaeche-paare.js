@@ -149,22 +149,29 @@ test('Unlesbare Eingabe: Ungültigkeit mit Bericht statt Programmabbruch', () =>
   pruefe(murks.abweichungen.some(x => /auswertbar/.test(x.pruefung)), 'und benannt');
 });
 
-test('Befehlszeile: auch bei unlesbarer Eingabe entstehen bericht.md und ergebnis.json, Exit 1', () => {
-  const aus = path.join(ordner, 'lauf');
-  const ecke = path.join(ordner, 'leer');                  /* Arbeitsverzeichnis ohne das Archiv */
-  fs.mkdirSync(ecke, {recursive: true});
-  const r = spawnSync(process.execPath, [path.join(wurzel, 'auswertung', 'aufgabe-rohflaeche', 'paare.js'),
-    'bericht', '--commit', 'a'.repeat(40), '--aus', aus], {cwd: ecke, encoding: 'utf8', env: {...process.env}});
-  pruefe(fs.existsSync(path.join(aus, 'bericht.md')), 'bericht.md liegt vor');
-  pruefe(fs.existsSync(path.join(aus, 'ergebnis.json')), 'ergebnis.json liegt vor');
-  const j = JSON.parse(fs.readFileSync(path.join(aus, 'ergebnis.json'), 'utf8'));
-  /* Im Repo ist das Archiv da, also ist der Lauf hier ungültig wegen des Soll-Vergleichs oder gültig; beides mit Bericht. */
-  pruefe(r.status === 0 || r.status === 1, `Exit 0 oder 1, war ${r.status}`);
-  pruefeGleich(typeof j.gueltig, 'boolean', 'ergebnis.json nennt die Gültigkeit');
-  if (!j.gueltig) for (const k of ['masse', 'tafel', 'verhindert', 'farben'])
-    pruefeGleich(j[k], undefined, `${k} fehlt im ungültigen ergebnis.json`);
-  pruefeGleich(spawnSync(process.execPath, [path.join(wurzel, 'auswertung', 'aufgabe-rohflaeche', 'paare.js'), 'bericht'],
-               {encoding: 'utf8'}).status, 2, 'Aufruffehler ergibt Exit 2');
+test('Befehlszeile: bei fehlender und bei beschädigter Eingabe entstehen bericht.md und ergebnis.json, Exit 1', () => {
+  /* Das Werkzeug sucht das Archiv relativ zu seinem eigenen Ort. Es läuft darum als Kopie in einem Wegwerfordner ohne das
+     echte Archiv; im Repo gestartet, würde dieser Test die Archivrechnung ausführen, und die gehört nur in den Workflow. */
+  const kopie = path.join(ordner, 'kopie'), werkzeug = path.join(kopie, 'auswertung', 'aufgabe-rohflaeche', 'paare.js');
+  for (const d of [['aufgabe-rohflaeche', 'paare.js'], ['aufgabebremse', 'lauf.js']]) {
+    fs.mkdirSync(path.join(kopie, 'auswertung', d[0]), {recursive: true});
+    fs.copyFileSync(path.join(wurzel, 'auswertung', ...d), path.join(kopie, 'auswertung', ...d));
+  }
+  const archiv = path.join(kopie, P.EINGABE[0]);
+  const starte = (...arg) => spawnSync(process.execPath, [werkzeug, ...arg], {encoding: 'utf8'});
+  for (const [name, grund, stelle] of [
+    ['fehlt', 'Eingabe nicht lesbar', () => {}],
+    ['kaputt', 'Eingabe nicht entpackbar', () => { fs.mkdirSync(path.dirname(archiv), {recursive: true}); fs.writeFileSync(archiv, 'keine gzip-Daten'); }]]) {
+    stelle();
+    const aus = path.join(ordner, 'lauf-' + name), r = starte('bericht', '--commit', 'a'.repeat(40), '--aus', aus);
+    pruefeGleich(r.status, 1, `${name}: Exit 1`);
+    pruefeGleich(r.stderr, '', `${name}: kein Programmabbruch`);
+    const md = fs.readFileSync(path.join(aus, 'bericht.md'), 'utf8'), j = JSON.parse(fs.readFileSync(path.join(aus, 'ergebnis.json'), 'utf8'));
+    pruefe(md.includes('KEIN URTEIL') && md.includes(grund), `${name}: bericht.md nennt den Grund`);
+    gleich(Object.keys(j).sort(), ['abweichungen', 'commit', 'eingabe', 'gueltig'], `${name}: ergebnis.json trägt nur die vier erlaubten Felder`);
+    pruefeGleich(j.gueltig, false, `${name}: ungültig`);
+  }
+  pruefeGleich(starte('bericht').status, 2, 'Aufruffehler ergibt Exit 2');
 });
 
 test('Der gültige Bericht nennt Tafel, Überschneidung und Farben', () => {
