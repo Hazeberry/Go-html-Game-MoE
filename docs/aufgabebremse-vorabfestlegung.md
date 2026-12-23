@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # Aufgabebremse: Verhindert die Zählvorschau Fehlaufgaben? (Vorabfestlegung)
 
-**Stand: 23.12.2026. Status: umgesetzt (Nachtrag 1), nicht gerechnet.** Go von Hazeberry am
+**Stand: 23.12.2026. Status: umgesetzt (Nachtrag 1), gerechnet und gültig (Nachtrag 2).** Go von Hazeberry am
 23.12.2026: „Go für die Vorabfestlegung zur Aufgabebremse“. Die drei Setzungen und vier Ergänzungen aus dem Review vom selben Tag stehen
 in §11.
 
@@ -267,3 +267,68 @@ Regressionstest war vor der Korrektur rot. Ob der Fall im Archiv vorkommt, ist n
 **Vor dem Lauf bekannt:** Für die Tests habe ich acht echte Partien ausgewertet (Seeds 29600000, 29600017, 29600587, je Hälfte die erste berechtigte
 Aufgabe und drei mit einem Pass in der Serie: 29600015, 29600043, 29600047) und dabei nur Aufbau und Gültigkeit geprüft. Außerdem weiß ich, dass keine
 der 622 Protokolldateien einen Eintrag an Stelle S enthält. Eine Auszählung der Regeln über das Archiv gab es nicht.
+
+## Nachtrag 2: Ergebnis von Lauf 1 (23.12.2026)
+
+Go von Hazeberry am 23.12.2026: „Merge #572 und Go für die Rechnung“. [Lauf 51331779099](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/51331779099)
+auf `main` `a39de389` (Merge von #572), 13:25 bis 13:26 MEZ, 23 Sekunden Rechnung.
+
+**Gültig.** Alle 622 Partien bestehen die Prüfungen aus §8, auch die nachgerechneten Serien aus Nachtrag 1. 20 655 fällige Aufgaben, keine an Stelle S.
+Der Block `shared-go-logic` mit der Zählvorschau ist auf dem Messstand und auf `a39de389` gleich.
+
+**Urteil nach §7 (explorativ): „Hinweis: Die Vorschau trennt besser als Abwarten“.** Alle drei Kriterien sind erfüllt:
+
+| Kriterium | Ergebnis |
+|---|---|
+| Kosten | 27,39 Halbzüge im Mittel, höchstens 30 erlaubt |
+| Wirkung | 53 statt 91 falsche Enden, 41,8 % weniger; nur Bremse falsch 0, nur heute falsch 38; p = 7,3 · 10⁻¹² (explorativ) |
+| Vorteil | 53 gegen 65 falsche Enden; nur Bremse falsch 8, nur Abwarten falsch 20; p = 0,0357 (explorativ) |
+
+**Prüfergebnis:**
+
+| | heute | Bremse B(35) | Abwarten W(12) |
+|---|---:|---:|---:|
+| Falsche Enden von 622 | 91 | 53 | 65 |
+| Aufwand im Mittel | 0 | 27,39 | 27,21 |
+| 90. Perzentil | 0 | 92 | 62 |
+| Mehr als 60 zusätzliche Halbzüge | 0 von 531 | 108 von 531 (20,3 %) | 56 von 531 (10,5 %) |
+
+- **Auswahl:** Beide Hälften wählen M = 35 und k = 12. Das Prüfergebnis ist deshalb gleich der Rechnung über alle 622 Partien mit diesen Werten. Das
+  Abwarten hält das Budget ebenfalls ein, der Zusatz „kostenmäßig eingeschränkt“ entfällt.
+- **Je Prüfhälfte** (falsche Enden): Bremse 23 von 314 (gerade Seeds) und 30 von 308 (ungerade), Abwarten 30 und 35.
+- **Aufgabe des Gegners:** Bei Bremse und Abwarten entstand kein falsches Ende dadurch, dass nach einer gesperrten Aufgabe der Gegner zu Unrecht aufgab.
+- **Untergruppen** (beschreibend; heute / Bremse / Abwarten): Schwarz 21 / 12 / 15, Weiß 70 / 41 / 50, die nur durch Komi gewonnenen 37 / 19 / 28.
+
+**Beschreibend, ohne Urteil:**
+1. **Die Bremse zieht verlorene Partien öfter lang hin.** Bei fast gleichem Mittel liegt ihr 90. Perzentil bei 92 statt 62 Halbzügen, und fast doppelt so
+   viele Partien dauern mehr als 60 Halbzüge länger. Der Median ist 0: Mindestens die Hälfte der berechtigten Aufgaben fällt am selben Zug wie heute.
+2. **Die Rohfläche mit Komi ist fast gleich gut und günstiger:** Grenze 25 in beiden Hälften, 54 falsche Enden, Aufwand 22,21, 90. Perzentil 62, 54 von
+   531 Partien über 60 Halbzüge. Die Vermutung aus §1, das Herausnehmen geschätzt toter Steine mache den Unterschied, stützt das nicht.
+3. **Eine milde Bremse kostet fast nichts:** B(0) sperrt die Aufgabe nur, solange die KI nach der Vorschau mit Komi vorn liegt. Über alle 622 Partien
+   sind es 71 falsche Enden bei 1,67 Halbzügen Aufwand, 5 von 531 Partien laufen mehr als 60 Halbzüge länger. Das Kriterium „ein Drittel weniger“
+   erfüllt sie nicht (22,0 % weniger).
+4. **Erste Aufgabestellung:** B(35) sperrt dort 59 der 91 Fehlaufgaben und 255 der 531 berechtigten. KataGo sieht 60 und 24 vorn. Die Vorschau trennt
+   also viel schlechter als KataGo.
+
+**Was das sagt und was nicht:**
+- **Vorteil nur knapp:** 20 zu 8 liegt nahe an der Schwelle. Mit den Gründen aus §7 (Idee aus denselben Daten, keine unabhängigen Hälften) ist das ein
+  Hinweis, kein Nachweis.
+- **Auswahlregel:** Sie nimmt im Budget die wenigsten falschen Enden und landet deshalb am oberen Rand der Kosten. Ob 38 vermiedene falsche Enden den
+  Aufwand wert sind oder eine mildere Bremse besser passt, beantwortet sie nicht.
+- **Beobachtungen 2 und 3** sind erst im Ergebnis aufgefallen. Sie hatten vorab kein Kriterium und sind hier nicht getestet.
+- Es gelten die Grenzen aus §10: Selbstspiel mit 120 Simulationen auf `ec417085`, eine Fortsetzung je Partie, nur Flächenwertung.
+
+**Folge:** Am Spiel ändert sich nichts. Nach §7 ist das Ergebnis eine Grundlage für eine eigene Festlegung mit Schalter und Messung an neuen Seeds; sie
+braucht ein eigenes Go. **Vorschlag dafür, nicht festgelegt:** neben B(35) auch die Rohfläche mit Komi und eine milde Bremse prüfen.
+
+**Nachgezählt:** Heute, B(35), W(12), Rohfläche und B(0) sowie die Auswahl beider Hälften und beide Tests habe ich mit einem getrennten Skript ohne das
+Werkzeug aus `eintraege.json.gz` und dem Archiv nachgerechnet, alle Zahlen stimmen.
+
+**Rohdaten:** [`docs/daten/aufgabebremse/lauf1/`](daten/aufgabebremse/lauf1/), unverändert vom Ergebnisbranch `ergebnisse/aufgabebremse-lauf1` (`238af7f6`).
+
+| Datei | SHA-256 |
+|---|---|
+| `bericht.md` | `27db8a1362281bdd829009e751330414669b68f24df3c92f112c0f5a7f801701` |
+| `ergebnis.json` | `49271935e2a08262883478b951cd18b11b9ca76e925aeba06ca15bfb2762a175` |
+| `eintraege.json.gz` | `fd004c202ab582305dff97eefe5859a328651f9905a138726b3c71d3a9c39668` |
+| `zeiten.txt` | `d1f57dfe6de0ed1c45a35000e298eff3e3e8bfea6e3f9a37d650cc841e1f560e` |
