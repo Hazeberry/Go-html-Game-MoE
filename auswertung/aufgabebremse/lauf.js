@@ -141,8 +141,30 @@ function liesEingaben(quellen = Object.fromEntries(Object.entries(EINGABEN).map(
   return {gruende, sha, ergebnis, ursache, laeufe};
 }
 const FARBE = {S: 1, W: 2};
-/* Eine Partie: nachspielen, Protokoll zuordnen, Vorschau und Rohfläche je Eintrag. Rückgabe {partie, gruende}. */
-function pruefePartie(E, e, lauf) {
+/* Aufgaberegel der Engine auf ec417085 (Standardwerte), an der das Protokoll nachgerechnet wird; der Test setzt andere Werte ein */
+const ENGINE = {resignQ: 0.95, resignMinMoves: 60, resignStreak: SERIE_HEUTE, resignAllDeadStreak: 3};
+/* Rechnet die Q-Serie einer Farbe aus den Q-Werten der Zugfolge nach, unabhängig vom Protokoll. Ein Stein mit Q ≤ −resignQ ab Zug
+   resignMinMoves verlängert sie, jeder andere Stein setzt sie auf 0, ein Pass lässt sie stehen. Die Zugfolge führt Q auf zwei Stellen gerundet:
+   Nur bei genau −resignQ ist offen, ob die Schwelle erreicht war. Deshalb führt die Prüfung alle möglichen Serien mit; ein Eintrag im Protokoll
+   legt sie wieder fest. Die zurückgegebene Funktion prüft einen Stein und liefert null oder den Grund. */
+function serienPruefer(regel) {
+  let moeglich = new Set([0]);
+  return (zug, q, eintrag) => {
+    const neu = new Set(), offen = Math.abs(q + regel.resignQ) < 0.005, darf = zug >= regel.resignMinMoves;
+    if (eintrag) {
+      if (!darf || !Number.isFinite(eintrag.q) || !(eintrag.q <= -regel.resignQ) || Math.abs(+eintrag.q.toFixed(2) - q) > 1e-9) return `Q ${eintrag.q} passt nicht zur Zugfolge (Q ${q}) oder zur Aufgaberegel`;
+      if (eintrag.serie < regel.resignStreak || !moeglich.has(eintrag.serie - 1)) return `Serie ${eintrag.serie}, nach der Zugfolge ${[...moeglich].map(s => s + 1).join(' oder ')}`;
+      neu.add(eintrag.serie);
+    } else for (const s of moeglich) {
+      if (darf && (offen || q < -regel.resignQ) && s + 1 < regel.resignStreak) neu.add(s + 1);
+      if (!darf || offen || q > -regel.resignQ) neu.add(0);
+    }
+    if (!neu.size) return `fällige Aufgabe fehlt im Protokoll (Q ${q}, Serie ${[...moeglich].map(s => s + 1).join(' oder ')})`;
+    moeglich = neu; return null;
+  };
+}
+/* Eine Partie: nachspielen, Protokoll zuordnen und nachrechnen, Vorschau und Rohfläche je Eintrag. Rückgabe {partie, gruende, eintraege}. */
+function pruefePartie(E, e, lauf, engine = ENGINE) {
   const gruende = [], wer = `Seed ${e.seed}`, regel = (n, t) => { gruende.push(`Regel ${n}: ${wer}: ${t}`); };
   if (!lauf || lauf.fehler) { regel(1, `Rohdaten fehlen oder sind unlesbar (${lauf ? lauf.fehler : 'kein Lauf'})`); return {partie: null, gruende}; }
   const folge = lauf.roh.ereignisse || [], prot = lauf.prot, zuege = folge.length;
@@ -154,7 +176,7 @@ function pruefePartie(E, e, lauf) {
   if (!(zuege >= 2 && folge[zuege - 1].idx === -1 && folge[zuege - 2].idx === -1)) regel(2, 'Fortsetzung endet nicht mit zwei Pässen');
   /* Protokoll */
   if (!Array.isArray(prot) || !prot.length) { regel(3, 'kein Protokolleintrag'); return {partie: null, gruende}; }
-  const p0 = prot[0], serieVor = {1: null, 2: null};
+  const p0 = prot[0];
   if (p0.stelle !== 'Q' || p0.mc !== e.aufgabezug || p0.farbe !== FARBE[e.farbe] || p0.q !== e.q || p0.serie !== SERIE_HEUTE)
     regel(3, `erster Eintrag ${JSON.stringify({stelle: p0.stelle, mc: p0.mc, farbe: p0.farbe, q: p0.q, serie: p0.serie})} ist nicht die ursprüngliche Aufgabe`);
   prot.forEach((x, i) => {
@@ -163,16 +185,32 @@ function pruefePartie(E, e, lauf) {
     if (i && !(x.mc > prot[i - 1].mc)) regel(3, `${wo}: Reihenfolge`);
     if (!z || FARBE[z.farbe] !== x.farbe) regel(3, `${wo}: Farbe ${x.farbe} ist nicht am Zug`);
     else if ((x.stelle === 'Q') !== (z.idx >= 0)) regel(3, `${wo}: Stelle ${x.stelle} passt nicht zum gespielten ${z.idx >= 0 ? 'Stein' : 'Pass'}`);
-    /* Jede Serie ab 5 steht lückenlos im Protokoll: Sie wächst um 1 oder beginnt nach einem Abbruch wieder bei 5. Daran hängt W(k). */
-    if (x.stelle === 'Q') { if (x.serie !== SERIE_HEUTE && x.serie !== serieVor[x.farbe] + 1) regel(3, `${wo}: Serie ${x.serie} nach ${serieVor[x.farbe]}`); serieVor[x.farbe] = x.serie; }
   });
   /* Nachspielen */
   const board = new Uint8Array(N), hist = new E.Stellungsgeschichte(), caps = {1: 0, 2: 0}, beiZug = new Map(prot.map(x => [x.mc, x])), eintraege = [];
   hist.add(E.computeZobrist(board), board);
-  let ko = null;
-  for (let k = 0; k < zuege; k++) {
-    const x = beiZug.get(k), farbe = 1 + k % 2, idx = folge[k].idx;
-    if (FARBE[folge[k].farbe] !== farbe) { regel(2, `Zug ${k + 1}: Farbe passt nicht zur Reihenfolge`); break; }
+  /* Das Protokoll muss genau die Aufgaben enthalten, die nach der Zugfolge fällig waren (Review zu #572). Je Farbe endet die Prüfung mit dem
+     ersten Fehler, danach wäre jede Serie falsch. */
+  const serie = {1: serienPruefer(engine), 2: serienPruefer(engine)}, tot = {1: 0, 2: 0};
+  let ko = null, k = 0;
+  for (; k < zuege; k++) {
+    const x = beiZug.get(k), farbe = 1 + k % 2, idx = folge[k].idx, qZug = folge[k].q;
+    if (FARBE[folge[k].farbe] !== farbe || folge[k].zug !== k + 1) { regel(2, `Zug ${k + 1}: Farbe oder Zugnummer passt nicht zur Reihenfolge`); break; }
+    if (!Number.isInteger(idx) || idx < -1 || idx >= N) { regel(2, `Zug ${k + 1}: ungültiger Punkt ${idx}`); break; }
+    if (k >= 2 && folge[k - 1].idx === -1 && folge[k - 2].idx === -1) { regel(2, `Zug ${k + 1}: Partie geht nach zwei Pässen weiter`); break; }
+    const legal = E.getLegalMoves(board, farbe, hist, ko);
+    if (idx >= 0) {
+      tot[farbe] = 0;
+      if (!Number.isFinite(qZug)) { regel(2, `Zug ${k + 1}: Stein ohne Q`); break; }
+      const grund = serie[farbe] && serie[farbe](k, qZug, x && x.stelle === 'Q' ? x : null);
+      if (grund) { regel(3, `Zug ${k}, ${folge[k].farbe}: ${grund}`); serie[farbe] = null; }
+    } else {
+      /* Stelle S: alle legalen Züge todgeboren, so oft in Folge, und Rückstand nach der Rohfläche ohne Komi (Regel auf ec417085) */
+      if (legal.length) { const ep = E.bensonClassify(board); tot[farbe] = legal.every(m => E._bnBornDead[farbe][m.idx] === ep) ? tot[farbe] + 1 : 0; }
+      const faellig = tot[farbe] >= engine.resignAllDeadStreak && k >= engine.resignMinMoves && E.estimateArea(board, farbe) < E.estimateArea(board, 3 - farbe);
+      if (faellig && !(x && x.stelle === 'S' && x.serie === tot[farbe])) regel(3, `Zug ${k}, ${folge[k].farbe}: fällige Aufgabe an Stelle S (Serie ${tot[farbe]}) fehlt im Protokoll oder trägt eine andere Serie`);
+      if (!faellig && x && x.stelle === 'S') regel(3, `Zug ${k}, ${folge[k].farbe}: Aufgabe an Stelle S war nicht fällig`);
+    }
     if (x) {
       const s = farbe === 1 ? 1 : -1, v = E.zaehlVorschau(board, KOMI, {modus: 'flaeche', gefangen: {...caps}}).mitSchaetzung.stand;
       const roh = s * (E.estimateArea(board, 1) - E.estimateArea(board, 2) - KOMI);
@@ -180,12 +218,13 @@ function pruefePartie(E, e, lauf) {
       eintraege.push({mc: x.mc, farbe: folge[k].farbe, stelle: x.stelle, serie: x.serie, vorschau: s * v, roh});
     }
     if (idx < 0) { ko = null; continue; }
-    if (!E.getLegalMoves(board, farbe, hist, ko).some(m => m.idx === idx)) { regel(2, `Zug ${k + 1} ist nicht legal`); break; }
+    if (!legal.some(m => m.idx === idx)) { regel(2, `Zug ${k + 1} ist nicht legal`); break; }
     board[idx] = farbe;
     const n = E.removeDeadGroups(board, 3 - farbe, idx);
     caps[farbe] += n; ko = E.koNachZug(board, idx, n); hist.add(E.computeZobrist(board), board);
   }
-  if (sha256(Buffer.from(board.buffer, board.byteOffset, N)) !== lauf.roh.final_board_hash) regel(2, 'Endbrett-Hash weicht ab');
+  /* nur nach vollständigem Nachspielen; nach einem Abbruch steht der Grund schon da */
+  if (k === zuege && sha256(Buffer.from(board.buffer, board.byteOffset, N)) !== lauf.roh.final_board_hash) regel(2, 'Endbrett-Hash weicht ab');
   if (eintraege.length && !(e.vorschau && eintraege[0].vorschau === e.vorschau.mit)) regel(4, `Vorschau ${eintraege[0].vorschau} statt ${e.vorschau ? e.vorschau.mit : 'fehlend'}`);
   return {partie: gruende.length ? null : {seed: e.seed, farbe: e.farbe, gewinner, zuege, nurDurchKomi: !!e.nurDurchKomi, eintraege}, gruende, eintraege};
 }
@@ -302,7 +341,7 @@ function engineDatei(aus) {
 }
 const block = t => { const m = /<script id="shared-go-logic">([\s\S]*?)<\/script>/.exec(t); return m && m[1]; };
 
-module.exports = {STAND, SHA_INDEX, EINGABEN, SOLL, BUDGET, LANG, GRENZEN, HEUTE, NIE, ZUSATZ, bremse, bremseRoh, warten, ende, masse, perzentil90, quantil, unter, auswahl, mcnemar, vergleich, kreuz, urteil,
+module.exports = {STAND, SHA_INDEX, EINGABEN, SOLL, BUDGET, LANG, GRENZEN, HEUTE, NIE, ZUSATZ, ENGINE, serienPruefer, bremse, bremseRoh, warten, ende, masse, perzentil90, quantil, unter, auswahl, mcnemar, vergleich, kreuz, urteil,
                   liesEingaben, pruefePartie, kontrollen, auswerten, beschreibe, bericht, schlank, engineDatei, block};
 
 if (require.main === module) {

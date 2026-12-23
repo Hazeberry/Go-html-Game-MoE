@@ -7,9 +7,10 @@
    3. Auswahl beider Verfahren unter demselben Budget, Gleichstand; Prüfung mit dem Wert der anderen Hälfte.
    4. Alle vier Urteile, ein Drittel genau, fehlendes M, Budget im Prüfergebnis, Zusatz beim Abwarten über dem Budget.
    5. Bericht: „explorativ“ an jedem p-Wert und am Urteil.
-   6. Fünf echte Partien: Vorschau wie im Archiv; jede Gültigkeitsregel mit einer verfälschten Eingabe.
+   6. Fünf echte Partien: Vorschau wie im Archiv; jede Gültigkeitsregel mit einer verfälschten Eingabe. Das Protokoll wird an den Q-Werten
+      der Zugfolge nachgerechnet (Review zu #572), auch an drei Partien mit einem Pass in der Serie.
    7. Die Bremse wirklich eingebaut (Kopie von ec417085, kurze erzwungene Partien): endet genau dort, wo das Werkzeug es vorhersagt;
-      ebenso resignStreak k gegen W(k).
+      ebenso resignStreak k gegen W(k) und die nachgerechnete Serie gegen die der Engine.
 
    Aufruf:  node tests/aufgabebremse.js */
 'use strict';
@@ -200,10 +201,48 @@ test('Echte Partien: gültig, erste Vorschau wie im Archiv, W(5) gleich der arch
   pruefeGleich(kurz(B.ende(p, B.HEUTE)), 'Q/W/true/0', 'heute eine Fehlaufgabe');
   pruefe(B.bericht(a).includes('## Urteil (explorativ)'), 'Bericht entsteht');
 });
+test('Serienprüfung: Q bis −0,95 ab Zug 60 verlängert, Pass lässt stehen, besseres Q setzt zurück; gerundetes −0,95 bleibt offen', () => {
+  const lauf = (zuege, regel = B.ENGINE) => { const s = B.serienPruefer(regel); for (const [zug, q, serie, exakt] of zuege) { const g = s(zug, q, serie ? {q: exakt === undefined ? q : exakt, serie} : null); if (g) return `${zug}: ${g}`; } return null; };
+  const vier = [[60, -0.96], [62, -0.99], [64, -0.97], [66, -0.96]];
+  pruefeGleich(lauf([...vier, [68, -0.98, 5], [70, -0.97, 6], [72, 0.1], [74, -0.99]]), null, 'fünf in Folge, dann zurückgesetzt');
+  pruefe(/68: fällige Aufgabe fehlt/.test(lauf([...vier, [68, -0.98]])), 'fünfte ohne Eintrag');
+  pruefe(/68: Serie 6, nach der Zugfolge 5/.test(lauf([...vier, [68, -0.98, 6]])), 'falsche Serie');
+  pruefe(/66: Serie 5, nach der Zugfolge 4/.test(lauf([...vier.slice(0, 3), [66, -0.98, 5]])), 'zu früh');
+  pruefe(/72: Serie 7, nach der Zugfolge 1/.test(lauf([...vier, [68, -0.98, 5], [70, 0.2], [72, -0.98, 7]])), 'Unterbrechung übersehen');
+  pruefeGleich(lauf([[52, -0.99], [54, -0.99], [56, -0.99], [58, -0.99], [60, -0.99], [62, -0.99], [64, -0.99], [66, -0.99], [68, -0.99, 5]]), null, 'vor Zug 60 zählt nichts');
+  pruefe(/58: Q -0\.99 passt nicht/.test(lauf([[58, -0.99, 5]])), 'keine Aufgabe vor Zug 60');
+  /* −0,95 gerundet: exakt −0,952 erreicht die Schwelle, −0,948 nicht; beides ist möglich, bis ein Eintrag es klärt */
+  const offen = [[60, -0.96], [62, -0.95], [64, -0.97], [66, -0.96]];
+  pruefeGleich(lauf([...offen, [68, -0.98, 5]]), null, 'offen, mitgezählt');
+  pruefeGleich(lauf([...offen, [68, -0.98], [70, -0.98], [72, -0.98, 5]]), null, 'offen, zurückgesetzt');
+  pruefe(/70: Serie 5, nach der Zugfolge/.test(lauf([...offen, [68, -0.98], [70, -0.98, 5]])), 'keine der beiden Möglichkeiten');
+  pruefe(/68: Q -0\.948 passt nicht/.test(lauf([...vier, [68, -0.95, 5, -0.948]])) && lauf([...vier, [68, -0.95, 5, -0.952]]) === null, 'exaktes Q im Eintrag entscheidet');
+});
+test('Echte Partien mit einem Pass in der Aufgabeserie: Protokoll gleich der nachgerechneten Serie', () => {
+  if (!echt()) return SKIP;
+  for (const s of [29600015, 29600043, 29600047]) {
+    const z = ein.ergebnis.ergebnisse.find(x => x.seed === s);
+    pruefeGleich(z.passInSerie, true, `Seed ${s}: Pass in der Serie`);
+    gleich(B.pruefePartie(E, z, ein.laeufe[s]).gruende, [], `Seed ${s}`);
+  }
+});
+test('Stelle S: fällige Aufgaben müssen im Protokoll stehen (Attrappe: jeder Pass gilt als „alle Züge todgeboren“)', () => {
+  if (!echt()) return SKIP;
+  const s = SEEDS[0], z = ein.ergebnis.ergebnisse.find(x => x.seed === s), l = JSON.parse(JSON.stringify(ein.laeufe[s]));
+  const tot = new Uint8Array(361).fill(1), attrappe = {...E, bensonClassify: () => 1, _bnBornDead: {1: tot, 2: tot}};
+  const offen = () => B.pruefePartie(attrappe, z, l).gruende.filter(g => /Stelle S/.test(g)), erste = offen();
+  pruefe(erste.length > 0 && erste.every(g => /fällige Aufgabe an Stelle S \(Serie \d+\) fehlt/.test(g)), `${erste.length} fehlende gemeldet`);
+  for (const g of erste) { const [, mc, serie] = /Zug (\d+), .*Serie (\d+)/.exec(g); l.prot.push({stelle: 'S', mc: +mc, farbe: 1 + mc % 2, serie: +serie}); }
+  l.prot.sort((a, b) => a.mc - b.mc);
+  gleich(offen(), [], 'mit den Einträgen vollständig');
+  l.prot.find(x => x.stelle === 'S').serie++;
+  pruefeGleich(offen().length, 1, 'falsche Serie an Stelle S');
+});
 test('Gültigkeit: jede Regel aus §8 mit einer verfälschten Eingabe', () => {
   if (!echt()) return SKIP;
   const s = SEEDS[0], lauf = x => x.laeufe[s], erg = x => x.ergebnis.ergebnisse[0];
-  for (const [name, muster, aendern] of [
+  /* allein: Nur diese Prüfung kann den Fall finden, Endbrett und Zugzahl passen */
+  for (const [name, muster, aendern, allein] of [
     ['Commit', /Regel 1: Commit/, (x, o) => { o.commit = 'abc'; }],
     ['index.html', /Regel 1: index\.html/, (x, o) => { o.indexSha = '0'; }],
     ['Zahl der Partien', /Regel 1: 5 Partien/, (x, o) => { o.soll = {faelle: 622, falsch: 91}; }],
@@ -216,13 +255,31 @@ test('Gültigkeit: jede Regel aus §8 mit einer verfälschten Eingabe', () => {
     ['anderes Q', /Regel 3: .*ursprüngliche Aufgabe/, x => { lauf(x).prot[0].q += 1e-9; }],
     ['erste Serie nicht 5', /Regel 3: .*ursprüngliche Aufgabe/, x => { lauf(x).prot[0].serie = 6; }],
     ['falsche Farbe', /Regel 3: .*nicht am Zug/, x => { lauf(x).prot[1].farbe = 1; }],
-    ['Reihenfolge', /Regel 3: .*Reihenfolge/, x => { const p = lauf(x).prot; [p[1], p[2]] = [p[2], p[1]]; }],
-    ['Eintrag fehlt in der Serie', /Regel 3: .*Serie 7 nach 5/, x => { lauf(x).prot.splice(1, 1); }],
+    ['Reihenfolge', /Regel 3: .*Eintrag 3 .*Reihenfolge/, x => { const p = lauf(x).prot; [p[1], p[2]] = [p[2], p[1]]; }],
+    /* Review zu #572: in sich stimmige, aber falsche Protokolle; nachgerechnet wird an den Q-Werten der Zugfolge */
+    ['alle Serien auf 5', /Regel 3: .*Zug 257, W: Serie 5, nach der Zugfolge 6/, x => { for (const p of lauf(x).prot) p.serie = 5; }],
+    ['Protokoll nach dem ersten Eintrag abgeschnitten', /Regel 3: .*Zug 257, W: fällige Aufgabe fehlt im Protokoll/, x => { lauf(x).prot.length = 1; }],
+    ['Eintrag fehlt in der Serie', /Regel 3: .*Zug 257, W: fällige Aufgabe fehlt im Protokoll/, x => { lauf(x).prot.splice(1, 1); }],
+    ['letzter Eintrag fehlt', /Regel 3: .*fällige Aufgabe fehlt im Protokoll/, x => { lauf(x).prot.pop(); }],
+    ['späterer Eintrag mit Q +0,9', /Regel 3: .*Q 0\.9 passt nicht/, x => { lauf(x).prot[1].q = 0.9; }],
+    ['Q +0,9 in Protokoll und Zugfolge', /Regel 3: .*Q 0\.9 passt nicht/, x => { lauf(x).prot[1].q = 0.9; lauf(x).roh.ereignisse[257].q = 0.9; }],
+    ['anderes Q in der Zugfolge', /Regel 3: .*passt nicht zur Zugfolge \(Q -0\.5\)/, x => { lauf(x).roh.ereignisse[257].q = -0.5; }],
+    ['erfundene Aufgabe des Gegners', /Regel 3: .*Zug 256, S: Q -0\.99 passt nicht/, x => { lauf(x).prot.splice(1, 0, {stelle: 'Q', mc: 256, farbe: 1, q: -0.99, serie: 5}); }],
+    ['erfundene Aufgabe an Stelle S', /Regel 3: .*Stelle S war nicht fällig/, x => { const f = lauf(x).roh.ereignisse, mc = f.findIndex((z, i) => i > 255 && z.idx === -1 && !lauf(x).prot.some(p => p.mc === i));
+      lauf(x).prot.push({stelle: 'S', mc, farbe: 1 + mc % 2, serie: 3}); lauf(x).prot.sort((a, b) => a.mc - b.mc); }],
+    ['Pass mit idx −2', /Regel 2: .*ungültiger Punkt -2/, x => { const f = lauf(x).roh.ereignisse; f[f.findIndex(z => z.idx === -1)].idx = -2; }, true],
+    ['idx keine ganze Zahl', /Regel 2: .*ungültiger Punkt 1\.5/, x => { lauf(x).roh.ereignisse[3].idx = 1.5; }],
+    ['idx neben dem Brett', /Regel 2: .*ungültiger Punkt 361/, x => { lauf(x).roh.ereignisse[3].idx = 361; }],
+    ['zwei Pässe, dann geht es weiter', /Regel 2: .*Zug 393: Partie geht nach zwei Pässen weiter/, x => { const r = lauf(x).roh; for (const z of r.ereignisse.slice(-2)) r.ereignisse.push({...z, zug: z.zug + 2});
+      r.zuege += 2; erg(x).zuege += 2; }, true],
+    ['Stein ohne Q', /Regel 2: .*Zug 21: Stein ohne Q/, x => { lauf(x).roh.ereignisse[20].q = null; }],
+    ['Zugnummer', /Regel 2: .*Zugnummer passt nicht/, x => { lauf(x).roh.ereignisse[20].zug = 22; }],
     ['Stelle passt nicht', /Regel 3: .*Stelle S passt nicht/, x => { lauf(x).prot[1].stelle = 'S'; }],
     ['Vorschau', /Regel 4: .*Vorschau -36\.5 statt -35\.5/, x => { erg(x).vorschau.mit = -35.5; }]
   ]) {
     const a = klein(aendern);
     pruefe(!a.gueltig && a.gruende.some(g => muster.test(g)), `${name}: ${a.gruende.slice(0, 2).join(' | ')}`);
+    if (allein) pruefeGleich(a.gruende.length, 1, `${name}: einziger Grund (${a.gruende.join(' | ')})`);
     pruefe(B.bericht(a).includes('## KEIN URTEIL') && a.u === null, `${name}: kein Urteil`);
   }
   /* Regel 5 an fertigen Partien, Regel 6 mit einer Vorschau ohne endlichen Wert */
@@ -263,11 +320,14 @@ test('Eingebaute Bremse und resignStreak k enden genau dort, wo das Werkzeug es 
   const anker = '            if (!globalThis.__aufgabeUnterdruecken) return __aufgabe;\n';
   pruefeGleich(html.split(anker).length - 1, 1, 'Anker der Stelle Q genau einmal');
   const ki = k => `mctsFixedSims=6,resignMinMoves=6,resignStreak=${k},resignQ=-1`;   /* jeder MCTS-Zug gilt als hoffnungslos */
+  /* Nachrechnung der Serie gegen die echte Engine: Schwelle 0,15 und Serie 3, damit es in kurzen Partien Abbrüche gibt */
+  const NACH = {resignQ: -0.15, resignMinMoves: 6, resignStreak: 3, resignAllDeadStreak: 3}, nachSpec = 'mctsFixedSims=6,resignMinMoves=6,resignStreak=3,resignQ=-0.15';
   const SEED = [7, 13], M = [5, 8, 10, 15], bremsHtml = m => path.join(alt, `bremse-${m}.html`);
   for (const m of M) fs.writeFileSync(bremsHtml(m), html.replace(anker, () => `            if ((aiColor === 1 ? 1 : -1) * zaehlVorschau(board, 7.5, {modus: 'flaeche', gefangen: captures}).mitSchaetzung.stand <= -${m}) return __aufgabe;\n`));
   const spiele = {}, liste = SEED.flatMap(s => [['voll', haken, ki(1), true, null], ...M.map(m => [`B(${m})`, bremsHtml(m), ki(1), false, B.bremse(m)]), ['resignStreak 9', path.join(alt, 'index-original.html'), ki(9), false, B.warten(9)]]
     .map(([name, datei, spec, h, regel], i) => ({s, name, regel, lauf: async () => { spiele[`${s} ${name}`] = await harness(alt, datei, spec, s, `spiel-${s}-${i}`, h); }})));
-  await zuViert(liste.map(x => x.lauf));
+  const nach = {};
+  await zuViert([...liste.map(x => x.lauf), ...SEED.map(s => async () => { nach[s] = await harness(alt, haken, nachSpec, s, `nach-${s}`, true); })]);
   const text = l => l.map(x => x.farbe + x.idx).join(',');
   let verzoegert = 0;
   for (const s of SEED) {
@@ -284,6 +344,14 @@ test('Eingebaute Bremse und resignStreak k enden genau dort, wo das Werkzeug es 
       pruefe(text(spiel.roh.ereignisse.slice(0, n)) === text(ereignisse.slice(0, n)), `${wo}: gleiche Züge bis dahin`);
     }
   }
+  let neustarts = 0;
+  for (const s of SEED) {
+    const l = nach[s], pruef = x => B.pruefePartie(E, {seed: s, farbe: 'S', gnu: {mit: 1}, gewinntMit: true, zuege: 70}, x, NACH).gruende.filter(g => /Regel 3/.test(g) && !/erster Eintrag/.test(g));
+    gleich(pruef(l), [], `Seed ${s}: Serie der Engine gleich der nachgerechneten`);
+    neustarts += l.prot.filter((x, i) => x.serie === 3 && l.prot.slice(0, i).some(y => y.farbe === x.farbe)).length;
+    pruefe(pruef({...l, prot: l.prot.map(x => ({...x, serie: 3}))}).length > 0, `Seed ${s}: gleichgesetzte Serien fallen auf`);
+  }
+  pruefe(neustarts >= 1, 'mindestens eine Serie beginnt nach einem Abbruch neu');
   pruefe(verzoegert >= 4, `nur ${verzoegert} Fälle mit verzögerter Aufgabe, der Test prüfte wenig`);
 });
 
