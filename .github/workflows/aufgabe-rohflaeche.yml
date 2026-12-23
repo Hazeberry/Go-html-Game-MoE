@@ -1,0 +1,146 @@
+# Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+name: Rohfläche als Aufgabebremse
+
+# Manueller Lauf aus docs/aufgabe-rohflaeche-vorabfestlegung.md: Selbstspielpartien auf dem Messstand 67744ad1, in denen jede fällige Aufgabe
+# protokolliert und nicht ausgeführt wird. Danach wird ausgewertet, wo die Regeln R(25), W(11) und W(12) aufgegeben hätten. Am Spiel ändert
+# sich nichts. Alle Partien laufen mit der Harness-Kopie aus §4 (resignKomi 1, Komi 7,5).
+#
+# Modi (Start nur nach Hazeberrys Go, je Modus ein eigenes, und nur von main):
+#   probe   20 Partien mit eigenen Seeds; prüft Technik und Dauer, wertet keine Regel aus (§9 Schritt 2)
+#   haupt   3 500 Partien in 50 Teilen und 60 Kontrollpartien (§9 Schritt 3)
+#
+# Ein gescheiterter Job darf einmal identisch wiederholt werden („Re-run failed jobs“, §8). Die Protokolle der Jobs zeigen nur Dauer und technische
+# Fehler, kein Ergebnis.
+on:
+  workflow_dispatch:
+    inputs:
+      modus:
+        description: 'probe oder haupt'
+        type: choice
+        required: true
+        options:
+          - probe
+          - haupt
+
+concurrency:
+  group: aufgabe-rohflaeche
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  spielen:
+    name: Teil ${{ matrix.teil }}
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: ${{ fromJSON(inputs.modus == 'probe' && '[0,"kontrolle"]' || '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,"kontrolle"]') }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: GNU Go installieren
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gnugo
+
+      - name: Messstand und Kopien
+        run: node auswertung/aufgabe-rohflaeche/lauf.js vorbereiten --aus alt --commit "$GITHUB_SHA"
+
+      - name: Partien spielen und bewerten
+        env:
+          MODUS: ${{ inputs.modus }}
+          TEIL: ${{ matrix.teil }}
+        run: node auswertung/aufgabe-rohflaeche/lauf.js teil --modus "$MODUS" --teil "$TEIL" --alt alt --aus stand --gnugo /usr/games/gnugo
+
+      # overwrite: Die Wiederholung eines gescheiterten Jobs ersetzt sein Artefakt; ohne das scheitert sie am schon vergebenen Namen.
+      - name: Partien sichern
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: stand-${{ matrix.teil }}
+          path: stand/
+          if-no-files-found: warn
+          overwrite: true
+          retention-days: 90
+
+  ergebnis:
+    name: Bericht und Ergebnisbranch
+    needs: spielen
+    # Auch wenn ein Teil scheitert: Der Bericht nennt, was fehlt, und urteilt dann nicht (KEIN URTEIL).
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    # Nur dieser Job schreibt ins Repo, und nur auf einen neuen Branch.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: stand-*
+          path: stand
+          merge-multiple: true
+
+      - name: Bericht
+        id: bericht
+        env:
+          MODUS: ${{ inputs.modus }}
+        run: |
+          status=0
+          node auswertung/aufgabe-rohflaeche/lauf.js vorbereiten --aus alt --commit "$GITHUB_SHA" || status=$?
+          node auswertung/aufgabe-rohflaeche/lauf.js bericht --modus "$MODUS" --alt alt --roh stand --commit "$GITHUB_SHA" --aus ergebnisse || status=$?
+          mkdir -p ergebnisse
+          cat stand/zeit-*.txt > ergebnisse/zeiten.txt 2>/dev/null || true
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+
+      - name: Ergebnisbranch
+        env:
+          LAUF: ${{ github.run_number }}
+          LAUF_ID: ${{ github.run_id }}
+          VERSUCH: ${{ github.run_attempt }}
+          MODUS: ${{ inputs.modus }}
+        run: |
+          set -euo pipefail
+          # Eine Wiederholung gescheiterter Jobs behält die Laufnummer; ab dem zweiten Versuch trägt der Name den Versuch, sonst kollidiert der Push.
+          name="${MODUS}-lauf${LAUF}"
+          if [ "$VERSUCH" -gt 1 ]; then name="${name}-versuch${VERSUCH}"; fi
+          zweig="ergebnisse/aufgabe-rohflaeche-${name}"
+          ziel="docs/daten/aufgabe-rohflaeche/${name}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$zweig"
+          mkdir -p "$ziel"
+          cp -r ergebnisse/. "$ziel/"
+          git add "$ziel"
+          git commit -q -m "Rohfläche als Aufgabebremse: ${MODUS}, Lauf ${LAUF}, Versuch ${VERSUCH}" \
+                     -m "Workflow-Lauf ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${LAUF_ID}/attempts/${VERSUCH}"
+          git push origin "$zweig"
+          echo "Ergebnisse auf Branch \`$zweig\` unter \`$ziel\`" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f ergebnisse/bericht.md ]; then cat ergebnisse/bericht.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Gültigkeit
+        env:
+          STATUS: ${{ steps.bericht.outputs.status }}
+        run: |
+          if [ "$STATUS" != 0 ]; then echo "::error::KEIN URTEIL (Bericht Exit $STATUS, Gründe in bericht.md)"; exit 1; fi

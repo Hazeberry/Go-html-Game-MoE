@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # Rohfläche als Aufgabebremse: Messung an neuen Partien (Vorabfestlegung)
 
-**Stand: 23.12.2026. Status: Entwurf, nichts umgesetzt, nichts gemessen.** Grundlage sind die Vorgaben und das Review von Hazeberry vom 23.12.2026 (§11).
+**Stand: 23.12.2026. Status: umgesetzt (Nachtrag 1), nichts gemessen.** Grundlage sind die Vorgaben und das Review von Hazeberry vom 23.12.2026 (§11).
 
 Dieses Doc enthält Vorgaben für Werkzeug, Workflow und Auswertung; Hazeberry liest es vor dem Merge. Der Merge ist **kein** Go für die Umsetzung und
 keines für einen Lauf (§9). **Das Spiel bleibt unverändert.** Ergebnisse kommen als Nachtrag darunter; §1 bis §10 werden danach nicht mehr geändert.
@@ -373,3 +373,40 @@ Alles hier stammt aus den 622 Archivpartien, ist nachträglich beobachtet und ex
   nachgerechnet). R(25) ist kein Ausreißer. Beide Archivhälften wählten 25, allerdings nur aus Fünferschritten.
 - **Reihenfolge der Idee:** Den Vergleich mit einem Abwarten ähnlichen Aufwands habe ich vorgeschlagen, bevor ich R(25) paarweise gegen W(11) gezählt hatte. Dass
   W(11) im Archiv günstiger für die Rohfläche ausgeht als W(12), war bei der Festlegung der zwei Stufen bekannt.
+
+---
+
+## Nachtrag 1: Umsetzung (§9 Schritt 1, 23.12.2026)
+
+Go von Hazeberry am 23.12.2026: „Go für die Umsetzung“. **Es ist kein Lauf gestartet worden, auch keine Probe.** Keine Partie mit einem Seed der Messung oder
+der Probe wurde gespielt.
+
+**Werkzeug** `auswertung/aufgabe-rohflaeche/lauf.js`:
+- `vorbereiten` holt beide Dateien des Messstands per `git show` und erzeugt die Kopie der Engine (zwei Anker) und die des Harness (vier Anker).
+- `teil` spielt einen Teil: je Partie ein eigener Harness-Prozess, danach bewertet GNU Go die regulär beendeten Q-Fälle. Die Konsole nennt nur Dauer und
+  technische Fehler. Scheitert eine Partie, wird der Job rot und kann einmal wiederholt werden.
+- `bericht` prüft nach §8 und urteilt nach §6. Exit 0 gültig, 1 KEIN URTEIL, 2 Aufruffehler.
+- Regeln, Maße, McNemar-Test und nachgerechnete Q-Serie kommen aus `auswertung/aufgabebremse/lauf.js`, der Eingriff in die Engine und das Nachspielen aus
+  `auswertung/aufgabe-q/lauf.js`. Dort ist nur eine Zeitgrenze für GNU Go dazugekommen; ohne Angabe verhält sich das alte Werkzeug wie bisher.
+
+**Workflow** `aufgabe-rohflaeche.yml`: nur manuell, nur von `main`, Modi `probe` und `haupt`. Ergebnis auf `ergebnisse/aufgabe-rohflaeche-<modus>-lauf<N>`, ab dem
+zweiten Versuch mit `-versuch<N>`.
+
+**Auslegungen, die §1 bis §10 offenlassen:**
+1. **Aufteilung:** Teil `t` spielt die Seeds mit `Index mod 50 = t`. Die 60 Kontrollpartien laufen in einem eigenen Job.
+2. **Probe:** Zu den 20 Partien kommen 5 Wiederholungen und 10 Partien ohne Eingriff, damit auch diese beiden Prüfungen vor dem Hauptlauf einmal gelaufen sind.
+3. **Zeitgrenzen gegen hängende Programme:** 30 Minuten je Partie, 10 Minuten je Sitzung von GNU Go. Eine Partie über der Grenze gilt als gescheitert, eine Sitzung
+   als technischer Fehler von GNU Go. Üblich sind rund 30 Sekunden für beides zusammen.
+4. **„Verschiedene Partien“ (§8 Regel 2):** Haben zwei Seeds dieselbe Zugfolge, ist der Lauf ungültig. Das wäre ein Zeichen, dass der Seed nicht wirkt.
+5. **Ungültiger Lauf:** Auf dem Ergebnisbranch liegen dann nur Bericht, `ergebnis.json` und Zeiten. Die Partien bleiben 90 Tage als Artefakte des Laufs erhalten.
+6. **Rohdaten bei gültigem Lauf:** `partien.jsonl.gz` (je Partie Zugfolge mit Q, Protokoll, Hash und Urteil) und `faelle.json.gz` (je Fall alle Einträge mit
+   Vorschau und Rohfläche). Die vollen Rohdumps bleiben nur als Artefakte.
+
+**Tests** `tests/aufgabe-rohflaeche.js` (24 Tests, rund 20 Sekunden) und `tests/aufgabe-rohflaeche-gnugo.js` (ganzer Weg mit echtem GNU Go, rund eine Minute):
+- **Alle Punkte aus §9 Schritt 1** sind abgedeckt. Die ungünstigen Rechnungen sind zusätzlich gegen alle denkbaren Ausgänge der fehlenden Fälle durchgezählt.
+- **Der Fehler aus dem Review ist nachgestellt:** Weiß liegt im Harness hinten, aber mit Komi vorn. Mit der Harness-Kopie ist der erste Eintrag die spätere
+  Q-Aufgabe, mit dem unveränderten Harness eine erfundene strukturelle Aufgabe.
+- **Die Regeln wirklich eingebaut:** Kurze erzwungene Partien mit einer Rohflächenregel im Spielcode und mit längerem `resignStreak` enden genau dort, wo das Werkzeug
+  es aus dem Protokoll vorhersagt.
+- **Bekannte Zahlen:** Auf den Einträgen der 622 Archivpartien ergibt das Werkzeug die Werte aus §12.
+- **Gegenproben:** 34 absichtlich eingebaute Fehler im Werkzeug, jeder macht mindestens einen Test rot.
