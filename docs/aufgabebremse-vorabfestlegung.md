@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # Aufgabebremse: Verhindert die Zählvorschau Fehlaufgaben? (Vorabfestlegung)
 
-**Stand: 23.12.2026, vor jeder Umsetzung und jeder Rechnung. Status: festgelegt, nicht umgesetzt, nicht gerechnet.** Go von Hazeberry am
+**Stand: 23.12.2026. Status: umgesetzt (Nachtrag 1), nicht gerechnet.** Go von Hazeberry am
 23.12.2026: „Go für die Vorabfestlegung zur Aufgabebremse“. Die drei Setzungen und vier Ergänzungen aus dem Review vom selben Tag stehen
 in §11.
 
@@ -222,3 +222,31 @@ Zwei Präzisierungen aus dem Review zu #571, ebenfalls vom 23.12.2026:
 8. Überschreitet das Abwarten im Prüfergebnis das Budget, gilt der Vergleich als kostenmäßig eingeschränkt (§7). Vorher stand hier, der Vergleich sei
    dann für die Bremse eher strenger. Das war nicht gesichert.
 9. Ohne zulässiges M sind Wirkung und Vorteil „nicht bestimmbar“ (§7). Vorher sollten immer alle drei Kriterien berichtet werden, was dann nicht geht.
+
+## Nachtrag 1: Umsetzung (23.12.2026)
+
+Go von Hazeberry am 23.12.2026: „Merge #571 und Go für die Umsetzung“. **Kein Go für die Rechnung**, sie ist nicht gestartet. Das Spiel ist
+unverändert.
+
+**Umgesetzt:** Werkzeug `auswertung/aufgabebremse/lauf.js`, manueller Workflow `.github/workflows/aufgabebremse.yml` (ein Job, nur auf `main`),
+Tests `tests/aufgabebremse.js` (19 Tests, alle Punkte aus §9).
+
+**Die Annahme aus §3 ist jetzt geprüft, nicht nur hergeleitet:** Der Test baut die Bremse wirklich in eine Kopie von `ec417085` ein. Kurze
+erzwungene Partien (zwei Seeds, vier Grenzen, 6 Simulationen, 70 Züge) enden Zug für Zug dort, wo das Werkzeug es aus dem Protokoll vorhersagt.
+Dasselbe gilt für `resignStreak` 9 gegen W(9) mit dem unveränderten Original. Das belegt den Mechanismus, nicht die 622 Partien.
+
+**Gegenproben:** Zwölf einzeln eingebaute Fehler im Werkzeug, darunter Prüfung mit dem Wert der eigenen Hälfte, gerundetes Budget, Stelle S ohne Komi,
+60 statt mehr als 60, ignorierte Kosten im Prüfergebnis und fehlender Zusatz, machen den Test jeweils rot.
+
+**Auslegungen, die das Doc nicht wörtlich festlegt:**
+1. **Serie im Protokoll (Regel 3):** Je Farbe muss die Serie um 1 wachsen oder wieder bei 5 beginnen. Eine Lücke würde W(k) verfälschen und macht
+   die Rechnung ungültig.
+2. **k** läuft bis zur längsten Serie im Archiv, danach folgt ∞. Größere k wären gleich ∞.
+3. **Zusatz „Vergleich kostenmäßig eingeschränkt“** erscheint nur, wenn es einen Vergleich gibt. Fehlt ein zulässiges M, steht dort „nicht bestimmbar“.
+4. **90. Perzentil** nach §5; Median und Quartile sind zwischen den Rängen linear gemittelt.
+5. **Rohfläche statt Vorschau** (beschreibend): gleiche Auswahl und Prüfung, ohne p-Wert und ohne Urteil.
+6. **Gleichheit der Zählvorschau** mit der `index.html` des Werkzeug-Commits steht im Bericht. Eine Abweichung macht die Rechnung nicht ungültig, das
+   Ergebnis gälte dann aber für die alte Fassung.
+
+**Vor dem Lauf bekannt:** Für die Tests habe ich fünf echte Partien ausgewertet (Seeds 29600000, 29600017, 29600587 und je Hälfte die erste berechtigte
+Aufgabe) und dabei nur Aufbau und Gültigkeit geprüft. Eine Auszählung über das Archiv gab es nicht.
