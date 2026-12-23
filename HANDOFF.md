@@ -1,26 +1,28 @@
 # Übergabe: Querverweis zwischen Go-html-Game-MoE und codex
 
-Stand 12.11.2026, `main` dieses Repos bei `a229458` (Merge von #297; davor `0887732`, `12ec527`, `35e3581`). Ergänzt am 15. und 16.11.2026 (Diagonalprüfung, §2 und §4), am 03.12.2026 (Messungen im Umfeld von Befund 3, §2), am 06.12.2026 (K3-Abschluss) und am 11.12.2026 (Abgleich mit `main` bei `de98e8e`, Merge von #496, und mit codex bei `d465996`; §1, §2, §4) und am 14.12.2026 (Endspiel-Nachbewertung abgeschlossen, #498 und #499; Rückschläge im Rollout, #500; §2) und am 16.12.2026 (Zufall in den Startgewichten, Netz-Symmetrie, KataGo-Stufen A bis C, #502 bis #517; §2) und am 19.12.2026 (KataGo-Stufen D bis G, netzTopSchutz, Rückgängig und Aufgabeserien, Aufgabe nach Q, Ursache der Fehlaufgaben, Versuchsnummer im Ergebnisbranch, Bug Hunt vom 19.12.; #519 bis #550; §2 und §4) und am 23.12.2026 (Abgleich mit `main` bei `685389b4`, Merge von #569: Korrekturen aus dem Bug Hunt vom 19.12., `resignKomi` Standard 1, GTP-Adapter, CI und Lizenztest, #551 bis #569; §2 und §4) und am Abend des 23.12.2026 (Abgleich mit `main` bei `1953c7f8`, Merge von #576: Aufgabebremse und Rohfläche, #570 bis #576; Abschnitt „Übergabe“, §2 und §4). **Zweck:** zeigen, was wo steht, damit nichts doppelt geschrieben oder gepflegt wird. Diese Datei enthält **keine Regeln**
+Stand 12.11.2026, `main` dieses Repos bei `a229458` (Merge von #297; davor `0887732`, `12ec527`, `35e3581`). Ergänzt am 15. und 16.11.2026 (Diagonalprüfung, §2 und §4), am 03.12.2026 (Messungen im Umfeld von Befund 3, §2), am 06.12.2026 (K3-Abschluss) und am 11.12.2026 (Abgleich mit `main` bei `de98e8e`, Merge von #496, und mit codex bei `d465996`; §1, §2, §4) und am 14.12.2026 (Endspiel-Nachbewertung abgeschlossen, #498 und #499; Rückschläge im Rollout, #500; §2) und am 16.12.2026 (Zufall in den Startgewichten, Netz-Symmetrie, KataGo-Stufen A bis C, #502 bis #517; §2) und am 19.12.2026 (KataGo-Stufen D bis G, netzTopSchutz, Rückgängig und Aufgabeserien, Aufgabe nach Q, Ursache der Fehlaufgaben, Versuchsnummer im Ergebnisbranch, Bug Hunt vom 19.12.; #519 bis #550; §2 und §4) und am 23.12.2026 (Abgleich mit `main` bei `685389b4`, Merge von #569: Korrekturen aus dem Bug Hunt vom 19.12., `resignKomi` Standard 1, GTP-Adapter, CI und Lizenztest, #551 bis #569; §2 und §4) und am Abend des 23.12.2026 (Abgleich mit `main` bei `1953c7f8`, Merge von #576: Aufgabebremse und Rohfläche, #570 bis #576; Abschnitt „Übergabe“, §2 und §4) und in der Nacht zum 24.12.2026 (Abgleich mit `main` bei `7fa45f1f`, Merge von #578: zerschnittener Satz in `CLAUDE.md` berichtigt; Abschnitt „Übergabe“). **Zweck:** zeigen, was wo steht, damit nichts doppelt geschrieben oder gepflegt wird. Diese Datei enthält **keine Regeln**
 (die stehen in `CLAUDE.md`) und **keine Ergebnisse** (die stehen in den jeweils genannten Docs). Sie erteilt kein Go.
 
-## Übergabe: Stand am 23.12.2026, 20:50 MEZ
+## Übergabe: Stand am 23.12.2026, 21:54 MEZ
 
 Auf GitHub geprüft. Das ist eine Momentaufnahme und veraltet mit dem nächsten Merge; wie man sie nachprüft, steht am Ende des Abschnitts.
 
 | Punkt | Stand |
 |---|---|
-| `main` | `1953c7f8` (Merge von #576), Inhalt gleich dem PR-Stand `3d2f7f3b`, dessen CI vollständig grün war |
-| Offene PRs | nur **#577** mit dieser Übergabe; er wartet auf das Merge-Wort von Hazeberry |
+| `main` | `7fa45f1f` (Merge von #578). Die CI war sowohl am PR-Stand `d9f6f70f` als auch am Push-Lauf auf `main` (51434745028, 21:55 MEZ) vollständig grün |
+| Offene PRs | nur **#579** mit dieser Übergabe; er wartet auf das Merge-Wort von Hazeberry |
 | Offene Issues | keine |
 | Messläufe | keiner läuft, keiner ist freigegeben. Der letzte war der Hauptlauf zur Rohfläche (Lauf 51382050254, gültig) |
 | Spiel und Harness | `index.html`, `ab-harness.js` und `gtp-ki.js` sind seit `67744ad1` unverändert, dem Messstand der Rohflächen-Messung |
-| `Hazeberry/codex` | diesmal nicht geprüft, letzter Abgleich am 11.12.2026 (§1) |
+| `Hazeberry/codex` | weiterhin nicht geprüft, letzter Abgleich am 11.12.2026 (§1) |
 
-**Nächste Entscheidungen, alle bei Hazeberry und alle ohne Go:**
+**Nächste Entscheidungen, beide bei Hazeberry und beide ohne Go:**
 1. **Länger abwarten vor der Aufgabe (`resignStreak`)?** Die Rohflächenbremse kommt nicht, das Abwarten schnitt fast gleich gut ab. Eine Änderung bräuchte eine eigene
    Vorabfestlegung (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 2, „Folge“).
 2. **Rohfläche je Farbe bei gleichem Aufwand prüfen?** Offen geblieben ist, ob R(25) bei Weiß besser bewertet oder nur länger wartet (ebenda, „Je Farbe“).
-3. **`PEBBLE_KICK.md` ergänzen?** Die Datei endet bei Nr. 31, `docs/resign-komi-aktivierung-vorabfestlegung.md` nennt schon einen Befund Nr. 37.
+
+**Entschieden am 23.12.2026:** `PEBBLE_KICK.md` pflegt Hazeberry selbst. Die Datei endet bei Nr. 31, `docs/resign-komi-aktivierung-vorabfestlegung.md` nennt schon einen
+Befund Nr. 37; die Lücke von Nr. 32 bis 37 schließt er. Damit entfällt die früher hier geführte dritte Entscheidung.
 
 **Was man vor der Weiterarbeit wissen muss:**
 - **Der Hauptlauf zur Rohfläche ist gültig und wird nicht wiederholt** (§8 des Docs). An seinen 3 500 Partien werden auch keine weiteren Grenzen gerechnet (§3).
@@ -28,11 +30,14 @@ Auf GitHub geprüft. Das ist eine Momentaufnahme und veraltet mit dem nächsten 
   „Nachgerechnet“).
 - **Das unveränderte `ab-harness.js` setzt `resignKomi` auf 0 und übergibt der Engine kein Komi.** Wer die Aufgabe wie im heutigen Spiel messen will, braucht die Harness-Kopie aus
   `auswertung/aufgabe-rohflaeche/lauf.js` (§4 des Docs).
+- **Der erste Aufzählungspunkt in `CLAUDE.md` war von `f09d3d0` (02.11.2026) bis #578 zerschnitten:** Die Sätze zu Reproduktion und Diagnose standen mitten im Satz
+  „Ein Messlauf startet … erst nach ausdrücklichem ‚Go‘“. Seit #578 steht beides getrennt. Der Wortbestand des Punktes ist unverändert, es kam keine Regel hinzu und es
+  fiel keine weg.
 
 **Löschbare Branches** (löscht Hazeberry; Inhalt vollständig in `main`): `claude/aufgabebremse-vorab`, `claude/aufgabebremse-umsetzung`, `claude/aufgabebremse-ergebnis`,
 `ergebnisse/aufgabebremse-lauf1`, `claude/aufgabe-rohflaeche-vorab`, `claude/aufgabe-rohflaeche-umsetzung`, `claude/handoff-20261219`, `claude/handoff-20261223`,
 `claude/handoff-katago-netz`, `codex/pebble-kick-a4-review`, `claude/aufgabe-rohflaeche-ergebnis`, `ergebnisse/aufgabe-rohflaeche-probe-lauf1`,
-`ergebnisse/aufgabe-rohflaeche-haupt-lauf2`. **Erst nach dem Merge von #577:** `claude/handoff-20261223-abend`.
+`ergebnisse/aufgabe-rohflaeche-haupt-lauf2`, `claude/handoff-20261223-abend`, `claude/claude-md-satz`. **Erst nach dem Merge von #579:** `claude/handoff-20261223-nacht`.
 
 **Nachprüfen:**
 
