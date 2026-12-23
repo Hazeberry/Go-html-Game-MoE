@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # Aufgabebremse: Verhindert die Zählvorschau Fehlaufgaben? (Vorabfestlegung)
 
-**Stand: 23.12.2026, vor jeder Umsetzung und jeder Rechnung. Status: festgelegt, nicht umgesetzt, nicht gerechnet.** Go von Hazeberry am
+**Stand: 23.12.2026. Status: umgesetzt (Nachtrag 1), nicht gerechnet.** Go von Hazeberry am
 23.12.2026: „Go für die Vorabfestlegung zur Aufgabebremse“. Die drei Setzungen und vier Ergänzungen aus dem Review vom selben Tag stehen
 in §11.
 
@@ -222,3 +222,48 @@ Zwei Präzisierungen aus dem Review zu #571, ebenfalls vom 23.12.2026:
 8. Überschreitet das Abwarten im Prüfergebnis das Budget, gilt der Vergleich als kostenmäßig eingeschränkt (§7). Vorher stand hier, der Vergleich sei
    dann für die Bremse eher strenger. Das war nicht gesichert.
 9. Ohne zulässiges M sind Wirkung und Vorteil „nicht bestimmbar“ (§7). Vorher sollten immer alle drei Kriterien berichtet werden, was dann nicht geht.
+
+## Nachtrag 1: Umsetzung (23.12.2026)
+
+Go von Hazeberry am 23.12.2026: „Merge #571 und Go für die Umsetzung“. **Kein Go für die Rechnung**, sie ist nicht gestartet. Das Spiel ist
+unverändert.
+
+**Umgesetzt:** Werkzeug `auswertung/aufgabebremse/lauf.js`, manueller Workflow `.github/workflows/aufgabebremse.yml` (ein Job, nur auf `main`),
+Tests `tests/aufgabebremse.js` (23 Tests, alle Punkte aus §9).
+
+**Die Annahme aus §3 ist jetzt geprüft, nicht nur hergeleitet:** Der Test baut die Bremse wirklich in eine Kopie von `ec417085` ein. Kurze
+erzwungene Partien (zwei Seeds, vier Grenzen, 6 Simulationen, 70 Züge) enden Zug für Zug dort, wo das Werkzeug es aus dem Protokoll vorhersagt.
+Dasselbe gilt für `resignStreak` 9 gegen W(9) mit dem unveränderten Original. Das belegt den Mechanismus, nicht die 622 Partien.
+
+**Gegenproben:** Zwölf einzeln eingebaute Fehler im Werkzeug, darunter Prüfung mit dem Wert der eigenen Hälfte, gerundetes Budget, Stelle S ohne Komi,
+60 statt mehr als 60, ignorierte Kosten im Prüfergebnis und fehlender Zusatz, machen den Test jeweils rot.
+
+**Auslegungen, die das Doc nicht wörtlich festlegt:**
+1. **Protokoll nachgerechnet (Regel 3):** Das Protokoll muss genau die Aufgaben enthalten, die nach der Zugfolge fällig waren, mit der richtigen
+   Serie. Nachgerechnet wird an den Q-Werten, die die Rohdaten unabhängig vom Protokoll zu jedem Stein führen. Ein Stein mit Q ≤ −0,95 ab Zug 60
+   verlängert die Serie, jeder andere setzt sie zurück, ein Pass lässt sie stehen. Stelle S wird ebenso nachgerechnet.
+   - **Grenze:** Die Zugfolge führt Q auf zwei Stellen gerundet. Steht dort genau −0,95, bleibt offen, ob die Schwelle erreicht war; die Prüfung
+     führt dann beide Möglichkeiten mit, bis ein Eintrag sie klärt. Ein fehlender Eintrag an genau so einem Zug fällt nur auf, wenn die folgenden
+     Einträge nicht mehr dazu passen.
+   - **Zugfolge (Regel 2):** Ein Zug muss ein Punkt des Bretts oder ein Pass sein, jeder Stein trägt ein Q, und nach zwei Pässen ist Schluss.
+2. **k** läuft bis zur längsten Serie im Archiv, danach folgt ∞. Größere k wären gleich ∞.
+3. **Zusatz „Vergleich kostenmäßig eingeschränkt“** erscheint nur, wenn es einen Vergleich gibt. Fehlt ein zulässiges M, steht dort „nicht bestimmbar“.
+4. **90. Perzentil** nach §5; Median und Quartile sind zwischen den Rängen linear gemittelt.
+5. **Rohfläche statt Vorschau** (beschreibend): gleiche Auswahl und Prüfung, ohne p-Wert und ohne Urteil.
+6. **Gleichheit der Zählvorschau** mit der `index.html` des Werkzeug-Commits steht im Bericht. Eine Abweichung macht die Rechnung nicht ungültig, das
+   Ergebnis gälte dann aber für die alte Fassung.
+
+**Korrektur nach dem Review zu #572 (Hazeberry, 23.12.2026):** Die erste Fassung verglich das Protokoll nur mit sich selbst und ließ jederzeit einen
+Neustart der Serie bei 5 zu. Hazeberry hat gezeigt, dass damit falsche Protokolle durchgingen: Bei Seed 29600000 spielte W(6) mit lauter Serien 5 oder
+mit abgeschnittenem Protokoll 137 Halbzüge weiter, statt nach 2 aufzugeben. Auch ein Pass mit `idx` −2, eine Fortsetzung nach zwei Pässen und ein
+späterer Eintrag mit Q +0,9 wurden angenommen. Alle Fälle sind nachgestellt, werden jetzt abgelehnt und stehen als Regressionstests in
+`tests/aufgabebremse.js`; zehn weitere Gegenproben, je eine ausgebaute Prüfung, machen den Test rot. Die Prüfsummen des Archivs stimmten immer, es
+gibt keinen Hinweis auf solche Fehler in den Originaldaten. Auswahl, Urteil und Statistik sind unverändert.
+
+**Zweite Korrektur aus demselben Review:** Gibt es keinen legalen Zug, passt die Engine sofort und prüft die strukturelle Aufgabe nicht. Die
+Nachrechnung hielt sie dort trotzdem für fällig und hätte eine gültige Partie ablehnen können. Jetzt verlangt sie mindestens einen legalen Zug; der
+Regressionstest war vor der Korrektur rot. Ob der Fall im Archiv vorkommt, ist nicht geprüft.
+
+**Vor dem Lauf bekannt:** Für die Tests habe ich acht echte Partien ausgewertet (Seeds 29600000, 29600017, 29600587, je Hälfte die erste berechtigte
+Aufgabe und drei mit einem Pass in der Serie: 29600015, 29600043, 29600047) und dabei nur Aufbau und Gültigkeit geprüft. Außerdem weiß ich, dass keine
+der 622 Protokolldateien einen Eintrag an Stelle S enthält. Eine Auszählung der Regeln über das Archiv gab es nicht.
