@@ -12,7 +12,7 @@
    6. Die Regeln wirklich eingebaut enden genau dort, wo das Werkzeug es vorhersagt.
    7. Ein Lauf im Kleinen über `teil`: gültig, die Konsole nennt kein Ergebnis; jede Gültigkeitsregel aus §8 mit einer verfälschten Eingabe;
       ein ungültiger Bericht enthält keine Zahl zu den Regeln.
-   8. Schiedsrichter: höchstens ein zweiter Versuch, nie nach einem gültigen Urteil; hängende Sitzung endet. Workflow.
+   8. Schiedsrichter: Nur eine gescheiterte Sitzung läuft erneut, höchstens einmal; hängende Sitzung endet. Workflow.
 
    Aufruf:  node tests/aufgabe-rohflaeche.js */
 'use strict';
@@ -33,6 +33,8 @@ let nr = 0;
 const e = (mc, serie, roh, mehr = {}) => ({mc, farbe: 'W', stelle: 'Q', serie, vorschau: roh, roh, ...mehr});
 const fall = (gewinner, eintraege, mehr = {}) => ({seed: ++nr, farbe: 'W', gewinner, grund: gewinner ? null : 'GNU Go: kein Ergebnis', ende: 'regulaer', zuege: 400, nurDurchKomi: false, eintraege, ...mehr});
 const kurz = x => `${x.art}/${x.farbe}/${x.mehr}`;
+/* Sitzung von GNU Go */
+const sitz = (stand, mehr = {}) => ({stand, brettOk: true, fehler: [], ...mehr}), KAPUTT = {stand: null, brettOk: false, fehler: ['Zeitüberschreitung']};
 const viele = (n, f) => Array.from({length: n}, (_, i) => f(i));
 /* Fehlaufgabe (Weiß gibt heute auf und gewinnt): welche Regeln sie ebenfalls falsch beenden */
 const fehl = ({r = false, w11 = false, w12 = false} = {}) => fall('W', [e(100, 5, -1), ...(r ? [e(102, 6, -30)] : []), ...(w11 || w12 ? [e(110, 11, -1)] : []), ...(w12 ? [e(112, 12, -1)] : [])]);
@@ -104,6 +106,13 @@ test('Kosten: genau 30 hält ein, knapp darüber nicht; fehlende Fälle nur übe
   pruefeGleich(L.kosten([ber(10), ber(20), {...ber(61), gewinner: null}], L.R25).gegen, false, 'die ungünstige Rechnung kann allein scheitern');
   k = L.kosten([...viele(99, () => ber(20)), fall(null, [e(200, 5, -1)], {ende: 'zuglimit', zuege: 600})], L.R25);
   gleich([k.gegen, k.offen, k.reserve], [true, 1, 30 * 100 - 99 * 20 - 400], 'offen: mindestens 400, Spielraum bis zur Grenze');
+  /* Review zu #575: Offen ist ein Fall unabhängig davon, wie lange er bis Zug 600 schon lief */
+  for (const bisher of [32, 30, 20]) {
+    k = L.kosten([...viele(9, () => ber(20)), fall(null, [e(600 - bisher, 5, -1)], {ende: 'zuglimit', zuege: 600})], L.R25);
+    gleich([k.offen, k.reserve, k.gegen], [1, 300 - 180 - bisher, true], `offen nach ${bisher} Halbzügen: gemeldet, mit Spielraum`);
+    pruefeGleich(k.mittelGegen, bisher > 30 ? (180 + bisher) / 10 : 20, `${bisher}: unter der Grenze senkt er das Mittel nicht`);
+  }
+  k = L.kosten([ber(40), fall(null, [e(580, 5, -1)], {ende: 'zuglimit', zuege: 600})], L.R25); gleich([k.gegen, k.offen, k.reserve], [false, 1, null], 'Grenze schon überschritten: kein Spielraum');
 });
 
 /* ── Urteile ── */
@@ -300,7 +309,7 @@ async function klein() {
   const lade = (seed, art) => {
     const l = L.ladeLauf(stand, seed, art); if (l.fehler) return l;
     l.roh.params_hash = lang.hash;
-    if (art !== 'spiel') { l.roh.ereignisse.push({farbe: 'S', idx: -1, zug: 71}, {farbe: 'W', idx: -1, zug: 72}); l.roh.zuege = 72; l.gnu = {seed, hash: l.roh.final_board_hash, mit: seed % 2 ? 3.5 : -4.5, ohne: seed % 2 ? 11 : 3, brettOk: true, fehler: []}; }
+    if (art !== 'spiel') { l.roh.ereignisse.push({farbe: 'S', idx: -1, zug: 71}, {farbe: 'W', idx: -1, zug: 72}); l.roh.zuege = 72; l.gnu = {seed, hash: l.roh.final_board_hash, mit: sitz(seed % 2 ? 3.5 : -4.5), ohne: sitz(seed % 2 ? 11 : 3)}; }
     return l;
   };
   const daten = {haupt: {}, wdh: {}, spiel: {}}, seeds = viele(4, i => 41 + i);
@@ -347,7 +356,8 @@ test('Bericht: Vermerke zu ungünstiger Rechnung, offenen Fällen, Zusatz und wi
 test('Gültigkeit: jede Regel aus §8 mit einer verfälschten Eingabe; ein ungültiger Bericht nennt keine Zahl zu den Regeln', async () => {
   if (!vorbereitet()) return SKIP;
   const S = 44, qNach = (d, s = S) => d.haupt[s].prot.filter(x => x.stelle === 'Q'), wdhBeide = (d, f) => { f(d.haupt[41]); f(d.wdh[41]); };
-  for (const [name, muster, aendern] of [
+  /* allein: Nur diese Prüfung findet den Fall */
+  for (const [name, muster, aendern, allein] of [
     ['Commit', /Regel 1: Commit des Werkzeugs/, (d, o) => { o.commit = 'abc'; }],
     ['Prüfsumme des Messstands', /Regel 1: Dateien des Messstands/, (d, o) => { o.meta.sha256.index = '0'; for (const m of Object.values(o.teileMeta)) m.sha256.index = '0'; }],
     ['Teil fehlt', /Regel 1: Kennung des Teils kontrolle fehlt/, (d, o) => { delete o.teileMeta.kontrolle; }],
@@ -365,6 +375,7 @@ test('Gültigkeit: jede Regel aus §8 mit einer verfälschten Eingabe; ein ungü
     ['Partie unvollständig', /Regel 2: Seed 44: .*unlesbar/, d => { d.haupt[S] = {fehler: 'unlesbar: Ende'}; }],
     ['überzählige Partie', /Regel 2: unerwartete Partie roh-99\.jsonl/, (d, o) => { o.dateien.push('roh-99.jsonl'); }],
     ['doppelte Partie', /Regel 2: Seed 44: dieselbe Partie wie Seed 43/, d => { const x = klon(d.haupt[43]); x.konfig.seed = x.roh.seed = x.gnu.seed = 44; d.haupt[S] = x; }],
+    ['doppelte Partie mit einem anderen Q', /Regel 2: Seed 44: dieselbe Partie wie Seed 43/, d => { const x = klon(d.haupt[43]), z = x.roh.ereignisse.find(v => v.idx >= 0 && v.q > 0.2); x.konfig.seed = x.roh.seed = x.gnu.seed = 44; z.q = +(z.q - 0.01).toFixed(2); d.haupt[S] = x; }, true],
     ['zu viele Fälle ohne Urteil', /Regel 2: 1 Fälle ohne Urteil, höchstens 0/, d => { d.haupt[S].gnu = null; }],
     ['nicht legaler Zug', /Regel 3: Seed 44: Zug 5 ist nicht legal/, d => { const f = d.haupt[S].roh.ereignisse; f[4].idx = f[0].idx; }],
     ['ungültiger Punkt', /Regel 3: Seed 44: Zug 5: ungültiger Punkt 361/, d => { d.haupt[S].roh.ereignisse[4].idx = 361; }],
@@ -386,9 +397,15 @@ test('Gültigkeit: jede Regel aus §8 mit einer verfälschten Eingabe; ein ungü
     ['Wiederholung fehlt', /Regel 7: Seed 42: Wiederholung fehlt/, d => { delete d.wdh[42]; }],
     ['Wiederholung: andere Zugfolge', /Regel 7: Seed 42: Wiederholung weicht ab/, d => { d.wdh[42].roh.ereignisse[3].idx = 0; }],
     ['Wiederholung: anderes Protokoll', /Regel 7: Seed 42: Wiederholung weicht ab/, d => { d.wdh[42].prot[0].q -= 1e-9; }],
-    ['Wiederholung: anderes Urteil', /Regel 7: Seed 42: Urteil der Wiederholung weicht ab/, d => { d.wdh[42].gnu.mit = 9.5; }],
+    ['Wiederholung: anderes Urteil', /Regel 7: Seed 42: Urteil der Wiederholung weicht ab/, d => { d.wdh[42].gnu.mit.stand = 9.5; }],
+    ['Wiederholung: anderes Urteil mit Komi 0', /Regel 7: Seed 42: Urteil der Wiederholung weicht ab/, d => { d.wdh[42].gnu.ohne.stand = 9.5; }],
+    ['Wiederholung: Urteil trägt anderen Seed', /Regel 6: Wiederholung Seed 42: Urteil von GNU Go trägt Seed 41/, d => { d.wdh[42].gnu.seed = 41; }, true],
+    ['Wiederholung: Urteil zu anderer Endstellung', /Regel 6: Wiederholung Seed 42: Urteil von GNU Go gehört zu einer anderen Endstellung/, d => { d.wdh[42].gnu.hash = '1'.repeat(64); }],
+    ['Wiederholung: Fall nicht bewertet', /Regel 6: Wiederholung Seed 42: regulär beendeter Fall ohne Bewertung/, d => { d.wdh[42].gnu = {seed: 42, entfaellt: 'zuglimit'}; }],
+    ['Wiederholung: anderer Stand des Harness', /Regel 7: Seed 42: Wiederholung weicht ab/, d => { d.wdh[42].ab.stand = 'B 1 : W 2'; }, true],
+    ['Wiederholung: Komi 0 fehlt auf beiden Seiten', /Regel 7: Seed 41: Wiederholung ohne gültiges Urteil auf beiden Seiten/, d => wdhBeide(d, l => { l.gnu.ohne = klon(KAPUTT); }), true],
     ['Wiederholung: Urteil fehlt auf einer Seite', /Regel 7: Seed 41: Wiederholung ohne gültiges Urteil auf beiden Seiten/, d => { d.wdh[41].gnu = null; }],
-    ['Wiederholung: zwei gleiche technische Fehler', /Regel 7: Seed 41: Wiederholung ohne gültiges Urteil auf beiden Seiten/, d => wdhBeide(d, l => { l.gnu = {seed: 41, hash: l.roh.final_board_hash, mit: null, ohne: null, brettOk: false, fehler: ['Zeitüberschreitung']}; })],
+    ['Wiederholung: zwei gleiche technische Fehler', /Regel 7: Seed 41: Wiederholung ohne gültiges Urteil auf beiden Seiten/, d => wdhBeide(d, l => { l.gnu = {seed: 41, hash: l.roh.final_board_hash, mit: klon(KAPUTT), ohne: klon(KAPUTT)}; })],
     ['ohne Eingriff fehlt', /Regel 8: Seed 43: Partie ohne Eingriff fehlt/, d => { delete d.spiel[43]; }],
     ['ohne Eingriff: andere Zugfolge', /Regel 8: Seed 43: Zugfolge ohne Eingriff weicht ab/, d => { d.spiel[43].roh.ereignisse[2].idx = 0; }],
     ['ohne Eingriff: gibt später auf', /Regel 8: Seed 43: Zugfolge ohne Eingriff weicht ab/, d => { d.spiel[43].roh.zuege += 2; }],
@@ -397,10 +414,19 @@ test('Gültigkeit: jede Regel aus §8 mit einer verfälschten Eingabe; ein ungü
   ]) {
     const a = await werte(aendern), md = L.bericht(a), json = JSON.stringify(L.schlank(a));
     pruefe(!a.gueltig && a.gruende.some(g => muster.test(g)), `${name}: ${a.gruende.slice(0, 2).join(' | ') || 'gültig'}`);
+    if (allein) pruefeGleich(a.gruende.length, 1, `${name}: einziger Grund (${a.gruende.join(' | ')})`);
     pruefe(md.includes('## KEIN URTEIL') && !/falsche Enden|Halbzüge|R\(25\)|W\(1[12]\)|p = /.test(md) && !/"(urteil|beschreibend|faelle|masse)"/.test(json) && !a.daten && !a.partienListe, `${name}: keine Zahl zu den Regeln`);
   }
   const f = [fehl(), ber(10)]; gleich(L.kontrollen(f), [], 'Regel 9 besteht');
   pruefe(L.kontrollen([{...f[0], eintraege: [e(100, 4, -1), e(102, 5, -1)]}]).some(g => /Regel 9: W\(5\)/.test(g)), 'Regel 9: Aufwand von W(5)');
+});
+test('Fehlt nur der Stand mit Komi 0, bleibt der Sieger bestehen: Fall im Vergleich, kein fehlendes Urteil, nur „nur durch Komi“ bleibt offen', async () => {
+  if (!vorbereitet()) return SKIP;
+  const voll = await werte(), a = await werte(d => { d.haupt[44].gnu.ohne = {...klon(KAPUTT), ersterVersuch: klon(KAPUTT)}; }), f = x => x.daten.find(p => p.seed === 44);
+  gleich([a.gruende, a.beschreibend.ohneUrteil, a.beschreibend.ohneKomi0, a.beschreibend.sitzungenWiederholt], [[], [], [44], 1], 'gültig, vermerkt');
+  gleich([f(a).gewinner, f(a).nurDurchKomi, typeof f(voll).nurDurchKomi], [f(voll).gewinner, null, 'boolean'], 'derselbe Sieger');
+  gleich(a.u, voll.u, 'Urteil und alle Zahlen dazu unverändert'); gleich([a.beschreibend.harness.geprueft, voll.beschreibend.harness.geprueft], [3, 4], 'Gegenprobe nur mit beiden Ständen');
+  pruefe(/ohne Stand mit Komi 0: 1 \(44\)/.test(L.bericht(a)) && /Wiederholte Sitzungen von GNU Go \(ohne Kontrollpartien\): 1\./.test(L.bericht(a)), 'im Bericht');
 });
 test('Wiederholung: Fälle am Zuglimit und Partien ohne Q-Fall brauchen kein Urteil, regulär beendete Fälle auf beiden Seiten', async () => {
   if (!vorbereitet()) return SKIP;
@@ -427,15 +453,20 @@ test('Stelle S nachgerechnet: fällig nur bei Rückstand ohne und mit Komi, nur 
 });
 
 /* ── Schiedsrichter und Workflow ── */
-test('Schiedsrichter: ein zweiter Versuch nur ohne gültiges Urteil, höchstens zwei; der erste bleibt vermerkt; hängende Sitzung endet', async () => {
+test('Schiedsrichter: nur die gescheiterte Sitzung läuft ein zweites Mal, ein gültiger Stand bleibt; der erste Versuch bleibt vermerkt; hängende Sitzung endet', async () => {
   if (!vorbereitet()) return SKIP;
   const k = await klein(), dir = path.join(ordner, 'richter'); fs.mkdirSync(dir, {recursive: true});
   const l = k.daten.haupt[44]; fs.writeFileSync(L.datei(dir, 'roh', 'haupt', 44), JSON.stringify(l.roh)); fs.writeFileSync(L.datei(dir, 'prot', 'haupt', 44), JSON.stringify(l.prot));
-  const gut = {stand: 3.5, brettOk: true, fehler: []}, schlecht = {stand: null, brettOk: false, fehler: ['Prozess beendet']};
-  const lauf = async folge => { let n = 0; const erg = await L.schiedsrichter(E, 44, dir, 'haupt', 'x', k.opt.konfig, async () => folge[n++]); return {n, erg}; };
-  let r = await lauf([gut, gut, schlecht, schlecht]); gleich([r.n, r.erg.mit, r.erg.ersterVersuch, r.erg.hash], [2, 3.5, undefined, l.roh.final_board_hash], 'gültig: kein zweiter Versuch');
-  r = await lauf([schlecht, gut, gut, gut]); gleich([r.n, r.erg.mit, r.erg.fehler, r.erg.ersterVersuch.fehler], [4, 3.5, [], ['Prozess beendet']], 'zweiter Versuch gültig');
-  r = await lauf([schlecht, gut, gut, schlecht, gut, gut]); gleich([r.n, L.gueltigesUrteil(r.erg)], [4, false], 'zweimal gescheitert: kein Urteil, kein dritter Versuch');
+  const lauf = async (mit, ohne) => { const rufe = [], q = {7.5: mit.slice(), 0: ohne.slice()}; const g = await L.schiedsrichter(E, 44, dir, 'haupt', 'x', k.opt.konfig, async (p, f, komi) => { rufe.push(komi); const s = q[komi].shift(); if (s instanceof Error) throw s; return s; }); return {g, rufe}; };
+  let r = await lauf([sitz(3.5), sitz(-9.5)], [sitz(11), sitz(-2)]);
+  gleich([r.rufe, r.g.mit, r.g.ohne, r.g.hash], [[7.5, 0], sitz(3.5), sitz(11), l.roh.final_board_hash], 'beide gültig: kein zweiter Versuch');
+  /* Review zu #575: Komi 7,5 ergibt Schwarz +2,5, Komi 0 scheitert. Ein zweiter Versuch mit Komi 7,5 hätte Weiß +3,5 ergeben. */
+  r = await lauf([sitz(2.5), sitz(-3.5)], [KAPUTT, sitz(4)]);
+  gleich([r.rufe, r.g.mit, r.g.ohne.stand, r.g.ohne.ersterVersuch], [[7.5, 0, 0], sitz(2.5), 4, KAPUTT], 'nur die gescheiterte Sitzung läuft erneut, der Sieger bleibt');
+  r = await lauf([KAPUTT, sitz(3.5)], [sitz(11), sitz(-2)]); gleich([r.rufe, r.g.mit.stand, r.g.ohne], [[7.5, 7.5, 0], 3.5, sitz(11)], 'ebenso umgekehrt');
+  r = await lauf([sitz(2.5, {brettOk: false}), sitz(2.5)], [sitz(10)]); gleich([r.rufe, L.vollesUrteil(r.g)], [[7.5, 7.5, 0], true], 'falsches Brett ist kein gültiger Stand');
+  r = await lauf([KAPUTT, KAPUTT, sitz(3.5)], [sitz(11)]); gleich([r.rufe, L.gueltigesUrteil(r.g)], [[7.5, 7.5, 0], false], 'zweimal gescheitert: kein Urteil, kein dritter Versuch');
+  r = await lauf([sitz(2.5)], [new Error('abgestürzt'), new Error('abgestürzt')]); gleich([r.rufe, r.g.mit, L.gueltigesUrteil(r.g), L.vollesUrteil(r.g)], [[7.5, 0, 0], sitz(2.5), true, false], 'eine Ausnahme verwirft das vorhandene Urteil nicht');
   const haengt = path.join(ordner, 'haengt.sh'); fs.writeFileSync(haengt, '#!/bin/sh\nexec sleep 60\n', {mode: 0o755});
   const t = Date.now(), h = await A.gnuSitzung(haengt, [], 7.5, '', 300); pruefe(h.stand === null && h.fehler.length > 0 && Date.now() - t < 20000, `hängende Sitzung nach ${Date.now() - t} ms beendet: ${h.fehler[0]}`);
 });

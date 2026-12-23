@@ -29,10 +29,10 @@ test('Ganzer Weg: Partie bis zu zwei Pässen, Urteil von GNU Go, Wiederholung un
   pruefeGleich(status.join(), '0,0', 'beide Teile');
   const l = L.ladeLauf(stand, 13, 'haupt'), teileMeta = Object.fromEntries(['0', 'kontrolle'].map(t => [t, JSON.parse(fs.readFileSync(path.join(stand, `meta-${t}.json`), 'utf8'))]));
   pruefeGleich(L.endeArt(l.roh.ereignisse, 600), 'regulaer', 'Vorbedingung: zwei Pässe'); pruefe(L.istFall(l.prot), 'Vorbedingung: ein Q-Fall');
-  pruefe(L.gueltigesUrteil(l.gnu) && l.gnu.hash === l.roh.final_board_hash && l.gnu.ohne - l.gnu.mit === 7.5, `Urteil ${JSON.stringify(l.gnu)}`);
+  pruefe(L.vollesUrteil(l.gnu) && l.gnu.hash === l.roh.final_board_hash && l.gnu.ohne.stand - l.gnu.mit.stand === 7.5, `Urteil ${JSON.stringify(l.gnu)}`);
   const a = L.auswerten(E, (seed, art) => L.ladeLauf(stand, seed, art), {modus: 'haupt', plan: PLAN, konfig: KONFIG, commit: COMMIT, meta, teileMeta, dateien: fs.readdirSync(stand), indexGleich: true});
   pruefeGleich(a.gruende.join(' | '), '', 'gültig ohne Beanstandung');
-  pruefe(a.faelle === 1 && a.daten[0].gewinner === (l.gnu.mit > 0 ? 'S' : 'W'), 'Sieger nach GNU Go'); pruefe(/^## Urteil$/m.test(L.bericht(a)), 'Bericht mit Urteil');
+  pruefe(a.faelle === 1 && a.daten[0].gewinner === (l.gnu.mit.stand > 0 ? 'S' : 'W'), 'Sieger nach GNU Go'); pruefe(/^## Urteil$/m.test(L.bericht(a)), 'Bericht mit Urteil');
   /* Regel 7 mit echten Daten: ohne Urteil auf beiden Seiten nicht bestanden */
   const b = L.auswerten(E, (seed, art) => ({...L.ladeLauf(stand, seed, art), gnu: null}), {modus: 'haupt', plan: PLAN, konfig: KONFIG, commit: COMMIT, meta, teileMeta, dateien: [], indexGleich: true});
   pruefe(!b.gueltig && b.gruende.some(g => /Regel 7: .*auf beiden Seiten/.test(g)), 'ohne Urteile ungültig');

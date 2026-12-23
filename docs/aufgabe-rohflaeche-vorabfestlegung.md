@@ -401,12 +401,28 @@ zweiten Versuch mit `-versuch<N>`.
 5. **Ungültiger Lauf:** Auf dem Ergebnisbranch liegen dann nur Bericht, `ergebnis.json` und Zeiten. Die Partien bleiben 90 Tage als Artefakte des Laufs erhalten.
 6. **Rohdaten bei gültigem Lauf:** `partien.jsonl.gz` (je Partie Zugfolge mit Q, Protokoll, Hash und Urteil) und `faelle.json.gz` (je Fall alle Einträge mit
    Vorschau und Rohfläche). Die vollen Rohdumps bleiben nur als Artefakte.
+7. **Zwei Sitzungen je Urteil:** GNU Go bewertet jede Endstellung einmal mit Komi 7,5 und einmal mit Komi 0. **Den Sieger bestimmt allein die Sitzung mit Komi 7,5.**
+   Fehlt nur der Stand mit Komi 0, ist der Sieger bekannt, der Fall bleibt also im Vergleich und zählt nicht zu den 2 %. Er fehlt nur in der Gruppe „nur durch
+   Komi“, und der Bericht nennt ihn. Bei den 20 Wiederholungen müssen beide Stände auf beiden Seiten vorliegen und gleich sein.
+8. **Offene Fälle bei den Kosten:** Ein offener Fall mit höchstens 30 Halbzügen bis Zug 600 zählt in der ungünstigen Rechnung nicht mit, weil er das Mittel senkte
+   (§8). Offen ist er trotzdem: Der Bericht zählt ihn, schreibt „mindestens“ dazu und rechnet ihn in den Spielraum bis zur Kostengrenze ein.
 
-**Tests** `tests/aufgabe-rohflaeche.js` (24 Tests, rund 20 Sekunden) und `tests/aufgabe-rohflaeche-gnugo.js` (ganzer Weg mit echtem GNU Go, rund eine Minute):
+**Tests** `tests/aufgabe-rohflaeche.js` (25 Tests, rund 20 Sekunden) und `tests/aufgabe-rohflaeche-gnugo.js` (ganzer Weg mit echtem GNU Go, rund eine Minute):
 - **Alle Punkte aus §9 Schritt 1** sind abgedeckt. Die ungünstigen Rechnungen sind zusätzlich gegen alle denkbaren Ausgänge der fehlenden Fälle durchgezählt.
 - **Der Fehler aus dem Review ist nachgestellt:** Weiß liegt im Harness hinten, aber mit Komi vorn. Mit der Harness-Kopie ist der erste Eintrag die spätere
   Q-Aufgabe, mit dem unveränderten Harness eine erfundene strukturelle Aufgabe.
 - **Die Regeln wirklich eingebaut:** Kurze erzwungene Partien mit einer Rohflächenregel im Spielcode und mit längerem `resignStreak` enden genau dort, wo das Werkzeug
   es aus dem Protokoll vorhersagt.
 - **Bekannte Zahlen:** Auf den Einträgen der 622 Archivpartien ergibt das Werkzeug die Werte aus §12.
-- **Gegenproben:** 34 absichtlich eingebaute Fehler im Werkzeug, jeder macht mindestens einen Test rot.
+- **Gegenproben:** 44 absichtlich eingebaute Fehler im Werkzeug, jeder macht mindestens einen Test rot.
+
+**Korrektur nach dem Review zu #575 (Hazeberry, 23.12.2026):** Vier Lücken in der ersten Fassung, alle mit Regressionstest:
+1. **GNU Go konnte ein gültiges Urteil überschreiben.** Scheiterte eine der beiden Sitzungen, liefen beide erneut, und der zweite Stand mit Komi 7,5 ersetzte den
+   ersten. Damit hätte sich der Sieger ändern können, gegen §8. Jetzt läuft nur die gescheiterte Sitzung erneut.
+2. **Ein falscher Seed im Urteil einer Wiederholung blieb unentdeckt.** Beide Durchgänge gehen jetzt durch dieselbe Prüfung von Seed, Endstellung und nötiger
+   Bewertung (Regel 6). Dazu vergleicht Regel 7 auch Zugzahl, Aufgabe und die Stände des Harness.
+3. **Dieselbe Zugfolge mit einem anderen Q galt nicht als doppelt.** Verglichen werden jetzt nur Farbe und Punkt, Pässe eingeschlossen.
+4. **Offene Fälle bis 30 Halbzüge fehlten im Hinweis zu den Kosten** (Nr. 8 oben).
+
+Bei derselben Durchsicht aufgefallen: Fehlte nur der Stand mit Komi 0, verwarf das Werkzeug auch den gültigen Stand mit Komi 7,5 und führte den Fall ohne Urteil
+(Nr. 7 oben). An Regeln, Schwellen und Tests des Urteils hat sich nichts geändert. Gemessen war noch nichts.

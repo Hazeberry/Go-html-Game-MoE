@@ -104,8 +104,12 @@ function endeArt(ereignisse, maxZuege) {
   if (n >= 2 && ereignisse[n - 1].idx === -1 && ereignisse[n - 2].idx === -1) return 'regulaer';
   return n >= maxZuege ? 'zuglimit' : 'abgeschnitten';
 }
-const gueltigesUrteil = g => !!g && (!g.fehler || !g.fehler.length) && g.brettOk === true && Number.isFinite(g.mit) && g.mit !== 0 && Number.isFinite(g.ohne);
-/* Bewertet nur regulär beendete Q-Fälle. Ohne gültiges Urteil läuft GNU Go einmal mit identischem Aufruf erneut (§8). */
+/* Ein Urteil hat zwei Sitzungen von GNU Go: mit = Komi 7,5 (bestimmt den Sieger), ohne = Komi 0 (nur für „nur durch Komi“), je {stand, brettOk, fehler}. */
+const sitzungOk = s => !!s && Array.isArray(s.fehler) && !s.fehler.length && s.brettOk === true && Number.isFinite(s.stand);
+const gueltigesUrteil = g => !!g && sitzungOk(g.mit) && g.mit.stand !== 0;
+const vollesUrteil = g => gueltigesUrteil(g) && sitzungOk(g.ohne);
+/* Bewertet nur regulär beendete Q-Fälle. Nur eine gescheiterte Sitzung läuft einmal mit identischem Aufruf erneut; ein gültiger Stand wird nie
+   ersetzt (§8, Review zu #575). */
 async function schiedsrichter(E, seed, aus, art, gnugo, konfig = KONFIG, sitzung = A.gnuSitzung) {
   const ziel = datei(aus, 'gnu', art, seed);
   let erg;
@@ -116,12 +120,10 @@ async function schiedsrichter(E, seed, aus, art, gnugo, konfig = KONFIG, sitzung
     else {
       const folge = roh.ereignisse.map(e => ({farbe: e.farbe, idx: e.idx})), sp = A.spiele(E, folge);
       if (sp.fehler) throw new Error(sp.fehler);
-      const text = A.brettText(sp.board), hash = A.brettHash(sp.board), versuche = [];
-      for (let v = 0; v < 2 && !(versuche.length && gueltigesUrteil(versuche[v - 1])); v++) {
-        const mit = await sitzung(gnugo, folge, KOMI, text, GNU_GRENZE), ohne = await sitzung(gnugo, folge, 0, text, GNU_GRENZE);
-        versuche.push({mit: mit.stand, ohne: ohne.stand, brettOk: mit.brettOk && ohne.brettOk, fehler: [...mit.fehler, ...ohne.fehler]});
-      }
-      erg = {seed, hash, ...versuche[versuche.length - 1], ...(versuche.length > 1 ? {ersterVersuch: versuche[0]} : {})};
+      const text = A.brettText(sp.board);
+      const einmal = async komi => { try { return await sitzung(gnugo, folge, komi, text, GNU_GRENZE); } catch (e) { return {stand: null, brettOk: false, fehler: [String(e.message || e)]}; } };
+      const bewerte = async komi => { const erste = await einmal(komi); return sitzungOk(erste) ? erste : {...await einmal(komi), ersterVersuch: erste}; };
+      erg = {seed, hash: A.brettHash(sp.board), mit: await bewerte(KOMI), ohne: await bewerte(0)};
     }
   } catch (e) { erg = {seed, fehler: [String(e.message || e)]}; }
   fs.writeFileSync(ziel, JSON.stringify(erg) + '\n');
@@ -241,11 +243,15 @@ function vergleich(faelle, a, b, schlecht = (x, y) => x - y) {
   return {haupt: auszaehlen(mit), gegenA: mitOhne(1, 0, schlecht), gegenB: mitOhne(0, 1, (x, y) => y - x)};
 }
 const masse = (faelle, regel) => B.masse(faelle.filter(p => p.gewinner).map(p => ({partie: p, e: lage(p, regel)})));
-/* Kosten: Hauptrechnung und ungünstige Rechnung; ein offener Fall hat nur einen Mindestwert */
+/* Kosten: Hauptrechnung und ungünstige Rechnung. In der ungünstigen zählt ein Fall ohne Urteil nur über 30 Halbzügen, denn darunter senkte er das
+   Mittel. Offen ist er unabhängig davon: Auch nach 20 Halbzügen kann er noch lange dauern. Deshalb zählen für den Hinweis und den Spielraum alle
+   offenen Fälle (Review zu #575). */
 function kosten(faelle, regel) {
-  const m = masse(faelle, regel), zusatz = faelle.filter(p => !p.gewinner).map(p => lage(p, regel)).filter(e => e.mehr > BUDGET);
-  const n = m.berechtigte + zusatz.length, summe = m.summe + zusatz.reduce((s, e) => s + e.mehr, 0), offen = zusatz.filter(e => e.art === 'offen').length;
-  return {haupt: m.imBudget, gegen: n > 0 && summe <= BUDGET * n, mittel: m.mittel, mittelGegen: n ? summe / n : null, offen, reserve: offen ? (BUDGET * n - summe) / offen : null};
+  const m = masse(faelle, regel), ohne = faelle.filter(p => !p.gewinner).map(p => lage(p, regel)), summe = l => l.reduce((s, e) => s + e.mehr, 0);
+  const zusatz = ohne.filter(e => e.mehr > BUDGET), n = m.berechtigte + zusatz.length, s = m.summe + summe(zusatz), gegen = n > 0 && s <= BUDGET * n;
+  const offene = ohne.filter(e => e.art === 'offen'), kurz = offene.filter(e => e.mehr <= BUDGET);
+  return {haupt: m.imBudget, gegen, mittel: m.mittel, mittelGegen: n ? s / n : null, offen: offene.length,
+    reserve: offene.length && gegen ? (BUDGET * (n + kurz.length) - s - summe(kurz)) / offene.length : null};
 }
 const kriterium = (haupt, gegen) => ({haupt, gegen, erfuellt: haupt && gegen, haengt: haupt && !gegen});
 
@@ -301,7 +307,19 @@ function kontrollen(faelle) {
 /* ── Auswertung ─────────────────────────────────────────────────────────── */
 const ausfallGrenze = n => Math.floor(n / 50);   /* höchstens 2 % der Fälle ohne Urteil, abgerundet (§8) */
 const istSha = h => typeof h === 'string' && /^[0-9a-f]{64}$/.test(h);
-const zugtext = l => JSON.stringify((l.roh.ereignisse || []).map(e => [e.farbe, e.idx, e.q]));
+/* Zugfolge ohne Q: Dieselben Züge sind dieselbe Partie, auch wenn ein Q abweicht (Review zu #575). Pässe sind −1. */
+const zugtext = l => (l.roh.ereignisse || []).map(e => e.farbe + e.idx).join();
+/* Regel 6, für beide Durchgänge gleich: Seed, Hash der bewerteten Endstellung und eine nötige Bewertung */
+function pruefeZuordnung(l, seed, noetig) {
+  const g = l.gnu, aus = [];
+  if (!g) return aus;
+  if (g.seed !== seed) aus.push(`Urteil von GNU Go trägt Seed ${g.seed}`);
+  if (noetig && g.entfaellt) aus.push(`regulär beendeter Fall ohne Bewertung („${g.entfaellt}“)`);
+  if (noetig && (sitzungOk(g.mit) || sitzungOk(g.ohne)) && (!istSha(g.hash) || g.hash !== l.roh.final_board_hash))
+    aus.push(`Urteil von GNU Go gehört zu einer anderen Endstellung (${String(g.hash).slice(0, 12)} statt ${String(l.roh.final_board_hash).slice(0, 12)})`);
+  return aus;
+}
+const technisch = g => !g ? 'kein Ergebnis' : (g.fehler && g.fehler[0]) || (g.mit && g.mit.fehler && g.mit.fehler[0]) || (g.mit && g.mit.brettOk === false ? 'Brett stimmt nicht mit der Endstellung überein' : 'Stand fehlt');
 /* quelle(seed, art) liefert eine Partie wie ladeLauf. opt: {modus, commit, meta, teileMeta, dateien, konfig, plan, indexGleich, ohneSha} */
 function auswerten(E, quelle, opt) {
   const plan = opt.plan || MODI[opt.modus], konfig = opt.konfig || KONFIG, gruende = [], regel = (n, t) => { gruende.push(`Regel ${n}: ${t}`); };
@@ -322,8 +340,8 @@ function auswerten(E, quelle, opt) {
   /* Regel 2: genau die festgelegten Partien */
   const erwartet = new Set([...seeds.map(s => `roh-${s}.jsonl`), ...seeds.slice(0, plan.wdh).map(s => `roh-w-${s}.jsonl`), ...seeds.slice(0, plan.spiel).map(s => `roh-o-${s}.jsonl`)]);
   for (const d of opt.dateien || []) if (/^roh.*\.jsonl$/.test(d) && !erwartet.has(d)) regel(2, `unerwartete Partie ${d}`);
-  const faelle = [], partien = [], folgen = new Map(), limitOhneFall = [];
-  let ersteS = 0, stelleS = 0, eintraege = 0, harnessGleich = 0, harnessGeprueft = 0;
+  const faelle = [], partien = [], folgen = new Map(), limitOhneFall = [], ohneKomi0 = [];
+  let sitzungenWiederholt = 0, ersteS = 0, stelleS = 0, eintraege = 0, harnessGleich = 0, harnessGeprueft = 0;
   if (E) for (const [i, seed] of seeds.entries()) {
     const l = quelle(seed, 'haupt'), wer = `Seed ${seed}`;
     if (!l || l.fehler) { regel(2, `${wer}: Partie fehlt oder ist unvollständig (${l ? l.fehler : 'keine Daten'})`); continue; }
@@ -336,18 +354,16 @@ function auswerten(E, quelle, opt) {
     eintraege += p.eintraege.length; stelleS += p.eintraege.filter(x => x.stelle === 'S').length;
     if (!fall && l.prot && l.prot.length) ersteS++;
     if (!fall && p.ende === 'zuglimit') limitOhneFall.push(seed);
-    const g = l.gnu;
+    const g = l.gnu, noetig = fall && p.ende === 'regulaer';
+    for (const x of pruefeZuordnung(l, seed, noetig)) regel(6, `${wer}: ${x}`);
     if (fall) {
-      let grund = p.ende === 'zuglimit' ? 'Zuglimit' : null;
-      if (g && g.seed !== seed) regel(6, `${wer}: Urteil von GNU Go trägt Seed ${g.seed}`);
-      if (p.ende === 'regulaer') {
-        if (g && g.entfaellt) regel(6, `${wer}: regulär beendeter Fall ohne Bewertung („${g.entfaellt}“)`);
-        if (!gueltigesUrteil(g)) grund = 'GNU Go: ' + (!g ? 'kein Ergebnis' : g.fehler && g.fehler.length ? g.fehler[0] : !g.brettOk ? 'Brett stimmt nicht mit der Endstellung überein' : 'Stand fehlt');
-        else if (!istSha(g.hash) || g.hash !== l.roh.final_board_hash) regel(6, `${wer}: Urteil von GNU Go gehört zu einer anderen Endstellung (${String(g.hash).slice(0, 12)} statt ${String(l.roh.final_board_hash).slice(0, 12)})`);
-      }
-      const farbe = l.prot[0].farbe === 1 ? 'S' : 'W', gewinner = grund ? null : g.mit > 0 ? 'S' : 'W', ohneKomi = grund ? null : g.ohne > 0 ? 'S' : g.ohne < 0 ? 'W' : null;
-      faelle.push({seed, farbe, gewinner, grund, ende: p.ende, zuege: l.roh.zuege, nurDurchKomi: !!gewinner && farbe === gewinner && ohneKomi !== farbe, eintraege: p.eintraege});
-      if (gewinner) { const h = A.standAus(l.ab.stand), h0 = A.standAus(l.ab.standKomi0); harnessGeprueft++; if (h !== null && h0 !== null && Math.sign(h) === Math.sign(g.mit) && Math.sign(h0) === Math.sign(g.ohne)) harnessGleich++; }
+      /* Den Sieger bestimmt allein die Sitzung mit Komi 7,5. Fehlt nur die mit Komi 0, bleibt der Fall im Vergleich; offen ist dann „nur durch Komi“. */
+      const grund = p.ende === 'zuglimit' ? 'Zuglimit' : gueltigesUrteil(g) ? null : 'GNU Go: ' + technisch(g);
+      const farbe = l.prot[0].farbe === 1 ? 'S' : 'W', gewinner = grund ? null : g.mit.stand > 0 ? 'S' : 'W', komi0 = !grund && sitzungOk(g.ohne) ? g.ohne.stand : null;
+      faelle.push({seed, farbe, gewinner, grund, ende: p.ende, zuege: l.roh.zuege, nurDurchKomi: gewinner && komi0 === null ? null : farbe === gewinner && !(farbe === 'S' ? komi0 > 0 : komi0 < 0), eintraege: p.eintraege});
+      if (gewinner && komi0 === null) ohneKomi0.push(seed);
+      if (noetig && g) for (const s of [g.mit, g.ohne]) if (s && s.ersterVersuch) sitzungenWiederholt++;
+      if (komi0 !== null) { const h = A.standAus(l.ab.stand), h0 = A.standAus(l.ab.standKomi0); harnessGeprueft++; if (h !== null && h0 !== null && Math.sign(h) === Math.sign(g.mit.stand) && Math.sign(h0) === Math.sign(komi0)) harnessGleich++; }
     }
     partien.push({seed, hash: l.roh.final_board_hash, stand: l.ab.stand, standKomi0: l.ab.standKomi0, zuege: (l.roh.ereignisse || []).map(e => [e.idx, e.q === undefined ? null : e.q]), prot: l.prot, gnu: g});
     /* Regel 7: zweiter Durchgang. Ein Urteil braucht nur der regulär beendete Fall, dort aber auf beiden Seiten. */
@@ -356,10 +372,12 @@ function auswerten(E, quelle, opt) {
       if (!w || w.fehler) regel(7, `${wer}: Wiederholung fehlt (${w ? w.fehler : 'keine Daten'})`);
       else {
         for (const x of pruefeKonfig(w, seed, opt.commit, konfig)) regel(1, `Wiederholung ${wer}: ${x}`);
-        if (JSON.stringify(l.roh.ereignisse) !== JSON.stringify(w.roh.ereignisse) || JSON.stringify(l.prot) !== JSON.stringify(w.prot) || l.roh.final_board_hash !== w.roh.final_board_hash) regel(7, `${wer}: Wiederholung weicht ab`);
-        if (fall && p.ende === 'regulaer') {
-          if (!gueltigesUrteil(g) || !gueltigesUrteil(w.gnu)) regel(7, `${wer}: Wiederholung ohne gültiges Urteil auf beiden Seiten`);
-          else if (g.mit !== w.gnu.mit || g.ohne !== w.gnu.ohne || g.hash !== w.gnu.hash) regel(7, `${wer}: Urteil der Wiederholung weicht ab`);
+        for (const x of pruefeZuordnung(w, seed, noetig)) regel(6, `Wiederholung ${wer}: ${x}`);
+        const alles = x => JSON.stringify([x.roh.ereignisse, x.roh.zuege, x.roh.aufgabe || null, x.roh.final_board_hash, x.prot, x.ab.stand, x.ab.standKomi0]);
+        if (alles(l) !== alles(w)) regel(7, `${wer}: Wiederholung weicht ab`);
+        if (noetig) {
+          if (!vollesUrteil(g) || !vollesUrteil(w.gnu)) regel(7, `${wer}: Wiederholung ohne gültiges Urteil auf beiden Seiten`);
+          else if (g.mit.stand !== w.gnu.mit.stand || g.ohne.stand !== w.gnu.ohne.stand || g.hash !== w.gnu.hash) regel(7, `${wer}: Urteil der Wiederholung weicht ab`);
         }
       }
     }
@@ -386,7 +404,7 @@ function auswerten(E, quelle, opt) {
   if (opt.modus === 'probe') return {...kopf, partienListe: partien};
   const jeGrund = {'Zuglimit': 0, 'fehlendes Urteil': 0}; for (const p of ohneUrteil) jeGrund[p.grund === 'Zuglimit' ? 'Zuglimit' : 'fehlendes Urteil']++;
   return {...kopf, u: urteil(faelle), daten: faelle, partienListe: partien,
-    beschreibend: beschreibe(faelle, plan.n, {ohneUrteil: ohneUrteil.map(p => ({seed: p.seed, grund: p.grund})), jeGrund, grenze, limitOhneFall, ersteS, stelleS, eintraege, harness: {gleich: harnessGleich, geprueft: harnessGeprueft}})};
+    beschreibend: beschreibe(faelle, plan.n, {ohneUrteil: ohneUrteil.map(p => ({seed: p.seed, grund: p.grund})), jeGrund, grenze, limitOhneFall, ohneKomi0, sitzungenWiederholt, ersteS, stelleS, eintraege, harness: {gleich: harnessGleich, geprueft: harnessGeprueft}})};
 }
 
 /* ── Bericht ────────────────────────────────────────────────────────────── */
@@ -425,10 +443,11 @@ function bericht(a) {
     `| 2. Wirkung: mindestens ein Drittel weniger als heute | ${jn(k.wirkung)} | ${paar(u.wirkung.haupt, 'heute')} | ${paar(u.wirkung.gegenA, 'heute')} |`,
     `| 3. Stufe 1: besser als W(11) | ${jn(k.stufe1)} | ${paar(u.stufe1.haupt, 'W(11)')} | ${paar(u.stufe1.gegenA, 'W(11)')} |`,
     `| 4. Stufe 2: besser als W(12) | ${jn(k.stufe2)} | ${paar(u.stufe2.haupt, 'W(12)')} | ${u.gewertet ? paar(u.stufe2.gegenA, 'W(12)') : '–'} |`, '');
-  if (u.kosten.offen) L.push(`${u.kosten.offen} Fälle sind bei R(25) am Zuglimit offen, ihr Aufwand ist ein Mindestwert. ` + (u.kosten.reserve >= 0 ? `Jeder dürfte im Mittel noch ${z(u.kosten.reserve, 1)} Halbzüge dauern, bevor die Kostengrenze fällt.` : 'Die Kostengrenze ist damit schon überschritten.'), '');
+  if (u.kosten.offen) L.push(`${u.kosten.offen} Fälle sind bei R(25) am Zuglimit offen, ihr Aufwand ist ein Mindestwert. ` + (u.kosten.reserve !== null ? `Jeder dürfte im Mittel noch ${z(u.kosten.reserve, 1)} Halbzüge dauern, bevor die Kostengrenze fällt.` : 'Die Kostengrenze ist damit schon überschritten.'), '');
   if (!u.gewertet) L.push('Stufe 2 ist nicht gewertet, weil die Kriterien 1 bis 3 nicht alle erfüllt sind.', '');
   L.push('Ein nicht erfülltes Kriterium heißt nicht „wirkungslos“.', '', '## Fälle ohne Urteil', '',
     `${b.ohneUrteil.length} von ${a.faelle} Fällen (höchstens ${b.grenze}): fehlendes Urteil ${b.jeGrund['fehlendes Urteil']}, Zuglimit ${b.jeGrund.Zuglimit}.` + (b.ohneUrteil.length ? ' ' + b.ohneUrteil.map(x => `${x.seed}: ${x.grund}`).join(' · ') : ''),
+    `Fälle mit Sieger, aber ohne Stand mit Komi 0: ${b.ohneKomi0.length}${b.ohneKomi0.length ? ' (' + b.ohneKomi0.join(', ') + '); sie fehlen nur bei „nur durch Komi“' : ''}. Wiederholte Sitzungen von GNU Go (ohne Kontrollpartien): ${b.sitzungenWiederholt}.`,
     `Am Zuglimit offen je Regel: ${Object.entries(b.offen).map(([n, x]) => `${n} ${x}`).join(', ')}.`, `Partien am Zuglimit ohne Q-Aufgabe: ${b.limitOhneFall.length}${b.limitOhneFall.length ? ' (' + b.limitOhneFall.join(', ') + ')' : ''}.`, '',
     '## Beschreibend, ohne Einfluss auf das Urteil', '', '| Regel | falsche Enden | Aufwand im Mittel | 90. Perzentil | mehr als ' + LANG + ' Halbzüge | nur sie falsch | nur R(25) falsch |', '|---|---:|---:|---:|---:|---:|---:|',
     ...b.neben.map(m => zeile(m.name, m) + ` ${m.nurSie} | ${m.nurR25} |`), '',
@@ -444,7 +463,7 @@ function bericht(a) {
 function schlank(a) { const {daten, partienListe, u, ...rest} = a; return u ? {...rest, urteil: u} : rest; }
 
 module.exports = {STAND, SHA_INDEX, SHA_HARNESS, PARAMS_HASH, KONFIG, MODI, KOMI, HARNESS_ANKER, HEUTE, R25, W11, W12, NEBEN, FOLGEN, harnessKopie, vorbereiten, parameter, kennung, seedsVon, partie, teil, istFall, endeArt,
-                  gueltigesUrteil, schiedsrichter, ladeEngine, ladeLauf, datei, pruefeKonfig, pruefePartie, lage, vergleich, masse, kosten, urteil, beschreibe, kontrollen, ausfallGrenze, auswerten, bericht, schlank};
+                  sitzungOk, gueltigesUrteil, vollesUrteil, schiedsrichter, ladeEngine, ladeLauf, datei, pruefeKonfig, pruefePartie, lage, vergleich, masse, kosten, urteil, beschreibe, kontrollen, ausfallGrenze, auswerten, bericht, schlank};
 
 if (require.main === module) {
   const [cmd, ...rest] = process.argv.slice(2), o = {};
