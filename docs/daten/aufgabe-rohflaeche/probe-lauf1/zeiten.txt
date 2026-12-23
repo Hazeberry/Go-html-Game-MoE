@@ -1,0 +1,2 @@
+Teil 0: 576 s für 20 Partien (Spielen 575 s, GNU Go 1 s), 0 fehlgeschlagen
+Teil kontrolle: 362 s für 15 Partien (Spielen 361 s, GNU Go 1 s), 0 fehlgeschlagen

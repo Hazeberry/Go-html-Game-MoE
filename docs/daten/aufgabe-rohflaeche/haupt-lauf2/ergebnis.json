@@ -1,0 +1,317 @@
+{
+ "modus": "haupt",
+ "gueltig": true,
+ "gruende": [],
+ "commit": "9dd66cce73c0de11b0ad49467dc54840ed8a1df8",
+ "stand": "67744ad14cb65f7bc2a3b97e934103af16e5d23b",
+ "meta": {
+  "commit": "9dd66cce73c0de11b0ad49467dc54840ed8a1df8",
+  "stand": "67744ad14cb65f7bc2a3b97e934103af16e5d23b",
+  "versuch": "1",
+  "sha256": {
+   "index": "b3bcf66975342707a03d8810861ff4a04102c9ce75937d8bbd92d88e8d3ef04e",
+   "harness": "a595c6aec85e0ccb2650692e9d78e78fdcddd5a01b1be37cbd40f62906eacb1f",
+   "haken": "63939c3ed92b2328b654fd5d4903fc1828adf30fa0d0f20738c700eb4c64708b",
+   "harnessKopie": "632eccd9c1ff00ffee7d584818a9659f09817889c2741a90eb7a351e3f14b501"
+  }
+ },
+ "indexGleich": true,
+ "params_hash": "cffe22456b9f7e8e1e26f4144315a1f2ebfe6f9d9e4bf5da94bcfb34d4c77162",
+ "versuche": [],
+ "geplant": 3500,
+ "partien": 3500,
+ "faelle": 2137,
+ "beschreibend": {
+  "neben": [
+   {
+    "name": "B(35)",
+    "n": 2137,
+    "falsch": 147,
+    "berechtigte": 1886,
+    "summe": 61555,
+    "mittel": 32.63785790031813,
+    "imBudget": false,
+    "median": 3,
+    "q1": 0,
+    "q3": 61,
+    "p90": 103,
+    "lang": 476,
+    "ausgespielt": 661,
+    "falschGegner": 0,
+    "nurSie": 34,
+    "nurR25": 40
+   },
+   {
+    "name": "B(0)",
+    "n": 2137,
+    "falsch": 191,
+    "berechtigte": 1886,
+    "summe": 2825,
+    "mittel": 1.497879109225875,
+    "imBudget": true,
+    "median": 0,
+    "q1": 0,
+    "q3": 0,
+    "p90": 0,
+    "lang": 16,
+    "ausgespielt": 69,
+    "falschGegner": 0,
+    "nurSie": 56,
+    "nurR25": 18
+   },
+   {
+    "name": "R(27)",
+    "n": 2137,
+    "falsch": 140,
+    "berechtigte": 1886,
+    "summe": 55911,
+    "mittel": 29.64528101802757,
+    "imBudget": true,
+    "median": 10,
+    "q1": 0,
+    "q3": 46,
+    "p90": 89,
+    "lang": 337,
+    "ausgespielt": 346,
+    "falschGegner": 0,
+    "nurSie": 0,
+    "nurR25": 13
+   }
+  ],
+  "gruppen": [
+   {
+    "name": "Schwarz gibt heute auf",
+    "n": 786,
+    "falsch": {
+     "W(5)": 61,
+     "R(25)": 52,
+     "W(11)": 36,
+     "W(12)": 34,
+     "B(35)": 38,
+     "B(0)": 48,
+     "R(27)": 46
+    }
+   },
+   {
+    "name": "Weiß gibt heute auf",
+    "n": 1351,
+    "falsch": {
+     "W(5)": 190,
+     "R(25)": 101,
+     "W(11)": 127,
+     "W(12)": 114,
+     "B(35)": 109,
+     "B(0)": 143,
+     "R(27)": 94
+    }
+   },
+   {
+    "name": "nur durch Komi gewonnen",
+    "n": 74,
+    "falsch": {
+     "W(5)": 74,
+     "R(25)": 36,
+     "W(11)": 48,
+     "W(12)": 46,
+     "B(35)": 45,
+     "B(0)": 52,
+     "R(27)": 34
+    }
+   }
+  ],
+  "falschGegner": {
+   "W(5)": 0,
+   "R(25)": 0,
+   "W(11)": 0,
+   "W(12)": 0,
+   "B(35)": 0,
+   "B(0)": 0,
+   "R(27)": 0
+  },
+  "offen": {
+   "W(5)": 0,
+   "R(25)": 0,
+   "W(11)": 0,
+   "W(12)": 0,
+   "B(35)": 0,
+   "B(0)": 0,
+   "R(27)": 0
+  },
+  "faelleJe1000": 610.5714285714286,
+  "heuteFalsch": {
+   "k": 251,
+   "n": 2137,
+   "anteil": 0.11745437529246608,
+   "unten": 0.10410151244432814,
+   "oben": 0.13186608456810328
+  },
+  "ohneUrteil": [],
+  "jeGrund": {
+   "Zuglimit": 0,
+   "fehlendes Urteil": 0
+  },
+  "grenze": 42,
+  "limitOhneFall": [],
+  "ohneKomi0": [],
+  "sitzungenWiederholt": 0,
+  "ersteS": 0,
+  "stelleS": 0,
+  "eintraege": 69323,
+  "harness": {
+   "gleich": 2111,
+   "geprueft": 2137
+  }
+ },
+ "urteil": {
+  "text": "Kein belegter Vorteil gegenüber Abwarten",
+  "zusaetze": [],
+  "folge": "Keine Rohflächenbremse. Ob resignStreak geändert wird, wäre eine eigene Frage.",
+  "kriterien": {
+   "kosten": {
+    "haupt": true,
+    "gegen": true,
+    "erfuellt": true,
+    "haengt": false
+   },
+   "wirkung": {
+    "haupt": true,
+    "gegen": true,
+    "erfuellt": true,
+    "haengt": false
+   },
+   "stufe1": {
+    "haupt": false,
+    "gegen": false,
+    "erfuellt": false,
+    "haengt": false
+   },
+   "stufe2": null
+  },
+  "gewertet": false,
+  "masse": {
+   "heute": {
+    "n": 2137,
+    "falsch": 251,
+    "berechtigte": 1886,
+    "summe": 0,
+    "mittel": 0,
+    "imBudget": true,
+    "median": 0,
+    "q1": 0,
+    "q3": 0,
+    "p90": 0,
+    "lang": 0,
+    "ausgespielt": 0,
+    "falschGegner": 0
+   },
+   "R25": {
+    "n": 2137,
+    "falsch": 153,
+    "berechtigte": 1886,
+    "summe": 49444,
+    "mittel": 26.216330858960763,
+    "imBudget": true,
+    "median": 6,
+    "q1": 0,
+    "q3": 38,
+    "p90": 82,
+    "lang": 293,
+    "ausgespielt": 295,
+    "falschGegner": 0
+   },
+   "W11": {
+    "n": 2137,
+    "falsch": 163,
+    "berechtigte": 1886,
+    "summe": 50259,
+    "mittel": 26.64846235418876,
+    "imBudget": true,
+    "median": 12,
+    "q1": 12,
+    "q3": 26,
+    "p90": 68,
+    "lang": 215,
+    "ausgespielt": 340,
+    "falschGegner": 0
+   },
+   "W12": {
+    "n": 2137,
+    "falsch": 148,
+    "berechtigte": 1886,
+    "summe": 56798,
+    "mittel": 30.11558854718982,
+    "imBudget": false,
+    "median": 14,
+    "q1": 14,
+    "q3": 32,
+    "p90": 76,
+    "lang": 246,
+    "ausgespielt": 399,
+    "falschGegner": 0
+   }
+  },
+  "kosten": {
+   "haupt": true,
+   "gegen": true,
+   "mittel": 26.216330858960763,
+   "mittelGegen": 26.216330858960763,
+   "offen": 0,
+   "reserve": null
+  },
+  "wirkung": {
+   "haupt": {
+    "a": 153,
+    "b": 251,
+    "nurA": 0,
+    "nurB": 98,
+    "p": 6.310887241768107e-30
+   },
+   "gegenA": {
+    "a": 153,
+    "b": 251,
+    "nurA": 0,
+    "nurB": 98,
+    "p": 6.310887241768107e-30
+   },
+   "gegenB": {
+    "a": 153,
+    "b": 251,
+    "nurA": 0,
+    "nurB": 98,
+    "p": 6.310887241768107e-30
+   }
+  },
+  "stufe1": {
+   "haupt": {
+    "a": 153,
+    "b": 163,
+    "nurA": 35,
+    "nurB": 45,
+    "p": 0.3143065798639416
+   },
+   "gegenA": {
+    "a": 153,
+    "b": 163,
+    "nurA": 35,
+    "nurB": 45,
+    "p": 0.3143065798639416
+   },
+   "gegenB": {
+    "a": 153,
+    "b": 163,
+    "nurA": 35,
+    "nurB": 45,
+    "p": 0.3143065798639416
+   }
+  },
+  "stufe2": {
+   "haupt": {
+    "a": 153,
+    "b": 148,
+    "nurA": 46,
+    "nurB": 41,
+    "p": null
+   }
+  }
+ }
+}

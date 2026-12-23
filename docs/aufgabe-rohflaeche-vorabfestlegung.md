@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # Rohfläche als Aufgabebremse: Messung an neuen Partien (Vorabfestlegung)
 
-**Stand: 23.12.2026. Status: umgesetzt (Nachtrag 1), nichts gemessen.** Grundlage sind die Vorgaben und das Review von Hazeberry vom 23.12.2026 (§11).
+**Stand: 23.12.2026. Status: umgesetzt (Nachtrag 1), gemessen und gültig (Nachtrag 2): kein belegter Vorteil gegenüber Abwarten.** Grundlage sind die Vorgaben und das Review von Hazeberry vom 23.12.2026 (§11).
 
 Dieses Doc enthält Vorgaben für Werkzeug, Workflow und Auswertung; Hazeberry liest es vor dem Merge. Der Merge ist **kein** Go für die Umsetzung und
 keines für einen Lauf (§9). **Das Spiel bleibt unverändert.** Ergebnisse kommen als Nachtrag darunter; §1 bis §10 werden danach nicht mehr geändert.
@@ -426,3 +426,111 @@ zweiten Versuch mit `-versuch<N>`.
 
 Bei derselben Durchsicht aufgefallen: Fehlte nur der Stand mit Komi 0, verwarf das Werkzeug auch den gültigen Stand mit Komi 7,5 und führte den Fall ohne Urteil
 (Nr. 7 oben). An Regeln, Schwellen und Tests des Urteils hat sich nichts geändert. Gemessen war noch nichts.
+
+## Nachtrag 2: Ergebnis von Probe und Hauptlauf (23.12.2026)
+
+**Urteil nach §6: „Kein belegter Vorteil gegenüber Abwarten“.** Damit kommt keine Rohflächenbremse. R(25) verhindert deutlich falsche Enden, längeres Abwarten
+aber fast genauso viele.
+
+### Läufe
+
+Beide Läufe liefen auf `main` `9dd66cce` (Merge von #575), im ersten Versuch und ohne wiederholten Job.
+
+| | Go von Hazeberry | Lauf | Zeit (MEZ) | Ergebnis |
+|---|---|---|---|---|
+| Probe | „Merge #574 und #575 und Go für die Probe“ | [51379400429](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/51379400429) | 17:16 bis 17:27 | gültig |
+| Hauptlauf | „Go für den Hauptlauf“ | [51382050254](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/51382050254) | 17:29 bis 19:15 | gültig |
+
+- **Probe:** 20 Partien, 12 Fälle, 5 Wiederholungen und 10 Partien ohne Eingriff bestanden. Keine Regel wurde ausgewertet, der Umfang blieb unverändert.
+- **Hauptlauf:** 3 500 Partien, 2 137 Fälle (61,1 %), 69 323 fällige Aufgaben. Die längste Partie hatte 531 Züge, keine erreichte das Zuglimit. Kein Urteil von GNU Go
+  fehlt, und keine Sitzung musste wiederholt werden (Kontrollpartien nicht mitgezählt). Hauptrechnung und ungünstige Rechnung sind deshalb gleich.
+- **Kontrollen:** Alle Prüfungen aus §8 sind bestanden, darunter 20 Wiederholungen und 40 Partien ohne Eingriff. An Stelle S gab es keinen Eintrag.
+- **Zwischenstände:** Bis zum Bericht wurden nur Status und Zahl der Jobs angesehen, keine Ergebnisse.
+
+### Ergebnis
+
+| | falsche Enden | Aufwand im Mittel | 90. Perzentil | mehr als 60 Halbzüge |
+|---|---:|---:|---:|---:|
+| heute, W(5) | 251 von 2 137 (11,7 %) | 0,00 | 0 | 0 von 1 886 |
+| **R(25)** | **153** | **26,22** | **82** | **293 (15,5 %)** |
+| W(11) | 163 | 26,65 | 68 | 215 (11,4 %) |
+| W(12) | 148 | 30,12 | 76 | 246 (13,0 %) |
+
+- **Aufwandsdifferenz:** R(25) minus W(11) −0,43 Halbzüge, R(25) minus W(12) −3,90. Der ähnliche Aufwand gegenüber W(11) ist damit auch auf dem neuen Stand gegeben.
+- **Lange Partien:** R(25) erzeugt mehr als W(11) und mehr als W(12).
+
+| Kriterium | Ergebnis | Zahlen |
+|---|---|---|
+| 1. Kosten | erfüllt | 26,22 Halbzüge im Mittel, höchstens 30 erlaubt |
+| 2. Wirkung | erfüllt | 153 statt 251 falsche Enden, 39,0 % weniger; nur R(25) falsch 0, nur heute falsch 98; p = 6,3 · 10⁻³⁰ |
+| 3. Stufe 1 gegen W(11) | **nicht erfüllt** | nur R(25) falsch 35, nur W(11) falsch 45; p = 0,3143 |
+| 4. Stufe 2 gegen W(12) | nicht gewertet | nur R(25) falsch 46, nur W(12) falsch 41 |
+
+### Einordnung
+
+- **Der Vorsprung aus dem Archiv hat sich nicht bestätigt.** Von den Fällen, in denen sich R(25) und W(11) unterscheiden, gingen dort 26 von 38 zugunsten der Rohfläche aus
+  (68 %), jetzt 45 von 80 (56 %, 95-%-Intervall 45 bis 67 %). Ein Vorteil wie im Archiv wäre mit rund 99 % Wahrscheinlichkeit erkannt worden (§7). Das passt zur
+  Auslese, vor der §1 warnt.
+- **Kein Nachweis heißt nicht „kein Unterschied“.** R(25) hat 0,47 falsche Enden je 100 Fälle weniger als W(11), 95-%-Intervall etwa −1,3 bis +0,4 (Näherung,
+  nachträglich gerechnet). Ein kleiner Vorteil bleibt möglich, ein kleiner Nachteil auch.
+- **Abwarten wirkt ebenfalls:** W(11) hat 35,1 % weniger falsche Enden als heute, W(12) 41,0 %. Für diese Vergleiche war kein Test vorgesehen, deshalb steht hier kein p-Wert.
+  W(12) läge mit 30,12 Halbzügen knapp über der Kostengrenze, die hier nur für R(25) galt.
+
+### Beschreibend, ohne Einfluss auf das Urteil
+
+| Regel | falsche Enden | Aufwand im Mittel | 90. Perzentil | mehr als 60 Halbzüge | nur sie falsch | nur R(25) falsch |
+|---|---:|---:|---:|---:|---:|---:|
+| B(35) | 147 | 32,64 | 103 | 476 (25,2 %) | 34 | 40 |
+| B(0) | 191 | 1,50 | 0 | 16 (0,8 %) | 56 | 18 |
+| R(27) | 140 | 29,65 | 89 | 337 (17,9 %) | 0 | 13 |
+
+- **B(35)** läge auf dem neuen Stand über der Kostengrenze. **B(0)** bleibt fast kostenlos und verhindert 23,9 % der falschen Enden (im Archiv 22,0 %).
+- **Aufgabe des Gegners:** Bei keiner Regel entstand ein falsches Ende erst dadurch, dass später der Gegner zu Unrecht aufgab.
+- **Nur durch Komi gewonnen** (74 Fälle, heute alle falsch): R(25) 36, W(11) 48, W(12) 46.
+- **Zählung des Harness und GNU Go** nennen in 2 111 von 2 137 Fällen mit und ohne Komi denselben Sieger. Entschieden hat allein GNU Go.
+
+**Je Farbe des heute Aufgebenden gehen die Regeln auseinander:**
+
+| | Fälle | heute | R(25) | W(11) | nur R(25) falsch | nur W(11) falsch | Aufwand R(25) | Aufwand W(11) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Schwarz gibt auf | 786 | 61 | 52 | 36 | 20 | 4 | 12,0 | 28,8 |
+| Weiß gibt auf | 1 351 | 190 | 101 | 127 | 15 | 41 | 35,1 | 25,3 |
+
+- **Beobachtung:** R(25) ist bei Schwarz schlechter als W(11) und bei Weiß besser. Die falschen Enden je Farbe waren als Beschreibung vorgesehen; Paarzahlen und Aufwand je Farbe
+  sind nachträglich gezählt. Im Archiv war bei Schwarz nichts davon zu sehen (4 gegen 5), bei Weiß die gleiche Richtung (8 gegen 21).
+- **Mögliche Erklärung, nicht geprüft:** das Komi. Schwarz erreicht −25 schon bei 17,5 Punkten Rückstand auf dem Brett, Weiß erst bei 32,5. Die Regel bremst Schwarz also
+  schwächer, und dazu passt der kleinere Aufwand.
+- **Keine Folge:** Das Urteil bleibt. Grenzen je Farbe wären eine neue Hypothese aus diesen Daten und bräuchten eine eigene Festlegung und neue Partien.
+
+### Folge
+
+- **Am Spiel ändert sich nichts.** Dieser Weg endet ohne Schalter; der Hauptlauf war gültig und wird nicht wiederholt (§8).
+- **Offen, ohne Go:** ob die KI länger abwarten soll (`resignStreak`). Nach §6 ist das eine eigene Frage mit eigener Festlegung.
+- Es gelten die Grenzen aus §10.
+
+### Nachgerechnet
+
+Ein getrenntes Skript ohne das Werkzeug hat die 2 137 Fälle aus `partien.jsonl.gz` nachgespielt. Rohfläche, falsche Enden, Aufwand, Perzentile, lange Partien, alle Paarzahlen und
+beide p-Werte stimmen mit dem Bericht überein.
+- **Nicht unabhängig geprüft:** die Zählvorschau hinter B(35) und B(0), sie kam aus `faelle.json.gz`, und die Urteile von GNU Go im Hauptlauf. Bei der Probe habe ich alle 24
+  Stände von GNU Go neu gerechnet, alle gleich.
+- **Vorsicht beim Nachrechnen:** Die Zugfolge führt Q auf zwei Stellen gerundet, wie schon in der Aufgabebremse (dortiger Nachtrag 1). Bei genau −0,95 ist offen, ob die Schwelle erreicht war.
+  Mein Skript zählte solche Züge zuerst immer mit und kam so auf 176 statt 163 falsche Enden bei W(11), mit p = 0,018. Maßgeblich ist die Serie, die die Engine selbst ins Protokoll
+  schreibt; mit den gerundeten Werten ist sie in allen Fällen vereinbar.
+
+### Rohdaten
+
+Unverändert von den Ergebnisbranches `ergebnisse/aufgabe-rohflaeche-probe-lauf1` (`3ef0fec7`) und `ergebnisse/aufgabe-rohflaeche-haupt-lauf2` (`38f3690c`), unter
+[`docs/daten/aufgabe-rohflaeche/`](daten/aufgabe-rohflaeche/):
+
+| Datei | SHA-256 |
+|---|---|
+| `probe-lauf1/bericht.md` | `84caee6efb32b0cf63d2373c057fbc9fa77ace51dcdc2b92a7cfeb138a110406` |
+| `probe-lauf1/ergebnis.json` | `e3ce0a9cb53d33d288285f1d1cfb5faf0ed317ebdb6675a6a205787c0f5cae73` |
+| `probe-lauf1/partien.jsonl.gz` | `cee1969d4a4f3ea5769b1a1dd9579148b43a04037daaf13cebe79282a70064a0` |
+| `probe-lauf1/zeiten.txt` | `72f4881bf3d9ebdf8d35e171afc96a42630af8564352dec853df26f3801dc194` |
+| `haupt-lauf2/bericht.md` | `d12821304e2114033bef4acf8a19746a09624a1d64cf0f12d612ae4fe81c2825` |
+| `haupt-lauf2/ergebnis.json` | `94ca19615f2eac90ce7e5448f22576a1ecf68fe0009142e3610a29875a084b95` |
+| `haupt-lauf2/faelle.json.gz` | `02572ccb5181f7087cf62f32ff6619929402c2aa867884294afe9e0179b96835` |
+| `haupt-lauf2/partien.jsonl.gz` | `dc5ab00f65c114796d5455e7f14a06722c269aa8cffc092b0e42a112a292cca1` |
+| `haupt-lauf2/zeiten.txt` | `911e397b02b013573360150813f5033807cb42f6f232e0c0bc385c1e62b9d9e4` |
