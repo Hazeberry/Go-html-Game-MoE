@@ -1,0 +1,24 @@
+{
+ "modus": "probe",
+ "gueltig": true,
+ "gruende": [],
+ "commit": "9dd66cce73c0de11b0ad49467dc54840ed8a1df8",
+ "stand": "67744ad14cb65f7bc2a3b97e934103af16e5d23b",
+ "meta": {
+  "commit": "9dd66cce73c0de11b0ad49467dc54840ed8a1df8",
+  "stand": "67744ad14cb65f7bc2a3b97e934103af16e5d23b",
+  "versuch": "1",
+  "sha256": {
+   "index": "b3bcf66975342707a03d8810861ff4a04102c9ce75937d8bbd92d88e8d3ef04e",
+   "harness": "a595c6aec85e0ccb2650692e9d78e78fdcddd5a01b1be37cbd40f62906eacb1f",
+   "haken": "63939c3ed92b2328b654fd5d4903fc1828adf30fa0d0f20738c700eb4c64708b",
+   "harnessKopie": "632eccd9c1ff00ffee7d584818a9659f09817889c2741a90eb7a351e3f14b501"
+  }
+ },
+ "indexGleich": true,
+ "params_hash": "cffe22456b9f7e8e1e26f4144315a1f2ebfe6f9d9e4bf5da94bcfb34d4c77162",
+ "versuche": [],
+ "geplant": 20,
+ "partien": 20,
+ "faelle": 12
+}
