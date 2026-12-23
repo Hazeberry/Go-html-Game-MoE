@@ -111,9 +111,8 @@ function neueZahlen(faelle, paare, masse) {
     stimmt.push('Randsummen der neuen Tafel');
   if (t.beide + t.nurA + t.nurB + t.keine !== faelle.length) stimmt.push('Summe über alle Felder der neuen Tafel');
   if (farben.S.n + farben.W.n !== faelle.length) stimmt.push('Summe beider Farben');
-  for (const k of ['S', 'W'])
-    if (farben[k].masse['heute'].falsch + farben[k === 'S' ? 'W' : 'S'].masse['heute'].falsch !== masse['heute'].falsch)
-      stimmt.push('Summe der falschen Enden über beide Farben');
+  if (farben.S.masse['heute'].falsch + farben.W.masse['heute'].falsch !== masse['heute'].falsch)
+    stimmt.push('Summe der falschen Enden über beide Farben');
   return {tafel: t, verhindert: v, farben, stimmt};
 }
 

@@ -568,7 +568,9 @@ unter [`docs/daten/aufgabe-rohflaeche/`](daten/aufgabe-rohflaeche/):
 
 ## Nachtrag 3: Paartabelle B(0) gegen W(11) (Vorabfestlegung der Rechnung, 23.12.2026)
 
-**Stand: festgelegt, noch nicht gerechnet.** Go von Hazeberry am 23.12.2026. Diese Rechnung spielt keine Partie und ändert nichts am Spiel.
+**Stand: festgelegt; der Lauf im Workflow steht aus.** Go von Hazeberry am 23.12.2026. Diese Rechnung spielt keine Partie und ändert nichts am Spiel.
+Ein Test hat sie vor dem Merge fünfmal unbeabsichtigt ausgeführt. Die Paarzahlen wurden dabei nicht ausgegeben, bekannt wurde aber, dass die Gegenprobe
+aufgeht (§7).
 
 ### 1. Anlass
 
@@ -603,10 +605,13 @@ In GitHub Actions über `.github/workflows/aufgabe-rohflaeche-paare.yml`, nur vo
 Zwei Zustände, gültig oder ungültig. **Ungültig heißt „kein Urteil“ mit Grund, und der Lauf wird rot.**
 
 **Wo die Schranke sitzt.** Sie sitzt in der Rechnung, nicht im Bericht. Erst läuft die Gegenprobe; nur wenn sie aufgeht, werden Tafel, Überschneidung und
-Farbaufteilung überhaupt gerechnet. Bei einer Abweichung enthält **weder `bericht.md` noch `ergebnis.json`** eine gemessene Zahl, weil keine entstanden ist.
-Eine Abweichung nennt die Prüfung und den Wert, den Nachtrag 2 dafür nennt — **nie den gemessenen**. Beides ist geprüft, nicht nur zugesagt:
-`tests/aufgabe-rohflaeche-paare.js` belegt, dass dem ungültigen Ergebnis die Felder `masse`, `tafel`, `verhindert` und `farben` ganz fehlen, dass keine
-Prüfungsbezeichnung eine Ziffer trägt und dass zwei ungültige Eingaben mit verschiedenen gemessenen Werten denselben Bericht ergeben.
+Farbaufteilung überhaupt gerechnet. Was die Gegenprobe selbst nachrechnet, wird bei einer Abweichung verworfen: Dann enthält **weder `bericht.md` noch
+`ergebnis.json`** eine gemessene Zahl. Eine Abweichung nennt die Prüfung und den Wert, den Nachtrag 2 dafür nennt — **nie den gemessenen**.
+
+**Wie das geprüft ist.** `tests/aufgabe-rohflaeche-paare.js` baut einen vollständig gültigen künstlichen Datensatz aus 2 137 erfundenen Fällen, der jede
+Gegenprobe erfüllt, und verletzt sie daran einzeln: jeden Sollwert für sich und die Daten Prüfung für Prüfung. Verlangt wird jeweils genau die zugehörige
+Abweichung und ein Ergebnis ohne die Felder `masse`, `tafel`, `verhindert` und `farben`. Die Paarzahlen dieses Datensatzes sind frei gewählt und sagen
+nichts über das Archiv.
 
 Ungültig ist der Lauf, wenn eine der folgenden Gegenproben an Nachtrag 2 nicht aufgeht:
 
@@ -627,6 +632,8 @@ ist oder Fälle enthält, die sich nicht nach den Regeln auswerten lassen. Der A
   ist nachträglich und beschreibend, so wie B(0) selbst (§5, „Beschreibend“).
 - **Die Rechnung prüft die Eingabe nicht unabhängig nach.** Die Serie stammt aus dem Protokoll der Engine, die Zählvorschau hinter B(0) aus demselben Lauf
   (Nachtrag 2, „Nachgerechnet“). Was dort nicht unabhängig geprüft ist, bleibt es hier auch.
+- **Die Gegenprobe bestätigt nicht die neuen Paarzahlen selbst.** Nachtrag 2 druckt keine Zahl, die B(0) und W(11) je Fall verbindet; Daten mit einer anderen
+  Tafel könnten jede Gegenprobe an Nachtrag 2 erfüllen. Dass es die richtigen Daten sind, sichert allein die Prüfsumme.
 - **Nichts hieran betrifft die Spielstärke** oder die Frage, wie ein Mensch längere Partien erlebt. Beides bleibt Hypothese.
 - Es gelten die Grenzen aus §10.
 
@@ -634,3 +641,26 @@ ist oder Fälle enthält, die sich nicht nach den Regeln auswerten lassen. Der A
 
 Das Ergebnis kommt als Nachtrag 4 darunter, die Rohdaten unter `docs/daten/aufgabe-rohflaeche-paare/`. Ein Einbau von B(0) in das Spiel folgt daraus
 **nicht**; dafür braucht es eine eigene Vorabfestlegung mit Schalter, Standard aus und Bitgleichheits-Test, und ein eigenes Go.
+
+### 7. Unbeabsichtigte Ausführung vor dem Lauf (24.12.2026)
+
+**Was geschah.** Ein Test in Commit `a78f433` sollte prüfen, dass das Werkzeug bei unlesbarer Eingabe einen Bericht hinterlässt. Er startete es aber im Repo,
+wo das Archiv liegt, und führte damit die ganze Rechnung über die 2 137 Fälle aus. Das verstieß gegen §3: Die Rechnung gehört nur in den Workflow. Zeiten in
+MEZ:
+
+| Wo | Wann | Lauf |
+|---|---|---|
+| Container | 24.12., 00:10, 00:11, 00:12 und 00:15 | vier Aufrufe der Testdatei |
+| GitHub Actions, Node-Job | 24.12., 00:21 | [51461657591](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/51461657591) auf `f2db95d` |
+
+Im Lauf [51461193923](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/51461193923) auf `a78f433` brach der Node-Job ab, bevor er den Test erreichte.
+
+**Was dabei bekannt wurde.** Bericht und `ergebnis.json` gingen in einen Wegwerfordner, den der Test am Ende löscht. Tafel, Überschneidung, Farbaufteilung und
+p-Wert wurden weder ausgegeben noch gelesen. **Bekannt ist, dass die Gegenprobe aufging:** Der Test führte bei einem gültigen Ergebnis fünf Prüfungen aus, bei
+einem ungültigen neun, und das Protokoll nennt fünf.
+
+**Folge für die Vorabfestlegung.** §2 und §3 stehen unverändert seit Commit `5c4cfef` (23.12., 23:48 MEZ), also seit vor der ersten Ausführung. Danach geändert
+wurden die Beschreibung der Gültigkeitsschranke in §4, der Hinweis zur Gegenprobe in §5, dieser Abschnitt und die Tests; im Werkzeug Bezeichnungen,
+Dezimalkomma und eine doppelt gemeldete Abweichung, keine Rechenvorschrift. Maßgeblich ist allein der Lauf im Workflow.
+
+**Behoben** in `9bd780a`: Der Test startet eine Kopie des Werkzeugs in einem Ordner ohne das echte Archiv.
