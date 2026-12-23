@@ -94,6 +94,7 @@ Gruppe 1 (2, 4, 5, 6) lässt die Engine-Blöcke unverändert (`shared-go-logic 5
 | Aufgabe nach Q: Hätte der Aufgebende noch gewonnen? Alle 622 Q-Aufgaben auf `ec417085` fortgesetzt (#536, #539 bis #542) | dieses Repo | `docs/aufgabe-q-vorabfestlegung.md` (Nachträge 2 bis 4), `auswertung/aufgabe-q/`, `.github/workflows/aufgabe-q.yml`, Rohdaten `docs/daten/aufgabe-q/` |
 | Ursache der Fehlaufgaben nach Q: KataGo an der Aufgabestellung (F1) und Gegenrechnung der Bewertungsterme (F2) (#543, #544, #546, #547; Nachtrag 5 mit dem Hauptlauf in #550) | dieses Repo | `docs/aufgabe-q-ursache-vorabfestlegung.md` (Nachträge 1 bis 5), `auswertung/aufgabe-q-ursache/`, `.github/workflows/aufgabe-q-ursache.yml`, Rohdaten `docs/daten/aufgabe-q-ursache/` |
 | Aufgabebremse: Verhindert die Zählvorschau Fehlaufgaben nach Q, und besser als bloßes Abwarten? Archivrechnung ohne neue Partien, explorativ (#571, #572; Lauf 1 am 23.12.2026 gültig; keine Folge für das Spiel) | dieses Repo | `docs/aufgabebremse-vorabfestlegung.md` (Nachtrag 2 Ergebnis), `auswertung/aufgabebremse/`, `.github/workflows/aufgabebremse.yml`, Rohdaten `docs/daten/aufgabebremse/` |
+| Rohfläche als Aufgabebremse: Messung an 3 500 neuen Partien auf `67744ad1` (Vorabfestlegung #574, Werkzeug umgesetzt; nichts gemessen) | dieses Repo | `docs/aufgabe-rohflaeche-vorabfestlegung.md`, `auswertung/aufgabe-rohflaeche/`, `.github/workflows/aufgabe-rohflaeche.yml` |
 | Ergebnisbranch einer Wiederholung trägt die Versuchsnummer (`-versuchN`; #548 für `aufgabe-q-ursache.yml`, #549 für 45 weitere Workflows) | dieses Repo | die Workflows unter `.github/workflows/`, Schritt „Ergebnisbranch“ |
 | Bug Hunt 19.12.2026: Werkzeug der Ursachen-Untersuchung, Workflow-Korrekturen und `index.html`; **alle sieben Befunde behoben** (A-1 #552, A-2 #553, A-3 #556, A-4 #557, B-1 #555, B-2 #559, B-3 #561; Abschluss #560) | dieses Repo | `docs/bughunt-20261219.md` (§2 Stand je Befund), `docs/korrektur-b1-vorabfestlegung.md`, `docs/korrektur-b2-vorabfestlegung.md` |
 | GTP-Adapter `gtp-ki.js`: beendet sich erst nach vollständigem Schreiben und meldet Schreibfehler mit Exit 1 (#564); das Komi überlebt `clear_board` (#566) | dieses Repo | `docs/korrektur-gtp-vorabfestlegung.md` (§12 Komi), `tests/pwa.js` (T-G3, T-G6 bis T-G8) |
@@ -137,8 +138,9 @@ Stand der Diagnose: `docs/zaehlung-mechanismus.md` (lokal, nur lesend; keine Spi
     Züge todgeboren sind, nicht auf die Aufgabe nach Q.
   - **Ursache der Fehlaufgaben:** Ein Kandidat für die Korrektur eines einzelnen Bewertungsterms ergab sich nicht (Nachtrag 5). Die
     Neuentscheidung mit Schalter je Term ist zurückgestellt (`docs/aufgabe-q-ursache-vorabfestlegung.md` §10 Nr. 3).
-  - **Aufgabebremse:** gerechnet, das Urteil ist ein explorativer Hinweis (`docs/aufgabebremse-vorabfestlegung.md`, Nachtrag 2). Ein Schalter und
-    eine Messung an neuen Seeds bräuchten eine eigene Festlegung und ein eigenes Go.
+  - **Aufgabebremse:** gerechnet, das Urteil ist ein explorativer Hinweis (`docs/aufgabebremse-vorabfestlegung.md`, Nachtrag 2). Die Messung
+    an neuen Seeds mit der Rohfläche statt der Vorschau ist festgelegt und umgesetzt (`docs/aufgabe-rohflaeche-vorabfestlegung.md`); Probe und
+    Hauptlauf brauchen je ein eigenes Go.
   - **`netzTopSchutz`:** Der beschreibende Punktverlust gegen GNU Go (`docs/netz-top-schutz-vorabfestlegung.md`, Nachträge 3 und 4)
     bleibt ein offener Befund.
 

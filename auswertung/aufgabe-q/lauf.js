@@ -131,11 +131,13 @@ const brettHash = b => sha256(Buffer.from(b.buffer, b.byteOffset, N));
 const brettText = b => Array.from(b, c => '.XO'[c]).join('');
 
 /* ── Schiedsrichter: GNU Go Stufe 1, final_score mit Komi 7,5 und 0 ────── */
-async function gnuSitzung(gnugo, folge, komi, erwartet) {
+/* grenzeMs: beendet eine hängende Sitzung nach dieser Zeit, die offenen Befehle enden dann als Fehler; ohne Angabe keine Grenze */
+async function gnuSitzung(gnugo, folge, komi, erwartet, grenzeMs = null) {
   const Z = require('../endspiel/passregel-zaehldiagnose.js'), F = require('../endspiel/passregel-fortsetzung.js');
   const prog = Z.gtpRoh(gnugo, F.gnugoArgumente(1)), fehler = [];
   const q = async b => { const a = await prog.frage(b); if (!a.ok) fehler.push(`„${b}“: ${String(a.roh).slice(0, 100)}`); return a; };
   let stand = null, brettOk = false;
+  const wecker = grenzeMs ? setTimeout(() => prog.ende(), grenzeMs) : null;
   try {
     for (const b of ['boardsize 19', 'clear_board', 'komi ' + komi]) { await q(b); if (fehler.length) break; }
     for (const e of folge) { if (fehler.length) break; await q(`play ${e.farbe === 'S' ? 'black' : 'white'} ${zuGtp(e.idx)}`); }
@@ -148,7 +150,7 @@ async function gnuSitzung(gnugo, folge, komi, erwartet) {
       const sc = await q('final_score'), t = String(sc.roh).trim(), m = /^=\s*([BW])\+(\d+(\.\d+)?)/.exec(t);
       if (m) stand = (m[1] === 'B' ? 1 : -1) * +m[2]; else if (/^=\s*0\b/.test(t)) stand = 0; else if (!fehler.length) fehler.push('final_score unlesbar: ' + t.slice(0, 80));
     }
-  } catch (e) { fehler.push(String(e.message || e)); } finally { prog.ende(); }
+  } catch (e) { fehler.push(String(e.message || e)); } finally { clearTimeout(wecker); prog.ende(); }
   return {stand, brettOk, fehler};
 }
 async function schiedsrichter(alt, seed, aus, gnugo, wdh) {
@@ -395,7 +397,7 @@ function bericht(a) {
   return L.join('\n') + '\n';
 }
 
-module.exports = {ANKER_Q, ANKER_S, kopie, zaehle, liesArchiv, seedsTeil, auswerten, bericht, clopperPearson, lesart, spiele, brettHash, spearman, standAus,
+module.exports = {ANKER_Q, ANKER_S, kopie, zaehle, liesArchiv, seedsTeil, auswerten, bericht, clopperPearson, lesart, spiele, brettHash, brettText, gnuSitzung, spearman, standAus,
                   STAND, SHA_INDEX, SHA_HARNESS, N_FAELLE, TEILE, WIEDERHOLUNGEN, PROBE, MAX_ZUEGE, SPEC, BUDGET, KOMI};
 
 if (require.main === module) {
