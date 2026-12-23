@@ -133,10 +133,17 @@ mit p < 0,05 als vorab gesetzter Schwelle:
 | Kosten und Wirkung erfüllt, Vorteil nicht | „Kein Vorteil gegenüber Abwarten“ | keine Bremse; ob `resignStreak` geändert wird, wäre eine eigene Frage |
 | alle drei erfüllt | „Hinweis: Die Vorschau trennt besser als Abwarten“ | Grundlage für eine eigene Festlegung mit Schalter und Messung (§10) |
 
-Ein nicht erfülltes Kriterium heißt nicht „wirkungslos“. Alle drei Kriterien werden immer berichtet, auch wenn schon das erste entscheidet.
+Ein nicht erfülltes Kriterium heißt nicht „wirkungslos“. Gibt es in beiden Hälften ein zulässiges M, werden alle drei Kriterien
+berichtet, auch wenn schon das erste entscheidet.
 
-**Überschreitet das Abwarten im Prüfergebnis das Budget**, ändert das kein Urteil: Es hatte dann mehr Aufwand zur Verfügung als erlaubt, der Vergleich
-ist für die Bremse also eher strenger. Der Bericht nennt es neben dem Urteil.
+**Fehlt in einer Hälfte ein zulässiges M**, gibt es kein zusammengefasstes Prüfergebnis der Bremse. Das Urteil ist „Zu teuer“, **Wirkung und Vorteil
+werden als „nicht bestimmbar“ ausgewiesen**, ohne p-Wert, ebenso die übrigen Zahlen der Bremse im Prüfergebnis. Die Zahlen zum Abwarten und die
+beschreibenden Tabellen je M und k erscheinen trotzdem.
+
+**Überschreitet das Abwarten im Prüfergebnis das Budget**, steht am Kriterium Vorteil und am Urteil der Zusatz **„Vergleich kostenmäßig
+eingeschränkt“**, mit dem Aufwand beider Verfahren. Kriterien und Urteil werden weiter nach der Tabelle bestimmt. In welche Richtung die Überschreitung
+den Vergleich verschiebt, ist offen: Längeres Abwarten kann Fehlaufgaben vermeiden, aber auch neue des Gegners ermöglichen. Wie bei der Bremse kann das nur
+vorkommen, wenn die Hälften verschiedene k wählen (§6).
 
 **Auflösung beim Vorteil:** Sie hängt an den Partien, in denen sich Bremse und Abwarten unterscheiden. Bei 20 solchen Partien braucht es 15 : 5, bei 30
 mindestens 21 : 9, bei 40 mindestens 27 : 13. Wie viele es sind, ist unbekannt. Ein kleiner Vorteil kann also unentdeckt bleiben.
@@ -175,6 +182,8 @@ wiederholt werden.
    - jede Regel aus §4 an kleinen Attrappen, auch die Aufgabe des Gegners und Stelle S;
    - Auswahl beider Verfahren unter demselben Budget, Gleichstand und alle vier Urteile aus §7;
    - das Budget im Prüfergebnis: genau 30 hält ein, knapp darüber ergibt „Zu teuer“, auch wenn beide Auswahlen das Budget eingehalten haben;
+   - kein zulässiges M in einer Hälfte: „Zu teuer“, Wirkung und Vorteil „nicht bestimmbar“, kein p-Wert;
+   - Abwarten im Prüfergebnis über 30: Zusatz „Vergleich kostenmäßig eingeschränkt“, Urteil sonst unverändert; bei genau 30 kein Zusatz;
    - 90. Perzentil und „mehr als 60“ an Zahlen mit bekanntem Ergebnis (60 zählt nicht, 61 zählt);
    - jeder p-Wert und das Urteil tragen im Bericht „explorativ“;
    - jede Gültigkeitsregel aus §8 mit einer absichtlich verfälschten Eingabe;
@@ -207,3 +216,9 @@ Dazu vier Ergänzungen aus dem Review vom selben Tag:
    der Bremse, wurde also nicht selbst optimiert.
 6. Die statistische Aussage ist explorativ (§7). Im ersten Entwurf stand „nachgewiesen“.
 7. Berichtet werden zusätzlich das 90. Perzentil und die Anzahl der Partien mit mehr als 60 zusätzlichen Halbzügen (§5, §7).
+
+Zwei Präzisierungen aus dem Review zu #571, ebenfalls vom 23.12.2026:
+
+8. Überschreitet das Abwarten im Prüfergebnis das Budget, gilt der Vergleich als kostenmäßig eingeschränkt (§7). Vorher stand hier, der Vergleich sei
+   dann für die Bremse eher strenger. Das war nicht gesichert.
+9. Ohne zulässiges M sind Wirkung und Vorteil „nicht bestimmbar“ (§7). Vorher sollten immer alle drei Kriterien berichtet werden, was dann nicht geht.
