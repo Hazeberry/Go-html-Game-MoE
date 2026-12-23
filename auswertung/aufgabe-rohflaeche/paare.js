@@ -8,8 +8,13 @@
    Fehlaufgaben und beides je Farbe.
 
    Die Regelsemantik kommt unverändert aus auswertung/aufgabebremse/lauf.js (ende, masse, vergleich, mcnemar) — demselben
-   Code, der die Zahlen in Nachtrag 2 erzeugt hat. Die Gegenprobe rechnet diese Zahlen nach; weicht eine ab, ist der Lauf
-   ungültig.
+   Code, der die Zahlen in Nachtrag 2 erzeugt hat.
+
+   Die Gültigkeitsschranke sitzt in der Rechnung, nicht im Bericht (§4): Erst läuft die Gegenprobe an Nachtrag 2, und nur
+   wenn sie aufgeht, werden Tafel, Überschneidung und Farbaufteilung überhaupt gerechnet. Bei einer Abweichung enthält das
+   Ergebnisobjekt diese Felder nicht, und damit kann kein Ausgabeweg eine gemessene Zahl veröffentlichen. Eine Abweichung
+   nennt die Prüfung und den Wert, den Nachtrag 2 dafür nennt — nie den gemessenen. Eine unlesbare Eingabe ist ebenfalls
+   eine Ungültigkeit mit Bericht, kein Programmabbruch.
 
    Aufruf (nur nach Go, nur in GitHub Actions):
      node auswertung/aufgabe-rohflaeche/paare.js bericht --commit <40 Hex> --aus <Ordner>
@@ -28,7 +33,7 @@ const HEUTE = B.HEUTE, B0 = B.bremse(0), W11 = B.warten(11), R25 = B.bremseRoh(2
 
 /* Soll aus Nachtrag 2. Jede Zahl steht dort gedruckt; mittel und p90 gerundet wie dort. */
 const SOLL = {
-  faelle: 2137, berechtigte: 1886,
+  faelle: 2137, berechtigte: 1886, falschGegner: 0,
   regeln: {
     'heute':  {falsch: 251, mittel: 0.00,  p90: 0,   lang: 0},
     'B(0)':   {falsch: 191, mittel: 1.50,  p90: 0,   lang: 16},
@@ -42,10 +47,16 @@ const SOLL = {
   komi: {n: 74, 'R(25)': 36, 'W(11)': 48, 'W(12)': 46}
 };
 
+/* Liest die Eingabe, ohne zu werfen. fehler ist gesetzt, wenn sie nicht lesbar ist; die Meldung trägt keine Zahl. */
 function liesFaelle(pfad = path.join(WURZEL, EINGABE[0])) {
-  const roh = fs.readFileSync(pfad), sha = sha256(roh);
-  const faelle = JSON.parse(zlib.gunzipSync(roh).toString('utf8'));
-  return {faelle, sha, sollSha: EINGABE[1]};
+  let roh;
+  try { roh = fs.readFileSync(pfad); } catch (e) { return {faelle: null, sha: null, sollSha: EINGABE[1], fehler: 'Eingabe nicht lesbar'}; }
+  const sha = sha256(roh);
+  let text;
+  try { text = zlib.gunzipSync(roh).toString('utf8'); } catch (e) { return {faelle: null, sha, sollSha: EINGABE[1], fehler: 'Eingabe nicht entpackbar'}; }
+  let faelle;
+  try { faelle = JSON.parse(text); } catch (e) { return {faelle: null, sha, sollSha: EINGABE[1], fehler: 'Eingabe kein gültiges JSON'}; }
+  return {faelle, sha, sollSha: EINGABE[1], fehler: null};
 }
 
 const r2 = v => v === null ? null : Math.round(v * 100) / 100;
@@ -78,71 +89,103 @@ function verhindert(paareHeute, paareA, paareB) {
   return v;
 }
 
-function auswerten(ein, opt = {}) {
-  const faelle = ein.faelle;
-  const regeln = {'heute': HEUTE, 'B(0)': B0, 'W(11)': W11, 'R(25)': R25, 'W(12)': W12};
-  const paare = Object.fromEntries(Object.entries(regeln).map(([n, r]) => [n, B.unter(faelle, r)]));
-  const masse = Object.fromEntries(Object.entries(paare).map(([n, p]) => [n, B.masse(p)]));
+const REGELN = {'heute': HEUTE, 'B(0)': B0, 'W(11)': W11, 'R(25)': R25, 'W(12)': W12};
 
-  /* ── Gegenprobe an Nachtrag 2 ── */
-  const abweichungen = [];
-  if (ein.sha !== ein.sollSha) abweichungen.push(`Prüfsumme der Eingabe ${ein.sha.slice(0, 12)}… statt ${ein.sollSha.slice(0, 12)}…`);
-  if (faelle.length !== SOLL.faelle) abweichungen.push(`${faelle.length} Fälle statt ${SOLL.faelle}`);
-  for (const [n, s] of Object.entries(SOLL.regeln)) {
-    const m = masse[n];
-    if (m.falsch !== s.falsch) abweichungen.push(`${n}: ${m.falsch} falsche Enden statt ${s.falsch}`);
-    if (r2(m.mittel) !== s.mittel) abweichungen.push(`${n}: Aufwand ${r2(m.mittel)} statt ${s.mittel}`);
-    if (m.p90 !== s.p90) abweichungen.push(`${n}: 90. Perzentil ${m.p90} statt ${s.p90}`);
-    if (m.lang !== s.lang) abweichungen.push(`${n}: ${m.lang} lange Fälle statt ${s.lang}`);
-    if (m.berechtigte !== SOLL.berechtigte) abweichungen.push(`${n}: ${m.berechtigte} berechtigte statt ${SOLL.berechtigte}`);
-    if (m.falschGegner !== 0) abweichungen.push(`${n}: ${m.falschGegner} falsche Enden durch Aufgabe des Gegners statt 0`);
-  }
-  for (const [schl, soll] of Object.entries(SOLL.paare)) {
-    const [a, b] = schl.split('/'), v = B.vergleich(paare[a], paare[b]);
-    if (v.nurA !== soll[0] || v.nurB !== soll[1]) abweichungen.push(`${schl}: ${v.nurA}/${v.nurB} statt ${soll[0]}/${soll[1]}`);
-  }
-  const komiFaelle = faelle.filter(p => p.nurDurchKomi);
-  if (komiFaelle.length !== SOLL.komi.n) abweichungen.push(`${komiFaelle.length} nur durch Komi gewonnene Fälle statt ${SOLL.komi.n}`);
-  if (komiFaelle.some(p => p.farbe !== p.gewinner)) abweichungen.push('nicht alle nur durch Komi gewonnenen Fälle sind heute falsch');
-  for (const n of ['R(25)', 'W(11)', 'W(12)']) {
-    const f = B.unter(komiFaelle, regeln[n]).filter(x => x.e.falsch).length;
-    if (f !== SOLL.komi[n]) abweichungen.push(`nur durch Komi, ${n}: ${f} falsch statt ${SOLL.komi[n]}`);
-  }
-
-  /* ── Neu: der Vergleich, die Überschneidung, beides je Farbe ── */
+/* Rechnet Tafel, Überschneidung und Farbaufteilung. Nur aus auswerten heraus, nachdem die Gegenprobe aufgegangen ist. */
+function neueZahlen(faelle, paare, masse) {
   const t = tafel(paare['B(0)'], paare['W(11)']);
   const v = verhindert(paare['heute'], paare['B(0)'], paare['W(11)']);
-  if (v.neuA || v.neuB) abweichungen.push(`neue falsche Enden: B(0) ${v.neuA}, W(11) ${v.neuB} statt 0`);
-  if (t.nurA + t.beide !== masse['B(0)'].falsch || t.nurB + t.beide !== masse['W(11)'].falsch)
-    abweichungen.push('Vier-Felder-Tafel passt nicht zu den Randsummen');
-  if (t.beide + t.nurA + t.nurB + t.keine !== faelle.length) abweichungen.push('Vier-Felder-Tafel summiert nicht auf die Fallzahl');
-
   const farben = {};
   for (const [kurz, lang] of [['S', 'Schwarz gibt auf'], ['W', 'Weiß gibt auf']]) {
     const teil = faelle.filter(p => p.farbe === kurz);
-    const pT = Object.fromEntries(Object.entries(regeln).map(([n, r]) => [n, B.unter(teil, r)]));
-    farben[kurz] = {name: lang, n: teil.length,
+    const pT = Object.fromEntries(Object.entries(REGELN).map(([n, r]) => [n, B.unter(teil, r)]));
+    farben[kurz] = {name: lang, farbe: kurz, n: teil.length,
       masse: Object.fromEntries(Object.entries(pT).map(([n, p]) => [n, B.masse(p)])),
       tafel: tafel(pT['B(0)'], pT['W(11)']),
       verhindert: verhindert(pT['heute'], pT['B(0)'], pT['W(11)'])};
   }
+  /* Stimmigkeit der neuen Tafel; eine Verletzung macht den Lauf ungültig und die Zahlen werden verworfen. */
+  const stimmt = [];
+  if (v.neuA || v.neuB) stimmt.push('keine neu entstandenen falschen Enden');
+  if (t.nurA + t.beide !== masse['B(0)'].falsch || t.nurB + t.beide !== masse['W(11)'].falsch)
+    stimmt.push('Randsummen der neuen Tafel');
+  if (t.beide + t.nurA + t.nurB + t.keine !== faelle.length) stimmt.push('Summe über alle Felder der neuen Tafel');
+  if (farben.S.n + farben.W.n !== faelle.length) stimmt.push('Summe beider Farben');
+  for (const k of ['S', 'W'])
+    if (farben[k].masse['heute'].falsch + farben[k === 'S' ? 'W' : 'S'].masse['heute'].falsch !== masse['heute'].falsch)
+      stimmt.push('Summe der falschen Enden über beide Farben');
+  return {tafel: t, verhindert: v, farben, stimmt};
+}
+
+/* Ergebnis. Bei einer Abweichung fehlen masse, tafel, verhindert und farben ganz — nicht nur im Bericht. */
+function auswerten(ein, opt = {}) {
+  const abweichungen = [];
+  /* pruefung trägt nie eine Ziffer; erwartet ist stets ein Wert aus SOLL, nie ein gemessener. */
+  const add = (pruefung, erwartet = null, regel = null) => abweichungen.push({regel, pruefung, erwartet});
+  const basis = () => ({commit: opt.commit || null, eingabe: {datei: EINGABE[0], sha: ein.sha || null},
+                        abweichungen, gueltig: false});
+
+  if (ein.sha !== ein.sollSha) add('Prüfsumme der Eingabe');
+  if (ein.fehler) { add(ein.fehler); return basis(); }
+  const faelle = ein.faelle;
+  if (!Array.isArray(faelle) || !faelle.length) { add('Eingabe ist keine nichtleere Liste von Fällen'); return basis(); }
+  if (faelle.length !== SOLL.faelle) add('Fallzahl', SOLL.faelle);
+
+  let paare, masse;
+  try {
+    paare = Object.fromEntries(Object.entries(REGELN).map(([n, r]) => [n, B.unter(faelle, r)]));
+    masse = Object.fromEntries(Object.entries(paare).map(([n, p]) => [n, B.masse(p)]));
+  } catch (e) { add('Fälle nach den Regeln auswertbar'); return basis(); }
+
+  for (const [n, s] of Object.entries(SOLL.regeln)) {
+    const m = masse[n];
+    if (m.falsch !== s.falsch) add('falsche Enden', s.falsch, n);
+    if (r2(m.mittel) !== s.mittel) add('Aufwand im Mittel', s.mittel, n);
+    if (m.p90 !== s.p90) add('neunzigstes Perzentil des Aufwands', s.p90, n);
+    if (m.lang !== s.lang) add('lange Fälle', s.lang, n);
+    if (m.berechtigte !== SOLL.berechtigte) add('berechtigte Aufgaben', SOLL.berechtigte, n);
+    if (m.falschGegner !== SOLL.falschGegner) add('falsche Enden durch Aufgabe des Gegners', SOLL.falschGegner, n);
+  }
+  for (const [schl, soll] of Object.entries(SOLL.paare)) {
+    const [erste, zweite] = schl.split('/'), v = B.vergleich(paare[erste], paare[zweite]);
+    if (v.nurA !== soll[0]) add('diskordante Paare, nur die erste Regel falsch', soll[0], schl);
+    if (v.nurB !== soll[1]) add('diskordante Paare, nur die zweite Regel falsch', soll[1], schl);
+  }
+  const komiFaelle = faelle.filter(p => p.nurDurchKomi);
+  if (komiFaelle.length !== SOLL.komi.n) add('nur durch Komi gewonnene Fälle', SOLL.komi.n);
+  if (komiFaelle.some(p => p.farbe !== p.gewinner)) add('nur durch Komi gewonnene Fälle, heute alle falsch');
+  for (const n of ['R(25)', 'W(11)', 'W(12)'])
+    if (B.unter(komiFaelle, REGELN[n]).filter(x => x.e.falsch).length !== SOLL.komi[n])
+      add('nur durch Komi gewonnene Fälle, falsche Enden', SOLL.komi[n], n);
+
+  /* Erst hier, und nur hier, entstehen die neuen Zahlen. Vorher wird abgebrochen und nichts davon gerechnet. */
+  if (abweichungen.length) return basis();
+  let neu;
+  try { neu = neueZahlen(faelle, paare, masse); }
+  catch (e) { add('die neuen Zahlen berechenbar'); return basis(); }
+  if (neu.stimmt.length) { neu.stimmt.forEach(s => add(s)); return basis(); }
 
   return {commit: opt.commit || null, eingabe: {datei: EINGABE[0], sha: ein.sha}, n: faelle.length,
-          masse, tafel: t, verhindert: v, farben, abweichungen, gueltig: abweichungen.length === 0};
+          masse, tafel: neu.tafel, verhindert: neu.verhindert, farben: neu.farben, abweichungen: [], gueltig: true};
 }
 
 const pz = (x, n) => n ? `${(100 * x / n).toFixed(1)} %` : '–';
 const pw = p => p >= 0.001 ? p.toFixed(4) : p.toExponential(1).replace('e', ' · 10^').replace('+', '');
+const zeigeAbw = x => `${x.regel ? x.regel + ', ' : ''}${x.pruefung}: weicht ab`
+  + (x.erwartet === null ? '' : ` (Nachtrag 2 nennt ${String(x.erwartet).replace('.', ',')})`);
 
 function bericht(a) {
-  const m = a.masse, t = a.tafel, v = a.verhindert;
-  const z = [];
-  z.push('# Paartabelle B(0) gegen W(11) (Nachtrag 3)', '');
+  const z = ['# Paartabelle B(0) gegen W(11) (Nachtrag 3)', ''];
   if (!a.gueltig) {
-    z.push('## KEIN URTEIL', '', 'Die Gegenprobe an Nachtrag 2 ist nicht aufgegangen. Keine Zahl dieses Berichts gilt.', '');
-    a.abweichungen.forEach(s => z.push(`- ${s}`));
+    z.push('## KEIN URTEIL', '',
+           'Die Gegenprobe an Nachtrag 2 ist nicht aufgegangen. Tafel, Überschneidung und Farbaufteilung wurden darum',
+           'gar nicht erst gerechnet: Weder dieser Bericht noch `ergebnis.json` enthält eine gemessene Zahl (§4). Genannt',
+           'sind nur die Prüfungen, die abweichen, und der Wert, den Nachtrag 2 dafür nennt.', '',
+           `Eingabe: \`${a.eingabe.datei}\`${a.eingabe.sha ? ` (SHA-256 \`${a.eingabe.sha}\`)` : ''}.`, '');
+    a.abweichungen.forEach(x => z.push(`- ${zeigeAbw(x)}`));
     return z.join('\n') + '\n';
   }
+  const m = a.masse, t = a.tafel, v = a.verhindert;
   z.push(`Gültig. ${a.n} Fälle aus \`${a.eingabe.datei}\` (SHA-256 \`${a.eingabe.sha}\`).`,
          a.commit ? `Gerechnet auf Commit \`${a.commit}\`.` : '', '',
          'Die Gegenprobe an Nachtrag 2 ist vollständig aufgegangen: falsche Enden, Aufwand, 90. Perzentil, lange Fälle und alle vier',
@@ -174,13 +217,13 @@ function bericht(a) {
   z.push('', '| | berechtigte | Aufwand B(0) | Aufwand W(11) | > 60 Halbzüge B(0) | > 60 Halbzüge W(11) |',
          '|---|---:|---:|---:|---:|---:|');
   for (const k of ['S', 'W']) {
-    const f = a.farben[k], fm = f.masse;
-    z.push(`| ${f.name} | ${fm['heute'].berechtigte} | ${r2(fm['B(0)'].mittel)} | ${r2(fm['W(11)'].mittel)} | ${fm['B(0)'].lang} | ${fm['W(11)'].lang} |`);
+    const fm = a.farben[k].masse;
+    z.push(`| ${a.farben[k].name} | ${fm['heute'].berechtigte} | ${r2(fm['B(0)'].mittel)} | ${r2(fm['W(11)'].mittel)} | ${fm['B(0)'].lang} | ${fm['W(11)'].lang} |`);
   }
   z.push('', '| | verhindert beide | nur B(0) | nur W(11) | keine |', '|---|---:|---:|---:|---:|');
   for (const k of ['S', 'W']) {
-    const f = a.farben[k], fv = f.verhindert;
-    z.push(`| ${f.name} | ${fv.beide} | ${fv.nurA} | ${fv.nurB} | ${fv.keine} |`);
+    const fv = a.farben[k].verhindert;
+    z.push(`| ${a.farben[k].name} | ${fv.beide} | ${fv.nurA} | ${fv.nurB} | ${fv.keine} |`);
   }
   z.push('', '## Grenzen', '',
          '- Die Rechnung nimmt die archivierten Fälle, wie sie sind. Sie prüft die Serie nicht unabhängig nach (Nachtrag 2, „Nachgerechnet“)',
@@ -191,7 +234,7 @@ function bericht(a) {
   return z.join('\n') + '\n';
 }
 
-module.exports = {EINGABE, SOLL, HEUTE, B0, W11, R25, W12, liesFaelle, tafel, verhindert, auswerten, bericht};
+module.exports = {EINGABE, SOLL, REGELN, HEUTE, B0, W11, R25, W12, liesFaelle, tafel, verhindert, neueZahlen, auswerten, bericht, zeigeAbw};
 
 if (require.main === module) {
   const [cmd, ...rest] = process.argv.slice(2), o = {};
@@ -199,8 +242,9 @@ if (require.main === module) {
   if (cmd !== 'bericht' || !o.aus || !/^[0-9a-f]{40}$/.test(o.commit || '')) {
     console.error('Aufruf: bericht --commit <40 Hex> --aus <Ordner>'); process.exit(2);
   }
-  const a = auswerten(liesFaelle(), {commit: o.commit});
+  /* Der Ordner entsteht vor dem Lesen, damit auch eine unlesbare Eingabe einen Bericht hinterlässt. */
   fs.mkdirSync(o.aus, {recursive: true});
+  const a = auswerten(liesFaelle(), {commit: o.commit});
   const md = bericht(a);
   fs.writeFileSync(path.join(o.aus, 'bericht.md'), md);
   fs.writeFileSync(path.join(o.aus, 'ergebnis.json'), JSON.stringify(a, null, 1) + '\n');

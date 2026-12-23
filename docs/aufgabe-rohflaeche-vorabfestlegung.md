@@ -600,15 +600,26 @@ In GitHub Actions über `.github/workflows/aufgabe-rohflaeche-paare.yml`, nur vo
 
 ### 4. Gültigkeit
 
-Zwei Zustände, gültig oder ungültig. **Ungültig heißt „kein Urteil“ mit Grund, und der Lauf wird rot.** Der Bericht nennt dann keine einzige Zahl zu den
-Regeln. Ungültig ist der Lauf, wenn eine der folgenden Gegenproben an Nachtrag 2 nicht aufgeht:
+Zwei Zustände, gültig oder ungültig. **Ungültig heißt „kein Urteil“ mit Grund, und der Lauf wird rot.**
+
+**Wo die Schranke sitzt.** Sie sitzt in der Rechnung, nicht im Bericht. Erst läuft die Gegenprobe; nur wenn sie aufgeht, werden Tafel, Überschneidung und
+Farbaufteilung überhaupt gerechnet. Bei einer Abweichung enthält **weder `bericht.md` noch `ergebnis.json`** eine gemessene Zahl, weil keine entstanden ist.
+Eine Abweichung nennt die Prüfung und den Wert, den Nachtrag 2 dafür nennt — **nie den gemessenen**. Beides ist geprüft, nicht nur zugesagt:
+`tests/aufgabe-rohflaeche-paare.js` belegt, dass dem ungültigen Ergebnis die Felder `masse`, `tafel`, `verhindert` und `farben` ganz fehlen, dass keine
+Prüfungsbezeichnung eine Ziffer trägt und dass zwei ungültige Eingaben mit verschiedenen gemessenen Werten denselben Bericht ergeben.
+
+Ungültig ist der Lauf, wenn eine der folgenden Gegenproben an Nachtrag 2 nicht aufgeht:
 
 - die Prüfsumme der Eingabe oder die Fallzahl 2 137;
 - je Regel (heute, B(0), W(11), R(25), W(12)): falsche Enden, Aufwand im Mittel auf zwei Stellen, 90. Perzentil, Zahl der Fälle über 60 Halbzüge, Zahl der
   berechtigten Aufgaben (1 886) und null falsche Enden durch eine Aufgabe des Gegners;
 - alle vier in Nachtrag 2 gedruckten Paarzahlen: R(25) gegen heute 0 zu 98, gegen W(11) 35 zu 45, gegen W(12) 46 zu 41, B(0) gegen R(25) 56 zu 18;
 - die 74 nur durch Komi gewonnenen Fälle, alle heute falsch, mit R(25) 36, W(11) 48 und W(12) 46;
-- die innere Stimmigkeit der neuen Tafel: Randsummen, Summe über alle vier Felder, und null neu entstandene falsche Enden.
+- die innere Stimmigkeit der neuen Tafel: Randsummen, Summe über alle Felder, Summe beider Farben, und null neu entstandene falsche Enden.
+
+Ebenso ungültig, und ebenfalls **mit** Bericht statt mit Programmabbruch, ist ein Lauf, dessen Eingabe fehlt, sich nicht entpacken lässt, kein gültiges JSON
+ist oder Fälle enthält, die sich nicht nach den Regeln auswerten lassen. Der Ausgabeordner entsteht vor dem Lesen, damit auch dieser Fall `bericht.md` und
+`ergebnis.json` hinterlässt.
 
 ### 5. Was das Ergebnis nicht aussagt
 
