@@ -205,9 +205,10 @@ function pruefePartie(E, e, lauf, engine = ENGINE) {
       const grund = serie[farbe] && serie[farbe](k, qZug, x && x.stelle === 'Q' ? x : null);
       if (grund) { regel(3, `Zug ${k}, ${folge[k].farbe}: ${grund}`); serie[farbe] = null; }
     } else {
-      /* Stelle S: alle legalen Züge todgeboren, so oft in Folge, und Rückstand nach der Rohfläche ohne Komi (Regel auf ec417085) */
+      /* Stelle S: alle legalen Züge todgeboren, so oft in Folge, und Rückstand nach der Rohfläche ohne Komi (Regel auf ec417085). Ohne legalen
+         Zug passt die Engine sofort: Die Serie bleibt stehen, eine Aufgabe ist nicht fällig (Review zu #572). */
       if (legal.length) { const ep = E.bensonClassify(board); tot[farbe] = legal.every(m => E._bnBornDead[farbe][m.idx] === ep) ? tot[farbe] + 1 : 0; }
-      const faellig = tot[farbe] >= engine.resignAllDeadStreak && k >= engine.resignMinMoves && E.estimateArea(board, farbe) < E.estimateArea(board, 3 - farbe);
+      const faellig = legal.length > 0 && tot[farbe] >= engine.resignAllDeadStreak && k >= engine.resignMinMoves && E.estimateArea(board, farbe) < E.estimateArea(board, 3 - farbe);
       if (faellig && !(x && x.stelle === 'S' && x.serie === tot[farbe])) regel(3, `Zug ${k}, ${folge[k].farbe}: fällige Aufgabe an Stelle S (Serie ${tot[farbe]}) fehlt im Protokoll oder trägt eine andere Serie`);
       if (!faellig && x && x.stelle === 'S') regel(3, `Zug ${k}, ${folge[k].farbe}: Aufgabe an Stelle S war nicht fällig`);
     }

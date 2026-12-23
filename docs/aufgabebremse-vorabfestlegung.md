@@ -229,7 +229,7 @@ Go von Hazeberry am 23.12.2026: „Merge #571 und Go für die Umsetzung“. **Ke
 unverändert.
 
 **Umgesetzt:** Werkzeug `auswertung/aufgabebremse/lauf.js`, manueller Workflow `.github/workflows/aufgabebremse.yml` (ein Job, nur auf `main`),
-Tests `tests/aufgabebremse.js` (22 Tests, alle Punkte aus §9).
+Tests `tests/aufgabebremse.js` (23 Tests, alle Punkte aus §9).
 
 **Die Annahme aus §3 ist jetzt geprüft, nicht nur hergeleitet:** Der Test baut die Bremse wirklich in eine Kopie von `ec417085` ein. Kurze
 erzwungene Partien (zwei Seeds, vier Grenzen, 6 Simulationen, 70 Züge) enden Zug für Zug dort, wo das Werkzeug es aus dem Protokoll vorhersagt.
@@ -259,6 +259,10 @@ mit abgeschnittenem Protokoll 137 Halbzüge weiter, statt nach 2 aufzugeben. Auc
 späterer Eintrag mit Q +0,9 wurden angenommen. Alle Fälle sind nachgestellt, werden jetzt abgelehnt und stehen als Regressionstests in
 `tests/aufgabebremse.js`; zehn weitere Gegenproben, je eine ausgebaute Prüfung, machen den Test rot. Die Prüfsummen des Archivs stimmten immer, es
 gibt keinen Hinweis auf solche Fehler in den Originaldaten. Auswahl, Urteil und Statistik sind unverändert.
+
+**Zweite Korrektur aus demselben Review:** Gibt es keinen legalen Zug, passt die Engine sofort und prüft die strukturelle Aufgabe nicht. Die
+Nachrechnung hielt sie dort trotzdem für fällig und hätte eine gültige Partie ablehnen können. Jetzt verlangt sie mindestens einen legalen Zug; der
+Regressionstest war vor der Korrektur rot. Ob der Fall im Archiv vorkommt, ist nicht geprüft.
 
 **Vor dem Lauf bekannt:** Für die Tests habe ich acht echte Partien ausgewertet (Seeds 29600000, 29600017, 29600587, je Hälfte die erste berechtigte
 Aufgabe und drei mit einem Pass in der Serie: 29600015, 29600043, 29600047) und dabei nur Aufbau und Gültigkeit geprüft. Außerdem weiß ich, dass keine

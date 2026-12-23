@@ -238,6 +238,31 @@ test('Stelle S: fällige Aufgaben müssen im Protokoll stehen (Attrappe: jeder P
   l.prot.find(x => x.stelle === 'S').serie++;
   pruefeGleich(offen().length, 1, 'falsche Serie an Stelle S');
 });
+test('Stelle S ohne legalen Zug: die Engine passt sofort, keine fällige Aufgabe, die Serie bleibt stehen', () => {
+  if (!echt()) return SKIP;
+  const s = SEEDS[0], z = ein.ergebnis.ergebnisse.find(x => x.seed === s), tot = new Uint8Array(361).fill(1);
+  /* wie oben gilt jeder Pass als „alle Züge todgeboren“; bei Zug `leer` gibt es zusätzlich keinen legalen Zug */
+  const faellig = (leer, prot = ein.laeufe[s].prot) => {
+    let k = -1;
+    const attrappe = {...E, bensonClassify: () => 1, _bnBornDead: {1: tot, 2: tot}, getLegalMoves: (...a) => ++k === leer ? [] : E.getLegalMoves(...a)};
+    return B.pruefePartie(attrappe, z, {...ein.laeufe[s], prot}).gruende.filter(g => /Stelle S/.test(g));
+  };
+  const lies = l => l.map(g => { const m = /Zug (\d+), (.): .*Serie (\d+)/.exec(g); return {mc: +m[1], farbe: m[2], serie: +m[3]}; });
+  const vorher = lies(faellig(-1)), x = vorher.find((v, i) => v.serie > B.ENGINE.resignAllDeadStreak && vorher.slice(i + 1).some(w => w.farbe === v.farbe && w.serie === v.serie + 1));
+  /* Die Serie muss auch ohne diesen Zug schon lang genug sein, sonst wäre dort ohnehin nichts fällig und der Test fände den Fehler nicht */
+  pruefe(!!x, 'eine fällige Aufgabe mit Serie über 3, auf die in derselben Serie noch eine folgt');
+  /* ohne x; danach zählt dieselbe Serie eins weniger, bis sie abbricht */
+  const soll = []; let inSerie = true, letzte = x.serie;
+  for (const v of vorher) {
+    if (v.mc === x.mc) continue;
+    if (v.mc < x.mc || v.farbe !== x.farbe || !inSerie) { soll.push(v); continue; }
+    if (v.serie !== letzte + 1) { inSerie = false; soll.push(v); continue; }
+    letzte = v.serie; soll.push({...v, serie: v.serie - 1});
+  }
+  gleich(lies(faellig(x.mc)), soll, `Zug ${x.mc} ohne legalen Zug`);
+  const prot = [...ein.laeufe[s].prot, {stelle: 'S', mc: x.mc, farbe: 1 + x.mc % 2, serie: x.serie}].sort((a, b) => a.mc - b.mc);
+  pruefe(faellig(x.mc, prot).some(g => g.includes(`Zug ${x.mc}, `) && /war nicht fällig/.test(g)), 'ein Eintrag an diesem Zug wäre falsch');
+});
 test('Gültigkeit: jede Regel aus §8 mit einer verfälschten Eingabe', () => {
   if (!echt()) return SKIP;
   const s = SEEDS[0], lauf = x => x.laeufe[s], erg = x => x.ergebnis.ergebnisse[0];
