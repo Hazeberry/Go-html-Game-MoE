@@ -10,7 +10,7 @@ Auf GitHub geprüft. Das ist eine Momentaufnahme und veraltet mit dem nächsten 
 | Punkt | Stand |
 |---|---|
 | `main` | `7fa45f1f` (Merge von #578). Die CI war sowohl am PR-Stand `d9f6f70f` als auch am Push-Lauf auf `main` (51434745028, 21:55 MEZ) vollständig grün |
-| Offene PRs | nur der PR mit dieser Übergabe; er wartet auf das Merge-Wort von Hazeberry |
+| Offene PRs | nur **#579** mit dieser Übergabe; er wartet auf das Merge-Wort von Hazeberry |
 | Offene Issues | keine |
 | Messläufe | keiner läuft, keiner ist freigegeben. Der letzte war der Hauptlauf zur Rohfläche (Lauf 51382050254, gültig) |
 | Spiel und Harness | `index.html`, `ab-harness.js` und `gtp-ki.js` sind seit `67744ad1` unverändert, dem Messstand der Rohflächen-Messung |
@@ -37,8 +37,7 @@ Befund Nr. 37; die Lücke von Nr. 32 bis 37 schließt er. Damit entfällt die fr
 **Löschbare Branches** (löscht Hazeberry; Inhalt vollständig in `main`): `claude/aufgabebremse-vorab`, `claude/aufgabebremse-umsetzung`, `claude/aufgabebremse-ergebnis`,
 `ergebnisse/aufgabebremse-lauf1`, `claude/aufgabe-rohflaeche-vorab`, `claude/aufgabe-rohflaeche-umsetzung`, `claude/handoff-20261219`, `claude/handoff-20261223`,
 `claude/handoff-katago-netz`, `codex/pebble-kick-a4-review`, `claude/aufgabe-rohflaeche-ergebnis`, `ergebnisse/aufgabe-rohflaeche-probe-lauf1`,
-`ergebnisse/aufgabe-rohflaeche-haupt-lauf2`, `claude/handoff-20261223-abend`, `claude/claude-md-satz`. **Erst nach dem Merge dieses PRs:**
-`claude/handoff-20261223-nacht`.
+`ergebnisse/aufgabe-rohflaeche-haupt-lauf2`, `claude/handoff-20261223-abend`, `claude/claude-md-satz`. **Erst nach dem Merge von #579:** `claude/handoff-20261223-nacht`.
 
 **Nachprüfen:**
 
