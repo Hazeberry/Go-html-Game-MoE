@@ -1,0 +1,224 @@
+<!-- Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE) -->
+<!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
+# Aufgabebremse: Verhindert die Zählvorschau Fehlaufgaben? (Vorabfestlegung)
+
+**Stand: 23.12.2026, vor jeder Umsetzung und jeder Rechnung. Status: festgelegt, nicht umgesetzt, nicht gerechnet.** Go von Hazeberry am
+23.12.2026: „Go für die Vorabfestlegung zur Aufgabebremse“. Die drei Setzungen und vier Ergänzungen aus dem Review vom selben Tag stehen
+in §11.
+
+Dieses Doc enthält Vorgaben für Werkzeug, Workflow und Auswertung; Hazeberry liest es vor dem Merge. Der Merge ist **kein** Go für die
+Umsetzung und keines für die Rechnung (§9). **Das Spiel bleibt unverändert.** Ergebnisse kommen als Nachtrag darunter; §1 bis §10
+werden danach nicht mehr geändert.
+
+## 1. Anlass
+
+Die KI gibt auf „Schwer“ auf, wenn ihre Gewinneinschätzung Q fünf eigene Suchen in Folge höchstens −0,95 beträgt.
+
+- **Fehlaufgaben:** 91 von 622 solcher Aufgaben (14,6 %) hätte der Aufgebende nach GNU Go noch gewonnen, 37 davon nur durch das Komi
+  (`docs/aufgabe-q-vorabfestlegung.md`, Nachtrag 4).
+- **Unterscheidbar:** KataGo sieht den Aufgebenden bei 60 der 91 Fehlaufgaben vorn, bei den berechtigten in 24 von 531 Fällen
+  (`docs/aufgabe-q-ursache-vorabfestlegung.md`, Nachtrag 5).
+- **Kein einzelner Term:** Keiner der vier geprüften Bewertungsterme wirkt bei Fehlaufgaben nachweisbar häufiger (ebd.).
+
+**Hypothese:** Die Zählvorschau mit Komi taugt als zweite Bedingung vor der Aufgabe. Anders als Q kennt sie das Komi, und anders als die
+Rohfläche nimmt sie geschätzt tote Steine heraus.
+
+**Was dagegen spricht:**
+- Zwei frühere Bremsen überzeugten nicht (`docs/falsche-aufgabe.md` §3). Die Bouzy-Bilanz verhinderte 2 von 9 Fehlaufgaben und sperrte 10
+  berechtigte. Der Monte-Carlo-Endstand verhinderte 8 von 9, sperrte aber 19 Aufgaben in verlorener Stellung.
+- Die Vorschau irrt selbst. Bei Seed 29600000 sieht sie Weiß 36,5 Punkte hinten, am Ende liegt Weiß 42,5 Punkte vorn.
+- Das Gebietskriterium `resignAreaMargin` wurde am 21.09. abgeschaltet, auch weil das Ausspielen verlorener Partien Menschen eher
+  ärgert (Kommentar in `index.html`). Eine Bremse hat also einen Preis, und der wird hier mitgemessen.
+
+## 2. Fragen
+
+1. **Wirkung:** Enden mit der Bremse weniger Partien mit einem falschen Verlierer?
+2. **Vorteil:** Ist sie besser als **bloßes Abwarten**, wenn beide dasselbe Kostenbudget haben?
+
+Frage 2 ist nötig, weil jede Regel, die später aufgibt, Fehlaufgaben vermeidet; wer nie aufgibt, macht keine. Abwarten geht heute schon über
+`resignStreak`. Eine Bremse, die nicht mehr leistet, braucht keinen neuen Schalter.
+
+## 3. Material: das Archiv reicht, neue Partien sind nicht nötig
+
+| Datei | SHA-256 |
+|---|---|
+| `docs/daten/aufgabe-q/haupt-lauf3/rohdaten.tar.gz` | `f5d322927791c81f06fc6a756e470fe616ea0cd86745940a7aa295c88884096a` |
+| `docs/daten/aufgabe-q/haupt-lauf3/ergebnis.json` | `abeb5e1640ec79c8a49b835cc7636afb59e991cd9258b9359ab85770faf43e1a` |
+| `docs/daten/aufgabe-q-ursache/haupt-lauf2/ergebnis.json` (nur beschreibend) | `ac33649df9b0f744db24acf5f6a9bd20151a6a047ba9f4ba914febb68a344fc5` |
+
+Je Partie liegen dort die ganze Zugfolge der Fortsetzung und ein Protokoll **jeder** unterdrückten Aufgabe beider Farben: Zug, Farbe, Q und
+Länge der Serie.
+
+**Warum sich die Bremse daraus exakt nachstellen lässt:**
+- Die Fortsetzungen liefen so, als hätte bei jeder fälligen Aufgabe etwas „noch nicht“ gesagt. Gespielt wurde der schon berechnete Zug, ohne
+  neue Suche und ohne weiteren Zufallsverbrauch; der Suchbaum blieb stehen (dortiger §4).
+- Eine Bremse nach §4 tut dasselbe, solange sie sperrt. Bis zu ihrer Aufgabe ist die Partie also die archivierte.
+- Das gilt nur, wenn die Bremse die Serie **weiterlaufen** lässt. Setzte sie die Serie zurück, wäre die nächste fällige Aufgabe eine andere.
+
+**Lokal geprüft (23.12.2026, nur Code und Dateiformat):** Der Block `shared-go-logic` mit `zaehlVorschau` ist auf `ec417085` und auf `main`
+`685389b4` gleich, ebenso `estimateArea`. Protokoll und Zugfolge liegen für alle 622 Partien vor.
+
+**Was ich vorher schon weiß:** die Mediane der Vorschau an der ersten Aufgabestellung (Fehlaufgaben −20,5, berechtigte −35,5) und den Fall
+29600000. Für keine Grenze habe ich gezählt, was sie sperrt.
+
+## 4. Die Regeln
+
+**Bremse B(M):** Ist eine Q-Aufgabe fällig, wird die Zählvorschau der Stellung gerechnet, mit Flächenwertung und Komi 7,5
+(`mitSchaetzung.stand`, aus Sicht der KI).
+- Liegt sie höchstens bei −M, gibt die KI auf.
+- Sonst spielt sie den gefundenen Zug, die Serie läuft weiter, und beim nächsten eigenen Zug wird neu geprüft.
+- **Grenzen:** M = 0, 5, 10, …, 50.
+
+**Abwarten W(k):** Aufgabe erst, wenn die Serie mindestens k beträgt, k = 5, 6, 7, … und ∞ (nie nach Q aufgeben).
+
+**Heute:** W(5), also die erste protokollierte Aufgabe.
+
+Alle Regeln gelten für beide Farben. Es zählt die erste Aufgabe, gleich welcher Seite. Strukturelle Aufgaben („alle Züge todgeboren“, Stelle S
+im Protokoll) bleiben von Bremse und Abwarten unberührt. Sie gelten nach heutigem Stand, also mit `resignKomi` 1: Aufgabe nur, wenn die Seite
+auch mit Komi nach der Rohfläche hinten liegt.
+
+## 5. Maße
+
+- **Falsches Ende:** Eine Seite gibt auf, die die archivierte Fortsetzung nach GNU Go mit Komi 7,5 gewinnt. Das erfasst auch den Fall, dass
+  nach einer gesperrten Aufgabe **der Gegner** zu Unrecht aufgibt. Eine ausgespielte Partie hat kein falsches Ende. Heute sind es 91 von 622.
+- **Aufwand:** zusätzliche Halbzüge von der heutigen Aufgabe bis zum Ende nach der neuen Regel, gemittelt über die **berechtigten** Aufgaben.
+  Das ist der Preis: Partien, die weiterlaufen, obwohl sie verloren sind.
+- **Kostenbudget:** ein mittlerer Aufwand von **höchstens 30 Halbzügen** (15 eigene Züge der KI), verglichen ohne Rundung. Es gilt für
+  Bremse und Abwarten bei der Auswahl (§6) und für die Bremse noch einmal im Prüfergebnis (§7).
+- **Lange Fälle**, ebenfalls über die berechtigten Aufgaben: das **90. Perzentil** des Aufwands (der kleinste Wert, den mindestens 90 % der
+  Partien nicht überschreiten; bei 531 Partien der 478. der Größe nach) und die **Anzahl der Partien mit mehr als 60 zusätzlichen Halbzügen**.
+  Ein Mittel von 30 kann einzelne sehr lange Partien verdecken; diese beiden Zahlen zeigen sie.
+
+## 6. Auswahl und Prüfung getrennt
+
+1. **Zwei Hälften:** gerade und ungerade Seeds.
+2. **Auswahl in einer Hälfte, für beide Verfahren nach derselben Regel:** Unter allen Werten, die das Kostenbudget einhalten, gewinnt der mit den
+   wenigsten falschen Enden, bei Gleichstand der kleinere.
+   - **Bremse:** M aus 0, 5, …, 50. Hält kein M das Budget ein, lautet das Urteil „zu teuer“.
+   - **Abwarten:** k aus 5, 6, 7, … und ∞. W(5) kostet nichts, ein zulässiges k gibt es also immer.
+3. **Prüfung in der anderen Hälfte** mit genau diesen Werten für M und k. Danach mit vertauschten Hälften.
+4. **Prüfergebnis:** beide Prüfungen zusammen, 622 Partien. Jede Partie wird mit Werten beurteilt, an deren Auswahl sie nicht beteiligt war. Der
+   Aufwand im Prüfergebnis ist das Mittel über alle 531 berechtigten Aufgaben, jede mit den Werten ihrer Prüfung.
+
+Beide Verfahren holen so aus demselben Budget das Beste heraus. Das Abwarten hat dabei die feinere Abstufung (Schritte von einem Zug statt von
+fünf Punkten). Das begünstigt eher das Abwarten, nicht die Bremse.
+
+**Was das verbindliche Budget im Prüfergebnis bewirkt:** Wählen beide Hälften dasselbe M, hält auch das Prüfergebnis das Budget immer ein, denn
+dieses M wurde in beiden Hälften mit höchstens 30 ausgewählt. Überschreiten kann es das Budget nur, wenn die Hälften verschiedene M wählen. Dann
+hängt die Grenze an der Auswahl der Partien, und „zu teuer“ ist die richtige Antwort.
+
+**Abweichung von meinem Vorschlag vom 22.12.:** Dort sollte eine Hälfte nur auswählen und die andere nur prüfen. Mit beiden Richtungen zählen alle
+91 Fehlaufgaben in der Prüfung statt etwa der Hälfte. Der Preis steht in §7.
+
+## 7. Urteil, vorab festgelegt
+
+**Die statistische Aussage ist explorativ.** Das Urteil entscheidet nur, ob sich der nächste Schritt lohnt; es ist kein Nachweis. Gründe:
+- Die Idee stammt aus denselben 622 Partien: Die Mediane der Vorschau waren vorher bekannt (§3).
+- Die beiden Prüfungen sind nicht unabhängig, weil jede Hälfte einmal auswählt und einmal prüft. Die p-Werte sind Näherungen.
+
+Einen Nachweis kann erst eine Messung mit neuen Seeds liefern (§10). Der Bericht schreibt „explorativ“ an jeden p-Wert und an das Urteil und
+verwendet „nachgewiesen“ nicht.
+
+**Kriterien am Prüfergebnis**, in dieser Reihenfolge. Test ist der exakte McNemar-Test, zweiseitig, gepaart je Partie über „falsches Ende ja/nein“,
+mit p < 0,05 als vorab gesetzter Schwelle:
+
+1. **Kosten:** Der Aufwand der Bremse beträgt höchstens 30 Halbzüge.
+2. **Wirkung:** weniger falsche Enden als heute, p < 0,05, **und** mindestens ein Drittel weniger (höchstens 60 statt 91).
+3. **Vorteil:** weniger falsche Enden als das Abwarten, p < 0,05.
+
+| Ergebnis | Urteil (explorativ) | Folge |
+|---|---|---|
+| in einer Hälfte hält kein M das Budget ein, oder Kosten nicht erfüllt | „Zu teuer“ | dieser Weg endet |
+| Kosten erfüllt, Wirkung nicht | „Keine ausreichende Wirkung“ | dieser Weg endet |
+| Kosten und Wirkung erfüllt, Vorteil nicht | „Kein Vorteil gegenüber Abwarten“ | keine Bremse; ob `resignStreak` geändert wird, wäre eine eigene Frage |
+| alle drei erfüllt | „Hinweis: Die Vorschau trennt besser als Abwarten“ | Grundlage für eine eigene Festlegung mit Schalter und Messung (§10) |
+
+Ein nicht erfülltes Kriterium heißt nicht „wirkungslos“. Gibt es in beiden Hälften ein zulässiges M, werden alle drei Kriterien
+berichtet, auch wenn schon das erste entscheidet.
+
+**Fehlt in einer Hälfte ein zulässiges M**, gibt es kein zusammengefasstes Prüfergebnis der Bremse. Das Urteil ist „Zu teuer“, **Wirkung und Vorteil
+werden als „nicht bestimmbar“ ausgewiesen**, ohne p-Wert, ebenso die übrigen Zahlen der Bremse im Prüfergebnis. Die Zahlen zum Abwarten und die
+beschreibenden Tabellen je M und k erscheinen trotzdem.
+
+**Überschreitet das Abwarten im Prüfergebnis das Budget**, steht am Kriterium Vorteil und am Urteil der Zusatz **„Vergleich kostenmäßig
+eingeschränkt“**, mit dem Aufwand beider Verfahren. Kriterien und Urteil werden weiter nach der Tabelle bestimmt. In welche Richtung die Überschreitung
+den Vergleich verschiebt, ist offen: Längeres Abwarten kann Fehlaufgaben vermeiden, aber auch neue des Gegners ermöglichen. Wie bei der Bremse kann das nur
+vorkommen, wenn die Hälften verschiedene k wählen (§6).
+
+**Auflösung beim Vorteil:** Sie hängt an den Partien, in denen sich Bremse und Abwarten unterscheiden. Bei 20 solchen Partien braucht es 15 : 5, bei 30
+mindestens 21 : 9, bei 40 mindestens 27 : 13. Wie viele es sind, ist unbekannt. Ein kleiner Vorteil kann also unentdeckt bleiben.
+
+**Immer zu berichten**, für Bremse und Abwarten im Prüfergebnis und je Prüfhälfte: falsche Enden, mittlerer Aufwand, **90. Perzentil** und **Anzahl der
+Partien mit mehr als 60 zusätzlichen Halbzügen** (von 531, mit Anteil). Für die beiden letzten gibt es keine Schwelle; sie stehen direkt neben dem
+Urteil.
+
+**Beschreibend, ohne Urteil:**
+- je M und k über alle 622 Partien: falsche Enden, Aufwand (Mittel, Median, Quartile, 90. Perzentil), Partien mit mehr als 60 zusätzlichen
+  Halbzügen, ausgespielte Partien;
+- nur an der ersten Aufgabestellung: je M verhinderte Fehlaufgaben (von 91) und gesperrte berechtigte (von 531), daneben KataGo (60 und 24);
+- je Farbe, und getrennt für die 37 nur durch Komi gewonnenen Fehlaufgaben;
+- falsche Enden, die erst durch eine Aufgabe des Gegners entstehen;
+- die gewählten M beider Hälften. Liegen sie mehr als 10 Punkte auseinander, nennt der Bericht die Auswahl „nicht stabil“;
+- dieselbe Rechnung mit der Rohfläche und Komi statt der Vorschau: Was bringt das Herausnehmen toter Steine?
+
+## 8. Gültigkeit
+
+Nur zwei Zustände. **Ungültig** heißt „KEIN URTEIL“ mit allen Gründen, und der Lauf wird rot. Das gilt, wenn:
+
+1. eine Eingabe fehlt oder ihre SHA-256 abweicht, oder es sind nicht 622 Partien (91 und 531);
+2. eine Partie sich nicht regelgerecht nachspielen lässt oder ihr Endbrett-Hash abweicht;
+3. ein Protokolleintrag nicht zur Partie passt (Zug, Farbe am Zug, Reihenfolge), oder der erste Eintrag nicht die ursprüngliche Aufgabe mit
+   demselben Q und der Serie 5 ist;
+4. die neu gerechnete Vorschau an der ersten Aufgabestellung in einer der 622 Partien vom Archivwert (`vorschau.mit`) abweicht;
+5. die Kontrollen nicht aufgehen: W(5) ergibt genau die 91 falschen Enden mit Aufwand 0, und ohne jede Aufgabe gibt es keines;
+6. die Vorschau in einer Stellung keinen endlichen Wert liefert.
+
+Es gibt keine Ausfallschwelle: Alles wird aus vorhandenen Daten berechnet, eine Lücke wäre ein Fehler. Ein technischer Abbruch darf einmal identisch
+wiederholt werden.
+
+## 9. Ablauf
+
+1. **Umsetzung**, eigenes Go, eigener PR: Werkzeug `auswertung/aufgabebremse/`, manueller Workflow, Tests. Die Tests decken ab:
+   - jede Regel aus §4 an kleinen Attrappen, auch die Aufgabe des Gegners und Stelle S;
+   - Auswahl beider Verfahren unter demselben Budget, Gleichstand und alle vier Urteile aus §7;
+   - das Budget im Prüfergebnis: genau 30 hält ein, knapp darüber ergibt „Zu teuer“, auch wenn beide Auswahlen das Budget eingehalten haben;
+   - kein zulässiges M in einer Hälfte: „Zu teuer“, Wirkung und Vorteil „nicht bestimmbar“, kein p-Wert;
+   - Abwarten im Prüfergebnis über 30: Zusatz „Vergleich kostenmäßig eingeschränkt“, Urteil sonst unverändert; bei genau 30 kein Zusatz;
+   - 90. Perzentil und „mehr als 60“ an Zahlen mit bekanntem Ergebnis (60 zählt nicht, 61 zählt);
+   - jeder p-Wert und das Urteil tragen im Bericht „explorativ“;
+   - jede Gültigkeitsregel aus §8 mit einer absichtlich verfälschten Eingabe;
+   - einzelne echte Partien, ohne Auszählung über das Archiv.
+2. **Rechnung**, eigenes Go: ein Job in GitHub Actions von `main`. Nötig sind höchstens 20 655 Vorschauen (622 erste und 20 033 weitere
+   Aufgaben). Die Dauer ist nicht gemessen.
+3. **Ergebnis** als Nachtrag hier, Rohdaten unter `docs/daten/aufgabebremse/`.
+
+## 10. Was ein Ergebnis nicht aussagt
+
+- **Bedingungen:** Selbstspiel mit 120 Simulationen auf `ec417085`, damals mit `netzTopSchutz` 0. Im Browser sucht die KI mehr, und der Gegner ist
+  ein Mensch. Wie oft sie dort zu Unrecht aufgibt, ist nicht gemessen.
+- **Eine Fortsetzung je Partie:** „Hätte gewonnen“ heißt: gegen diese Engine, in dieser einen Fortsetzung.
+- **Territory:** nicht geprüft.
+- **Kein Schalter:** Auch ein gutes Ergebnis ändert nichts am Spiel. Es bräuchte eine eigene Festlegung mit Schalter (Standard „aus“, dann bitgleich)
+  und eine Messung mit neuen Seeds auf dem dann aktuellen Stand, auch mit mehr Simulationen.
+
+## 11. Entschieden vor dem Merge
+
+Hazeberry hat am 23.12.2026 die drei Setzungen bestätigt:
+
+1. **Aufwand** im Mittel höchstens 30 Halbzüge (§5).
+2. **Wirkung** erst ab mindestens einem Drittel weniger falscher Enden, also höchstens 60 statt 91 (§7).
+3. **Vorteil gegenüber Abwarten** ist Pflicht: ohne ihn keine Bremse, auch wenn sie gegenüber heute hilft (§7).
+
+Dazu vier Ergänzungen aus dem Review vom selben Tag:
+
+4. Die Kostengrenze gilt auch für das zusammengefasste Prüfergebnis verbindlich (§7). Im ersten Entwurf galt sie nur bei der Auswahl.
+5. Beide Verfahren werden unter demselben Kostenbudget optimiert (§6). Im ersten Entwurf bekam das Abwarten das kleinste k mit mindestens dem Aufwand
+   der Bremse, wurde also nicht selbst optimiert.
+6. Die statistische Aussage ist explorativ (§7). Im ersten Entwurf stand „nachgewiesen“.
+7. Berichtet werden zusätzlich das 90. Perzentil und die Anzahl der Partien mit mehr als 60 zusätzlichen Halbzügen (§5, §7).
+
+Zwei Präzisierungen aus dem Review zu #571, ebenfalls vom 23.12.2026:
+
+8. Überschreitet das Abwarten im Prüfergebnis das Budget, gilt der Vergleich als kostenmäßig eingeschränkt (§7). Vorher stand hier, der Vergleich sei
+   dann für die Bremse eher strenger. Das war nicht gesichert.
+9. Ohne zulässiges M sind Wirkung und Vorteil „nicht bestimmbar“ (§7). Vorher sollten immer alle drei Kriterien berichtet werden, was dann nicht geht.
