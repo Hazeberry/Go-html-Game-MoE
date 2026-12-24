@@ -124,6 +124,8 @@ test('Ausgeschaltet: auf den geprüften Stellungen identisch zum Stand vor der �
   const ohne = {...nachherStandard.paramsDefault}; pruefe(ohne.resignKomi === 1, 'neuer Eintrag mit Wert 1'); delete ohne.resignKomi;
   /* Späterer Schalter netzTopSchutz (docs/netz-top-schutz-vorabfestlegung.md): seit Nachtrag 4 dort Default 1, sonst nichts */
   pruefe(ohne.netzTopSchutz === 1, 'netzTopSchutz mit dem Default 1'); delete ohne.netzTopSchutz;
+  /* Späterer Schalter resignVorschau (docs/resign-vorschau-vorabfestlegung.md): Default 0 */
+  pruefe(ohne.resignVorschau === 0, 'resignVorschau mit dem Default 0'); delete ohne.resignVorschau;
   pruefeGleich(JSON.stringify(ohne), JSON.stringify(vorher.paramsDefault), 'PARAMS_DEFAULT sonst unverändert');
   pruefe(vorher.entscheidungen.every(e => e.typ === 'resign' || e.typ === 'pass'), 'die verglichenen Entscheidungen sind Aufgabe oder Pass');
 });

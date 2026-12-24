@@ -58,6 +58,9 @@
                        Der Spielstandard resignKomi 1 gilt hier deshalb
                        nicht: Ohne Angabe rechnet der Harness mit 0
                        (docs/resign-komi-aktivierung-vorabfestlegung.md).
+                       Auch resignVorschau=1 bricht ab: Die Zählvorschau
+                       braucht das Komi (Spielstandard ist 0;
+                       docs/resign-vorschau-vorabfestlegung.md).
      --A k=v,k=v       PARAMS für Konfiguration A (Baseline)
      --B k=v,k=v       PARAMS für Konfiguration B (Kandidat)
                        Phasenabhängig: k@N=v setzt k AB Zug N. Beispiel
@@ -1018,6 +1021,8 @@ const driver = `
       if (params.musterAnkerPass === 0) delete params.musterAnkerPass;
       /* resignKomi: steht im Harness immer auf 0 (Grundeinstellung oben; bei 1 bricht er ab), dieselbe Kennung wie vor dem Schalter. */
       if (params.resignKomi === 0) delete params.resignKomi;
+      /* resignVorschau: bei 1 bricht der Harness ab; ausgeschaltet dieselbe Kennung wie vor dem Schalter. */
+      if (params.resignVorschau === 0) delete params.resignVorschau;
       /* netzTopSchutz (docs/netz-top-schutz-vorabfestlegung.md): ausgeschaltet dieselbe Kennung wie vor dem Schalter. */
       if (params.netzTopSchutz === 0) delete params.netzTopSchutz;
       return params;
@@ -1235,6 +1240,11 @@ const driver = `
       if (PARAMS.resignKomi >= 1)
         throw new Error('resignKomi: dieses Werkzeug versorgt extra nicht, der Schalter wuerde '
           + 'still ausfallen (docs/komi-aufgabe-schalter-vorabfestlegung.md)');
+      /* resignVorschau liest dasselbe Komi (docs/resign-vorschau-vorabfestlegung.md §5). Der Spielstandard ist 0; hierher
+         führt nur eine ausdrückliche Angabe. */
+      if (PARAMS.resignVorschau >= 1)
+        throw new Error('resignVorschau: dieses Werkzeug versorgt extra nicht, der Schalter wuerde '
+          + 'still ausfallen (docs/resign-vorschau-vorabfestlegung.md)');
 
       const ms = modState[color];
       /* Phasenwechsel: gespeicherten Baum verwerfen. Ein wiederverwendeter
