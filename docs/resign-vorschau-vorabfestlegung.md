@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # `resignVorschau`: keine Aufgabe, solange die Zählvorschau die KI vorn sieht (Vorabfestlegung)
 
-**Stand: 24.12.2026. Status: Entwurf zum Lesen, nichts umgesetzt.** Auftrag von Hazeberry am 23.12.2026: „Anschließend Vorabfestlegung zu B(0). Noch keine
+**Stand: 24.12.2026. Status: umgesetzt mit Standard 0 (Nachtrag 1); für den Standard 1 gibt es kein Go (§9).** Auftrag von Hazeberry am 23.12.2026: „Anschließend Vorabfestlegung zu B(0). Noch keine
 Umsetzung und kein neuer Messlauf.“
 
 Dieses Doc gibt die Umsetzung vor, Hazeberry liest es vor dem Merge. Der Merge ist **kein** Go für die Umsetzung und keines für einen Lauf. Angaben zum Code
@@ -179,3 +179,64 @@ Er vergleicht Suchen an einzelnen Stellungen, keine Aufgabeserien.
 Das Review vom 24.12.2026 empfiehlt bei allen fünf ein Ja.
 
 Mit dem Merge gelten die Vorschläge als angenommen, soweit Hazeberry nichts anderes sagt. Die Umsetzung folgt in einem eigenen PR nach eigenem Go.
+
+---
+
+## Nachtrag 1 (24.12.2026): Umsetzung mit Standard 0
+
+Go von Hazeberry am 24.12.2026: „Go für die Umsetzung von resignVorschau“. Kein Messlauf, kein Engine-Vergleich, keine Archivrechnung. Alles unten sind kurze
+Funktionstests an einer künstlichen Stellung.
+
+### Was geändert ist
+
+- **`index.html`:** nach §5, Nr. 1 bis 3. Ohne Kommentare und Einrückung unterscheidet sich `worker-ai` von `c3d736b` nur um den Eintrag, die Hilfsfunktion
+  `aufgabeVorschau` und die Stelle der Q-Aufgabe samt Zugtext. Außerhalb der Engine kommt nur die Dashboard-Zeile dazu.
+- **`ab-harness.js`:** Abbruch bei `resignVorschau=1`, Hilfe, bei 0 nicht in der Kennung (§5 Nr. 4).
+- **Tests:** neu `tests/resign-vorschau.js` mit dem Hilfsskript `tests/resign-vorschau-szenarien.js` (Nr. 1 bis 8) und `tests/browser-resign-vorschau.js` (Nr. 9);
+  angepasst `tests/korrektur-gruppe1.js` und `tests/resign-komi.js` wie in §6.
+
+| Block | SHA-256 | gegenüber `c3d736b` |
+|---|---|---|
+| `shared-go-logic` | `0cd18dcc66baa0f1277316c91ab470333acc4db19428040c356c14da11265008` | gleich |
+| `policy-net` | `f15990ca772299bf075781353b60e8a6bd098fc5c6da4db3b6c3ade98cae8a5e` | gleich |
+| `worker-ai` | `d4ee12d1560c3e07ab3ed486c7b03b42adca3801f30d1ddf61be3741638ce827` | vorher `a602a035…` |
+
+### Gegenproben
+
+Je Zeile eine Kopie mit genau dieser Änderung, geprüft mit der genannten Prüfung. Jede ist rot, und zwar an der Stelle, um die es geht. Dieselben Kopien ohne
+Änderung sind grün.
+
+| Nr. | Änderung an der Kopie | Ergebnis |
+|---|---|---|
+| 1 | Standard 1 | rot: die Folgen weichen von `c3d736b` ab |
+| 1 | Hilfsfunktion rechnet auch bei Schalter aus (zusätzlich) | rot: Folgen und Aufwand |
+| 1 | Vorschau bei jeder Suche der Serie statt nur bei fälliger Aufgabe (zusätzlich) | rot: 16 statt 6 Aufrufe |
+| 2 | `<= 0` statt `< 0` | rot: Aufgabe bei Gleichstand |
+| 2 | Vorzeichen vertauscht | rot: Aufgabe bei +0,5, gehalten bei −0,5 |
+| 2 | nur bewiesen tote Steine statt der Schätzung (zusätzlich) | rot: gehalten bei −0,5 |
+| 3, 5 | Bremse neben `gebietSagtVerloren` | rot: bei Suche 5 nichts gehalten; Aufgabe bei Zug 124 statt 116 |
+| 3, 5 | zurückgehaltene Aufgabe setzt die Serie auf 0 (zusätzlich) | rot: keine Aufgabe bei Suche 6; Zug 118 statt 116 |
+| 3 | eigener Pass setzt die Serie auf 0 | rot: keine Aufgabe bei Suche 6 nach dem Pass |
+| 4 | Pass statt des gefundenen Zugs | rot: andere Zugfolge |
+| 6 | Ersatzwert 7,5 bei fehlendem Komi | rot: ohne `extra` gehalten |
+| 6 | Komi nur gesetzt, wenn eines mitkommt, nie zurückgesetzt | rot: altes Komi gilt weiter |
+| 7 | Bremse auch bei „alle Züge todgeboren“ | rot: andere Entscheidungen |
+| 8 | Wächter im Harness entfernt | rot: Lauf mit 1 geht durch |
+| 8 | Schalter in der Kennung gelassen | rot: `5c0e9cb6…` statt `d712b8d6…`, auch in `tests/korrektur-gruppe1.js` (2 Prüfungen) |
+| 9 | Komi aus `passExtra()` entfernt | rot: 6 von 9 Prüfungen |
+| 9 | „Rückgängig“ setzt die Serie im Worker nicht zurück (zusätzlich) | rot: nach Rückgängig sofort wieder gehalten |
+| 9 | Dashboard-Zeile fehlt (zusätzlich) | rot |
+
+### Testlauf
+
+Lokal am 24.12.2026: alle 124 Testdateien grün, die Node-, die GNU-Go- und die Browser-Gruppe, kein übersprungener Test. Die Kennung der festen Testkonfiguration
+bleibt `d712b8d6…` wie auf `bf9cd7c`. Die CI steht am Pull Request; ohne vier grüne Jobs ist die Abnahme nach §7 ungültig.
+
+### Grenzen dieser Abnahme
+
+- **Nr. 1 vergleicht zwölf kurze Partien** aus einer künstlichen Stellung mit 4 Simulationen je Zug. Das ist kein allgemeiner Beleg für Bitgleichheit; den
+  zweiten Teil trägt der Code-Vergleich oben.
+- **Nr. 5 vergleicht neun kurze Partien** mit der Regel aus der Archivrechnung: zwei mit sofortiger, drei mit verzögerter und vier ohne Aufgabe. An ihnen verhält
+  sich der Einbau wie die gerechnete Regel. Wie oft sie hilft, steht in §2.
+- **Rechenzeit auf dem Handy:** weiter ungemessen (§8).
+- **Im normalen Spiel ändert sich nichts**, solange der Schalter auf 0 steht.
