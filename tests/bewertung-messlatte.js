@@ -408,7 +408,7 @@ test('Prüfung 1 im Repo: Bericht und Nachtrag 4 gleichen ergebnis.json, die Urt
   pruefeGleich(B.bericht(e), fs.readFileSync(path.join(lauf, 'bericht.md'), 'utf8'), 'Bericht');
   const zeilen = zlib.gunzipSync(fs.readFileSync(path.join(lauf, 'stellungen.jsonl.gz'))).toString('utf8').trimEnd().split('\n').map(z => JSON.parse(z));
   pruefe(zeilen.length === e.teile.A.umfang.n && new Set(zeilen.map(z => z.id)).size === zeilen.length && zeilen.filter(z => z.C2).length === e.teile.C2.umfang.n, 'je Stellung eine Zeile, in C2 ohne die ohne Suche');
-  const doc = fs.readFileSync(path.join(WURZEL, L.DOC), 'utf8').split('## Nachtrag 4')[1], tabelle = doc.split('\n').filter(z => /^\| (A|C2) \|/.test(z)).map(z => z.split('|').slice(1, -1).map(x => x.trim()));
+  const doc = fs.readFileSync(path.join(WURZEL, L.DOC), 'utf8').split('## Nachtrag 4')[1].split('## Nachtrag 5')[0], tabelle = doc.split('\n').filter(z => /^\| (A|C2) \|/.test(z)).map(z => z.split('|').slice(1, -1).map(x => x.trim()));
   const zahl = x => (x < 0 ? '−' : '+') + Math.abs(100 * x).toFixed(2).replace('.', ','), namen = ['zaehl', 'gebiet', 'misch'], soll = [];
   for (const t of ['A', 'C2']) soll.push([t, ...namen.map(n => { const s = e.teile[t].selbst[n].alle, a = e.teile[t].archiv[n].alle; return s.ci[1] < 0 ? 'schlechter' : s.ci[0] > 0 && s.diff >= 0.02 ? (a.ci95[1] < 0 ? 'widersprüchlich' : 'bestanden') : 'nicht bestanden'; })]);
   for (const z of soll) pruefeGleich(namen.map(n => e.teile[z[0]].urteile[n].urteil).join(), z.slice(1).join(), `Urteile ${z[0]} aus den Intervallen`);
@@ -416,6 +416,26 @@ test('Prüfung 1 im Repo: Bericht und Nachtrag 4 gleichen ergebnis.json, die Urt
     const x = e.teile[t][m]; soll.push([t, name, b, zahl(x.heute.alle.wert).slice(1) + ' %', ...namen.map(n => `${zahl(x[n].alle.diff)} [${x[n].alle[ci].map(zahl).join('; ')}]`)]);
   }
   pruefeGleich(tabelle.map(z => z.join(' | ')).join('\n'), soll.map(z => z.join(' | ')).join('\n'), 'beide Tabellen in Nachtrag 4');
+});
+
+test('Prüfung 2 im Repo: Bericht, Gesamttabelle und Nachtrag 5 gleichen ergebnis.json, die Urteile folgen aus den Intervallen', () => {
+  const lies = (o, d) => fs.readFileSync(path.join(WURZEL, L.ERGEBNISSE, o, d)), e = JSON.parse(lies('pruefung2-lauf3', 'ergebnis.json')), e1 = JSON.parse(lies('pruefung1-lauf2', 'ergebnis.json')), t = {...e1.teile, ...e.teile};
+  pruefe(e.gueltig && !e.gruende.length && e.stufe === 'pruefung2' && ['B', 'C1', 'C3'].every(x => e.teile[x].gueltig), 'gültiger Lauf'); pruefeGleich(e.festlegung, L.ladeFestlegung().sha, 'an der Festlegung aus Nachtrag 3');
+  pruefeGleich(B.bericht(e), lies('pruefung2-lauf3', 'bericht.md').toString('utf8'), 'Bericht'); pruefeGleich(B.gesamtText(e1, e), lies('pruefung2-lauf3', 'gesamt.md').toString('utf8'), 'Gesamttabelle');
+  const roh = zlib.gunzipSync(lies('pruefung2-lauf3', 'rohdaten.jsonl.gz')).toString('utf8').trimEnd().split('\n').map(z => JSON.parse(z)), je = (art, f = () => true) => roh.filter(z => z.art === art && f(z)).length;
+  pruefe(je('B') === e.teile.B.umfang.n && je('C1', z => !z.ohneSuche) === e.teile.C1.umfang.n && je('C1', z => z.ohneSuche) === e.teile.C1.umfang.ohneWert && new Set(roh.map(z => z.art + z.id)).size === roh.length, 'Rohdaten: je Stellung ein Datensatz');
+  const doc = fs.readFileSync(path.join(WURZEL, L.DOC), 'utf8').split('## Nachtrag 5')[1], zellen = m => doc.split('\n').filter(z => m.test(z)).map(z => z.split('|').slice(1, -1).map(x => x.trim()).join(' | '));
+  const namen = ['zaehl', 'gebiet', 'misch'], mass = {A: t.A.selbst, B: t.B.zug, C1: t.C1.punkte.ende.selbst, C2: t.C2.selbst, C3: t.C3.zug}, zahl = (x, n = 2) => (x < 0 ? '−' : '+') + Math.abs(100 * x).toFixed(n).replace('.', ','), zelle = (v, ci, n) => `${zahl(v.diff, n)} [${v[ci].map(x => zahl(x, n)).join('; ')}]`;
+  const urteil = {}; for (const n of namen) urteil[n] = Object.keys(mass).map(x => { const s = mass[x][n].alle, u = s.ci[1] < 0 ? 'schlechter' : s.ci[0] > 0 && s.diff >= 0.02 ? 'bestanden' : 'nicht bestanden'; pruefeGleich(t[x].urteile[n].urteil, u, `${x} ${n} aus dem Intervall`); return u; });
+  pruefe(!Object.values(urteil).flat().includes('bestanden'), 'nichts bestanden, also kein Einsatzort'); pruefeGleich(zellen(/^\| (Zählvorschau|Gebiet|Mischung) \|/).join('\n'), namen.map(n => [B.NAME[n], ...urteil[n]].join(' | ')).join('\n'), 'Urteile in Nachtrag 5');
+  pruefeGleich(zellen(/^\| (B|C1|C3) \|/).join('\n'), [['B', '98,33 %'], ['C1', '98,33 %'], ['C3', '99,17 %']].map(([x, b]) => [x, b, zahl(mass[x].heute.alle.wert).slice(1) + ' %', ...namen.map(n => zelle(mass[x][n].alle, 'ci'))].join(' | ')).join('\n'), 'Zahlen in Nachtrag 5');
+  /* Zahlen im Fließtext, Zeilenumbrüche egal */
+  const text = doc.replace(/\s+/g, ' '), P = t.C1.punkte, S1 = t.C1.schritte, k1 = x => x.toFixed(1).replace('.', ','), quote = x => k1(100 * x);
+  for (const [was, x] of [['Mischung Ausgang', zelle(P.ausgang.selbst.misch.alle, 'ci95', 1)], ['Mischung Blatt', zelle(P.blatt.selbst.misch.alle, 'ci95', 1)], ['Mischung Ende', zelle(P.ende.selbst.misch.alle, 'ci95', 1)], ['Zählvorschau 280 Ausgang', zelle(P.ausgang.selbst.zaehl['Zeitpunkt 280'], 'ci95', 1)],
+    ['Zählvorschau 280 Ende', zelle(P.ende.selbst.zaehl['Zeitpunkt 280'], 'ci95', 1)], ['Zählvorschau 200 in B', zelle(t.B.zug.zaehl['Zeitpunkt 200'], 'ci95', 1)], ['Zählvorschau 200 in C3', zelle(t.C3.zug.zaehl['Zeitpunkt 200'], 'ci95', 1)], ['Mischung Ausgang im Archiv', zelle(P.ausgang.archiv.misch.alle, 'ci95', 1)], ['Zeitpunkt 200 in B', `mit ${quote(t.B.zug.heute['Zeitpunkt 200'].wert)} % unter der Ratequote bleibt, die Zählvorschau kommt auf ${quote(t.B.zug.zaehl['Zeitpunkt 200'].wert)} %`], ['Kontrolle', zelle(t.C3.kontrolle, 'ci95', 1)], ['ohne Übertragung in B', zelle(t.B.zug.ohne.alle, 'ci95', 1)],
+    ['heute in B und C3', `in ${quote(mass.B.heute.alle.wert)} % und nach 64 Rollouts in ${quote(mass.C3.heute.alle.wert)} %`], ['Startgewicht', `kommt auf ${quote(t.B.zug.start.alle.wert)} %`],
+    ['Rollout', `in ${quote(S1.selbst.Rollout.seitenwechsel)} % (Selbstspiel) und ${quote(S1.archiv.Rollout.seitenwechsel)} % (Archiv)`], ['Rollout, Punkte', `um ${k1(S1.selbst.Rollout.betrag)} und ${k1(S1.archiv.Rollout.betrag)} Punkte`],
+    ['Baumsuche', `${quote(S1.selbst.Baumsuche.seitenwechsel)} und ${quote(S1.archiv.Baumsuche.seitenwechsel)} % sowie ${k1(S1.selbst.Baumsuche.betrag)} und ${k1(S1.archiv.Baumsuche.betrag)} Punkte`]]) pruefe(text.includes(x), `${was}: ${x}`);
 });
 
 /* ── 4. Engine und ganzer Weg ───────────────────────────────────────────── */
