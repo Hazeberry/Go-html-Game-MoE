@@ -10,8 +10,11 @@ beziehen sich auf `main` `c3d736b`. Dort ist `index.html` byteidentisch mit dem 
 
 ## 1. Worum es geht
 
-Auf „Schwer“ gibt die KI auf, wenn ihre Gewinneinschätzung Q fünf eigene Züge in Folge höchstens −0,95 beträgt. In 251 von 2 137 gemessenen Fällen war das
-falsch: Sie hätte nach GNU Go noch gewonnen (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 2).
+Auf „Schwer“ gibt die KI auf, wenn ihre Gewinneinschätzung Q in fünf eigenen Suchen in Folge höchstens −0,95 beträgt. In 251 von 2 137 gemessenen Fällen war
+das falsch: Sie hätte nach GNU Go noch gewonnen (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 2).
+
+Gezählt werden Suchen, die einen Stein setzen, nicht Züge: **Ein eigener Pass lässt die Serie stehen.** Das ist ein bekannter, nicht behobener Befund
+(`docs/aufgabe-q-vorabfestlegung.md` §1, Befund 1). Er steckt auch in den gemessenen Partien, und dieser Schalter ändert daran nichts.
 
 **B(0)** hält diese Aufgabe zurück, solange die KI nach der Zählvorschau mit Komi vorn liegt. Sie spielt dann den schon gefundenen Zug und prüft beim nächsten
 Mal neu.
@@ -61,7 +64,7 @@ verlorenen Partien, mit seltenen langen Ausnahmen. Für einen Versuchsschalter r
   Gleichstand oder Führung spielt sie den Zug, den die Suche gerade gefunden hat.
 - **Welcher Stand:** `zaehlVorschau(…).mitSchaetzung.stand` in Flächenwertung aus Sicht der KI, wie gemessen. `diagonalAuge` folgt `diagonalAugeEnde`, wie an den
   beiden anderen Stellen, die die Vorschau aufrufen. Beim Standard 0 ist das die gemessene Rechnung.
-- **Die Serie läuft weiter.** Eine zurückgehaltene Aufgabe setzt `_hopelessStreak` nicht zurück; schon beim nächsten eigenen Zug mit Q ≤ −0,95 wird neu geprüft.
+- **Die Serie läuft weiter.** Eine zurückgehaltene Aufgabe setzt `_hopelessStreak` nicht zurück; schon bei der nächsten eigenen Suche mit Q ≤ −0,95 wird neu geprüft.
   Nur so ist es die gemessene Regel.
 - **Ohne brauchbares Komi bleibt alles beim Alten:** kein `extra`, kein endliches Komi oder Territory-Wertung (`aufgabeKomiAus`, wie bei `resignKomi`).
 - **Unberührt:** die Aufgabe „alle Züge todgeboren“ (`resignKomi`), die Stufen Leicht und Mittel (dort gibt es keine Q-Aufgabe), Pass, Zugwahl und Suche.
@@ -78,7 +81,7 @@ wie es `resignKomi` tut. Bei Komi 7,5 gibt es keinen Gleichstand, dort sind beid
    - Eine Hilfsfunktion `aufgabeVorschau(board, aiColor, captures)`. Sie liefert den Stand aus Sicht der KI oder `null`, wenn der Schalter aus ist oder
      `_aufgabeKomi` fehlt.
    - Die Prüfung steht **innen**, hinter `_hopelessStreak >= PARAMS.resignStreak`. Neben `gebietSagtVerloren` wäre sie falsch: Dort setzte jede gesperrte
-     Aufgabe die Serie auf 0, und die nächste käme frühestens fünf eigene Züge später. Das wäre eine andere, nicht gemessene Regel.
+     Aufgabe die Serie auf 0, und die nächste käme frühestens fünf eigene Suchen später. Das wäre eine andere, nicht gemessene Regel.
    - Bei Schalter aus wird die Vorschau nicht gerechnet.
 2. **Text:** Eine zurückgehaltene Aufgabe hängt an den normalen Zugtext „ · Aufgabe zurückgehalten (Zählvorschau +12.5)“ an. Bei Schalter 1 nennt auch die Aufgabe
    selbst die Zählvorschau. Damit steht der Wert im Spielprotokoll und im Fehlerbericht. Der Anfang des Textes bleibt gleich, weil Harness und Duell-Werkzeug die
@@ -98,9 +101,9 @@ Neue Datei `tests/resign-vorschau.js` (Node) und eine Browser-Suite, eingetragen
 
 | Nr. | Prüfung | Gegenprobe, die rot werden muss |
 |---|---|---|
-| 1 | **Aus gleich vorher:** Entscheidungsfolgen über mehr als fünf Züge je Farbe, mit festem Zufall, gegen `c3d736b` in einem eigenen Prozess: Zug, Typ und Text gleich. `PARAMS_DEFAULT` unterscheidet sich nur um den neuen Eintrag | Standard 1 (die Folgen enthalten gehaltene Aufgaben und müssen dann abweichen) |
+| 1 | **Aus gleich vorher:** Entscheidungsfolgen über mehr als fünf Suchen je Farbe, mit festem Zufall, gegen `c3d736b` in einem eigenen Prozess: Zug, Typ und Text gleich. `PARAMS_DEFAULT` unterscheidet sich nur um den neuen Eintrag | Standard 1 (die Folgen enthalten gehaltene Aufgaben und müssen dann abweichen) |
 | 2 | **Grenze:** dieselbe Stellung mit Komi so gewählt, dass der Stand −0,5, 0 und +0,5 ist: Aufgabe, gehalten, gehalten. Beide Farben | Vergleich `<= 0` statt `< 0`; vertauschtes Vorzeichen |
-| 3 | **Die Serie läuft weiter:** bei Serie 5 gehalten, bei Serie 6 liegt die Vorschau hinten: sofort Aufgabe | Bremse neben `gebietSagtVerloren` |
+| 3 | **Die Serie läuft weiter:** bei Serie 5 gehalten, bei Serie 6 liegt die Vorschau hinten: sofort Aufgabe. Dasselbe mit einem eigenen Pass dazwischen | Bremse neben `gebietSagtVerloren`; Pass setzt die Serie zurück |
 | 4 | **Der gehaltene Zug** ist der, den die KI mit `resignEnabled` 0 spielt, und die folgenden Züge auch | Pass statt des gefundenen Zugs |
 | 5 | **Eingebaut gleich gemessen:** kurze Partien mit Komi enden genau dort, wo `ende` mit `bremse(0)` aus `auswertung/aufgabebremse/lauf.js` es aus dem Protokoll vorhersagt. Mindestens ein Fall mit verzögerter Aufgabe | wie Nr. 3 |
 | 6 | **Ohne Komi, mit unbrauchbarem Komi, bei Territory:** wie aus. Direkt nach einem Aufruf mit Komi gilt das alte Komi nicht weiter | Ersatzwert 7,5 bei fehlendem Komi; Komi nur gesetzt, wenn eines mitkommt, und nie zurückgesetzt |
@@ -108,7 +111,17 @@ Neue Datei `tests/resign-vorschau.js` (Node) und eine Browser-Suite, eingetragen
 | 8 | **Harness:** Abbruch bei `resignVorschau=1` in Arm A und B; ohne Angabe läuft er durch, `params_hash` gleich der Referenz `bf9cd7c` | Wächter entfernt; Schalter in der Kennung gelassen |
 | 9 | **Browser:** Komi und Schalter kommen im Worker an, eine gehaltene Aufgabe steht im Protokoll, die Dashboard-Zeile zeigt 0, eine gespeicherte 1 gilt nach dem Neuladen, „Rückgängig“ beginnt die Serie neu | Komi aus `passExtra()` entfernt |
 
-`tests/resign-komi.js` vergleicht `PARAMS_DEFAULT` mit einem alten Stand und muss den neuen Eintrag kennen. Sonst ändert sich an vorhandenen Tests nichts.
+**Zwei vorhandene Tests müssen den neuen Schalter kennen**, sonst wird die CI rot, obwohl die Umsetzung stimmt:
+
+| Datei | Warum | Anpassung |
+|---|---|---|
+| `tests/korrektur-gruppe1.js` | `alteKennung` rechnet `params_hash` aus den heutigen Standardwerten nach. Der Harness lässt den Schalter bei 0 weg, die Nachrechnung nicht: erwartet `5c0e9cb6…`, bekommen `d712b8d6…` | `alteKennung` lässt den Schalter ebenso weg. Der Kommentar bei `REFERENZEN` nennt ihn. Die festen Referenzen bleiben, eine neue kommt nicht dazu |
+| `tests/resign-komi.js` | vergleicht `PARAMS_DEFAULT` mit dem Stand vor `resignKomi` | verlangt den neuen Eintrag mit Wert 0 und nimmt ihn dann heraus |
+
+Den ersten hatte ich übersehen, gefunden hat ihn das Review von #583. Danach habe ich am 24.12.2026 alle 122 Testdateien an einer Wegwerfkopie laufen lassen,
+in die der Schalter nach §5 eingebaut war (lokal, nicht eingecheckt): **Genau diese zwei werden rot.** Mit den Anpassungen sind beide grün. Lässt der Harness den
+Schalter in der Kennung, werden in `tests/korrektur-gruppe1.js` zwei Prüfungen rot, die Gegenprobe zu Nr. 8 greift also. Die Kopie ist keine Umsetzung; die neuen
+Tests aus der Tabelle oben gibt es noch nicht.
 
 **Nr. 1 ist ein Vergleich an wenigen Stellungen und kein allgemeiner Beleg für Bitgleichheit.** Dazu kommt der Code-Vergleich: Ohne Kommentare unterscheidet sich
 `worker-ai` nur um den Eintrag, die Hilfsfunktion und die Stelle der Q-Aufgabe.
@@ -127,8 +140,12 @@ keinen Merge, sondern einen Bericht mit dem Grund.
 Die Vorschau läuft höchstens einmal je KI-Zug und nur, wenn eine Aufgabe fällig ist. Ein kurzer Funktionstest am 24.12.2026 im Container, 20 künstliche
 Stellungen mit 120 bis 300 Steinen und je sechs Aufrufen: Median je Steinzahl höchstens 1,7 ms, größter Einzelwert 6,2 ms.
 
-**Auf dem Handy ist das nicht gemessen.** Selbst fünfzehnmal langsamer bliebe es unter 0,1 s je Zug; das ist ein Überschlag. Nachsehen lässt es sich ohne neuen
-Code: Der Fehlerbericht führt je KI-Zug `nachMs`, die Zeit nach der Suche, und genau dort läuft die Prüfung.
+**Auf dem Handy ist das nicht gemessen.** Selbst fünfzehnmal langsamer bliebe es unter 0,1 s je Zug; das ist ein Überschlag.
+
+**Der Fehlerbericht liefert ohne neuen Code nur eine Obergrenze.** `nachMs` ist die ganze Zeit von der Suche bis zur Rückgabe. Darin läuft die Vorschau, aber
+auch anderes, vor allem das Sichern des Suchbaums und bei einer Aufgabe die Flächenangabe. Die Vorschau allein lässt sich damit nicht messen. Als Obergrenze
+reicht der Wert für die Frage, ob es stört: In den fünf vorhandenen Handy-Berichten liegt der Median von `nachMs` ohne Vorschau bei 0 ms
+(`docs/daten/endspiel-abraeumen/territory/`). Steigt er bei gehaltenen Aufgaben deutlich, braucht es einen eigenen Messpunkt und dafür eine eigene Entscheidung.
 
 ## 9. Keine Messung jetzt, und was für den Standard 1 fehlt
 
@@ -139,7 +156,7 @@ Er vergleicht Suchen an einzelnen Stellungen, keine Aufgabeserien.
 **Der Standard 1 braucht eine eigene Vorabfestlegung und ein eigenes Go.** Bis dahin fehlt:
 
 1. eine gültige Abnahme nach §7;
-2. `nachMs` vom Handy aus mindestens einem Fehlerbericht mit einer gehaltenen Aufgabe;
+2. `nachMs` vom Handy aus mindestens einem Fehlerbericht mit einer gehaltenen Aufgabe, als Obergrenze für die Vorschau (§8);
 3. Hazeberrys Einschätzung aus Partien mit Schalter 1, ob die Verzögerung stört. Das ist ein Urteil über die Bedienung, kein Maß dafür, ob die Aufgabe richtig war;
 4. die Grundeinstellung 0 im Harness an drei Stellen, wie bei `resignKomi`.
 
@@ -158,5 +175,7 @@ Er vergleicht Suchen an einzelnen Stellungen, keine Aufgabeserien.
 3. **Territory unverändert lassen?** Vorschlag: ja, dort ist nichts gemessen.
 4. **Den Wert der Zählvorschau im Protokoll zeigen?** Vorschlag: ja. Gegenargument: Wer mitliest, erfährt, dass die KI schon aufgeben wollte.
 5. **Kein Messlauf und kein Engine-Vergleich für den Einbau mit Standard 0?** Vorschlag: ja.
+
+Das Review vom 24.12.2026 empfiehlt bei allen fünf ein Ja.
 
 Mit dem Merge gelten die Vorschläge als angenommen, soweit Hazeberry nichts anderes sagt. Die Umsetzung folgt in einem eigenen PR nach eigenem Go.
