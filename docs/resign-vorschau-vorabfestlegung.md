@@ -29,15 +29,15 @@ Selbstspiel mit 120 Simulationen, Komi 7,5, Flächenwertung. Zahlen aus `docs/au
 | falsche Enden mit B(0) | 71 | 191 |
 | davon verhindert | 20 (22,0 %) | 60 (23,9 %; 95 %-Intervall 18,8 bis 29,7 %) |
 | Aufwand je berechtigter Aufgabe, Halbzüge | 1,67 | 1,50 |
-| berechtigte Aufgaben, die über 60 Halbzüge später fallen | 5 von 531 (0,9 %) | 16 von 1 886 (0,8 %; 95 %-Intervall 0,5 bis 1,4 %) |
+| verlorene Partien, die mehr als 60 Halbzüge länger dauern | 5 von 531 (0,9 %) | 16 von 1 886 (0,8 %; 95 %-Intervall 0,5 bis 1,4 %) |
 
 - **Die zweite Spalte ist die belastbarere.** Im Archiv fiel B(0) erst im Ergebnis auf. Vor den neuen Partien stand die Regel fest, aber nur beschreibend, ohne
   Kriterium.
 - **Dass B(0) weniger falsche Enden hat als heute, ist kein Befund, sondern folgt fast aus der Bauart.** Wer eine Aufgabe nur verschiebt, kann ein richtiges
   Ende höchstens dadurch verderben, dass später der Gegner zu Unrecht aufgibt; in den neuen Partien kam das nicht vor. Ein Signifikanztest gegen heute wäre
   deshalb ohne Aussage. Es zählen nur die **Größe** der Wirkung und ihr **Preis**.
-- **Gegen längeres Abwarten, W(11):** W(11) verhindert mehr, 88 statt 60 Fehlaufgaben. Sein Aufwand ist rund achtzehnmal so groß, und 215 statt 16 berechtigte
-  Aufgaben fallen über 60 Halbzüge später.
+- **Gegen längeres Abwarten, W(11):** W(11) verhindert mehr, 88 statt 60 Fehlaufgaben. Sein Aufwand ist rund achtzehnmal so groß, und 215 statt 16
+  verlorene Partien dauern mehr als 60 Halbzüge länger.
 
 ## 3. Was dagegen spricht
 
