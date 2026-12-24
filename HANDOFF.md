@@ -1,43 +1,44 @@
 # Übergabe: Querverweis zwischen Go-html-Game-MoE und codex
 
-Stand 12.11.2026, `main` dieses Repos bei `a229458` (Merge von #297; davor `0887732`, `12ec527`, `35e3581`). Ergänzt am 15. und 16.11.2026 (Diagonalprüfung, §2 und §4), am 03.12.2026 (Messungen im Umfeld von Befund 3, §2), am 06.12.2026 (K3-Abschluss) und am 11.12.2026 (Abgleich mit `main` bei `de98e8e`, Merge von #496, und mit codex bei `d465996`; §1, §2, §4) und am 14.12.2026 (Endspiel-Nachbewertung abgeschlossen, #498 und #499; Rückschläge im Rollout, #500; §2) und am 16.12.2026 (Zufall in den Startgewichten, Netz-Symmetrie, KataGo-Stufen A bis C, #502 bis #517; §2) und am 19.12.2026 (KataGo-Stufen D bis G, netzTopSchutz, Rückgängig und Aufgabeserien, Aufgabe nach Q, Ursache der Fehlaufgaben, Versuchsnummer im Ergebnisbranch, Bug Hunt vom 19.12.; #519 bis #550; §2 und §4) und am 23.12.2026 (Abgleich mit `main` bei `685389b4`, Merge von #569: Korrekturen aus dem Bug Hunt vom 19.12., `resignKomi` Standard 1, GTP-Adapter, CI und Lizenztest, #551 bis #569; §2 und §4) und am Abend des 23.12.2026 (Abgleich mit `main` bei `1953c7f8`, Merge von #576: Aufgabebremse und Rohfläche, #570 bis #576; Abschnitt „Übergabe“, §2 und §4) und in der Nacht zum 24.12.2026 (Abgleich mit `main` bei `7fa45f1f`, Merge von #578: zerschnittener Satz in `CLAUDE.md` berichtigt; Abschnitt „Übergabe“). **Zweck:** zeigen, was wo steht, damit nichts doppelt geschrieben oder gepflegt wird. Diese Datei enthält **keine Regeln**
+Stand 12.11.2026, `main` dieses Repos bei `a229458` (Merge von #297; davor `0887732`, `12ec527`, `35e3581`). Ergänzt am 15. und 16.11.2026 (Diagonalprüfung, §2 und §4), am 03.12.2026 (Messungen im Umfeld von Befund 3, §2), am 06.12.2026 (K3-Abschluss) und am 11.12.2026 (Abgleich mit `main` bei `de98e8e`, Merge von #496, und mit codex bei `d465996`; §1, §2, §4) und am 14.12.2026 (Endspiel-Nachbewertung abgeschlossen, #498 und #499; Rückschläge im Rollout, #500; §2) und am 16.12.2026 (Zufall in den Startgewichten, Netz-Symmetrie, KataGo-Stufen A bis C, #502 bis #517; §2) und am 19.12.2026 (KataGo-Stufen D bis G, netzTopSchutz, Rückgängig und Aufgabeserien, Aufgabe nach Q, Ursache der Fehlaufgaben, Versuchsnummer im Ergebnisbranch, Bug Hunt vom 19.12.; #519 bis #550; §2 und §4) und am 23.12.2026 (Abgleich mit `main` bei `685389b4`, Merge von #569: Korrekturen aus dem Bug Hunt vom 19.12., `resignKomi` Standard 1, GTP-Adapter, CI und Lizenztest, #551 bis #569; §2 und §4) und am Abend des 23.12.2026 (Abgleich mit `main` bei `1953c7f8`, Merge von #576: Aufgabebremse und Rohfläche, #570 bis #576; Abschnitt „Übergabe“, §2 und §4) und in der Nacht zum 24.12.2026 (Abgleich mit `main` bei `7fa45f1f`, Merge von #578: zerschnittener Satz in `CLAUDE.md` berichtigt; Abschnitt „Übergabe“) und am 24.12.2026 (Abgleich mit `main` bei `1dbdeb2b`, Merge von #584: Paarrechnung B(0) gegen W(11) und Schalter `resignVorschau`, #581 bis #584; Abschnitt „Übergabe“, §2 und §4). **Zweck:** zeigen, was wo steht, damit nichts doppelt geschrieben oder gepflegt wird. Diese Datei enthält **keine Regeln**
 (die stehen in `CLAUDE.md`) und **keine Ergebnisse** (die stehen in den jeweils genannten Docs). Sie erteilt kein Go.
 
-## Übergabe: Stand am 23.12.2026, 21:54 MEZ
+## Übergabe: Stand am 24.12.2026, 02:49 MEZ
 
 Auf GitHub geprüft. Das ist eine Momentaufnahme und veraltet mit dem nächsten Merge; wie man sie nachprüft, steht am Ende des Abschnitts.
 
 | Punkt | Stand |
 |---|---|
-| `main` | `7fa45f1f` (Merge von #578). Die CI war sowohl am PR-Stand `d9f6f70f` als auch am Push-Lauf auf `main` (51434745028, 21:55 MEZ) vollständig grün |
-| Offene PRs | nur **#579** mit dieser Übergabe; er wartet auf das Merge-Wort von Hazeberry |
+| `main` | `1dbdeb2b` (Merge von #584). Die CI war am PR-Stand `fd68e31c` vollständig grün; der Push-Lauf auf `main` (51485855517) lief beim Schreiben noch |
+| Offene PRs | **#585** mit dieser Übergabe, er wartet auf das Merge-Wort von Hazeberry; **#580** ist von Hazeberry und ergänzt `PEBBLE_KICK.md` um die Befunde 32 bis 58 |
 | Offene Issues | keine |
-| Messläufe | keiner läuft, keiner ist freigegeben. Der letzte war der Hauptlauf zur Rohfläche (Lauf 51382050254, gültig) |
-| Spiel und Harness | `index.html`, `ab-harness.js` und `gtp-ki.js` sind seit `67744ad1` unverändert, dem Messstand der Rohflächen-Messung |
+| Messläufe | keiner läuft, keiner ist freigegeben. Zuletzt lief die Archivrechnung B(0) gegen W(11) (Lauf 51467964393, gültig) |
+| Spiel und Harness | seit #584 gibt es den Schalter `resignVorschau`, **Standard 0**: Im normalen Spiel ändert sich nichts. `index.html` und `ab-harness.js` sind damit nicht mehr byteidentisch mit dem Messstand `67744ad1`; `shared-go-logic`, `policy-net` und `gtp-ki.js` sind es noch |
 | `Hazeberry/codex` | weiterhin nicht geprüft, letzter Abgleich am 11.12.2026 (§1) |
 
-**Nächste Entscheidungen, beide bei Hazeberry und beide ohne Go:**
-1. **Länger abwarten vor der Aufgabe (`resignStreak`)?** Die Rohflächenbremse kommt nicht, das Abwarten schnitt fast gleich gut ab. Eine Änderung bräuchte eine eigene
-   Vorabfestlegung (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 2, „Folge“).
-2. **Rohfläche je Farbe bei gleichem Aufwand prüfen?** Offen geblieben ist, ob R(25) bei Weiß besser bewertet oder nur länger wartet (ebenda, „Je Farbe“).
+**Nächste Entscheidungen, alle bei Hazeberry und alle ohne Go:**
+1. **`resignVorschau` auf Standard 1?** Bräuchte eine eigene Vorabfestlegung. Bis dahin fehlen `nachMs` vom Handy aus einem Fehlerbericht mit zurückgehaltener Aufgabe,
+   Hazeberrys Eindruck aus Partien mit Schalter 1 und die Grundeinstellung 0 im Harness (`docs/resign-vorschau-vorabfestlegung.md` §9).
+2. **Länger abwarten vor der Aufgabe (`resignStreak`)?** Die Paarrechnung stellt Wirkung und Aufwand beider Wege gegenüber
+   (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 4). Was sich lohnt, ist eine Wertung. Eine Kombination beider Wege ist nicht gerechnet. Eine
+   Änderung bräuchte ebenfalls eine eigene Vorabfestlegung.
+3. **Rohfläche je Farbe bei gleichem Aufwand prüfen?** Offen geblieben ist, ob R(25) bei Weiß besser bewertet oder nur länger wartet (ebenda, Nachtrag 2, „Je Farbe“).
 
 **Entschieden am 23.12.2026:** `PEBBLE_KICK.md` pflegt Hazeberry selbst. Die Datei endet bei Nr. 31, `docs/resign-komi-aktivierung-vorabfestlegung.md` nennt schon einen
-Befund Nr. 37; die Lücke von Nr. 32 bis 37 schließt er. Damit entfällt die früher hier geführte dritte Entscheidung.
+Befund Nr. 37; die Lücke von Nr. 32 bis 37 schließt er, dazu liegt #580 offen. Die früher hier geführte Entscheidung dazu ist damit entfallen.
 
 **Was man vor der Weiterarbeit wissen muss:**
 - **Der Hauptlauf zur Rohfläche ist gültig und wird nicht wiederholt** (§8 des Docs). An seinen 3 500 Partien werden auch keine weiteren Grenzen gerechnet (§3).
 - **Q ist in der Zugfolge der Rohdaten auf zwei Stellen gerundet.** Die Serie gehört deshalb aus dem Protokoll gelesen, nicht aus der Zugfolge gerechnet (Nachtrag 2,
   „Nachgerechnet“).
-- **Das unveränderte `ab-harness.js` setzt `resignKomi` auf 0 und übergibt der Engine kein Komi.** Wer die Aufgabe wie im heutigen Spiel messen will, braucht die Harness-Kopie aus
+- **Das `ab-harness.js` setzt `resignKomi` auf 0 und übergibt der Engine kein Komi.** Bei `resignVorschau=1` bricht es deshalb ab. Wer die Aufgabe wie im heutigen Spiel messen will, braucht die Harness-Kopie aus
   `auswertung/aufgabe-rohflaeche/lauf.js` (§4 des Docs).
 - **Der erste Aufzählungspunkt in `CLAUDE.md` war von `f09d3d0` (02.11.2026) bis #578 zerschnitten:** Die Sätze zu Reproduktion und Diagnose standen mitten im Satz
   „Ein Messlauf startet … erst nach ausdrücklichem ‚Go‘“. Seit #578 steht beides getrennt. Der Wortbestand des Punktes ist unverändert, es kam keine Regel hinzu und es
   fiel keine weg.
 
-**Löschbare Branches** (löscht Hazeberry; Inhalt vollständig in `main`): `claude/aufgabebremse-vorab`, `claude/aufgabebremse-umsetzung`, `claude/aufgabebremse-ergebnis`,
-`ergebnisse/aufgabebremse-lauf1`, `claude/aufgabe-rohflaeche-vorab`, `claude/aufgabe-rohflaeche-umsetzung`, `claude/handoff-20261219`, `claude/handoff-20261223`,
-`claude/handoff-katago-netz`, `codex/pebble-kick-a4-review`, `claude/aufgabe-rohflaeche-ergebnis`, `ergebnisse/aufgabe-rohflaeche-probe-lauf1`,
-`ergebnisse/aufgabe-rohflaeche-haupt-lauf2`, `claude/handoff-20261223-abend`, `claude/claude-md-satz`. **Erst nach dem Merge von #579:** `claude/handoff-20261223-nacht`.
+**Löschbare Branches** (löscht Hazeberry; Inhalt vollständig in `main`): `claude/aufgabe-rohflaeche-paare`, `claude/aufgabe-rohflaeche-paare-ergebnis`,
+`ergebnisse/aufgabe-rohflaeche-paare-lauf1`, `claude/resign-vorschau-vorab`, `claude/resign-vorschau-umsetzung`. **Erst nach dem Merge von #585:** `claude/handoff-20261224`.
 
 **Nachprüfen:**
 
@@ -138,7 +139,8 @@ Gruppe 1 (2, 4, 5, 6) lässt die Engine-Blöcke unverändert (`shared-go-logic 5
 | Aufgabe nach Q: Hätte der Aufgebende noch gewonnen? Alle 622 Q-Aufgaben auf `ec417085` fortgesetzt (#536, #539 bis #542) | dieses Repo | `docs/aufgabe-q-vorabfestlegung.md` (Nachträge 2 bis 4), `auswertung/aufgabe-q/`, `.github/workflows/aufgabe-q.yml`, Rohdaten `docs/daten/aufgabe-q/` |
 | Ursache der Fehlaufgaben nach Q: KataGo an der Aufgabestellung (F1) und Gegenrechnung der Bewertungsterme (F2) (#543, #544, #546, #547; Nachtrag 5 mit dem Hauptlauf in #550) | dieses Repo | `docs/aufgabe-q-ursache-vorabfestlegung.md` (Nachträge 1 bis 5), `auswertung/aufgabe-q-ursache/`, `.github/workflows/aufgabe-q-ursache.yml`, Rohdaten `docs/daten/aufgabe-q-ursache/` |
 | Aufgabebremse: Verhindert die Zählvorschau Fehlaufgaben nach Q, und besser als bloßes Abwarten? Archivrechnung ohne neue Partien, explorativ (#571 bis #573; Lauf 1 am 23.12.2026 gültig; keine Folge für das Spiel) | dieses Repo | `docs/aufgabebremse-vorabfestlegung.md` (Nachtrag 2 Ergebnis), `auswertung/aufgabebremse/`, `.github/workflows/aufgabebremse.yml`, Rohdaten `docs/daten/aufgabebremse/` |
-| Rohfläche als Aufgabebremse: Messung an 3 500 neuen Partien auf `67744ad1` (#574 bis #576; Hauptlauf am 23.12.2026 gültig: kein belegter Vorteil gegenüber Abwarten, keine Folge für das Spiel) | dieses Repo | `docs/aufgabe-rohflaeche-vorabfestlegung.md` (Nachtrag 2 Ergebnis), `auswertung/aufgabe-rohflaeche/`, `.github/workflows/aufgabe-rohflaeche.yml`, Rohdaten `docs/daten/aufgabe-rohflaeche/` |
+| Rohfläche als Aufgabebremse: Messung an 3 500 neuen Partien auf `67744ad1` (#574 bis #576; Hauptlauf am 23.12.2026 gültig: kein belegter Vorteil gegenüber Abwarten, keine Folge für das Spiel); Archivrechnung an denselben Partien: Paartabelle Zählvorschau B(0) gegen Abwarten W(11) (#581, #582; am 24.12.2026 gültig, nachträglich und beschreibend) | dieses Repo | `docs/aufgabe-rohflaeche-vorabfestlegung.md` (Nachtrag 2 Ergebnis, Nachträge 3 und 4 Paartabelle), `auswertung/aufgabe-rohflaeche/`, `.github/workflows/aufgabe-rohflaeche.yml`, `.github/workflows/aufgabe-rohflaeche-paare.yml`, Rohdaten `docs/daten/aufgabe-rohflaeche/` und `docs/daten/aufgabe-rohflaeche-paare/` |
+| `resignVorschau`: Aufgabe nach der Q-Serie nur, wenn die KI nach der Zählvorschau mit Komi hinten liegt (B(0) als Schalter, #583, #584); **Standard 0** | dieses Repo | `docs/resign-vorschau-vorabfestlegung.md` (Nachtrag 1 Umsetzung), `tests/resign-vorschau.js`, `tests/browser-resign-vorschau.js` |
 | Ergebnisbranch einer Wiederholung trägt die Versuchsnummer (`-versuchN`; #548 für `aufgabe-q-ursache.yml`, #549 für 45 weitere Workflows) | dieses Repo | die Workflows unter `.github/workflows/`, Schritt „Ergebnisbranch“ |
 | Bug Hunt 19.12.2026: Werkzeug der Ursachen-Untersuchung, Workflow-Korrekturen und `index.html`; **alle sieben Befunde behoben** (A-1 #552, A-2 #553, A-3 #556, A-4 #557, B-1 #555, B-2 #559, B-3 #561; Abschluss #560) | dieses Repo | `docs/bughunt-20261219.md` (§2 Stand je Befund), `docs/korrektur-b1-vorabfestlegung.md`, `docs/korrektur-b2-vorabfestlegung.md` |
 | GTP-Adapter `gtp-ki.js`: beendet sich erst nach vollständigem Schreiben und meldet Schreibfehler mit Exit 1 (#564); das Komi überlebt `clear_board` (#566) | dieses Repo | `docs/korrektur-gtp-vorabfestlegung.md` (§12 Komi), `tests/pwa.js` (T-G3, T-G6 bis T-G8) |
@@ -175,18 +177,19 @@ Stand der Diagnose: `docs/zaehlung-mechanismus.md` (lokal, nur lesend; keine Spi
   **Seit #448 (06.12.2026)** prüft ein Test die vom Adapter mit `genmove` erzeugten Züge an 13 festgelegten Ausgangsstellungen auf Legalität (`tests/gtp-genmove-legal.js`, `DOKU.md`). **Offen bleibt**, ob der Adapter bei der Zugwahl alle legalen Kandidaten berücksichtigt, und „PWA-Läufe nicht betroffen“ ist nicht gesichert.
 - Korrekturen der Bughunt-Befunde: eigene Vorabfestlegung und Go. **Maßgeblich für den Stand ist `docs/bughunt-20261116.md` §3**, dort steht je Befund, ob und seit wann er behoben ist. Zur Orientierung: UI-1 bis UI-3, H-1, NET-1, TRAIN-1, TRAIN-2, DASH-1 und GTP-1 bis GTP-3 sind seit November 2026 behoben. D-1, W-1, K-1, K-2, L-1 und R-1 wurden beim Bug Hunt vom 19.12.2026 im Code als behoben gesehen (`docs/bughunt-20261219.md` §3).
 
-- **Stand 23.12.2026 (`main` bei `1953c7f8`):** #545 und #550 sind gemergt (19. und 21.12.2026), die sieben Befunde
+- **Stand 24.12.2026 (`main` bei `1dbdeb2b`):** #545 und #550 sind gemergt (19. und 21.12.2026), die sieben Befunde
   des Bug Hunts vom 19.12.2026 sind behoben (§2). Offen und ohne Go:
   - **Fehlaufgaben nach Q:** 91 der 622 untersuchten Q-Aufgaben hätte der Aufgebende nach GNU Go noch gewonnen
     (`docs/aufgabe-q-vorabfestlegung.md`, Nachtrag 4), auf dem neueren Stand `67744ad1` waren es 251 von 2 137
-    (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 2). Im Spiel ist daran nichts geändert; `resignKomi` wirkt nur, wenn alle legalen
-    Züge todgeboren sind, nicht auf die Aufgabe nach Q.
+    (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 2). Im normalen Spiel ist daran nichts geändert: `resignKomi` wirkt nur, wenn alle
+    legalen Züge todgeboren sind, nicht auf die Aufgabe nach Q; `resignVorschau` setzt dort an, steht aber auf 0.
   - **Ursache der Fehlaufgaben:** Ein Kandidat für die Korrektur eines einzelnen Bewertungsterms ergab sich nicht (Nachtrag 5). Die
     Neuentscheidung mit Schalter je Term ist zurückgestellt (`docs/aufgabe-q-ursache-vorabfestlegung.md` §10 Nr. 3).
   - **Aufgabebremse:** gerechnet, das Urteil ist ein explorativer Hinweis (`docs/aufgabebremse-vorabfestlegung.md`, Nachtrag 2). Die Messung
     an neuen Seeds mit der Rohfläche statt der Vorschau ist abgeschlossen: kein belegter Vorteil gegenüber Abwarten, keine Rohflächenbremse
-    (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 2). Ob die KI länger abwarten soll (`resignStreak`), ist eine eigene Frage und
-    bräuchte eine eigene Festlegung und ein eigenes Go.
+    (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 2). Die Zählvorschau ist als Schalter `resignVorschau` eingebaut, Standard 0;
+    der Standard 1 ist offen (`docs/resign-vorschau-vorabfestlegung.md` §9). Ob die KI länger abwarten soll (`resignStreak`), ist eine eigene
+    Frage; beides bräuchte je eine eigene Festlegung und ein eigenes Go.
   - **`netzTopSchutz`:** Der beschreibende Punktverlust gegen GNU Go (`docs/netz-top-schutz-vorabfestlegung.md`, Nachträge 3 und 4)
     bleibt ein offener Befund.
 
