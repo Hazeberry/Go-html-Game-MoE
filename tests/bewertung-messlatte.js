@@ -408,6 +408,7 @@ test('Prüfung 1 im Repo: Bericht und Nachtrag 4 gleichen ergebnis.json, die Urt
   pruefeGleich(B.bericht(e), fs.readFileSync(path.join(lauf, 'bericht.md'), 'utf8'), 'Bericht');
   const zeilen = zlib.gunzipSync(fs.readFileSync(path.join(lauf, 'stellungen.jsonl.gz'))).toString('utf8').trimEnd().split('\n').map(z => JSON.parse(z));
   pruefe(zeilen.length === e.teile.A.umfang.n && new Set(zeilen.map(z => z.id)).size === zeilen.length && zeilen.filter(z => z.C2).length === e.teile.C2.umfang.n, 'je Stellung eine Zeile, in C2 ohne die ohne Suche');
+  const archiv = zeilen.filter(z => !z.schicht.startsWith('s|')), hinten = archiv.filter(z => z.schicht.endsWith('|1') ? z.massstab < 0 : z.massstab > 0).length, tausend = x => String(x).replace(/(\d)(\d{3})$/, '$1 $2');
   const doc = fs.readFileSync(path.join(WURZEL, L.DOC), 'utf8').split('## Nachtrag 4')[1].split('## Nachtrag 5')[0], tabelle = doc.split('\n').filter(z => /^\| (A|C2) \|/.test(z)).map(z => z.split('|').slice(1, -1).map(x => x.trim()));
   const zahl = x => (x < 0 ? '−' : '+') + Math.abs(100 * x).toFixed(2).replace('.', ','), namen = ['zaehl', 'gebiet', 'misch'], soll = [];
   for (const t of ['A', 'C2']) soll.push([t, ...namen.map(n => { const s = e.teile[t].selbst[n].alle, a = e.teile[t].archiv[n].alle; return s.ci[1] < 0 ? 'schlechter' : s.ci[0] > 0 && s.diff >= 0.02 ? (a.ci95[1] < 0 ? 'widersprüchlich' : 'bestanden') : 'nicht bestanden'; })]);
@@ -416,6 +417,7 @@ test('Prüfung 1 im Repo: Bericht und Nachtrag 4 gleichen ergebnis.json, die Urt
     const x = e.teile[t][m]; soll.push([t, name, b, zahl(x.heute.alle.wert).slice(1) + ' %', ...namen.map(n => `${zahl(x[n].alle.diff)} [${x[n].alle[ci].map(zahl).join('; ')}]`)]);
   }
   pruefeGleich(tabelle.map(z => z.join(' | ')).join('\n'), soll.map(z => z.join(' | ')).join('\n'), 'beide Tabellen in Nachtrag 4');
+  pruefe(doc.replace(/\s+/g, ' ').includes(`an diesen ${tausend(archiv.length)} Prüfstellungen ${(100 * hinten / archiv.length).toFixed(1).replace('.', ',')} % (${tausend(hinten)})`), `KI hinten: ${hinten} von ${archiv.length}`);
 });
 
 test('Prüfung 2 im Repo: Bericht, Gesamttabelle und Nachtrag 5 gleichen ergebnis.json, die Urteile folgen aus den Intervallen', () => {

@@ -5,8 +5,8 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 # Messlatte für die Stellungsbewertung (Vorabfestlegung)
 
 **Stand: 24.12.2026. Status: festgelegt (§11). Werkzeug in Nachtrag 2, Dosis, Teiler und Nullpunkte in Nachtrag 3,
-Ergebnis der Prüfung 1 (A und C2) in Nachtrag 4, der Prüfung 2 (B, C1 und C3) in Nachtrag 5. Kein Kandidat ist für einen
-Einsatzort freigegeben.**
+Ergebnis der Prüfung 1 (A und C2) in Nachtrag 4, der Prüfung 2 (B, C1 und C3) in Nachtrag 5. Keiner der drei Kandidaten erfüllte sämtliche
+vorab festgelegten Anforderungen für einen Einsatzort.**
 
 Auftrag von Hazeberry am 24.12.2026: die Bewertungsqualität selbst wieder ins Zentrum stellen. Seine Vorgaben: drei getrennte Fragen A, B und C, Auswahl und
 Prüfung nach ganzen Partiepaaren trennen, auch die Intervalle darüber rechnen, nach Spielphase, Gegner und KI-Farbe aufschlüsseln, Einschränkungen
@@ -513,13 +513,15 @@ schwächerer zweiter Blick dabei hilft, misst A nicht.
 ### Beobachtungen, nachträglich und ohne Urteil
 
 - **Der Vorteil der Mischung kommt in Q nicht an.** Auf dem Brett liegt sie in allen sieben Untergruppen des Selbstspiels vorn, um 1,4 bis 2,0 Punkte. Im Mittel
-  der Suche bleiben +0,03. Ob er in der Baumsuche oder im Rollout verloren geht, ist offen, dafür ist C1 da.
+  der Suche bleiben +0,03. Ob er in der Baumsuche oder im Rollout verloren geht, ist offen. C1 kann Hinweise darauf liefern, wo der Vorteil verloren geht. Eine
+  eindeutige Ursachenbestimmung erlaubt dieser Vergleich nicht.
 - **Die Zählvorschau ist früh schwach und spät stark.** Bis Halbzug 200 liegt sie in A und C2 hinter dem heutigen Bewerter. Bei Halbzug 280 liegt sie vorn: in A
   mit 91,6 gegen 85,9 %, in C2 mit 96,2 gegen 86,2 %. Zwei Vorbehalte: Kurz vor Schluss ist sie dem Maßstab ähnlich, denn auch GNU Go zählt Fläche. Und für
   Stellungen nach Halbzug 200 gibt es noch kein KataGo-Urteil, das liefert erst C1 in Prüfung 2.
 - **Im Archiv sehen die Bewerter oft die KI vorn, obwohl sie hinten liegt.** Die Vorzeichen-Trefferquote in A beträgt dort 48,0 % beim heutigen Bewerter, 58,6 %
-  bei der Zählvorschau, 32,3 % bei der Mischung und 24,6 % beim Gebiet. „Die KI liegt hinten“ träfe rund 88 % (§4). Die AUC zeigt das nicht, weil sie nur innerhalb
-  von Gegner und KI-Farbe vergleicht. Für eine Schwelle im Spiel wäre es wichtig. Die Ursache ist offen.
+  bei der Zählvorschau, 32,3 % bei der Mischung und 24,6 % beim Gebiet. „Die KI liegt hinten“ träfe an diesen 3 180 Prüfstellungen 88,3 % (2 808), an allen
+  4 800 Archivstellungen sind es 88,4 % (§4). Die AUC zeigt das nicht, weil sie nur innerhalb von Gegner und KI-Farbe vergleicht. Für eine Schwelle im Spiel
+  wäre es wichtig. Die Ursache ist offen.
 
 Ein Bewerter, der aus diesen Beobachtungen entsteht, etwa die Zählvorschau nur in der Spätphase, braucht neue Prüfpartien (§4). An diesen hier ist die Idee entstanden.
 
@@ -531,7 +533,7 @@ Ein Bewerter, der aus diesen Beobachtungen entsteht, etwa die Zählvorschau nur 
 ## Nachtrag 5: Ergebnis der Prüfung 2 (24.12.2026)
 
 Schritt 4 aus §9, nach Hazeberrys „Go für die Stufe pruefung2 auf main“. Der Lauf ist gültig. **Auch in B, C1 und C3 besteht kein Kandidat.** Damit ist die
-Messlatte für diese drei abgeschlossen: Keiner ist für einen Einsatzort freigegeben.
+Messlatte für diese drei abgeschlossen. Keiner der drei Kandidaten erfüllte sämtliche vorab festgelegten Anforderungen für einen Einsatzort.
 
 - **Lauf:** [Lauf 3](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/51643031562) auf `cc5014e3df3ece083dbd83de69fc6fcdca45a92f`, 19:22 bis 20:48 Uhr
   MEZ, 20 Jobs mit zusammen rund 21,6 Runner-Stunden. Geschätzt waren 19.
@@ -572,10 +574,10 @@ und Mischung sind in C3 „schlechter“, die Zählvorschau scheidet schon durch
 - **Der heutige Bewerter unterscheidet Lagen, aber kaum Züge.** Wer vorn liegt, ordnet er in A und C1 mit einer AUC von 73 bis 77 % im Selbstspiel. Welcher von
   zwei Zügen besser ist, trifft er direkt nach dem Zug in 50,5 % und nach 64 Rollouts in 52,6 % der Paare, geraten wären 50 %. Das Startgewicht, also die
   heutige Zugbewertung an der Wurzel, kommt auf 62,3 %. Die Kandidaten ordnet also das Startgewicht besser als die Bewertung. Warum, ist offen.
-- **Der Vorteil der Mischung geht auf dem Weg durch die Simulation verloren.** Mit KataGo als Maßstab im Selbstspiel liegt sie an der Ausgangsstellung um +2,0
-  [+0,7; +3,4] vorn, am Blatt um +0,9 [−0,3; +2,2] und nach dem Rollout um −0,6 [−1,3; +0,1]. Am Rollout-Ende ist also nichts mehr davon da. Wie viel davon
-  schon die Baumsuche kostet, geben die breiten Intervalle nicht her. Im Archiv zeigt KataGo hier schon an der Ausgangsstellung keinen Vorteil (−0,0 [−3,9;
-  +3,9]).
+- **Der Vorteil der Mischung ist nach der Simulation nicht mehr zu sehen.** Mit KataGo als Maßstab im Selbstspiel liegt sie an der Ausgangsstellung um +2,0
+  [+0,7; +3,4] vorn, am Blatt um +0,9 [−0,3; +2,2] und nach dem Rollout um −0,6 [−1,3; +0,1]. Am Rollout-Ende ist also kein Vorteil mehr zu sehen. Das ist ein
+  Hinweis darauf, wo er verloren geht, aber keine eindeutige Ursachenbestimmung: Die Intervalle benachbarter Punkte überlappen, und an jedem Punkt sind es
+  andere Stellungen. Im Archiv zeigt KataGo hier schon an der Ausgangsstellung keinen Vorteil (−0,0 [−3,9; +3,9]).
 - **KataGo bestätigt den späten Vorsprung der Zählvorschau nicht, widerlegt ihn aber auch nicht.** Bei Halbzug 280 sind es an der Ausgangsstellung +1,2 [−5,1;
   +7,6] und am Ende +3,3 [−2,7; +9,6]. Bei Zügen fällt nur Zeitpunkt 200 auf, mit +11,3 [+6,3; +16,5] in B und +6,4 [+1,1; +12,0] in C3. In B liegt das auch
   daran, dass der heutige Bewerter dort mit 44,0 % unter der Ratequote bleibt, die Zählvorschau kommt auf 55,3 %. Bei so vielen Untergruppen kann ein solcher
@@ -591,3 +593,8 @@ und Mischung sind in C3 „schlechter“, die Zählvorschau scheidet schon durch
 - **B und C3 übersehen mindestens eine Änderung, die im Spiel half.** Auch in B ist der Bewerter ohne Übertragung nicht zu unterscheiden (−0,2 [−0,7; +0,4]).
   Ein Bewerter könnte also im Spiel helfen und hier trotzdem nicht bestehen.
 - **Nichts über Spielstärke** (§8).
+
+### Präzisiert nach Hazeberrys Durchsicht
+
+- **Nachtrag 4, Mischung:** Dort stand, C1 sei dafür da, den Ort des Verlusts zu klären. C1 liefert nur Hinweise.
+- **Nachtrag 4, Archiv:** Die 88 % bezogen sich auf alle 4 800 Archivstellungen. Jetzt steht dort der Anteil an den 3 180 Prüfstellungen.
