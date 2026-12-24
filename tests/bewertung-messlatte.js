@@ -455,9 +455,10 @@ test('Ganzer Weg im Kleinen: echte Suche und Rollouts, Gegenprobe in eigenem Pro
   for (const [stufe, dateien] of [['auswahl', 'bericht.md,ergebnis.json,festlegung.json'], ['pruefung1', 'bericht.md,ergebnis.json,stellungen.jsonl.gz'], ['pruefung2', 'bericht.md,ergebnis.json,rohdaten.jsonl.gz']]) {
     const k = klein(), r = k.roh[stufe], ein = path.join(ordner, 'roh', `k-${stufe}`), aus = path.join(ordner, 'bericht', `k-${stufe}`), log = console.log, werkzeug = meta.werkzeug; fs.mkdirSync(ein, {recursive: true});
     for (const t of [0, 1]) { L.schreibeZeilen(path.join(ein, `roh-${t}.jsonl.gz`), r.zeilen.filter((_, i) => i % 2 === t)); L.schreibeZeilen(path.join(ein, `original-${t}.jsonl.gz`), r.original.filter((_, i) => i % 2 === t)); fs.writeFileSync(path.join(ein, `meta-${t}.json`), JSON.stringify({...r.metas[t], werkzeug})); }
-    const aussage = []; console.log = x => aussage.push(x); let status; try { status = B.schreibe({stufe, alt, roh: ein, commit: A.COMMIT, aus, material: k.m, festlegung: k.festlegung, rechner: A.RECHNER}); } finally { console.log = log; }
+    const aussage = [], nummer = process.env.GITHUB_RUN_ID; console.log = x => aussage.push(x); process.env.GITHUB_RUN_ID = '4711';
+    let status; try { status = B.schreibe({stufe, alt, roh: ein, commit: A.COMMIT, aus, material: k.m, festlegung: k.festlegung, rechner: A.RECHNER}); } finally { console.log = log; if (nummer === undefined) delete process.env.GITHUB_RUN_ID; else process.env.GITHUB_RUN_ID = nummer; }
     pruefeGleich(`${status} ${fs.readdirSync(aus).sort().join()} ${aussage.join()}`, `0 ${dateien} Bericht gültig`, stufe);
-    if (stufe === 'auswahl') { const {sha, ...f} = k.festlegung; pruefeGleich(fs.readFileSync(path.join(aus, 'festlegung.json'), 'utf8'), JSON.stringify(f, null, 1) + '\n', 'Festlegung als Datei'); }
+    if (stufe === 'auswahl') { const {sha, ...f} = k.festlegung; pruefeGleich(fs.readFileSync(path.join(aus, 'festlegung.json'), 'utf8'), JSON.stringify({...f, lauf: '4711'}, null, 1) + '\n', 'Festlegung als Datei, mit der Nummer des Laufs'); }
   }
   /* Fehlt eine Datei, gibt es kein Urteil und keine Daten */
   const aus = path.join(ordner, 'bericht', 'leer'), log = console.log, err = console.error; console.log = console.error = () => {}; let status; try { status = B.schreibe({stufe: 'pruefung1', alt, roh: path.join(ordner, 'nichts'), commit: A.COMMIT, aus, material, festlegung}); } finally { console.log = log; console.error = err; }
