@@ -1,0 +1,4 @@
+Teil 0 (auswahl): 321 s, davon Engine 312 s, GNU Go 9 s, KataGo 0 s; 1781 Datensätze, 0 Anfragen an KataGo
+Teil 1 (auswahl): 326 s, davon Engine 316 s, GNU Go 10 s, KataGo 0 s; 1780 Datensätze, 0 Anfragen an KataGo
+Teil 2 (auswahl): 285 s, davon Engine 278 s, GNU Go 7 s, KataGo 0 s; 1780 Datensätze, 0 Anfragen an KataGo
+Teil 3 (auswahl): 298 s, davon Engine 291 s, GNU Go 7 s, KataGo 0 s; 1780 Datensätze, 0 Anfragen an KataGo
