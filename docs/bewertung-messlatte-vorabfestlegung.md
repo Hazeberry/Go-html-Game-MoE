@@ -1,0 +1,313 @@
+<!--
+Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+-->
+# Messlatte für die Stellungsbewertung (Vorabfestlegung)
+
+**Stand: 24.12.2026. Status: Entwurf. Nichts umgesetzt, keine Trefferquote gerechnet.**
+
+Auftrag von Hazeberry am 24.12.2026: die Bewertungsqualität selbst wieder ins Zentrum stellen. Seine Vorgaben: drei getrennte Fragen A, B und C, Auswahl und
+Prüfung nach ganzen Partiepaaren trennen, auch die Intervalle darüber rechnen, nach Spielphase, Gegner und KI-Farbe aufschlüsseln, Einschränkungen
+dokumentieren.
+
+Hazeberry liest dieses Doc vor dem Merge. Der Merge ist **kein** Go für ein Werkzeug, eine Archivrechnung oder einen KataGo-Lauf (§9). Am Spiel ändert sich
+nichts.
+
+## 1. Worum es geht
+
+`evaluateBoard` bestimmt Q und damit die Aufgabe, und es wirkt in der Suche auf die Zugwahl. Eine Stellung aus der Partie bewertet es dabei fast nie:
+
+1. Jede Simulation spielt von einem neuen Knoten aus bis zu 24 schnell gewählte Halbzüge, den Rollout. In der Untersuchung der Fehlaufgaben endeten alle
+   9 756 960 gezählten Simulationen so (`docs/daten/aufgabe-q-ursache/haupt-lauf2/`).
+2. Erst das Brett danach wird bewertet und mit tanh(Wert / 200) auf den Bereich von −1 bis +1 gebracht.
+3. Q ist das Mittel dieser Werte über die Besuche des gewählten Kinds.
+
+Ein Bewerter kann deshalb an Partiestellungen gut sein und an seinem Einsatzort versagen. Teil C prüft ihn dort.
+
+**Hypothese:** Ein besserer Bewerter führt zu weniger Fehlaufgaben und zu stärkerem Spiel. Dafür spricht `deathTransfer` mit 65,2 % von 210 Partien
+(`DOKU.md`). Dagegen spricht `raumGewicht` mit `raumZug`: Das Maß dahinter hatte sich auf getrennten Daten bestätigt, im Spiel brachte es 45,3 % von 360
+Partien (p = 0,073, `docs/laufkampf.md` §8).
+
+Die Messlatte vergleicht Bewerter an festen Stellungen, bevor jemand Partien spielt. Sie ersetzt keine Spielmessung.
+
+## 2. Die Fragen
+
+| Teil | Frage | Wo der Bewerter rechnet | Maßstab |
+|---|---|---|---|
+| **A** | Erkennt er, welche Seite vorn liegt? | direkt auf der Partiestellung | Sieger der Partie, dazu KataGo |
+| **B** | Erkennt er, welcher von zwei Zugkandidaten besser ist? | direkt nach dem Zug | KataGo |
+| **C1** | Erkennt er auch auf einer Rollout-Endstellung, wer dort vorn liegt? | direkt auf der Endstellung | KataGo an der Endstellung |
+| **C2** | Was bleibt von A übrig, wenn er so wirkt wie in Q? | Mittel über die Besuche des gewählten Kinds | wie A |
+| **C3** | Was bleibt von B nach Rollouts übrig? | Mittel über 64 Rollouts je Kandidat | wie B |
+
+C1 ist Hazeberrys dritte Frage im Wortlaut. C2 und C3 kommen dazu, weil die Engine nie eine einzelne Endstellung nutzt, sondern das Mittel vieler.
+
+## 3. Die Bewerter
+
+Alle am selben Stand, `main` `910135b3e7acdc0dfc7849c7929c75c5f6f1601a`.
+
+| Bewerter | Rechnung | Rolle |
+|---|---|---|
+| **heute** | `evaluateBoard` | Bezug |
+| **Zählvorschau** | `zaehlVorschau(brett, 0).mitSchaetzung.stand` | Kandidat |
+| **Gebiet** | `gebietBilanz(brett)`, Zonen nach Bouzy | Kandidat |
+| **Mischung** | `evaluateBoard` + g · Gebiet, also der vorhandene Schalter `gebietGewicht` | Kandidat, Dosis g aus der Auswahl |
+| **ohne Übertragung** | `evaluateBoard` mit `deathTransfer` 0 | Kontrolle mit bekanntem Ausgang (§6) |
+| **Startgewicht** | Prior der Wurzelkinder, also die heutige Zugbewertung | Vergleichszeile in B und C3, ohne Urteil |
+
+- **Dosis der Mischung:** g aus {2, 5, 10, 20, 40}. Es gilt die mit der höchsten Trefferquote in A auf dem Auswahlteil des Selbstspiels, bei Gleichstand die
+  kleinere.
+- **Teiler für C2 und C3:** Zählvorschau und Gebiet zählen Punkte, `evaluateBoard` nicht. Die drei Kandidaten bekommen deshalb je einen festen Teiler statt 200.
+  Er wird so gewählt, dass der mittlere Betrag des tanh-Werts über alle Endstellungen der Auswahl so groß ist wie heute. Der Maßstab geht in diese Wahl nicht ein.
+- **Nicht dabei ist `captureCap`.** Seine Wirkung im Spiel ist schon gemessen (1 440 Partien, `docs/aufgabe-deckel.md`), und er ändert vor allem die Höhe von Q.
+  Die sieht dieses Maß nicht (§8).
+
+## 4. Material
+
+### Zwei Quellen
+
+| | Selbstspiel | Archiv gegen fremde Gegner |
+|---|---|---|
+| Partien | 3 500, Seeds 29800000 bis 29803499, KI-Stand `67744ad1` | 960, je 480 gegen GNU Go und Fuego, KI-Stand `e40d82eb` |
+| Stellungen für A und C2 | 17 500: nach 120, 160, 200, 240 und 280 Halbzügen, bei ungeraden Seeds einen Halbzug später | 4 800: nach 80, 100, 120, 160 und 200 Halbzügen |
+| Am Zug | in 1 750 Partien Schwarz, in 1 750 Weiß | immer Schwarz |
+| Maßstab | Sieger nach GNU Go Stufe 1 (`final_score`, Komi 7,5) | KataGo mit 64 Besuchen aus Stufe A |
+
+In den Selbstspielpartien war die Aufgabe unterdrückt, alle sind zu Ende gespielt. GNU Gos Urteil liegt für 2 137 davon vor. Die übrigen 1 363 wertet GNU Go in
+Actions nach, rund 0,3 Sekunden je Partie.
+
+### Warum die 4 800 KataGo-Stellungen allein nicht reichen
+
+- **Sie sind voneinander abhängig**, fünf je Partie. Dazu kommen gleiche Stellungen in verschiedenen Partien.
+- **Die KI liegt fast immer hinten:** in 4 243 von 4 800 Stellungen (88,4 %), gegen GNU Go in 93,4 %. Wer ohne Blick aufs Brett „die KI liegt hinten“ sagt, hat
+  in 88 % recht.
+- **Immer ist Schwarz am Zug.** Spielt die KI Schwarz, ist sie am Zug, spielt sie Weiß, ist es der Gegner. Eine Wirkung der KI-Farbe lässt sich dort nicht von
+  der des Zugrechts trennen.
+- **Sie enden bei Halbzug 200.** Von den 251 Fehlaufgaben im Selbstspiel fielen 180 danach.
+
+**Vorschlag:** In A und C2 ist der Sieger der Selbstspielpartien das Hauptmaß. Dort gewannen beide Farben fast gleich oft (Schwarz 1 740, Weiß 1 760, nach der
+Zählung des Harness), beide sind am Zug, und der Maßstab ist ein Partieausgang statt der Einschätzung eines Programms. Die KataGo-Stellungen sind der zweite
+Maßstab.
+
+### Einheiten: Gruppen aus ganzen Partiepaaren
+
+Partiepaare allein trennen nicht sauber, weil gleiche Stellungen in verschiedenen Paaren vorkommen. Deshalb wird gruppiert; als gleich gilt eine Stellung auch
+gedreht oder gespiegelt.
+
+- **Archiv:** Block b sind die Partien 2b−1 (KI Weiß) und 2b (KI Schwarz) gegen beide Gegner, also zwei Paare mit 20 Stellungen. Blöcke mit einer gemeinsamen
+  Stellung bilden eine Gruppe. Aus 240 Blöcken werden 215 Gruppen, die größte hat fünf Blöcke.
+- **Selbstspiel:** Partien mit gleicher Stellung nach 80 Halbzügen bilden eine Gruppe. Aus 3 500 Partien werden 2 503 Gruppen, die größte hat 60 Partien. Unter
+  den benutzten Stellungen ab Halbzug 120 gibt es nur noch ein gleiches Paar, deshalb beginnt A im Selbstspiel erst dort.
+- **Es bleibt ein Rest:** Bei Halbzug 80 haben 22 von 960 Archivstellungen in einer anderen Gruppe ein Gegenstück mit mindestens 80 % gleichen Steinen, ab 120
+  keine mehr.
+
+### Auswahl und Prüfung
+
+| | Auswahl | Prüfung |
+|---|---:|---:|
+| Selbstspiel: Gruppen / Partien | 735 / 1 000 | 1 768 / 2 500 |
+| Archiv: Gruppen / Blöcke / Stellungen | 69 / 81 / 1 620 | 146 / 159 / 3 180 |
+
+- **Regel:** Die Gruppen werden nach SHA-256 sortiert, im Selbstspiel von `bewertung/selbstspiel/<kleinster Seed>`, im Archiv von
+  `bewertung/gruppe/<kleinste Blocknummer>`. In dieser Reihenfolge füllen sie die Auswahl, bis sie mindestens 1 000 Partien oder 80 Blöcke hat. Der Rest ist die
+  Prüfung.
+- **Vorweg in die Auswahl** kommen die Gruppen der 24 Blöcke aus Stufe B (`docs/katago-zugdiagnose-vorabfestlegung.md` §2). An ihnen wurde die Gebietsbewertung
+  schon untersucht.
+- **Die Auswahl** legt Dosis und Teiler fest. Später dürfen dort neue Bewerter entwickelt werden.
+- **Die Prüfung** wird für diese Kandidaten einmal gerechnet. Ein Bewerter, der erst nach dem Ergebnis entsteht, braucht neue Prüfpartien.
+
+## 5. Was gemessen wird
+
+**Trefferquote**, in allen Teilen dieselbe Idee: Von zwei Stellungen oder zwei Zügen ist eine nach dem Maßstab besser. Ein Treffer ist, wenn der Bewerter ihr den
+höheren Wert gibt; Gleichstand zählt halb. 50 % ist geraten. Einheit, Nullpunkt und Komi des Bewerters spielen keine Rolle.
+
+**A, Lage auf dem Brett.** Verglichen wird nur innerhalb einer Schicht, alle Paare zählen gleich, alle Werte aus Sicht von Schwarz.
+
+- Selbstspiel: Schicht ist Zeitpunkt × Seite am Zug (10). Ein Paar sind eine Partie, die Schwarz gewann, und eine, die Weiß gewann.
+- Archiv: Schicht ist Zeitpunkt × Gegner × KI-Farbe (20). Ein Paar sind eine Stellung, in der KataGo Schwarz vorn sieht, und eine mit Weiß vorn. „Die KI liegt
+  hinten“ kommt so auf genau 50 %.
+
+**B, Zugpaar auf dem Brett.** 636 Entscheidungen der KI aus der Prüfung, je zur Hälfte aus Archiv und Selbstspiel, mit beiden Farben am Zug.
+
+- Kandidaten sind 8 der bis zu 16 Wurzelkinder der heutigen Engine, gelost ohne Rücksicht auf Rang und Startgewicht.
+- KataGo bewertet die Stellung nach jedem Kandidaten mit 64 Besuchen. Ein Paar sind zwei Kandidaten derselben Entscheidung, zwischen denen es mindestens
+  2 Punkte Unterschied sieht. Das liegt über seiner mittleren Streuung: In Stufe A wich die Differenz zweier Stellungen bei Wiederholung im Mittel um 0,1 bis
+  0,2 Punkte ab, höchstens um 4,1. In der Zeitprobe davor, mit nur vier Partien, waren es im Mittel 0,9.
+- Gezählt wird die Trefferquote je Entscheidung, dann das Mittel über alle Entscheidungen mit mindestens einem Paar.
+
+**Suche für C1 und C2.** Die Engine sucht für die Seite am Zug mit 120 festen Simulationen, mit der Vorgeschichte der Partie und festem Zufall, ohne
+übernommenen Baum. Das Werkzeug speichert zu jeder Simulation das Wurzelkind, die Endstellung und die Gefangenen. Bewertet wird erst nach der Suche, sie bleibt
+also unverändert.
+
+**C1, Endstellung selbst.** 1 916 Stellungen aus der Prüfung, zu denselben Zeitpunkten wie in A: 1 280 aus dem Selbstspiel, eine je Gruppe, und 636 aus dem
+Archiv, eine je Partie. Aus den Rollouts jeder Suche wird eine Endstellung gelost. KataGo bewertet sie und die Ausgangsstellung mit 64 Besuchen, beide als reine
+Stellung mit der Seite am Zug.
+
+- Schichten wie in A. Ein Paar sind eine Stellung, in der KataGo Schwarz vorn sieht, und eine mit Weiß vorn.
+- Der Bericht stellt je Bewerter die Trefferquoten auf der Ausgangsstellung und auf der Endstellung nebeneinander. Die erste zeigt zugleich, wie A mit KataGo als
+  Maßstab im Selbstspiel ausfällt, mit beiden Seiten am Zug und auch nach Halbzug 200.
+- Er nennt auch, wie oft KataGo vor und nach dem Rollout dieselbe Seite vorn sieht. Was der Rollout schon verändert hat, kann kein Bewerter dahinter
+  zurückholen.
+
+**C2, Lage wie in Q.** Stellungen, Schichten und Maßstäbe wie in A. Der Wert ist das Mittel von tanh(Wert / Teiler) über die Simulationen des gewählten Kinds.
+Beim heutigen Bewerter ist das genau Q.
+
+**C3, Zugpaar nach Rollouts.** Entscheidungen, Kandidaten und Paare wie in B. Nach jedem Kandidaten laufen 64 Rollouts mit der Funktion der Engine, und alle
+Bewerter bekommen dieselben Endstellungen. Der Wert ist wieder das Mittel der tanh-Werte.
+
+- **Warum nicht die echte Suche:** Dort bekommen Züge weniger Besuche, die der heutige Bewerter schlecht findet. Er würde an einer Stichprobe gemessen, die er
+  selbst gesteuert hat.
+- Daneben steht ohne Urteil dasselbe mit den ersten 8 Rollouts. So viele entfallen bei 120 Simulationen im Mittel auf einen der 16 Kandidaten.
+
+**Zuteilung der 636 Entscheidungen für B und C3.** T = (80, 120, 160, 200). Ist Weiß am Zug, liegt die Stellung einen Halbzug später.
+
+- Archiv: Prüfblöcke aufsteigend, i = 0 bis 158. Je Block eine Partie gegen GNU Go mit T[⌊i/2⌋ mod 4] und eine gegen Fuego mit T[(⌊i/2⌋ + 2) mod 4]. Bei geradem i
+  spielt die KI gegen GNU Go Weiß und gegen Fuego Schwarz, sonst umgekehrt.
+- Selbstspiel: Prüfgruppen nach SHA-256 von `bewertung/paar/<kleinster Seed>` sortiert, die ersten 318, je die Partie mit dem kleinsten Seed, i = 0 bis 317.
+  Zeitpunkt T[i mod 4], Weiß am Zug bei ungeradem ⌊i/4⌋.
+
+**Zuteilung der 1 916 Stellungen für C1.** Die fünf Zeitpunkte aus §4 haben je Quelle die Nummern 0 bis 4.
+
+- Selbstspiel: Prüfgruppen nach SHA-256 von `bewertung/lage/<kleinster Seed>` sortiert, die ersten 1 280, je die Partie mit dem kleinsten Seed, i = 0 bis 1 279.
+  Zeitpunkt Nummer i mod 5.
+- Archiv: Prüfblöcke aufsteigend, i = 0 bis 158, darin die Partien GNU Go 2b−1, GNU Go 2b, Fuego 2b−1 und Fuego 2b als j = 0 bis 3. Zeitpunkt Nummer
+  (i + j) mod 5.
+
+Alles Geloste hängt nur von SHA-256 über feste Zeichenketten ab, die das Werkzeug nennt.
+
+**Intervalle.** 10 000 Bootstrap-Ziehungen über ganze Gruppen, Selbstspiel und Archiv getrennt gezogen, für alle Bewerter dieselben Ziehungen. Grenzen sind die
+interpolierten Quantile der Differenz zum heutigen Bewerter.
+
+## 6. Urteil
+
+Verglichen wird immer mit dem heutigen Bewerter. Hauptmaß ist in A, C1 und C2 das Selbstspiel, in B und C3 sind es alle 636 Entscheidungen. Das Intervall hat
+98,33 %, weil je Teil drei Kandidaten geprüft werden (Bonferroni). Über die fünf Teile hinweg wird nicht korrigiert.
+
+| Urteil je Kandidat und Teil | Bedingung im Hauptmaß |
+|---|---|
+| **bestanden** | Untergrenze über 0 **und** mindestens 2 Prozentpunkte mehr Treffer |
+| **schlechter** | Obergrenze unter 0 |
+| **nicht bestanden** | alles andere; das heißt nicht „wirkungslos“ |
+
+- **Zweiter Maßstab in A und C2:** Liegt das 95-%-Intervall an den KataGo-Stellungen ganz unter 0, lautet das Urteil **„widersprüchlich“** statt „bestanden“.
+- **Aufschlüsselung** mit 95-%-Intervallen, beschreibend: nach Zeitpunkt, Gegner oder Herkunft, KI-Farbe und Seite am Zug. Liegt eine Untergruppe ganz unter 0,
+  bekommt das Urteil den Zusatz **„gemischt“**.
+- **Jeder Kandidat steht mit allen fünf Teilen in einer Zeile.** So ist sofort zu sehen, ob einer nur auf Partiestellungen gut ist.
+
+**Was daraus folgen kann.** Jede Folge braucht eine eigene Vorabfestlegung und ein eigenes Go.
+
+| Einsatzort | Voraussetzung | Nächster Schritt |
+|---|---|---|
+| Aufgabeprüfung direkt auf dem Brett, wie `resignVorschau` | A bestanden | Regel mit Schwelle festlegen |
+| Zugbewertung an der Wurzel, wie `gebietZug` | B bestanden | prüfen, ob er dem Startgewicht etwas hinzufügt |
+| anstelle von `evaluateBoard` am Ende der Rollouts | C2 oder C3 bestanden, kein C-Teil „schlechter“ oder „widersprüchlich“ | Spielmessung, auch mit mehr als 120 Simulationen |
+
+Mehr als 120 deshalb: In Pilotpartien gegen GNU Go (neun Vorgabesteine, ab Zug 101, 15 Partien je Arm) war der gespielte Zug bei 120 Simulationen in 75,0 und
+82,9 % der Fälle ohnehin die Spitze der Wurzelliste (`docs/muster-endspiel-spiel.md`). Ein besserer Bewerter am Rollout-Ende könnte dort nur wenige Züge ändern.
+
+**Kontrolle mit bekanntem Ausgang.** Im Spiel war `deathTransfer` 1 dem Wert 0 klar überlegen. In C3 sollte der heutige Bewerter deshalb besser abschneiden als
+der ohne Übertragung (95-%-Intervall).
+
+| Ergebnis in C3 | Bedeutung |
+|---|---|
+| heute klar besser | Das Maß erkennt eine Änderung, die im Spiel geholfen hat. |
+| nicht zu unterscheiden | „Nicht bestanden“ in C3 sagt dann auch über die Kandidaten nichts aus. |
+| ohne Übertragung klar besser | C3 widerspricht der Spielmessung. Aus C3 folgt kein Vorschlag. |
+
+**Erwartete Genauigkeit**, grob an künstlichen Zahlen geschätzt, als halbe Intervallbreite: in A und C2 rund 2 Prozentpunkte im Selbstspiel und 3 bis 5 an den
+KataGo-Stellungen, in C1 rund 3 und an seinem Archivteil 5 bis 6, in B und C3 rund 2 oder mehr.
+
+## 7. Gültigkeit
+
+Ein Teil ist gültig oder ungültig. Ungültig heißt „KEIN URTEIL“ mit Grund und **ohne Ergebniszahlen**, und der Lauf wird rot.
+
+**Alle Teile des Laufs** sind ungültig, wenn
+
+1. eine Prüfsumme nicht stimmt (Tabelle unten),
+2. Partien, KataGo-Urteile oder die Zahlen zur Aufteilung aus §4 nicht genau wiederkommen,
+3. eine Partie sich nicht regelgerecht nachspielen lässt, oder das Endbrett (Selbstspiel) oder die Gefangenen (Archiv) abweichen,
+4. ein Urteil von GNU Go fehlt oder eines von 100 nachgerechneten Archivurteilen abweicht,
+5. die Suche mit Werkzeug an 200 Stellungen einen anderen Zug oder ein anderes Q liefert als die unveränderte Engine in einem eigenen Prozess, oder das aus den
+   Endstellungen gerechnete Q irgendwo um mehr als 10⁻¹² vom Q der Suche abweicht,
+6. ein Bewerter keinen endlichen Wert liefert oder ein Farbtausch an 200 Stellungen nicht genau das Negative ergibt.
+
+**Nur der betroffene Teil** ist ungültig, wenn
+
+7. mehr als 5 % seiner Stellungen oder Entscheidungen ohne Wert bleiben, etwa weil die Engine dort nicht sucht. Sie fehlen dann bei allen Bewertern, und ihre
+   Zahl steht im Bericht,
+8. in B und C3 weniger als 400 Entscheidungen ein Paar haben,
+9. in C1 KataGo an 128 gelosten Endstellungen mit 512 Besuchen in weniger als 90 % der Fälle dieselbe Seite vorn sieht wie mit 64. Solche Stellungen kommen in
+   echten Partien kaum vor, und wie verlässlich KataGo dort urteilt, ist nicht belegt.
+
+| Datei | SHA-256 |
+|---|---|
+| `index.html` am Stand aus §3 | `a54ab5ce37b3520211a1b5e48f8ee314ad608cdc6c6b6fbece93c0b00e538c38` |
+| `docs/daten/aufgabe-rohflaeche/haupt-lauf2/partien.jsonl.gz` | `dc5ab00f65c114796d5455e7f14a06722c269aa8cffc092b0e42a112a292cca1` |
+| `docs/daten/muster-ohne-vorgabe/lauf1/g-D.jsonl.gz` | `07513291511199d98b2574496c9ace176321cc5ff928b69545dcad8b4b19157b` |
+| `docs/daten/muster-ohne-vorgabe/lauf1/f-D.jsonl.gz` | `aa988bd338b792b805c8998439e2c204e60541a6557f1b1dad1b63ba214d44df` |
+| `docs/daten/katago-gebiet/lauf1/rohdaten.tar` | `c1e280b4117a5ba8829d3503c6bc6109ca62f6db72d7b5db56b8df680f04fdcb` |
+| KataGo 1.18.1 Eigen AVX2 | `05c3450274bb8008e57e3011a7c80eb6e370ea395d29ab49c400bda9473766b1` |
+| Netz `kata1-b18c384nbt-s9996604416-d4316597426` | `9d7a6afed8ff5b74894727e156f04f0cd36060a24824892008fbb6e0cba51f1d` |
+| `auswertung/k3-katago.cfg` | `9c7c925bec4314408ec924527a0554bea30509f1753a12c043542ce7cfb37b22` |
+
+**Die Tests müssen rot werden**, wenn man dem Werkzeug diese Fehler einbaut: Vorzeichen oder Farbe eines Bewerters vertauscht; Paare über Schichtgrenzen;
+Bootstrap über Stellungen statt über Gruppen; eine Prüfpartie in der Auswahl; Endstellungen eines anderen Wurzelkinds in C2; Gefangene vom Stand vor dem Rollout;
+ein KataGo-Urteil von einer anderen Stellung. Ein künstlicher Bewerter, der nur die KI-Farbe kennt, muss in A am Archiv genau 50 % erreichen.
+
+## 8. Was ein Ergebnis nicht aussagt
+
+- **Keine Spielstärke.** Mehr Treffer heißen nicht automatisch bessere Züge, siehe `raumGewicht` in §1. Das zeigt nur eine Spielmessung.
+- **Nichts über die Höhe.** Die Trefferquote prüft die Reihenfolge. Wo ein Bewerter von „vorn“ zu „hinten“ wechseln sollte, muss eine Aufgaberegel eigens klären.
+- **Der Sieger ist nicht dasselbe wie „liegt gerade vorn“.** Spätere Fehler beider Seiten verrauschen diesen Maßstab und drücken die Trefferquote aller Bewerter.
+- **In den 4 800 KataGo-Stellungen fehlt Weiß am Zug ganz**, und die KI-Farbe ist dort fest an das Zugrecht gebunden. Weiß am Zug kommt nur aus dem Selbstspiel
+  und den 636 Entscheidungen.
+- **B und C3 haben nur KataGo als Maßstab.** Einen Partieausgang je Zug gibt es nicht. KataGo ist stark, aber keine Wahrheit.
+- **Der heutige Bewerter hat das Material mit erzeugt.** Die KI hat mit ihm gespielt, und die Suchbäume in C1 und C2 folgen ihm. Mit einem anderen Bewerter ginge
+  die Suche andere Wege. Das dürfte eher ihn begünstigen als die Kandidaten; gemessen ist es nicht.
+- **Nur Züge aus der Wurzelliste.** Bei der historischen KI fehlte KataGos Vorschlag dort in 337 von 480 Entscheidungen
+  (`docs/katago-zugdiagnose-vorabfestlegung.md` §9).
+- **In C3 beginnen die Rollouts direkt nach dem Kandidaten**, in der Suche auch tiefer im Baum.
+- **120 Simulationen und keine Menschen.** Auf dem A17 waren es rund 2 600 Simulationen je Zug (`docs/skalierung-heute-vorabfestlegung.md` §16). Die
+  Archivpartien stammen von einem älteren Stand der KI.
+- **Rechenzeit gehört nicht zum Urteil.** An drei einzelnen Stellungen im Container brauchte `evaluateBoard` 0,004 ms, das Gebiet 0,1 ms und die Zählvorschau 0,1
+  bis 0,5 ms. Eine ganze Simulation dauerte dort rund 1 ms. Bei festem Zeitbudget könnte die Zählvorschau also bis zu einem Drittel der Simulationen kosten.
+
+## 9. Ablauf, Aufwand und Freigaben
+
+Gerechnet wird nur in GitHub Actions. Jeder Schritt braucht ein eigenes Go, und keiner gibt den nächsten frei.
+
+| Schritt | Inhalt | Aufwand, geschätzt |
+|---|---|---|
+| 1 | Werkzeug, Workflow und Tests als PR. Die Tests nutzen nur künstliche Stellungen und Partien der Auswahl | – |
+| 2 | **Auswahl:** Dosis und Teiler. Sie kommen als Nachtrag in dieses Doc, bevor die Prüfung gerechnet wird | unter 1 Runner-Stunde |
+| 3 | **Prüfung 1:** A und C2, ohne neue KataGo-Rechnung | rund 1,5 Runner-Stunden |
+| 4 | **Prüfung 2:** B, C1 und C3, mit KataGo | rund 16 Runner-Stunden, auf 20 Jobs etwa eine Stunde |
+
+- **Prüfung 2 hängt nicht vom Ergebnis der Prüfung 1 ab.** Die Kandidatenliste ändert sich dazwischen nicht.
+- **KataGo-Aufwand:** 5 088 Stellungen nach Kandidaten und für C1 je 1 916 Ausgangs- und Endstellungen, alle mit 64 Besuchen zu je 5,8 Sekunden, dazu
+  128 Kontrollen mit 512 Besuchen. Die Zeit je Stellung stammt aus der Zeitprobe von Stufe A (`docs/katago-gebiet-vorabfestlegung.md` §8).
+- **Keine Zwischenauswertung, kein Nachlegen.**
+
+## 10. Vorab bekannt
+
+- **Für die Planung gezählt (24.12.2026, lokal):** gleiche und ähnliche Stellungen, Partielängen, Pässe, Seite am Zug, die Sieger der Selbstspielpartien und wie
+  oft KataGo welche Seite vorn sieht. Rechenzeit und Farbtausch sind an Stellungen aus wenigen einzelnen Partien geprüft, ohne Werte auszugeben. Eine Trefferquote wurde nicht
+  gerechnet.
+- **Zählvorschau auf denselben Selbstspielpartien:** An den Aufgabestellungen hätte sie 60 von 251 Fehlaufgaben verhindert
+  (`docs/aufgabe-rohflaeche-vorabfestlegung.md` Nachtrag 4). Für sie ist dieses Material also nicht unberührt.
+- **`evaluateBoard` gegen den Endstand** nach 200, 240 und 280 Zügen, teils an denselben Archivpartien (`docs/komi-bewusstsein.md` §7): R² 0,33, 0,31 und 0,34
+  nach eigener Zählung, aber nur 0,05, 0,12 und 0,28 nach GNU Go. A und C2 benutzen GNU Gos Zählung. Hohe Trefferquoten sind dort früh in der Partie also nicht
+  zu erwarten.
+- **`gebietGewicht`** 2, 5 und 10 änderten in Vorversuchen mit je 8 Partien nichts Erkennbares (`docs/gebiet.md` §2).
+- **Widerspruch im Bestand:** `DOKU.md` und `docs/falsche-aufgabe.md` nennen die Rollouts als Ursache der Fehlaufgaben. Die Nachrechnung ohne Rollout stützt das
+  nicht: Nur 10 von 91 Fehlaufgaben lägen dann über der Schwelle (`docs/aufgabe-q-ursache-vorabfestlegung.md` Nachtrag 5). C1 misst direkt, wie oft der Rollout
+  die führende Seite wechselt.
+
+## 11. Von Hazeberry zu entscheiden
+
+1. **Hauptmaß in A und C2:** der Sieger der Selbstspielpartien, KataGo als zweiter Maßstab (Vorschlag, Gründe in §4). Umgekehrt geht es auch. Dann sind die
+   Intervalle etwa doppelt so breit, und nach Halbzug 200 ist nichts gemessen.
+2. **Kandidaten:** Zählvorschau, Gebiet und Mischung (Vorschlag). Jeder weitere macht die Intervalle für alle etwas breiter.
+3. **Mindestgröße:** 2 Prozentpunkte (Vorschlag). Ohne sie könnte die Mischung schon mit einem belanglosen Vorteil bestehen, weil sie dem heutigen Bewerter sehr
+   ähnlich ist.
+4. **Umfang der Prüfung 2:** 636 Entscheidungen und 1 916 Endstellungen, rund 16 Runner-Stunden (Vorschlag).
