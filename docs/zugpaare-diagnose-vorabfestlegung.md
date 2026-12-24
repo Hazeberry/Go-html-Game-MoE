@@ -4,7 +4,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 -->
 # Warum ordnet der heutige Bewerter Zugpaare kaum besser als geraten? (Vorabfestlegung, explorativ)
 
-**Stand: 24.12.2026. Status: Entwurf, nach drei Reviews von Hazeberry überarbeitet (§10), wartet auf das abschließende. Nichts umgesetzt, nichts gerechnet.**
+**Stand: 24.12.2026. Status: Entwurf, nach vier Reviews von Hazeberry überarbeitet (§10). Nichts umgesetzt, nichts gerechnet.**
 
 Auftrag von Hazeberry am 24.12.2026: „Explorativ reicht, schreib die Vorabfestlegung zu den Zugpaaren“. Sein Ablauf steht in §8.
 
@@ -179,11 +179,19 @@ und werden gezählt.
 - **Drei Auswertungen, getrennt ausgewiesen:** B, zusätzliches C1 und gesamt, je mit allen Zahlen und Intervallen. **Die Aussage 5a kommt nur aus der
   Gesamtauswertung.** Jeder entscheidbare Fall zählt darin gleich.
 - **Kein Teil darf gesichert dagegen sprechen.** Vier Aufteilungen werden geprüft: B und zusätzliches C1, Selbstspiel und Archiv, Schwarz und Weiß am Zug, Zeitpunkte
-  bis 200 und ab 240. Liegt das Intervall eines dieser acht Teile mit mindestens 20 entscheidbaren Fällen ganz auf der anderen Seite von 50 % als das der
-  Gesamtauswertung, ist 5a „offen“ mit dem Zusatz „uneinheitlich“.
+  bis 200 und ab 240. Ein Veto hat jeder dieser acht Teile ab 20 entscheidbaren Fällen (Tabelle unten).
 - **Spielphasen:** Zeitpunkt 100 gibt es nur im Archiv, 240 und 280 nur im Selbstspiel, und alle drei nur im zusätzlichen C1. Ein Unterschied zwischen B und C1 kann
   also allein daher kommen. Deshalb steht er zweimal da, nur beschreibend: über alles und nur an den gemeinsamen Zeitpunkten, dort Selbstspiel und Archiv gleich
   gewichtet. Gemeinsam sind im Archiv 80, 120, 160 und 200, im Selbstspiel 120, 160 und 200.
+
+| Teil | Wirkung auf Aussage 5a |
+|---|---|
+| unter 20 entscheidbare Fälle | kein Veto. Der Bericht nennt den Teil bei der Aussage als „nicht geprüft“ |
+| ab 20, Intervall ganz auf der anderen Seite von 50 % als das der Gesamtauswertung | **Veto:** 5a ist „offen“, Zusatz „uneinheitlich“ |
+| ab 20, **kein Intervall** (ab 250 ungültigen Ziehungen) | **Veto:** 5a ist „offen“, Zusatz „nicht prüfbar“ mit Teil und Zahl der ungültigen Ziehungen |
+| ab 20, jedes andere Intervall | kein Einwand |
+
+Ein fehlendes Intervall gilt also nie als Zustimmung. Treffen mehrere Vetos zu, nennt der Bericht alle.
 
 **5b. Umgedrehte Paare.** Das sind alle Paare unter den 8 gelosten Kandidaten, in denen der Kandidat mit dem kleineren Startgewicht am Ende **mehr** Besuche hat. In
 welchem Anteil gibt KataGo den Besuchen recht, mit gleichem Gewicht je Entscheidung?
@@ -213,9 +221,20 @@ Das gilt für alle Fragen. Was besetzt ist, steht an den Originaldaten fest, bev
 
 ### Bootstrap-Regeln
 
-**Gezogen** werden ganze Gruppen mit Zurücklegen, aus den 1 364 Gruppen des Selbstspiels und den 146 des Archivs getrennt, je so viele, wie es gibt. Das sind alle
-Gruppen aus B und C1 zusammen. Es sind 10 000 Ziehungen mit festem Zufall, und **alle Größen in allen Fragen benutzen dieselben**. B und C1 teilen sich 354 Gruppen. Was
-zusammengehört, wird so auch zusammen gezogen. Jede Entscheidung und jede Stellung zählt so oft, wie ihre Gruppe gezogen ist.
+**Gezogen** werden ganze Gruppen mit Zurücklegen, aus den 1 363 Gruppen des Selbstspiels und den 146 des Archivs getrennt, je so viele, wie es gibt. Es sind 10 000 Ziehungen mit
+festem Zufall, und **alle Größen in allen Fragen benutzen dieselben**. Jede Entscheidung und jede Stellung zählt so oft, wie ihre Gruppe gezogen ist.
+
+| Gruppen | Selbstspiel | Archiv | zusammen |
+|---|---:|---:|---:|
+| B (636 Entscheidungen) | 318 | 146 | 464 |
+| verwertbares C1 (1 913 Stellungen, Frage 1b) | 1 277 | 146 | 1 423 |
+| zusätzliches C1 (1 825 Entscheidungen, Frage 5a) | 1 253 | 146 | 1 399 |
+| gemeinsam: B und verwertbares C1 | 232 | 146 | 378 |
+| gemeinsam: B und zusätzliches C1 | 208 | 146 | 354 |
+| **gezogen: alle zusammen** | **1 363** | **146** | **1 509** |
+
+Gemeinsame Gruppen werden so in B und C1 immer zusammen gezogen. Fällt eine verschobene Stellung weg, weil die Engine dort nicht sucht (§6 Nr. 7), bleiben die Gruppen und die
+Ziehungen dieselben.
 
 **An den Originaldaten fest, in keiner Ziehung neu bestimmt:**
 
@@ -270,7 +289,7 @@ Schritt 4.
 | **2b.** Von 128 auf 512 Rollouts wächst sie um mindestens 2 Prozentpunkte (C3) | wie 2a | wie 2a |
 | **3.** Ein Teil zieht in die falsche Richtung (je Teil, B und C3) | die Quote ohne ihn steigt, Intervall ganz über 0, **und** er allein ganz unter 50 % liegt | die Quote ohne ihn sinkt, Intervall ganz unter 0 |
 | **4.** Der Bewerter ordnet anders, als es die drei geprüften Nachahmer erklären (B und C3) | J über 0 und über dem größten J der Nachahmer liegt, Differenz ganz über 0: **gleichgerichtet**; oder unter 0 und unter dem kleinsten, Differenz ganz unter 0: **umgekehrt** | gibt es nicht: Ein fehlender Nachweis ist kein Nachweis, dass nichts da ist |
-| **5a.** Weicht die Suche vom Favoriten ab, wird der Zug besser (**Hauptfrage**) | der Anteil „besser“ in der Gesamtauswertung ganz über 50 % liegt und kein Teil gesichert darunter | er ganz unter 50 % liegt und kein Teil gesichert darüber, der Zug also **schlechter** wird |
+| **5a.** Weicht die Suche vom Favoriten ab, wird der Zug besser (**Hauptfrage**) | der Anteil „besser“ in der Gesamtauswertung ganz über 50 % liegt und kein Teil ein Veto einlegt | er ganz unter 50 % liegt und kein Teil ein Veto einlegt, der Zug also **schlechter** wird |
 | **5b.** Dreht die Suche ein Paar um, wird die Reihenfolge besser | der Anteil bei den umgedrehten Paaren ganz über 50 % liegt | er ganz unter 50 % liegt, sie also **schlechter** wird |
 
 - **Alles andere ist „offen“.** Das heißt nicht „kein Effekt“.
@@ -313,7 +332,7 @@ Schritt 4.
 Der Lauf ist gültig oder ungültig. Ungültig heißt „KEIN URTEIL“ mit Grund und ohne Ergebniszahlen, und der Lauf wird rot. Er ist ungültig, wenn
 
 1. eine Prüfsumme nicht stimmt: die Quellen aus §7 der Messlatte, `index.html` am Stand aus §3 und die zwei Dateien unten,
-2. nicht genau 636 Entscheidungen, davon 618 mit Paar, 1 913 Ausgangsstellungen und 1 825 zusätzliche Entscheidungen mit den Farben und Zeitpunkten aus §3 zusammenkommen,
+2. nicht genau 636 Entscheidungen, davon 618 mit Paar, 1 913 Ausgangsstellungen und 1 825 zusätzliche Entscheidungen mit den Farben und Zeitpunkten aus §3 und den Gruppen aus §4 zusammenkommen,
 3. die bekannten Trefferquoten aus `ergebnis.json` nicht auf 10⁻¹² wiederkommen (heute, ohne Übertragung und Startgewicht in B, in C3 mit allen 64 und mit den ersten 8
    Rollouts),
 4. ein wiederholter Rollout einen anderen Wert liefert als gespeichert, geprüft an allen Kandidaten der 618 Entscheidungen, allen 64 Rollouts und allen vier Bewertern,
@@ -337,7 +356,7 @@ Der Lauf ist gültig oder ungültig. Ungültig heißt „KEIN URTEIL“ mit Grun
 KataGo; Stellungspaare über Schichtgrenzen oder aus derselben Gruppe; Blöcke mit gemeinsamen Rollouts; Schätzwert statt Untergrenze in Frage 2; 2a und 2b vertauscht;
 Klassen in Frage 4 ohne Zeitpunkt oder Herkunft; Nachahmer mit Blick auf KataGo; unbesetzte Klasse als 0 oder 50 % gezählt oder nur beim Bewerter weggelassen; in Frage
 5 Besuche und Startgewicht vertauscht oder Gleichstände mitgezählt; „ähnlich“ in 5a als entscheidbar gezählt; neue Urteile aus 5a in 5b; Archivstellungen mit dem Gegner
-am Zug; Stellungen aus B in C1 doppelt gezählt; ein Teil gegen die Gesamtauswertung übergangen; ungültige Ziehungen weggelassen oder ersetzt; der größte Nachahmer nur
+am Zug; Stellungen aus B in C1 doppelt gezählt; ein Veto übergangen; ein fehlendes Intervall als Zustimmung gewertet; Gruppen ohne verwertbare Stellung mitgezogen; ungültige Ziehungen weggelassen oder ersetzt; der größte Nachahmer nur
 einmal statt je Ziehung bestimmt; B und C1 mit verschiedenen Ziehungen; ein Teil doppelt oder gar nicht gezählt; Gleichstand als Treffer; Rollouts eines anderen
 Kandidaten; Bootstrap über Paare statt über Gruppen; Ergebniszahlen trotz ungültigem Lauf.
 
@@ -345,8 +364,7 @@ Kandidaten; Bootstrap über Paare statt über Gruppen; Ergebniszahlen trotz ung�
 eingebautem Rauschen bekommt in Frage 2 „trifft zu“, einer mit festem Fehler nicht, und Hazeberrys Gegenbeispiel aus dem ersten Review (§10) auch nicht. Ein absichtlich umgedrehter Teil wird in Frage 3 gefunden. Ein Bewerter, der dem Startgewicht nur nach Betrag oder nur nach Rang folgt, bekommt in Frage 4
 „offen“, einer mit eigenem Wissen „trifft zu“, ein umgekehrter „umgekehrt“. Eine Suche, die immer KataGo folgt, bekommt in 5a und 5b „trifft zu“, eine, die ihm immer
 widerspricht, „trifft nicht zu“. Ein Fall, in dem sie nur den Zug verbessert und das übrige Feld verschlechtert, bekommt 5a „trifft zu“ und 5b „trifft nicht zu“. 99
-entscheidbare Fälle ergeben „offen“, 100 ein Urteil. 249 ungültige Ziehungen ergeben ein Intervall, 250 keines. Hilft die Suche bis Zeitpunkt 200 und schadet sie ab 240
-klar, ist 5a „offen“ und „uneinheitlich“. Jede Zeile der Tabelle zur Mindestwirkung wird einmal getroffen.
+entscheidbare Fälle ergeben „offen“, 100 ein Urteil. 249 ungültige Ziehungen ergeben ein Intervall, 250 keines. Hilft die Suche bis Zeitpunkt 200 und schadet sie ab 240 klar, ist 5a „offen“ und „uneinheitlich“. Hat derselbe Teil nur 19 entscheidbare Fälle, gibt es kein Veto, aber den Vermerk „nicht geprüft“. Hat er 20 und kein Intervall, ist 5a „offen“ und „nicht prüfbar“. Jede Zeile der Tabelle zur Mindestwirkung wird einmal getroffen.
 
 ## 7. Was ein Ergebnis nicht aussagt
 
@@ -373,7 +391,7 @@ Nach Hazeberrys Vorgabe vom 24.12.2026:
 | Schritt | Inhalt | Stand |
 |---|---|---|
 | 1 | Explorative Vorabfestlegung durch Claude | dieses Doc |
-| 2 | Unabhängiges Review durch Hazeberry | drei Durchgänge am 24.12.2026 eingearbeitet (§10), abschließendes Review offen |
+| 2 | Unabhängiges Review durch Hazeberry | vier Durchgänge am 24.12.2026, eingearbeitet (§10) |
 | 3 | Umsetzung und Archivrechnung, je mit eigenem Go | kein Go |
 | 4 | Gemeinsame Auswertung, daraus eine gezielte Hypothese | – |
 | 5 | Bei einem belastbaren Ansatz eine Bestätigungsmessung vorbereiten, mit eigener Vorabfestlegung und neuen Partien | – |
@@ -458,3 +476,13 @@ getrennt.
    gegen die Gesamtauswertung, ist 5a „offen“.
 3. **Bootstrap-Regeln** haben einen eigenen Abschnitt in §4, auch für Nachahmer und ungültige Ziehungen. Ungültige Ziehungen zählen jetzt gegen jede Aussage. Vorher
    wären bis zu 5 % einfach weggefallen.
+
+### Viertes Review
+
+**Entschieden von Hazeberry:** Die Verschiebung um einen Halbzug, das Veto und der zusätzliche Rechenaufwand sind genehmigt. Nach den zwei Punkten hier sieht Hazeberry keinen
+weiteren methodischen Änderungsbedarf.
+
+1. **Gemeinsame Gruppen.** Die Nachfrage hat zwei Fehler gefunden. Die 354 stimmten nur für B und das **zusätzliche** C1, im Text stand aber „B und C1“. Und bei den gezogenen Gruppen war
+   eine zu viel: Ihre einzige Stellung ist eine der drei, an denen die Engine nicht sucht. Mit 1 510 statt 1 509 Gruppen ergeben sich rechnerisch 377 gemeinsame für B und das
+   verwertbare C1, richtig sind 378. Jetzt stehen alle Mengen in einer Tabelle in §4.
+2. **Fehlendes Intervall bei einem Teil mit Veto.** Es zählt als Veto, 5a ist dann „offen“ mit dem Zusatz „nicht prüfbar“.
