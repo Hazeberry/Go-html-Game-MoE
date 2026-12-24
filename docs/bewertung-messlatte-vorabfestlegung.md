@@ -361,3 +361,17 @@ Nach seiner Durchsicht vor dem Merge ergänzt:
 - **C1 trennt Baumsuche und Rollout.** Das Blatt ist der dritte Punkt. Das sind 1 916 KataGo-Urteile mehr, aus rund 16 werden rund 19 Runner-Stunden.
 - **In A und C2** heißt die paarweise Trefferquote jetzt AUC, und die Vorzeichen-Trefferquote kommt beschreibend dazu, kalibriert nur an der Auswahl.
 - **„C2 oder C3 bestanden“** ist über sechs Vergleiche abgesichert, mit 99,17-%-Intervallen.
+
+## Nachtrag 1: Verhältnis zur Rohflächen-Messung (24.12.2026)
+
+**Anlass.** Die 3 500 Selbstspielpartien aus §4 stammen aus der Rohflächen-Messung. Deren Vorabfestlegung sagt in §3: „An den neuen Partien wird nichts
+ausgewählt, und weitere Grenzen werden nicht gerechnet“ (`docs/aufgabe-rohflaeche-vorabfestlegung.md`). Dieses Doc legt an 1 000 derselben Partien Dosis, Teiler
+und Nullpunkte fest, ging auf den Satz aber nicht ein. Aufgefallen ist das erst nach dem Merge von #587, bevor etwas umgesetzt oder gerechnet war.
+
+**Klarstellung von Hazeberry (24.12.2026):**
+
+- Die Messlatte darf die 3 500 Partien gemäß ihrer Vorabfestlegung verwenden.
+- §3 der Rohflächen-Messung bleibt für die dort untersuchten Aufgaberegeln uneingeschränkt gültig.
+- Die Auswahl von Dosis, Teilern und Nullpunkten für diese eigenständige Bewertungsuntersuchung ist ausdrücklich zulässig.
+
+**Unverändert** bleiben §1 bis §11 dieses Docs und die Vorabfestlegung der Rohflächen-Messung. Der Nachtrag ist kein Go für einen Schritt aus §9.
