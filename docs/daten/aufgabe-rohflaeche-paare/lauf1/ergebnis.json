@@ -1,0 +1,301 @@
+{
+ "commit": "c3d736b1953b87594fd57f1ae5d7e09b294a582a",
+ "eingabe": {
+  "datei": "docs/daten/aufgabe-rohflaeche/haupt-lauf2/faelle.json.gz",
+  "sha": "02572ccb5181f7087cf62f32ff6619929402c2aa867884294afe9e0179b96835"
+ },
+ "n": 2137,
+ "masse": {
+  "heute": {
+   "n": 2137,
+   "falsch": 251,
+   "berechtigte": 1886,
+   "summe": 0,
+   "mittel": 0,
+   "imBudget": true,
+   "median": 0,
+   "q1": 0,
+   "q3": 0,
+   "p90": 0,
+   "lang": 0,
+   "ausgespielt": 0,
+   "falschGegner": 0
+  },
+  "B(0)": {
+   "n": 2137,
+   "falsch": 191,
+   "berechtigte": 1886,
+   "summe": 2825,
+   "mittel": 1.497879109225875,
+   "imBudget": true,
+   "median": 0,
+   "q1": 0,
+   "q3": 0,
+   "p90": 0,
+   "lang": 16,
+   "ausgespielt": 69,
+   "falschGegner": 0
+  },
+  "W(11)": {
+   "n": 2137,
+   "falsch": 163,
+   "berechtigte": 1886,
+   "summe": 50259,
+   "mittel": 26.64846235418876,
+   "imBudget": true,
+   "median": 12,
+   "q1": 12,
+   "q3": 26,
+   "p90": 68,
+   "lang": 215,
+   "ausgespielt": 340,
+   "falschGegner": 0
+  },
+  "R(25)": {
+   "n": 2137,
+   "falsch": 153,
+   "berechtigte": 1886,
+   "summe": 49444,
+   "mittel": 26.216330858960763,
+   "imBudget": true,
+   "median": 6,
+   "q1": 0,
+   "q3": 38,
+   "p90": 82,
+   "lang": 293,
+   "ausgespielt": 295,
+   "falschGegner": 0
+  },
+  "W(12)": {
+   "n": 2137,
+   "falsch": 148,
+   "berechtigte": 1886,
+   "summe": 56798,
+   "mittel": 30.11558854718982,
+   "imBudget": false,
+   "median": 14,
+   "q1": 14,
+   "q3": 32,
+   "p90": 76,
+   "lang": 246,
+   "ausgespielt": 399,
+   "falschGegner": 0
+  }
+ },
+ "tafel": {
+  "beide": 136,
+  "nurA": 55,
+  "nurB": 27,
+  "keine": 1919,
+  "p": 0.002642492895772533
+ },
+ "verhindert": {
+  "heuteFalsch": 251,
+  "beide": 33,
+  "nurA": 27,
+  "nurB": 55,
+  "keine": 136,
+  "neuA": 0,
+  "neuB": 0
+ },
+ "farben": {
+  "S": {
+   "name": "Schwarz gibt auf",
+   "farbe": "S",
+   "n": 786,
+   "masse": {
+    "heute": {
+     "n": 786,
+     "falsch": 61,
+     "berechtigte": 725,
+     "summe": 0,
+     "mittel": 0,
+     "imBudget": true,
+     "median": 0,
+     "q1": 0,
+     "q3": 0,
+     "p90": 0,
+     "lang": 0,
+     "ausgespielt": 0,
+     "falschGegner": 0
+    },
+    "B(0)": {
+     "n": 786,
+     "falsch": 48,
+     "berechtigte": 725,
+     "summe": 1073,
+     "mittel": 1.48,
+     "imBudget": true,
+     "median": 0,
+     "q1": 0,
+     "q3": 0,
+     "p90": 0,
+     "lang": 7,
+     "ausgespielt": 19,
+     "falschGegner": 0
+    },
+    "W(11)": {
+     "n": 786,
+     "falsch": 36,
+     "berechtigte": 725,
+     "summe": 20849,
+     "mittel": 28.757241379310344,
+     "imBudget": true,
+     "median": 12,
+     "q1": 12,
+     "q3": 30,
+     "p90": 77,
+     "lang": 99,
+     "ausgespielt": 150,
+     "falschGegner": 0
+    },
+    "R(25)": {
+     "n": 786,
+     "falsch": 52,
+     "berechtigte": 725,
+     "summe": 8697,
+     "mittel": 11.995862068965517,
+     "imBudget": true,
+     "median": 0,
+     "q1": 0,
+     "q3": 8,
+     "p90": 42,
+     "lang": 42,
+     "ausgespielt": 46,
+     "falschGegner": 0
+    },
+    "W(12)": {
+     "n": 786,
+     "falsch": 34,
+     "berechtigte": 725,
+     "summe": 23302,
+     "mittel": 32.140689655172416,
+     "imBudget": false,
+     "median": 14,
+     "q1": 14,
+     "q3": 38,
+     "p90": 83,
+     "lang": 112,
+     "ausgespielt": 173,
+     "falschGegner": 0
+    }
+   },
+   "tafel": {
+    "beide": 31,
+    "nurA": 17,
+    "nurB": 5,
+    "keine": 733,
+    "p": 0.016900539398193342
+   },
+   "verhindert": {
+    "heuteFalsch": 61,
+    "beide": 8,
+    "nurA": 5,
+    "nurB": 17,
+    "keine": 31,
+    "neuA": 0,
+    "neuB": 0
+   }
+  },
+  "W": {
+   "name": "Weiß gibt auf",
+   "farbe": "W",
+   "n": 1351,
+   "masse": {
+    "heute": {
+     "n": 1351,
+     "falsch": 190,
+     "berechtigte": 1161,
+     "summe": 0,
+     "mittel": 0,
+     "imBudget": true,
+     "median": 0,
+     "q1": 0,
+     "q3": 0,
+     "p90": 0,
+     "lang": 0,
+     "ausgespielt": 0,
+     "falschGegner": 0
+    },
+    "B(0)": {
+     "n": 1351,
+     "falsch": 143,
+     "berechtigte": 1161,
+     "summe": 1752,
+     "mittel": 1.5090439276485788,
+     "imBudget": true,
+     "median": 0,
+     "q1": 0,
+     "q3": 0,
+     "p90": 0,
+     "lang": 9,
+     "ausgespielt": 50,
+     "falschGegner": 0
+    },
+    "W(11)": {
+     "n": 1351,
+     "falsch": 127,
+     "berechtigte": 1161,
+     "summe": 29410,
+     "mittel": 25.33161068044789,
+     "imBudget": true,
+     "median": 12,
+     "q1": 12,
+     "q3": 26,
+     "p90": 60,
+     "lang": 116,
+     "ausgespielt": 190,
+     "falschGegner": 0
+    },
+    "R(25)": {
+     "n": 1351,
+     "falsch": 101,
+     "berechtigte": 1161,
+     "summe": 40747,
+     "mittel": 35.09646856158484,
+     "imBudget": false,
+     "median": 20,
+     "q1": 0,
+     "q3": 52,
+     "p90": 99,
+     "lang": 251,
+     "ausgespielt": 249,
+     "falschGegner": 0
+    },
+    "W(12)": {
+     "n": 1351,
+     "falsch": 114,
+     "berechtigte": 1161,
+     "summe": 33496,
+     "mittel": 28.85099052540913,
+     "imBudget": true,
+     "median": 14,
+     "q1": 14,
+     "q3": 30,
+     "p90": 68,
+     "lang": 134,
+     "ausgespielt": 226,
+     "falschGegner": 0
+    }
+   },
+   "tafel": {
+    "beide": 105,
+    "nurA": 38,
+    "nurB": 22,
+    "keine": 1186,
+    "p": 0.05189389592892179
+   },
+   "verhindert": {
+    "heuteFalsch": 190,
+    "beide": 25,
+    "nurA": 22,
+    "nurB": 38,
+    "keine": 105,
+    "neuA": 0,
+    "neuB": 0
+   }
+  }
+ },
+ "abweichungen": [],
+ "gueltig": true
+}
