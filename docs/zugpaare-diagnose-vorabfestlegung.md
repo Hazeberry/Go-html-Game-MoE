@@ -4,7 +4,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 -->
 # Warum ordnet der heutige Bewerter Zugpaare kaum besser als geraten? (Vorabfestlegung, explorativ)
 
-**Stand: 24.12.2026. Status: Entwurf, nach zwei Reviews von Hazeberry überarbeitet (§10). Nichts umgesetzt, nichts gerechnet.**
+**Stand: 24.12.2026. Status: Entwurf, nach drei Reviews von Hazeberry überarbeitet (§10), wartet auf das abschließende. Nichts umgesetzt, nichts gerechnet.**
 
 Auftrag von Hazeberry am 24.12.2026: „Explorativ reicht, schreib die Vorabfestlegung zu den Zugpaaren“. Sein Ablauf steht in §8.
 
@@ -52,7 +52,8 @@ eines Zugs. Bei Erklärung 2 und 4 und bei der Suche gibt es keine begründete E
 - **Entscheidungen:** die 636 aus Prüfung 2, davon 618 mit mindestens einem Paar, je 8 geloste Kandidaten aus der Wurzelliste. Gespeichert sind je Kandidat KataGos
   Vorsprung, das Startgewicht und die Werte aller 64 Rollout-Enden, je Entscheidung außerdem der Zug der Suche, die Startgewichte aller Wurzelkinder und das Wurzelkind
   jeder der 120 Simulationen.
-- **Stellungen zum Vergleich:** die 1 913 Ausgangsstellungen aus C1 mit KataGos Vorsprung.
+- **Stellungen zum Vergleich** (nur Frage 1b): die 1 913 Ausgangsstellungen aus C1 mit KataGos Vorsprung.
+- **Zusätzliche Entscheidungen** (nur Frage 5a): 1 825 aus C1, siehe den Abschnitt darunter.
 - **Ein Paar** sind wie bisher zwei Kandidaten derselben Entscheidung, zwischen denen KataGo mindestens 2 Punkte Unterschied sieht. Alles aus Sicht der Seite, die gezogen
   hat.
 - **Bewerter und Engine:** Stand `910135b3e7acdc0dfc7849c7929c75c5f6f1601a`, wie in der Messlatte.
@@ -62,13 +63,33 @@ eines Zugs. Bei Erklärung 2 und 4 und bei der Suche gibt es keine begründete E
   dieselben 64 Rollouts mit demselben festen Zufall, und jeder gespeicherte Wert muss genau wiederkommen (§6 Nr. 4). Für Frage 2 läuft dieselbe Zufallsfolge weiter bis
   512 Rollouts. Alles andere in C3 bleibt bei den ersten 64.
 
+### Die zusätzlichen Entscheidungen aus C1
+
+Unverändert wären die C1-Stellungen für 5a ungeeignet. Im Archiv ist dort **immer Schwarz** am Zug, und in 318 der 636 Archivstellungen spielt die KI Weiß. Gesucht
+würde also für ihren Gegner. Deshalb gilt die Regel aus B auch hier:
+
+- **Spielt die KI im Archiv Weiß, wird die Stellung einen Halbzug später genommen.** Dann ist in jeder Archivstellung die KI am Zug. Im Selbstspiel bleibt alles, wie es
+  ist.
+- **Weggelassen** werden 88 Stellungen, die schon in B stecken, und die 3 aus C1, an denen die Engine nicht sucht. Keine Partie endet vorher.
+
+| Entscheidungen | B | zusätzliches C1 | gesamt |
+|---|---:|---:|---:|
+| Archiv, Schwarz / Weiß am Zug | 159 / 159 | 286 / 286 | 445 / 445 |
+| Selbstspiel, Schwarz / Weiß am Zug | 160 / 158 | 619 / 634 | 779 / 792 |
+| Zeitpunkt 80 | 160 | 111, nur Archiv | 271 |
+| Zeitpunkt 100 | – | 127, nur Archiv | 127 |
+| Zeitpunkte 120, 160, 200 | 476 | 1 078 | 1 554 |
+| Zeitpunkte 240, 280 | – | 509, nur Selbstspiel | 509 |
+| **Summe** | **636** | **1 825** | **2 461** |
+
+Die Farben sind damit ausgeglichen, ohne Gewichte. Die Spielphasen sind es nicht. Wie 5a damit umgeht, steht dort.
+
 ## 4. Was gerechnet wird
 
 **Grundmaß** ist die Paar-Trefferquote der Messlatte: je Entscheidung der Anteil richtig geordneter Paare, Gleichstand halb, dann das Mittel über alle Entscheidungen mit
 mindestens einem passenden Paar.
 
-**Intervalle:** 95 %, aus 10 000 Bootstrap-Ziehungen über ganze Gruppen wie in der Messlatte, Selbstspiel und Archiv getrennt gezogen. Alle Größen bekommen dieselben
-Ziehungen, auch die Vergleichsstellungen.
+**Intervalle:** 95 %, aus 10 000 Bootstrap-Ziehungen. Die Regeln stehen unten in einem eigenen Abschnitt.
 
 ### Frage 1: Liegt es an der Größe des Unterschieds?
 
@@ -137,7 +158,7 @@ heutige Bewerter dort im Mittel tut. Ob es richtig liegt, weiß er nicht.
 
 Die Grenzen werden über alle Paare gezogen. Das J eines Nachahmers wird mit denselben Paaren, Klassen und Ziehungen gerechnet wie das des Bewerters. Es zeigt, wie viel
 sich allein damit erklären lässt, **wann** der Bewerter dem Startgewicht folgt. Der heutige Bewerter muss den größten dieser Werte übertreffen, nicht nur die Null. Wie
-oft ein Nachahmer folgt, steht an den Originaldaten fest. Welcher der größte ist, wird in jeder Ziehung neu bestimmt.
+oft ein Nachahmer folgt, steht an den Originaldaten fest, alles Weitere im Abschnitt zu den Bootstrap-Regeln.
 
 Alles in B und in C3, mit gleichem Gewicht je Entscheidung. Paare mit gleichem Startgewicht haben keine Reihenfolge, der man folgen könnte. Sie bleiben in Frage 4 weg
 und werden gezählt.
@@ -146,7 +167,7 @@ und werden gezählt.
 
 **Favorit** ist das Wurzelkind mit dem größten Startgewicht. Die Suche hat 120 feste Simulationen, wie in den Messungen.
 
-**5a. Der gespielte Zug. Das ist die Hauptfrage.** Verglichen wird in allen 636 Entscheidungen der Zug der Suche mit dem Favoriten.
+**5a. Der gespielte Zug. Das ist die Hauptfrage.** Verglichen wird in allen 2 461 Entscheidungen (§3) der Zug der Suche mit dem Favoriten.
 
 - **Abweichung:** Der Zug hat ein kleineres Startgewicht als der Favorit. Teilen sich mehrere Kinder das größte Startgewicht, ist der Zug zu einem davon keine
   Abweichung. Sonst gilt das erste von ihnen in der Wurzelliste als Favorit.
@@ -155,12 +176,20 @@ und werden gezählt.
 - **Entscheidbar** sind nur besser und schlechter. Beurteilt wird der Anteil „besser“ an ihnen.
 - **Daneben, ohne Urteil:** Zahl der Abweichungen und der ähnlichen Fälle, dazu Mittel und Median des Unterschieds in Punkten über **alle** Abweichungen. Wenige große
   Fehler können viele kleine Verbesserungen aufwiegen. Zeigen Anteil und Mittel in verschiedene Richtungen, sagt der Bericht das ausdrücklich.
+- **Drei Auswertungen, getrennt ausgewiesen:** B, zusätzliches C1 und gesamt, je mit allen Zahlen und Intervallen. **Die Aussage 5a kommt nur aus der
+  Gesamtauswertung.** Jeder entscheidbare Fall zählt darin gleich.
+- **Kein Teil darf gesichert dagegen sprechen.** Vier Aufteilungen werden geprüft: B und zusätzliches C1, Selbstspiel und Archiv, Schwarz und Weiß am Zug, Zeitpunkte
+  bis 200 und ab 240. Liegt das Intervall eines dieser acht Teile mit mindestens 20 entscheidbaren Fällen ganz auf der anderen Seite von 50 % als das der
+  Gesamtauswertung, ist 5a „offen“ mit dem Zusatz „uneinheitlich“.
+- **Spielphasen:** Zeitpunkt 100 gibt es nur im Archiv, 240 und 280 nur im Selbstspiel, und alle drei nur im zusätzlichen C1. Ein Unterschied zwischen B und C1 kann
+  also allein daher kommen. Deshalb steht er zweimal da, nur beschreibend: über alles und nur an den gemeinsamen Zeitpunkten, dort Selbstspiel und Archiv gleich
+  gewichtet. Gemeinsam sind im Archiv 80, 120, 160 und 200, im Selbstspiel 120, 160 und 200.
 
 **5b. Umgedrehte Paare.** Das sind alle Paare unter den 8 gelosten Kandidaten, in denen der Kandidat mit dem kleineren Startgewicht am Ende **mehr** Besuche hat. In
 welchem Anteil gibt KataGo den Besuchen recht, mit gleichem Gewicht je Entscheidung?
 
 - Paare mit gleich vielen Besuchen oder gleichem Startgewicht zählen nicht mit.
-- Die neuen Urteile aus 5a kommen hier nicht hinein. Sonst wären die Kandidaten nicht mehr gelost.
+- Nur die 636 Entscheidungen aus B. Die neuen Urteile aus 5a kommen hier nicht hinein, sonst wären die Kandidaten nicht mehr gelost.
 
 **Beide werden getrennt beurteilt und dürfen einander widersprechen.** 5a fragt nur nach der Spitze, 5b nach der Ordnung im ganzen Feld, auch unter Zügen, die nie gespielt
 worden wären. Es gibt kein gemeinsames Urteil. Ist 5a „offen“, ersetzt 5b es nicht.
@@ -175,19 +204,58 @@ Das gilt für alle Fragen. Was besetzt ist, steht an den Originaldaten fest, bev
   einem Zeitpunkt und einer Herkunft weniger als 8 von 10, ist Aussage 4 „offen“.
 - **Teilwerte in 1b:** Alle sechs brauchen mindestens 20 Entscheidungen und 20 Stellungen. Fehlt einer, gibt es keinen Gesamtwert und die Aussage ist „offen“. Die übrigen
   stehen einzeln da.
-- **Leer nur in einer Bootstrap-Ziehung:** In Frage 4 fällt die Klasse in dieser Ziehung für alle weg. Sonst hat die Ziehung keinen Wert und wird nicht ersetzt.
-  Betrifft das mehr als 5 % der Ziehungen, gibt es kein Intervall und die Aussage ist „offen“.
 - **Mindestfallzahl 100, gezählt werden nur entscheidbare Fälle.** Darunter steht die Zahl da, aber die Aussage ist „offen“. Entscheidbar ist
   - in Frage 1 und 2 eine Entscheidung mit mindestens einem Paar in der Klasse,
   - in Frage 3 eine Entscheidung mit mindestens einem Paar, in dem sich der Teil unterscheidet,
-  - in 5a eine Abweichung mit „besser“ oder „schlechter“,
+  - in 5a eine Abweichung mit „besser“ oder „schlechter“, gezählt in der Gesamtauswertung,
   - in 5b eine Entscheidung mit mindestens einem umgedrehten Paar.
 - **Aufschlüsselungen** mit weniger als 20 entscheidbaren Fällen nennen nur die Anzahl.
 
+### Bootstrap-Regeln
+
+**Gezogen** werden ganze Gruppen mit Zurücklegen, aus den 1 364 Gruppen des Selbstspiels und den 146 des Archivs getrennt, je so viele, wie es gibt. Das sind alle
+Gruppen aus B und C1 zusammen. Es sind 10 000 Ziehungen mit festem Zufall, und **alle Größen in allen Fragen benutzen dieselben**. B und C1 teilen sich 354 Gruppen. Was
+zusammengehört, wird so auch zusammen gezogen. Jede Entscheidung und jede Stellung zählt so oft, wie ihre Gruppe gezogen ist.
+
+**An den Originaldaten fest, in keiner Ziehung neu bestimmt:**
+
+- die Paare, KataGos Größenklassen und das Gewicht jedes Paars in seiner Entscheidung,
+- die Grenzen der 80 Klassen und die Felder der Nachahmer,
+- welche Klassen besetzt sind,
+- **wie oft jeder Nachahmer in jedem Feld folgt.** Dünne Felder werden nicht zusammengelegt. Dort ahmt er den Bewerter genauer nach, als er dürfte. Das macht die
+  Kontrolle strenger, nicht milder.
+
+**In jeder Ziehung neu gerechnet:**
+
+- alle Quoten, Anteile, Mittel und Differenzen, auch das J des Bewerters und das der drei Nachahmer,
+- für **gleichgerichtet**: D⁺ = J − der größte Wert aus 0 und den drei J der Nachahmer. Welcher der größte ist, darf von Ziehung zu Ziehung wechseln. Es zählt die
+  Untergrenze von D⁺,
+- für **umgekehrt**: D⁻ = J − der kleinste Wert aus 0 und den drei J der Nachahmer. Es zählt die Obergrenze von D⁻.
+
+Ob die Folgequoten feststehen oder je Ziehung neu bestimmt werden, machte an künstlichen Zahlen keinen Unterschied: in 285 Läufen je 4 Fehlalarme und je 278-mal
+erkanntes Wissen.
+
+**Wann eine Ziehung ungültig ist,** wird für jede Größe einzeln entschieden:
+
+- ein Anteil oder Mittel hat in dieser Ziehung keinen Fall,
+- bei einer Differenz fehlt eine der beiden Seiten,
+- in 1b fehlt einer der sechs Teilwerte,
+- bei J, D⁺ und D⁻ bleiben weniger als 72 Klassen übrig oder zu einem Zeitpunkt und einer Herkunft weniger als 8 von 10. Eine einzelne Klasse, der in dieser Ziehung die
+  richtigen oder die falschen Paare fehlen, fällt für den Bewerter und alle Nachahmer weg und macht die Ziehung noch nicht ungültig.
+
+**Was mit ungültigen Ziehungen geschieht:**
+
+- Sie werden **weder ersetzt noch weggelassen.** Beides könnte das Intervall zu schmal machen.
+- Sie zählen **gegen jede Aussage**: für die Untergrenze als kleinster, für die Obergrenze als größter Wert. Die Grenzen sind die interpolierten Quantile bei 2,5 und
+  97,5 % aller 10 000 Ziehungen.
+- **Ab 250 ungültigen Ziehungen** gibt es kein Intervall mehr, und die Aussage ist „offen“.
+- Der Bericht nennt ihre Zahl zu jeder Größe, auch wenn es null ist.
+- Ein nicht endlicher Wert aus jedem anderen Grund ist ein Fehler im Werkzeug und macht den ganzen Lauf ungültig (§6).
+
 ### Aufschlüsselung
 
-Grundmaß, a, J, 5a, 5b und die Differenzen aus Frage 3 zusätzlich nach Zeitpunkt (80, 120, 160, 200) und Herkunft (Selbstspiel, GNU Go, Fuego), nur
-beschreibend. Zeitpunkt 200 war in B mit 44,0 % schon vorher auffällig.
+Grundmaß, a, J, 5a, 5b und die Differenzen aus Frage 3 zusätzlich nach Zeitpunkt und Herkunft (Selbstspiel, GNU Go, Fuego), 5a außerdem nach Farbe am Zug, alles nur
+beschreibend. Zeitpunkte sind 80, 120, 160 und 200, in 5a dazu 100, 240 und 280. Zeitpunkt 200 war in B mit 44,0 % schon vorher auffällig.
 
 ## 5. Lesarten, vorab festgelegt
 
@@ -202,7 +270,7 @@ Schritt 4.
 | **2b.** Von 128 auf 512 Rollouts wächst sie um mindestens 2 Prozentpunkte (C3) | wie 2a | wie 2a |
 | **3.** Ein Teil zieht in die falsche Richtung (je Teil, B und C3) | die Quote ohne ihn steigt, Intervall ganz über 0, **und** er allein ganz unter 50 % liegt | die Quote ohne ihn sinkt, Intervall ganz unter 0 |
 | **4.** Der Bewerter ordnet anders, als es die drei geprüften Nachahmer erklären (B und C3) | J über 0 und über dem größten J der Nachahmer liegt, Differenz ganz über 0: **gleichgerichtet**; oder unter 0 und unter dem kleinsten, Differenz ganz unter 0: **umgekehrt** | gibt es nicht: Ein fehlender Nachweis ist kein Nachweis, dass nichts da ist |
-| **5a.** Weicht die Suche vom Favoriten ab, wird der Zug besser (**Hauptfrage**) | der Anteil „besser“ an den entscheidbaren Fällen ganz über 50 % liegt | er ganz unter 50 % liegt, der Zug also **schlechter** wird |
+| **5a.** Weicht die Suche vom Favoriten ab, wird der Zug besser (**Hauptfrage**) | der Anteil „besser“ in der Gesamtauswertung ganz über 50 % liegt und kein Teil gesichert darunter | er ganz unter 50 % liegt und kein Teil gesichert darüber, der Zug also **schlechter** wird |
 | **5b.** Dreht die Suche ein Paar um, wird die Reihenfolge besser | der Anteil bei den umgedrehten Paaren ganz über 50 % liegt | er ganz unter 50 % liegt, sie also **schlechter** wird |
 
 - **Alles andere ist „offen“.** Das heißt nicht „kein Effekt“.
@@ -245,17 +313,20 @@ Schritt 4.
 Der Lauf ist gültig oder ungültig. Ungültig heißt „KEIN URTEIL“ mit Grund und ohne Ergebniszahlen, und der Lauf wird rot. Er ist ungültig, wenn
 
 1. eine Prüfsumme nicht stimmt: die Quellen aus §7 der Messlatte, `index.html` am Stand aus §3 und die zwei Dateien unten,
-2. nicht genau 636 Entscheidungen, davon 618 mit Paar, und 1 913 Ausgangsstellungen zusammenkommen,
+2. nicht genau 636 Entscheidungen, davon 618 mit Paar, 1 913 Ausgangsstellungen und 1 825 zusätzliche Entscheidungen mit den Farben und Zeitpunkten aus §3 zusammenkommen,
 3. die bekannten Trefferquoten aus `ergebnis.json` nicht auf 10⁻¹² wiederkommen (heute, ohne Übertragung und Startgewicht in B, in C3 mit allen 64 und mit den ersten 8
    Rollouts),
 4. ein wiederholter Rollout einen anderen Wert liefert als gespeichert, geprüft an allen Kandidaten der 618 Entscheidungen, allen 64 Rollouts und allen vier Bewertern,
 5. die sechs Teile an irgendeinem Brett nicht genau den Wert von `evaluateBoard` ergeben,
 6. ein Farbtausch an 100 gelosten Entscheidungen nicht genau das Erwartete ergibt. Bei festgehaltener Seite müssen Gefangene, Steine, Übertragung und Benson das Negative
    liefern. Die beiden Freiheitsteile tauschen dabei die Rollen: Die eigenen Freiheiten werden zum Negativen der vorher gegnerischen und umgekehrt,
-7. eine wiederholte Suche nicht denselben Zug, dieselben Wurzelkinder mit denselben Startgewichten und dieselbe Folge der 120 Simulationen ergibt wie gespeichert,
+7. eine wiederholte Suche nicht das Gespeicherte ergibt: in B Zug, Q, Wurzelkinder mit Startgewichten und die Folge der 120 Simulationen, an den 1 539 unverschobenen
+   Stellungen aus C1 Zug, Q und Simulationsfolge. Zu den 286 verschobenen ist nichts gespeichert. Dort muss die unveränderte `index.html` in einem eigenen Prozess
+   denselben Zug und dasselbe Q liefern. Sucht die Engine dort nicht, fällt die Stellung weg und wird genannt,
 8. KataGo, dessen Netz oder die Konfiguration andere Prüfsummen haben als in Prüfung 2, eine Antwort nicht zu ihrer Anfrage passt oder KataGo bei mehr als 5 % der
    Abweichungen kein Urteil liefert. Einzelne abgelehnte Fälle fallen weg und werden genannt,
-9. KataGo an 20 gelosten, schon gespeicherten Urteilen im Mittel um mehr als 1 Punkt von sich selbst abweicht. In Stufe A waren es 0,1 bis 0,2.
+9. KataGo an 20 gelosten, schon gespeicherten Urteilen im Mittel um mehr als 1 Punkt von sich selbst abweicht. In Stufe A waren es 0,1 bis 0,2,
+10. ein Wert nicht endlich ist, ohne dass eine leere Teilgruppe der Grund ist.
 
 | Datei in `docs/daten/bewertung-messlatte/pruefung2-lauf3/` | SHA-256 |
 |---|---|
@@ -265,15 +336,17 @@ Der Lauf ist gültig oder ungültig. Ungültig heißt „KEIN URTEIL“ mit Grun
 **Die Tests müssen rot werden**, wenn man dem Werkzeug diese Fehler einbaut: Sicht der ziehenden Seite vertauscht; Klassen nach dem Unterschied des Bewerters statt nach
 KataGo; Stellungspaare über Schichtgrenzen oder aus derselben Gruppe; Blöcke mit gemeinsamen Rollouts; Schätzwert statt Untergrenze in Frage 2; 2a und 2b vertauscht;
 Klassen in Frage 4 ohne Zeitpunkt oder Herkunft; Nachahmer mit Blick auf KataGo; unbesetzte Klasse als 0 oder 50 % gezählt oder nur beim Bewerter weggelassen; in Frage
-5 Besuche und Startgewicht vertauscht oder Gleichstände mitgezählt; „ähnlich“ in 5a als entscheidbar gezählt; neue Urteile aus 5a in 5b; ein Teil doppelt oder gar nicht
-gezählt; Gleichstand als Treffer; Rollouts eines anderen Kandidaten; Bootstrap über Paare statt über Gruppen; Ergebniszahlen trotz ungültigem Lauf.
+5 Besuche und Startgewicht vertauscht oder Gleichstände mitgezählt; „ähnlich“ in 5a als entscheidbar gezählt; neue Urteile aus 5a in 5b; Archivstellungen mit dem Gegner
+am Zug; Stellungen aus B in C1 doppelt gezählt; ein Teil gegen die Gesamtauswertung übergangen; ungültige Ziehungen weggelassen oder ersetzt; der größte Nachahmer nur
+einmal statt je Ziehung bestimmt; B und C1 mit verschiedenen Ziehungen; ein Teil doppelt oder gar nicht gezählt; Gleichstand als Treffer; Rollouts eines anderen
+Kandidaten; Bootstrap über Paare statt über Gruppen; Ergebniszahlen trotz ungültigem Lauf.
 
-**Dazu künstliche Fälle mit bekannter Antwort:** Ein Bewerter gleich KataGo trifft überall 100 %. Ein Münzwurf hat J um null.
-Ein Bewerter mit eingebautem Rauschen bekommt in Frage 2 „trifft zu“, einer mit festem Fehler nicht, und Hazeberrys Gegenbeispiel aus dem ersten Review (§10) auch
-nicht. Ein absichtlich umgedrehter Teil wird in Frage 3 gefunden. Ein Bewerter, der dem Startgewicht nur nach Betrag oder nur nach Rang folgt, bekommt in Frage 4
+**Dazu künstliche Fälle mit bekannter Antwort:** Ein Bewerter gleich KataGo trifft überall 100 %. Ein Münzwurf hat J um null. Ein Bewerter mit
+eingebautem Rauschen bekommt in Frage 2 „trifft zu“, einer mit festem Fehler nicht, und Hazeberrys Gegenbeispiel aus dem ersten Review (§10) auch nicht. Ein absichtlich umgedrehter Teil wird in Frage 3 gefunden. Ein Bewerter, der dem Startgewicht nur nach Betrag oder nur nach Rang folgt, bekommt in Frage 4
 „offen“, einer mit eigenem Wissen „trifft zu“, ein umgekehrter „umgekehrt“. Eine Suche, die immer KataGo folgt, bekommt in 5a und 5b „trifft zu“, eine, die ihm immer
 widerspricht, „trifft nicht zu“. Ein Fall, in dem sie nur den Zug verbessert und das übrige Feld verschlechtert, bekommt 5a „trifft zu“ und 5b „trifft nicht zu“. 99
-entscheidbare Fälle ergeben „offen“, 100 ein Urteil. Jede Zeile der Tabelle zur Mindestwirkung wird einmal getroffen.
+entscheidbare Fälle ergeben „offen“, 100 ein Urteil. 249 ungültige Ziehungen ergeben ein Intervall, 250 keines. Hilft die Suche bis Zeitpunkt 200 und schadet sie ab 240
+klar, ist 5a „offen“ und „uneinheitlich“. Jede Zeile der Tabelle zur Mindestwirkung wird einmal getroffen.
 
 ## 7. Was ein Ergebnis nicht aussagt
 
@@ -284,11 +357,14 @@ entscheidbare Fälle ergeben „offen“, 100 ein Urteil. Jede Zeile der Tabelle
   mehr.
 - **Nur Züge aus der Wurzelliste.** Wie gut der Bewerter Züge ordnet, die gar nicht auf der Liste stehen, bleibt offen.
 - **KataGo ist der Maßstab, keine Wahrheit.** 64 Besuche streuen, bei kleinen Unterschieden wirkt das am stärksten. Klasse „2 bis unter 5“ ist davon am meisten betroffen.
-- **Der Vergleich mit Stellungen (1b) hinkt an zwei Stellen.** In B bekam KataGo die ganze Zugfolge, in C1 nur Brett und Seite am Zug. An 636 Archivstellungen machte das im
+- **Der Vergleich mit Stellungen (1b) hinkt an drei Stellen.** In B bekam KataGo die ganze Zugfolge, in C1 nur Brett und Seite am Zug. An 636 Archivstellungen machte das im
   Mittel 0,1 Punkte aus, und KataGo sah immer dieselbe Seite vorn (Bericht zu Prüfung 2, C1). Für das Selbstspiel ist das nicht geprüft. Außerdem können Stellungspaare auch
-  innerhalb einer Klasse größere Unterschiede haben als Zugpaare. Deshalb steht der mittlere Unterschied daneben.
+  innerhalb einer Klasse größere Unterschiede haben als Zugpaare. Deshalb steht der mittlere Unterschied daneben. Und bei den Archivstellungen ist immer Schwarz am Zug,
+  bei den Zugpaaren zur Hälfte Weiß.
 - **Frage 4 kann eigenes Wissen nicht beweisen**, nur drei naheliegende Erklärungen ausschließen (§5).
 - **Frage 5 gilt für 120 Simulationen.** Auf dem Handy sind es deutlich mehr. Und die Besuche hängen selbst am Startgewicht, umgedreht werden also vor allem knappe Paare.
+- **5a mittelt über ungleiche Spielphasen.** Der Gesamtwert gilt für die Mischung aus §3, nicht für eine ganze Partie. Über Eröffnung und Stellungen vor Zug 80 sagt er
+  nichts.
 
 ## 8. Ablauf und Aufwand
 
@@ -297,17 +373,28 @@ Nach Hazeberrys Vorgabe vom 24.12.2026:
 | Schritt | Inhalt | Stand |
 |---|---|---|
 | 1 | Explorative Vorabfestlegung durch Claude | dieses Doc |
-| 2 | Unabhängiges Review durch Hazeberry | zwei Durchgänge am 24.12.2026, eingearbeitet (§10) |
+| 2 | Unabhängiges Review durch Hazeberry | drei Durchgänge am 24.12.2026 eingearbeitet (§10), abschließendes Review offen |
 | 3 | Umsetzung und Archivrechnung, je mit eigenem Go | kein Go |
 | 4 | Gemeinsame Auswertung, daraus eine gezielte Hypothese | – |
 | 5 | Bei einem belastbaren Ansatz eine Bestätigungsmessung vorbereiten, mit eigener Vorabfestlegung und neuen Partien | – |
 
 - **Umsetzung:** `auswertung/zugpaare/`, ein eigener Workflow und Tests als PR. Die Tests nutzen künstliche Daten. Suche, Rollouts und Statistik kommen aus dem Werkzeug
   der Messlatte, das selbst unverändert bleibt.
-- **Rechnung:** in GitHub Actions, ohne GNU Go, zusammen geschätzt rund eine Runner-Stunde. Davon entfallen rund 12 bis 25 Minuten auf die 2,5 Millionen Rollouts und
-  rund 15 bis 21 auf KataGo (7 Sekunden je Urteil in Prüfung 2). Einmal gerechnet, keine Zwischenauswertung, kein Nachlegen. Rohdaten nach `docs/daten/zugpaare/`.
-- **Genauigkeit, grob geschätzt:** Streut die Trefferquote je Entscheidung um 35 Prozentpunkte (Annahme), ist das halbe Intervall bei 600 Entscheidungen rund 3, bei 300
-  rund 4 und bei 100 rund 7 Punkte breit.
+- **Rechnung:** in GitHub Actions, ohne GNU Go, zusammen geschätzt rund 2 bis 3 Runner-Stunden. Davon entfallen rund 1,5 bis 2 Stunden auf KataGo (7 Sekunden je Urteil
+  in Prüfung 2) und rund 12 bis 25 Minuten auf die 2,5 Millionen Rollouts. Einmal gerechnet, keine Zwischenauswertung, kein Nachlegen. Rohdaten nach
+  `docs/daten/zugpaare/`.
+- **Genauigkeit der Paarquoten, grob geschätzt:** Streut die Trefferquote je Entscheidung um 35 Prozentpunkte (Annahme), ist das halbe Intervall bei 600 Entscheidungen
+  rund 3, bei 300 rund 4 und bei 100 rund 7 Punkte breit.
+- **Genauigkeit von 5a, grob geschätzt:** Weicht die Suche in 17 bis 25 % ab, wie in den Pilotpartien gegen GNU Go (`docs/muster-endspiel-spiel.md`, andere
+  Bedingungen), und sind davon zwei Drittel entscheidbar (Annahme), kommt das heraus:
+
+| | B | zusätzliches C1 | gesamt |
+|---|---:|---:|---:|
+| Abweichungen | 108 bis 159 | 310 bis 456 | 418 bis 615 |
+| davon entscheidbar | 72 bis 106 | 207 bis 304 | 279 bis 410 |
+| halbes Intervall in Prozentpunkten, ohne Abhängigkeit in den Gruppen | rund 10 bis 12 | rund 6 bis 7 | rund 5 bis 6 |
+
+  In einer Archivgruppe stecken bis zu 30 Entscheidungen. Die Intervalle werden deshalb eher breiter.
 
 ## 9. Vorab bekannt
 
@@ -317,8 +404,8 @@ Nach Hazeberrys Vorgabe vom 24.12.2026:
 - **2a ist nicht ganz unbekannt:** Mit den ersten 8 Rollouts waren es 49,6 %, mit allen 64 dann 52,6 %. Dass die Kurve dort eher steigt, ist also zu erwarten. Zu 2b ist
   nichts bekannt.
 - **Angesehen für diesen Entwurf:** Feldnamen, Typen und Längen der Rohdaten. Keine Verteilung und keine neue Quote. Auch die Besetzung der Klassen in Frage 1 ist nicht
-  gezählt, die Grenzen sind ohne Blick darauf gesetzt. Für §11 ist gezählt, wie viele Stellungen B und C1 gemeinsam haben, nur anhand der Kennungen. Wie oft die Suche
-  abweicht, ist nicht gezählt.
+  gezählt, die Grenzen sind ohne Blick darauf gesetzt. Für die zusätzlichen Entscheidungen sind Herkunft, Farbe, Zeitpunkt, Gruppen und Überschneidung mit B gezählt,
+  nur anhand der Kennungen. Wie oft die Suche abweicht, ist nicht gezählt.
 - **Technisch geprüft an einer einzigen Entscheidung**, lokal, Ausgabe nur „gleich“ oder „ungleich“: Suche und alle 2 048 Rollout-Werte kamen genau wieder, die sechs
   Teile ergaben an jedem Brett genau `evaluateBoard`. An 520 Brettern derselben Entscheidung kehrte der Farbtausch die Teile genau so um wie in §6 Nr. 6. Im Lauf mit
   512 Rollouts waren die ersten 64 genau die gespeicherten.
@@ -359,25 +446,15 @@ Freigaben.
 4. **Frage 2 hat zwei Bereiche**, 16 bis 64 und 128 bis 512. Die Mindestwirkung gilt erst als belegt, wenn das ganze Intervall bei 2 oder darüber liegt. Vorher reichte der
    Schätzwert.
 
-## 11. Noch offen: Reichen die Fälle für 5a?
+### Drittes Review
 
-**Mit 636 Entscheidungen wahrscheinlich nur knapp oder gar nicht.** Weicht die Suche in 17 bis 25 % ab, wie in den Pilotpartien gegen GNU Go
-(`docs/muster-endspiel-spiel.md`, andere Bedingungen), sind das 108 bis 159 Abweichungen. Sind davon zwei Drittel entscheidbar (Annahme), bleiben 72 bis 106. Verlangt
-sind 100. Die Hauptfrage könnte also „offen“ ausgehen, nur weil Fälle fehlen, und nachgelegt wird nicht.
+**Entschieden von Hazeberry:** Die drei neuen Nachahmer und die strengere Mindestwirkung bleiben. 5a wird um C1 erweitert, mit B, zusätzlichem C1 und Gesamtauswertung
+getrennt.
 
-**Vorschlag: 5a auch an den Ausgangsstellungen von C1 rechnen.** Ohne die 56, die schon in B stecken, sind das 1 857 weitere Entscheidungen aus
-denselben Prüfdaten, zusammen 2 493.
-
-| | nur B | B und C1 |
-|---|---:|---:|
-| Abweichungen bei 17 bis 25 % | 108 bis 159 | 424 bis 623 |
-| davon entscheidbar bei zwei Dritteln | 72 bis 106 | 283 bis 415 |
-| halbes Intervall, ohne Abhängigkeit in den Gruppen | rund 10 bis 12 Prozentpunkte | rund 5 bis 6 |
-| Rechenzeit für KataGo | rund 15 bis 21 Minuten | rund 1,5 bis 2 Stunden |
-
-- **Nur 5a** bekäme diese Stellungen, alle anderen Fragen blieben gleich. Die Regeln aus §4 bis §6 gälten unverändert, bis auf eine: Startgewichte sind dort nicht
-  gespeichert. Die wiederholte Suche ließe sich also nur an Zug und Simulationsfolge prüfen.
-- **Zusätzlich dabei:** die Zeitpunkte 100, 240 und 280 und damit auch späte Stellungen im Selbstspiel.
-- **Die Mindestfallzahl zu senken** wäre die schlechtere Lösung. Mit 70 Fällen müsste der Anteil über rund 62 % oder unter rund 38 % liegen, um aufzufallen.
-
-Ohne ein Ja bleibt es bei den 636.
+1. **Ungleiche Farben im Archiv.** Bestätigt, und dahinter steckte ein größerer Fehler im Vorschlag: In 318 der 636 Archivstellungen aus C1 wäre nicht die KI am Zug
+   gewesen, sondern ihr Gegner. Behoben an der Quelle statt mit Gewichten: Bei Weiß wird die Stellung einen Halbzug später genommen, wie in B. Dadurch überschneiden
+   sich 32 Stellungen mehr mit B, aus den vorgeschlagenen 1 857 zusätzlichen werden 1 825.
+2. **Zusätzliche Spielphasen.** Bis 200 und ab 240 werden getrennt geprüft, B und C1 zusätzlich an den gemeinsamen Zeitpunkten verglichen. Spricht ein Teil gesichert
+   gegen die Gesamtauswertung, ist 5a „offen“.
+3. **Bootstrap-Regeln** haben einen eigenen Abschnitt in §4, auch für Nachahmer und ungültige Ziehungen. Ungültige Ziehungen zählen jetzt gegen jede Aussage. Vorher
+   wären bis zu 5 % einfach weggefallen.
