@@ -15,7 +15,7 @@
    Aufruf:  node tests/bewertung-messlatte.js */
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path'), zlib = require('zlib');
-const {spawnSync} = require('child_process');
+const {spawnSync} = require('child_process'), {isDeepStrictEqual} = require('util');
 const {test, pruefe, pruefeGleich, pruefeNah, laufeTests, braucht, engineDatei} = require('./rahmen');
 const A = require('./bewertung-messlatte-attrappe.js');
 const M = require('../auswertung/bewertung-messlatte/material.js'), X = require('../auswertung/bewertung-messlatte/engine.js'), K = require('../auswertung/bewertung-messlatte/katago.js');
@@ -396,6 +396,7 @@ test('Die Festlegung gilt erst, wenn ihre Prüfsumme im Doc steht', () => {
 test('Festlegung im Repo: Prüfsumme steht im Doc, Datei gleicht dem Ergebnis der Auswahl, Dosis und Teiler wie in Nachtrag 3', () => {
   const f = L.ladeFestlegung(), lauf = path.join(WURZEL, L.ERGEBNISSE, 'auswahl-lauf1'), e = JSON.parse(fs.readFileSync(path.join(lauf, 'ergebnis.json'), 'utf8')), doc = fs.readFileSync(path.join(WURZEL, L.DOC), 'utf8').split('## Nachtrag 3')[1];
   pruefe(fs.readFileSync(path.join(WURZEL, L.FESTLEGUNG)).equals(fs.readFileSync(path.join(lauf, 'festlegung.json'))), 'dieselbe Datei'); pruefe(e.gueltig && e.stufe === 'auswahl' && e.commit === f.commit, 'aus einem gültigen Lauf der Auswahl');
+  const {sha, ...inhalt} = f; pruefe(isDeepStrictEqual(inhalt, e.teile.Festlegung.festlegung), 'jeder Wert wie in ergebnis.json, auch jeder Nullpunkt');
   const dosen = e.teile.Festlegung.dosen; pruefeGleich(dosen.map(d => d.g).join(), S.DOSEN.join(), 'alle Dosen'); pruefeGleich(S.waehleDosis(dosen), f.dosis, 'Dosis nach der Regel'); pruefe(doc.includes(`g = ${f.dosis}.`), 'Dosis im Doc');
   for (const n of ['zaehl', 'gebiet', 'misch']) pruefe(doc.includes(`| ${String(f.teiler[n]).replace('.', ',')} |`), `Teiler ${n} im Doc`); pruefe(f.teiler.heute === 200 && f.teiler.ohne === 200, 'heute und Kontrolle 200');
   for (const t of ['A', 'C2']) for (const b of B.ALLE) pruefe(Object.keys(f.nullpunkte[t][b]).length === 15 && Object.values(f.nullpunkte[t][b]).every(Number.isFinite), `Nullpunkte ${t} ${b}`);
