@@ -4,7 +4,8 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 -->
 # Messlatte für die Stellungsbewertung (Vorabfestlegung)
 
-**Stand: 24.12.2026. Status: festgelegt (§11). Das Werkzeug steht (Nachtrag 2). Nichts gerechnet, kein Bewerter ausgewertet.**
+**Stand: 24.12.2026. Status: festgelegt (§11). Werkzeug in Nachtrag 2, Dosis, Teiler und Nullpunkte in Nachtrag 3.
+Noch keine Prüfung gerechnet.**
 
 Auftrag von Hazeberry am 24.12.2026: die Bewertungsqualität selbst wieder ins Zentrum stellen. Seine Vorgaben: drei getrennte Fragen A, B und C, Auswahl und
 Prüfung nach ganzen Partiepaaren trennen, auch die Intervalle darüber rechnen, nach Spielphase, Gegner und KI-Farbe aufschlüsseln, Einschränkungen
@@ -437,3 +438,33 @@ ist **kein** Go für die Auswahl oder eine Prüfung.
 - **Ein Punkt weicht vom Wortlaut in §9 ab.** Dort steht, die Tests nutzen nur künstliche Stellungen und Partien der Auswahl. Ein Test liest aber das ganze
   Archiv, weil erst alle Gruppen zusammen ergeben, welche Partien zur Auswahl gehören. Er zählt, spielt nach und prüft Aufteilung und Zuteilung. Ein Bewerter
   rechnet dort nicht.
+
+## Nachtrag 3: Festlegungen aus der Auswahl (24.12.2026)
+
+Schritt 2 aus §9, nach Hazeberrys „Go für die Stufe auswahl auf main“. Der Lauf ist gültig. Er gibt **keine** Prüfung frei, Schritt 3 und 4 brauchen je ein
+eigenes Go.
+
+- **Lauf:** [Lauf 1](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/51610843537) auf `6af109c6c1ea69d523214f245df44bf52943a013`, 16:04 bis 16:11 Uhr
+  MEZ, vier Jobs mit zusammen rund 23 Runner-Minuten.
+- **Umfang:** 6 620 Stellungen. An 31 davon (0,5 %) sucht die Engine nicht, erlaubt sind 5 % (§7 Nr. 7). Sie fehlen bei den Teilern und in C2.
+- **Bericht:** `docs/daten/bewertung-messlatte/auswahl-lauf1/bericht.md`
+
+**Dosis der Mischung: g = 5.** Sie hat die höchste AUC in A auf dem Auswahlteil des Selbstspiels.
+
+| Dosis g | 2 | **5** | 10 | 20 | 40 |
+|---|---:|---:|---:|---:|---:|
+| AUC | 73,845 % | **74,230 %** | 73,732 % | 72,302 % | 70,636 % |
+
+**Teiler für C2 und C3.** Der mittlere Betrag des tanh-Werts beträgt beim heutigen Bewerter 0,5975, darauf sind die drei Kandidaten abgestimmt.
+
+| heute | Zählvorschau | Gebiet | Mischung | ohne Übertragung |
+|---:|---:|---:|---:|---:|
+| 200 | 21,1485 | 13,8139 | 253,9667 | 200 |
+
+**Nullpunkte:** 15 je Bewerter in A und in C2, nur für die beschreibende Vorzeichen-Trefferquote (§5). Sie stehen mit Dosis und Teilern in
+`docs/daten/bewertung-messlatte/festlegung.json`, SHA-256:
+
+`7097fcd6cfc9b64f2d27cd7e5ea1764581f96f259055a27bce5be6b428076aa6`
+
+**Was das nicht sagt.** Die fünf AUC-Werte stammen aus denselben Partien, an denen die Dosis gewählt wurde. Der Vorsprung von g = 5 ist klein, 0,4 Punkte vor
+g = 2 und 0,5 vor g = 10, und ohne Intervall. Ob die Mischung besser ist als der heutige Bewerter, war nicht Teil dieses Laufs. Das zeigt erst die Prüfung.
