@@ -1,31 +1,33 @@
 # Übergabe: Querverweis zwischen Go-html-Game-MoE und codex
 
-Stand 12.11.2026, `main` dieses Repos bei `a229458` (Merge von #297; davor `0887732`, `12ec527`, `35e3581`). Ergänzt am 15. und 16.11.2026 (Diagonalprüfung, §2 und §4), am 03.12.2026 (Messungen im Umfeld von Befund 3, §2), am 06.12.2026 (K3-Abschluss) und am 11.12.2026 (Abgleich mit `main` bei `de98e8e`, Merge von #496, und mit codex bei `d465996`; §1, §2, §4) und am 14.12.2026 (Endspiel-Nachbewertung abgeschlossen, #498 und #499; Rückschläge im Rollout, #500; §2) und am 16.12.2026 (Zufall in den Startgewichten, Netz-Symmetrie, KataGo-Stufen A bis C, #502 bis #517; §2) und am 19.12.2026 (KataGo-Stufen D bis G, netzTopSchutz, Rückgängig und Aufgabeserien, Aufgabe nach Q, Ursache der Fehlaufgaben, Versuchsnummer im Ergebnisbranch, Bug Hunt vom 19.12.; #519 bis #550; §2 und §4) und am 23.12.2026 (Abgleich mit `main` bei `685389b4`, Merge von #569: Korrekturen aus dem Bug Hunt vom 19.12., `resignKomi` Standard 1, GTP-Adapter, CI und Lizenztest, #551 bis #569; §2 und §4) und am Abend des 23.12.2026 (Abgleich mit `main` bei `1953c7f8`, Merge von #576: Aufgabebremse und Rohfläche, #570 bis #576; Abschnitt „Übergabe“, §2 und §4) und in der Nacht zum 24.12.2026 (Abgleich mit `main` bei `7fa45f1f`, Merge von #578: zerschnittener Satz in `CLAUDE.md` berichtigt; Abschnitt „Übergabe“) und am 24.12.2026 (Abgleich mit `main` bei `1dbdeb2b`, Merge von #584: Paarrechnung B(0) gegen W(11) und Schalter `resignVorschau`, #581 bis #584; Abschnitt „Übergabe“, §2 und §4). **Zweck:** zeigen, was wo steht, damit nichts doppelt geschrieben oder gepflegt wird. Diese Datei enthält **keine Regeln**
+Stand 12.11.2026, `main` dieses Repos bei `a229458` (Merge von #297; davor `0887732`, `12ec527`, `35e3581`). Ergänzt am 15. und 16.11.2026 (Diagonalprüfung, §2 und §4), am 03.12.2026 (Messungen im Umfeld von Befund 3, §2), am 06.12.2026 (K3-Abschluss) und am 11.12.2026 (Abgleich mit `main` bei `de98e8e`, Merge von #496, und mit codex bei `d465996`; §1, §2, §4) und am 14.12.2026 (Endspiel-Nachbewertung abgeschlossen, #498 und #499; Rückschläge im Rollout, #500; §2) und am 16.12.2026 (Zufall in den Startgewichten, Netz-Symmetrie, KataGo-Stufen A bis C, #502 bis #517; §2) und am 19.12.2026 (KataGo-Stufen D bis G, netzTopSchutz, Rückgängig und Aufgabeserien, Aufgabe nach Q, Ursache der Fehlaufgaben, Versuchsnummer im Ergebnisbranch, Bug Hunt vom 19.12.; #519 bis #550; §2 und §4) und am 23.12.2026 (Abgleich mit `main` bei `685389b4`, Merge von #569: Korrekturen aus dem Bug Hunt vom 19.12., `resignKomi` Standard 1, GTP-Adapter, CI und Lizenztest, #551 bis #569; §2 und §4) und am Abend des 23.12.2026 (Abgleich mit `main` bei `1953c7f8`, Merge von #576: Aufgabebremse und Rohfläche, #570 bis #576; Abschnitt „Übergabe“, §2 und §4) und in der Nacht zum 24.12.2026 (Abgleich mit `main` bei `7fa45f1f`, Merge von #578: zerschnittener Satz in `CLAUDE.md` berichtigt; Abschnitt „Übergabe“) und am 24.12.2026 (Abgleich mit `main` bei `1dbdeb2b`, Merge von #584: Paarrechnung B(0) gegen W(11) und Schalter `resignVorschau`, #581 bis #584; danach bei `74c4f387`, Merge von #580: `PEBBLE_KICK.md` bis Nr. 58; Abschnitt „Übergabe“, §2 und §4). **Zweck:** zeigen, was wo steht, damit nichts doppelt geschrieben oder gepflegt wird. Diese Datei enthält **keine Regeln**
 (die stehen in `CLAUDE.md`) und **keine Ergebnisse** (die stehen in den jeweils genannten Docs). Sie erteilt kein Go.
 
-## Übergabe: Stand am 24.12.2026, 02:49 MEZ
+## Übergabe: Stand am 24.12.2026, 07:34 MEZ
 
-Auf GitHub geprüft. Das ist eine Momentaufnahme und veraltet mit dem nächsten Merge; wie man sie nachprüft, steht am Ende des Abschnitts.
+Auf GitHub geprüft. Das ist eine Momentaufnahme. Der Merge dieser Übergabe (#586) ist schon eingerechnet, mit dem nächsten danach veraltet sie; wie man sie
+nachprüft, steht am Ende des Abschnitts.
 
 | Punkt | Stand |
 |---|---|
-| `main` | `1dbdeb2b` (Merge von #584). Die CI war am PR-Stand `fd68e31c` vollständig grün; der Push-Lauf auf `main` (51485855517) lief beim Schreiben noch |
-| Offene PRs | **#585** mit dieser Übergabe, er wartet auf das Merge-Wort von Hazeberry; **#580** ist von Hazeberry und ergänzt `PEBBLE_KICK.md` um die Befunde 32 bis 58 |
+| `main` | `74c4f387` (Merge von #580), danach nur noch der Merge von #586, der allein diese Datei ändert. `74c4f387` ist inhaltsgleich mit dem PR-Stand `937ea64b`, an dem die CI vollständig grün war (Lauf 51487339712) |
+| Offene PRs | außer #586 keine |
 | Offene Issues | keine |
 | Messläufe | keiner läuft, keiner ist freigegeben. Zuletzt lief die Archivrechnung B(0) gegen W(11) (Lauf 51467964393, gültig) |
 | Spiel und Harness | seit #584 gibt es den Schalter `resignVorschau`, **Standard 0**: Im normalen Spiel ändert sich nichts. `index.html` und `ab-harness.js` sind damit nicht mehr byteidentisch mit dem Messstand `67744ad1`; `shared-go-logic`, `policy-net` und `gtp-ki.js` sind es noch |
 | `Hazeberry/codex` | weiterhin nicht geprüft, letzter Abgleich am 11.12.2026 (§1) |
 
 **Nächste Entscheidungen, alle bei Hazeberry und alle ohne Go:**
-1. **`resignVorschau` auf Standard 1?** Bräuchte eine eigene Vorabfestlegung. Bis dahin fehlen `nachMs` vom Handy aus einem Fehlerbericht mit zurückgehaltener Aufgabe,
-   Hazeberrys Eindruck aus Partien mit Schalter 1 und die Grundeinstellung 0 im Harness (`docs/resign-vorschau-vorabfestlegung.md` §9).
+1. **`resignVorschau` auf Standard 1?** Bräuchte eine eigene Vorabfestlegung. Von den vier Punkten aus `docs/resign-vorschau-vorabfestlegung.md` §9 ist die Abnahme
+   mit #584 erfüllt (Nachtrag 1, CI-Lauf 51484213813). Es fehlen `nachMs` vom Handy aus einem Fehlerbericht mit zurückgehaltener Aufgabe, Hazeberrys Eindruck aus
+   Partien mit Schalter 1 und die Grundeinstellung 0 im Harness.
 2. **Länger abwarten vor der Aufgabe (`resignStreak`)?** Die Paarrechnung stellt Wirkung und Aufwand beider Wege gegenüber
    (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 4). Was sich lohnt, ist eine Wertung. Eine Kombination beider Wege ist nicht gerechnet. Eine
    Änderung bräuchte ebenfalls eine eigene Vorabfestlegung.
 3. **Rohfläche je Farbe bei gleichem Aufwand prüfen?** Offen geblieben ist, ob R(25) bei Weiß besser bewertet oder nur länger wartet (ebenda, Nachtrag 2, „Je Farbe“).
 
-**Entschieden am 23.12.2026:** `PEBBLE_KICK.md` pflegt Hazeberry selbst. Die Datei endet bei Nr. 31, `docs/resign-komi-aktivierung-vorabfestlegung.md` nennt schon einen
-Befund Nr. 37; die Lücke von Nr. 32 bis 37 schließt er, dazu liegt #580 offen. Die früher hier geführte Entscheidung dazu ist damit entfallen.
+**Erledigt:** `PEBBLE_KICK.md` pflegt Hazeberry selbst (entschieden am 23.12.2026). Seit #580 reicht die Datei bis Nr. 58, die Lücke ab Nr. 32 ist geschlossen. Sie
+trennt jetzt die Befunde bis zur Übergabe #577 („Alte Session“) von denen danach („Neue Session“).
 
 **Was man vor der Weiterarbeit wissen muss:**
 - **Der Hauptlauf zur Rohfläche ist gültig und wird nicht wiederholt** (§8 des Docs). An seinen 3 500 Partien werden auch keine weiteren Grenzen gerechnet (§3).
@@ -38,7 +40,8 @@ Befund Nr. 37; die Lücke von Nr. 32 bis 37 schließt er, dazu liegt #580 offen.
   fiel keine weg.
 
 **Löschbare Branches** (löscht Hazeberry; Inhalt vollständig in `main`): `claude/aufgabe-rohflaeche-paare`, `claude/aufgabe-rohflaeche-paare-ergebnis`,
-`ergebnisse/aufgabe-rohflaeche-paare-lauf1`, `claude/resign-vorschau-vorab`, `claude/resign-vorschau-umsetzung`. **Erst nach dem Merge von #585:** `claude/handoff-20261224`.
+`ergebnisse/aufgabe-rohflaeche-paare-lauf1`, `claude/resign-vorschau-vorab`, `claude/resign-vorschau-umsetzung`, `claude/handoff-20261224`,
+`codex/pebble-kick-sessions`, nach dem Merge von #586 auch `claude/handoff-20261224-morgen`.
 
 **Nachprüfen:**
 
@@ -145,7 +148,7 @@ Gruppe 1 (2, 4, 5, 6) lässt die Engine-Blöcke unverändert (`shared-go-logic 5
 | Bug Hunt 19.12.2026: Werkzeug der Ursachen-Untersuchung, Workflow-Korrekturen und `index.html`; **alle sieben Befunde behoben** (A-1 #552, A-2 #553, A-3 #556, A-4 #557, B-1 #555, B-2 #559, B-3 #561; Abschluss #560) | dieses Repo | `docs/bughunt-20261219.md` (§2 Stand je Befund), `docs/korrektur-b1-vorabfestlegung.md`, `docs/korrektur-b2-vorabfestlegung.md` |
 | GTP-Adapter `gtp-ki.js`: beendet sich erst nach vollständigem Schreiben und meldet Schreibfehler mit Exit 1 (#564); das Komi überlebt `clear_board` (#566) | dieses Repo | `docs/korrektur-gtp-vorabfestlegung.md` (§12 Komi), `tests/pwa.js` (T-G3, T-G6 bis T-G8) |
 | CI und Lizenztest: GNU-Go-Job mit voller Historie, kein übersprungener Schiedsrichter-Test mehr (#562); Lizenztest auch für `.cjs` und `.mjs` (#563); Zeitlimit des Node-Jobs 20 Minuten (#567) | dieses Repo | `.github/workflows/tests.yml`, `tests/testlauf.js`, `tests/lizenz.js` |
-| Fehlerdokumentation: Fehler von Claude mit Folge und Korrektur (#545, ergänzt mit #557; Stand: Nr. 1 bis 31) | dieses Repo | `PEBBLE_KICK.md` |
+| Fehlerdokumentation: Fehler mit Auswirkung und Korrektur oder Stand, ohne Zuschreibung an Personen oder Modelle (#545, ergänzt mit #557 und #580; Stand: Nr. 1 bis 58, davon Nr. 53 offen; gepflegt von Hazeberry) | dieses Repo | `PEBBLE_KICK.md` |
 | Passregel: Versuch, Vergleich (Stufen A bis C), Zähldiagnose, Vorsprung-Untersuchung | dieses Repo | `docs/passregel-versuch.md`, `docs/passregel-vergleich.md` (§13 bis §15), `docs/passregel-zaehldiagnose.md`, `docs/passregel-vorsprung.md` (§9) |
 | Stärkemessungen, Komponenten, Skalierung, Fuego, PWA-Vergleich, Kandidaten-Orakel (älterer Stand) | dieses Repo (in codex als übernommene Historie) | `docs/skalierung.md`, `docs/komponenten.md`, `docs/fuego.md`, `docs/pwa-vergleich.md`, `docs/kandidaten-orakel.md`, `docs/kandidaten-orakel-vierarm.md` |
 
@@ -177,7 +180,7 @@ Stand der Diagnose: `docs/zaehlung-mechanismus.md` (lokal, nur lesend; keine Spi
   **Seit #448 (06.12.2026)** prüft ein Test die vom Adapter mit `genmove` erzeugten Züge an 13 festgelegten Ausgangsstellungen auf Legalität (`tests/gtp-genmove-legal.js`, `DOKU.md`). **Offen bleibt**, ob der Adapter bei der Zugwahl alle legalen Kandidaten berücksichtigt, und „PWA-Läufe nicht betroffen“ ist nicht gesichert.
 - Korrekturen der Bughunt-Befunde: eigene Vorabfestlegung und Go. **Maßgeblich für den Stand ist `docs/bughunt-20261116.md` §3**, dort steht je Befund, ob und seit wann er behoben ist. Zur Orientierung: UI-1 bis UI-3, H-1, NET-1, TRAIN-1, TRAIN-2, DASH-1 und GTP-1 bis GTP-3 sind seit November 2026 behoben. D-1, W-1, K-1, K-2, L-1 und R-1 wurden beim Bug Hunt vom 19.12.2026 im Code als behoben gesehen (`docs/bughunt-20261219.md` §3).
 
-- **Stand 24.12.2026 (`main` bei `1dbdeb2b`):** #545 und #550 sind gemergt (19. und 21.12.2026), die sieben Befunde
+- **Stand 24.12.2026 (`main` bei `74c4f387`):** #545 und #550 sind gemergt (19. und 21.12.2026), die sieben Befunde
   des Bug Hunts vom 19.12.2026 sind behoben (§2). Offen und ohne Go:
   - **Fehlaufgaben nach Q:** 91 der 622 untersuchten Q-Aufgaben hätte der Aufgebende nach GNU Go noch gewonnen
     (`docs/aufgabe-q-vorabfestlegung.md`, Nachtrag 4), auf dem neueren Stand `67744ad1` waren es 251 von 2 137
@@ -192,6 +195,9 @@ Stand der Diagnose: `docs/zaehlung-mechanismus.md` (lokal, nur lesend; keine Spi
     Frage; beides bräuchte je eine eigene Festlegung und ein eigenes Go.
   - **`netzTopSchutz`:** Der beschreibende Punktverlust gegen GNU Go (`docs/netz-top-schutz-vorabfestlegung.md`, Nachträge 3 und 4)
     bleibt ein offener Befund.
+  - **Werkzeug der Rohflächen-Messung:** Meldet GNU Go bei Komi 7,5 den Stand 0, entfällt die vorgesehene Wiederholung (`PEBBLE_KICK.md` Nr. 53,
+    `auswertung/aufgabe-rohflaeche/lauf.js`). Das ist nur künstlich nachgestellt, im Hauptlauf fehlte kein Urteil
+    (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 2, „Läufe“).
 
 ## 5. Pflege
 
