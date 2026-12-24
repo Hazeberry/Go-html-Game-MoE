@@ -153,7 +153,10 @@ test('Nr. 5, eingebaut gleich gemessen: Kurze Partien enden dort, wo B(0) aus de
       if (f.verlauf === 'verzögert') zahl['verzögert ' + farbe] = 1;
     }
   }
-  pruefe(zahl.sofort && zahl['ohne Aufgabe'] && zahl.neueSerie && zahl['verzögert 1'] && zahl['verzögert 2'], `alle Verläufe kommen vor, verzögerte bei beiden Farben: ${JSON.stringify(zahl)}`);
+  pruefe(zahl['verzögert 1'] && zahl['verzögert 2'], `verzögerte Aufgaben bei beiden Farben: ${JSON.stringify(zahl)}`);
+  /* Fester Umfang, damit kein Fall still wegfällt. Ändert die Engine die Züge der Testpartien, kann eine Partie einen Verlauf nicht mehr
+     hergeben; dann hier und oben andere Zufallsfolgen eintragen, nicht die Zahl senken. */
+  pruefeGleich([zahl.sofort, zahl['verzögert'], zahl['ohne Aufgabe'], zahl.neueSerie].join('/'), '2/3/4/2', 'neun Vergleichspartien: sofort / verzögert / ohne Aufgabe, davon mit neu begonnener Serie');
 });
 
 const UNBRAUCHBAR = [['kein extra', undefined], ['leeres extra', {}], ['nur Wertung', {wertung: 'flaeche', gegnerPasste: false}], ['NaN', {komi: NaN, wertung: 'flaeche'}], ['unendlich', {komi: Infinity}],
