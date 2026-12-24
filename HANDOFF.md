@@ -34,7 +34,8 @@ trennt jetzt die Befunde bis zur Übergabe #577 („Alte Session“) von denen d
 **Was man vor der Weiterarbeit wissen muss:**
 - **Der Hauptlauf zur Rohfläche ist gültig und wird nicht wiederholt** (§8 des Docs). An seinen 3 500 Partien werden auch keine weiteren Grenzen gerechnet (§3).
   Dieser Satz steht bei den Aufgaberegeln jener Messung. Die Messlatte benutzt dieselben Partien für eine andere Frage und legt an 1 000 davon Dosis, Teiler und
-  Nullpunkte fest. Eine Aufgabegrenze ist nicht dabei (Messlatte §4, §5 und §8); auf den Satz aus §3 geht ihr Doc nicht ein.
+  Nullpunkte fest. Eine Aufgabegrenze ist nicht dabei (Messlatte §4, §5 und §8). Hazeberry hat am 24.12.2026 klargestellt, dass das zulässig ist und
+  §3 für jene Aufgaberegeln weiter gilt (Messlatte, Nachtrag 1).
 - **Die Messlatte trennt Auswahl und Prüfung nach Gruppen ganzer Partien** (§4 ihres Docs). Der Prüfteil wird für die festgelegten Bewerter einmal gerechnet, bisher ist
   für die Messlatte dort nichts gerechnet. Was aus früheren Arbeiten schon bekannt war, nennt §10.
 - **Q ist in der Zugfolge der Rohdaten auf zwei Stellen gerundet.** Die Serie gehört deshalb aus dem Protokoll gelesen, nicht aus der Zugfolge gerechnet (Nachtrag 2,
