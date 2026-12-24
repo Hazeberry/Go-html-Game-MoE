@@ -193,6 +193,11 @@ und werden gezählt.
 
 Ein fehlendes Intervall gilt also nie als Zustimmung. Treffen mehrere Vetos zu, nennt der Bericht alle.
 
+**Das Veto ist eine vorsichtige Entscheidungsregel, kein Nachweis.** „Uneinheitlich“ heißt nur, dass ein Teil gegen die Gesamtauswertung steht und 5a deshalb offen bleibt. Es heißt
+nicht, dass die Suche in den Teilen verschieden wirkt. Dafür müsste man die Teile direkt vergleichen. Umgekehrt belegt ein ausbleibendes Veto nicht, dass sie überall gleich wirkt.
+Zu jeder der vier Aufteilungen nennt der Bericht deshalb auch den Unterschied der beiden Anteile mit Intervall, aus denselben Ziehungen. Er ist nur beschreibend, ändert an 5a nichts
+und wird nicht als Aussage gezählt.
+
 **5b. Umgedrehte Paare.** Das sind alle Paare unter den 8 gelosten Kandidaten, in denen der Kandidat mit dem kleineren Startgewicht am Ende **mehr** Besuche hat. In
 welchem Anteil gibt KataGo den Besuchen recht, mit gleichem Gewicht je Entscheidung?
 
@@ -356,7 +361,7 @@ Der Lauf ist gültig oder ungültig. Ungültig heißt „KEIN URTEIL“ mit Grun
 KataGo; Stellungspaare über Schichtgrenzen oder aus derselben Gruppe; Blöcke mit gemeinsamen Rollouts; Schätzwert statt Untergrenze in Frage 2; 2a und 2b vertauscht;
 Klassen in Frage 4 ohne Zeitpunkt oder Herkunft; Nachahmer mit Blick auf KataGo; unbesetzte Klasse als 0 oder 50 % gezählt oder nur beim Bewerter weggelassen; in Frage
 5 Besuche und Startgewicht vertauscht oder Gleichstände mitgezählt; „ähnlich“ in 5a als entscheidbar gezählt; neue Urteile aus 5a in 5b; Archivstellungen mit dem Gegner
-am Zug; Stellungen aus B in C1 doppelt gezählt; ein Veto übergangen; ein fehlendes Intervall als Zustimmung gewertet; Gruppen ohne verwertbare Stellung mitgezogen; ungültige Ziehungen weggelassen oder ersetzt; der größte Nachahmer nur
+am Zug; Stellungen aus B in C1 doppelt gezählt; ein Veto übergangen; ein fehlendes Intervall als Zustimmung gewertet; der Unterschied zweier Teile als Veto oder Aussage gewertet; Gruppen ohne verwertbare Stellung mitgezogen; ungültige Ziehungen weggelassen oder ersetzt; der größte Nachahmer nur
 einmal statt je Ziehung bestimmt; B und C1 mit verschiedenen Ziehungen; ein Teil doppelt oder gar nicht gezählt; Gleichstand als Treffer; Rollouts eines anderen
 Kandidaten; Bootstrap über Paare statt über Gruppen; Ergebniszahlen trotz ungültigem Lauf.
 
@@ -381,6 +386,7 @@ entscheidbare Fälle ergeben „offen“, 100 ein Urteil. 249 ungültige Ziehung
   bei den Zugpaaren zur Hälfte Weiß.
 - **Frage 4 kann eigenes Wissen nicht beweisen**, nur drei naheliegende Erklärungen ausschließen (§5).
 - **Frage 5 gilt für 120 Simulationen.** Auf dem Handy sind es deutlich mehr. Und die Besuche hängen selbst am Startgewicht, umgedreht werden also vor allem knappe Paare.
+- **„Uneinheitlich“ in 5a belegt keinen Unterschied zwischen den Teilen**, und ein ausbleibendes Veto keine Gleichheit (§4).
 - **5a mittelt über ungleiche Spielphasen.** Der Gesamtwert gilt für die Mischung aus §3, nicht für eine ganze Partie. Über Eröffnung und Stellungen vor Zug 80 sagt er
   nichts.
 
@@ -479,10 +485,12 @@ getrennt.
 
 ### Viertes Review
 
-**Entschieden von Hazeberry:** Die Verschiebung um einen Halbzug, das Veto und der zusätzliche Rechenaufwand sind genehmigt. Nach den zwei Punkten hier sieht Hazeberry keinen
-weiteren methodischen Änderungsbedarf.
+**Entschieden von Hazeberry:** Die Verschiebung um einen Halbzug, das Veto und der zusätzliche Rechenaufwand sind genehmigt. Nach den ersten zwei Punkten hier sah Hazeberry keinen
+weiteren methodischen Änderungsbedarf. Der dritte ist eine Klarstellung dazu.
 
 1. **Gemeinsame Gruppen.** Die Nachfrage hat zwei Fehler gefunden. Die 354 stimmten nur für B und das **zusätzliche** C1, im Text stand aber „B und C1“. Und bei den gezogenen Gruppen war
    eine zu viel: Ihre einzige Stellung ist eine der drei, an denen die Engine nicht sucht. Mit 1 510 statt 1 509 Gruppen ergeben sich rechnerisch 377 gemeinsame für B und das
    verwertbare C1, richtig sind 378. Jetzt stehen alle Mengen in einer Tabelle in §4.
 2. **Fehlendes Intervall bei einem Teil mit Veto.** Es zählt als Veto, 5a ist dann „offen“ mit dem Zusatz „nicht prüfbar“.
+3. **Das Veto ist kein statistischer Nachweis** verschiedener Wirkungen. Das steht jetzt ausdrücklich in §4 und §7. Dazu kommt der direkte Vergleich der beiden Teile je Aufteilung,
+   nur beschreibend.
