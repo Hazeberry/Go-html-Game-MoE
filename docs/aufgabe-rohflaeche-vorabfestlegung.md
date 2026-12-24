@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # Rohfläche als Aufgabebremse: Messung an neuen Partien (Vorabfestlegung)
 
-**Stand: 23.12.2026. Status: umgesetzt (Nachtrag 1), gemessen und gültig (Nachtrag 2): kein belegter Vorteil gegenüber Abwarten.** Grundlage sind die Vorgaben und das Review von Hazeberry vom 23.12.2026 (§11).
+**Stand: 23.12.2026. Status: umgesetzt (Nachtrag 1), gemessen und gültig (Nachtrag 2): kein belegter Vorteil gegenüber Abwarten.** Die Paarrechnung B(0) gegen W(11) steht in Nachtrag 3 und 4. Grundlage sind die Vorgaben und das Review von Hazeberry vom 23.12.2026 (§11).
 
 Dieses Doc enthält Vorgaben für Werkzeug, Workflow und Auswertung; Hazeberry liest es vor dem Merge. Der Merge ist **kein** Go für die Umsetzung und
 keines für einen Lauf (§9). **Das Spiel bleibt unverändert.** Ergebnisse kommen als Nachtrag darunter; §1 bis §10 werden danach nicht mehr geändert.
@@ -568,7 +568,7 @@ unter [`docs/daten/aufgabe-rohflaeche/`](daten/aufgabe-rohflaeche/):
 
 ## Nachtrag 3: Paartabelle B(0) gegen W(11) (Vorabfestlegung der Rechnung, 23.12.2026)
 
-**Stand: festgelegt; der Lauf im Workflow steht aus.** Go von Hazeberry am 23.12.2026. Diese Rechnung spielt keine Partie und ändert nichts am Spiel.
+**Stand: gerechnet und gültig (Nachtrag 4).** Go von Hazeberry am 23.12.2026. Diese Rechnung spielt keine Partie und ändert nichts am Spiel.
 Ein Test hat sie vor dem Merge fünfmal unbeabsichtigt ausgeführt. Die Paarzahlen wurden dabei nicht ausgegeben, bekannt wurde aber, dass die Gegenprobe
 aufgeht (§7).
 
@@ -664,3 +664,97 @@ wurden die Beschreibung der Gültigkeitsschranke in §4, der Hinweis zur Gegenpr
 Dezimalkomma und eine doppelt gemeldete Abweichung, keine Rechenvorschrift. Maßgeblich ist allein der Lauf im Workflow.
 
 **Behoben** in `9bd780a`: Der Test startet eine Kopie des Werkzeugs in einem Ordner ohne das echte Archiv.
+
+## Nachtrag 4: Ergebnis der Paartabelle (24.12.2026)
+
+**Gültig, nachträglich und beschreibend.** W(11) beendet weniger Partien falsch als B(0), kostet aber rund achtzehnmal so viel Aufwand. Die beiden Regeln
+treffen nur zum Teil dieselben Fälle. Ein Urteil nach §6 ist das nicht, und am Spiel ändert sich nichts.
+
+### Lauf
+
+[51467964393](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/51467964393) auf `main` `c3d736b` (Merge von #581), 24.12.2026, 00:55 MEZ, erster
+Versuch. Go von Hazeberry vom 23.12.2026: „Go für die Archivrechnung B(0) gegen W(11), einschließlich der vollständigen Überschneidung der verhinderten
+Fehlaufgaben und der Aufteilung nach Farbe.“ Die Gegenprobe an Nachtrag 2 ging vollständig auf.
+
+### Vier-Felder-Tafel
+
+| | W(11) falsch | W(11) richtig | Summe |
+|---|---:|---:|---:|
+| **B(0) falsch** | 136 | 55 | 191 |
+| **B(0) richtig** | 27 | 1 919 | 1 946 |
+| **Summe** | 163 | 1 974 | 2 137 |
+
+Nur B(0) falsch 55, nur W(11) falsch 27, exakter McNemar-Test, zweiseitig: p = 0,0026. Beides liegt in der Spanne, die Nachtrag 3 §1 aus den gedruckten
+Zahlen abgeleitet hatte. Der Test war nicht vorab festgelegt (Nachtrag 3 §5).
+
+### Überschneidung der verhinderten Fehlaufgaben
+
+Von den 251 heute falschen Enden verhindern:
+
+| | Anzahl | Anteil |
+|---|---:|---:|
+| beide Regeln | 33 | 13,1 % |
+| nur B(0) | 27 | 10,8 % |
+| nur W(11) | 55 | 21,9 % |
+| keine von beiden | 136 | 54,2 % |
+
+Neue falsche Enden: B(0) 0, W(11) 0.
+
+- **Die Regeln ergänzen sich zum Teil.** 27 der 60 Fehlaufgaben, die B(0) verhindert, verhindert W(11) nicht. Umgekehrt sind es 55 von 88.
+- **Mehr als die Hälfte verhindert keine von beiden.**
+- **Ob eine Kombination besser wäre, ist nicht gerechnet.** Die 115 Fälle, die mindestens eine Regel verhindert, sind keine Vorhersage für eine kombinierte
+  Regel: Sie gäbe an anderen Stellen auf als jede für sich. Das wäre eine neue Regel, und an diesen Partien wird keine gerechnet (§3).
+
+### Aufwand
+
+| | verhinderte Fehlaufgaben | Aufwand in Halbzügen, Summe | je berechtigter Aufgabe | 90. Perzentil | mehr als 60 Halbzüge |
+|---|---:|---:|---:|---:|---:|
+| B(0) | 60 | 2 825 | 1,50 | 0 | 16 von 1 886 (0,8 %) |
+| W(11) | 88 | 50 259 | 26,65 | 68 | 215 von 1 886 (11,4 %) |
+
+Daraus abgeleitet: B(0) kostet rund 47 zusätzliche Halbzüge in verlorenen Partien je verhinderter Fehlaufgabe. W(11) verhindert netto 28 mehr und kostet dafür
+47 434 Halbzüge mehr, also rund 1 700 je zusätzlich verhinderter Fehlaufgabe. Ob sich das lohnt, ist eine Wertung und keine Messung.
+
+### Je Farbe des heute Aufgebenden
+
+| | Fälle | heute falsch | B(0) falsch | W(11) falsch | nur B(0) falsch | nur W(11) falsch | p |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Schwarz gibt auf | 786 | 61 | 48 | 36 | 17 | 5 | 0,0169 |
+| Weiß gibt auf | 1 351 | 190 | 143 | 127 | 38 | 22 | 0,0519 |
+
+| | verhindert beide | nur B(0) | nur W(11) | keine |
+|---|---:|---:|---:|---:|
+| Schwarz gibt auf | 8 | 5 | 17 | 31 |
+| Weiß gibt auf | 25 | 22 | 38 | 105 |
+
+| | berechtigte | Aufwand B(0) | Aufwand W(11) | mehr als 60 Halbzüge B(0) | mehr als 60 Halbzüge W(11) |
+|---|---:|---:|---:|---:|---:|
+| Schwarz gibt auf | 725 | 1,48 | 28,76 | 7 | 99 |
+| Weiß gibt auf | 1 161 | 1,51 | 25,33 | 9 | 116 |
+
+- **Gleiche Richtung bei beiden Farben.** Dass p bei Schwarz unter und bei Weiß knapp über 0,05 liegt, belegt keinen Unterschied zwischen den Farben; geprüft
+  ist er nicht.
+- **B(0) kostet bei beiden Farben fast gleich viel.** Bei R(25) war der Aufwand stark zu Weiß verschoben (Nachtrag 2, „Je Farbe“).
+
+### Nachgerechnet und nicht nachgerechnet
+
+- Die drei p-Werte habe ich aus den gedruckten Paarzahlen getrennt nachgerechnet, sie stimmen.
+- **Die Paarzahlen selbst sind nicht unabhängig nachgerechnet.** Sie kommen allein aus dem Werkzeug. Ein zweites Skript über die 2 137 Fälle wäre eine weitere
+  Archivrechnung und bräuchte ein eigenes Go.
+- Es gelten Nachtrag 3 §5 und die Grenzen aus §10.
+
+### Folge
+
+Keine für das Spiel. Hazeberry hat am 23.12.2026 eine Vorabfestlegung zu B(0) beauftragt, „noch keine Umsetzung und kein neuer Messlauf“. Sie kommt als eigenes
+Doc.
+
+### Rohdaten
+
+Unverändert vom Ergebnisbranch `ergebnisse/aufgabe-rohflaeche-paare-lauf1` (`84ae595e`), unter
+[`docs/daten/aufgabe-rohflaeche-paare/lauf1/`](daten/aufgabe-rohflaeche-paare/lauf1/):
+
+| Datei | SHA-256 |
+|---|---|
+| `bericht.md` | `d9c1cef4cb99d8897d656dd82135ee84a503f8e95b2d5dcebe313df078aa1b3d` |
+| `ergebnis.json` | `14f4cb71d71082f7f11b17fe6bba46b43ef855caeb2ee3d162f69babf7601a5d` |
+| `zeiten.txt` | `298a8e1e3ce58916163a31b4b0492c57fe9f081d71257733d2b44947aa0e2567` |
