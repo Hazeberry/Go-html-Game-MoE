@@ -4,8 +4,8 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 -->
 # Messlatte für die Stellungsbewertung (Vorabfestlegung)
 
-**Stand: 24.12.2026. Status: festgelegt (§11). Werkzeug in Nachtrag 2, Dosis, Teiler und Nullpunkte in Nachtrag 3.
-Noch keine Prüfung gerechnet.**
+**Stand: 24.12.2026. Status: festgelegt (§11). Werkzeug in Nachtrag 2, Dosis, Teiler und Nullpunkte in Nachtrag 3,
+Ergebnis der Prüfung 1 (A und C2) in Nachtrag 4. Prüfung 2 ist nicht gerechnet.**
 
 Auftrag von Hazeberry am 24.12.2026: die Bewertungsqualität selbst wieder ins Zentrum stellen. Seine Vorgaben: drei getrennte Fragen A, B und C, Auswahl und
 Prüfung nach ganzen Partiepaaren trennen, auch die Intervalle darüber rechnen, nach Spielphase, Gegner und KI-Farbe aufschlüsseln, Einschränkungen
@@ -468,3 +468,61 @@ eigenes Go.
 
 **Was das nicht sagt.** Die fünf AUC-Werte stammen aus denselben Partien, an denen die Dosis gewählt wurde. Der Vorsprung von g = 5 ist klein, 0,4 Punkte vor
 g = 2 und 0,5 vor g = 10, und ohne Intervall. Ob die Mischung besser ist als der heutige Bewerter, war nicht Teil dieses Laufs. Das zeigt erst die Prüfung.
+
+## Nachtrag 4: Ergebnis der Prüfung 1 (24.12.2026)
+
+Schritt 3 aus §9, nach Hazeberrys „Go für die Stufe pruefung1 auf main“. Der Lauf ist gültig. **In A und C2 besteht kein Kandidat.** Prüfung 2 braucht ein eigenes
+Go.
+
+- **Lauf:** [Lauf 2](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/51624869800) auf `1ac847409832bd32b24a02e67bd8730fdf5d2440`, 17:28 bis 17:35 Uhr
+  MEZ, acht Jobs mit zusammen rund 51 Runner-Minuten.
+- **Umfang:** 15 680 Stellungen, davon 12 500 aus dem Selbstspiel und 3 180 aus dem Archiv. An 70 davon (0,4 %) sucht die Engine nicht, sie fehlen in C2.
+- **Daten:** `docs/daten/bewertung-messlatte/pruefung1-lauf2/`, mit Bericht, allen Untergruppen und den Werten je Stellung.
+
+### Urteile
+
+| Teil | Zählvorschau | Gebiet | Mischung |
+|---|---|---|---|
+| A | schlechter | schlechter | nicht bestanden |
+| C2 | nicht bestanden | schlechter | nicht bestanden |
+
+AUC des heutigen Bewerters und Differenz dazu in Prozentpunkten:
+
+| Teil | Maßstab | Intervall | heute | Zählvorschau | Gebiet | Mischung |
+|---|---|---:|---:|---:|---:|---:|
+| A | Selbstspiel | 98,33 % | 72,58 % | −3,40 [−4,78; −2,00] | −3,58 [−6,06; −1,07] | +1,78 [+0,97; +2,60] |
+| A | KataGo | 95 % | 80,09 % | −8,11 [−11,14; −5,30] | −8,75 [−13,65; −4,01] | +2,15 [−0,08; +4,46] |
+| C2 | Selbstspiel | 99,17 % | 72,82 % | −0,00 [−1,52; +1,52] | −2,27 [−3,55; −0,99] | +0,03 [−0,27; +0,33] |
+| C2 | KataGo | 95 % | 82,04 % | −7,42 [−9,98; −5,02] | −5,00 [−7,69; −2,30] | +0,23 [−0,46; +0,95] |
+
+**Die Mischung scheitert in A an der Mindestgröße.** Ihr Vorteil im Selbstspiel ist belegt, liegt aber mit 1,78 unter den verlangten 2 Prozentpunkten (§6,
+§11 Nr. 3). Die Grenze bleibt, wie sie vorher festgelegt war.
+
+### Was daraus folgt
+
+| Einsatzort (§6) | Stand nach Prüfung 1 |
+|---|---|
+| Aufgabeprüfung direkt auf dem Brett | Kein Kandidat freigegeben. |
+| anstelle von `evaluateBoard` am Ende der Rollouts | Gebiet scheidet aus. Zählvorschau und Mischung können nur noch über C3 bestehen, C1 darf dabei nicht dagegen sprechen. |
+| Zugbewertung an der Wurzel | Offen für alle drei, das prüft B. |
+
+`resignVorschau` ist damit nicht widerlegt. Dort ersetzt die Zählvorschau den heutigen Bewerter nicht, sie kann nur eine schon fällige Aufgabe zurückhalten. Ob ein
+schwächerer zweiter Blick dabei hilft, misst A nicht.
+
+### Beobachtungen, nachträglich und ohne Urteil
+
+- **Der Vorteil der Mischung kommt in Q nicht an.** Auf dem Brett liegt sie in allen sieben Untergruppen des Selbstspiels vorn, um 1,4 bis 2,0 Punkte. Im Mittel
+  der Suche bleiben +0,03. Ob er in der Baumsuche oder im Rollout verloren geht, ist offen, dafür ist C1 da.
+- **Die Zählvorschau ist früh schwach und spät stark.** Bis Halbzug 200 liegt sie in A und C2 hinter dem heutigen Bewerter. Bei Halbzug 280 liegt sie vorn: in A
+  mit 91,6 gegen 85,9 %, in C2 mit 96,2 gegen 86,2 %. Zwei Vorbehalte: Kurz vor Schluss ist sie dem Maßstab ähnlich, denn auch GNU Go zählt Fläche. Und für
+  Stellungen nach Halbzug 200 gibt es noch kein KataGo-Urteil, das liefert erst C1 in Prüfung 2.
+- **Im Archiv sehen die Bewerter oft die KI vorn, obwohl sie hinten liegt.** Die Vorzeichen-Trefferquote in A beträgt dort 48,0 % beim heutigen Bewerter, 58,6 %
+  bei der Zählvorschau, 32,3 % bei der Mischung und 24,6 % beim Gebiet. „Die KI liegt hinten“ träfe rund 88 % (§4). Die AUC zeigt das nicht, weil sie nur innerhalb
+  von Gegner und KI-Farbe vergleicht. Für eine Schwelle im Spiel wäre es wichtig. Die Ursache ist offen.
+
+Ein Bewerter, der aus diesen Beobachtungen entsteht, etwa die Zählvorschau nur in der Spätphase, braucht neue Prüfpartien (§4). An diesen hier ist die Idee entstanden.
+
+### Was es nicht sagt
+
+- **„Nicht bestanden“ heißt nicht „wirkungslos“** (§6).
+- **Nichts über Spielstärke.** Ob die Bewertung der Engpass der KI ist, bleibt offen. Geprüft sind drei bestimmte Alternativen an zwei von fünf Teilen.

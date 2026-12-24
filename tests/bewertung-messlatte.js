@@ -394,12 +394,28 @@ test('Die Festlegung gilt erst, wenn ihre Prüfsumme im Doc steht', () => {
 });
 
 test('Festlegung im Repo: Prüfsumme steht im Doc, Datei gleicht dem Ergebnis der Auswahl, Dosis und Teiler wie in Nachtrag 3', () => {
-  const f = L.ladeFestlegung(), lauf = path.join(WURZEL, L.ERGEBNISSE, 'auswahl-lauf1'), e = JSON.parse(fs.readFileSync(path.join(lauf, 'ergebnis.json'), 'utf8')), doc = fs.readFileSync(path.join(WURZEL, L.DOC), 'utf8').split('## Nachtrag 3')[1];
+  const f = L.ladeFestlegung(), lauf = path.join(WURZEL, L.ERGEBNISSE, 'auswahl-lauf1'), e = JSON.parse(fs.readFileSync(path.join(lauf, 'ergebnis.json'), 'utf8')), doc = fs.readFileSync(path.join(WURZEL, L.DOC), 'utf8').split('## Nachtrag 3')[1].split('## Nachtrag 4')[0];
   pruefe(fs.readFileSync(path.join(WURZEL, L.FESTLEGUNG)).equals(fs.readFileSync(path.join(lauf, 'festlegung.json'))), 'dieselbe Datei'); pruefe(e.gueltig && e.stufe === 'auswahl' && e.commit === f.commit, 'aus einem gültigen Lauf der Auswahl');
   const {sha, ...inhalt} = f; pruefe(isDeepStrictEqual(inhalt, e.teile.Festlegung.festlegung), 'jeder Wert wie in ergebnis.json, auch jeder Nullpunkt');
   const dosen = e.teile.Festlegung.dosen; pruefeGleich(dosen.map(d => d.g).join(), S.DOSEN.join(), 'alle Dosen'); pruefeGleich(S.waehleDosis(dosen), f.dosis, 'Dosis nach der Regel'); pruefe(doc.includes(`g = ${f.dosis}.`), 'Dosis im Doc');
   for (const n of ['zaehl', 'gebiet', 'misch']) pruefe(doc.includes(`| ${String(f.teiler[n]).replace('.', ',')} |`), `Teiler ${n} im Doc`); pruefe(f.teiler.heute === 200 && f.teiler.ohne === 200, 'heute und Kontrolle 200');
   for (const t of ['A', 'C2']) for (const b of B.ALLE) pruefe(Object.keys(f.nullpunkte[t][b]).length === 15 && Object.values(f.nullpunkte[t][b]).every(Number.isFinite), `Nullpunkte ${t} ${b}`);
+});
+
+test('Prüfung 1 im Repo: Bericht und Nachtrag 4 gleichen ergebnis.json, die Urteile folgen aus den Intervallen', () => {
+  const lauf = path.join(WURZEL, L.ERGEBNISSE, 'pruefung1-lauf2'), e = JSON.parse(fs.readFileSync(path.join(lauf, 'ergebnis.json'), 'utf8'));
+  pruefe(e.gueltig && !e.gruende.length && e.stufe === 'pruefung1' && e.teile.A.gueltig && e.teile.C2.gueltig, 'gültiger Lauf'); pruefeGleich(e.festlegung, L.ladeFestlegung().sha, 'an der Festlegung aus Nachtrag 3');
+  pruefeGleich(B.bericht(e), fs.readFileSync(path.join(lauf, 'bericht.md'), 'utf8'), 'Bericht');
+  const zeilen = zlib.gunzipSync(fs.readFileSync(path.join(lauf, 'stellungen.jsonl.gz'))).toString('utf8').trimEnd().split('\n').map(z => JSON.parse(z));
+  pruefe(zeilen.length === e.teile.A.umfang.n && new Set(zeilen.map(z => z.id)).size === zeilen.length && zeilen.filter(z => z.C2).length === e.teile.C2.umfang.n, 'je Stellung eine Zeile, in C2 ohne die ohne Suche');
+  const doc = fs.readFileSync(path.join(WURZEL, L.DOC), 'utf8').split('## Nachtrag 4')[1], tabelle = doc.split('\n').filter(z => /^\| (A|C2) \|/.test(z)).map(z => z.split('|').slice(1, -1).map(x => x.trim()));
+  const zahl = x => (x < 0 ? '−' : '+') + Math.abs(100 * x).toFixed(2).replace('.', ','), namen = ['zaehl', 'gebiet', 'misch'], soll = [];
+  for (const t of ['A', 'C2']) soll.push([t, ...namen.map(n => { const s = e.teile[t].selbst[n].alle, a = e.teile[t].archiv[n].alle; return s.ci[1] < 0 ? 'schlechter' : s.ci[0] > 0 && s.diff >= 0.02 ? (a.ci95[1] < 0 ? 'widersprüchlich' : 'bestanden') : 'nicht bestanden'; })]);
+  for (const z of soll) pruefeGleich(namen.map(n => e.teile[z[0]].urteile[n].urteil).join(), z.slice(1).join(), `Urteile ${z[0]} aus den Intervallen`);
+  for (const [t, breite] of [['A', '98,33 %'], ['C2', '99,17 %']]) for (const [m, name, ci, b] of [['selbst', 'Selbstspiel', 'ci', breite], ['archiv', 'KataGo', 'ci95', '95 %']]) {
+    const x = e.teile[t][m]; soll.push([t, name, b, zahl(x.heute.alle.wert).slice(1) + ' %', ...namen.map(n => `${zahl(x[n].alle.diff)} [${x[n].alle[ci].map(zahl).join('; ')}]`)]);
+  }
+  pruefeGleich(tabelle.map(z => z.join(' | ')).join('\n'), soll.map(z => z.join(' | ')).join('\n'), 'beide Tabellen in Nachtrag 4');
 });
 
 /* ── 4. Engine und ganzer Weg ───────────────────────────────────────────── */

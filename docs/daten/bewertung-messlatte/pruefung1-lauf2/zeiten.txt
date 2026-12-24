@@ -1,0 +1,8 @@
+Teil 0 (pruefung1): 356 s, davon Engine 347 s, GNU Go 8 s, KataGo 0 s; 2093 Datensätze, 0 Anfragen an KataGo
+Teil 1 (pruefung1): 306 s, davon Engine 298 s, GNU Go 8 s, KataGo 0 s; 2093 Datensätze, 0 Anfragen an KataGo
+Teil 2 (pruefung1): 342 s, davon Engine 334 s, GNU Go 8 s, KataGo 0 s; 2093 Datensätze, 0 Anfragen an KataGo
+Teil 3 (pruefung1): 393 s, davon Engine 383 s, GNU Go 10 s, KataGo 0 s; 2093 Datensätze, 0 Anfragen an KataGo
+Teil 4 (pruefung1): 340 s, davon Engine 331 s, GNU Go 8 s, KataGo 0 s; 2093 Datensätze, 0 Anfragen an KataGo
+Teil 5 (pruefung1): 387 s, davon Engine 376 s, GNU Go 10 s, KataGo 0 s; 2093 Datensätze, 0 Anfragen an KataGo
+Teil 6 (pruefung1): 309 s, davon Engine 301 s, GNU Go 8 s, KataGo 0 s; 2092 Datensätze, 0 Anfragen an KataGo
+Teil 7 (pruefung1): 340 s, davon Engine 332 s, GNU Go 7 s, KataGo 0 s; 2092 Datensätze, 0 Anfragen an KataGo
