@@ -133,8 +133,23 @@ function vorhersage(p, farbe, komi, resignQ) {
   const gehalten = eintraege.filter(x => mc === null || x.mc < mc);
   return {komi, resignQ, mc, mehr: e.mehr, gehalten, verlauf: mc === null ? 'ohne Aufgabe' : e.mehr ? 'verzögert' : 'sofort', neueSerie: gehalten.slice(1).some(x => x.serie === 5)};
 }
+/* Die neun Vergleichspartien, fest nach Farbe, Zufallsfolge, Komi, Q-Schwelle und Verlauf. Der Test sucht die Fälle aus den Partien heraus und
+   vergleicht am Ende, was wirklich lief, mit dieser Liste: So fällt kein Fall still weg, und keiner wird durch einen anderen oder ein Duplikat
+   ersetzt. Ändert die Engine die Züge der Testpartien, wird der Test rot; dann die Liste nach Durchsicht anpassen, alle Verläufe und beide
+   Farben bei „verzögert“ behalten. */
+const VERGLEICHE = [
+  'Schwarz, Seed 3, Komi 0.5, Q-Schwelle -1 (sofort)',
+  'Schwarz, Seed 3, Komi -0.5, Q-Schwelle -1 (verzögert)',
+  'Schwarz, Seed 3, Komi -2.5, Q-Schwelle -1 (ohne Aufgabe)',
+  'Schwarz, Seed 3, Komi -2.5, Q-Schwelle -0.335 (ohne Aufgabe, Serie neu begonnen)',
+  'Weiß, Seed 1, Komi -0.5, Q-Schwelle -1 (sofort)',
+  'Weiß, Seed 1, Komi 1.5, Q-Schwelle -1 (verzögert)',
+  'Weiß, Seed 1, Komi 6.5, Q-Schwelle -1 (ohne Aufgabe)',
+  'Schwarz, Seed 2, Komi -0.5, Q-Schwelle -1 (verzögert)',
+  'Schwarz, Seed 5, Komi -0.5, Q-Schwelle -0.285 (ohne Aufgabe, Serie neu begonnen)'
+];
 test('Nr. 5, eingebaut gleich gemessen: Kurze Partien enden dort, wo B(0) aus der Archivrechnung es aus dem Protokoll vorhersagt', () => {
-  const komis = Array.from({length: 41}, (_, i) => (i % 2 ? -1 : 1) * (Math.ceil(i / 2) - 0.5)).slice(1), zahl = {};   /* 0,5, −0,5, …; halbe Punkte, bei Gleichstand weicht die Regel ab (§4) */
+  const komis = Array.from({length: 41}, (_, i) => (i % 2 ? -1 : 1) * (Math.ceil(i / 2) - 0.5)).slice(1), gelaufen = [];   /* 0,5, −0,5, …; halbe Punkte, bei Gleichstand weicht die Regel ab (§4) */
   for (const [farbe, seed, ...verlaeufe] of [[1, 3, 'sofort', 'verzögert', 'ohne Aufgabe'], [2, 1, 'sofort', 'verzögert', 'ohne Aufgabe'], [1, 2, 'verzögert'], [1, 5]]) {
     const wer = `${farbe === 1 ? 'Schwarz' : 'Weiß'}, Seed ${seed}`;
     const p = S.partie(E, {farbe, extra: S.flaeche(7.5), params: {resignEnabled: 0}, seed, zuege: ZUEGE});
@@ -146,17 +161,13 @@ test('Nr. 5, eingebaut gleich gemessen: Kurze Partien enden dort, wo B(0) aus de
     for (let q = 20; q < 60 && faelle.length === verlaeufe.length; q++) { const f = komis.map(k => vorhersage(p, farbe, k, -(q + 0.5) / 100)).find(x => x && x.neueSerie); if (f) faelle.push(f); }
     for (const f of faelle.filter(Boolean)) {
       const ist = S.partie(E, {farbe, extra: S.flaeche(f.komi), params: {resignVorschau: 1, resignQ: f.resignQ}, seed, zuege: ZUEGE}), letzte = ist.at(-1);
-      const fall = `${wer}, Komi ${f.komi}, Q-Schwelle ${f.resignQ} (${f.verlauf})`;
+      const fall = `${wer}, Komi ${f.komi}, Q-Schwelle ${f.resignQ} (${f.verlauf}${f.neueSerie ? ', Serie neu begonnen' : ''})`;
       pruefeGleich(letzte.typ === 'resign' ? letzte.mc : null, f.mc, `${fall}: Zug der Aufgabe`);
       pruefeGleich(ist.filter(x => GEHALTEN.test(x.info || '')).map(x => x.mc + '/' + GEHALTEN.exec(x.info)[1]).join(), f.gehalten.map(x => x.mc + '/' + x.vorschau.toFixed(1)).join(), `${fall}: zurückgehaltene Aufgaben mit Stand`);
-      zahl[f.verlauf] = (zahl[f.verlauf] || 0) + 1; if (f.neueSerie) zahl.neueSerie = (zahl.neueSerie || 0) + 1;
-      if (f.verlauf === 'verzögert') zahl['verzögert ' + farbe] = 1;
+      gelaufen.push(fall);
     }
   }
-  pruefe(zahl['verzögert 1'] && zahl['verzögert 2'], `verzögerte Aufgaben bei beiden Farben: ${JSON.stringify(zahl)}`);
-  /* Fester Umfang, damit kein Fall still wegfällt. Ändert die Engine die Züge der Testpartien, kann eine Partie einen Verlauf nicht mehr
-     hergeben; dann hier und oben andere Zufallsfolgen eintragen, nicht die Zahl senken. */
-  pruefeGleich([zahl.sofort, zahl['verzögert'], zahl['ohne Aufgabe'], zahl.neueSerie].join('/'), '2/3/4/2', 'neun Vergleichspartien: sofort / verzögert / ohne Aufgabe, davon mit neu begonnener Serie');
+  pruefeGleich(gelaufen.join('\n'), VERGLEICHE.join('\n'), 'genau die neun festgelegten Vergleichspartien, jede einmal');
 });
 
 const UNBRAUCHBAR = [['kein extra', undefined], ['leeres extra', {}], ['nur Wertung', {wertung: 'flaeche', gegnerPasste: false}], ['NaN', {komi: NaN, wertung: 'flaeche'}], ['unendlich', {komi: Infinity}],
