@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # Rohfläche als Aufgabebremse: Messung an neuen Partien (Vorabfestlegung)
 
-**Stand: 23.12.2026. Status: umgesetzt (Nachtrag 1), gemessen und gültig (Nachtrag 2): kein belegter Vorteil gegenüber Abwarten.** Grundlage sind die Vorgaben und das Review von Hazeberry vom 23.12.2026 (§11).
+**Stand: 23.12.2026. Status: umgesetzt (Nachtrag 1), gemessen und gültig (Nachtrag 2): kein belegter Vorteil gegenüber Abwarten.** Die Paarrechnung B(0) gegen W(11) steht in Nachtrag 3 und 4. Grundlage sind die Vorgaben und das Review von Hazeberry vom 23.12.2026 (§11).
 
 Dieses Doc enthält Vorgaben für Werkzeug, Workflow und Auswertung; Hazeberry liest es vor dem Merge. Der Merge ist **kein** Go für die Umsetzung und
 keines für einen Lauf (§9). **Das Spiel bleibt unverändert.** Ergebnisse kommen als Nachtrag darunter; §1 bis §10 werden danach nicht mehr geändert.
@@ -565,3 +565,196 @@ unter [`docs/daten/aufgabe-rohflaeche/`](daten/aufgabe-rohflaeche/):
 | `haupt-lauf2/faelle.json.gz` | `02572ccb5181f7087cf62f32ff6619929402c2aa867884294afe9e0179b96835` |
 | `haupt-lauf2/partien.jsonl.gz` | `dc5ab00f65c114796d5455e7f14a06722c269aa8cffc092b0e42a112a292cca1` |
 | `haupt-lauf2/zeiten.txt` | `911e397b02b013573360150813f5033807cb42f6f232e0c0bc385c1e62b9d9e4` |
+
+## Nachtrag 3: Paartabelle B(0) gegen W(11) (Vorabfestlegung der Rechnung, 23.12.2026)
+
+**Stand: gerechnet und gültig (Nachtrag 4).** Go von Hazeberry am 23.12.2026. Diese Rechnung spielt keine Partie und ändert nichts am Spiel.
+Ein Test hat sie vor dem Merge fünfmal unbeabsichtigt ausgeführt. Die Paarzahlen wurden dabei nicht ausgegeben, bekannt wurde aber, dass die Gegenprobe
+aufgeht (§7).
+
+### 1. Anlass
+
+Nachtrag 2 berichtet B(0) nur beschreibend und nennt seine Paarzahlen allein gegen R(25) (56 zu 18). Die Paare **B(0) gegen W(11)** fehlen, und damit die
+Antwort auf die Frage, ob sich die beiden Regeln ergänzen oder dieselben Fälle treffen. Aus den gedruckten Zahlen folgt nur eine Spanne: Weil keine Regel
+ein falsches Ende neu erzeugt („Aufgabe des Gegners“, Nachtrag 2) und R(25) damit Teilmenge der heutigen Fehlerliste ist, liegt „nur W(11) falsch“ zwischen
+0 und 60 und „nur B(0) falsch“ 28 darüber. Der exakte McNemar-Test ergäbe über diese Spanne p zwischen 7,5 · 10⁻⁹ und 0,026 — gerichtet, am pessimistischen
+Ende aber knapp. Für eine Zahl im Doc reicht das nicht.
+
+### 2. Was gerechnet wird
+
+Allein auf [`docs/daten/aufgabe-rohflaeche/haupt-lauf2/faelle.json.gz`](daten/aufgabe-rohflaeche/haupt-lauf2/) (SHA-256
+`02572ccb5181f7087cf62f32ff6619929402c2aa867884294afe9e0179b96835`), den 2 137 archivierten Fällen des Hauptlaufs:
+
+1. **Vier-Felder-Tafel B(0) gegen W(11)** über „falsches Ende ja/nein“, gepaart je Fall, mit Randsummen und exaktem McNemar-Test, zweiseitig.
+2. **Vollständige Überschneidung der verhinderten Fehlaufgaben:** Von den 251 heute falschen Enden, wie viele verhindern beide Regeln, wie viele nur B(0),
+   wie viele nur W(11), wie viele keine. Dazu je Regel die Zahl der **neu** entstehenden falschen Enden; nach Nachtrag 2 muss sie null sein.
+3. **Beides je Farbe des heute Aufgebenden**, dazu je Farbe Aufwand und lange Fälle von B(0) und W(11).
+
+**Was nicht gerechnet wird:** keine neue Grenze, keine weitere Regel, keine Auswahl. B(0) und W(11) stehen in §3; §3 bleibt in Kraft. Das Werkzeug kennt
+nur die dort festgelegten Regeln, und ein Test prüft das.
+
+### 3. Wo und womit
+
+In GitHub Actions über `.github/workflows/aufgabe-rohflaeche-paare.yml`, nur von `main` und nur nach Go. Das Werkzeug ist
+`auswertung/aufgabe-rohflaeche/paare.js`; die Regelsemantik (`ende`, `masse`, `vergleich`, `mcnemar`) kommt unverändert aus
+`auswertung/aufgabebremse/lauf.js`, demselben Code, der die Zahlen in Nachtrag 2 erzeugt hat. Lokal laufen nur die kurzen Funktionstests
+(`tests/aufgabe-rohflaeche-paare.js`), nicht die Rechnung.
+
+### 4. Gültigkeit
+
+Zwei Zustände, gültig oder ungültig. **Ungültig heißt „kein Urteil“ mit Grund, und der Lauf wird rot.**
+
+**Wo die Schranke sitzt.** Sie sitzt in der Rechnung, nicht im Bericht. Erst läuft die Gegenprobe; nur wenn sie aufgeht, werden Tafel, Überschneidung und
+Farbaufteilung überhaupt gerechnet. Was die Gegenprobe selbst nachrechnet, wird bei einer Abweichung verworfen: Dann enthält **weder `bericht.md` noch
+`ergebnis.json`** eine gemessene Zahl. Eine Abweichung nennt die Prüfung und den Wert, den Nachtrag 2 dafür nennt — **nie den gemessenen**.
+
+**Wie das geprüft ist.** `tests/aufgabe-rohflaeche-paare.js` baut einen vollständig gültigen künstlichen Datensatz aus 2 137 erfundenen Fällen, der jede
+Gegenprobe erfüllt, und verletzt sie daran einzeln: jeden Sollwert für sich und die Daten Prüfung für Prüfung. Verlangt wird jeweils genau die zugehörige
+Abweichung und ein Ergebnis ohne die Felder `masse`, `tafel`, `verhindert` und `farben`. Die Paarzahlen dieses Datensatzes sind frei gewählt und sagen
+nichts über das Archiv.
+
+Ungültig ist der Lauf, wenn eine der folgenden Gegenproben an Nachtrag 2 nicht aufgeht:
+
+- die Prüfsumme der Eingabe oder die Fallzahl 2 137;
+- je Regel (heute, B(0), W(11), R(25), W(12)): falsche Enden, Aufwand im Mittel auf zwei Stellen, 90. Perzentil, Zahl der Fälle über 60 Halbzüge, Zahl der
+  berechtigten Aufgaben (1 886) und null falsche Enden durch eine Aufgabe des Gegners;
+- alle vier in Nachtrag 2 gedruckten Paarzahlen: R(25) gegen heute 0 zu 98, gegen W(11) 35 zu 45, gegen W(12) 46 zu 41, B(0) gegen R(25) 56 zu 18;
+- die 74 nur durch Komi gewonnenen Fälle, alle heute falsch, mit R(25) 36, W(11) 48 und W(12) 46;
+- die innere Stimmigkeit der neuen Tafel: Randsummen, Summe über alle Felder, Summe beider Farben, und null neu entstandene falsche Enden.
+
+Ebenso ungültig, und ebenfalls **mit** Bericht statt mit Programmabbruch, ist ein Lauf, dessen Eingabe fehlt, sich nicht entpacken lässt, kein gültiges JSON
+ist oder Fälle enthält, die sich nicht nach den Regeln auswerten lassen. Der Ausgabeordner entsteht vor dem Lesen, damit auch dieser Fall `bericht.md` und
+`ergebnis.json` hinterlässt.
+
+### 5. Was das Ergebnis nicht aussagt
+
+- **Der Vergleich war nicht vorab als Test festgelegt.** §6 nennt als Tests nur R(25) gegen heute, gegen W(11) und gegen W(12). Der p-Wert dieser Rechnung
+  ist nachträglich und beschreibend, so wie B(0) selbst (§5, „Beschreibend“).
+- **Die Rechnung prüft die Eingabe nicht unabhängig nach.** Die Serie stammt aus dem Protokoll der Engine, die Zählvorschau hinter B(0) aus demselben Lauf
+  (Nachtrag 2, „Nachgerechnet“). Was dort nicht unabhängig geprüft ist, bleibt es hier auch.
+- **Die Gegenprobe bestätigt nicht die neuen Paarzahlen selbst.** Nachtrag 2 druckt keine Zahl, die B(0) und W(11) je Fall verbindet; Daten mit einer anderen
+  Tafel könnten jede Gegenprobe an Nachtrag 2 erfüllen. Dass es die richtigen Daten sind, sichert allein die Prüfsumme.
+- **Nichts hieran betrifft die Spielstärke** oder die Frage, wie ein Mensch längere Partien erlebt. Beides bleibt Hypothese.
+- Es gelten die Grenzen aus §10.
+
+### 6. Folge
+
+Das Ergebnis kommt als Nachtrag 4 darunter, die Rohdaten unter `docs/daten/aufgabe-rohflaeche-paare/`. Ein Einbau von B(0) in das Spiel folgt daraus
+**nicht**; dafür braucht es eine eigene Vorabfestlegung mit Schalter, Standard aus und Bitgleichheits-Test, und ein eigenes Go.
+
+### 7. Unbeabsichtigte Ausführung vor dem Lauf (24.12.2026)
+
+**Was geschah.** Ein Test in Commit `a78f433` sollte prüfen, dass das Werkzeug bei unlesbarer Eingabe einen Bericht hinterlässt. Er startete es aber im Repo,
+wo das Archiv liegt, und führte damit die ganze Rechnung über die 2 137 Fälle aus. Das verstieß gegen §3: Die Rechnung gehört nur in den Workflow. Zeiten in
+MEZ:
+
+| Wo | Wann | Lauf |
+|---|---|---|
+| Container | 24.12., 00:10, 00:11, 00:12 und 00:15 | vier Aufrufe der Testdatei |
+| GitHub Actions, Node-Job | 24.12., 00:21 | [51461657591](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/51461657591) auf `f2db95d` |
+
+Im Lauf [51461193923](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/51461193923) auf `a78f433` brach der Node-Job ab, bevor er den Test erreichte.
+
+**Was dabei bekannt wurde.** Bericht und `ergebnis.json` gingen in einen Wegwerfordner, den der Test am Ende löscht. Tafel, Überschneidung, Farbaufteilung und
+p-Wert wurden weder ausgegeben noch gelesen. **Bekannt ist, dass die Gegenprobe aufging:** Der Test führte bei einem gültigen Ergebnis fünf Prüfungen aus, bei
+einem ungültigen neun, und das Protokoll nennt fünf.
+
+**Folge für die Vorabfestlegung.** §2 und §3 stehen unverändert seit Commit `5c4cfef` (23.12., 23:48 MEZ), also seit vor der ersten Ausführung. Danach geändert
+wurden die Beschreibung der Gültigkeitsschranke in §4, der Hinweis zur Gegenprobe in §5, dieser Abschnitt und die Tests; im Werkzeug Bezeichnungen,
+Dezimalkomma und eine doppelt gemeldete Abweichung, keine Rechenvorschrift. Maßgeblich ist allein der Lauf im Workflow.
+
+**Behoben** in `9bd780a`: Der Test startet eine Kopie des Werkzeugs in einem Ordner ohne das echte Archiv.
+
+## Nachtrag 4: Ergebnis der Paartabelle (24.12.2026)
+
+**Gültig, nachträglich und beschreibend.** W(11) beendet weniger Partien falsch als B(0), kostet aber rund achtzehnmal so viel Aufwand. Die beiden Regeln
+treffen nur zum Teil dieselben Fälle. Ein Urteil nach §6 ist das nicht, und am Spiel ändert sich nichts.
+
+### Lauf
+
+[51467964393](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/51467964393) auf `main` `c3d736b` (Merge von #581), 24.12.2026, 00:55 MEZ, erster
+Versuch. Go von Hazeberry vom 23.12.2026: „Go für die Archivrechnung B(0) gegen W(11), einschließlich der vollständigen Überschneidung der verhinderten
+Fehlaufgaben und der Aufteilung nach Farbe.“ Die Gegenprobe an Nachtrag 2 ging vollständig auf.
+
+### Vier-Felder-Tafel
+
+| | W(11) falsch | W(11) richtig | Summe |
+|---|---:|---:|---:|
+| **B(0) falsch** | 136 | 55 | 191 |
+| **B(0) richtig** | 27 | 1 919 | 1 946 |
+| **Summe** | 163 | 1 974 | 2 137 |
+
+Nur B(0) falsch 55, nur W(11) falsch 27, exakter McNemar-Test, zweiseitig: p = 0,0026. Beides liegt in der Spanne, die Nachtrag 3 §1 aus den gedruckten
+Zahlen abgeleitet hatte. Der Test war nicht vorab festgelegt (Nachtrag 3 §5).
+
+### Überschneidung der verhinderten Fehlaufgaben
+
+Von den 251 heute falschen Enden verhindern:
+
+| | Anzahl | Anteil |
+|---|---:|---:|
+| beide Regeln | 33 | 13,1 % |
+| nur B(0) | 27 | 10,8 % |
+| nur W(11) | 55 | 21,9 % |
+| keine von beiden | 136 | 54,2 % |
+
+Neue falsche Enden: B(0) 0, W(11) 0.
+
+- **Die Regeln ergänzen sich zum Teil.** 27 der 60 Fehlaufgaben, die B(0) verhindert, verhindert W(11) nicht. Umgekehrt sind es 55 von 88.
+- **Mehr als die Hälfte verhindert keine von beiden.**
+- **Ob eine Kombination besser wäre, ist nicht gerechnet.** Die 115 Fälle, die mindestens eine Regel verhindert, sind keine Vorhersage für eine kombinierte
+  Regel: Sie gäbe an anderen Stellen auf als jede für sich. Das wäre eine neue Regel, und an diesen Partien wird keine gerechnet (§3).
+
+### Aufwand
+
+| | verhinderte Fehlaufgaben | Aufwand in Halbzügen, Summe | je berechtigter Aufgabe | 90. Perzentil | mehr als 60 Halbzüge |
+|---|---:|---:|---:|---:|---:|
+| B(0) | 60 | 2 825 | 1,50 | 0 | 16 von 1 886 (0,8 %) |
+| W(11) | 88 | 50 259 | 26,65 | 68 | 215 von 1 886 (11,4 %) |
+
+Daraus abgeleitet: B(0) kostet rund 47 zusätzliche Halbzüge in verlorenen Partien je verhinderter Fehlaufgabe. W(11) verhindert netto 28 mehr und kostet dafür
+47 434 Halbzüge mehr, also rund 1 700 je zusätzlich verhinderter Fehlaufgabe. Ob sich das lohnt, ist eine Wertung und keine Messung.
+
+### Je Farbe des heute Aufgebenden
+
+| | Fälle | heute falsch | B(0) falsch | W(11) falsch | nur B(0) falsch | nur W(11) falsch | p |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Schwarz gibt auf | 786 | 61 | 48 | 36 | 17 | 5 | 0,0169 |
+| Weiß gibt auf | 1 351 | 190 | 143 | 127 | 38 | 22 | 0,0519 |
+
+| | verhindert beide | nur B(0) | nur W(11) | keine |
+|---|---:|---:|---:|---:|
+| Schwarz gibt auf | 8 | 5 | 17 | 31 |
+| Weiß gibt auf | 25 | 22 | 38 | 105 |
+
+| | berechtigte | Aufwand B(0) | Aufwand W(11) | mehr als 60 Halbzüge B(0) | mehr als 60 Halbzüge W(11) |
+|---|---:|---:|---:|---:|---:|
+| Schwarz gibt auf | 725 | 1,48 | 28,76 | 7 | 99 |
+| Weiß gibt auf | 1 161 | 1,51 | 25,33 | 9 | 116 |
+
+- **Gleiche Richtung bei beiden Farben.** Dass p bei Schwarz unter und bei Weiß knapp über 0,05 liegt, belegt keinen Unterschied zwischen den Farben; geprüft
+  ist er nicht.
+- **B(0) kostet bei beiden Farben fast gleich viel.** Bei R(25) war der Aufwand stark zu Weiß verschoben (Nachtrag 2, „Je Farbe“).
+
+### Nachgerechnet und nicht nachgerechnet
+
+- Die drei p-Werte habe ich aus den gedruckten Paarzahlen getrennt nachgerechnet, sie stimmen.
+- **Die Paarzahlen selbst sind nicht unabhängig nachgerechnet.** Sie kommen allein aus dem Werkzeug. Ein zweites Skript über die 2 137 Fälle wäre eine weitere
+  Archivrechnung und bräuchte ein eigenes Go.
+- Es gelten Nachtrag 3 §5 und die Grenzen aus §10.
+
+### Folge
+
+Keine für das Spiel. Hazeberry hat am 23.12.2026 eine Vorabfestlegung zu B(0) beauftragt, „noch keine Umsetzung und kein neuer Messlauf“. Sie kommt als eigenes
+Doc.
+
+### Rohdaten
+
+Unverändert vom Ergebnisbranch `ergebnisse/aufgabe-rohflaeche-paare-lauf1` (`84ae595e`), unter
+[`docs/daten/aufgabe-rohflaeche-paare/lauf1/`](daten/aufgabe-rohflaeche-paare/lauf1/):
+
+| Datei | SHA-256 |
+|---|---|
+| `bericht.md` | `d9c1cef4cb99d8897d656dd82135ee84a503f8e95b2d5dcebe313df078aa1b3d` |
+| `ergebnis.json` | `14f4cb71d71082f7f11b17fe6bba46b43ef855caeb2ee3d162f69babf7601a5d` |
+| `zeiten.txt` | `298a8e1e3ce58916163a31b4b0492c57fe9f081d71257733d2b44947aa0e2567` |

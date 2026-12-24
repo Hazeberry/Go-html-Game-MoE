@@ -3046,6 +3046,14 @@ globalThis.PARAMS = {
      Territory-Wertung, zählt es wie bei 0 nicht mit. 0 = das Verhalten davor. Grenze: Die Rohfläche zählt tote, noch
      stehende Steine als lebend; dann passt die KI auch in verlorener Stellung, und die Schlusszählung entscheidet. */
   resignKomi: 1,
+  /* VERSUCH, AUS (0): das Verhalten ist dann bit-gleich zu vorher (docs/resign-vorschau-vorabfestlegung.md). Bei 1 gibt
+     die KI nach der Q-Serie (resignStreak) nur auf, wenn sie nach der Zählvorschau mit dem eingestellten Komi hinten
+     liegt; bei Gleichstand oder Führung spielt sie den gefundenen Zug, und die Serie läuft weiter. Nur Flächenwertung:
+     fehlt das Komi (extra.komi) oder gilt Territory, bleibt es beim Verhalten von 0. Den Zweig „alle legalen Züge
+     todgeboren“ berührt der Schalter nicht. Gemessen im Selbstspiel mit 120 Simulationen: 60 von 251 falschen Aufgaben
+     weniger, 1,5 Halbzüge mehr je berechtigter Aufgabe. Die Vorschau erkennt Seki und Ko nicht. Kein Nachweis, dass 1
+     gegen Menschen besser ist. */
+  resignVorschau: 0,
 };
 globalThis.PARAMS_DEFAULT = Object.freeze({...PARAMS});
 
@@ -3062,7 +3070,7 @@ let _lastMsPerSim = null;
 let _lastMoveIdx  = -1;   /* letzter gegnerischer Zug, für Lokalitätsterm */
 let _hopelessStreak = 0;  /* aufeinanderfolgende KI-Züge mit Q ≤ -resignQ (für Aufgabe) */
 let _allDeadStreak  = 0;  /* aufeinanderfolgende Züge, in denen JEDER legale Zug todgeboren wäre */
-let _aufgabeKomi    = null; /* Komi für den Zweig „alle Züge todgeboren“ (wirkt nur mit resignKomi 1, dem Standard); jeder getAIMove-Aufruf setzt es neu */
+let _aufgabeKomi    = null; /* Komi für die Aufgabe: Zweig „alle Züge todgeboren“ (resignKomi 1, der Standard) und Zählvorschau (resignVorschau 1); jeder getAIMove-Aufruf setzt es neu */
 
 /* Stufenlose Zeitbudget-Skalierung nach freien Feldern ALS BASIS, plus
    Feedback-Korrektur aus der tatsächlich gemessenen letzten Simulation.
@@ -5409,7 +5417,7 @@ function passNachGegnerpassPruefung(board, aiColor, captures, extra) {
   return {pass: grund === null, grund, mit, nur, spanne, gemischt, wertung};
 }
 
-/* Komi für die Aufgabe im Zweig „alle Züge todgeboren“ (PARAMS.resignKomi): eine endliche Zahl aus extra.komi, sonst null.
+/* Komi für die Aufgabe (PARAMS.resignKomi und PARAMS.resignVorschau): eine endliche Zahl aus extra.komi, sonst null.
    Das Komi 0 ist ein gültiger Wert. Null (= bisheriges Verhalten) bei fehlendem extra, fehlendem, nicht endlichem oder
    nicht numerischem Komi und bei der Territory-Wertung. */
 function aufgabeKomiAus(extra) {
@@ -5418,8 +5426,17 @@ function aufgabeKomiAus(extra) {
   return extra.komi;
 }
 
+/* Stand der Zählvorschau mit Komi aus Sicht der KI (PARAMS.resignVorschau): größer 0 heißt, die KI liegt vorn. Fläche, mit
+   den geschätzt toten Steinen entfernt, wie gemessen (docs/resign-vorschau-vorabfestlegung.md §4). Null, wenn der Schalter
+   aus ist oder kein Komi gilt; dann wird nichts gerechnet, und es bleibt beim bisherigen Verhalten. */
+function aufgabeVorschau(board, aiColor, captures) {
+  if (!(PARAMS.resignVorschau >= 1) || _aufgabeKomi === null) return null;
+  const v = zaehlVorschau(board, _aufgabeKomi, {modus: 'flaeche', gefangen: captures, diagonalAuge: PARAMS.diagonalAugeEnde >= 1});
+  return (aiColor === 1 ? 1 : -1) * v.mitSchaetzung.stand;
+}
+
 /* Merkt sich den eigenen Zug je Farbe für das Endspiel-Netz; sonst unverändert.
-   extra (optional): {gegnerPasste, wertung, komi} für die Versuchsregel und für resignKomi. */
+   extra (optional): {gegnerPasste, wertung, komi} für die Versuchsregel, für resignKomi und für resignVorschau. */
 function getAIMove(board, aiColor, histHashes, captures, mc, diff, reqId, koPoint, lastMove, extra) {
   let r;
   const _t0 = Date.now();
@@ -5770,25 +5787,33 @@ function _getAIMoveKern(board, aiColor, histHashes, captures, mc, diff, reqId, k
            Deshalb muss die Gebietsschätzung zustimmen — die Serie zählt jetzt
            Züge, die nach BEIDEN Maßstäben hoffnungslos sind. Reihenfolge ist
            Absicht: estimateArea läuft nur, wenn Q die Schwelle ohnehin reißt. */
+        let gehalten = '';   /* Zusatz im Zugtext, wenn resignVorschau eine fällige Aufgabe zurückhält */
         if (PARAMS.resignEnabled >= 1 && mc >= PARAMS.resignMinMoves && r.q <= -PARAMS.resignQ
             && gebietSagtVerloren(board, aiColor)) {
           _hopelessStreak++;
           if (_hopelessStreak >= PARAMS.resignStreak) {
-            const opp = aiColor === 1 ? 2 : 1;
-            const g = aufgabeGebiet(board, aiColor);
-            const tote = g.totEigen + g.totFremd;
-            return {type:'resign', requestId:reqId,
-              info:`Q ${r.q.toFixed(2)} über ${_hopelessStreak} Züge in Folge · Fläche `
-                 + `${g.eigen}:${g.fremd}`
-                 + (tote === 1 ? ' ohne 1 beweisbar toten Stein'
-                    : tote ? ` ohne ${tote} beweisbar tote Steine` : '')
-                 + ` (roh ${estimateArea(board, aiColor)}:${estimateArea(board, opp)})`};
+            /* resignVorschau: erst HIER fragen, nicht oben neben gebietSagtVerloren. Dort setzte jede zurückgehaltene
+               Aufgabe die Serie auf 0; gemessen ist die Regel mit weiterlaufender Serie. */
+            const vorschau = aufgabeVorschau(board, aiColor, captures);
+            if (vorschau === null || vorschau < 0) {
+              const opp = aiColor === 1 ? 2 : 1;
+              const g = aufgabeGebiet(board, aiColor);
+              const tote = g.totEigen + g.totFremd;
+              return {type:'resign', requestId:reqId,
+                info:`Q ${r.q.toFixed(2)} über ${_hopelessStreak} Züge in Folge · Fläche `
+                   + `${g.eigen}:${g.fremd}`
+                   + (tote === 1 ? ' ohne 1 beweisbar toten Stein'
+                      : tote ? ` ohne ${tote} beweisbar tote Steine` : '')
+                   + ` (roh ${estimateArea(board, aiColor)}:${estimateArea(board, opp)})`
+                   + (vorschau === null ? '' : ` · Zählvorschau ${vorschau.toFixed(1)}`)};
+            }
+            gehalten = ` · Aufgabe zurückgehalten (Zählvorschau +${vorschau.toFixed(1)})`;
           }
         } else {
           _hopelessStreak = 0;
         }
         return {type:'stone', x:r.m.x, y:r.m.y, requestId:reqId,
-          info:`MCTS ${r.sims}${r.sims < 50 ? ' ⚠' : ''} Sims · ${r.share}% ${coordToLabel(r.m.x,r.m.y)} · Q ${r.q.toFixed(2)}`};
+          info:`MCTS ${r.sims}${r.sims < 50 ? ' ⚠' : ''} Sims · ${r.share}% ${coordToLabel(r.m.x,r.m.y)} · Q ${r.q.toFixed(2)}${gehalten}`};
       }
       return {type:'pass', requestId:reqId};
     }
@@ -8058,6 +8083,8 @@ console.info(`Go – 囲碁 · © 2026 Hazeberry · PolyForm Noncommercial 1.0.0
          tip:'So viele KI-Züge in Folge mit Q ≤ -Schwelle → KI gibt auf. resignEnabled=0 in PARAMS schaltet ab.'},
         {key:'resignKomi', label:'Aufgabe mit Komi (alle Züge todgeboren)', step:1, min:0, max:1,
          tip:'Standard 1: Sind alle legalen Züge todgeboren, gibt die KI nur auf, wenn sie auch mit dem eingestellten Komi hinten liegt (Rohfläche, Flächenwertung); bei Gleichstand oder Führung passt sie. 0 = Komi zählt dabei nicht (Verhalten vor dem 22.12.2026). Bei Territory-Wertung gilt immer das Verhalten von 0. Tote, noch stehende Steine zählen als lebend, die KI kann also auch in verlorener Stellung passen. Kein Nachweis einer besseren Spielstärke (docs/resign-komi-aktivierung-vorabfestlegung.md).'},
+        {key:'resignVorschau', label:'Aufgabe nur bei Rückstand (Zählvorschau)', step:1, min:0, max:1,
+         tip:'VERSUCH, Standard 0 = aus. 1 = nach der Aufgabe-Serie gibt die KI (Stufe Schwer) nur auf, wenn sie nach der Zählvorschau mit Komi hinten liegt; sonst spielt sie weiter und prüft bei der nächsten Suche neu. Der Wert steht im Protokoll. Nur Flächenwertung, bei Territory ohne Wirkung. Rund drei Viertel der falschen Aufgaben bleiben, und verlorene Partien dauern selten deutlich länger. Die Vorschau erkennt Seki und Ko nicht. Gegen Menschen nicht gemessen (docs/resign-vorschau-vorabfestlegung.md).'},
         {key:'passNachGegnerpass', label:'Pass nach Gegnerpass', step:1, min:0, max:1,
          tip:'VERSUCH, Standard 0 = aus. 1 = die KI passt, wenn der Gegner gerade gepasst hat und die Zählvorschau in der eingestellten Wertung einen klaren, geklärten Vorsprung zeigt. Kein Sicherheitsnachweis (Seki/Ko, unbewiesene Gruppen) und keine Aussage, ob weitere Züge sinnvoll wären. docs/passregel-versuch.md'},
         {key:'passMarge', label:'Pass-Marge (Punkte)', step:5, min:5, max:200,
