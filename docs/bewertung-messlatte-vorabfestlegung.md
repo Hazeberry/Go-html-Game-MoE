@@ -4,7 +4,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 -->
 # Messlatte für die Stellungsbewertung (Vorabfestlegung)
 
-**Stand: 24.12.2026. Status: festgelegt (§11). Nichts umgesetzt, kein Bewerter ausgewertet.**
+**Stand: 24.12.2026. Status: festgelegt (§11). Das Werkzeug steht (Nachtrag 2). Nichts gerechnet, kein Bewerter ausgewertet.**
 
 Auftrag von Hazeberry am 24.12.2026: die Bewertungsqualität selbst wieder ins Zentrum stellen. Seine Vorgaben: drei getrennte Fragen A, B und C, Auswahl und
 Prüfung nach ganzen Partiepaaren trennen, auch die Intervalle darüber rechnen, nach Spielphase, Gegner und KI-Farbe aufschlüsseln, Einschränkungen
@@ -375,3 +375,65 @@ und Nullpunkte fest, ging auf den Satz aber nicht ein. Aufgefallen ist das erst 
 - Die Auswahl von Dosis, Teilern und Nullpunkten für diese eigenständige Bewertungsuntersuchung ist ausdrücklich zulässig.
 
 **Unverändert** bleiben §1 bis §11 dieses Docs und die Vorabfestlegung der Rohflächen-Messung. Der Nachtrag ist kein Go für einen Schritt aus §9.
+
+## Nachtrag 2: Werkzeug (24.12.2026)
+
+Schritt 1 aus §9, nach Hazeberrys „Go für Schritt 1 der Messlatte“. §1 bis §11 und Nachtrag 1 bleiben unverändert. Gerechnet ist nichts, und dieser Nachtrag
+ist **kein** Go für die Auswahl oder eine Prüfung.
+
+| Datei | Aufgabe |
+|---|---|
+| `auswertung/bewertung-messlatte/material.js` | Quellen, eigene Go-Regeln, Gruppen, Aufteilung, Zuteilungen, alle Zeichenketten der Lose |
+| `…/engine.js` | Werkzeug-Kopie der `index.html` mit fünf Haken, Bewerter, Suche, Rollouts |
+| `…/katago.js` | Anfragen an KataGo und Prüfung jeder Antwort |
+| `…/statistik.js` | AUC, Trefferquoten, Ziehungen, Festlegungen, Urteil |
+| `…/lauf.js`, `…/bericht.js` | Ablauf der Teile, Gültigkeit, Bericht |
+| `.github/workflows/bewertung-messlatte.yml` | Stufen `auswahl`, `pruefung1`, `pruefung2`, nur von Hand und nur von `main` |
+| `tests/bewertung-messlatte.js`, `tests/bewertung-messlatte-gnugo.js` | Tests |
+
+### Was §1 bis §11 offen lassen
+
+**Umfang je Stufe**
+
+- Auswahl 4 Jobs, Prüfung 1 acht, Prüfung 2 zwanzig.
+- GNU Go wertet in der Auswahl 401 Partien nach, in Prüfung 1 sind es 962, zusammen die 1 363 aus §4. Jede der beiden Stufen rechnet dazu 100 Archivurteile
+  ihrer eigenen Partien nach (Nr. 4). Eine gescheiterte Sitzung läuft einmal neu.
+- Die 200 Stellungen für Nr. 5 und die 200 für Nr. 6 lost jede Stufe unter ihren eigenen Stellungen.
+
+**Gültigkeit**
+
+- Der ganze Lauf ist auch ungültig, wenn Datensätze fehlen, doppelt oder fremd sind, wenn Commit, Stand, Werkzeug-Kopie, Festlegung, KataGo oder Netz eines Jobs
+  abweichen oder wenn ein KataGo-Urteil nicht genau zu der Stellung gehört, die der Bericht selbst nachrechnet.
+- Lehnt KataGo eine Stellung ab, gilt sie als „ohne Wert“ (Nr. 7).
+- Nr. 10 verlangt außerdem, dass mindestens 95 % der 128 Kontrollen vorliegen.
+
+**Rechnung**
+
+- Teiler sind auf vier Nachkommastellen gerundet.
+- Sieht KataGo eine Stellung genau bei 0, bildet sie kein Paar.
+- Hat eine Ziehung in einer Untergruppe kein Paar, steht dort kein Intervall, und sie kann nicht zu „gemischt“ führen. Passiert das im Hauptmaß oder am zweiten
+  Maßstab, gibt es für den Teil KEIN URTEIL.
+- In C1 zählen für „gemischt“ auch das Archiv als Ganzes und seine Untergruppen.
+- C1 nennt zusätzlich, wie gut KataGo an den 636 Archivstellungen als reine Stellung zu seinem Urteil aus Stufe A passt. Das ist nur beschreibend.
+
+**Ausgabe**
+
+- Die Auswahl schreibt `festlegung.json`. Beide Prüfungen brechen ab, solange sie nicht unter `docs/daten/bewertung-messlatte/` liegt und ihre Prüfsumme nicht in
+  diesem Doc steht.
+- Prüfung 1 legt die Werte je Stellung ins Repo, Prüfung 2 die Rohdaten, beides nur für gültige Teile. Alle übrigen Rohdaten bleiben 90 Tage als Artefakt
+  am Lauf.
+- Die Tabelle über alle fünf Teile entsteht, sobald beide Prüfungen vorliegen und keine davon als ganzer Lauf ungültig ist. Ein einzelner ungültiger Teil steht
+  dort als KEIN URTEIL.
+
+### Tests
+
+- **Zweite Rechnung:** An künstlichen Daten rechnet der Test die Hauptzahlen aller fünf Teile, ihre Intervalle und die Festlegungen ein zweites Mal mit einfachem,
+  eigenem Code. Beide stimmen überein.
+- **Einzeln verletzt:** An einem gültigen künstlichen Datensatz wird jeweils eine Bedingung verletzt, in 50 Fällen. Jedes Mal gibt es KEIN URTEIL mit dem
+  passenden Grund, nur im betroffenen Teil und ohne Zahlen.
+- **Fehler eingebaut:** 31 Fehler sind einzeln in eine Kopie des Werkzeugs eingebaut worden, darunter alle aus der Liste in §7. Jedes Mal wird mindestens ein Test
+  rot. Zwei blieben im ersten Durchgang unbemerkt: Gefangene vom Stand vor dem Kandidatenzug und eine Ergebniszahl im Text eines ungültigen Teils. Die Tests
+  sind danach ergänzt.
+- **Ein Punkt weicht vom Wortlaut in §9 ab.** Dort steht, die Tests nutzen nur künstliche Stellungen und Partien der Auswahl. Ein Test liest aber das ganze
+  Archiv, weil erst alle Gruppen zusammen ergeben, welche Partien zur Auswahl gehören. Er zählt, spielt nach und prüft Aufteilung und Zuteilung. Ein Bewerter
+  rechnet dort nicht.
