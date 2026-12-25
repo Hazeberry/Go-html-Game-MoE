@@ -12,8 +12,8 @@
      1. Die Auswahl der Suiten (--nur-/--ohne-browser, --nur-/--ohne-gnugo): die drei CI-Auswahlen teilen ALLE
         ohne Rest und ohne Überschneidung; Bedienfehler (gleiche Gruppe nur und ohne, unbekannte Gruppe,
         unbekannter Schalter) ergeben Exit 2.
-     2. Die Liste ALLE: jede Datei darin gibt es, keine doppelt, und jede Datei in tests/ mit laufeTests( steht
-        darin (außer rahmen.js).
+     2. Die Liste ALLE: jede Datei darin gibt es, keine doppelt, und jede Datei in tests/, die laufeTests aufruft oder
+        einen Test anmeldet, steht darin (außer rahmen.js) und ruft laufeTests auf.
      3. Der Workflow nennt keine einzelne Testdatei, ruft je Job den Runner mit dem richtigen Schalter auf,
         installiert GNU Go nur im GNU-Go-Job und setzt dort REQUIRE_GNUGO, im Browser-Job REQUIRE_BROWSER, gibt
         Anzahl und Liste des Übersprungenen als Job-Ausgabe weiter und wertet sie in der Zusammenfassung aus.
@@ -22,6 +22,8 @@
         derselben Datei werden zusammengefasst; der Schlusssatz nennt sie.
      5. braucht(): Programm da → true; fehlt es → false, mit REQUIRE_<NAME>=1 ein Fehler.
      6. Der echte Runner meldet ein übersprungenes Programm am Ende und bricht bei REQUIRE_GNUGO=1 mit Exit 1 ab.
+     7. Exit 0 ohne bestandene Tests gilt nicht als bestanden, weder im Runner noch beim Einzelaufruf: Ergebnis nicht
+        weitergegeben, Abbruch mitten im Test, Warten ohne Ende, kein Test, laufeTests vergessen, Ende vor dem ersten Test.
 
    Aufruf:  node tests/testlauf.js */
 'use strict';
@@ -81,6 +83,9 @@ test('ALLE: jede Datei gibt es, keine doppelt, jede Suite in tests/ steht darin'
   const suiten = fs.readdirSync(TESTS).filter(f => f.endsWith('.js') && f !== 'rahmen.js'
     && fs.readFileSync(path.join(TESTS, f), 'utf8').includes('laufeTests('));
   for (const f of suiten) pruefe(R.ALLE.includes(f), `${f} ruft laufeTests auf, steht aber nicht in ALLE (tests/run.js)`);
+  const mitTest = fs.readdirSync(TESTS).filter(f => f.endsWith('.js') && f !== 'rahmen.js' && /^test\(/m.test(fs.readFileSync(path.join(TESTS, f), 'utf8')));
+  pruefe(mitTest.length > 100, `nur ${mitTest.length} Dateien mit Tests gefunden`);
+  for (const f of mitTest) pruefe(suiten.includes(f), `${f} meldet Tests an, ruft laufeTests aber nie auf`);
   for (const f of R.GNUGO_SUITEN) pruefe(R.ALLE.includes(f), `GNU-Go-Suite ${f} steht nicht in ALLE`);
 });
 
@@ -201,6 +206,53 @@ test('fuehreAus: fehlendes Programm → übersprungen mit Grund; mit REQUIRE_…
   pruefeGleich(a.uebersprungen[0].grund, 'Programm Z nicht installiert', 'Grund');
   pruefeGleich(b.kaputt.join(), 'x.js', 'mit Pflicht: Datei schlägt fehl');
   pruefeGleich(b.uebersprungen.length, 0, 'und nichts wird übersprungen');
+});
+
+/* ── 7. Exit 0 ohne bestandene Tests ───────────────────────────── */
+
+const GUT = "test('gut', () => { pruefe(true, 'x'); });", SCHLECHT = "test('schlecht', () => { pruefe(false, 'kaputt'); });", ENDE = "laufeTests('x').then(ok => process.exit(ok ? 0 : 1));";
+/* [Datei, Inhalt, Grund im Runner, Exit-Code beim Einzelaufruf]. Grund null: der Runner sieht schon am Exit-Code, dass etwas fehlt. */
+const BLIND = [
+  ['ergebnis-verloren.js', `${SCHLECHT}\nlaufeTests('x');`, null, 1],
+  ['ergebnis-ueberschrieben.js', `${SCHLECHT}\nlaufeTests('x').then(() => process.exit(0));`, null, 1],
+  ['abbruch.js', `test('bricht ab', () => { process.exit(0); });\n${SCHLECHT}\n${ENDE}`, null, 1],
+  ['wartet-ewig.js', `test('wartet', () => new Promise(() => {}));\n${SCHLECHT}\n${ENDE}`, null, 1],
+  ['kein-test.js', ENDE, null, 1],
+  ['kein-test-ohne-exit.js', "laufeTests('x');", null, 1],
+  ['laufetests-vergessen.js', SCHLECHT, null, 1],
+  /* Hier weiß der Rahmen nichts von Tests, nur der Runner kann es merken. */
+  ['ende-vor-dem-test.js', `process.exit(0);\n${SCHLECHT}\n${ENDE}`, 'Exit 0, aber die Tests kamen nicht bis zum Ende', 0],
+  ['ohne-rahmen.js', '', 'Exit 0, aber die Tests kamen nicht bis zum Ende', 0],
+  ['nur-das-kind.js', `if (process.argv[2] !== 'kind') { require('child_process').spawnSync(process.execPath, [__filename, 'kind']); process.exit(0); }\n${GUT}\n${ENDE}`, 'Exit 0, aber die Tests kamen nicht bis zum Ende', 0]
+];
+test('Exit 0 ohne bestandene Tests: im Runner kaputt mit Grund, beim Einzelaufruf Exit 1, soweit der Rahmen es sehen kann', async () => {
+  const dir = path.join(tmpdir(), 'blind'); fs.mkdirSync(dir, {recursive: true});
+  const kopf = `'use strict';\nconst {test, pruefe, laufeTests} = require(${JSON.stringify(RAHMEN)});\n`, lege = (name, rumpf) => fs.writeFileSync(path.join(dir, name), rumpf ? `${kopf}${rumpf}\n` : '');
+  for (const [name, rumpf] of BLIND) lege(name, rumpf);
+  /* Kontrolle: Diese drei sind in Ordnung, die dritte trotz eines Kindes mit Fehlschlag */
+  lege('gut.js', `${GUT}\n${ENDE}`); lege('gut-ohne-exit.js', `${GUT}\nlaufeTests('x');`);
+  lege('gut-mit-kind.js', `if (process.argv[2] === 'kind') { ${SCHLECHT} } else { test('Kind schlägt fehl', () => { pruefe(require('child_process').spawnSync(process.execPath, [__filename, 'kind']).status === 1, 'Kind'); }); }\n${ENDE}`);
+  const namen = [...BLIND.map(b => b[0]), 'gut.js', 'gut-ohne-exit.js', 'gut-mit-kind.js'], basis = {...process.env}; for (const v of ['TEST_FILTER', 'TESTS_ABSCHLUSS', 'TESTS_UEBERSPRUNGEN']) delete basis[v];
+  const erg = await R.fuehreAus(namen, dir, null, basis, {stumm: true});
+  for (const [name, , grund] of BLIND) { pruefe(erg.kaputt.includes(name), `${name} gilt als bestanden`); pruefeGleich(erg.gruende[name] || null, grund, `${name}: Grund im Runner`); }
+  pruefeGleich(erg.kaputt.length, BLIND.length, `nur die blinden Suiten sind kaputt: ${erg.kaputt}`);
+  for (const name of namen) { const b = BLIND.find(x => x[0] === name), r = spawnSync(process.execPath, [path.join(dir, name)], {encoding: 'utf8', env: basis}); pruefeGleich(r.status, b ? b[3] : 0, `${name}: Exit beim Einzelaufruf`); }
+  const text = R.fasseZusammen(namen.length, erg); pruefe(text.includes('\n  ✗ ohne-rahmen.js: Exit 0, aber die Tests kamen nicht bis zum Ende'), text);
+});
+
+test('Der Runner verlässt sich nicht auf den Exit-Code: Meldet der Rahmen einen Fehlschlag, zählt die Suite trotz Exit 0 als kaputt', async () => {
+  const dir = path.join(tmpdir(), 'zweite'); fs.mkdirSync(dir, {recursive: true});
+  const melde = (ok, grund) => `require('fs').appendFileSync(process.env.TESTS_ABSCHLUSS, JSON.stringify({pid: process.pid, ok: ${ok}, grund: ${JSON.stringify(grund)}}) + '\\n');\n`;
+  fs.writeFileSync(path.join(dir, 'a.js'), melde(false, '3 Tests fehlgeschlagen')); fs.writeFileSync(path.join(dir, 'b.js'), melde(true, null)); fs.writeFileSync(path.join(dir, 'c.js'), melde(true, null) + melde(false, 'kein Test'));
+  const erg = await R.fuehreAus(['a.js', 'b.js', 'c.js'], dir, null, process.env, {stumm: true});
+  pruefeGleich(erg.kaputt.join(), 'a.js,c.js', 'kaputt'); pruefeGleich(erg.gruende['a.js'], 'Exit 0, aber 3 Tests fehlgeschlagen', 'Grund'); pruefeGleich(erg.gruende['c.js'], 'Exit 0, aber kein Test', 'ein Fehlschlag unter mehreren Meldungen');
+});
+
+test('TEST_FILTER ohne Treffer ist kein Fehler, eine leere Auswahl im Runner schon', async () => {
+  const dir = path.join(tmpdir(), 'filter'); fs.mkdirSync(dir, {recursive: true}); fs.writeFileSync(path.join(dir, 'f.js'), `'use strict';\nconst {test, pruefe, laufeTests} = require(${JSON.stringify(RAHMEN)});\n${SCHLECHT}\n${ENDE}\n`);
+  const erg = async f => (await R.fuehreAus(['f.js'], dir, null, {...process.env, TEST_FILTER: f}, {stumm: true})).kaputt.join();
+  pruefeGleich(await erg('gibt es nicht'), '', 'kein Treffer'); pruefeGleich(await erg('schlecht'), 'f.js', 'Treffer schlägt fehl');
+  let fehler = null; try { R.waehle(['--nur-browser'], ['regeln.js']); } catch (e) { fehler = e; } pruefe(fehler instanceof R.Bedienfehler, 'leere Auswahl ist ein Bedienfehler');
 });
 
 laufeTests('Test-Runner und CI-Workflow').then(ok => process.exit(ok ? 0 : 1));

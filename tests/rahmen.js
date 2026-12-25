@@ -142,7 +142,34 @@ function meldeUebersprungen(name, grund) {
 }
 const istSkip = r => r === 'skip' || (r !== null && typeof r === 'object' && typeof r.skip === 'string');
 
+/* Eine Suite gilt nur als bestanden, wenn laufeTests bis zum Ende kam, mindestens ein Test lief und keiner fehlschlug.
+   Zwei Suiten gaben das Ergebnis von laufeTests nicht weiter: Mit einem Fehlschlag endeten sie trotzdem mit Exit 0. Ebenso
+   grün war eine Suite, die mittendrin process.exit(0) aufrief, auf etwas wartete, das nie kam, oder laufeTests vergaß.
+   Deshalb setzt der Rahmen den Exit-Code am Ende selbst, wenn sonst eine 0 herauskäme. Ein Prozess, der rahmen.js nur
+   lädt und keinen Test anmeldet (Werkzeuge, Attrappen), ist nicht gemeint.
+   Läuft die Suite unter tests/run.js, steht TESTS_ABSCHLUSS auf eine Datei. Dort meldet laufeTests den Abschluss mit der
+   Prozessnummer, und der Runner verlangt diese Meldung von jeder Suite. So fällt auch auf, wer endet, bevor er einen Test
+   anmeldet. Die Prozessnummer trennt die Suite von Kindprozessen, die denselben Rahmen benutzen. */
+let _aufgerufen = false, _abschluss = null;
+function maengel() {
+  if (_abschluss) return _abschluss.ok ? null : _abschluss.grund;
+  if (!_faelle.length && !_aufgerufen) return null;
+  return _aufgerufen ? 'vor dem Ende der Tests beendet' : `${_faelle.length} Tests angemeldet, aber laufeTests nie aufgerufen`;
+}
+process.on('exit', code => {
+  const grund = maengel();
+  if (code !== 0 || !grund) return;
+  console.log(`\n  ✗  Exit 0 verhindert: ${grund}`);
+  process.exitCode = 1;
+});
+function schliesseAb(ok, grund) {
+  if (!_abschluss || _abschluss.ok) _abschluss = {ok, grund};   /* ein früherer Fehlschlag bleibt stehen */
+  if (process.env.TESTS_ABSCHLUSS) fs.appendFileSync(process.env.TESTS_ABSCHLUSS, JSON.stringify({pid: process.pid, ok, grund}) + '\n');
+  return ok;
+}
+
 async function laufeTests(titel) {
+  _aufgerufen = true;
   console.log(`\n${titel}`);
   console.log('─'.repeat(titel.length));
   let ok = 0, kaputt = 0, uebersprungen = 0;
@@ -168,7 +195,11 @@ async function laufeTests(titel) {
   }
   console.log(`\n  ${ok} bestanden · ${kaputt} fehlgeschlagen`
     + (uebersprungen ? ` · ${uebersprungen} übersprungen` : ''));
-  return kaputt === 0;
+  if (_faelle.length) return schliesseAb(kaputt === 0, kaputt ? `${kaputt} ${kaputt === 1 ? 'Test' : 'Tests'} fehlgeschlagen` : null);
+  /* Mit TEST_FILTER über alle Suiten passt in den meisten keiner, das ist kein Fehler. */
+  if (process.env.TEST_FILTER) { console.log(`  Kein Test passt zu TEST_FILTER=${process.env.TEST_FILTER}`); return schliesseAb(true, null); }
+  console.log('  ✗  Die Suite enthält keinen Test');
+  return schliesseAb(false, 'kein Test');
 }
 
 /* Festgelegte Engine-Dateien der Messstände (docs/korrektur-gruppe2-vorabfestlegung.md §5). Die Berichtstests
