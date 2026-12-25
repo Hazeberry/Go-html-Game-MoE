@@ -774,13 +774,13 @@ Für die Muster in §5 mit 5a und 5b passt keine Zeile, beide sind offen.
 
 ### Beobachtungen, nachträglich und ohne Urteil
 
-- **Eigene Freiheiten:** In B ordnet der Bewerter ohne sie besser (+3,4), allein liegen sie aber nicht ganz unter 50 %. In C3 ist es umgekehrt: Allein liegen sie ganz darunter (47,5 [45,5; 49,4]), ihr
-  Weglassen bringt aber nichts (−0,2). Die Bedingung aus §5 ist also in keinem der beiden Fälle erfüllt. In B kommt der Gewinn vor allem von Zeitpunkt 200 mit +13,3 [+8,3; +18,3], in C3 sind es dort
-  +4,2 [+0,9; +7,2]. Bei Widersprüchen zählt C3 mehr (§7).
+- **Eigene Freiheiten:** In B ordnet der Bewerter ohne sie besser (+3,4), allein liegen sie aber nicht ganz unter 50 %. In C3 ist es umgekehrt: Allein liegen sie ganz darunter (47,5 [45,5; 49,4]),
+  ein Vorteil durch Weglassen ist aber nicht nachgewiesen (−0,2 [−1,8; +1,5]). Die Bedingung aus §5 ist also in keinem der beiden Fälle erfüllt. Am größten ist der Unterschied bei Zeitpunkt 200, in B
+  mit +13,3 [+8,3; +18,3] und in C3 mit +4,2 [+0,9; +7,2]. Die Zeitpunkte sind nicht eigens gegeneinander geprüft. Bei Widersprüchen zählt C3 mehr (§7).
 - **Gefangene in B:** Beide Intervalle erfüllen die Bedingung für „falsche Richtung“, es fehlt nur an der Fallzahl (93 statt 100). In C3, wo dieser Teil an 549 Entscheidungen einen Unterschied macht,
-  zeigt sich nichts davon.
-- **Das J hängt an der Herkunft.** Gegen GNU Go sind es +18,3 [+11,3; +25,4] in B und +17,7 [+10,1; +24,7] in C3, im Selbstspiel nur +2,5 [−1,6; +6,4] und −2,0 [−6,9; +2,8]. Ein Nutzen für das Spiel
-  allgemein folgt aus Frage 4 also nicht.
+  ist weder das eine noch das andere nachgewiesen (ohne ihn −0,2 [−1,3; +0,9], allein 49,7 [48,1; 51,3]).
+- **Das J unterscheidet sich beschreibend nach Herkunft.** Gegen GNU Go sind es +18,3 [+11,3; +25,4] in B und +17,7 [+10,1; +24,7] in C3, im Selbstspiel nur +2,5 [−1,6; +6,4] und −2,0 [−6,9; +2,8]. Ein eigener
+  Vergleich der Herkunftsgruppen fehlt. Ob das Ergebnis aus Frage 4 für jede Herkunft gilt, ist damit offen.
 - **Späte Stellungen:** Ab Zeitpunkt 240 ist der Anteil „besser“ in 5a 39,5 [25,0; 55,0], bei nur 43 Fällen. In 5b fällt Zeitpunkt 200 mit 37,8 [28,9; 47,0] auf. Bei so vielen Teilgruppen kann beides
   Zufall sein.
 - **Zwei Zahlen, die sich zu widersprechen scheinen:** Mit 8 Rollouts nennt §9 eine Quote von 49,6 %, die Kurve hier 51,8 %. In §9 sind es nur die ersten 8 Rollouts, hier ist es das Mittel über alle
