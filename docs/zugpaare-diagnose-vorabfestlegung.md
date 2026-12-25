@@ -4,7 +4,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 -->
 # Warum ordnet der heutige Bewerter Zugpaare kaum besser als geraten? (Vorabfestlegung, explorativ)
 
-**Stand: 25.12.2026. Status: nach vier Reviews von Hazeberry überarbeitet (§10), Werkzeug und Tests umgesetzt (§11), nichts gerechnet.**
+**Stand: 25.12.2026. Status: nach vier Reviews von Hazeberry überarbeitet (§10), Werkzeug und Tests umgesetzt (§11) und nach dem Code-Review nachgebessert (§12), nichts gerechnet.**
 
 Auftrag von Hazeberry am 24.12.2026: „Explorativ reicht, schreib die Vorabfestlegung zu den Zugpaaren“. Sein Ablauf steht in §8.
 
@@ -629,3 +629,77 @@ Beim Bau fiel außerdem ein Fehler im Bericht auf: Die Kurve in Frage 2 zeigte s
 | Vollständigkeit ausgebaut: fremder Datensatz | `bericht.js` | Vollständigkeit: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
 | Vollständigkeit ausgebaut: doppelter Datensatz | `bericht.js` | Vollständigkeit: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
 | einzelne Absagen nicht genannt | `bericht.js` | Erlaubt sind einzelne Absagen von KataGo und verschobene Stellungen ohne Suche, beide werden genannt |
+
+## 12. Nachtrag 2: Code-Review zu PR #596 (25.12.2026)
+
+Hazeberry hat zwei Lücken in der Absicherung nachgewiesen, beide mit absichtlich eingebauten Fehlern. Einen Fehler in der regulären Berechnung hat das Review nicht gefunden. Beide Lücken sind
+geschlossen, weiter nur mit künstlichen Daten. §1 bis §11 sind unverändert bis auf die Statuszeile oben.
+
+### Befund 1: Frage 5a konnte unbemerkt verfälscht werden
+
+Zu C1 sind die Startgewichte aus Prüfung 2 nicht gespeichert, und §6 Nr. 7 verglich sie deshalb nur in B. Mit lauter Nullen als Startgewichten in C1 zählte die Auswertung 22 statt 59 Abweichungen
+und blieb „gültig“. Nachgestellt und bestätigt. Auch ein negatives Startgewicht und ein doppeltes Wurzelkind gingen durch.
+
+**§6 Nr. 7 verlangt jetzt zusätzlich**, in B und in C1:
+
+1. Jedes Wurzelkind steht genau einmal in der Liste.
+2. Kein Startgewicht ist negativ.
+3. Die Startgewichte ergeben zusammen 1, auf 0,000000001 genau.
+4. Gespielt ist das Wurzelkind mit den meisten Besuchen, bei Gleichstand das erste in der Liste. So wählt die Engine.
+5. Die erste Simulation ging an das größte Startgewicht.
+
+Die ersten vier hat Hazeberry vorgeschlagen. **Die fünfte ist ergänzt**, weil zwei vertauschte Startgewichte alle vier bestehen und trotzdem einen falschen Favoriten ergeben. Vor der ersten
+Simulation haben alle Wurzelkinder denselben Wert, also entscheidet allein das Startgewicht. An den unverschobenen Stellungen ist die Folge der Simulationen schon gegen Prüfung 2 geprüft, dort
+hängt der Favorit damit an gespeicherten Daten.
+
+**Eine zu strenge Regel machte einen richtigen Lauf ungültig.** Deshalb sind alle fünf in der Engine nachgelesen und an 1 689 echten Suchen auf künstlichen Stellungen geprüft, ohne Verletzung. An
+786 davon ist gezählt, wo der Favorit steht: 648-mal nicht am Anfang der Liste, dort zeigt sich Bedingung 5 wirklich. Die Summe wich in den übrigen 903 höchstens um 4,4 · 10⁻¹⁶ von 1 ab.
+
+### Befund 2: Die zusätzlichen 448 Rollouts waren kaum geprüft
+
+Der Test mit echter Engine verglich nur die ersten 64 der 512 Werte. Wurden sie achtmal wiederholt, blieb alles grün, und Frage 2b hätte einen ausbleibenden Nutzen gemeldet, den es nicht gibt. Jetzt
+rechnet der Test an zwei Kandidaten jeden der 512 Werte an seiner eigenen Endstellung nach und verlangt acht verschiedene Blöcke.
+
+### Beim Nacharbeiten selbst gefunden
+
+Befund 2 warf die Frage auf, was sonst noch ungeprüft vom Lauf in die Auswertung wandert. Dazu wurde jedes weitergereichte Feld einzeln verfälscht. **Acht weitere Verfälschungen blieben grün:** der
+Rang, Gruppe, Quelle und Zeitpunkt der Entscheidungen, dazu Gruppe, Quelle, Zeitpunkt und Farbe in 5a. An Zeitpunkt und Quelle hängen die Klassen in Frage 4 und die Vetos in 5a, an der Gruppe
+jedes Intervall. Das Werkzeug war überall richtig, es hätte nur niemand gemerkt, wenn nicht. Ein neuer Test baut alle Eingaben der Auswertung ein zweites Mal auf und vergleicht sie Feld für Feld.
+
+- Der Berichtstest zu „verschiedene Richtungen“ erkannte nur Namen ohne Leerzeichen und hätte „zusätzliches C1“ übersehen. Er prüft jetzt jede Auswertung einzeln.
+- Die künstlichen Wurzellisten passten nicht zu den künstlichen Simulationen. Sie erfüllen jetzt alle fünf Bedingungen.
+- Ein ungenutztes Feld mit dem Feldindex des Kandidaten ist aus der Eingabe entfernt.
+
+### Was weiterhin offen bleibt
+
+- **Im Lauf selbst prüft nichts die 448 zusätzlichen Rollouts an ihren Endstellungen.** Die Rohdaten enthalten nur die Werte. Die Sicherung ist der Test, nicht der Lauf.
+- **An den verschobenen Stellungen gibt es nichts Gespeichertes.** Dort sind Zug und Q gegen die unveränderte Engine geprüft und die Wurzelliste nur in sich.
+
+### Gegenproben
+
+21 weitere Fehler, zusammen mit §11 sind es 108. **Ergebnis: alle 108 gefunden**, ohne eingebauten Fehler sind dieselben Tests grün. Bei zwei Zeilen aus §11 („Regel 7 ausgebaut: Zug“ und „Regel 10
+ausgebaut: Startgewicht“) greift jetzt zusätzlich die neue Bedingung, dort ist die erwartete Meldung angepasst.
+
+| Eingebauter Fehler | Datei | Test, der rot wird |
+|---|---|---|
+| Review: erste 64 Rollouts achtmal wiederholt | `lauf.js` | Eine Entscheidung mit echter Engine: Rollouts des richtigen Kandidaten, aus Sicht der ziehenden Seite, Kennung aller vier Bewerter |
+| Review: erste 64 Rollouts achtmal wiederholt, im Bericht | `bericht.js` | Eingaben der Auswertung: jedes Feld gleich einem zweiten Aufbau aus Material und Rohdaten |
+| Review: alle Startgewichte null | `lauf.js` | Echte Suchen: Die Wurzelliste stimmt in sich, jedes Feld kommt unverändert an |
+| Review: Prüfung der Wurzelliste ausgebaut | `bericht.js` | Regel 7: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Sicht der ziehenden Seite vertauscht: Rollouts ab dem 65. | `lauf.js` | Eine Entscheidung mit echter Engine: Rollouts des richtigen Kandidaten, aus Sicht der ziehenden Seite, Kennung aller vier Bewerter |
+| Startgewichte an das falsche Wurzelkind geschrieben | `lauf.js` | Echte Suchen: Die Wurzelliste stimmt in sich, jedes Feld kommt unverändert an |
+| Regel 7 ausgebaut: doppeltes Wurzelkind | `bericht.js` | Regel 7: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Regel 7 ausgebaut: negatives Startgewicht | `bericht.js` | Regel 7: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Regel 7 ausgebaut: Summe der Startgewichte | `bericht.js` | Regel 7: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Regel 7 ausgebaut: gespielter Zug nach Besuchen | `bericht.js` | Regel 7: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Regel 7 aufgeweicht: bei Gleichstand gilt jedes Kind | `bericht.js` | Regel 7: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Regel 7 zu streng: bei Gleichstand das letzte Kind verlangt | `bericht.js` | Erlaubt sind einzelne Absagen von KataGo und verschobene Stellungen ohne Suche, beide werden genannt |
+| Regel 7 ausgebaut: erste Simulation am Favoriten | `bericht.js` | Regel 7: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Rang im Los statt in der Wurzelliste | `bericht.js` | Eingaben der Auswertung: jedes Feld gleich einem zweiten Aufbau aus Material und Rohdaten |
+| falsche Gruppe an den Entscheidungen | `bericht.js` | Eingaben der Auswertung: jedes Feld gleich einem zweiten Aufbau aus Material und Rohdaten |
+| falsche Quelle an den Entscheidungen | `bericht.js` | Eingaben der Auswertung: jedes Feld gleich einem zweiten Aufbau aus Material und Rohdaten |
+| falscher Zeitpunkt an den Entscheidungen | `bericht.js` | Eingaben der Auswertung: jedes Feld gleich einem zweiten Aufbau aus Material und Rohdaten |
+| falsche Gruppe in 5a | `bericht.js` | Eingaben der Auswertung: jedes Feld gleich einem zweiten Aufbau aus Material und Rohdaten |
+| falsche Quelle in 5a | `bericht.js` | Eingaben der Auswertung: jedes Feld gleich einem zweiten Aufbau aus Material und Rohdaten |
+| falscher Zeitpunkt in 5a | `bericht.js` | Eingaben der Auswertung: jedes Feld gleich einem zweiten Aufbau aus Material und Rohdaten |
+| falsche Farbe in 5a | `bericht.js` | Eingaben der Auswertung: jedes Feld gleich einem zweiten Aufbau aus Material und Rohdaten |

@@ -22,13 +22,14 @@ const T = {
   bereiche: 'Frage 2: 2a ist der Bereich', mindestwirkung: 'Mindestwirkung: jede Zeile', umgedreht: 'Frage 3: ein absichtlich', teile: 'Frage 3: allein und ohne ihn', betrag: 'Frage 4: wer dem Startgewicht nur nach Betrag', rang: 'Frage 4: wer dem Startgewicht nur nach Rang', wissen: 'Frage 4: eigenes Wissen',
   felder: 'Frage 4: 80 Klassen', jot: 'Frage 4: J je Ziehung', besetzt: 'Frage 4: 72 besetzte Klassen', groesster: 'Frage 4: der größte Nachahmer', suche: 'Frage 5: folgt die Suche', umgedrehtePaare: 'Frage 5b: umgedreht heißt', grenze: 'Frage 5a: 99 entscheidbare', veto: 'Frage 5a: jeder der acht Teile', nichtPruefbar: 'Frage 5a: ein Teil mit 20 Fällen',
   unterschied: 'Frage 5a: der Unterschied zweier Teile', gleicheZiehungen: 'Frage 5a: B und C1 benutzen dieselben', auswertungen: 'Frage 5a: drei Auswertungen', katago: 'Ein Bewerter gleich KataGo', gueltig: 'Künstlicher Lauf ist gültig', text: 'Berichtstext:', erlaubt: 'Erlaubt sind einzelne Absagen', dateien: 'Dateien: ein gültiger Lauf',
-  ...Object.fromEntries(Array.from({length: 10}, (_, i) => [`regel${i + 1}`, `Regel ${i + 1}: einzeln verletzt`])), pruefsumme: 'Regel 1: falsche Prüfsumme', vollstaendig: 'Vollständigkeit: einzeln verletzt'
+  ...Object.fromEntries(Array.from({length: 10}, (_, i) => [`regel${i + 1}`, `Regel ${i + 1}: einzeln verletzt`])), pruefsumme: 'Regel 1: falsche Prüfsumme', vollstaendig: 'Vollständigkeit: einzeln verletzt',
+  suchen: 'Echte Suchen: Die Wurzelliste', eingaben: 'Eingaben der Auswertung: jedes Feld'
 };
 /* [Fehler, Datei, [[alt, neu], …], Test, Muster der Meldung]. Jedes alt muss genau einmal vorkommen. */
 const FEHLER = [
   /* ── Liste aus §6, in ihrer Reihenfolge ── */
   ['Sicht der ziehenden Seite vertauscht: neue Urteile in 5a', 'bericht.js', [['(v => v === null ? null : vz(s.amZug) * v)', '(v => v)']], T.gueltig, /5a (B|zusätzliches C1)/],
-  ['Sicht der ziehenden Seite vertauscht: KataGo in B', 'bericht.js', [['return {feld: k.feld, kg: seite * v,', 'return {feld: k.feld, kg: v,']], T.gueltig, /gültig: erwartet \[true,\[\]\].*Regel 3/],
+  ['Sicht der ziehenden Seite vertauscht: KataGo in B', 'bericht.js', [['return {kg: seite * v,', 'return {kg: v,']], T.gueltig, /gültig: erwartet \[true,\[\]\].*Regel 3/],
   ['Sicht der ziehenden Seite vertauscht: Bewerter nach dem Zug', 'bericht.js', [['const b = zerlege(nach.brett, nach.gefangen, s.amZug, wo);', 'const b = zerlege(nach.brett, nach.gefangen, 3 - s.amZug, wo);']], T.gueltig, /gültig: erwartet \[true,\[\]\].*Regel 3/],
   ['Sicht der ziehenden Seite vertauscht: Ausgangsstellungen in 1b', 'bericht.js', [['heute: zerlege(st.brett, st.gefangen, 1, wo).heute};', 'heute: zerlege(st.brett, st.gefangen, s.amZug, wo).heute};']], T.gueltig, /1b /],
   ['Sicht der ziehenden Seite vertauscht: Teile der Rollout-Enden', 'lauf.js', [['Z.zerlege(E, x.ende, x.endeCap, st.amZug).teile', 'Z.zerlege(E, x.ende, x.endeCap, 3 - st.amZug).teile']], T.engine, /Steine aus Sicht der ziehenden Seite/],
@@ -103,7 +104,7 @@ const FEHLER = [
   ['Regel 5 ausgebaut: Bretter', 'bericht.js', [['else if (!Z.summeStimmt(z)) alle.push(', 'else if (false) alle.push(']], T.regel5, /Teil an einem Brett: trotzdem gültig/],
   ['Regel 6 ausgebaut: im Bericht', 'bericht.js', [['if (p.farbtausch.has(s.id) && ', 'if (false && ']], T.regel6, /ein falsches Brett: trotzdem gültig/],
   ['Regel 6 ausgebaut: im Lauf, Freiheiten ohne Rollentausch', 'engine.js', [['a[2] === -b[3] && a[3] === -b[2]', 'a[2] === -b[2] && a[3] === -b[3]']], T.zerlegung, /Regel 6: Farbtausch ergibt nicht das Erwartete/],
-  ['Regel 7 ausgebaut: Zug', 'bericht.js', [['if (z.zug !== soll.zug || z.q !== soll.q)', 'if (z.q !== soll.q)']], T.regel7, /Regel 7: Zug in B: Regel 8/],
+  ['Regel 7 ausgebaut: Zug', 'bericht.js', [['if (z.zug !== soll.zug || z.q !== soll.q)', 'if (z.q !== soll.q)']], T.regel7, /Regel 7: Zug in B: Regel 7: B \S+: gespielt ist nicht/],
   ['Regel 7 ausgebaut: Q', 'bericht.js', [['if (z.zug !== soll.zug || z.q !== soll.q)', 'if (z.zug !== soll.zug)']], T.regel7, /Q in B: trotzdem gültig/],
   ['Regel 7 ausgebaut: Folge der Simulationen', 'bericht.js', [['if (alt && !gleich(z.wurzelkind, alt.wurzelkind))', 'if (false)']], T.regel7, /Simulationen in B: trotzdem gültig/],
   ['Regel 7 ausgebaut: Startgewichte', 'bericht.js', [["if (alt && z.art === 'B' && !gleich(z.kinder, alt.kinder))", 'if (false)']], T.regel7, /Startgewicht in B: trotzdem gültig/],
@@ -114,10 +115,35 @@ const FEHLER = [
   ['Regel 8 ausgebaut: 5 % Absagen', 'bericht.js', [['if (abgelehnt.length > konfig.ohneUrteil * abweichungen)', 'if (false)']], T.regel8, /zu viele Absagen: trotzdem gültig/],
   ['Regel 9 ausgebaut', 'bericht.js', [['|| !(betrag <= konfig.wiederholungPunkte)', '']], T.regel9, /zu weit weg: trotzdem gültig/],
   ['Regel 10 ausgebaut: Bewerter', 'bericht.js', [['if (!Number.isFinite(z.heute) || !alleEndlich(z.teile)) alle.push(', 'if (false) alle.push(']], T.regel10, /Regel 10: Bewerter: /],
-  ['Regel 10 ausgebaut: Startgewicht', 'bericht.js', [['Number.isInteger(k[0]) && Number.isFinite(k[1])', 'Number.isInteger(k[0])']], T.regel10, /Startgewicht: trotzdem gültig/],
+  ['Regel 10 ausgebaut: Startgewicht', 'bericht.js', [['Number.isInteger(k[0]) && Number.isFinite(k[1])', 'Number.isInteger(k[0])']], T.regel10, /Startgewicht: Regel 7: /],
   ['Vollständigkeit ausgebaut: fremder Datensatz', 'bericht.js', [['if (!namen.has(k)) alle.push(', 'if (!namen.has(k)) void (']], T.vollstaendig, /fremder Datensatz: trotzdem gültig/],
   ['Vollständigkeit ausgebaut: doppelter Datensatz', 'bericht.js', [['else if (da.has(k)) alle.push(', 'else if (da.has(k)) void (']], T.vollstaendig, /Datensatz doppelt: trotzdem gültig/],
-  ['einzelne Absagen nicht genannt', 'bericht.js', [['else abgelehnt.push(s.id); }', '}']], T.erlaubt, /eine Absage: erwartet/]
+  ['einzelne Absagen nicht genannt', 'bericht.js', [['else abgelehnt.push(s.id); }', '}']], T.erlaubt, /eine Absage: erwartet/],
+
+  /* ── Aus dem Review zu PR #596 (Nachtrag 2): die ersten vier blieben vorher unbemerkt ── */
+  ['Review: erste 64 Rollouts achtmal wiederholt', 'lauf.js', [['heute: roll.map(x => x.wert)', 'heute: roll.map((_, j) => roll[j % 64].wert)']], T.engine, /Wert jedes der 512 Rollouts/],
+  ['Review: erste 64 Rollouts achtmal wiederholt, im Bericht', 'bericht.js', [['roll: k.heute,', 'roll: k.heute.map((_, j) => k.heute[j % 64]),']], T.eingaben, /entscheidungen\.\S+\.roll\.64: erwartet/],
+  ['Review: alle Startgewichte null', 'lauf.js', [['kinder: r.kinder}', 'kinder: r.kinder.map(k => [k[0], 0])}']], T.suchen, /Startgewichte: erwartet/],
+  ['Review: Prüfung der Wurzelliste ausgebaut', 'bericht.js', [['if (f) alle.push(`Regel 7: ${wo}: ${f}`)', 'if (false) alle.push(`Regel 7: ${wo}: ${f}`)']], T.regel7, /alle Startgewichte in C1 null: trotzdem gültig/],
+  ['Sicht der ziehenden Seite vertauscht: Rollouts ab dem 65.', 'lauf.js', [['heute: roll.map(x => x.wert)', 'heute: roll.map((x, j) => j < 64 ? x.wert : -x.wert)']], T.engine, /Wert jedes der 512 Rollouts/],
+  ['Startgewichte an das falsche Wurzelkind geschrieben', 'lauf.js', [['kinder: r.kinder}', 'kinder: r.kinder.map((k, i) => [k[0], r.kinder[r.kinder.length - 1 - i][1]])}']], T.suchen, /Startgewichte: erwartet/],
+  ['Regel 7 ausgebaut: doppeltes Wurzelkind', 'bericht.js', [['if (gewicht.size !== z.kinder.length)', 'if (false)']], T.regel7, /Wurzelkind doppelt bei Summe 1: /],
+  ['Regel 7 ausgebaut: negatives Startgewicht', 'bericht.js', [['if (z.kinder.some(k => k[1] < 0))', 'if (false)']], T.regel7, /negatives Startgewicht bei Summe 1: trotzdem gültig/],
+  ['Regel 7 ausgebaut: Summe der Startgewichte', 'bericht.js', [['- 1) <= SUMME_TOLERANZ))', '- 1) <= 1e-6))']], T.regel7, /Startgewichte knapp neben 1: trotzdem gültig/],
+  ['Regel 7 ausgebaut: gespielter Zug nach Besuchen', 'bericht.js', [['if (z.kinder.find(k => besuche.get(k[0]) === meiste)[0] !== z.zug)', 'if (false)']], T.regel7, /gespielter Zug ohne Besuch: trotzdem gültig/],
+  ['Regel 7 aufgeweicht: bei Gleichstand gilt jedes Kind', 'bericht.js', [['if (z.kinder.find(k => besuche.get(k[0]) === meiste)[0] !== z.zug)', 'if (besuche.get(z.zug) !== meiste)']], T.regel7, /bei Gleichstand das spätere Kind gespielt: trotzdem gültig/],
+  ['Regel 7 zu streng: bei Gleichstand das letzte Kind verlangt', 'bericht.js', [['if (z.kinder.find(k => besuche.get(k[0]) === meiste)[0] !== z.zug)', 'if ([...z.kinder].reverse().find(k => besuche.get(k[0]) === meiste)[0] !== z.zug)']], T.erlaubt, /bei Gleichstand der Besuche das erste Kind ist richtig/],
+  ['Regel 7 ausgebaut: erste Simulation am Favoriten', 'bericht.js', [['if (!(gewicht.get(z.wurzelkind[0]) >= ', 'if (false && !(gewicht.get(z.wurzelkind[0]) >= ']], T.regel7, /Startgewichte vertauscht, anderer Favorit: trotzdem gültig/],
+
+  /* ── Beim Nacharbeiten gefunden: Felder zwischen Rohdaten und Auswertung, die vorher kein Test verglich ── */
+  ['Rang im Los statt in der Wurzelliste', 'bericht.js', [['rang: rang.get(k.feld)', 'rang: i + 1']], T.eingaben, /\.rang: erwartet/],
+  ['falsche Gruppe an den Entscheidungen', 'bericht.js', [['entscheidungen.push({id: s.id, gruppe: s.gruppe,', 'entscheidungen.push({id: s.id, gruppe: p.gruppen[0],']], T.eingaben, /entscheidungen\.\S+\.gruppe: erwartet/],
+  ['falsche Quelle an den Entscheidungen', 'bericht.js', [['entscheidungen.push({id: s.id, gruppe: s.gruppe, quelle: s.quelle,', "entscheidungen.push({id: s.id, gruppe: s.gruppe, quelle: s.quelle === 'f' ? 'g' : s.quelle,"]], T.eingaben, /entscheidungen\.\S+\.quelle: erwartet/],
+  ['falscher Zeitpunkt an den Entscheidungen', 'bericht.js', [['entscheidungen.push({id: s.id, gruppe: s.gruppe, quelle: s.quelle, t: s.t,', 'entscheidungen.push({id: s.id, gruppe: s.gruppe, quelle: s.quelle, t: s.t === 160 ? 200 : s.t,']], T.eingaben, /entscheidungen\.\S+\.t: erwartet/],
+  ['falsche Gruppe in 5a', 'bericht.js', [['vergleiche.push({id: s.id, gruppe: s.gruppe,', 'vergleiche.push({id: s.id, gruppe: p.gruppen[0],']], T.eingaben, /vergleiche\.\S+\.gruppe: erwartet/],
+  ['falsche Quelle in 5a', 'bericht.js', [['quelle: s.quelle, t: s.t, amZug: s.amZug, menge,', "quelle: 's', t: s.t, amZug: s.amZug, menge,"]], T.eingaben, /vergleiche\.\S+\.quelle: erwartet/],
+  ['falscher Zeitpunkt in 5a', 'bericht.js', [['quelle: s.quelle, t: s.t, amZug: s.amZug, menge,', 'quelle: s.quelle, t: 120, amZug: s.amZug, menge,']], T.eingaben, /vergleiche\.\S+\.t: erwartet/],
+  ['falsche Farbe in 5a', 'bericht.js', [['quelle: s.quelle, t: s.t, amZug: s.amZug, menge,', 'quelle: s.quelle, t: s.t, amZug: 3 - s.amZug, menge,']], T.eingaben, /vergleiche\.\S+\.amZug: erwartet/]
 ];
 if (process.argv.includes('--liste')) {
   const name = t => { const z = fs.readFileSync(SUITE, 'utf8').split('\n').find(x => x.startsWith(`test('${t}`)); return z ? /^test\('((?:[^'\\]|\\.)*)'/.exec(z)[1] : `${t}, KEIN URTEIL mit Grund und ohne Ergebniszahl`; };

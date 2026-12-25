@@ -104,12 +104,17 @@ const FESTLEGUNG = {dosis: 0, teiler: {heute: 200, zaehl: 1, gebiet: 1, misch: 2
 function rohsatz(m, {saat = 21} = {}) {
   const X = require('../auswertung/bewertung-messlatte/engine.js'), L = require('../auswertung/bewertung-messlatte/lauf.js'), B = require('../auswertung/bewertung-messlatte/bericht.js'), P = werkzeug('plan');
   const R = zufall(saat), hole = s => M.hole(m, s), antwort = frage => ({frage, antwort: katagoAntwort(frage)}), roh = MA.rohdaten(m, 'pruefung2', {rechner: MESSRECHNER, saat, festlegung: FESTLEGUNG});
-  /* Startgewichte mit Streuung, in jeder vierten Entscheidung teilen sich die beiden größten den ersten Platz */
-  const gewichte = (felder, gleich) => { const g = felder.map((_, i) => Math.exp(-i / 6 + 0.6 * R.normal())), r = [...g.keys()].sort((a, b) => g[b] - g[a]); if (gleich) g[r[1]] = g[r[0]]; const s = g.reduce((a, b) => a + b, 0); return felder.map((f, i) => [f, g[i] / s]); };
+  /* Wurzelliste, wie die Suche sie hinterlässt: Gespielt ist das erste Kind mit den meisten Besuchen, die erste Simulation ging an das erste mit dem größten
+     Startgewicht, die Summe ist 1. gleich: Ein späteres Kind teilt sich den ersten Platz. */
+  const wurzelliste = (felder, zug, wurzelkind, gleich) => {
+    const l = [...felder], n = f => wurzelkind.filter(x => x === f).length, i = l.findIndex(f => n(f) === n(zug)), j = l.indexOf(zug); [l[i], l[j]] = [l[j], l[i]];
+    const g = l.map((_, k) => Math.exp(-k / 6 + 0.6 * R.normal())), a = l.indexOf(wurzelkind[0]), b = g.indexOf(Math.max(...g)); [g[a], g[b]] = [g[b], g[a]]; if (gleich && a < l.length - 1) g[a + 1 + R.ganz(l.length - 1 - a)] = g[a];
+    const s = g.reduce((x, y) => x + y, 0); return l.map((f, k) => [f, g[k] / s]);
+  };
   const alt = roh.zeilen, B0 = alt.filter(z => z.art === 'B');
   /* Die Messlatte sah sich die Wurzelliste nicht an, ihre künstlichen Simulationen passen deshalb nicht dazu: Felder eins zu eins auf die Liste umschreiben */
   for (const z of B0) { const l = [...new Set(z.wurzelkind)], auf = f => z.kinder[l.indexOf(f)][0]; z.zug = auf(z.zug); z.wurzelkind = z.wurzelkind.map(auf); }
-  B0.forEach((z, i) => { z.kinder = gewichte(z.kinder.map(k => k[0]), i % 4 === 0); const p = new Map(z.kinder); for (const k of z.kandidaten) k.startgewicht = p.get(k.feld); });
+  B0.forEach((z, i) => { z.kinder = wurzelliste(z.kinder.map(k => k[0]), z.zug, z.wurzelkind, i % 4 === 0); const p = new Map(z.kinder); for (const k of z.kandidaten) k.startgewicht = p.get(k.feld); });
   /* Eine Ausgangsstellung ohne Suche. Aus ihrer Gruppe stammt sonst nichts, sie darf deshalb nicht gezogen werden. */
   const zahl = new Map(); for (const s of [...m.entscheidungen, ...m.lagen]) zahl.set(s.gruppe, (zahl.get(s.gruppe) || 0) + 1);
   const allein = m.lagen.find(s => s.quelle === 's' && zahl.get(s.gruppe) === 1), k = alt.findIndex(z => z.art === 'C1' && z.id === allein.id);
@@ -137,7 +142,7 @@ function rohsatz(m, {saat = 21} = {}) {
     while (felder.length < 16) { const i = R.ganz(M.N); if (!felder.includes(i) && new M.Spiel(st.brett, st.gefangen).setze(i, s.amZug) === null) felder.push(i); }
     let {zug, q, wurzelkind} = a0 || {};
     if (!a0) { wurzelkind = Array.from({length: X.SIMULATIONEN}, () => felder[R.ganz(16)]); const n = felder.map(f => wurzelkind.filter(x => x === f).length); zug = felder[n.indexOf(Math.max(...n))]; q = 2 * R.z() - 1; original.push({art: 'original', id: s.id, zug, q}); }
-    neu.push(fragen({art: 'C1', id: s.id, stellung: M.stellungsHash(st.brett, st.gefangen, s.amZug), zug, q, wurzelkind, kinder: gewichte(felder, R.z() < 0.2)}, s, st));
+    neu.push(fragen({art: 'C1', id: s.id, stellung: M.stellungsHash(st.brett, st.gefangen, s.amZug), zug, q, wurzelkind, kinder: wurzelliste(felder, zug, wurzelkind, R.z() < 0.2)}, s, st));
   }
   const metas = Array.from({length: LAUF.teile}, (_, teil) => ({teil, commit: COMMIT, stand: M.STAND, index: M.SHA_INDEX, werkzeug: WERKZEUG, katago: M.KATAGO_SHA, netz: M.NETZ_SHA, umgebung: {cpu: 'Attrappe'}}));
   return structuredClone({pruefung2: {zeilen: alt, ergebnis: a}, lauf: {zeilen: neu, original, metas}, mitPaar: a.teile.B.umfang.mitPaar, ohneSuche: allein});

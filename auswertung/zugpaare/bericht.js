@@ -9,7 +9,7 @@ const fs = require('fs'), path = require('path'), zlib = require('zlib');
 const M = require('../bewertung-messlatte/material.js'), X = require('../bewertung-messlatte/engine.js'), K = require('../bewertung-messlatte/katago.js'), S = require('../bewertung-messlatte/statistik.js'), L = require('../bewertung-messlatte/lauf.js');
 const P = require('./plan.js'), Z = require('./engine.js'), F = require('./fragen.js'), T = require('./statistik.js'), A = require('./lauf.js');
 
-const TOLERANZ = 1e-12, vz = amZug => amZug === 1 ? 1 : -1, gleich = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const TOLERANZ = 1e-12, SUMME_TOLERANZ = 1e-9, vz = amZug => amZug === 1 ? 1 : -1, gleich = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const alleEndlich = l => Array.isArray(l) && l.every(Number.isFinite);
 
 /* ── Rohdaten prüfen (§6) ───────────────────────────────────────────────── */
@@ -33,9 +33,23 @@ function ordne(soll, zeilen, alle, was) {
   if (fehlt.length) alle.push(`Vollständigkeit: ${was}: ${fehlt.length} Datensätze fehlen, zuerst ${fehlt[0]}`);
   return da;
 }
+/* Nr. 7, ergänzt in Nachtrag 2: Die Wurzelliste muss in sich stimmen. Startgewichte sind zu C1 nicht gespeichert, ein falscher Favorit fiele in 5a sonst nicht auf.
+   Alle fünf Bedingungen gelten in der Suche immer: Jedes Feld steht einmal in der Liste, die Startgewichte sind auf Summe 1 gebracht, gespielt wird das erste Kind
+   mit den meisten Besuchen, und die erste Simulation geht an das größte Startgewicht, weil vor ihr alle Kinder denselben Wert haben. */
+function wurzelFehler(z) {
+  const gewicht = new Map(z.kinder), besuche = new Map(z.kinder.map(k => [k[0], 0]));
+  if (gewicht.size !== z.kinder.length) return 'ein Wurzelkind steht doppelt';
+  if (z.kinder.some(k => k[1] < 0)) return 'negatives Startgewicht';
+  if (!(Math.abs(z.kinder.reduce((s, k) => s + k[1], 0) - 1) <= SUMME_TOLERANZ)) return 'die Startgewichte ergeben nicht 1';
+  for (const k of z.wurzelkind) besuche.set(k, besuche.get(k) + 1);
+  const meiste = Math.max(...besuche.values());
+  if (z.kinder.find(k => besuche.get(k[0]) === meiste)[0] !== z.zug) return 'gespielt ist nicht das erste Wurzelkind mit den meisten Besuchen';
+  if (!(gewicht.get(z.wurzelkind[0]) >= Math.max(...gewicht.values()) - TOLERANZ)) return 'die erste Simulation ging nicht an das größte Startgewicht';
+  return null;
+}
 /* Nr. 7: eine wiederholte Suche gegen das Gespeicherte (alt) oder gegen die unveränderte Engine (original) */
 function pruefeSuche(z, s, st, alt, original, alle) {
-  const wo = `${z.art} ${s.id}`, hash = M.stellungsHash(st.brett, st.gefangen, st.amZug);
+  const wo = `${z.art} ${s.id}`, vorher = alle.length, hash = M.stellungsHash(st.brett, st.gefangen, st.amZug);
   if (z.stellung !== hash || (alt && alt.stellung !== hash)) { alle.push(`Vollständigkeit: ${wo} rechnete auf einer anderen Stellung`); return; }
   const soll = alt || original;
   if (z.ohneSuche || soll.ohneSuche) { if (!s.verschoben || z.ohneSuche !== soll.ohneSuche) alle.push(`Regel 7: ${wo}: Suche fehlt`); return; }
@@ -46,6 +60,9 @@ function pruefeSuche(z, s, st, alt, original, alle) {
   if (z.zug !== soll.zug || z.q !== soll.q) alle.push(`Regel 7: ${wo}: Zug oder Q weicht ab`);
   if (alt && !gleich(z.wurzelkind, alt.wurzelkind)) alle.push(`Regel 7: ${wo}: Folge der Simulationen weicht ab`);
   if (alt && z.art === 'B' && !gleich(z.kinder, alt.kinder)) alle.push(`Regel 7: ${wo}: Wurzelkinder oder Startgewichte weichen ab`);
+  if (alle.length > vorher) return;
+  const f = wurzelFehler(z);
+  if (f) alle.push(`Regel 7: ${wo}: ${f}`);
 }
 /* Nr. 4 und 5: Rollouts eines Kandidaten gegen das Gespeicherte, Teile gegen den Wert */
 function pruefeRollouts(k, alt, seite, wo, alle) {
@@ -95,7 +112,7 @@ function auswerten(m, rechner, pruefung2, lauf, o) {
       const b = zerlege(nach.brett, nach.gefangen, s.amZug, wo);
       if (v === null) alle.push(`Regel 2: ${wo}: gespeichertes Urteil fehlt`);
       bekannt.set(k.feld, seite * v);
-      return {feld: k.feld, kg: seite * v, start: k.startgewicht, rang: rang.get(k.feld), besuche: besuche.get(k.feld) || 0, heute: b.heute, teile: b.teile, roll: k.heute, rollTeile: k.teile};
+      return {kg: seite * v, start: k.startgewicht, rang: rang.get(k.feld), besuche: besuche.get(k.feld) || 0, heute: b.heute, teile: b.teile, roll: k.heute, rollTeile: k.teile};
     });
     if (alle.length > vorher) continue;
     if (p.farbtausch.has(s.id) && !gleich(z.farbtausch, {bretter: kandidaten.length * (1 + F.KURZ), falsch: 0})) alle.push(`Regel 6: B ${s.id}: Farbtausch fehlt oder ergibt nicht das Erwartete`);
@@ -219,4 +236,4 @@ function schreibe(o) {
   return a.gueltig ? 0 : 1;
 }
 
-module.exports = {AUSSAGEN, auswerten, bericht, ladeLauf, schreibe};
+module.exports = {AUSSAGEN, wurzelFehler, auswerten, bericht, ladeLauf, schreibe};
