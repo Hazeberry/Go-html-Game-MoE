@@ -4,7 +4,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 -->
 # Benachteiligt die Zählung eigener Freiheiten späte Verbindungszüge? (Vorabfestlegung)
 
-**Stand: 25.12.2026, überarbeitet nach Hazeberrys Review. Status: Entwurf. Es gibt kein Go für die Umsetzung, für eine Archivrechnung, für einen Messlauf oder für eine Änderung am Spiel.**
+**Stand: 25.12.2026, mit Nachtrag 1 (§14). Status: Die beiden offenen Punkte aus §13 sind entschieden, das Werkzeug der Vorzählung ist umgesetzt. Es gibt kein Go für die Vorzählung am Archiv, für das Werkzeug der Messung, für einen Messlauf oder für eine Änderung am Spiel.**
 
 ## 1. Anlass und Hypothese
 
@@ -371,3 +371,76 @@ Hazeberrys Antworten vom 25.12.2026:
 - **Dagegen:** Es ist eine weitere Auswertung derselben alten Daten und belegt nichts.
 - **Vorschlag:** ja, mit einer Regel: Liegt der Schätzwert von D₂₀₀ dort nicht über null, wird nicht gemessen, es sei denn, Hazeberry entscheidet anders. Eine wahre Wirkung von 2 Punkten fiele damit in rund
   einem von zehn Fällen weg. Definitionen, Zeitpunkte und Grenzen bleiben in jedem Fall, wie sie sind.
+
+## 14. Nachtrag 1: Zwei Entscheidungen und das Werkzeug der Vorzählung (25.12.2026)
+
+§1 bis §13 sind unverändert, geändert ist nur die Statuszeile oben. Hazeberrys Go gilt für das Werkzeug der Vorzählung samt Workflow und Tests. Ausprobiert ist es nur an künstlichen Daten.
+**Am Archiv ist nichts gerechnet, der Lauf braucht ein eigenes Go.**
+
+### Entscheidungen zu §13
+
+| Punkt | Hazeberry, 25.12.2026 |
+|---|---|
+| Offen 1: „ersetzt“ als Hauptgröße | bleibt so |
+| Offen 2: Zeile C3 in der Vorzählung | ja |
+
+**Mit der Zeile C3 gilt auch die Regel dazu aus §13:** Liegt der Schätzwert von D₂₀₀ dort nicht über null, wird nicht gemessen, es sei denn, Hazeberry entscheidet anders.
+
+- Es zählt der Schätzwert mit „ersetzt“, nicht sein Intervall und nicht der Wert über alle Zeitpunkte. „Über null“ heißt mehr als 10⁻¹², sonst könnte eine Rundung entscheiden.
+- Liegt er über null, bestimmt die Tabelle in §8 den Umfang.
+- Auch wenn beides für die Messung spricht, ist das noch kein Go.
+
+### Was gerechnet wird
+
+| Teil | Material | Ausgabe |
+|---|---|---|
+| 1. Häufigkeiten | 158 Entscheidungen bei Zeitpunkt 200 | alles aus §8, dazu die Folge für den Umfang |
+| 2. Zeile C3 | 618 Entscheidungen mit Paar, zusammen und je Zeitpunkt | „heute“, D, „verschoben“ und „weggelassen“ gegen „heute“, dazu der Rest aus §4, alles mit 95-%-Intervall; mittleres Q je Bewerter |
+| 3. Genauigkeit der Messung | Streuung von D aus Teil 2 | halbe Intervalle wie in §7 für Frage 1, Frage 2 und das Sicherheitskriterium, mit dieser Streuung statt der Annahme |
+
+- **Teil 2 bestätigt nichts.** An denselben Daten ist Zeitpunkt 200 aufgefallen (§1).
+- **Die 10 000 Ziehungen sind dieselben wie in der Zugpaar-Diagnose.** Nur so lassen sich ihre veröffentlichten Intervalle genau nachprüfen (Regel 6).
+- **Trefferquoten gibt es nur über alle Paare zusammen.** Nicht gerechnet werden Trefferquoten je Zugart, wie oft der verbindende Zug der bessere ist, K, D_V und D_R. Die Streuung für Frage 3 bleibt deshalb die
+  Annahme aus §7.
+- **„Einmal gezählt“ fehlt.** Dafür bräuchte man die Endstellungen, gespeichert sind nur die sechs Teile.
+
+### Gültigkeit der Vorzählung
+
+§9 gilt für die Messung. Die Vorzählung hat eigene Regeln. Sie ist ungültig, wenn
+
+1. eine Prüfsumme nicht stimmt: Partien, Prüfung 2 der Messlatte oder Lauf 1 der Zugpaar-Diagnose,
+2. das Material nicht zum Plan der Zugpaar-Diagnose passt oder an einem Zeitpunkt die Zahl der Entscheidungen von der Tabelle unten abweicht,
+3. eine Entscheidung in einer der beiden Rohdateien fehlt, doppelt ist oder nicht dazugehört, Stellung oder Kandidaten nicht zusammenpassen, oder ein Urteil fehlt oder zu einer anderen Anfrage gehört,
+4. ein Kandidat nicht genau 64 endliche Rollouts mit je sechs Teilen hat, ein Wert von Prüfung 2 abweicht oder die Teile ihn nicht auf 10⁻⁹ ergeben,
+5. an irgendeinem Kandidaten bei Zeitpunkt 200 eine zweite, getrennt geschriebene Zählung eine andere Zahl angrenzender Ketten ergibt,
+6. die veröffentlichten Werte zu „heute“ und „weggelassen“ nicht wiederkommen, zusammen und je Zeitpunkt, samt Fallzahl und Intervall auf 10⁻¹²,
+7. in irgendeiner Entscheidung das Mittel der Werte vor dem tanh mit „ersetzt“ um mehr als 10⁻⁹ von „heute“ abweicht.
+
+| Zeitpunkt | 80 | 120 | 160 | 200 |
+|---|---:|---:|---:|---:|
+| Entscheidungen | 160 | 159 | 159 | 158 |
+| davon mit Paar | 159 | 158 | 155 | 146 |
+
+Ungültig heißt wie in §9 „KEIN URTEIL“ mit Grund und ohne Ergebniszahlen, und der Lauf wird rot.
+
+### Werkzeug und Ablauf
+
+- **Dateien:** `auswertung/eigene-freiheiten/` (`zugarten.js` Ketten und Häufigkeiten, `bewerter.js` die Bewerter aus §4, `vorzaehlung.js` Gültigkeit, Rechnung und Bericht), `.github/workflows/eigene-freiheiten-vorzaehlung.yml`
+  und `tests/eigene-freiheiten-vorzaehlung.js`. Am Spiel und an den früheren Werkzeugen ist nichts geändert.
+- **Lauf:** nur von Hand und nur auf `main`, ein Job ohne Engine, GNU Go und KataGo. Das Protokoll nennt kein Ergebnis. Bericht und Zahlen kommen auf einen eigenen Ergebnisbranch unter `docs/daten/eigene-freiheiten/`.
+- **`ketten.jsonl`** nennt dort zu jedem Kandidaten bei Zeitpunkt 200 die Zahl angrenzender Ketten. Damit lässt sich die Zählung am Brett nachsehen.
+- **Sperre:** Das Werkzeug liest das Archiv nur, wenn der eigene Workflow es ausdrücklich erlaubt. Bei der Paartabelle zur Aufgabe hatte ein Test das Archiv unbeabsichtigt durchgerechnet, lokal und in der CI
+  (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 3 §7).
+
+Teil 3, `ketten.jsonl` und die Sperre sind Zusätze von Claude.
+
+### Tests
+
+- **Vier künstliche Fälle** mit je 100 Entscheidungen. Eine zweite, getrennt geschriebene Rechnung aus den Rohdaten ergibt jede Zahl des Ergebnisses noch einmal. In drei Fällen steht D außerdem schon vorher fest.
+- **Der erste Test mit bekanntem Ergebnis aus §9** ist dabei: Ist L überall gleich, ist D null, während „verschoben“ in dem Beispiel aus §2 die Reihenfolge dreht. Der zweite betrifft K und gehört zum Werkzeug der
+  Messung.
+- **87 Fehler**, jeder einzeln in eine Kopie des Werkzeugs eingebaut. Verlangt ist, dass die zuständige Prüfung rot wird, und zwar mit der erwarteten Meldung. Eine Kopie ohne Fehler besteht alle Prüfungen.
+  **Ergebnis: alle gefunden.** Aus der Liste in §9 sind alle dabei, die diese Rechnung betreffen, dazu jede ausgebaute Gültigkeitsregel.
+- **Beim Bau fiel ein schwaches Beispiel auf:** Zwei Züge hatten dort zufällig denselben Mittelwert von L. Der Fehler „c je Kandidat statt je Entscheidung“ blieb an dieser Stelle unbemerkt, gefunden hat ihn erst die
+  nächste Prüfung. Das Beispiel ist geändert.
+- **Was die Tests nicht zeigen:** ob die Zahlen aus Regel 2 und 6 am Archiv wiederkommen. Das zeigt erst der Lauf, vor jeder Ausgabe.
