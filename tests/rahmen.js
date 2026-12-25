@@ -164,7 +164,7 @@ process.on('exit', code => {
 });
 function schliesseAb(ok, grund) {
   if (!_abschluss || _abschluss.ok) _abschluss = {ok, grund};   /* ein früherer Fehlschlag bleibt stehen */
-  if (process.env.TESTS_ABSCHLUSS) fs.appendFileSync(process.env.TESTS_ABSCHLUSS, JSON.stringify({pid: process.pid, ok, grund}) + '\n');
+  if (process.env.TESTS_ABSCHLUSS) fs.appendFileSync(process.env.TESTS_ABSCHLUSS, JSON.stringify({pid: process.pid, ok, grund, tests: _faelle.length}) + '\n');
   return ok;
 }
 
@@ -196,7 +196,7 @@ async function laufeTests(titel) {
   console.log(`\n  ${ok} bestanden · ${kaputt} fehlgeschlagen`
     + (uebersprungen ? ` · ${uebersprungen} übersprungen` : ''));
   if (_faelle.length) return schliesseAb(kaputt === 0, kaputt ? `${kaputt} ${kaputt === 1 ? 'Test' : 'Tests'} fehlgeschlagen` : null);
-  /* Mit TEST_FILTER über alle Suiten passt in den meisten keiner, das ist kein Fehler. */
+  /* Mit TEST_FILTER über alle Suiten passt in den meisten keiner, das ist kein Fehler. Passt er nirgends, meldet es der Runner. */
   if (process.env.TEST_FILTER) { console.log(`  Kein Test passt zu TEST_FILTER=${process.env.TEST_FILTER}`); return schliesseAb(true, null); }
   console.log('  ✗  Die Suite enthält keinen Test');
   return schliesseAb(false, 'kein Test');

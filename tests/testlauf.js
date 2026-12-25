@@ -24,6 +24,7 @@
      6. Der echte Runner meldet ein übersprungenes Programm am Ende und bricht bei REQUIRE_GNUGO=1 mit Exit 1 ab.
      7. Exit 0 ohne bestandene Tests gilt nicht als bestanden, weder im Runner noch beim Einzelaufruf: Ergebnis nicht
         weitergegeben, Abbruch mitten im Test, Warten ohne Ende, kein Test, laufeTests vergessen, Ende vor dem ersten Test.
+        Passt TEST_FILTER in keiner einzigen Suite, ist der ganze Lauf fehlgeschlagen.
 
    Aufruf:  node tests/testlauf.js */
 'use strict';
@@ -248,10 +249,17 @@ test('Der Runner verlässt sich nicht auf den Exit-Code: Meldet der Rahmen einen
   pruefeGleich(erg.kaputt.join(), 'a.js,c.js', 'kaputt'); pruefeGleich(erg.gruende['a.js'], 'Exit 0, aber 3 Tests fehlgeschlagen', 'Grund'); pruefeGleich(erg.gruende['c.js'], 'Exit 0, aber kein Test', 'ein Fehlschlag unter mehreren Meldungen');
 });
 
-test('TEST_FILTER ohne Treffer ist kein Fehler, eine leere Auswahl im Runner schon', async () => {
+test('TEST_FILTER: kein Treffer in einer Suite ist erlaubt, in keiner einzigen ein Fehlschlag, eine leere Auswahl ein Bedienfehler', async () => {
   const dir = path.join(tmpdir(), 'filter'); fs.mkdirSync(dir, {recursive: true}); fs.writeFileSync(path.join(dir, 'f.js'), `'use strict';\nconst {test, pruefe, laufeTests} = require(${JSON.stringify(RAHMEN)});\n${SCHLECHT}\n${ENDE}\n`);
-  const erg = async f => (await R.fuehreAus(['f.js'], dir, null, {...process.env, TEST_FILTER: f}, {stumm: true})).kaputt.join();
-  pruefeGleich(await erg('gibt es nicht'), '', 'kein Treffer'); pruefeGleich(await erg('schlecht'), 'f.js', 'Treffer schlägt fehl');
+  fs.writeFileSync(path.join(dir, 'g.js'), `'use strict';\nconst {test, pruefe, laufeTests} = require(${JSON.stringify(RAHMEN)});\n${GUT}\n${ENDE}\n`);
+  const lauf = f => R.fuehreAus(['f.js', 'g.js'], dir, null, {...process.env, TEST_FILTER: f}, {stumm: true}), nirgends = await lauf('gibt es nicht'), eine = await lauf('gut'), rot = await lauf('schlecht');
+  pruefeGleich(eine.kaputt.join(), '', 'Treffer nur in g.js'); pruefeGleich(eine.tests, 1, 'ein Test gelaufen'); pruefeGleich(R.fasseZusammen(2, eine), 'Alle 2 Testdateien bestanden.', 'Text bei Treffer in einer Suite');
+  pruefeGleich(rot.kaputt.join(), 'f.js', 'Treffer schlägt fehl');
+  pruefeGleich(nirgends.tests, 0, 'kein Test gelaufen'); pruefe(R.fasseZusammen(2, nirgends).startsWith('Kein einziger Test gelaufen'), R.fasseZusammen(2, nirgends));
+  /* Der echte Runner an der kleinsten Gruppe: Ein Tippfehler im Filter darf nicht grün aussehen. */
+  const env = {...process.env, TEST_FILTER: 'gibt es nirgends'}; for (const v of ['GITHUB_OUTPUT', 'GITHUB_STEP_SUMMARY', 'TESTS_ABSCHLUSS', 'TESTS_UEBERSPRUNGEN']) delete env[v];
+  const r = spawnSync(process.execPath, [path.join(TESTS, 'run.js'), '--nur-gnugo'], {encoding: 'utf8', env});
+  pruefeGleich(r.status, 1, 'echter Runner, Filter ohne jeden Treffer'); pruefe(/Kein einziger Test gelaufen: TEST_FILTER passt nirgends/.test(r.stdout), r.stdout.slice(-300));
   let fehler = null; try { R.waehle(['--nur-browser'], ['regeln.js']); } catch (e) { fehler = e; } pruefe(fehler instanceof R.Bedienfehler, 'leere Auswahl ist ein Bedienfehler');
 });
 
