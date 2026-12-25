@@ -501,22 +501,31 @@ In Prozentpunkten, dahinter das 95-%-Intervall:
 | aus beiden Gruppen für K_verb | 51 | 387 |
 | aus beiden Gruppen für K_lose | 119 | 904 |
 
-Von den 2 346 Paaren sind 439 Verbindungspaare, das sind 18,7 %. Die Überlegung zur Grenze in §8 rechnete mit einem Drittel. Steckt eine Wirkung ganz in den Verbindungspaaren, ist K deshalb größer als dort angenommen
-und leichter zu erkennen.
+Von den 2 346 Paaren sind 439 Verbindungspaare, das sind 18,7 %. Der Überschlag zur Grenze in §8 rechnete mit einem Drittel.
+
+- **Wie groß K wird, folgt daraus nicht**, auch nicht, wenn eine Wirkung ganz in den Verbindungspaaren steckt. Die 18,7 % zählen jedes Paar gleich, D₂₀₀ zählt jede Entscheidung gleich, und K beruht nur auf den 73
+  Entscheidungen mit beiden Paararten.
+- **Hazeberrys Gegenbeispiel:** 4 Entscheidungen haben ausschließlich Verbindungspaare (77 − 73). Steigt die Trefferquote nur dort, und zwar um je 100 Prozentpunkte, ist D₂₀₀ +2,7 und K null.
+- **Auch der Überschlag in §8 ist deshalb nur grob.** Die Grenze von 400 war vorab festgelegt und bleibt.
 
 ### Genauigkeit der Messung
 
-| Größe | halbes Intervall in §7 | jetzt | Aussicht |
+| Größe | halbes Intervall in §7 | jetzt | Aussicht dieser Prüfung allein |
 |---|---:|---:|---|
 | Frage 1 | rund 1,1 | rund 1,0 | Ein wahrer Effekt von 2 Punkten wird in 97 % der Fälle erkannt, einer von 1,5 in 81 %. |
 | Frage 2, 97,5 % | rund 2,0 | rund 1,9 | Ein wahrer Unterschied von 3 Punkten wird in 91 % erkannt, einer von 2 in 56 %. |
 | Frage 3, 97,5 %, 554 gemeinsame Entscheidungen | rund 3,9 bei 400 | rund 3,3 | Ein wahrer Unterschied von 4,6 Punkten wird in 80 % erkannt. |
 | Sicherheitskriterium | rund 1,0 | rund 1,0 | wie in §7 |
 
+- **Für das Urteil „trifft zu“ sind die Prozentwerte bei Frage 2 und 3 Obergrenzen.** §5 verlangt dafür mehr als die eine Prüfung: Frage 1 muss zutreffen, und bei Frage 3 muss auch D_V an den gemeinsamen
+  Entscheidungen mit seinem 97,5-%-Intervall über null liegen. Dasselbe gilt für die Tabelle in §7 und die Begründung in §8.
+- **Der Abstand kann groß sein.** Ist K in Wahrheit 4,6 Punkte groß, D₂₀₀ aber nur 1, trifft Frage 1 nur in rund 47 % der Fälle zu, Frage 3 also höchstens so oft. Genauer lässt es sich nicht angeben: Die Streuung
+  von D_V und der Zusammenhang der Größen sind nicht bekannt.
 - **Woraus gerechnet:** Fragen 1 und 2 und das Sicherheitskriterium mit der Streuung von D aus diesem Lauf, Frage 3 weiter mit der Annahme aus §7 (35 Punkte je Entscheidung). Abhängigkeiten innerhalb der neuen
   Gruppen fehlen wie dort.
-- **Am ungenauesten wird K_verb**, die Gegenprobe ohne lose Steine. Mit 35 bis 39 Punkten Streuung wird erst ein Unterschied von 5,5 bis 6,1 Punkten in 80 % der Fälle erkannt. Der Zusatz „Verbinden ist nicht von losen
-  Steinen getrennt“ kann also auch dann dastehen, wenn die Hypothese stimmt. Am Umfang ändert das nichts, §8 setzt dafür keine eigene Grenze.
+- **Am ungenauesten wird K_verb**, die Gegenprobe ohne lose Steine. Mit 35 bis 39 Punkten Streuung wird erst ein Unterschied von 5,5 bis 6,1 Punkten in 80 % der Fälle erkannt. Auch das ist eine
+  Obergrenze: Belegt ist K_verb erst, wenn zusätzlich das D seiner ersten Gruppe mit dem 97,5-%-Intervall über null liegt, und beurteilt wird es nur, wenn Frage 3 zutrifft (§4). Der Zusatz „Verbinden ist nicht von
+  losen Steinen getrennt“ kann also auch dann dastehen, wenn die Hypothese stimmt. Am Umfang ändert das nichts, §8 setzt dafür keine eigene Grenze.
 
 ### Was es nicht sagt
 
