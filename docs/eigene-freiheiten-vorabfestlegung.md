@@ -1,0 +1,373 @@
+<!--
+Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+-->
+# Benachteiligt die Zählung eigener Freiheiten späte Verbindungszüge? (Vorabfestlegung)
+
+**Stand: 25.12.2026, überarbeitet nach Hazeberrys Review. Status: Entwurf. Es gibt kein Go für die Umsetzung, für eine Archivrechnung, für einen Messlauf oder für eine Änderung am Spiel.**
+
+## 1. Anlass und Hypothese
+
+`evaluateBoard` gibt der ziehenden Seite 3 Punkte je eigener Freiheit. Die Zugpaar-Diagnose (`docs/zugpaare-diagnose-vorabfestlegung.md` §13) hat gerechnet, was ohne diesen Teil aus der Trefferquote
+wird, in Prozentpunkten mit 95-%-Intervall:
+
+| | gesamt | 80 | 120 | 160 | 200 |
+|---|---:|---:|---:|---:|---:|
+| B, direkt nach dem Zug | +3,4 [+1,0; +5,7] | −1,1 [−6,3; +3,9] | +0,2 [−4,6; +4,8] | +1,8 [−2,5; +6,2] | **+13,3 [+8,3; +18,3]** |
+| C3, nach 64 Rollouts | −0,2 [−1,8; +1,5] | −3,5 [−7,7; +0,7] | −0,0 [−3,4; +3,4] | −1,1 [−4,0; +1,8] | **+4,2 [+0,9; +7,2]** |
+
+- Bei Widersprüchen zwischen B und C3 zählt C3 mehr (dort §7). Insgesamt ist in C3 kein Vorteil nachgewiesen. Auffällig ist nur Zeitpunkt 200.
+- **Die Zeile C3 ist nur eingeschränkt brauchbar.** Das Weglassen hat dort nebenbei das Niveau aller Werte verschoben (§2). Wie viel davon in den Zahlen steckt und in welche Richtung, ist nicht gerechnet.
+  Die Zeile B ist nicht betroffen.
+
+**Hazeberrys Hypothese (25.12.2026):** Die Bewertung eigener Freiheiten benachteiligt im späteren Spiel bestimmte sinnvolle Verbindungszüge.
+
+**Warum neue Partien:** Zeitpunkt 200 ist erst aufgefallen, nachdem sechs Teile an vier Zeitpunkten in zwei Messungen ausgerechnet waren. So ausgewählte Werte sind im Mittel zu groß. An denselben Daten
+lässt sich das nicht bestätigen.
+
+## 2. Was schon aus dem Code folgt
+
+### Verbinden, anschließen, lose setzen
+
+Die Freiheiten werden **je Kette** gezählt und dann addiert. Ein freier Punkt, der an zwei eigene Ketten grenzt, zählt also doppelt. Verbindet ein Zug die beiden, fällt die Doppelzählung weg. Solange der Zug
+nichts schlägt, gilt für die Summe der eigenen Freiheiten allgemein:
+
+| angrenzende eigene Ketten | Änderung höchstens | in Punkten |
+|---|---:|---:|
+| 0 (lose) | +4 | +12 |
+| 1 (angeschlossen) | +2 | +6 |
+| 2 (verbindend) | 0 | 0 |
+| 3 | −2 | −6 |
+| 4 | −4 | −12 |
+
+**Warum:** Bei k angrenzenden Ketten verliert jede die Freiheit, auf die gesetzt wird. Neu hinzukommen können höchstens die übrigen 4 − k Nachbarfelder. An rund 91 000 Zügen auf Zufallsbrettern gab es keine
+Abweichung.
+
+- **Das sind Obergrenzen.** Ein loser Stein bringt frei in der Mitte 12 Punkte, am Rand oder neben einem gegnerischen Stein 9, in der Ecke 6. Ohne Schlag bringt er immer mindestens 3.
+- **Mit einem Schlag gelten sie nicht.** Dann gewinnen auch andere eigene Ketten Freiheiten. In einer gebauten Stellung brachte ein loser Stein, der einen Stein schlägt, 21 Punkte.
+- **Bestätigt ist damit nur die Rechnung:** Ohne Schlag gewinnt ein loser Stein in diesem Teil immer etwas, ein verbindender nie.
+- **Offen ist, ob das schadet.** Eine Verbindung kann unnötig sein, dann ist der Abzug richtig. Offen ist auch, was davon nach bis zu 24 Rollout-Zügen übrig bleibt.
+- **Es gibt eine zweite Erklärung:** Vielleicht liegt es nicht am Verbinden, sondern daran, dass lose Steine zu viel bekommen, etwa im fertigen Gebiet. Frage 3 trennt die beiden (§4).
+
+### Weglassen verschiebt auch das Niveau
+
+In C3 geht jede der 64 Endstellungen erst durch tanh(Wert / 200), danach wird gemittelt. Zieht man überall denselben Betrag ab, kann sich deshalb die Reihenfolge ändern. Hazeberrys Beispiel aus dem Review:
+
+| Kandidat | Werte zweier Rollouts | Mittel nach tanh | nach Abzug von je 180 |
+|---|---|---:|---:|
+| A | 0 und 200 | 0,381 | **−0,308** |
+| B | 90 und 90 | **0,422** | −0,422 |
+
+- **Der Teil ist dafür groß genug.** In einer einzelnen lokalen Partie (kein Archiv, kein KataGo) machte er an den vier Zeitpunkten im Mittel 351 bis 431 Punkte aus. Ohne ihn fiel das mittlere Q bei Zug 200 von
+  +0,28 auf −0,93. Dort ist tanh fast flach: Ein Punkt Unterschied wirkte nur noch 15 % so stark wie heute. Das zeigt die Größenordnung, mehr nicht.
+- **Es kann eine Verbesserung vortäuschen oder verdecken.** In künstlichen Entscheidungen war der Teil bei allen Zügen gleich groß, sein Weglassen dürfte dort also nichts ändern. Tatsächlich drehten sich 21 %
+  der Paare. Je nach Annahme über die Streuung der Rollouts fiel die Trefferquote um rund 3 Punkte oder stieg um rund 5. Das ist die Größenordnung der +4,2 aus §1.
+- **B ist nicht betroffen.** Dort hat jeder Kandidat nur einen einzigen Wert. Ein gemeinsamer Abzug ändert daran keine Reihenfolge.
+
+Diese Messung ersetzt den Teil deshalb durch seinen Mittelwert, statt ihn wegzulassen (§4).
+
+## 3. Material
+
+**1 200 neue Partien** unter Standardbedingungen: 120 feste Simulationen, Aufgabe aus, Komi 7,5, ohne Vorgabe. Die Mischung ist dieselbe wie in B und C3, dort entstand die Beobachtung. Der Umfang gilt
+vorbehaltlich der Vorzählung (§8).
+
+| Herkunft | Partien | Seed |
+|---|---:|---|
+| Selbstspiel | 600 | 29900000 bis 29900599 |
+| gegen GNU Go Stufe 1 | 300, Farben wechseln | 244 |
+| gegen Fuego mit 100 Spielen je Zug | 300, Farben wechseln | 245 |
+
+Alle drei Seed-Angaben kommen im Repo bisher nicht vor.
+
+- **Zwei Entscheidungen je Partie:** jede Partie bei Zeitpunkt 200 und bei **einem** früheren. Mit i als laufender Nummer ab 0 je Herkunft ist das 80, 120 oder 160 nach i mod 3. Das ergibt höchstens 1 200
+  Entscheidungen bei 200 und je 400 bei den früheren.
+- **Farben:** Am Zug ist immer die KI, im Selbstspiel bei geradem i Weiß, sonst Schwarz. Gegen fremde Gegner entscheidet die Farbe der KI. Ist Weiß am Zug, liegt die Stellung einen Halbzug später, wie bisher.
+  Zu jedem Zeitpunkt ist damit je zur Hälfte Schwarz und Weiß am Zug.
+- **Kandidaten, Urteil und Paare wie in der Messlatte** (`docs/bewertung-messlatte-vorabfestlegung.md` §5): 8 geloste Wurzelkinder, KataGo mit 64 Besuchen, gleiches Netz und gleiche Konfiguration. Ein Paar
+  sind zwei Kandidaten, zwischen denen KataGo mindestens 2 Punkte Unterschied sieht.
+- **Engine:** `index.html` mit SHA-256 `a54ab5ce37b3520211a1b5e48f8ee314ad608cdc6c6b6fbece93c0b00e538c38`, unverändert seit der Messlatte.
+- **Ausfälle:** Endet eine Partie vor dem Zeitpunkt oder sucht die Engine dort nicht, fällt die Entscheidung weg und wird genannt. Dasselbe gilt für eine Stellung, die schon in B oder C1 vorkam, auch gedreht
+  oder gespiegelt. Lehnt KataGo einen Kandidaten ab, fallen nur dessen Paare weg. Ersetzt wird nichts.
+
+## 4. Die drei Fragen
+
+### Fünf Bewerter an denselben Rollouts
+
+x ist der heutige Wert einer Endstellung, L der eigene Freiheitsteil darin. **c ist der Mittelwert von L über alle gelosten Kandidaten und alle 64 Rollouts
+einer Entscheidung**, auch über Kandidaten ohne KataGo-Urteil. Je Entscheidung ist das eine einzige Zahl.
+
+| Bewerter | Wert vor dem tanh | wozu |
+|---|---|---|
+| **heute** | x | Vergleichswert |
+| **ersetzt** | x − (L − c) | Der Teil unterscheidet nichts mehr, das Niveau bleibt. **Damit werden die drei Fragen beantwortet.** |
+| verschoben | x − c | Hazeberrys Gegenrechnung: nur die Verschiebung |
+| weggelassen | x − L | wie in §1, zum Vergleich |
+| einmal gezählt | jeder freie Punkt je Farbe nur einmal, sonst x | mögliche spätere Korrektur (§6) |
+
+**Grundgröße** ist D, die Trefferquote mit „ersetzt“ minus die Trefferquote mit „heute“, in C3. Je Entscheidung zählt der Anteil richtig geordneter Paare, Gleichstand halb, danach das Mittel über alle
+Entscheidungen mit mindestens einem Paar.
+
+- **Warum „ersetzt“ die Hauptgröße ist:** Ist der Teil bei allen Zügen und Rollouts gleich groß, ist D genau null, wie es sein muss. Mit „weggelassen“ als Hauptgröße könnte Frage 1 allein durch die Verschiebung zutreffen oder
+  scheitern, und die Gegenrechnung würde das erst hinterher zeigen.
+- **Die Gegenrechnung steht trotzdem im Bericht.** Der alte Vergleich, „weggelassen“ minus „heute“, zerfällt genau in zwei Summanden: „verschoben“ minus „heute“ ist die Verschiebung, „weggelassen“ minus
+  „verschoben“ der Rest. Beide sind beschreibend.
+
+### Frage 1: Ordnet der Bewerter bei Zug 200 besser, wenn eigene Freiheiten nichts mehr unterscheiden?
+
+Größe: **D₂₀₀**.
+
+### Frage 2: Ist das bei Zug 200 anders als früher?
+
+Größe: **D₂₀₀ minus das Mittel aus D₈₀, D₁₂₀ und D₁₆₀**, alle drei mit gleichem Gewicht. Dass D₂₀₀ allein über null liegt und die anderen nicht, wäre noch kein Unterschied.
+
+### Frage 3: Liegt es an Verbindungszügen?
+
+**Definition:** Gezählt werden die verschiedenen eigenen Ketten, die vor dem Zug direkt an den Punkt grenzen (waagrecht oder senkrecht).
+
+| Art des Zugs | angrenzende eigene Ketten |
+|---|---:|
+| **verbindend** | mindestens 2 |
+| angeschlossen | 1 |
+| lose | 0 |
+
+Passen ist nie ein Wurzelkind. Jeder Kandidat hat also genau eine dieser drei Arten.
+
+**Verbindungspaare (V)** sind Paare, in denen genau ein Zug verbindend ist. Alle anderen bilden den **Rest (R)**.
+
+**Verglichen wird innerhalb derselben Entscheidung.** Es zählen nur die **gemeinsamen Entscheidungen**, das sind die bei Zug 200 mit mindestens einem Paar aus V und einem aus R. In jeder wird D über ihre V-Paare
+minus D über ihre R-Paare gerechnet. Größe ist das Mittel daraus, **K**.
+
+- **Warum nicht einfach D_V minus D_R:** Beide stammen aus verschiedenen Entscheidungen. Hazeberrys Beispiel: 600 Entscheidungen mit beiden Paararten und überall +10, dazu 600 nur mit R und 0. Dann ist D_V +10 und
+  D_R +5, obwohl sich die Paararten in keiner Entscheidung unterscheiden. K ist dort genau null.
+- **Zusätzlich muss D_V über null liegen**, gerechnet an denselben gemeinsamen Entscheidungen. Sonst könnte ein negativer Rest eine Konzentration vortäuschen.
+- **D_V und D_R über alle Entscheidungen** stehen beschreibend daneben.
+
+**Kein Beleg ist, dass gute Verbindungszüge mit „ersetzt“ besser abschneiden.** Das folgt fast zwangsläufig aus §2, weil Verbindungen dabei meist steigen, die guten wie die schlechten. Erst die Bilanz über beide
+sagt etwas. Der Bericht zeigt deshalb beide Hälften: V⁺ (der verbindende Zug ist nach KataGo der bessere) und V⁻ (der schlechtere).
+
+**Gegenprobe zur zweiten Erklärung aus §2.** Lose Steine stecken in V und in R. Derselbe Vergleich wird deshalb mit zwei engeren Gruppen wiederholt, wieder innerhalb derselben Entscheidung. Gegenstück sind beide
+Male die Paare aus zwei Zügen gleicher Art.
+
+| Größe | erste Gruppe | zeigt |
+|---|---|---|
+| **K_verb** | verbindend gegen angeschlossen | die Wirkung des Verbindens, ohne lose Steine |
+| **K_lose** | angeschlossen gegen lose | die Wirkung loser Steine, ohne Verbinden |
+
+Zwei Zusätze sind Pflicht, wenn Frage 3 zutrifft. Eine dieser Größen gilt als **belegt**, wenn sie selbst und das D ihrer ersten Gruppe mit dem 97,5-%-Intervall über null liegen. Mit weniger als 100 gemeinsamen
+Entscheidungen oder ohne Intervall ist sie nicht geprüft.
+
+- **„Verbinden ist nicht von losen Steinen getrennt“** steht da, wenn K_verb nicht belegt oder nicht geprüft ist.
+- **„Auch lose Steine tragen bei“** steht da, wenn K_lose belegt ist. Ist es nicht geprüft, sagt der Bericht das.
+
+### Sicherheitskriterium: die Gesamtwirkung
+
+Größe: **D_ges**, das Mittel aus D₈₀, D₁₂₀, D₁₆₀ und D₂₀₀ mit gleichem Gewicht, in C3.
+
+| Ergebnis | Bedingung |
+|---|---|
+| **verletzt** | Das Intervall von D_ges oder von einem der drei früheren Zeitpunkte liegt ganz unter null. |
+| **erfüllt** | Nicht verletzt, und die Untergrenze von D_ges liegt über −2. |
+| **offen** | Alles andere. |
+
+Das Kriterium ändert an den drei Fragen nichts. Es begrenzt, was daraus folgen darf (§5). Bei vier Prüfungen gilt es manchmal auch zufällig als verletzt (§7). Das ist gewollt, es soll eher zu früh warnen.
+
+### Nur beschreibend
+
+- **Die drei übrigen Bewerter** je Zeitpunkt gegen „heute“, dazu für alle fünf das mittlere Q als Maß für das Niveau.
+- **„Einmal gezählt“** auch mit K. Ersetzt wird nur der direkte Freiheitsteil beider Farben, Übertragung und Benson bleiben wie heute. Das Niveau wird nicht ausgeglichen, so wäre es auch im Spiel.
+- **Woraus D₂₀₀ besteht:** vier Beiträge, nämlich verbindend gegen angeschlossen, verbindend gegen lose, angeschlossen gegen lose und gleiche Art. Ein Beitrag ist je Entscheidung die Summe der Unterschiede über
+  diese Paare, geteilt durch **alle** Paare der Entscheidung. Die vier ergeben zusammen genau D₂₀₀.
+- **Alle Größen auch für B.** Dort ordnen „ersetzt“ und „weggelassen“ gleich, ebenso „verschoben“ und „heute“.
+- **Außerdem:** D nach Herkunft und Farbe am Zug, Trefferquote des Teils allein, Zahl der Paare und Entscheidungen je Zugart, und wie oft der verbindende Zug nach KataGo der bessere ist.
+
+## 5. Lesarten, vorab festgelegt
+
+**Reihenfolge:** Zuerst Frage 1 mit 95-%-Intervall. Nur wenn sie zutrifft, werden Frage 2 und 3 beurteilt, je mit 97,5-%-Intervall. Sonst stehen deren Zahlen nur beschreibend da. So bleibt die
+Wahrscheinlichkeit, dass irgendeine der drei Fragen fälschlich „trifft zu“ bekommt, bei höchstens rund 2,5 %. Der Zusatz „Auch lose Steine tragen bei“ ist darin nicht enthalten.
+
+| Intervall | Lesart |
+|---|---|
+| Untergrenze mindestens 2 | trifft zu, mindestens 2 Prozentpunkte belegt |
+| Untergrenze über 0, Obergrenze mindestens 2 | trifft zu, Größe offen |
+| Untergrenze über 0, Obergrenze unter 2 | trifft zu, aber kleiner als 2 Prozentpunkte |
+| Untergrenze höchstens 0, Obergrenze unter 2 | trifft nicht zu |
+| Untergrenze höchstens 0, Obergrenze mindestens 2 | offen |
+
+Bei Frage 3 gilt die Tabelle für K. „Trifft zu“ verlangt zusätzlich, dass auch D_V an den gemeinsamen Entscheidungen mit seinem 97,5-%-Intervall über null liegt, sonst ist sie „offen“.
+
+**Mindestzahlen:** 1 000 Entscheidungen mit Paar bei Zug 200, je 300 bei den früheren Zeitpunkten, bei Frage 3 mindestens 100 gemeinsame Entscheidungen. Darunter ist die betroffene Aussage „offen“, beim Sicherheitskriterium
+ebenso.
+
+**Intervalle:**
+
+- **Ziehungen:** 10 000 Bootstrap-Ziehungen über ganze Gruppen, je Herkunft getrennt, für alle Größen dieselben.
+- **Gruppen:** eine Partie im Selbstspiel, ein Farbpaar gegen fremde Gegner. Haben zwei Gruppen nach 80 Halbzügen oder in einer benutzten Entscheidung dieselbe Stellung, auch gedreht oder gespiegelt, werden sie
+  zusammengelegt. Stammen sie aus verschiedenen Herkünften, zählt die gemeinsame Gruppe zu der, die in §3 zuerst steht.
+- **Gleiche Stellungen sind zu erwarten:** Im früheren Selbstspiel wurden aus 3 500 Partien nach 80 Halbzügen 2 503 Gruppen.
+- **Ungültige Ziehungen** zählen gegen jede Aussage. Ab 250 davon (bei 97,5 % ab 125) gibt es kein Intervall, und die Aussage ist „offen“.
+
+### Was aus dem Ergebnis folgt
+
+| Ergebnis | Folge |
+|---|---|
+| 1 trifft nicht zu | Die Beobachtung bei Zug 200 hat sich nicht bestätigt. Der Ansatz wird nicht weiterverfolgt. |
+| 1 offen | Weder bestätigt noch widerlegt. Kein Nachlegen mit weiteren Partien. |
+| 1 trifft zu, aber kleiner als 2 | Die Wirkung ist belegt, aber klein. Ob sich eine Korrektur lohnt, entscheidet Hazeberry, auch wenn 3 zutrifft. |
+| 1 trifft zu, 3 nicht oder offen | Es gibt eine Wirkung bei Zug 200, aber die Erklärung über Verbindungen ist nicht belegt. Eine Korrektur wird damit nicht begründet. |
+| 1 und 3 treffen zu, Verbinden nicht von losen Steinen getrennt | Gestützt ist nur, dass die Zählung in Paaren mit Verbindungszügen schadet. Ob Verbinden zu wenig oder ein loser Stein zu viel bekommt, bleibt offen und wäre vor einer Korrektur zu klären. |
+| 1 und 3 treffen zu, ohne diesen Zusatz | Die Hypothese ist gestützt. Als Nächstes käme eine Vorabfestlegung zu einer **symmetrischen** Korrektur der Freiheitszählung (§6). |
+| 2 trifft nicht zu oder ist offen | Es heißt nicht mehr „im späteren Spiel“, nur „bei Zug 200“. |
+| Sicherheitskriterium verletzt oder offen | Eine spätere Korrektur muss die früheren Phasen eigens prüfen, bevor sie gespielt wird. |
+
+**In keinem Fall** folgt daraus, die eigenen Freiheiten im Spiel abzuschalten.
+
+## 6. Diagnose, nicht Spieländerung
+
+**Hazeberrys Einwand:** Nur die eigenen Freiheiten wegzulassen, zerstört die Symmetrie der Bewertung. Bestätigt an einer gebauten Stellung, bewertet aus Sicht beider Farben:
+
+| Bewerter | Schwarz | Weiß | Summe |
+|---|---:|---:|---:|
+| heute | 55 | −55 | 0 |
+| weggelassen | 13 | −82 | −69 |
+| einmal gezählt | 40 | −40 | 0 |
+
+- **Für diese Messung stört das nicht.** Verglichen werden immer zwei Züge derselben Seite, und „ersetzt“ lässt das Niveau stehen.
+- **Im Spiel wäre es ein Problem.** Dieselbe Stellung wäre je nach Farbe der KI verschieden viel wert.
+- **Beide Freiheitsteile zu streichen** wäre zwar symmetrisch, liegt aber nicht nahe: Ohne die gegnerischen fiel die Trefferquote in B um 2,6 Prozentpunkte [−3,5; −1,7]. In C3 waren es 2,4, aber dort ist auch das
+  Niveau verschoben (§2). Ohne beide ist nichts gerechnet.
+
+**Ein möglicher Weg** ist, jeden freien Punkt je Farbe nur einmal zu zählen. Die Bewertung bleibt dann symmetrisch, und Verbinden kostet nicht mehr wegen der Doppelzählung. An gebauten Stellungen ändert sich die Zahl
+der eigenen Freiheiten so:
+
+| Zug | heute | einmal gezählt |
+|---|---:|---:|
+| verbindet zwei diagonal stehende Steine | −1 | +1 |
+| verbindet drei einzelne Steine | −4 | 0 |
+| loser Stein mitten im eigenen, umschlossenen Gebiet | +4 | +2 |
+| loser Stein in freier Umgebung | +4 | +4 |
+
+Das ändert aber auch den gegnerischen Teil, der in B heute nützt. Ob es insgesamt hilft, ist offen.
+
+## 7. Umfang, Genauigkeit und Aufwand
+
+Geschätzt ohne Rohdaten. Für die Fragen 1 und 2 und das Sicherheitskriterium ist angenommen, dass „ersetzt“ so stark streut wie „weggelassen“ in den veröffentlichten Intervallen und dass bei Zug 200 wieder 92 % der
+Entscheidungen ein Paar haben. Abhängigkeiten innerhalb der neuen Gruppen sind nicht eingerechnet, die Intervalle können also etwas breiter werden.
+
+| Größe | halbes Intervall | bisher | Aussicht |
+|---|---:|---:|---|
+| Frage 1 | rund 1,1 | 3,1 | Ein wahrer Effekt von 2 Punkten wird in 93 % der Fälle erkannt. |
+| Frage 2, 97,5 % | rund 2,0 | 3,7 bei 95 % | Ein wahrer Unterschied von 3 Punkten wird in 88 % erkannt, einer von 2 nur in jedem zweiten Fall. |
+| Frage 3, 97,5 %, 400 gemeinsame Entscheidungen | rund 3,9 | – | Ein wahrer Unterschied von 5,4 Punkten wird in 80 % erkannt. |
+| dasselbe mit 800 | rund 2,8 | – | Dafür reichen 3,8 Punkte. |
+| Sicherheitskriterium | rund 1,0 | 1,7 | Ohne jede wahre Wirkung gilt es in 91 % der Fälle als erfüllt und in 8 % zufällig als verletzt. Liegt sie überall bei −0,5, sind es 74 und 25 %. |
+
+- **Frage 3:** Die Streuung stammt aus künstlichen Entscheidungen, geeicht an den veröffentlichten Zahlen zu Zug 200: 16,1 Paare je Entscheidung und die Streuung von D₂₀₀. Je nach Häufigkeit der Zugarten sind es
+  29 bis 33 Punkte je Entscheidung, gerechnet ist mit 35. Bei K_verb und K_lose sind es 29 bis 39, sie werden also etwas ungenauer.
+- **Aufwand:** rund 10 Runner-Stunden für die Partien (30 Sekunden je Partie), rund 37 für KataGo (höchstens 19 200 Urteile zu 7 Sekunden), unter 1 für Suche und Rollouts. Zusammen rund 48, auf 20 Jobs etwa
+  drei Stunden.
+
+## 8. Vorzählung am Archiv, vor der Umsetzung
+
+Ob 1 200 Partien für Frage 3 reichen, hängt daran, wie oft eine Entscheidung beide Paararten enthält. Das ist nicht bekannt und wird deshalb zuerst gezählt, wie Hazeberry es will. Die Zählung ist eine
+Archivrechnung und braucht ein eigenes Go.
+
+- **Material:** die 158 Entscheidungen bei Zeitpunkt 200 aus Messung B, 146 davon mit Paar. Kandidaten und KataGo-Urteile sind gespeichert (`docs/daten/bewertung-messlatte/pruefung2-lauf3/`), die Stellungen vor dem
+  Zug kommen aus den Partien der Messlatte. Keine neuen Rollouts, kein KataGo.
+- **Gezählt werden nur Häufigkeiten:** Kandidaten je Zugart, Paare je Paarart, Entscheidungen mit V, mit R und **mit beiden**, dazu die gemeinsamen Entscheidungen für K_verb und K_lose. Trefferquoten nicht, und
+  auch nicht, wie oft der verbindende Zug der bessere ist.
+- **Ort:** GitHub Actions, wenige Minuten. Werkzeug und Tests kommen vorher als eigener PR.
+
+**Regel für den Umfang.** Erwartet wird die Zahl als 1 200 × Anteil der Entscheidungen mit beiden Paararten an den 158. Für K_verb und K_lose wird dieselbe Erwartung genannt, ohne eigene
+Grenze.
+
+| erwartete gemeinsame Entscheidungen | Folge |
+|---|---|
+| mindestens 400 (53 der 158) | Der Umfang bleibt bei 1 200. |
+| 100 bis unter 400 | Hazeberry entscheidet neu: mehr Partien, oder Frage 3 nur beschreibend. |
+| unter 100 (höchstens 13 der 158) | Frage 3 ist so nicht zu beantworten und wird nur beschreibend geführt. Ob sich die Messung dann noch lohnt, entscheidet Hazeberry. |
+
+**Warum 400:** Hätten bei Zug 200 alle Paare zusammen eine Wirkung von 2 Punkten und steckte sie ganz in den Verbindungspaaren, wäre K ungefähr 2 geteilt durch deren Anteil an den Paaren. Bei einem Anteil von einem
+Drittel sind das 6 Punkte, und 400 gemeinsame Entscheidungen erkennen das in mehr als 80 % der Fälle.
+
+Definitionen, Zeitpunkte und Grenzen ändern sich durch die Zählung nicht. Das Ergebnis kommt als Nachtrag hierher.
+
+## 9. Gültigkeit
+
+Der Lauf ist gültig oder ungültig. Ungültig heißt „KEIN URTEIL“ mit Grund und ohne Ergebniszahlen, und der Lauf wird rot. Er ist ungültig, wenn
+
+1. eine Prüfsumme nicht stimmt: `index.html`, KataGo, Netz oder Konfiguration,
+2. eine Partie fehlt, doppelt ist oder nicht die Bedingungen aus §3 hat,
+3. eine ausgefallene Entscheidung nicht mit Grund genannt ist oder Farben und Zeitpunkte nicht zu §3 passen,
+4. die sechs Teile an irgendeinem Brett nicht genau `evaluateBoard` ergeben oder der Farbtausch an 100 gelosten Entscheidungen nicht stimmt (Zugpaar-Diagnose §6 Nr. 5 und 6),
+5. an 100 gelosten Entscheidungen eine zweite, getrennt geschriebene Zählung der angrenzenden Ketten eine andere Zugart ergibt,
+6. die unveränderte Engine in einem eigenen Prozess an 100 gelosten Stellungen nicht dieselbe Wurzelliste liefert oder wiederholte Rollouts andere Werte ergeben,
+7. KataGo mehr als 5 % der Urteile ablehnt, eine Antwort nicht zu ihrer Anfrage passt oder 20 wiederholte Urteile im Mittel um mehr als 1 Punkt abweichen,
+8. in irgendeiner Entscheidung das Mittel der Werte vor dem tanh mit „ersetzt“ um mehr als 10⁻⁹ von „heute“ abweicht,
+9. die vier Beiträge zusammen nicht auf 10⁻¹² D₂₀₀ ergeben oder ein Wert nicht endlich ist.
+
+**Zwei Tests mit bekanntem Ergebnis, beide aus Hazeberrys Review:**
+
+- Ist L bei allen Zügen und Rollouts gleich, muss D genau 0 sein, während „verschoben“ in dem Beispiel aus §2 die Reihenfolge dreht.
+- An den 600 und 600 Entscheidungen aus §4 muss K genau 0 sein, während D_V minus D_R über alle Entscheidungen +5 ergibt.
+
+**Die Tests müssen außerdem rot werden**, wenn man dem Werkzeug diese Fehler einbaut:
+
+- **Rechnung:** eigene und gegnerische Freiheiten vertauscht; Teil nach statt vor dem tanh abgezogen; Vorzeichen von D umgekehrt; Zeitpunkte vertauscht oder nach Fallzahl gewichtet; Bootstrap über
+  Entscheidungen statt über Gruppen.
+- **Mittelwert c:** nicht wieder addiert; je Kandidat statt je Entscheidung; über alle Entscheidungen zusammen; aus einem Teil der Rollouts.
+- **Zugarten:** Ketten nach dem Zug gezählt; Diagonale als Verbindung gezählt; Steine statt Ketten gezählt; Paare aus zwei Verbindungszügen in V; V⁺ und V⁻ vertauscht; ein Beitrag durch die Paare seiner Art
+  statt durch alle geteilt.
+- **Frage 3:** K aus verschiedenen Entscheidungen gebildet; D_V für die Zusatzbedingung an allen statt an den gemeinsamen Entscheidungen; K_verb oder K_lose mit falschem Gegenstück.
+- **Lesarten:** Frage 2 oder 3 beurteilt, obwohl Frage 1 nicht zutrifft; 95 statt 97,5 %; ein Pflichtzusatz fehlt; eine nicht geprüfte Größe als geprüft behandelt; ein verletztes Sicherheitskriterium
+  übergangen; Ergebniszahlen trotz ungültigem Lauf.
+
+## 10. Was ein Ergebnis nicht aussagt
+
+- **Keine Spielstärke.** Ob eine geänderte Zählung im Spiel hilft, zeigt nur ein eigener Vergleich mit Partien.
+- **Nur Zeitpunkt 200, nicht „das Endspiel“.** Spätere Stellungen sind nicht dabei.
+- **Nur Züge aus der Wurzelliste** und nur die Rollouts nach dem Zug, nicht die Baumsuche.
+- **KataGo ist der Maßstab, keine Wahrheit.** Bei kleinen Unterschieden streut es am stärksten.
+- **Frage 3 zeigt, wo die Wirkung sitzt, nicht warum.** Verbindungspaare können sich auch in anderem unterscheiden, etwa in der Lage auf dem Brett oder im Abstand der beiden Züge nach KataGo. Und sie gilt nur
+  für Entscheidungen, in denen beide Paararten vorkommen.
+
+## 11. Vorab bekannt
+
+- **Alle Zahlen aus §1** und die übrigen Ergebnisse der Zugpaar-Diagnose, auch zur Herkunft in C3, dort mit „weggelassen“: Selbstspiel +0,9, GNU Go −3,9, Fuego +1,1.
+- **Frage 2 grob überschlagen:** Aus den Zahlen in §1 ergibt sich für die alten Daten in C3 ein Unterschied von +5,7 mit einem halben Intervall von rund 3,7. Das ist kein Beleg, weil Zeitpunkt 200 nachträglich
+  ausgesucht ist, und es enthält die Verschiebung aus §2.
+- **Nach dem Review geändert, vor jeder Rechnung:** die Hauptgröße („ersetzt“ statt „weggelassen“) und Frage 3 (innerhalb der Entscheidung). Angesehen wurden dafür nur künstliche Daten und vier Stellungen aus
+  einer lokalen Partie, ohne KataGo und damit ohne eine Trefferquote.
+- **Nicht angesehen:** Trefferquoten mit „ersetzt“ oder „verschoben“, Zugarten, Häufigkeit von Verbindungszügen und jede Trefferquote dazu.
+- **Claudes Erwartung, damit man sie hinterher prüfen kann:** Frage 1 trifft zu, weil B bei Zug 200 deutlich ist und von der Verschiebung nicht berührt wird. Bei Frage 3 dürften Verbinden und lose Steine etwa gleich viel
+  beitragen, weil die Obergrenzen in §2 in gleichen Schritten fallen. Das ist nur aus dem Code gefolgert.
+
+## 12. Ablauf und Freigaben
+
+| Schritt | Inhalt | Stand |
+|---|---|---|
+| 1 | Diese Vorabfestlegung, Review durch Hazeberry | offen |
+| 2 | Vorzählung (§8): Werkzeug und Tests als eigener PR, danach ein Lauf in GitHub Actions | kein Go |
+| 3 | Umfang nach der Regel in §8, als Nachtrag | – |
+| 4 | Werkzeug, Workflow und Tests für die Messung als eigener PR, nur künstliche Daten | kein Go |
+| 5 | Messlauf in GitHub Actions, einmal, ohne Zwischenauswertung und ohne Nachlegen | kein Go |
+| 6 | Ergebnis als Nachtrag, Rohdaten unter `docs/daten/eigene-freiheiten/` | – |
+
+## 13. Entscheidungen und zwei offene Punkte
+
+Hazeberrys Antworten vom 25.12.2026:
+
+| Punkt | Entscheidung |
+|---|---|
+| Umfang | 1 200 Partien, vorbehaltlich der Fallzahl für Frage 3 (§8) |
+| Symmetrische Zählung mitrechnen | ja, beschreibend (§4) |
+| Verbindungspaare vorher auszählen | ja, unbedingt, samt der Entscheidungen mit beiden Paararten (§8) |
+
+**Offen 1: „ersetzt“ als Hauptgröße.** Hazeberry hatte „verschoben“ als zusätzliche Gegenrechnung empfohlen. Die ist enthalten, aber die Hauptgröße selbst ist jetzt eine andere als im ersten Entwurf (§4). Das geht
+über den Review hinaus und ist ein Vorschlag von Claude.
+
+**Offen 2: Soll die Vorzählung auch die Zeile C3 aus §1 neu rechnen**, mit „ersetzt“, „verschoben“ und „weggelassen“ an den gespeicherten Rollouts (`docs/daten/zugpaare/lauf1/`)?
+
+- **Dafür:** Bleibt mit „ersetzt“ bei Zug 200 nichts übrig, fehlt in C3 der Anlass für rund 48 Runner-Stunden. Außerdem gäbe es statt der Annahme in §7 eine echte Streuung.
+- **Dagegen:** Es ist eine weitere Auswertung derselben alten Daten und belegt nichts.
+- **Vorschlag:** ja, mit einer Regel: Liegt der Schätzwert von D₂₀₀ dort nicht über null, wird nicht gemessen, es sei denn, Hazeberry entscheidet anders. Eine wahre Wirkung von 2 Punkten fiele damit in rund
+  einem von zehn Fällen weg. Definitionen, Zeitpunkte und Grenzen bleiben in jedem Fall, wie sie sind.
