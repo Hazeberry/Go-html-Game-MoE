@@ -149,27 +149,37 @@ const istSkip = r => r === 'skip' || (r !== null && typeof r === 'object' && typ
    lädt und keinen Test anmeldet (Werkzeuge, Attrappen), ist nicht gemeint.
    Läuft die Suite unter tests/run.js, steht TESTS_ABSCHLUSS auf eine Datei. Dort meldet laufeTests den Abschluss mit der
    Prozessnummer, und der Runner verlangt diese Meldung von jeder Suite. So fällt auch auf, wer endet, bevor er einen Test
-   anmeldet. Die Prozessnummer trennt die Suite von Kindprozessen, die denselben Rahmen benutzen. */
-let _aufgerufen = false, _abschluss = null;
+   anmeldet. Die Prozessnummer trennt die Suite von Kindprozessen, die denselben Rahmen benutzen.
+   Ein guter Abschluss gilt nur für die Tests, die er erfasst hat. Wird danach noch ein Test angemeldet oder laufeTests ein
+   zweites Mal gestartet und nicht beendet, ist die Suite nicht bestanden. Deshalb zählt der Rahmen offene Läufe und
+   erfasste Tests, statt sich nur einen guten Abschluss zu merken. */
+let _offen = 0, _erfasst = 0, _abschluss = null;
 function maengel() {
-  if (_abschluss) return _abschluss.ok ? null : _abschluss.grund;
-  if (!_faelle.length && !_aufgerufen) return null;
-  return _aufgerufen ? 'vor dem Ende der Tests beendet' : `${_faelle.length} Tests angemeldet, aber laufeTests nie aufgerufen`;
+  if (_abschluss && !_abschluss.ok) return _abschluss.grund;
+  if (_offen) return 'vor dem Ende der Tests beendet';
+  const rest = _faelle.length - _erfasst, zahl = `${rest} ${rest === 1 ? 'Test' : 'Tests'}`;
+  if (!rest) return null;
+  return _abschluss ? `${zahl} erst nach dem Ende von laufeTests angemeldet und nie gelaufen` : `${zahl} angemeldet, aber laufeTests nie aufgerufen`;
 }
 process.on('exit', code => {
   const grund = maengel();
   if (code !== 0 || !grund) return;
   console.log(`\n  ✗  Exit 0 verhindert: ${grund}`);
+  melde(false, grund, 0);
   process.exitCode = 1;
 });
+function melde(ok, grund, tests) {
+  if (process.env.TESTS_ABSCHLUSS) fs.appendFileSync(process.env.TESTS_ABSCHLUSS, JSON.stringify({pid: process.pid, ok, grund, tests}) + '\n');
+}
 function schliesseAb(ok, grund) {
+  _offen--; _erfasst = _faelle.length;
   if (!_abschluss || _abschluss.ok) _abschluss = {ok, grund};   /* ein früherer Fehlschlag bleibt stehen */
-  if (process.env.TESTS_ABSCHLUSS) fs.appendFileSync(process.env.TESTS_ABSCHLUSS, JSON.stringify({pid: process.pid, ok, grund, tests: _faelle.length}) + '\n');
+  melde(ok, grund, _faelle.length);
   return ok;
 }
 
 async function laufeTests(titel) {
-  _aufgerufen = true;
+  _offen++;
   console.log(`\n${titel}`);
   console.log('─'.repeat(titel.length));
   let ok = 0, kaputt = 0, uebersprungen = 0;

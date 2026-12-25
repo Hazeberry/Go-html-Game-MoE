@@ -23,7 +23,8 @@
      5. braucht(): Programm da → true; fehlt es → false, mit REQUIRE_<NAME>=1 ein Fehler.
      6. Der echte Runner meldet ein übersprungenes Programm am Ende und bricht bei REQUIRE_GNUGO=1 mit Exit 1 ab.
      7. Exit 0 ohne bestandene Tests gilt nicht als bestanden, weder im Runner noch beim Einzelaufruf: Ergebnis nicht
-        weitergegeben, Abbruch mitten im Test, Warten ohne Ende, kein Test, laufeTests vergessen, Ende vor dem ersten Test.
+        weitergegeben, Abbruch mitten im Test, Warten ohne Ende, kein Test, laufeTests vergessen, Ende vor dem ersten Test,
+        ein Test oder ein zweiter Lauf nach dem ersten guten Abschluss.
         Passt TEST_FILTER in keiner einzigen Suite, ist der ganze Lauf fehlgeschlagen.
 
    Aufruf:  node tests/testlauf.js */
@@ -41,6 +42,13 @@ const WORKFLOW = path.join(TESTS, '..', '.github', 'workflows', 'tests.yml');
 let TMP;
 const tmpdir = () => TMP || (TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'testlauf-')));
 const ohneKommentar = t => t.replace(/^\s*#.*$/gm, '');
+/* Umgebung für die gebauten Suiten: ohne das, was der äußere Lauf mitgibt. Ein TEST_FILTER von außen träfe sonst auch ihre
+   Tests, und Meldungen landeten beim äußeren Runner. */
+const umgebung = (mehr = {}) => {
+  const e = {...process.env};
+  for (const v of ['TEST_FILTER', 'TESTS_ABSCHLUSS', 'TESTS_UEBERSPRUNGEN', 'GITHUB_OUTPUT', 'GITHUB_STEP_SUMMARY', 'REQUIRE_PROGRAMMZ']) delete e[v];
+  return {...e, ...mehr};
+};
 
 /* ── 1. Auswahl ────────────────────────────────────────────────── */
 
@@ -156,7 +164,7 @@ test('fuehreAus: skip mit Grund, skip ohne Grund, Browser-Standardgrund, Fehlsch
   mach('c-ohne.js', "test('ohne Angabe', () => 'skip');");
   mach('browser-d.js', "test('b1', () => 'skip');\ntest('b2', () => 'skip');\ntest('b3', () => 'skip');");
   mach('e-kaputt.js', "test('schlecht', () => { pruefe(false, 'kaputt'); });");
-  const erg = await R.fuehreAus(['a-gut.js', 'b-grund.js', 'c-ohne.js', 'browser-d.js', 'e-kaputt.js'], dir, null, process.env, {stumm: true});
+  const erg = await R.fuehreAus(['a-gut.js', 'b-grund.js', 'c-ohne.js', 'browser-d.js', 'e-kaputt.js'], dir, null, umgebung(), {stumm: true});
   pruefeGleich(erg.kaputt.join(), 'e-kaputt.js', 'kaputte Datei');
   pruefeGleich(erg.uebersprungen.length, 3 + 1 + 3 + 1 - 1, 'Zahl der Übersprungenen');
   const g = R.gruppiere(erg.uebersprungen);
@@ -199,9 +207,8 @@ test('fuehreAus: fehlendes Programm → übersprungen mit Grund; mit REQUIRE_…
   fs.writeFileSync(path.join(dir, 'x.js'), `'use strict';\nconst {test, laufeTests, braucht} = require(${JSON.stringify(RAHMEN)});\n`
     + "test('Programm Z', () => { if (!braucht('PROGRAMMZ', false, 'Programm Z fehlt')) return {skip: 'Programm Z nicht installiert'}; });\n"
     + "laufeTests('x').then(ok => process.exit(ok ? 0 : 1));\n");
-  const basis = {...process.env}; delete basis.REQUIRE_PROGRAMMZ;
-  const a = await R.fuehreAus(['x.js'], dir, null, basis, {stumm: true});
-  const b = await R.fuehreAus(['x.js'], dir, null, {...basis, REQUIRE_PROGRAMMZ: '1'}, {stumm: true});
+  const a = await R.fuehreAus(['x.js'], dir, null, umgebung(), {stumm: true});
+  const b = await R.fuehreAus(['x.js'], dir, null, umgebung({REQUIRE_PROGRAMMZ: '1'}), {stumm: true});
   pruefeGleich(a.kaputt.length, 0, 'ohne Pflicht nicht kaputt');
   pruefeGleich(a.uebersprungen.length, 1, 'aber sichtbar übersprungen');
   pruefeGleich(a.uebersprungen[0].grund, 'Programm Z nicht installiert', 'Grund');
@@ -221,6 +228,11 @@ const BLIND = [
   ['kein-test.js', ENDE, null, 1],
   ['kein-test-ohne-exit.js', "laufeTests('x');", null, 1],
   ['laufetests-vergessen.js', SCHLECHT, null, 1],
+  /* Hier war der erste Lauf gut. Er steht nicht für das ein, was danach kommt. */
+  ['spaet-angemeldet.js', `${GUT}\nlaufeTests('x').then(() => { ${SCHLECHT} });`, null, 1],
+  ['zweiter-lauf-abgebrochen.js', `let n = 0; test('beim zweiten Mal Abbruch', () => { pruefe(true, 'x'); if (++n === 2) process.exit(0); });\nlaufeTests('x').then(() => laufeTests('x'));`, null, 1],
+  ['zweiter-lauf-ohne-ende.js', `let n = 0; test('beim zweiten Mal ohne Ende', () => { pruefe(true, 'x'); return ++n === 2 ? new Promise(() => {}) : null; });\nlaufeTests('x').then(() => laufeTests('x'));`, null, 1],
+  ['exitcode-zurueckgesetzt.js', `${GUT}\nlaufeTests('x').then(() => { ${SCHLECHT} process.on('exit', () => { process.exitCode = 0; }); });`, 'Exit 0, aber 1 Test erst nach dem Ende von laufeTests angemeldet und nie gelaufen', 0],
   /* Hier weiß der Rahmen nichts von Tests, nur der Runner kann es merken. */
   ['ende-vor-dem-test.js', `process.exit(0);\n${SCHLECHT}\n${ENDE}`, 'Exit 0, aber die Tests kamen nicht bis zum Ende', 0],
   ['ohne-rahmen.js', '', 'Exit 0, aber die Tests kamen nicht bis zum Ende', 0],
@@ -230,10 +242,11 @@ test('Exit 0 ohne bestandene Tests: im Runner kaputt mit Grund, beim Einzelaufru
   const dir = path.join(tmpdir(), 'blind'); fs.mkdirSync(dir, {recursive: true});
   const kopf = `'use strict';\nconst {test, pruefe, laufeTests} = require(${JSON.stringify(RAHMEN)});\n`, lege = (name, rumpf) => fs.writeFileSync(path.join(dir, name), rumpf ? `${kopf}${rumpf}\n` : '');
   for (const [name, rumpf] of BLIND) lege(name, rumpf);
-  /* Kontrolle: Diese drei sind in Ordnung, die dritte trotz eines Kindes mit Fehlschlag */
+  /* Kontrolle: Diese vier sind in Ordnung, die dritte trotz eines Kindes mit Fehlschlag, die vierte mit einem zweiten Lauf, der alles erfasst */
   lege('gut.js', `${GUT}\n${ENDE}`); lege('gut-ohne-exit.js', `${GUT}\nlaufeTests('x');`);
+  lege('gut-zwei-laeufe.js', `${GUT}\nlaufeTests('x').then(() => { test('kommt dazu', () => { pruefe(true, 'y'); }); return laufeTests('x'); }).then(ok => process.exit(ok ? 0 : 1));`);
   lege('gut-mit-kind.js', `if (process.argv[2] === 'kind') { ${SCHLECHT} } else { test('Kind schlägt fehl', () => { pruefe(require('child_process').spawnSync(process.execPath, [__filename, 'kind']).status === 1, 'Kind'); }); }\n${ENDE}`);
-  const namen = [...BLIND.map(b => b[0]), 'gut.js', 'gut-ohne-exit.js', 'gut-mit-kind.js'], basis = {...process.env}; for (const v of ['TEST_FILTER', 'TESTS_ABSCHLUSS', 'TESTS_UEBERSPRUNGEN']) delete basis[v];
+  const namen = [...BLIND.map(b => b[0]), 'gut.js', 'gut-ohne-exit.js', 'gut-mit-kind.js', 'gut-zwei-laeufe.js'], basis = umgebung();
   const erg = await R.fuehreAus(namen, dir, null, basis, {stumm: true});
   for (const [name, , grund] of BLIND) { pruefe(erg.kaputt.includes(name), `${name} gilt als bestanden`); pruefeGleich(erg.gruende[name] || null, grund, `${name}: Grund im Runner`); }
   pruefeGleich(erg.kaputt.length, BLIND.length, `nur die blinden Suiten sind kaputt: ${erg.kaputt}`);
@@ -245,22 +258,27 @@ test('Der Runner verlässt sich nicht auf den Exit-Code: Meldet der Rahmen einen
   const dir = path.join(tmpdir(), 'zweite'); fs.mkdirSync(dir, {recursive: true});
   const melde = (ok, grund) => `require('fs').appendFileSync(process.env.TESTS_ABSCHLUSS, JSON.stringify({pid: process.pid, ok: ${ok}, grund: ${JSON.stringify(grund)}}) + '\\n');\n`;
   fs.writeFileSync(path.join(dir, 'a.js'), melde(false, '3 Tests fehlgeschlagen')); fs.writeFileSync(path.join(dir, 'b.js'), melde(true, null)); fs.writeFileSync(path.join(dir, 'c.js'), melde(true, null) + melde(false, 'kein Test'));
-  const erg = await R.fuehreAus(['a.js', 'b.js', 'c.js'], dir, null, process.env, {stumm: true});
+  const erg = await R.fuehreAus(['a.js', 'b.js', 'c.js'], dir, null, umgebung(), {stumm: true});
   pruefeGleich(erg.kaputt.join(), 'a.js,c.js', 'kaputt'); pruefeGleich(erg.gruende['a.js'], 'Exit 0, aber 3 Tests fehlgeschlagen', 'Grund'); pruefeGleich(erg.gruende['c.js'], 'Exit 0, aber kein Test', 'ein Fehlschlag unter mehreren Meldungen');
 });
 
 test('TEST_FILTER: kein Treffer in einer Suite ist erlaubt, in keiner einzigen ein Fehlschlag, eine leere Auswahl ein Bedienfehler', async () => {
   const dir = path.join(tmpdir(), 'filter'); fs.mkdirSync(dir, {recursive: true}); fs.writeFileSync(path.join(dir, 'f.js'), `'use strict';\nconst {test, pruefe, laufeTests} = require(${JSON.stringify(RAHMEN)});\n${SCHLECHT}\n${ENDE}\n`);
   fs.writeFileSync(path.join(dir, 'g.js'), `'use strict';\nconst {test, pruefe, laufeTests} = require(${JSON.stringify(RAHMEN)});\n${GUT}\n${ENDE}\n`);
-  const lauf = f => R.fuehreAus(['f.js', 'g.js'], dir, null, {...process.env, TEST_FILTER: f}, {stumm: true}), nirgends = await lauf('gibt es nicht'), eine = await lauf('gut'), rot = await lauf('schlecht');
+  const lauf = f => R.fuehreAus(['f.js', 'g.js'], dir, null, umgebung({TEST_FILTER: f}), {stumm: true}), nirgends = await lauf('gibt es nicht'), eine = await lauf('gut'), rot = await lauf('schlecht');
   pruefeGleich(eine.kaputt.join(), '', 'Treffer nur in g.js'); pruefeGleich(eine.tests, 1, 'ein Test gelaufen'); pruefeGleich(R.fasseZusammen(2, eine), 'Alle 2 Testdateien bestanden.', 'Text bei Treffer in einer Suite');
   pruefeGleich(rot.kaputt.join(), 'f.js', 'Treffer schlägt fehl');
   pruefeGleich(nirgends.tests, 0, 'kein Test gelaufen'); pruefe(R.fasseZusammen(2, nirgends).startsWith('Kein einziger Test gelaufen'), R.fasseZusammen(2, nirgends));
   /* Der echte Runner an der kleinsten Gruppe: Ein Tippfehler im Filter darf nicht grün aussehen. */
-  const env = {...process.env, TEST_FILTER: 'gibt es nirgends'}; for (const v of ['GITHUB_OUTPUT', 'GITHUB_STEP_SUMMARY', 'TESTS_ABSCHLUSS', 'TESTS_UEBERSPRUNGEN']) delete env[v];
-  const r = spawnSync(process.execPath, [path.join(TESTS, 'run.js'), '--nur-gnugo'], {encoding: 'utf8', env});
+  const r = spawnSync(process.execPath, [path.join(TESTS, 'run.js'), '--nur-gnugo'], {encoding: 'utf8', env: umgebung({TEST_FILTER: 'gibt es nirgends'})});
   pruefeGleich(r.status, 1, 'echter Runner, Filter ohne jeden Treffer'); pruefe(/Kein einziger Test gelaufen: TEST_FILTER passt nirgends/.test(r.stdout), r.stdout.slice(-300));
   let fehler = null; try { R.waehle(['--nur-browser'], ['regeln.js']); } catch (e) { fehler = e; } pruefe(fehler instanceof R.Bedienfehler, 'leere Auswahl ist ein Bedienfehler');
+});
+
+test('Ein Filter von außen trifft nur die eigenen Tests, nicht die der gebauten Suiten', () => {
+  /* Diese Datei selbst, gefiltert auf die zwei Tests mit „fuehreAus“ im Namen. Der Name dieses Tests passt nicht dazu, sonst riefe er sich endlos auf. */
+  const r = spawnSync(process.execPath, [__filename], {encoding: 'utf8', env: umgebung({TEST_FILTER: 'fuehreAus:'})});
+  pruefe(/\n {2}2 bestanden · 0 fehlgeschlagen/.test(r.stdout), r.stdout.slice(-600)); pruefeGleich(r.status, 0, 'Exit');
 });
 
 laufeTests('Test-Runner und CI-Workflow').then(ok => process.exit(ok ? 0 : 1));
