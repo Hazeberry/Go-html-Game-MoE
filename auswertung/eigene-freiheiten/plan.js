@@ -1,0 +1,132 @@
+// Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+/* Eigene Freiheiten (docs/eigene-freiheiten-vorabfestlegung.md §3, §5 und Nachtrag 3): welche Partien gespielt werden, welche Entscheidungen daraus kommen, was
+   wegfällt und welche Partien eine Gruppe bilden. Ohne Engine, gleich für Ablauf und Bericht.
+
+     Partie        {partie, quelle s|g|f, nr, seed, zuege: [GTP], dazu die Bedingungen}; partie ist Quelle und Seed, etwa s29900000 oder g24400001
+     Entscheidung  {id, partie, quelle, t (Zeitpunkt), halbzug, amZug, teil}; id ist <partie>-<halbzug> */
+'use strict';
+const M = require('../bewertung-messlatte/material.js'), X = require('../bewertung-messlatte/engine.js');
+
+const DOC = 'docs/eigene-freiheiten-vorabfestlegung.md';
+const SPAET = 200, FRUEHER = [80, 120, 160], ZEITEN = [...FRUEHER, SPAET], GRUPPEN_HALBZUG = 80;
+/* Reihenfolge wie in §3: Eine Gruppe aus zwei Herkünften zählt zu der, die zuerst steht */
+const HERKUNFT = {s: 'Selbstspiel', g: 'gegen GNU Go', f: 'gegen Fuego'}, QUELLEN = Object.keys(HERKUNFT);
+
+/* ── Festgelegt (§3, §5, §9) ────────────────────────────────────────────── */
+const KONFIG = {
+  partien: {s: 600, g: 300, f: 300}, seeds: {s: 29900000, g: 244, f: 245}, maxZuege: 600, simulationen: X.SIMULATIONEN,
+  /* Kennung aller Parameter einer Selbstspielpartie, wie sie ab-harness.js schreibt; tests/eigene-freiheiten-messung.js rechnet sie getrennt nach */
+  paramsHash: 'c037da61863ee0099fec8f1c41783ce0a31e759fb5f2233a201f2143b77513cb',
+  teile: 20, farbtausch: 100, gegenprobe: 100, wiederholung: 20, reserve: 10, ohneUrteil: 0.05, wiederholungPunkte: 1,
+  ziehungen: 10000, mindestens: {spaet: 1000, frueher: 300, gemeinsam: 100}
+};
+/* Die Zeichenketten hinter allem, was hier neu gelost wird. Suche, Kandidaten und Rollouts lost die Messlatte mit derselben Kennung (material.js, LOSE). */
+const LOSE = {farbtausch: id => `eigene-freiheiten/farbtausch/${id}`, gegenprobe: id => `eigene-freiheiten/gegenprobe/${id}`, wiederholung: id => `eigene-freiheiten/wiederholung/${id}`};
+const ZIEHUNG = {s: 'eigene-freiheiten/selbstspiel', g: 'eigene-freiheiten/gnugo', f: 'eigene-freiheiten/fuego'};
+
+/* ── Spielplan (§3) ─────────────────────────────────────────────────────── */
+/* ki: Farbe, deren Züge gemessen werden. Mit i = nr − 1 ist das bei geradem i Weiß, gnugo-duell.js verteilt die Farben genauso. */
+function spielplan(konfig = KONFIG) {
+  return QUELLEN.flatMap(quelle => Array.from({length: konfig.partien[quelle]}, (_, i) => {
+    const nr = i + 1, seed = quelle === 's' ? konfig.seeds.s + i : konfig.seeds[quelle] * 100000 + nr;
+    return {partie: `${quelle}${seed}`, quelle, nr, seed, ki: i % 2 ? 1 : 2};
+  }));
+}
+/* Zwei Entscheidungen je Partie: ein früherer Zeitpunkt, reihum, und Zug 200. Ist Weiß am Zug, liegt die Stellung einen Halbzug später. */
+const entscheidungenVon = p => [FRUEHER[(p.nr - 1) % FRUEHER.length], SPAET].map(t => { const halbzug = t + (p.ki === 2 ? 1 : 0); return {id: `${p.partie}-${halbzug}`, partie: p.partie, quelle: p.quelle, t, halbzug, amZug: p.ki}; });
+/* Partien eines Jobs: je Herkunft ein zusammenhängender Block, spielen.sh nimmt Beginn und Anzahl */
+function partienTeil(teil, konfig = KONFIG) {
+  const plan = spielplan(konfig);
+  return Object.fromEntries(QUELLEN.map(q => { const l = plan.filter(p => p.quelle === q), ab = i => Math.floor(i * l.length / konfig.teile); return [q, l.slice(ab(teil), ab(teil + 1))]; }));
+}
+
+/* ── Eine Partie prüfen (§9 Nr. 2) ──────────────────────────────────────── */
+const gleich = (a, b) => JSON.stringify(a) === JSON.stringify(b), spec = konfig => `mctsFixedSims=${konfig.simulationen},resignEnabled=0`;
+const fremd = (p, k) => ({seed: p.seed, stufe: 1, ki: {mctsFixedSims: k.simulationen, resignEnabled: 0}, wirFarbe: p.ki === 1 ? 'S' : 'W', vorgabe: 0, komi: X.KOMI, beginnt: 'S', aufgabe: null, gnugoDarfAufgeben: false, simsMittel: k.simulationen});
+const BEDINGUNGEN = {
+  s: (p, k) => ({seed: p.seed, paramsHash: k.paramsHash, konfig: {A: spec(k), B: spec(k), budgetMs: 250, komi: X.KOMI, modus: 'standard', abgeschlossen: true}, aufgabe: null}),
+  g: (p, k) => ({...fremd(p, k), gegner: undefined}),
+  f: (p, k) => ({...fremd(p, k), gegner: {name: 'fuego', spiele: 100, schiedsrichterStufe: 1}})
+};
+/* p: Datensatz, soll: Eintrag des Spielplans. Rückgabe {fehler} oder {fehler: [], felder, punkte: Map Halbzug → {brett, gefangen}} */
+function pruefePartie(p, soll, konfig) {
+  if (p.abgebrochen !== undefined) return {fehler: [`abgebrochen (${p.abgebrochen})`]};
+  const fehler = [];
+  for (const [was, w] of Object.entries(BEDINGUNGEN[soll.quelle](soll, konfig))) if (!gleich(p[was], w)) fehler.push(`${was} ist ${JSON.stringify(p[was])} statt ${JSON.stringify(w)}`);
+  if (!Array.isArray(p.zuege) || !p.zuege.every(z => typeof z === 'string')) return {fehler: [...fehler, 'Zugfolge fehlt']};
+  let felder;
+  try { felder = p.zuege.map(M.vonGtp); } catch (e) { return {fehler: [...fehler, e.message]}; }
+  const n = felder.length, r = M.nachspielen(felder, [GRUPPEN_HALBZUG, ...entscheidungenVon(soll).map(e => e.halbzug)]), zweiPaesse = k => k >= 1 && felder[k] === -1 && felder[k - 1] === -1;
+  if (r.fehler) return {fehler: [...fehler, r.fehler]};
+  const ende = felder.findIndex((_, k) => zweiPaesse(k));
+  if (n > konfig.maxZuege || (ende < 0 ? n !== konfig.maxZuege : ende !== n - 1)) fehler.push(`endet nach ${n} Zügen weder mit dem ersten Paar von Pässen noch am Zuglimit`);
+  const gefangen = soll.quelle === 's' ? p.gefangen : p.gefangen && {S: p.gefangen[soll.ki === 1 ? 'wir' : 'gegner'], W: p.gefangen[soll.ki === 1 ? 'gegner' : 'wir']};
+  if (!gleich(gefangen, {S: r.gefangen[1], W: r.gefangen[2]})) fehler.push('Gefangene am Ende passen nicht zur Zugfolge');
+  if (soll.quelle === 's') {
+    if (p.brett !== M.brettHash(r.brett)) fehler.push('Endbrett passt nicht zur Zugfolge');
+    /* null: Die Engine hat ohne Suche gezogen, etwa gepasst */
+    if (!Array.isArray(p.sims) || p.sims.length !== n || !p.sims.some(x => x !== null) || !p.sims.every(x => x === null || x === konfig.simulationen)) fehler.push(`nicht jede Suche hatte ${konfig.simulationen} Simulationen`);
+  } else if (p.zuegeAnzahl !== n) fehler.push(`${n} Züge statt ${p.zuegeAnzahl}`);
+  return fehler.length ? {fehler} : {fehler, felder, punkte: r.punkte};
+}
+
+/* ── Plan ───────────────────────────────────────────────────────────────── */
+/* Ausfall vor der Suche (§3). Endet die Partie genau an dieser Stelle, gibt es dort nichts mehr zu entscheiden. */
+const ausfall = (r, e, bekannt) => r.felder.length <= e.halbzug ? 'Partie endet vorher' : bekannt.has(M.normalform(r.punkte.get(e.halbzug).brett)) ? 'Stellung kam schon in B oder C1 vor' : null;
+/* partien: Datensätze aller Partien. bekannt: Normalformen der Stellungen aus B und C1. Rückgabe:
+     gruende         Verstöße gegen Regel 2; mit einem davon gibt es nichts weiter zu rechnen
+     spiel           Map Partie → {zuege: [Feld], nach80: Normalform nach 80 Halbzügen oder null}, dient auch M.hole
+     entscheidungen  was gesucht wird, ausfaelle: [{id, grund}] was schon hier wegfällt
+     farbtausch, gegenprobe, wiederholung: geloste Kennungen */
+function plane(partien, bekannt, konfig = KONFIG) {
+  const soll = spielplan(konfig), namen = new Set(soll.map(p => p.partie)), da = new Map(), gruende = [], spiel = new Map(), entscheidungen = [], ausfaelle = [];
+  for (const p of partien) {
+    if (!namen.has(p.partie)) gruende.push(`Regel 2: Partie ${p.partie} gehört nicht zum Spielplan`);
+    else if (da.has(p.partie)) gruende.push(`Regel 2: Partie ${p.partie} ist doppelt`);
+    else da.set(p.partie, p);
+  }
+  soll.forEach((s, i) => {
+    if (!da.has(s.partie)) { gruende.push(`Regel 2: Partie ${s.partie} fehlt`); return; }
+    const r = pruefePartie(da.get(s.partie), s, konfig);
+    if (r.fehler.length) { gruende.push(...r.fehler.map(f => `Regel 2: Partie ${s.partie}: ${f}`)); return; }
+    const nach80 = r.punkte.get(GRUPPEN_HALBZUG);
+    spiel.set(s.partie, {zuege: r.felder, nach80: nach80 ? M.normalform(nach80.brett) : null});
+    for (const e of entscheidungenVon(s)) { const grund = ausfall(r, e, bekannt); if (grund) ausfaelle.push({id: e.id, grund}); else entscheidungen.push({...e, teil: i % konfig.teile}); }
+  });
+  const lose = (text, n) => M.gelost(entscheidungen, e => text(e.id)).slice(0, n).map(e => e.id);
+  return {gruende, spiel, entscheidungen, ausfaelle, farbtausch: lose(LOSE.farbtausch, konfig.farbtausch), gegenprobe: lose(LOSE.gegenprobe, konfig.gegenprobe), wiederholung: lose(LOSE.wiederholung, konfig.wiederholung + konfig.reserve)};
+}
+/* §9 Nr. 3, absichtlich getrennt vom Spielplan gezählt und nur aus den Kennungen: Je Herkunft jede Partie einmal bei Zug 200 und je ein Drittel bei 80, 120 und
+   160, überall zur Hälfte Weiß am Zug (ungerader Halbzug). ids: alle Entscheidungen, auch die ausgefallenen. */
+function pruefeZahlen(ids, konfig = KONFIG) {
+  const zahl = new Map(), gruende = [], soll = new Map();
+  for (const id of ids) {
+    const [, q, h] = /^([sgf])\d+-(\d+)$/.exec(id) || [], weiss = Number(h) % 2, k = `${q} bei ${Number(h) - weiss}, ${weiss ? 'Weiß' : 'Schwarz'} am Zug`;
+    zahl.set(k, (zahl.get(k) || 0) + 1);
+  }
+  for (const q of ['s', 'g', 'f']) for (const [t, von] of [[80, 6], [120, 6], [160, 6], [200, 2]]) for (const farbe of ['Schwarz', 'Weiß']) if (konfig.partien[q]) soll.set(`${q} bei ${t}, ${farbe} am Zug`, konfig.partien[q] / von);
+  for (const k of new Set([...soll.keys(), ...zahl.keys()])) if ((zahl.get(k) || 0) !== (soll.get(k) || 0)) gruende.push(`Regel 3: ${zahl.get(k) || 0} statt ${soll.get(k) || 0} Entscheidungen, ${k}`);
+  if (new Set(ids).size !== ids.length) gruende.push('Regel 3: eine Entscheidung steht doppelt im Plan');
+  return gruende;
+}
+
+/* ── Gruppen für die Ziehungen (§5) ─────────────────────────────────────── */
+/* Ausgang ist eine Partie im Selbstspiel und ein Farbpaar (Nr. 1 und 2, 3 und 4, …) gegen fremde Gegner. Haben zwei davon nach 80 Halbzügen oder in einer benutzten
+   Entscheidung dieselbe Stellung, werden sie eine Gruppe; verglichen wird alles mit allem. Die Gruppe heißt nach ihrer ersten Partie und zählt zu deren Herkunft.
+   spiel: Map aus plane(). benutzt: [{partie, brett}], brett als Normalform. Jede Partie bekommt eine Gruppe, auch eine ohne benutzte Entscheidung.
+   Rückgabe {gruppe: Map Partie → Name, quellen: Eingabe für die Ziehungen}. */
+function gruppiere(spiel, benutzt, konfig = KONFIG) {
+  const soll = spielplan(konfig), rang = new Map(soll.map((p, i) => [p.partie, i])), anfang = new Map(soll.map((p, i) => [p.partie, p.quelle !== 's' && p.nr % 2 === 0 ? soll[i - 1].partie : p.partie]));
+  const eltern = new Map([...anfang.values()].map(a => [a, a])), wurzel = x => { while (eltern.get(x) !== x) x = eltern.get(x); return x; }, zuerst = new Map();
+  for (const [partie, brett] of [...[...spiel].map(([name, s]) => [name, s.nach80]), ...benutzt.map(b => [b.partie, b.brett])]) {
+    if (brett === null) continue;
+    if (!zuerst.has(brett)) { zuerst.set(brett, partie); continue; }
+    const [a, b] = [zuerst.get(brett), partie].map(p => wurzel(anfang.get(p))).sort((x, y) => rang.get(x) - rang.get(y));
+    eltern.set(b, a);
+  }
+  const gruppe = new Map(soll.map(p => [p.partie, wurzel(anfang.get(p.partie))])), namen = [...new Set(gruppe.values())];
+  return {gruppe, quellen: QUELLEN.map(q => ({name: ZIEHUNG[q], gruppen: namen.filter(g => g[0] === q)})).filter(q => q.gruppen.length)};
+}
+
+module.exports = {DOC, SPAET, FRUEHER, ZEITEN, GRUPPEN_HALBZUG, HERKUNFT, QUELLEN, KONFIG, LOSE, ZIEHUNG, spielplan, entscheidungenVon, partienTeil, spec, pruefePartie, plane, pruefeZahlen, gruppiere};
