@@ -55,7 +55,8 @@ const spiegle = f => f < 0 ? f : 19 * Math.floor(f / 19) + 18 - f % 19, drehe = 
      s6 beginnt 80 Züge lang wie s5 und bildet mit ihr eine Gruppe
      g3 beginnt wie s7, aber gespiegelt: Das Farbpaar g3 und g4 zählt damit zum Selbstspiel
      f6 beginnt wie f1, aber gedreht: Die Farbpaare f1/f2 und f5/f6 werden eine Gruppe
-     g10 hat zwei Züge von g8 vertauscht: Nach 80 Zügen steht ein anderes Brett, bei Zug 200 dasselbe. Nur eine benutzte Entscheidung verbindet g7/g8 mit g9/g10. */
+     g10 ist g8 gedreht und mit zwei vertauschten Zügen: Nach 80 Zügen steht ein anderes Brett, bei Zug 200 dasselbe, nur gedreht. So verbindet allein eine
+     benutzte Entscheidung g7/g8 mit g9/g10. */
 function partien(k = KLEIN, saat = 5) {
   const R = zufall(saat), folge = new Map(), nr = (q, n) => spiele(k).find(p => p.q === q && p.nr === n).name;
   for (const p of spiele(k)) {
@@ -66,7 +67,7 @@ function partien(k = KLEIN, saat = 5) {
   const text = (l, n) => M.brettHash(M.nachspielen(l.slice(0, n)).brett);
   for (let versuch = 0; ; versuch++) {
     const a = zugfolge(R, 207), b = [...a]; [b[78], b[80]] = [a[80], a[78]];
-    if (!M.nachspielen(b).fehler && text(a, 80) !== text(b, 80) && text(a, 81) === text(b, 81)) { folge.set(nr('g', 8), a); folge.set(nr('g', 10), b); break; }
+    if (!M.nachspielen(b).fehler && text(a, 80) !== text(b, 80) && text(a, 81) === text(b, 81)) { folge.set(nr('g', 8), a); folge.set(nr('g', 10), b.map(drehe)); break; }
     if (versuch > 200) throw new Error('kein Tausch gefunden');
   }
   return {liste: spiele(k).map(p => partie(p, folge.get(p.name), k)), folge};
@@ -87,15 +88,15 @@ function nachDemZug(R, brett, gefangen, seite) {
   const a = zaehle(brett, seite), b = zaehle(brett, 3 - seite), teile = [20 * (gefangen[seite] - gefangen[3 - seite]), 5 * (a.steine - b.steine), 3 * a.freiheiten, -3 * b.freiheiten, 10 * (R.ganz(9) - 4), R.ganz(41) - 20];
   return {heute: summe(teile), teile, einmal: [a.einmal, b.einmal]};
 }
-/* Welten: wie Wert und eigener Freiheitsteil eines Rollouts mit KataGo zusammenhängen. e: {t, kg, ketten}, Rückgabe {wert ohne den Teil, L}.
+/* Welten: wie Wert und eigener Freiheitsteil eines Rollouts mit KataGo zusammenhängen. e: {t, kg, ketten}, Rückgabe {rest: Wert ohne den Teil, L, streuung}.
      zufall      nichts hängt zusammen
-     gleich      L ist überall 180, D muss genau 0 sein
+     gleich      L ist überall 180, D muss genau 0 sein. Die Rollouts streuen je Zug verschieden breit, deshalb ändert „verschoben“ dort die Reihenfolge
      verbinden   der Wert folgt KataGo, bei Zug 200 zieht L verbindenden Zügen viel ab
      lose        bei Zug 200 bekommen lose Züge viel dazu
      anders      bei Zug 200 stört L alle Züge gleich stark, bei früheren hilft er: Die Wirkung sitzt nicht in den Verbindungen */
 const WELTEN = {
   zufall: (e, R) => ({rest: 40 * R.normal(), L: 90 + 3 * R.ganz(20)}),
-  gleich: (e, R) => ({rest: 40 * R.normal() - 180, L: 180}),
+  gleich: (e, R) => ({rest: 40 * R.normal() - 180, L: 180, streuung: 10 + 20 * R.ganz(10)}),
   verbinden: e => ({rest: 14 * e.kg, L: e.t === 200 && e.ketten > 1 ? 30 : 150}),
   lose: e => ({rest: 14 * e.kg, L: e.t === 200 && e.ketten === 0 ? 240 : 90}),
   anders: (e, R) => e.t === 200 ? {rest: 14 * e.kg, L: 120 + 3 * R.ganz(80)} : {rest: 40 * R.normal(), L: 150 + 12 * Math.max(-10, Math.min(10, Math.round(e.kg)))}
@@ -104,7 +105,7 @@ const WELTEN = {
 function rollouts(R, grund) {
   const heute = [], teile = Array.from({length: 6}, () => []), einmal = [[], []];
   for (let j = 0; j < 64; j++) {
-    const L0 = Math.max(0, grund.L + (grund.fest ? 0 : 3 * (R.ganz(5) - 2))), x = Math.round(grund.rest + L0 + 25 * R.normal()), t = [20 * (R.ganz(5) - 2), 5 * (R.ganz(9) - 4), L0, -3 * R.ganz(60), 10 * (R.ganz(7) - 3)];
+    const L0 = Math.max(0, grund.L + (grund.fest ? 0 : 3 * (R.ganz(5) - 2))), x = Math.round(grund.rest + L0 + (grund.streuung || 25) * R.normal()), t = [20 * (R.ganz(5) - 2), 5 * (R.ganz(9) - 4), L0, -3 * R.ganz(60), 10 * (R.ganz(7) - 3)];
     heute.push(x); [...t, x - summe(t)].forEach((v, i) => teile[i].push(v)); einmal[0].push(Math.max(0, L0 / 3 - R.ganz(12))); einmal[1].push(Math.max(0, -t[3] / 3 - R.ganz(12)));
   }
   return {heute, teile, einmal};

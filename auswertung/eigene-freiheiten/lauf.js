@@ -7,6 +7,7 @@
    Befehl mit einem Aufruffehler, auch in den Tests der CI.
 
    Aufruf:
+     node auswertung/eigene-freiheiten/lauf.js vorab --aus <dir> --commit <40 Hex>                            wie vorbereiten, dazu die Stellungen aus B und C1
      node auswertung/eigene-freiheiten/lauf.js vorbereiten --aus <dir> --commit <40 Hex>                      Prüfsummen, Werkzeug-Kopie der index.html
      node auswertung/eigene-freiheiten/lauf.js partien --teil <i> --alt <dir> --aus <dir>                     Partien spielen; GNUGO und FUEGO nennen die Programme
      node auswertung/eigene-freiheiten/lauf.js plan --alt <dir> --partien <dir> --aus <dir>                   Partien prüfen, Entscheidungen festlegen; Exit 1 bei einem Verstoß
@@ -30,6 +31,8 @@ const leseZeilen = datei => zlib.gunzipSync(fs.readFileSync(datei)).toString('ut
 function verlangeWorkflow() {
   if (process.env.GITHUB_ACTIONS !== 'true' || process.env.MESSUNG_EIGENE_FREIHEITEN !== 'ja') throw Object.assign(new Error('gemessen wird nur im Workflow eigene-freiheiten-messung.yml in GitHub Actions'), {aufruf: true});
 }
+/* Eine Partie aus §3 beginnt nur dort. Geprüft wird unmittelbar vor dem Start, gleich woher der Spielplan kommt. */
+const GEMESSEN = new Set(P.spielplan().map(p => p.partie)), vorDemStart = liste => { if (liste.some(p => GEMESSEN.has(p.partie))) verlangeWorkflow(); };
 /* Der Spielplan aus §3. Tests geben eigene Angaben mit fremden Seeds herein, ohne sie führt kein Weg an der Sperre vorbei. */
 function konfigVon(o) { if (o.konfig) return o.konfig; verlangeWorkflow(); return P.KONFIG; }
 /* Normalformen der Stellungen aus B und C1, aus dem Archiv. In diesem Werkzeug führt kein anderer Weg dorthin, deshalb sitzt die Sperre auch hier. */
@@ -47,6 +50,11 @@ function vorbereiten(o) {
   if (sha(path.join(M.WURZEL, 'index.html')) !== M.SHA_INDEX) throw new Error('index.html im Arbeitsverzeichnis: Prüfsumme weicht vom Messstand ab');
   return L.vorbereiten(o.aus, o.commit);
 }
+/* Einmal vor allem anderen: Was erst nach den Partien gebraucht wird, soll nicht erst dann fehlen */
+function vorab(o) {
+  vorbereiten(o);
+  console.log(`Prüfsummen stimmen, ${ausArchiv().size} verschiedene Stellungen aus B und C1`);
+}
 function maschine() {
   const cpu = (() => { try { return /model name\s*:\s*(.+)/.exec(fs.readFileSync('/proc/cpuinfo', 'utf8'))[1].trim(); } catch (e) { return null; } })();
   return {cpu, kerne: os.cpus().length, node: process.version};
@@ -62,6 +70,7 @@ function starte(programm, argumente, {env, log, frist}) {
 }
 /* Selbstspiel: je Partie ein Prozess. Vom Rohdump bleibt, was Bedingungen und Zugfolge belegt. */
 function selbstspiel(o, p, konfig) {
+  vorDemStart([p]);
   const f = endung => path.join(o.aus, `${p.partie}.${endung}`), spec = P.spec(konfig);
   for (const e of ['json', 'roh.jsonl']) fs.rmSync(f(e), {force: true});   /* der Rohdump wird sonst angehängt */
   starte(process.execPath, [path.join(M.WURZEL, 'ab-harness.js'), '--html', path.join(o.alt, 'index-original.html'), '--games', '1', '--seed', String(p.seed), '--budget', '250', '--maxmoves', String(konfig.maxZuege),
@@ -76,6 +85,7 @@ function selbstspiel(o, p, konfig) {
 /* Gegen GNU Go und Fuego: ein Block aufeinanderfolgender Nummern mit spielen.sh, Arm D (heutiger Standard) ohne Vorgabe wie im Archiv der Messlatte */
 function fremde(o, quelle, liste, konfig) {
   if (!liste.length) return [];
+  vorDemStart(liste);
   const roh = path.join(o.aus, `${quelle}-${o.teil}.roh.jsonl`), seed = konfig.seeds[quelle];
   starte('bash', [path.join(M.WURZEL, 'auswertung', 'komponenten', 'spielen.sh'), quelle, 'D', String(liste[0].nr), String(liste.length), String(seed), roh],
     {env: {ARME: path.join(M.WURZEL, 'auswertung', 'komponenten', 'arme-o.sh'), VORGABE: '0', SIMS: String(konfig.simulationen)}, log: path.join(o.aus, `${quelle}-${o.teil}.log.txt`), frist: liste.length * PARTIE_FRIST_MS});
@@ -213,6 +223,7 @@ function gegenprobe(o) {
 
 /* ── Aufruf ─────────────────────────────────────────────────────────────── */
 const BEFEHLE = {
+  vorab: [['aus', 'commit'], o => { vorab(o); return 0; }],
   vorbereiten: [['aus', 'commit'], o => { vorbereiten(o); return 0; }],
   partien: [['teil', 'alt', 'aus'], o => { partien(o); return 0; }],
   plan: [['alt', 'partien', 'aus'], planen],
@@ -234,5 +245,5 @@ function main(argv, befehle = BEFEHLE) {
   return los(o);
 }
 
-module.exports = {BEFEHLE, konfigVon, ausArchiv, vorbereiten, selbstspiel, fremde, partien, lade, ladePartien, leseZeilen, leseJson, pruefeKoepfe, kopfSoll, pruefePlan, planen, stellungVon, entscheidungsZeile, teil, mitWurzelliste, originalZeile, gegenprobe, main};
+module.exports = {BEFEHLE, konfigVon, ausArchiv, vorbereiten, vorab, selbstspiel, fremde, partien, lade, ladePartien, leseZeilen, leseJson, pruefeKoepfe, kopfSoll, pruefePlan, planen, stellungVon, entscheidungsZeile, teil, mitWurzelliste, originalZeile, gegenprobe, main};
 if (require.main === module) { try { process.exitCode = main(process.argv.slice(2)); } catch (e) { console.error(e.aufruf ? `Bedienfehler: ${e.message}` : e.stack || String(e)); process.exitCode = 2; } }
