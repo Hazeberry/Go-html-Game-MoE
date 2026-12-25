@@ -1,0 +1,12 @@
+Teil 0: 529 s, davon Suchen und Rollouts 120 s; 206 Datensätze
+Teil 1: 482 s, davon Suchen und Rollouts 80 s; 205 Datensätze
+Teil 10: 641 s, davon Suchen und Rollouts 101 s; 205 Datensätze
+Teil 11: 679 s, davon Suchen und Rollouts 119 s; 205 Datensätze
+Teil 2: 373 s, davon Suchen und Rollouts 69 s; 205 Datensätze
+Teil 3: 556 s, davon Suchen und Rollouts 115 s; 205 Datensätze
+Teil 4: 526 s, davon Suchen und Rollouts 98 s; 205 Datensätze
+Teil 5: 880 s, davon Suchen und Rollouts 147 s; 205 Datensätze
+Teil 6: 713 s, davon Suchen und Rollouts 121 s; 205 Datensätze
+Teil 7: 468 s, davon Suchen und Rollouts 92 s; 205 Datensätze
+Teil 8: 627 s, davon Suchen und Rollouts 101 s; 205 Datensätze
+Teil 9: 714 s, davon Suchen und Rollouts 134 s; 205 Datensätze

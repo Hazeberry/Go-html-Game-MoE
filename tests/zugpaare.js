@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 /* Zugpaar-Diagnose (docs/zugpaare-diagnose-vorabfestlegung.md §4 bis §6).
 
-   Alle Daten sind künstlich: Entscheidungen mit bekannter Antwort, zufällige regelgerechte Partien und dazu passende Rohdaten. Partien und Ergebnisse des
-   Archivs liest hier nichts. Ob die echten Zahlen aus §3 und §4 zusammenkommen, prüft der Lauf selbst, bevor er etwas rechnet.
+   Die Daten für 1 bis 6 sind künstlich: Entscheidungen mit bekannter Antwort, zufällige regelgerechte Partien und dazu passende Rohdaten. Ob die echten Zahlen
+   aus §3 und §4 zusammenkommen, prüft der Lauf selbst, bevor er etwas rechnet. Nur 8 liest ein Ergebnis aus dem Repo.
 
    Geprüft wird:
      1. Bootstrap-Regeln, jede Größe gegen eine einfache zweite Rechnung je Ziehung.
@@ -12,6 +12,8 @@
      4. Fragen 1 bis 5: jede Lesart, jede Grenze und die künstlichen Fälle aus §6.
      5. Bericht: Hauptzahlen gegen eine zweite Rechnung aus den Rohdaten, dann jede Gültigkeitsregel einzeln verletzt.
      6. Der ganze Weg im Kleinen mit echter Suche und KataGo-Attrappe.
+     7. Aufruf, Workflow und Doc.
+     8. Lauf 1 im Repo: Bericht und Nachtrag 3 (§13) gegen ergebnis.json, Lesarten aus den Intervallen, Zahl der Datensätze.
 
    Dass die Tests die Fehler aus §6 auch finden, prüft tests/zugpaare-gegenproben.js.
 
@@ -538,6 +540,56 @@ test('Workflow: nur von Hand, nur main, erst die Vorabprüfung, dann zwölf Teil
 
 test('Die Messlatte bleibt unverändert: das Werkzeug überschreibt nichts an ihr', () => {
   const quelltext = fs.readdirSync(A.ORDNER).filter(f => f.endsWith('.js')).map(f => fs.readFileSync(path.join(A.ORDNER, f), 'utf8')).join('\n'); pruefe(!/\b[MXKLS]\.\w+\s*=[^=>]/.test(quelltext), 'Zuweisung an ein Modul der Messlatte'); pruefe(!/index\.html['"]/.test(quelltext.replace(/index-(werkzeug|original)\.html/g, '')), 'die index.html der Arbeitskopie kommt nicht vor');
+});
+
+/* ── 8. Lauf 1 im Repo ──────────────────────────────────────────────────── */
+test('Lauf 1 im Repo: Bericht und Nachtrag 3 gleichen ergebnis.json, alle 21 Lesarten folgen aus den Intervallen', () => {
+  const lies = d => fs.readFileSync(path.join(WURZEL, 'docs', 'daten', 'zugpaare', 'lauf1', d)), e = JSON.parse(lies('ergebnis.json')), f1 = e.frage1, f4 = e.frage4, A5 = e.frage5a.auswertungen, g = A5.gesamt;
+  pruefe(e.gueltig === true && !e.gruende.length && e.lauf === '51800349886', 'gültiger Lauf'); pruefeGleich(B.bericht(e), lies('bericht.md').toString('utf8'), 'Bericht');
+  /* Rohdaten: je Entscheidung ein Datensatz; in C1 hat genau jede Abweichung zwei neue Urteile */
+  const roh = zlib.gunzipSync(lies('rohdaten.jsonl.gz')).toString('utf8').trimEnd().split('\n').map(z => JSON.parse(z)), zahl = f => roh.filter(f).length;
+  pruefeListe([zahl(z => z.art === 'B'), zahl(z => z.art === 'C1'), new Set(roh.map(z => `${z.art} ${z.id}`)).size, zahl(z => z.wiederholt)], [e.umfang.entscheidungen, e.umfang.zusatz, roh.length, e.wiederholung.n], 'Datensätze');
+  pruefeGleich(zahl(z => z.art === 'original'), P.SOLL['zusätzliches C1: verschoben'], 'je verschobener Stellung eine Gegenprobe der unveränderten Engine');
+  pruefeListe([zahl(z => z.art === 'C1' && z.neu), zahl(z => z.art === 'C1' && z.neu && Object.keys(z.neu).length === 2)], je(2, () => A5['zusätzliches C1'].abweichungen), 'neue Urteile in C1');
+
+  /* Lesarten nach der Tabelle in §5, hier ein zweites Mal aufgeschrieben */
+  const klasse = (l, k) => l.find(x => x.klasse === k), zug = klasse(f1.stellungen, '10 bis unter 20'), ab10 = klasse(f1.stellungen, 'ab 10'), lies3 = (n, ja, nein) => n < 100 ? 'offen' : ja ? 'trifft zu' : nein ? 'trifft nicht zu' : 'offen', soll = {};
+  for (const m of ['B', 'C3']) {
+    const d = f1[`${m} Differenz`], q = klasse(f1[m], 'ab 10').heute.ci, j = f4[m]; soll[`1a ${m}`] = lies3(d.n, q[0] > 0.5 && d.ci[0] > 0, d.ci[1] < 0 || q[1] < 0.5);
+    for (const t of e.frage3[m]) soll[`3 ${m} ${t.teil}`] = lies3(t.entscheidbar, t.differenz.ci[0] > 0 && t.allein.ci[1] < 0.5, t.differenz.ci[1] < 0);
+    soll[`4 ${m}`] = j.J.ci[0] > 0 && j.plus.ci[0] > 0 ? 'trifft zu, gleichgerichtet' : j.J.ci[1] < 0 && j.minus.ci[1] < 0 ? 'trifft zu, umgekehrt' : 'offen';
+  }
+  soll['1b B'] = lies3(zug.differenz.n, zug.differenz.ci[1] < 0, zug.differenz.ci[0] > 0);
+  for (const k of ['2a', '2b']) { const z = e.frage2.zuwachs[k]; soll[`${k} C3`] = lies3(z.n, z.ci[0] >= 0.02, z.ci[1] < 0.02); }
+  const ohneVeto = e.frage5a.teile.every(t => t.einwand === 'kein Einwand'); pruefe(ohneVeto && e.frage5a.teile.length === 8, 'kein Teil legt ein Veto ein');
+  soll['5a'] = lies3(g.entscheidbar, g.anteil.ci[0] > 0.5, g.anteil.ci[1] < 0.5); soll['5b'] = lies3(e.frage5b.entscheidungen, e.frage5b.anteil.ci[0] > 0.5, e.frage5b.anteil.ci[1] < 0.5);
+  const gedruckt = Object.fromEntries(Object.entries(e.aussagen).map(([k, a]) => [k, a.urteil + (k[0] === '4' && a.zusatz.length ? `, ${a.zusatz[0]}` : '')]));
+  pruefeGleich(Object.keys(soll).length, 21, 'Zahl der Aussagen'); pruefeListe(Object.entries(gedruckt).sort(), Object.entries(soll).sort(), 'Lesarten aus den Intervallen');
+
+  /* Beide Tabellen in Nachtrag 3, Zelle für Zelle */
+  const doc = fs.readFileSync(path.join(WURZEL, P.DOC), 'utf8').split('\n## 13. ')[1].split('\n## ')[0], komma = (x, n = 1) => Math.abs(x).toFixed(n).replace('.', ','), q = x => komma(100 * x), v = x => (x < 0 ? '−' : '+') + q(x), mit = (o, f) => `${f(o.wert)} [${o.ci.map(x => f(x)).join('; ')}]`;
+  const zellen = kopf => { const l = doc.split('\n'), i = l.indexOf(kopf); pruefe(i >= 0, `Tabelle fehlt: ${kopf}`); const aus = []; for (let k = i + 2; l[k].startsWith('|'); k++) aus.push(l[k]); return aus; }, reihe = (...z) => `| ${z.join(' | ')} |`;
+  pruefeListe(zellen('| Aussage | Größe | Wert | Lesart |'), [
+    reihe('1a, B', 'Trefferquote ab 10 Punkten minus 2 bis unter 5', mit(f1['B Differenz'], v), soll['1a B']), reihe('1a, C3', 'dasselbe', mit(f1['C3 Differenz'], v), soll['1a C3']),
+    reihe('1b, B', 'Zugpaare minus Stellungspaare, 10 bis unter 20 Punkte', mit(zug.differenz, v), soll['1b B']), reihe('2a, C3', 'Zuwachs von 16 auf 64 Rollouts', mit(e.frage2.zuwachs['2a'], v), soll['2a C3']), reihe('2b, C3', 'Zuwachs von 128 auf 512 Rollouts', mit(e.frage2.zuwachs['2b'], v), soll['2b C3']),
+    reihe('4, B', 'J minus größter Nachahmer oder 0', mit(f4.B.plus, v), soll['4 B']), reihe('4, C3', 'dasselbe', mit(f4.C3.plus, v), soll['4 C3']),
+    reihe('**5a**', '**Anteil „besser“ unter den entscheidbaren Abweichungen**', `**${mit(g.anteil, q)}**`, `**${soll['5a']}**`), reihe('5b', 'Anteil richtig umgedrehter Paare', mit(e.frage5b.anteil, q), soll['5b'])], 'Tabelle der Lesarten');
+  pruefeListe(zellen('| Teil | B: allein | B: ohne ihn, Differenz | Lesart B | C3: allein | C3: ohne ihn, Differenz | Lesart C3 |'),
+    e.frage3.B.map((b, i) => { const c = e.frage3.C3[i]; pruefeGleich(c.teil, b.teil, 'Reihenfolge der Teile'); return reihe(b.teil, mit(b.allein, q), mit(b.differenz, v), soll[`3 B ${b.teil}`], mit(c.allein, q), mit(c.differenz, v), soll[`3 C3 ${b.teil}`]); }), 'Tabelle zu Frage 3');
+  for (const o of [f1['B Differenz'], f1['C3 Differenz'], zug.differenz, ...Object.values(e.frage2.zuwachs), f4.B.plus, f4.C3.plus, g.anteil, e.frage5b.anteil, ...['B', 'C3'].flatMap(m => e.frage3[m].flatMap(t => [t.allein, t.differenz]))]) pruefeGleich(o.ungueltig, 0, 'ungültige Ziehungen in den Tabellen');
+
+  /* Zahlen im Fließtext, Zeilenumbrüche egal */
+  const text = doc.replace(/\s+/g, ' '), t = n => String(n).replace(/\B(?=(\d{3})+$)/g, ' '), unter = (l, n) => l.find(x => x.name === n), auf = e.aufschluesselung, frei = m => e.frage3[m].find(x => x.teil === 'eigene Freiheiten'), gef = m => e.frage3[m].find(x => x.teil === 'Gefangene'), benson = m => e.frage3[m].find(x => x.teil === 'Benson');
+  const kurve = n => q(e.frage2.kurve.find(x => x.rollouts === n).wert), spaet = unter(e.frage5a.teile, 'ab Zeitpunkt 240'), nr = e.frage3.B.findIndex(x => x.teil === 'eigene Freiheiten'), z200 = unter(auf.teile, 'Zeitpunkt 200'), gnugo = unter(auf.paare, 'gegen GNU Go'), selbst = unter(auf.paare, 'Selbstspiel');
+  pruefeGleich(benson('B').entscheidbar, 0, 'Benson in B'); pruefeGleich(gef('B').entscheidbar, e.frage3.B.find(x => x.teil === 'Steine').entscheidbar, 'Gefangene und Steine in B'); pruefe(!e.umfang.abgelehnt.length && !e.umfang.ohneSuche.length, 'keine Absage, keine Stellung ohne Suche');
+  for (const [was, x] of [['Commit', `actions/runs/${e.lauf}) auf \`${e.commit}\``], ['Umfang', `${t(e.umfang.entscheidungen)} Entscheidungen in B, davon ${e.umfang.mitPaar} mit Paar, ${t(e.umfang.lagen)} Ausgangsstellungen und ${t(e.umfang.vergleiche)} Entscheidungen in 5a`], ['Wiederholung', `An ${e.wiederholung.n} wiederholten Urteilen weicht es im Mittel um ${komma(e.wiederholung.betrag, 2)} Punkte`],
+    ['zu wenige Fälle', `nur ${gef('B').entscheidbar} entscheidbare Fälle zu „Gefangene“ und „Steine“ und keinen zu „Benson“, in C3 nur ${benson('C3').entscheidbar} zu „Benson“`], ['5a gezählt', `in ${g.abweichungen} von ${t(g.entscheidungen)} Entscheidungen vom Favoriten ab. ${g.besser}-mal wird der Zug nach KataGo besser, ${g.schlechter}-mal schlechter, ${g.aehnlich}-mal`],
+    ['5a Spanne', `zwischen ${g.anteil.ci.map(q).join(' und ')} %`], ['Bereiche in 2a und 2b', `von ${e.frage2.zuwachs['2a'].von} auf ${e.frage2.zuwachs['2a'].bis} ebenso wie von ${e.frage2.zuwachs['2b'].von} auf ${e.frage2.zuwachs['2b'].bis}.`], ['Kurve bei 512', `Mit allen 512 sind es ${kurve(512)} %`], ['1b Obergrenze', `Die Obergrenze liegt bei ${v(zug.differenz.ci[1])}.`], ['1b Abstände', `im Mittel ${komma(zug.abstandStellung)} Punkte auseinander, die Zugpaare nur ${komma(zug.abstandZug)}.`],
+    ['1b ab 10', `„ab 10“ (${v(ab10.differenz.wert)}) zählt nicht als Beleg: Dort stehen ${komma(ab10.abstandZug)} Punkte gegen ${komma(ab10.abstandStellung)}.`], ['Freiheiten in B', `ohne sie besser (${v(frei('B').differenz.wert)})`], ['Freiheiten in C3', `ganz darunter (${mit(frei('C3').allein, q)}), ein Vorteil durch Weglassen ist aber nicht nachgewiesen (${mit(frei('C3').differenz, v)})`],
+    ['Freiheiten bei 200', `bei Zeitpunkt 200, in B mit ${mit(z200.B[nr], v)} und in C3 mit ${mit(z200.C3[nr], v)}.`], ['Gefangene', `(${gef('B').entscheidbar} statt 100). In C3, wo dieser Teil an ${gef('C3').entscheidbar} Entscheidungen einen Unterschied macht, ist weder das eine noch das andere nachgewiesen (ohne ihn ${mit(gef('C3').differenz, v)}, allein ${mit(gef('C3').allein, q)}).`],
+    ['J nach Herkunft', `Gegen GNU Go sind es ${mit(gnugo['J B'], v)} in B und ${mit(gnugo['J C3'], v)} in C3, im Selbstspiel nur ${mit(selbst['J B'], v)} und ${mit(selbst['J C3'], v)}.`], ['5a spät', `in 5a ${mit(spaet.anteil, q)}, bei nur ${spaet.entscheidbar} Fällen`], ['5b bei 200', `Zeitpunkt 200 mit ${mit(unter(auf.paare, 'Zeitpunkt 200')['5b'], q)} auf`],
+    ['Kurve bei 8', `Mit 8 Rollouts nennt §9 eine Quote von ${/Mit den ersten 8 Rollouts waren es (\d+,\d) %/.exec(fs.readFileSync(path.join(WURZEL, P.DOC), 'utf8'))[1]} %, die Kurve hier ${kurve(8)} %`], ['Kurve bei 64', `${q(e.gesamt.heute.C3.wert)} % für die ersten, ${kurve(64)} % im Mittel über acht Blöcke`]]) pruefe(text.includes(x), `${was}: ${x}`);
+  pruefe(gef('B').differenz.ci[0] > 0 && gef('B').allein.ci[1] < 0.5, 'Gefangene in B: nur die Fallzahl fehlt'); pruefe(!(gef('C3').differenz.ci[0] > 0) && !(gef('C3').allein.ci[1] < 0.5), 'Gefangene in C3: nichts davon');
 });
 
 laufeTests('Zugpaar-Diagnose').then(ok => { fs.rmSync(ordner, {recursive: true, force: true}); process.exit(ok ? 0 : 1); });

@@ -4,7 +4,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 -->
 # Warum ordnet der heutige Bewerter Zugpaare kaum besser als geraten? (Vorabfestlegung, explorativ)
 
-**Stand: 25.12.2026. Status: nach vier Reviews von Hazeberry überarbeitet (§10), Werkzeug und Tests umgesetzt (§11) und nach dem Code-Review nachgebessert (§12), nichts gerechnet.**
+**Stand: 25.12.2026. Status: nach vier Reviews von Hazeberry überarbeitet (§10), Werkzeug und Tests umgesetzt (§11) und nach dem Code-Review nachgebessert (§12). Einmal gerechnet, gültig, Ergebnis in §13. Die gemeinsame Auswertung (Schritt 4) steht aus.**
 
 Auftrag von Hazeberry am 24.12.2026: „Explorativ reicht, schreib die Vorabfestlegung zu den Zugpaaren“. Sein Ablauf steht in §8.
 
@@ -715,3 +715,98 @@ ausgebaut: Startgewicht“) greift jetzt zusätzlich die neue Bedingung, dort is
 | falsche Quelle in 5a | `bericht.js` | Eingaben der Auswertung: jedes Feld gleich einem zweiten Aufbau aus Material und Rohdaten |
 | falscher Zeitpunkt in 5a | `bericht.js` | Eingaben der Auswertung: jedes Feld gleich einem zweiten Aufbau aus Material und Rohdaten |
 | falsche Farbe in 5a | `bericht.js` | Eingaben der Auswertung: jedes Feld gleich einem zweiten Aufbau aus Material und Rohdaten |
+
+## 13. Nachtrag 3: Ergebnis der Rechnung (25.12.2026)
+
+Schritt 3.2, nach Hazeberrys „Go für Schritt 3.2“. Der Lauf ist **gültig**. §1 bis §12 sind unverändert bis auf die Statuszeile oben. **Alles hier ist explorativ:** „Trifft zu“ ist keine Bestätigung,
+„offen“ heißt nicht „kein Effekt“. Bei 21 Aussagen ohne Korrektur ist mit einem Zufallstreffer zu rechnen (§5).
+
+- **Lauf:** [Lauf 1](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/51800349886) auf `41e8576d98be26a42159fe7ee13778400d246441`, 15:33 bis 15:49 Uhr MEZ, 14 Jobs mit zusammen rund
+  2,1 Runner-Stunden. Geschätzt waren 2 bis 3. Einmal gerechnet, kein Teil wiederholt.
+- **Umfang:** Alle Zahlen aus §3 und §4 kamen am echten Material genau heraus, das war bis dahin offen (§11). 636 Entscheidungen in B, davon 618 mit Paar, 1 913 Ausgangsstellungen und 2 461
+  Entscheidungen in 5a. KataGo lehnte nichts ab, und an jeder verschobenen Stellung hat die Engine gesucht.
+- **KataGo als Maßstab:** An 20 wiederholten Urteilen weicht es im Mittel um 0,05 Punkte von sich selbst ab, erlaubt war 1.
+- **Daten:** `docs/daten/zugpaare/lauf1/`, unverändert vom Ergebnisbranch, mit Bericht, allen Teilgruppen und Rohdaten.
+
+### Lesarten
+
+Trefferquoten in Prozent, Differenzen in Prozentpunkten, dahinter das 95-%-Intervall. Keine einzige Ziehung war hier ungültig.
+
+| Aussage | Größe | Wert | Lesart |
+|---|---|---:|---|
+| 1a, B | Trefferquote ab 10 Punkten minus 2 bis unter 5 | +0,6 [−3,2; +4,4] | offen |
+| 1a, C3 | dasselbe | −3,7 [−7,7; +0,5] | offen |
+| 1b, B | Zugpaare minus Stellungspaare, 10 bis unter 20 Punkte | −5,8 [−11,0; −0,5] | trifft zu |
+| 2a, C3 | Zuwachs von 16 auf 64 Rollouts | +0,6 [+0,1; +1,1] | trifft nicht zu |
+| 2b, C3 | Zuwachs von 128 auf 512 Rollouts | +0,4 [−0,2; +1,1] | trifft nicht zu |
+| 4, B | J minus größter Nachahmer oder 0 | +5,8 [+2,9; +8,7] | trifft zu, gleichgerichtet |
+| 4, C3 | dasselbe | +4,4 [+0,7; +7,9] | trifft zu, gleichgerichtet |
+| **5a** | **Anteil „besser“ unter den entscheidbaren Abweichungen** | **48,5 [43,0; 54,2]** | **offen** |
+| 5b | Anteil richtig umgedrehter Paare | 48,5 [43,9; 52,9] | offen |
+
+Frage 3, die zwölf übrigen Aussagen. „Trifft zu“ hieße, dass der Teil in die falsche Richtung zieht:
+
+| Teil | B: allein | B: ohne ihn, Differenz | Lesart B | C3: allein | C3: ohne ihn, Differenz | Lesart C3 |
+|---|---:|---:|---|---:|---:|---|
+| Gefangene | 49,3 [48,8; 49,7] | +0,6 [+0,3; +1,0] | offen | 49,7 [48,1; 51,3] | −0,2 [−1,3; +0,9] | offen |
+| Steine | 49,3 [48,8; 49,7] | +0,1 [+0,0; +0,2] | offen | 49,7 [48,1; 51,3] | −0,5 [−0,8; −0,2] | trifft nicht zu |
+| eigene Freiheiten | 48,4 [46,5; 50,3] | +3,4 [+1,0; +5,7] | offen | 47,5 [45,5; 49,4] | −0,2 [−1,8; +1,5] | offen |
+| gegnerische Freiheiten | 54,9 [53,4; 56,4] | −2,6 [−3,5; −1,7] | trifft nicht zu | 54,6 [52,7; 56,4] | −2,4 [−3,8; −1,0] | trifft nicht zu |
+| Übertragung | 50,2 [49,7; 50,8] | −0,2 [−0,7; +0,4] | offen | 51,0 [49,5; 52,4] | −0,0 [−1,1; +1,1] | offen |
+| Benson | 50,0 [50,0; 50,0] | +0,0 [+0,0; +0,0] | offen | 49,9 [49,6; 50,2] | +0,0 [−0,0; +0,0] | offen |
+
+In B gab es nur 93 entscheidbare Fälle zu „Gefangene“ und „Steine“ und keinen zu „Benson“, in C3 nur 36 zu „Benson“. Verlangt sind 100, diese vier bleiben schon deshalb offen.
+
+### Was daraus folgt
+
+- **Hauptfrage 5a, offen.** Die Suche weicht in 528 von 2 461 Entscheidungen vom Favoriten ab. 148-mal wird der Zug nach KataGo besser, 157-mal schlechter, 223-mal bleibt es unter 2 Punkten. Weder ein
+  Nutzen noch ein Schaden ist belegt, kein Teil legt ein Veto ein. Vereinbar mit den Daten ist noch alles zwischen 43,0 und 54,2 %.
+- **Mehr Rollouts heben die Trefferquote in C3 kaum.** Je Vervierfachung wächst die Trefferquote um weniger als die 2 Prozentpunkte Mindestwirkung, von 16 auf 64 ebenso wie von 128 auf 512. Mit allen 512 sind es
+  53,6 %.
+- **1b trifft zu, aber knapp.** Die Obergrenze liegt bei −0,5. Außerdem sind die Stellungspaare in dieser Klasse im Mittel 14,9 Punkte auseinander, die Zugpaare nur 13,0. Das dürfte die
+  Stellungen etwas begünstigen. Der große Abstand „ab 10“ (−19,1) zählt nicht als Beleg: Dort stehen 15,0 Punkte gegen 49,8.
+  Nach §5 könnte dem Bewerter eine Eigenschaft fehlen, die zeigt, was ein einzelner Zug verändert. Auch das ist nicht gemessen.
+- **4 trifft in B und C3 zu, gleichgerichtet.** Abstand, absolutes Startgewicht und Kandidatenrang erklären je für sich nicht, wie der Bewerter ordnet. Nach §5 könnten Bewerter und Startgewicht
+  zusammen besser ordnen als das Startgewicht allein. Gemessen ist das nicht.
+- **Kein Teil des Bewerters zieht belegt in die falsche Richtung.** Die gegnerischen Freiheiten nützen in B und C3, die Steine in C3.
+
+Für die Muster in §5 mit 5a und 5b passt keine Zeile, beide sind offen.
+
+### Beobachtungen, nachträglich und ohne Urteil
+
+- **Eigene Freiheiten:** In B ordnet der Bewerter ohne sie besser (+3,4), allein liegen sie aber nicht ganz unter 50 %. In C3 ist es umgekehrt: Allein liegen sie ganz darunter (47,5 [45,5; 49,4]),
+  ein Vorteil durch Weglassen ist aber nicht nachgewiesen (−0,2 [−1,8; +1,5]). Die Bedingung aus §5 ist also in keinem der beiden Fälle erfüllt. Am größten ist der Unterschied bei Zeitpunkt 200, in B
+  mit +13,3 [+8,3; +18,3] und in C3 mit +4,2 [+0,9; +7,2]. Die Zeitpunkte sind nicht eigens gegeneinander geprüft. Bei Widersprüchen zählt C3 mehr (§7).
+- **Gefangene in B:** Beide Intervalle erfüllen die Bedingung für „falsche Richtung“, es fehlt nur an der Fallzahl (93 statt 100). In C3, wo dieser Teil an 549 Entscheidungen einen Unterschied macht,
+  ist weder das eine noch das andere nachgewiesen (ohne ihn −0,2 [−1,3; +0,9], allein 49,7 [48,1; 51,3]).
+- **Das J unterscheidet sich beschreibend nach Herkunft.** Gegen GNU Go sind es +18,3 [+11,3; +25,4] in B und +17,7 [+10,1; +24,7] in C3, im Selbstspiel nur +2,5 [−1,6; +6,4] und −2,0 [−6,9; +2,8]. Ein eigener
+  Vergleich der Herkunftsgruppen fehlt. Ob das Ergebnis aus Frage 4 für jede Herkunft gilt, ist damit offen.
+- **Späte Stellungen:** Ab Zeitpunkt 240 ist der Anteil „besser“ in 5a 39,5 [25,0; 55,0], bei nur 43 Fällen. In 5b fällt Zeitpunkt 200 mit 37,8 [28,9; 47,0] auf. Bei so vielen Teilgruppen kann beides
+  Zufall sein.
+- **Zwei Zahlen, die sich zu widersprechen scheinen:** Mit 8 Rollouts nennt §9 eine Quote von 49,6 %, die Kurve hier 51,8 %. In §9 sind es nur die ersten 8 Rollouts, hier ist es das Mittel über alle
+  64 getrennten Blöcke zu 8. Ebenso bei 64 Rollouts: 52,6 % für die ersten, 52,9 % im Mittel über acht Blöcke.
+
+### Hazeberrys Nachrechnung der Wurzelauswahl
+
+Vor dem Merge von #596 hat Hazeberry unabhängig geprüft, ob die Engine an der Wurzel rechnerisch richtig auswählt. Claude hat das nicht wiederholt.
+
+| Prüfung | Ergebnis |
+|---|---:|
+| Künstliche Stellungen mit echter Engine | 11, davon 4 verschoben |
+| Nachgerechnete Wurzelentscheidungen | 1 320 |
+| Abweichungen | 0 |
+| Verfälschte Entscheidungen bei Simulation 2, 60 und 120 | 33 von 33 erkannt |
+| Abschließende Zugwahl und Q | identisch |
+
+- **Selbst aufgebaut:** Simulationswerte, Besuche und Wertsummen der Wurzelkinder, die RAVE-Statistik aus den gleichfarbigen Zügen im Suchpfad, RAVE-Mischung und PUCT-Auswahl vor jeder Simulation,
+  Zugwahl und Q. Mittelbar ist damit auch geprüft, dass die Werte an der Wurzel richtig zurückgeschrieben werden.
+- **Aus der Engine übernommen:** Wurzelkandidaten mit Startgewichten, Suchpfade, Endstellungen mit Gefangenen, die Parameter und `evaluateBoard`.
+- **Was das nicht zeigt:** ob die Suche unterhalb der Wurzel richtig auswählt. Ein Fehler dort wäre in beiden Rechnungen enthalten und fiele nicht auf. Seltene Sonderfälle schließen 11 Stellungen nicht aus.
+
+Für einen Auswahlfehler an der Wurzel als Ursache des offenen 5a gibt es damit keinen Anhaltspunkt.
+
+### Was es nicht sagt
+
+- **Nicht, dass die Suche nichts bringt.** 5a gilt für 120 Simulationen und nur für Züge, die vom Favoriten abweichen (§7).
+- **Nichts über Spielstärke** und nichts über Züge außerhalb der Wurzelliste (§7).
+- **Keine Ursache.** Welche Hypothese weiterverfolgt wird, ist die gemeinsame Auswertung in Schritt 4. Jede Messung danach braucht eine eigene Vorabfestlegung und ein eigenes Go.
