@@ -4,7 +4,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 -->
 # Benachteiligt die Zählung eigener Freiheiten späte Verbindungszüge? (Vorabfestlegung)
 
-**Stand: 25.12.2026, mit Nachtrag 1 (§14). Status: Die beiden offenen Punkte aus §13 sind entschieden, das Werkzeug der Vorzählung ist umgesetzt. Es gibt kein Go für die Vorzählung am Archiv, für das Werkzeug der Messung, für einen Messlauf oder für eine Änderung am Spiel.**
+**Stand: 25.12.2026, mit Nachtrag 2 (§15). Status: Die Vorzählung ist gerechnet und gültig. Der Anlass für die Messung bleibt, der Umfang auch (1 200 Partien). Es gibt kein Go für das Werkzeug der Messung, für einen Messlauf oder für eine Änderung am Spiel.**
 
 ## 1. Anlass und Hypothese
 
@@ -449,3 +449,76 @@ Teil 3, `ketten.jsonl` und die Sperre sind Zusätze von Claude.
 - **Zwei Lücken fand das Review zu PR #601.** Die Sperre saß nur im Aufruf: Ein Test hätte `ausArchiv` direkt aufrufen können, und beim Nachprüfen zeigte sich dasselbe bei `liesLauf1`. Und die zweite Rechnung zog die
   Grenze für „über null“ bei 10⁻⁹ statt 10⁻¹². Das Werkzeug rechnete richtig, aber in keinem der vier Fälle lag D₂₀₀ dazwischen, deshalb fiel der Unterschied nicht auf. Beides ist behoben und wird jetzt geprüft.
 - **Was die Tests nicht zeigen:** ob die Zahlen aus Regel 2 und 6 am Archiv wiederkommen. Das zeigt erst der Lauf, vor jeder Ausgabe.
+
+## 15. Nachtrag 2: Ergebnis der Vorzählung (25.12.2026)
+
+Schritt 2 aus §12, nach Hazeberrys Go. Der Lauf ist **gültig**. §1 bis §14 sind unverändert bis auf die Statuszeile oben.
+
+- **Lauf:** [Lauf 1](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/51844398875) auf `7b1a1244bd842601c6d7e6d051698cf38514f3e9`, 21:35 Uhr MEZ, ein Job von 17 Sekunden. Einmal gerechnet, nichts
+  wiederholt.
+- **Die bekannten Werte kamen genau wieder:** alle Fallzahlen aus §14 und die veröffentlichten Werte zu „heute“ und „weggelassen“, diese ohne jede Abweichung. Das war bis dahin offen.
+- **Daten:** `docs/daten/eigene-freiheiten/vorzaehlung-lauf1/`, unverändert vom Ergebnisbranch.
+
+### Was daraus folgt
+
+| Regel | Ergebnis | Folge |
+|---|---|---|
+| Anlass (§14): Der Schätzwert von D₂₀₀ liegt über null | +4,4 [+1,3; +7,3] | Der Anlass für die Messung bleibt. |
+| Umfang (§8): mindestens 400 gemeinsame Entscheidungen erwartet | 73 von 158, erwartet rund 554 | Der Umfang bleibt bei 1 200. |
+
+**Damit sind die Schritte 1 bis 3 aus §12 erledigt.** Ein Go ist das nicht: Das Werkzeug der Messung (Schritt 4) und der Messlauf (Schritt 5) brauchen je ein eigenes.
+
+### Zeile C3 aus §1, neu gerechnet
+
+In Prozentpunkten, dahinter das 95-%-Intervall:
+
+| | gesamt | 80 | 120 | 160 | 200 |
+|---|---:|---:|---:|---:|---:|
+| **D: ersetzt − heute** | −0,0 [−1,8; +1,7] | −2,9 [−7,1; +1,2] | −0,6 [−4,0; +2,8] | −0,7 [−3,5; +2,1] | **+4,4 [+1,3; +7,3]** |
+| weggelassen − heute, wie in §1 | −0,2 [−1,8; +1,5] | −3,5 [−7,7; +0,7] | −0,0 [−3,4; +3,4] | −1,1 [−4,0; +1,8] | +4,2 [+0,9; +7,2] |
+| davon Verschiebung: verschoben − heute | −0,2 [−0,7; +0,4] | −0,2 [−1,1; +0,6] | −0,5 [−1,5; +0,4] | −0,3 [−1,6; +0,9] | +0,4 [−1,1; +2,0] |
+| davon Rest: weggelassen − verschoben | −0,0 [−1,7; +1,6] | −3,2 [−7,4; +0,9] | +0,5 [−2,9; +3,9] | −0,8 [−3,3; +1,8] | +3,7 [+0,5; +6,7] |
+
+- **Das bestätigt nichts.** Zeitpunkt 200 ist in denselben Daten aufgefallen. Wer nachträglich den auffälligsten von vier Zeitpunkten nimmt, überschätzt ihn eher.
+- **Die Verschiebung des Niveaus erklärt die Auffälligkeit nicht allein.** Das mittlere Q fällt bei Zeitpunkt 200 ohne den Teil zwar von +0,02 auf −0,79. Die Trefferquote ändert sich durch die Verschiebung aber nur
+  um +0,4 [−1,1; +2,0]. Beide Rechnungen ohne sie, D und der Rest, liegen über null.
+- **Vorher zeigt D eher nach unten**, nachgewiesen ist das an keinem Zeitpunkt. Wäre die wahre Wirkung bei Zeitpunkt 80 wirklich −2,9, gälte das Sicherheitskriterium in der Messung schon deshalb in rund 58 % der
+  Fälle als verletzt. Eine Korrektur müsste die früheren Phasen dann eigens prüfen (§5).
+
+### Zugarten bei Zeitpunkt 200
+
+| Art des Zugs | Kandidaten | Anteil |
+|---|---:|---:|
+| verbindend | 145 | 11,5 % |
+| angeschlossen | 366 | 29,0 % |
+| lose | 753 | 59,6 % |
+
+| Entscheidungen mit mindestens einem Paar | von 158 | erwartet bei 1 200 Partien |
+|---|---:|---:|
+| aus V: genau ein Zug verbindet | 77 | – |
+| aus R: alle anderen | 142 | – |
+| **aus V und aus R, für Frage 3** | **73** | **554** |
+| aus beiden Gruppen für K_verb | 51 | 387 |
+| aus beiden Gruppen für K_lose | 119 | 904 |
+
+Von den 2 346 Paaren sind 439 Verbindungspaare, das sind 18,7 %. Die Überlegung zur Grenze in §8 rechnete mit einem Drittel. Steckt eine Wirkung ganz in den Verbindungspaaren, ist K deshalb größer als dort angenommen
+und leichter zu erkennen.
+
+### Genauigkeit der Messung
+
+| Größe | halbes Intervall in §7 | jetzt | Aussicht |
+|---|---:|---:|---|
+| Frage 1 | rund 1,1 | rund 1,0 | Ein wahrer Effekt von 2 Punkten wird in 97 % der Fälle erkannt, einer von 1,5 in 81 %. |
+| Frage 2, 97,5 % | rund 2,0 | rund 1,9 | Ein wahrer Unterschied von 3 Punkten wird in 91 % erkannt, einer von 2 in 56 %. |
+| Frage 3, 97,5 %, 554 gemeinsame Entscheidungen | rund 3,9 bei 400 | rund 3,3 | Ein wahrer Unterschied von 4,6 Punkten wird in 80 % erkannt. |
+| Sicherheitskriterium | rund 1,0 | rund 1,0 | wie in §7 |
+
+- **Woraus gerechnet:** Fragen 1 und 2 und das Sicherheitskriterium mit der Streuung von D aus diesem Lauf, Frage 3 weiter mit der Annahme aus §7 (35 Punkte je Entscheidung). Abhängigkeiten innerhalb der neuen
+  Gruppen fehlen wie dort.
+- **Am ungenauesten wird K_verb**, die Gegenprobe ohne lose Steine. Mit 35 bis 39 Punkten Streuung wird erst ein Unterschied von 5,5 bis 6,1 Punkten in 80 % der Fälle erkannt. Der Zusatz „Verbinden ist nicht von losen
+  Steinen getrennt“ kann also auch dann dastehen, wenn die Hypothese stimmt. Am Umfang ändert das nichts, §8 setzt dafür keine eigene Grenze.
+
+### Was es nicht sagt
+
+- **Nicht, ob es an Verbindungszügen liegt.** Trefferquoten je Zugart wurden absichtlich nicht gerechnet (§8).
+- **Nicht, ob eine andere Zählung im Spiel hilft** (§10).

@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 /* Vorzählung zu den eigenen Freiheiten (auswertung/eigene-freiheiten, docs/eigene-freiheiten-vorabfestlegung.md §8 und Nachtrag 1).
 
-   Kein Lauf am Archiv. Partien, Rollouts und Urteile sind erfunden (tests/zugpaare-attrappe.js), von den echten Dateien wird nur die Prüfsumme gebildet.
+   Kein Lauf am Archiv. Partien, Rollouts und Urteile sind erfunden (tests/zugpaare-attrappe.js), von den echten Rohdaten wird nur die Prüfsumme gebildet. Der letzte
+   Test liest die Ergebnisdateien von Lauf 1 und vergleicht sie mit Nachtrag 2.
 
    Jede Prüfung ist eine Funktion des Werkzeugs W. Sie muss am echten Werkzeug grün sein und an einer Kopie mit genau einem eingebauten Fehler rot, und zwar mit der
    genannten Meldung (Gegenproben, unten). Eine Kopie ohne Fehler muss alle Prüfungen bestehen, sonst bewiese das Rot nichts.
@@ -22,8 +23,8 @@ const einmal = f => { const da = new Map(); return k => { if (!da.has(k)) da.set
 /* Setzt o[k] nur für die Dauer von f */
 const mit = (o, k, wert, f) => { const alt = o[k]; if (wert === undefined) delete o[k]; else o[k] = wert; try { return f(); } finally { if (alt === undefined) delete o[k]; else o[k] = alt; } };
 const stumm = f => { const zeilen = []; return [mit(console, 'log', x => zeilen.push(x), () => mit(console, 'error', () => {}, f)), zeilen]; };
-/* Das echte Archiv ist in dieser Testdatei gesperrt, auch für ein kaputtes Werkzeug: Ein Lesezugriff auf docs/daten wird notiert und bricht ab. Nur Regel 1 bildet
-   mit echtLesen die beiden Prüfsummen. */
+/* Das echte Archiv ist in dieser Testdatei gesperrt, auch für ein kaputtes Werkzeug: Ein Lesezugriff auf docs/daten wird notiert und bricht ab. Daran vorbei liest nur
+   echtLesen, und zwar für die beiden Prüfsummen in Regel 1 und für die Ergebnisdateien im letzten Test. */
 const ARCHIV = path.join(WURZEL, 'docs', 'daten') + path.sep, zugriffe = [], echtLesen = fs.readFileSync;
 fs.readFileSync = (datei, ...rest) => { const p = path.resolve(String(datei)); if (p.startsWith(ARCHIV)) { zugriffe.push(path.relative(WURZEL, p)); throw new Error('Archivzugriff im Test'); } return echtLesen(datei, ...rest); };
 /* Führt f so aus, als liefe es in der genannten Umgebung. Gesperrt sind alle, bis auf den eigenen Workflow. */
@@ -436,6 +437,41 @@ test('Vorabfestlegung: Grenzen, Folgen, Fallzahlen, Annahmen und Umfang der Gege
   const soll = Object.values(V.SOLL), spalte = i => soll.map(x => x[i]); da(p14, `| Zeitpunkt | ${Object.keys(V.SOLL).join(' | ')} |`); da(p14, `| Entscheidungen | ${spalte(0).join(' | ')} |`); da(p14, `| davon mit Paar | ${spalte(1).join(' | ')} |`); da(p14, `| ${summe(spalte(1))} Entscheidungen mit Paar, zusammen und je Zeitpunkt |`); da(p14, `| ${V.SOLL[200][0]} Entscheidungen bei Zeitpunkt 200 |`); da(p14, `Die ${String(V.ZIEHUNGEN).replace(/(\d+)(\d{3})/, '$1 $2')} Ziehungen`);
   pruefeListe((p14.split('### Gültigkeit der Vorzählung')[1].match(/^\d+\. /gm) || []).map(Number), Object.keys(REGELN).map((_, i) => i + 1), 'sieben Regeln'); da(p14, `**${FEHLER.length} Fehler**`); da(fs.readFileSync(path.join(__dirname, 'README.md'), 'utf8'), `baut ${FEHLER.length} Fehler einzeln in eine Kopie des Werkzeugs ein`);
   for (const f of ['.github/workflows/eigene-freiheiten-vorzaehlung.yml', 'tests/eigene-freiheiten-vorzaehlung.js', ...Object.values(MODULE).map(f => `auswertung/eigene-freiheiten/${f}`)]) { da(p14, `\`${f.startsWith('auswertung') ? path.basename(f) : f}\``); pruefe(fs.existsSync(path.join(WURZEL, f)), `${f} fehlt`); }
+});
+
+/* ── Lauf 1 im Repo ─────────────────────────────────────────────────────── */
+test('Lauf 1 im Repo: Bericht, Ketten und jede Zahl in Nachtrag 2 gleichen ergebnis.json, die Folgen stimmen mit den Regeln', () => {
+  const {V, Z} = ECHT, lies = (...d) => echtLesen(path.join(WURZEL, 'docs', 'daten', ...d), 'utf8'), lauf = f => lies('eigene-freiheiten', 'vorzaehlung-lauf1', f), e = JSON.parse(lauf('ergebnis.json')), zugpaare = JSON.parse(lies('zugpaare', 'lauf1', 'ergebnis.json')), h = e.zugarten, r = e.c3.reihen, d200 = r[4].ersetzt, n200 = h.entscheidungen;
+  pruefeListe([e.gueltig, e.gruende, e.lauf, e.umfang.ziehungen, r.flatMap(x => [x.heute, x.ersetzt, x.verschoben, x.weggelassen, x.rest]).filter(x => x.ungueltig).length], [true, [], '51844398875', V.ZIEHUNGEN, 0], 'gültiger Lauf ohne ungültige Ziehung'); pruefeGleich(V.bericht(e), lauf('bericht.md'), 'Bericht');
+  /* ketten.jsonl trägt dieselben Zugarten, 8 Kandidaten je Entscheidung */
+  const ketten = lauf('ketten.jsonl').trimEnd().split('\n').map(z => JSON.parse(z)), zahlen = ketten.flatMap(x => Object.values(x.kandidaten)), wieOft = art => zahlen.filter(k => Z.zugart(k) === art).length;
+  pruefeListe([new Set(ketten.map(x => x.id)).size, [...new Set(ketten.map(x => Object.keys(x.kandidaten).length))], ...Object.keys(h.kandidaten).map(wieOft)], [n200, [8], ...Object.values(h.kandidaten)], 'ketten.jsonl');
+  /* „ohne jede Abweichung“: Fallzahl, Wert und Intervall genau wie veröffentlicht */
+  const teil = zugpaare.frage3.C3.findIndex(t => t.teil === 'eigene Freiheiten'), unter = (l, name) => l.find(x => x.name === name).C3, kurz = m => [m.n, m.wert, m.ci];
+  for (const x of r) pruefeListe([x.heute, x.weggelassen].map(kurz), (x.name === 'gesamt' ? [zugpaare.gesamt.heute.C3, zugpaare.frage3.C3[teil].differenz] : [unter(zugpaare.aufschluesselung.paare, x.name), unter(zugpaare.aufschluesselung.teile, x.name)[teil]]).map(kurz), `veröffentlicht, ${x.name}`);
+  pruefeListe([r.slice(1).map(x => x.n), n200, summe(Object.values(h.paare))], [Object.values(V.SOLL).map(x => x[1]), V.SOLL[200][0], zugpaare.aufschluesselung.paare.find(x => x.name === 'Zeitpunkt 200')['J C3'].n], 'Fallzahlen');
+
+  const doc = fs.readFileSync(path.join(WURZEL, V.DOC), 'utf8'), p15 = doc.split('\n## 15. ')[1].split('\n## ')[0], fliess = p15.replace(/\s+/g, ' '), reihe = (...z) => `| ${z.join(' | ')} |`, da = (was, x) => pruefe(fliess.includes(x), `${was} fehlt: ${x}`);
+  const de = (x, n = 1) => Math.abs(x).toFixed(n).replace('.', ','), plus = (x, n = 1) => (x < 0 ? '−' : '+') + de(x, n), mitCi = m => `${plus(100 * m.wert)} [${m.ci.map(x => plus(100 * x)).join('; ')}]`, tausend = n => String(n).replace(/\B(?=(\d{3})+$)/g, ' '), rund = x => tausend(Math.round(x));
+  const tabelle = (kopf, ...soll) => { const l = p15.split('\n'), i = l.indexOf(kopf); pruefe(i >= 0, `Tabelle fehlt: ${kopf}`); let k = i + 2; while (l[k].startsWith('|')) k++; pruefeListe(l.slice(i + 2, k), soll, `Tabelle ${kopf.slice(0, 40)}`); };
+  /* Folgen: hier noch einmal aus den Regeln in §8 und §14 */
+  const beide = h.mit['V und R']; pruefeListe([d200.wert > 1e-12, 1200 * beide >= 400 * n200, e.c3.folge, h.folge], [true, true, 'bleibt', 'bleibt'], 'Folgen');
+  tabelle('| Regel | Ergebnis | Folge |', reihe('Anlass (§14): Der Schätzwert von D₂₀₀ liegt über null', mitCi(d200), 'Der Anlass für die Messung bleibt.'), reihe('Umfang (§8): mindestens 400 gemeinsame Entscheidungen erwartet', `${beide} von ${n200}, erwartet rund ${rund(1200 * beide / n200)}`, V.FOLGE_UMFANG.bleibt));
+  tabelle('| | gesamt | 80 | 120 | 160 | 200 |', ...[['**D: ersetzt − heute**', 'ersetzt'], ['weggelassen − heute, wie in §1', 'weggelassen'], ['davon Verschiebung: verschoben − heute', 'verschoben'], ['davon Rest: weggelassen − verschoben', 'rest']].map(([titel, k]) => reihe(titel, ...r.map((x, i) => k === 'ersetzt' && i === 4 ? `**${mitCi(x[k])}**` : mitCi(x[k])))));
+  const anteil = (n, von) => `${de(100 * n / von)} %`; tabelle('| Art des Zugs | Kandidaten | Anteil |', ...Object.entries(h.kandidaten).map(([k, n]) => reihe(k, n, anteil(n, zahlen.length))));
+  const erw = k => rund(1200 * h.mit[k] / n200); tabelle('| Entscheidungen mit mindestens einem Paar | von 158 | erwartet bei 1 200 Partien |', reihe('aus V: genau ein Zug verbindet', h.mit.V, '–'), reihe('aus R: alle anderen', h.mit.R, '–'), reihe('**aus V und aus R, für Frage 3**', `**${beide}**`, `**${erw('V und R')}**`), reihe('aus beiden Gruppen für K_verb', h.mit.K_verb, erw('K_verb')), reihe('aus beiden Gruppen für K_lose', h.mit.K_lose, erw('K_lose')));
+
+  /* Genauigkeit und Aussicht: Standardfehler aus der Streuung, dann die Normalverteilung */
+  const phi = x => { let t = x, a = x; for (let i = 1; i < 200; i++) { t *= -x * x / (2 * i); a += t / (2 * i + 1); } return 0.5 + a / Math.sqrt(2 * Math.PI); }, Z95 = 1.959964, Z975 = 2.241403, Z80 = 0.841621, prozent = x => `${Math.round(100 * x)} %`; pruefeNah(phi(Z95), 0.975, 1e-6, 'Normalverteilung');
+  const fehler = r.slice(1).map((x, i) => 100 * x.streuung / Math.sqrt([400, 400, 400, 1200][i] * x.n / V.SOLL[[80, 120, 160, 200][i]][0])), se1 = fehler[3], frueher = Math.hypot(...fehler.slice(0, 3)), se2 = Math.hypot(se1, frueher / 3), k = (n, s) => s / Math.sqrt(1200 * n / n200), k80 = (n, s) => de((Z975 + Z80) * k(n, s));
+  tabelle('| Größe | halbes Intervall in §7 | jetzt | Aussicht |', reihe('Frage 1', 'rund 1,1', `rund ${de(Z95 * se1)}`, `Ein wahrer Effekt von 2 Punkten wird in ${prozent(phi(2 / se1 - Z95))} der Fälle erkannt, einer von 1,5 in ${prozent(phi(1.5 / se1 - Z95))}.`), reihe('Frage 2, 97,5 %', 'rund 2,0', `rund ${de(Z975 * se2)}`, `Ein wahrer Unterschied von 3 Punkten wird in ${prozent(phi(3 / se2 - Z975))} erkannt, einer von 2 in ${prozent(phi(2 / se2 - Z975))}.`),
+    reihe(`Frage 3, 97,5 %, ${erw('V und R')} gemeinsame Entscheidungen`, 'rund 3,9 bei 400', `rund ${de(Z975 * k(beide, 35))}`, `Ein wahrer Unterschied von ${k80(beide, 35)} Punkten wird in 80 % erkannt.`), reihe('Sicherheitskriterium', 'rund 1,0', `rund ${de(Z95 * Math.hypot(se1, frueher) / 4)}`, 'wie in §7'));
+  pruefe(doc.split('\n## 7. ')[1].split('\n## ')[0].includes('gerechnet ist mit 35. Bei K_verb und K_lose sind es 29 bis 39,'), 'Annahme zur Streuung in §7');
+  const niveau = r[4].niveau, v = h.paare['verbindend gegen angeschlossen'] + h.paare['verbindend gegen lose'], alle = summe(Object.values(h.paare));
+  for (const [was, x] of [['Lauf', `actions/runs/${e.lauf}) auf \`${e.commit}\`, 21:35 Uhr MEZ, ein Job von 17 Sekunden`], ['Niveau', `ohne den Teil zwar von ${plus(niveau.heute, 2)} auf ${plus(niveau.weggelassen, 2)}.`], ['Verschiebung', `durch die Verschiebung aber nur um ${mitCi(r[4].verschoben)}.`], ['Zeitpunkt 80', `bei Zeitpunkt 80 wirklich ${plus(100 * r[1].ersetzt.wert)}, gälte das Sicherheitskriterium in der Messung schon deshalb in rund ${prozent(phi(-100 * r[1].ersetzt.wert / fehler[0] - Z95))} der Fälle als verletzt`],
+    ['Verbindungspaare', `Von den ${tausend(alle)} Paaren sind ${v} Verbindungspaare, das sind ${anteil(v, alle)}.`], ['Annahme', 'Frage 3 weiter mit der Annahme aus §7 (35 Punkte je Entscheidung).'], ['K_verb', `Mit 35 bis 39 Punkten Streuung wird erst ein Unterschied von ${k80(h.mit.K_verb, 35)} bis ${k80(h.mit.K_verb, 39)} Punkten in 80 % der Fälle erkannt.`]]) da(was, x);
+  /* Aussagen ohne Zahl: D und Rest bei 200 über null, vorher D überall unter null und nirgends nachgewiesen, ein Drittel lag über dem Anteil der Verbindungspaare */
+  pruefeListe([d200.ci[0] > 0, r[4].rest.ci[0] > 0, r[4].verschoben.ci[0] < 0, r.slice(1, 4).map(x => x.ersetzt.wert < 0 && x.ersetzt.ci[1] > 0), v / alle < 1 / 3], [true, true, true, [true, true, true], true], 'Aussagen im Text');
 });
 
 laufeTests('Eigene Freiheiten: Vorzählung').then(ok => { fs.rmSync(tmp, {recursive: true, force: true}); process.exit(ok ? 0 : 1); });
