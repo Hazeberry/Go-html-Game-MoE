@@ -21,7 +21,11 @@
    (TESTS_UEBERSPRUNGEN, tests/rahmen.js), der Runner listet alle am Ende, schreibt sie in die Zusammenfassung
    des Jobs ($GITHUB_STEP_SUMMARY), gibt Anzahl und Liste als Ausgabe weiter ($GITHUB_OUTPUT) und setzt in
    GitHub Actions eine Warnung. Ob ein fehlendes Programm ein Fehler ist, entscheidet REQUIRE_<NAME>=1
-   (REQUIRE_BROWSER, REQUIRE_GNUGO); ohne die Variable ist es ein sichtbares Überspringen mit Grund. */
+   (REQUIRE_BROWSER, REQUIRE_GNUGO); ohne die Variable ist es ein sichtbares Überspringen mit Grund.
+
+   Exit 0 allein genügt nicht: Jede Suite muss über TESTS_ABSCHLUSS melden, dass laufeTests bis zum Ende kam und bestanden
+   hat (tests/rahmen.js). Ohne diese Meldung gilt sie als fehlgeschlagen, mit Grund in der Zusammenfassung. Lief in keiner
+   Suite ein Test, weil TEST_FILTER nirgends passt, ist der ganze Lauf fehlgeschlagen. */
 'use strict';
 const fs = require('fs');
 const os = require('os');
@@ -56,31 +60,43 @@ function waehle(argv, alle = ALLE) {
   for (const g of nur) if (ohne.includes(g)) throw new Bedienfehler(`--nur-${g} und --ohne-${g} widersprechen sich`);
   let suiten = nur.length ? alle.filter(f => nur.some(g => GRUPPEN[g](f))) : alle.slice();
   suiten = suiten.filter(f => !ohne.some(g => GRUPPEN[g](f)));
+  if (!suiten.length) throw new Bedienfehler('die Auswahl enthält keine Suite');
   return {suiten, pfad: pfad ? path.resolve(pfad) : null};
 }
 
-/* Führt die Suiten nacheinander aus. Rückgabe {kaputt: [Dateien], uebersprungen: [{datei, test, grund}]}. */
+/* Führt die Suiten nacheinander aus. Rückgabe {kaputt: [Dateien], gruende: {Datei: Grund}, tests: Anzahl,
+   uebersprungen: [{datei, test, grund}]}. Einen Grund bekommt nur, wer sich mit Exit 0 beendet und trotzdem nicht bestanden hat. */
 async function fuehreAus(suiten, verzeichnis, html = null, env = process.env, {stumm = false} = {}) {
   const kanal = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'tests-uebersprungen-')), 'uebersprungen.jsonl');
+  const abschluss = path.join(path.dirname(kanal), 'abschluss.jsonl');
   fs.writeFileSync(kanal, '');
   /* training-stability nimmt Partien/Züge VOR dem Pfad — deshalb die Defaults mitgeben, wenn ein Pfad
      durchgereicht wird. */
   const argumente = s => !html ? [] : (s === 'training-stability.js' ? ['30', '400', html] : [html]);
-  const kaputt = [];
+  const kaputt = [], gruende = {};
+  let tests = 0;
   for (const s of suiten) {
-    const code = await new Promise(fertig => {
+    fs.writeFileSync(abschluss, '');
+    const [code, pid] = await new Promise(fertig => {
       const p = spawn(process.execPath, [path.join(verzeichnis, s), ...argumente(s)],
-                      {stdio: stumm ? 'ignore' : 'inherit', env: {...env, TESTS_UEBERSPRUNGEN: kanal}});
-      p.on('close', fertig);
+                      {stdio: stumm ? 'ignore' : 'inherit', env: {...env, TESTS_UEBERSPRUNGEN: kanal, TESTS_ABSCHLUSS: abschluss}});
+      p.on('close', code => fertig([code, p.pid]));
     });
+    /* Nur die Meldung der Suite selbst zählt, nicht die eines Kindprozesses. */
+    const gemeldet = fs.readFileSync(abschluss, 'utf8').split('\n').filter(Boolean).map(z => JSON.parse(z)).filter(m => m.pid === pid);
+    for (const m of gemeldet) tests += m.tests || 0;
     if (code !== 0) kaputt.push(s);
+    else if (!gemeldet.length || gemeldet.some(m => !m.ok)) {
+      kaputt.push(s);
+      gruende[s] = `Exit 0, aber ${gemeldet.length ? gemeldet.find(m => !m.ok).grund : 'die Tests kamen nicht bis zum Ende'}`;
+    }
   }
   const uebersprungen = fs.readFileSync(kanal, 'utf8').split('\n').filter(Boolean).map(z => JSON.parse(z)).map(u =>
     /* Die Browser-Suiten melden 'skip' ohne Text; vorbereiten() liefert dort nur dann false, wenn Playwright oder
        Chromium fehlt (mit REQUIRE_BROWSER=1 wirft es stattdessen). */
     (u.grund === 'Grund nicht angegeben' && BROWSER(u.datei)) ? {...u, grund: 'Playwright oder Chromium nicht auffindbar'} : u);
   fs.rmSync(path.dirname(kanal), {recursive: true, force: true});
-  return {kaputt, uebersprungen};
+  return {kaputt, gruende, tests, uebersprungen};
 }
 
 const eineZeile = s => String(s).replace(/[\r\n]+/g, ' ');
@@ -98,11 +114,13 @@ const listenzeile = g => g.namen.length === 1 ? `${g.datei}: ${g.namen[0]} — $
 
 /* Text für Konsole und Zusammenfassung. */
 function fasseZusammen(anzahlSuiten, ergebnis) {
-  const {kaputt, uebersprungen} = ergebnis;
+  const {kaputt, uebersprungen, gruende = {}, tests} = ergebnis;
+  if (!kaputt.length && tests === 0) return 'Kein einziger Test gelaufen: TEST_FILTER passt nirgends. Das gilt nicht als bestanden.';
   const z = [];
   z.push(kaputt.length === 0
     ? `Alle ${anzahlSuiten} Testdateien bestanden${uebersprungen.length ? `, aber ${uebersprungen.length} ${uebersprungen.length === 1 ? 'Test' : 'Tests'} übersprungen` : ''}.`
     : `${kaputt.length} von ${anzahlSuiten} Testdateien fehlgeschlagen: ${kaputt.join(', ')}.`);
+  for (const [datei, grund] of Object.entries(gruende)) z.push(`  ✗ ${datei}: ${grund}`);
   if (uebersprungen.length) {
     z.push('', 'Übersprungen (nicht geprüft):');
     for (const g of gruppiere(uebersprungen)) z.push(`  ○ ${listenzeile(g)}`);
@@ -130,7 +148,7 @@ async function main() {
   }
   if (process.env.GITHUB_ACTIONS && u.length)
     console.log(`::warning title=Tests übersprungen::${eineZeile(u.length + ' Tests nicht geprüft: ' + gruppiere(u).map(listenzeile).join(' | '))}`);
-  process.exit(ergebnis.kaputt.length === 0 ? 0 : 1);
+  process.exit(ergebnis.kaputt.length === 0 && ergebnis.tests > 0 ? 0 : 1);
 }
 
 if (require.main === module) main();

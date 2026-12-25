@@ -608,4 +608,4 @@ test('Werkzeug ändert weder Spiel noch Stufe 1 noch das Archiv: Prüfsummen von
   const nachher = stand(); for (const f of dateien) pruefeGleich(nachher[f], vorher[f], `${path.basename(f)}: unverändert`);
 });
 
-laufeTests('Diagonalprüfung Stufe 2: Werkzeug (Attrappe, ohne echtes GNU Go)');
+laufeTests('Diagonalprüfung Stufe 2: Werkzeug (Attrappe, ohne echtes GNU Go)').then(ok => process.exit(ok ? 0 : 1));
