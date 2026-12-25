@@ -1,0 +1,3827 @@
+{
+ "commit": "41e8576d98be26a42159fe7ee13778400d246441",
+ "stand": "910135b3e7acdc0dfc7849c7929c75c5f6f1601a",
+ "lauf": "51800349886",
+ "umgebung": [
+  {
+   "teil": 0,
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "kerne": 4,
+   "node": "v22.23.5",
+   "katago": "KataGo v1.18.1"
+  },
+  {
+   "teil": 1,
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "kerne": 4,
+   "node": "v22.23.5",
+   "katago": "KataGo v1.18.1"
+  },
+  {
+   "teil": 10,
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "kerne": 4,
+   "node": "v22.23.5",
+   "katago": "KataGo v1.18.1"
+  },
+  {
+   "teil": 11,
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "kerne": 4,
+   "node": "v22.23.5",
+   "katago": "KataGo v1.18.1"
+  },
+  {
+   "teil": 2,
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "kerne": 4,
+   "node": "v22.23.5",
+   "katago": "KataGo v1.18.1"
+  },
+  {
+   "teil": 3,
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "kerne": 4,
+   "node": "v22.23.5",
+   "katago": "KataGo v1.18.1"
+  },
+  {
+   "teil": 4,
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "kerne": 4,
+   "node": "v22.23.5",
+   "katago": "KataGo v1.18.1"
+  },
+  {
+   "teil": 5,
+   "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+   "kerne": 4,
+   "node": "v22.23.5",
+   "katago": "KataGo v1.18.1"
+  },
+  {
+   "teil": 6,
+   "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+   "kerne": 4,
+   "node": "v22.23.5",
+   "katago": "KataGo v1.18.1"
+  },
+  {
+   "teil": 7,
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "kerne": 4,
+   "node": "v22.23.5",
+   "katago": "KataGo v1.18.1"
+  },
+  {
+   "teil": 8,
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "kerne": 4,
+   "node": "v22.23.5",
+   "katago": "KataGo v1.18.1"
+  },
+  {
+   "teil": 9,
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "kerne": 4,
+   "node": "v22.23.5",
+   "katago": "KataGo v1.18.1"
+  }
+ ],
+ "gueltig": true,
+ "gruende": [],
+ "umfang": {
+  "entscheidungen": 636,
+  "mitPaar": 618,
+  "lagen": 1913,
+  "zusatz": 1825,
+  "vergleiche": 2461,
+  "ohneSuche": [],
+  "abgelehnt": [],
+  "ziehungen": 10000,
+  "gruppen": 1509
+ },
+ "wiederholung": {
+  "n": 20,
+  "betrag": 0.05189533840000173
+ },
+ "aussagen": {
+  "1a B": {
+   "urteil": "offen",
+   "zusatz": [],
+   "entscheidbar": 313
+  },
+  "1a C3": {
+   "urteil": "offen",
+   "zusatz": [],
+   "entscheidbar": 313
+  },
+  "1b B": {
+   "urteil": "trifft zu",
+   "zusatz": [],
+   "entscheidbar": 239
+  },
+  "2a C3": {
+   "urteil": "trifft nicht zu",
+   "zusatz": [
+    "Zuwachs belegt, aber kleiner als die Mindestwirkung"
+   ],
+   "entscheidbar": 618
+  },
+  "2b C3": {
+   "urteil": "trifft nicht zu",
+   "zusatz": [
+    "kein Zuwachs belegt, Mindestwirkung ausgeschlossen"
+   ],
+   "entscheidbar": 618
+  },
+  "3 B Gefangene": {
+   "urteil": "offen",
+   "zusatz": [
+    "nur 93 entscheidbare Fälle"
+   ],
+   "entscheidbar": 93
+  },
+  "3 B Steine": {
+   "urteil": "offen",
+   "zusatz": [
+    "nur 93 entscheidbare Fälle"
+   ],
+   "entscheidbar": 93
+  },
+  "3 B eigene Freiheiten": {
+   "urteil": "offen",
+   "zusatz": [],
+   "entscheidbar": 608
+  },
+  "3 B gegnerische Freiheiten": {
+   "urteil": "trifft nicht zu",
+   "zusatz": [],
+   "entscheidbar": 599
+  },
+  "3 B Übertragung": {
+   "urteil": "offen",
+   "zusatz": [],
+   "entscheidbar": 111
+  },
+  "3 B Benson": {
+   "urteil": "offen",
+   "zusatz": [
+    "nur 0 entscheidbare Fälle"
+   ],
+   "entscheidbar": 0
+  },
+  "3 C3 Gefangene": {
+   "urteil": "offen",
+   "zusatz": [],
+   "entscheidbar": 549
+  },
+  "3 C3 Steine": {
+   "urteil": "trifft nicht zu",
+   "zusatz": [],
+   "entscheidbar": 549
+  },
+  "3 C3 eigene Freiheiten": {
+   "urteil": "offen",
+   "zusatz": [],
+   "entscheidbar": 618
+  },
+  "3 C3 gegnerische Freiheiten": {
+   "urteil": "trifft nicht zu",
+   "zusatz": [],
+   "entscheidbar": 618
+  },
+  "3 C3 Übertragung": {
+   "urteil": "offen",
+   "zusatz": [],
+   "entscheidbar": 510
+  },
+  "3 C3 Benson": {
+   "urteil": "offen",
+   "zusatz": [
+    "nur 36 entscheidbare Fälle"
+   ],
+   "entscheidbar": 36
+  },
+  "4 B": {
+   "urteil": "trifft zu",
+   "zusatz": [
+    "gleichgerichtet"
+   ]
+  },
+  "4 C3": {
+   "urteil": "trifft zu",
+   "zusatz": [
+    "gleichgerichtet"
+   ]
+  },
+  "5a": {
+   "urteil": "offen",
+   "zusatz": [],
+   "entscheidbar": 305
+  },
+  "5b": {
+   "urteil": "offen",
+   "zusatz": [],
+   "entscheidbar": 334
+  }
+ },
+ "gesamt": {
+  "heute": {
+   "B": {
+    "n": 618,
+    "wert": 0.5053205201023294,
+    "ci": [
+     0.4892449788760032,
+     0.521208539281561
+    ],
+    "ungueltig": 0
+   },
+   "C3": {
+    "n": 618,
+    "wert": 0.5259481463302248,
+    "ci": [
+     0.5080466089186283,
+     0.5438766639735855
+    ],
+    "ungueltig": 0
+   }
+  },
+  "start": {
+   "n": 618,
+   "wert": 0.622623766334454,
+   "ci": [
+    0.6031634216498131,
+    0.6418090843258348
+   ],
+   "ungueltig": 0
+  }
+ },
+ "frage1": {
+  "B": [
+   {
+    "klasse": "2 bis unter 5",
+    "paare": 5128,
+    "entscheidungen": 599,
+    "heute": {
+     "n": 599,
+     "wert": 0.5035981987095361,
+     "ci": [
+      0.48614005139740446,
+      0.5213256330528525
+     ],
+     "ungueltig": 0
+    },
+    "start": {
+     "n": 599,
+     "wert": 0.5837779759548885,
+     "ci": [
+      0.5613488940897288,
+      0.6056928264351873
+     ],
+     "ungueltig": 0
+    }
+   },
+   {
+    "klasse": "5 bis unter 10",
+    "paare": 3374,
+    "entscheidungen": 500,
+    "heute": {
+     "n": 500,
+     "wert": 0.5078775585525586,
+     "ci": [
+      0.48486921051125353,
+      0.5307015001094086
+     ],
+     "ungueltig": 0
+    },
+    "start": {
+     "n": 500,
+     "wert": 0.6175538739038736,
+     "ci": [
+      0.5913875145420019,
+      0.6440024924192029
+     ],
+     "ungueltig": 0
+    }
+   },
+   {
+    "klasse": "10 bis unter 20",
+    "paare": 1737,
+    "entscheidungen": 302,
+    "heute": {
+     "n": 302,
+     "wert": 0.5032080846857335,
+     "ci": [
+      0.4674295919164908,
+      0.540097318533442
+     ],
+     "ungueltig": 0
+    },
+    "start": {
+     "n": 302,
+     "wert": 0.6497408772243205,
+     "ci": [
+      0.609695812083448,
+      0.6893953378658523
+     ],
+     "ungueltig": 0
+    }
+   },
+   {
+    "klasse": "ab 20",
+    "paare": 418,
+    "entscheidungen": 83,
+    "heute": {
+     "n": 83,
+     "wert": 0.5453943479545889,
+     "ci": [
+      0.4762132068589711,
+      0.6137979966047095
+     ],
+     "ungueltig": 0
+    },
+    "start": {
+     "n": 83,
+     "wert": 0.7467341226377372,
+     "ci": [
+      0.6713679898563619,
+      0.8167603938109074
+     ],
+     "ungueltig": 0
+    }
+   },
+   {
+    "klasse": "ab 10",
+    "paare": 2155,
+    "entscheidungen": 313,
+    "heute": {
+     "n": 313,
+     "wert": 0.5092305727594528,
+     "ci": [
+      0.4742542185576364,
+      0.5444802541408382
+     ],
+     "ungueltig": 0
+    },
+    "start": {
+     "n": 313,
+     "wert": 0.6648247364445099,
+     "ci": [
+      0.6260728637435319,
+      0.7026872067704726
+     ],
+     "ungueltig": 0
+    }
+   }
+  ],
+  "B Differenz": {
+   "n": 313,
+   "wert": 0.0056323740499166774,
+   "ci": [
+    -0.031653298632818266,
+    0.0441996325008266
+   ],
+   "ungueltig": 0
+  },
+  "C3": [
+   {
+    "klasse": "2 bis unter 5",
+    "paare": 5128,
+    "entscheidungen": 599,
+    "heute": {
+     "n": 599,
+     "wert": 0.5302751506952135,
+     "ci": [
+      0.509735833272311,
+      0.5513265467980818
+     ],
+     "ungueltig": 0
+    },
+    "start": {
+     "n": 599,
+     "wert": 0.5837779759548885,
+     "ci": [
+      0.5613488940897288,
+      0.6056928264351873
+     ],
+     "ungueltig": 0
+    }
+   },
+   {
+    "klasse": "5 bis unter 10",
+    "paare": 3374,
+    "entscheidungen": 500,
+    "heute": {
+     "n": 500,
+     "wert": 0.5168914918414921,
+     "ci": [
+      0.4900827728034192,
+      0.5434130368535139
+     ],
+     "ungueltig": 0
+    },
+    "start": {
+     "n": 500,
+     "wert": 0.6175538739038736,
+     "ci": [
+      0.5913875145420019,
+      0.6440024924192029
+     ],
+     "ungueltig": 0
+    }
+   },
+   {
+    "klasse": "10 bis unter 20",
+    "paare": 1737,
+    "entscheidungen": 302,
+    "heute": {
+     "n": 302,
+     "wert": 0.48308241151784187,
+     "ci": [
+      0.44359434575572815,
+      0.5229213743609367
+     ],
+     "ungueltig": 0
+    },
+    "start": {
+     "n": 302,
+     "wert": 0.6497408772243205,
+     "ci": [
+      0.609695812083448,
+      0.6893953378658523
+     ],
+     "ungueltig": 0
+    }
+   },
+   {
+    "klasse": "ab 20",
+    "paare": 418,
+    "entscheidungen": 83,
+    "heute": {
+     "n": 83,
+     "wert": 0.5542218658182515,
+     "ci": [
+      0.4719055554641492,
+      0.6336827125138041
+     ],
+     "ungueltig": 0
+    },
+    "start": {
+     "n": 83,
+     "wert": 0.7467341226377372,
+     "ci": [
+      0.6713679898563619,
+      0.8167603938109074
+     ],
+     "ungueltig": 0
+    }
+   },
+   {
+    "klasse": "ab 10",
+    "paare": 2155,
+    "entscheidungen": 313,
+    "heute": {
+     "n": 313,
+     "wert": 0.4937319992284679,
+     "ci": [
+      0.45615572293725426,
+      0.5319807182456912
+     ],
+     "ungueltig": 0
+    },
+    "start": {
+     "n": 313,
+     "wert": 0.6648247364445099,
+     "ci": [
+      0.6260728637435319,
+      0.7026872067704726
+     ],
+     "ungueltig": 0
+    }
+   }
+  ],
+  "C3 Differenz": {
+   "n": 313,
+   "wert": -0.03654315146674558,
+   "ci": [
+    -0.07714042202706109,
+    0.005131903470248024
+   ],
+   "ungueltig": 0
+  },
+  "stellungen": [
+   {
+    "klasse": "2 bis unter 5",
+    "genug": true,
+    "entscheidungen": 442,
+    "zug": {
+     "n": 442,
+     "wert": 0.5029741839681813,
+     "ci": [
+      0.4830661634238369,
+      0.5235124434707448
+     ],
+     "ungueltig": 0
+    },
+    "stellung": {
+     "n": 2600,
+     "wert": 0.5231794326983055,
+     "ci": [
+      0.47080929121068454,
+      0.5772087001202854
+     ],
+     "ungueltig": 0
+    },
+    "differenz": {
+     "n": 442,
+     "wert": -0.020205248730124192,
+     "ci": [
+      -0.0771390819877552,
+      0.035126827104278016
+     ],
+     "ungueltig": 0
+    },
+    "abstandZug": 3.321922104036673,
+    "abstandStellung": 3.488413926681854,
+    "zellen": [
+     {
+      "name": "Selbstspiel 120",
+      "zug": {
+       "n": 79,
+       "wert": 0.5299177352183679,
+       "ci": [
+        0.49170710025441616,
+        0.5687506682206963
+       ],
+       "ungueltig": 0
+      },
+      "stellung": {
+       "n": 869,
+       "wert": 0.4965477560414269,
+       "ci": [
+        0.4413481131166274,
+        0.5519638672443573
+       ],
+       "ungueltig": 0
+      },
+      "entscheidungen": 79,
+      "stellungen": 243,
+      "abstandZug": 3.3510627861072115,
+      "abstandStellung": 3.481562702178363
+     },
+     {
+      "name": "Selbstspiel 160",
+      "zug": {
+       "n": 74,
+       "wert": 0.521097014847015,
+       "ci": [
+        0.4751028621272896,
+        0.5679077235693707
+       ],
+       "ungueltig": 0
+      },
+      "stellung": {
+       "n": 729,
+       "wert": 0.5157750342935528,
+       "ci": [
+        0.4510926860334101,
+        0.5794240025918727
+       ],
+       "ungueltig": 0
+      },
+      "entscheidungen": 74,
+      "stellungen": 246,
+      "abstandZug": 3.4634443118164273,
+      "abstandStellung": 3.49825098546365
+     },
+     {
+      "name": "Selbstspiel 200",
+      "zug": {
+       "n": 74,
+       "wert": 0.4084065521565521,
+       "ci": [
+        0.35787109634593395,
+        0.4591310736056245
+       ],
+       "ungueltig": 0
+      },
+      "stellung": {
+       "n": 752,
+       "wert": 0.49867021276595747,
+       "ci": [
+        0.43829621226793575,
+        0.5595398666796936
+       ],
+       "ungueltig": 0
+      },
+      "entscheidungen": 74,
+      "stellungen": 244,
+      "abstandZug": 3.3559078603058827,
+      "abstandStellung": 3.4868323705265993
+     },
+     {
+      "name": "Archiv 120",
+      "zug": {
+       "n": 75,
+       "wert": 0.525976171976172,
+       "ci": [
+        0.4801668905652438,
+        0.5705940724233615
+       ],
+       "ungueltig": 0
+      },
+      "stellung": {
+       "n": 99,
+       "wert": 0.4797979797979798,
+       "ci": [
+        0.3108108108108108,
+        0.6500101626016259
+       ],
+       "ungueltig": 0
+      },
+      "entscheidungen": 75,
+      "stellungen": 95,
+      "abstandZug": 3.3247410794191232,
+      "abstandStellung": 3.5701392571717165
+     },
+     {
+      "name": "Archiv 160",
+      "zug": {
+       "n": 72,
+       "wert": 0.547290344686178,
+       "ci": [
+        0.4999672197879165,
+        0.5933090877376592
+       ],
+       "ungueltig": 0
+      },
+      "stellung": {
+       "n": 82,
+       "wert": 0.5975609756097561,
+       "ci": [
+        0.4074074074074074,
+        0.7831325301204819
+       ],
+       "ungueltig": 0
+      },
+      "entscheidungen": 72,
+      "stellungen": 89,
+      "abstandZug": 3.3252742518986613,
+      "abstandStellung": 3.3837409917073185
+     },
+     {
+      "name": "Archiv 200",
+      "zug": {
+       "n": 68,
+       "wert": 0.4851572849248023,
+       "ci": [
+        0.4229671255431946,
+        0.5462426965997751
+       ],
+       "ungueltig": 0
+      },
+      "stellung": {
+       "n": 69,
+       "wert": 0.5507246376811594,
+       "ci": [
+        0.3561643835616438,
+        0.75
+       ],
+       "ungueltig": 0
+      },
+      "entscheidungen": 68,
+      "stellungen": 80,
+      "abstandZug": 3.11110233467273,
+      "abstandStellung": 3.509957253043478
+     }
+    ]
+   },
+   {
+    "klasse": "5 bis unter 10",
+    "genug": true,
+    "entscheidungen": 372,
+    "zug": {
+     "n": 372,
+     "wert": 0.48582043432713967,
+     "ci": [
+      0.45961315878641834,
+      0.5115263616365296
+     ],
+     "ungueltig": 0
+    },
+    "stellung": {
+     "n": 4288,
+     "wert": 0.5171339769157149,
+     "ci": [
+      0.4755378477945896,
+      0.5587730462444647
+     ],
+     "ungueltig": 0
+    },
+    "differenz": {
+     "n": 372,
+     "wert": -0.03131354258857527,
+     "ci": [
+      -0.08012065551947999,
+      0.015820449354547197
+     ],
+     "ungueltig": 0
+    },
+    "abstandZug": 6.9842523754672845,
+    "abstandStellung": 7.502641495354169,
+    "zellen": [
+     {
+      "name": "Selbstspiel 120",
+      "zug": {
+       "n": 68,
+       "wert": 0.4860806064850184,
+       "ci": [
+        0.43013701810576815,
+        0.5426908211534719
+       ],
+       "ungueltig": 0
+      },
+      "stellung": {
+       "n": 1413,
+       "wert": 0.5180467091295117,
+       "ci": [
+        0.46898939762198105,
+        0.5640458923659317
+       ],
+       "ungueltig": 0
+      },
+      "entscheidungen": 68,
+      "stellungen": 249,
+      "abstandZug": 6.961027434660648,
+      "abstandStellung": 7.496707456846423
+     },
+     {
+      "name": "Selbstspiel 160",
+      "zug": {
+       "n": 71,
+       "wert": 0.47804861414016336,
+       "ci": [
+        0.42136412530815476,
+        0.5339356101309862
+       ],
+       "ungueltig": 0
+      },
+      "stellung": {
+       "n": 1214,
+       "wert": 0.5263591433278418,
+       "ci": [
+        0.4773983322582631,
+        0.5750233537197484
+       ],
+       "ungueltig": 0
+      },
+      "entscheidungen": 71,
+      "stellungen": 253,
+      "abstandZug": 6.9258829545876255,
+      "abstandStellung": 7.456806306333609
+     },
+     {
+      "name": "Selbstspiel 200",
+      "zug": {
+       "n": 52,
+       "wert": 0.4668976856476856,
+       "ci": [
+        0.38860284158852265,
+        0.5462267985595646
+       ],
+       "ungueltig": 0
+      },
+      "stellung": {
+       "n": 1226,
+       "wert": 0.5199836867862969,
+       "ci": [
+        0.4684768285213657,
+        0.5713313288921662
+       ],
+       "ungueltig": 0
+      },
+      "entscheidungen": 52,
+      "stellungen": 251,
+      "abstandZug": 6.866903259367898,
+      "abstandStellung": 7.4730441941158166
+     },
+     {
+      "name": "Archiv 120",
+      "zug": {
+       "n": 72,
+       "wert": 0.5135459447959448,
+       "ci": [
+        0.4470443486624993,
+        0.5791661927538551
+       ],
+       "ungueltig": 0
+      },
+      "stellung": {
+       "n": 170,
+       "wert": 0.47058823529411764,
+       "ci": [
+        0.3381633823376082,
+        0.6011569295348197
+       ],
+       "ungueltig": 0
+      },
+      "entscheidungen": 72,
+      "stellungen": 107,
+      "abstandZug": 6.911265556351987,
+      "abstandStellung": 7.489073594952935
+     },
+     {
+      "name": "Archiv 160",
+      "zug": {
+       "n": 64,
+       "wert": 0.5141142928252304,
+       "ci": [
+        0.450112956135202,
+        0.5777817110551485
+       ],
+       "ungueltig": 0
+      },
+      "stellung": {
+       "n": 150,
+       "wert": 0.52,
+       "ci": [
+        0.37898382478136367,
+        0.657538843431093
+       ],
+       "ungueltig": 0
+      },
+      "entscheidungen": 64,
+      "stellungen": 109,
+      "abstandZug": 7.05439414175185,
+      "abstandStellung": 7.534957171006668
+     },
+     {
+      "name": "Archiv 200",
+      "zug": {
+       "n": 45,
+       "wert": 0.4562354620687954,
+       "ci": [
+        0.3810094624703999,
+        0.5319829628370639
+       ],
+       "ungueltig": 0
+      },
+      "stellung": {
+       "n": 115,
+       "wert": 0.5478260869565217,
+       "ci": [
+        0.388878896882494,
+        0.7017543859649122
+       ],
+       "ungueltig": 0
+      },
+      "entscheidungen": 45,
+      "stellungen": 105,
+      "abstandZug": 7.186040906083695,
+      "abstandStellung": 7.565260248869565
+     }
+    ]
+   },
+   {
+    "klasse": "10 bis unter 20",
+    "genug": true,
+    "entscheidungen": 239,
+    "zug": {
+     "n": 239,
+     "wert": 0.48890762163919343,
+     "ci": [
+      0.4480485968322349,
+      0.5305898699312116
+     ],
+     "ungueltig": 0
+    },
+    "stellung": {
+     "n": 8225,
+     "wert": 0.5471296568413994,
+     "ci": [
+      0.5147226083364749,
+      0.5786833587238622
+     ],
+     "ungueltig": 0
+    },
+    "differenz": {
+     "n": 239,
+     "wert": -0.058222035202205924,
+     "ci": [
+      -0.11030159507074934,
+      -0.004750186089767985
+     ],
+     "ungueltig": 0
+    },
+    "abstandZug": 13.007463561678186,
+    "abstandStellung": 14.949858811157133,
+    "zellen": [
+     {
+      "name": "Selbstspiel 120",
+      "zug": {
+       "n": 43,
+       "wert": 0.3705162085976039,
+       "ci": [
+        0.27802714646464644,
+        0.4656611830962059
+       ],
+       "ungueltig": 0
+      },
+      "stellung": {
+       "n": 2626,
+       "wert": 0.5963442498095963,
+       "ci": [
+        0.5568730468634792,
+        0.6361135550041236
+       ],
+       "ungueltig": 0
+      },
+      "entscheidungen": 43,
+      "stellungen": 254,
+      "abstandZug": 11.84883318003242,
+      "abstandStellung": 15.059918682523215
+     },
+     {
+      "name": "Selbstspiel 160",
+      "zug": {
+       "n": 47,
+       "wert": 0.5158975775997053,
+       "ci": [
+        0.4376405412963838,
+        0.5941105012747299
+       ],
+       "ungueltig": 0
+      },
+      "stellung": {
+       "n": 2481,
+       "wert": 0.5459492140266021,
+       "ci": [
+        0.5097245340074797,
+        0.582302998263753
+       ],
+       "ungueltig": 0
+      },
+      "entscheidungen": 47,
+      "stellungen": 255,
+      "abstandZug": 13.60101372416884,
+      "abstandStellung": 14.86706695105623
+     },
+     {
+      "name": "Selbstspiel 200",
+      "zug": {
+       "n": 29,
+       "wert": 0.4708697193610986,
+       "ci": [
+        0.3686594834647371,
+        0.5700981266749124
+       ],
+       "ungueltig": 0
+      },
+      "stellung": {
+       "n": 2334,
+       "wert": 0.5293487574978577,
+       "ci": [
+        0.4862827694703769,
+        0.5709189463146997
+       ],
+       "ungueltig": 0
+      },
+      "entscheidungen": 29,
+      "stellungen": 250,
+      "abstandZug": 13.821808788101608,
+      "abstandStellung": 14.887445836908288
+     },
+     {
+      "name": "Archiv 120",
+      "zug": {
+       "n": 46,
+       "wert": 0.5628890131607521,
+       "ci": [
+        0.46864095756673885,
+        0.6599506093727584
+       ],
+       "ungueltig": 0
+      },
+      "stellung": {
+       "n": 298,
+       "wert": 0.5620805369127517,
+       "ci": [
+        0.4632120585922499,
+        0.6586545658682634
+       ],
+       "ungueltig": 0
+      },
+      "entscheidungen": 46,
+      "stellungen": 120,
+      "abstandZug": 12.705116404805294,
+      "abstandStellung": 15.03551851126175
+     },
+     {
+      "name": "Archiv 160",
+      "zug": {
+       "n": 47,
+       "wert": 0.4984457032329372,
+       "ci": [
+        0.4081564658241488,
+        0.5857279503208778
+       ],
+       "ungueltig": 0
+      },
+      "stellung": {
+       "n": 268,
+       "wert": 0.5261194029850746,
+       "ci": [
+        0.4153846153846154,
+        0.6346217105263157
+       ],
+       "ungueltig": 0
+      },
+      "entscheidungen": 47,
+      "stellungen": 122,
+      "abstandZug": 13.554173426678773,
+      "abstandStellung": 14.92555537881716
+     },
+     {
+      "name": "Archiv 200",
+      "zug": {
+       "n": 27,
+       "wert": 0.5148275078830635,
+       "ci": [
+        0.3827736817580568,
+        0.6468873174681599
+       ],
+       "ungueltig": 0
+      },
+      "stellung": {
+       "n": 218,
+       "wert": 0.5229357798165137,
+       "ci": [
+        0.41463098698344497,
+        0.6304347826086957
+       ],
+       "ungueltig": 0
+      },
+      "entscheidungen": 27,
+      "stellungen": 120,
+      "abstandZug": 12.513835846282188,
+      "abstandStellung": 14.923647506376149
+     }
+    ]
+   },
+   {
+    "klasse": "ab 20",
+    "genug": false,
+    "entscheidungen": 79,
+    "zug": null,
+    "stellung": null,
+    "differenz": null,
+    "abstandZug": null,
+    "abstandStellung": null,
+    "zellen": [
+     {
+      "name": "Selbstspiel 120",
+      "zug": {
+       "n": 7,
+       "wert": 0.41666666666666663,
+       "ci": [
+        0.15,
+        0.6666666666666666
+       ],
+       "ungueltig": 5
+      },
+      "stellung": {
+       "n": 10831,
+       "wert": 0.736774074416028,
+       "ci": [
+        0.6858674299346783,
+        0.783269602437984
+       ],
+       "ungueltig": 0
+      },
+      "entscheidungen": 7,
+      "stellungen": 256,
+      "abstandZug": 23.299981031173466,
+      "abstandStellung": 50.25494628721386
+     },
+     {
+      "name": "Selbstspiel 160",
+      "zug": {
+       "n": 24,
+       "wert": 0.5900906385281385,
+       "ci": [
+        0.47209722951680666,
+        0.7018633540372671
+       ],
+       "ungueltig": 0
+      },
+      "stellung": {
+       "n": 11405,
+       "wert": 0.6459009206488382,
+       "ci": [
+        0.5927945934136887,
+        0.6980363664353941
+       ],
+       "ungueltig": 0
+      },
+      "entscheidungen": 24,
+      "stellungen": 256,
+      "abstandZug": 26.520443345228173,
+      "abstandStellung": 55.13027019913487
+     },
+     {
+      "name": "Selbstspiel 200",
+      "zug": {
+       "n": 14,
+       "wert": 0.6005952380952381,
+       "ci": [
+        0.46470281862745094,
+        0.7384311868686869
+       ],
+       "ungueltig": 0
+      },
+      "stellung": {
+       "n": 11473,
+       "wert": 0.6778087684127952,
+       "ci": [
+        0.6220156249111539,
+        0.7299945857095071
+       ],
+       "ungueltig": 0
+      },
+      "entscheidungen": 14,
+      "stellungen": 256,
+      "abstandZug": 25.96219766138095,
+      "abstandStellung": 56.57205309301259
+     },
+     {
+      "name": "Archiv 120",
+      "zug": {
+       "n": 9,
+       "wert": 0.5101851851851851,
+       "ci": [
+        0.18748842592592593,
+        0.8
+       ],
+       "ungueltig": 1
+      },
+      "stellung": {
+       "n": 1323,
+       "wert": 0.7600151171579743,
+       "ci": [
+        0.6877271214173968,
+        0.8225391593958608
+       ],
+       "ungueltig": 0
+      },
+      "entscheidungen": 9,
+      "stellungen": 127,
+      "abstandZug": 22.706970935555557,
+      "abstandStellung": 53.11540302348227
+     },
+     {
+      "name": "Archiv 160",
+      "zug": {
+       "n": 17,
+       "wert": 0.5083099906629318,
+       "ci": [
+        0.3560598845598846,
+        0.6606510416666665
+       ],
+       "ungueltig": 0
+      },
+      "stellung": {
+       "n": 1435,
+       "wert": 0.7181184668989548,
+       "ci": [
+        0.6377430249954142,
+        0.7913745285881486
+       ],
+       "ungueltig": 0
+      },
+      "entscheidungen": 17,
+      "stellungen": 128,
+      "abstandZug": 24.487061481891686,
+      "abstandStellung": 57.43594246428937
+     },
+     {
+      "name": "Archiv 200",
+      "zug": {
+       "n": 8,
+       "wert": 0.6666666666666667,
+       "ci": [
+        0.4,
+        0.9027777777777778
+       ],
+       "ungueltig": 4
+      },
+      "stellung": {
+       "n": 1516,
+       "wert": 0.7608839050131926,
+       "ci": [
+        0.6932966486370716,
+        0.823566398390342
+       ],
+       "ungueltig": 0
+      },
+      "entscheidungen": 8,
+      "stellungen": 127,
+      "abstandZug": 26.320631583422617,
+      "abstandStellung": 67.92747296323222
+     }
+    ]
+   },
+   {
+    "klasse": "ab 10",
+    "genug": true,
+    "entscheidungen": 249,
+    "zug": {
+     "n": 249,
+     "wert": 0.4980107427536331,
+     "ci": [
+      0.45830937244792,
+      0.538236437044794
+     ],
+     "ungueltig": 0
+    },
+    "stellung": {
+     "n": 46208,
+     "wert": 0.6887709268193104,
+     "ci": [
+      0.6659249396539219,
+      0.7103812938294184
+     ],
+     "ungueltig": 0
+    },
+    "differenz": {
+     "n": 249,
+     "wert": -0.1907601840656773,
+     "ci": [
+      -0.23550192663149205,
+      -0.14555462497312174
+     ],
+     "ungueltig": 0
+    },
+    "abstandZug": 14.967295406277799,
+    "abstandStellung": 49.82895952731095,
+    "zellen": [
+     {
+      "name": "Selbstspiel 120",
+      "zug": {
+       "n": 44,
+       "wert": 0.37789101681147136,
+       "ci": [
+        0.28631802298887393,
+        0.4713655500335137
+       ],
+       "ungueltig": 0
+      },
+      "stellung": {
+       "n": 13457,
+       "wert": 0.709370587798172,
+       "ci": [
+        0.6641539147693726,
+        0.7510433206990158
+       ],
+       "ungueltig": 0
+      },
+      "entscheidungen": 44,
+      "stellungen": 256,
+      "abstandZug": 12.45727082852987,
+      "abstandStellung": 43.386985932757646
+     },
+     {
+      "name": "Selbstspiel 160",
+      "zug": {
+       "n": 50,
+       "wert": 0.5389824932978958,
+       "ci": [
+        0.4663550943048001,
+        0.6123574002449942
+       ],
+       "ungueltig": 0
+      },
+      "stellung": {
+       "n": 13886,
+       "wert": 0.6280426328676365,
+       "ci": [
+        0.5815361992205936,
+        0.674576894807657
+       ],
+       "ungueltig": 0
+      },
+      "entscheidungen": 50,
+      "stellungen": 256,
+      "abstandZug": 17.059860431927287,
+      "abstandStellung": 47.936477367614934
+     },
+     {
+      "name": "Selbstspiel 200",
+      "zug": {
+       "n": 33,
+       "wert": 0.4793288151242696,
+       "ci": [
+        0.38365668209418213,
+        0.5735423224855211
+       ],
+       "ungueltig": 0
+      },
+      "stellung": {
+       "n": 13807,
+       "wert": 0.6527123922647933,
+       "ci": [
+        0.6027794639628873,
+        0.6999289829204939
+       ],
+       "ungueltig": 0
+      },
+      "entscheidungen": 33,
+      "stellungen": 256,
+      "abstandZug": 17.213833438771683,
+      "abstandStellung": 49.52549168678771
+     },
+     {
+      "name": "Archiv 120",
+      "zug": {
+       "n": 46,
+       "wert": 0.5608636834180312,
+       "ci": [
+        0.465858550581127,
+        0.6588964482014339
+       ],
+       "ungueltig": 0
+      },
+      "stellung": {
+       "n": 1621,
+       "wert": 0.7236273904996916,
+       "ci": [
+        0.6577241939521923,
+        0.7817187900251689
+       ],
+       "ungueltig": 0
+      },
+      "entscheidungen": 46,
+      "stellungen": 127,
+      "abstandZug": 13.182356357030482,
+      "abstandStellung": 46.11490605578219
+     },
+     {
+      "name": "Archiv 160",
+      "zug": {
+       "n": 48,
+       "wert": 0.5102856041662156,
+       "ci": [
+        0.4238757213511736,
+        0.5930014640388942
+       ],
+       "ungueltig": 0
+      },
+      "stellung": {
+       "n": 1703,
+       "wert": 0.687903699354081,
+       "ci": [
+        0.6125494434546673,
+        0.7569801365611422
+       ],
+       "ungueltig": 0
+      },
+      "entscheidungen": 48,
+      "stellungen": 128,
+      "abstandZug": 15.212843662032972,
+      "abstandStellung": 50.74611055653448
+     },
+     {
+      "name": "Archiv 200",
+      "zug": {
+       "n": 28,
+       "wert": 0.5207128437039151,
+       "ci": [
+        0.39220056695198735,
+        0.6489003693591763
+       ],
+       "ungueltig": 0
+      },
+      "stellung": {
+       "n": 1734,
+       "wert": 0.7309688581314879,
+       "ci": [
+        0.6682515232661391,
+        0.7908108279613215
+       ],
+       "ungueltig": 0
+      },
+      "entscheidungen": 28,
+      "stellungen": 127,
+      "abstandZug": 14.677607719374508,
+      "abstandStellung": 61.263785564388705
+     }
+    ]
+   }
+  ]
+ },
+ "frage2": {
+  "kurve": [
+   {
+    "rollouts": 1,
+    "n": 618,
+    "wert": 0.5084647838971534,
+    "ci": [
+     0.5044634994642783,
+     0.5125470224324319
+    ],
+    "ungueltig": 0
+   },
+   {
+    "rollouts": 2,
+    "n": 618,
+    "wert": 0.5112012907239477,
+    "ci": [
+     0.5059987828329103,
+     0.516455082822471
+    ],
+    "ungueltig": 0
+   },
+   {
+    "rollouts": 4,
+    "n": 618,
+    "wert": 0.5145532381228762,
+    "ci": [
+     0.5078329319924428,
+     0.5213565373826261
+    ],
+    "ungueltig": 0
+   },
+   {
+    "rollouts": 8,
+    "n": 618,
+    "wert": 0.5175202394894927,
+    "ci": [
+     0.5091954918011391,
+     0.5258937560630311
+    ],
+    "ungueltig": 0
+   },
+   {
+    "rollouts": 16,
+    "n": 618,
+    "wert": 0.5224114276694275,
+    "ci": [
+     0.512299170104115,
+     0.5325142972902014
+    ],
+    "ungueltig": 0
+   },
+   {
+    "rollouts": 32,
+    "n": 618,
+    "wert": 0.5256972635355079,
+    "ci": [
+     0.5136704835953297,
+     0.5376109229686322
+    ],
+    "ungueltig": 0
+   },
+   {
+    "rollouts": 64,
+    "n": 618,
+    "wert": 0.5285883746928183,
+    "ci": [
+     0.5145412634186504,
+     0.5424114198861254
+    ],
+    "ungueltig": 0
+   },
+   {
+    "rollouts": 128,
+    "n": 618,
+    "wert": 0.5321997821709674,
+    "ci": [
+     0.5169093400674263,
+     0.5472191116153788
+    ],
+    "ungueltig": 0
+   },
+   {
+    "rollouts": 256,
+    "n": 618,
+    "wert": 0.533387265505645,
+    "ci": [
+     0.5161631683670145,
+     0.5503438671328292
+    ],
+    "ungueltig": 0
+   },
+   {
+    "rollouts": 512,
+    "n": 618,
+    "wert": 0.5363235323236171,
+    "ci": [
+     0.517754618691559,
+     0.5543091264432127
+    ],
+    "ungueltig": 0
+   }
+  ],
+  "gleichheit": {
+   "n": 618,
+   "wert": 0.776517659276062,
+   "ci": [
+    0.763350316132207,
+    0.7892014009091236
+   ],
+   "ungueltig": 0
+  },
+  "zuwachs": {
+   "2a": {
+    "von": 16,
+    "bis": 64,
+    "n": 618,
+    "wert": 0.0061769470233907775,
+    "ci": [
+     0.0012943426279264593,
+     0.011061827003387713
+    ],
+    "ungueltig": 0
+   },
+   "2b": {
+    "von": 128,
+    "bis": 512,
+    "n": 618,
+    "wert": 0.004123750152649652,
+    "ci": [
+     -0.002478688442016644,
+     0.010807891563012394
+    ],
+    "ungueltig": 0
+   }
+  }
+ },
+ "frage3": {
+  "B": [
+   {
+    "teil": "Gefangene",
+    "paare": 497,
+    "entscheidbar": 93,
+    "allein": {
+     "n": 618,
+     "wert": 0.49254098797440227,
+     "ci": [
+      0.4883139102284235,
+      0.49668412624547287
+     ],
+     "ungueltig": 0
+    },
+    "ohne": {
+     "n": 618,
+     "wert": 0.5116780277433143,
+     "ci": [
+      0.4952738851372553,
+      0.527740821229931
+     ],
+     "ungueltig": 0
+    },
+    "differenz": {
+     "n": 618,
+     "wert": 0.006357507640984861,
+     "ci": [
+      0.002540632050975486,
+      0.010280351005671953
+     ],
+     "ungueltig": 0
+    }
+   },
+   {
+    "teil": "Steine",
+    "paare": 497,
+    "entscheidbar": 93,
+    "allein": {
+     "n": 618,
+     "wert": 0.49254098797440227,
+     "ci": [
+      0.4883139102284235,
+      0.49668412624547287
+     ],
+     "ungueltig": 0
+    },
+    "ohne": {
+     "n": 618,
+     "wert": 0.5059427269138567,
+     "ci": [
+      0.4897768954198848,
+      0.5218166020792688
+     ],
+     "ungueltig": 0
+    },
+    "differenz": {
+     "n": 618,
+     "wert": 0.0006222068115272483,
+     "ci": [
+      0,
+      0.001535198345007882
+     ],
+     "ungueltig": 0
+    }
+   },
+   {
+    "teil": "eigene Freiheiten",
+    "paare": 8236,
+    "entscheidbar": 608,
+    "allein": {
+     "n": 618,
+     "wert": 0.4839458006397203,
+     "ci": [
+      0.46526525987253753,
+      0.502702719681203
+     ],
+     "ungueltig": 0
+    },
+    "ohne": {
+     "n": 618,
+     "wert": 0.5389696527464146,
+     "ci": [
+      0.5232532267270599,
+      0.5543090036148427
+     ],
+     "ungueltig": 0
+    },
+    "differenz": {
+     "n": 618,
+     "wert": 0.0336491326440852,
+     "ci": [
+      0.010161213505468636,
+      0.05710178818617987
+     ],
+     "ungueltig": 0
+    }
+   },
+   {
+    "teil": "gegnerische Freiheiten",
+    "paare": 6095,
+    "entscheidbar": 599,
+    "allein": {
+     "n": 618,
+     "wert": 0.5491179290515021,
+     "ci": [
+      0.534270312281286,
+      0.5639412678481943
+     ],
+     "ungueltig": 0
+    },
+    "ohne": {
+     "n": 618,
+     "wert": 0.4793340754155801,
+     "ci": [
+      0.46096450919151993,
+      0.49778242369770326
+     ],
+     "ungueltig": 0
+    },
+    "differenz": {
+     "n": 618,
+     "wert": -0.02598644468674932,
+     "ci": [
+      -0.03456141397157916,
+      -0.017316544143481903
+     ],
+     "ungueltig": 0
+    }
+   },
+   {
+    "teil": "Übertragung",
+    "paare": 606,
+    "entscheidbar": 111,
+    "allein": {
+     "n": 618,
+     "wert": 0.502183199604183,
+     "ci": [
+      0.49674042736236645,
+      0.507644661658769
+     ],
+     "ungueltig": 0
+    },
+    "ohne": {
+     "n": 618,
+     "wert": 0.5036050279113491,
+     "ci": [
+      0.48756802362562507,
+      0.5193962212575067
+     ],
+     "ungueltig": 0
+    },
+    "differenz": {
+     "n": 618,
+     "wert": -0.0017154921909803278,
+     "ci": [
+      -0.007189083437415068,
+      0.003615724509512094
+     ],
+     "ungueltig": 0
+    }
+   },
+   {
+    "teil": "Benson",
+    "paare": 0,
+    "entscheidbar": 0,
+    "allein": {
+     "n": 618,
+     "wert": 0.5,
+     "ci": [
+      0.5,
+      0.5
+     ],
+     "ungueltig": 0
+    },
+    "ohne": {
+     "n": 618,
+     "wert": 0.5053205201023294,
+     "ci": [
+      0.4892449788760032,
+      0.521208539281561
+     ],
+     "ungueltig": 0
+    },
+    "differenz": {
+     "n": 618,
+     "wert": 0,
+     "ci": [
+      0,
+      0
+     ],
+     "ungueltig": 0
+    }
+   }
+  ],
+  "C3": [
+   {
+    "teil": "Gefangene",
+    "paare": 8101,
+    "entscheidbar": 549,
+    "allein": {
+     "n": 618,
+     "wert": 0.49707643002526547,
+     "ci": [
+      0.48106131546249725,
+      0.5128700789655853
+     ],
+     "ungueltig": 0
+    },
+    "ohne": {
+     "n": 618,
+     "wert": 0.5240598611572537,
+     "ci": [
+      0.506282747475725,
+      0.5418435394916723
+     ],
+     "ungueltig": 0
+    },
+    "differenz": {
+     "n": 618,
+     "wert": -0.001888285172971127,
+     "ci": [
+      -0.012528930999500781,
+      0.008738172823785311
+     ],
+     "ungueltig": 0
+    }
+   },
+   {
+    "teil": "Steine",
+    "paare": 8101,
+    "entscheidbar": 549,
+    "allein": {
+     "n": 618,
+     "wert": 0.49707643002526547,
+     "ci": [
+      0.48106131546249725,
+      0.5128700789655853
+     ],
+     "ungueltig": 0
+    },
+    "ohne": {
+     "n": 618,
+     "wert": 0.5212479820137426,
+     "ci": [
+      0.50327974031085,
+      0.5392364607965731
+     ],
+     "ungueltig": 0
+    },
+    "differenz": {
+     "n": 618,
+     "wert": -0.004700164316482236,
+     "ci": [
+      -0.00793754251009306,
+      -0.001611245343659091
+     ],
+     "ungueltig": 0
+    }
+   },
+   {
+    "teil": "eigene Freiheiten",
+    "paare": 10622,
+    "entscheidbar": 618,
+    "allein": {
+     "n": 618,
+     "wert": 0.4746787623936809,
+     "ci": [
+      0.4554402621760701,
+      0.49394382235141926
+     ],
+     "ungueltig": 0
+    },
+    "ohne": {
+     "n": 618,
+     "wert": 0.5242526792060753,
+     "ci": [
+      0.5065609723897903,
+      0.5417727907458262
+     ],
+     "ungueltig": 0
+    },
+    "differenz": {
+     "n": 618,
+     "wert": -0.0016954671241494745,
+     "ci": [
+      -0.018424233982253655,
+      0.014960374732275586
+     ],
+     "ungueltig": 0
+    }
+   },
+   {
+    "teil": "gegnerische Freiheiten",
+    "paare": 10603,
+    "entscheidbar": 618,
+    "allein": {
+     "n": 618,
+     "wert": 0.5459730113828567,
+     "ci": [
+      0.5274931263113736,
+      0.5640034535279231
+     ],
+     "ungueltig": 0
+    },
+    "ohne": {
+     "n": 618,
+     "wert": 0.5024122163031929,
+     "ci": [
+      0.484312954412572,
+      0.520434750677592
+     ],
+     "ungueltig": 0
+    },
+    "differenz": {
+     "n": 618,
+     "wert": -0.023535930027031915,
+     "ci": [
+      -0.03771899121474585,
+      -0.009998818599934239
+     ],
+     "ungueltig": 0
+    }
+   },
+   {
+    "teil": "Übertragung",
+    "paare": 7862,
+    "entscheidbar": 510,
+    "allein": {
+     "n": 618,
+     "wert": 0.5095720674187701,
+     "ci": [
+      0.4949264247469251,
+      0.5243286583628134
+     ],
+     "ungueltig": 0
+    },
+    "ohne": {
+     "n": 618,
+     "wert": 0.5259368492724477,
+     "ci": [
+      0.5083271756999802,
+      0.5436569638316338
+     ],
+     "ungueltig": 0
+    },
+    "differenz": {
+     "n": 618,
+     "wert": -0.000011297057777137631,
+     "ci": [
+      -0.011276918805318604,
+      0.010982544638443588
+     ],
+     "ungueltig": 0
+    }
+   },
+   {
+    "teil": "Benson",
+    "paare": 361,
+    "entscheidbar": 36,
+    "allein": {
+     "n": 618,
+     "wert": 0.49922648897988814,
+     "ci": [
+      0.49610343945382623,
+      0.5021420159948459
+     ],
+     "ungueltig": 0
+    },
+    "ohne": {
+     "n": 618,
+     "wert": 0.5260344678220082,
+     "ci": [
+      0.5081368136512728,
+      0.5439548322861405
+     ],
+     "ungueltig": 0
+    },
+    "differenz": {
+     "n": 618,
+     "wert": 0.00008632149178344761,
+     "ci": [
+      -0.00026717669593416814,
+      0.00046853214176068833
+     ],
+     "ungueltig": 0
+    }
+   }
+  ]
+ },
+ "frage4": {
+  "B": {
+   "paare": 10657,
+   "gleichesStartgewicht": 0,
+   "r": {
+    "n": 6556,
+    "wert": 0.4536379741474941,
+    "ci": [
+     0.43527221839728963,
+     0.4720887516647738
+    ],
+    "ungueltig": 0
+   },
+   "w": {
+    "n": 4101,
+    "wert": 0.5905902815380134,
+    "ci": [
+     0.5680533521915231,
+     0.6129197900785841
+    ],
+    "ungueltig": 0
+   },
+   "ohneKlassen": {
+    "n": 4101,
+    "wert": 0.04422825568550759,
+    "ci": [
+     0.012520064998847226,
+     0.07557164740993823
+    ],
+    "ungueltig": 0
+   },
+   "J": {
+    "n": 10657,
+    "wert": 0.06285571745947716,
+    "ci": [
+     0.03281938964559365,
+     0.09241107233458794
+    ],
+    "ungueltig": 0
+   },
+   "nachahmer": [
+    {
+     "name": "Abstand",
+     "n": 10657,
+     "wert": -0.0008436092406910435,
+     "ci": [
+      -0.002904083412006936,
+      0.0011634763526534632
+     ],
+     "ungueltig": 0
+    },
+    {
+     "name": "absolutes Startgewicht",
+     "n": 10657,
+     "wert": -0.0009525350444254517,
+     "ci": [
+      -0.004078365227581748,
+      0.002195364264804756
+     ],
+     "ungueltig": 0
+    },
+    {
+     "name": "Kandidatenrang",
+     "n": 10657,
+     "wert": 0.004942005039629697,
+     "ci": [
+      0.001392346868104219,
+      0.0084217147859519
+     ],
+     "ungueltig": 0
+    }
+   ],
+   "plus": {
+    "n": 10657,
+    "wert": 0.05791371241984746,
+    "ci": [
+     0.028589053080449272,
+     0.08676356430997256
+    ],
+    "ungueltig": 0
+   },
+   "minus": {
+    "n": 10657,
+    "wert": 0.06380825250390261,
+    "ci": [
+     0.03499776370214115,
+     0.0934983862478137
+    ],
+    "ungueltig": 0
+   },
+   "klassen": 80,
+   "unbesetzt": [],
+   "genug": true
+  },
+  "C3": {
+   "paare": 10657,
+   "gleichesStartgewicht": 0,
+   "r": {
+    "n": 6556,
+    "wert": 0.5300899544355243,
+    "ci": [
+     0.5075040032445018,
+     0.5523103485322132
+    ],
+    "ungueltig": 0
+   },
+   "w": {
+    "n": 4101,
+    "wert": 0.5191146790053178,
+    "ci": [
+     0.4916411164673684,
+     0.5463423317892488
+    ],
+    "ungueltig": 0
+   },
+   "ohneKlassen": {
+    "n": 4101,
+    "wert": 0.04920463344084203,
+    "ci": [
+     0.012765599286214286,
+     0.08652219718071774
+    ],
+    "ungueltig": 0
+   },
+   "J": {
+    "n": 10657,
+    "wert": 0.04548942024652632,
+    "ci": [
+     0.009096479031888684,
+     0.08097046281071119
+    ],
+    "ungueltig": 0
+   },
+   "nachahmer": [
+    {
+     "name": "Abstand",
+     "n": 10657,
+     "wert": 0.0013359253298036258,
+     "ci": [
+      -0.0010423905462541884,
+      0.0036406349986588967
+     ],
+     "ungueltig": 0
+    },
+    {
+     "name": "absolutes Startgewicht",
+     "n": 10657,
+     "wert": -0.0017684273696028409,
+     "ci": [
+      -0.005056213395586176,
+      0.0014656068156572277
+     ],
+     "ungueltig": 0
+    },
+    {
+     "name": "Kandidatenrang",
+     "n": 10657,
+     "wert": 0.0014929986132170502,
+     "ci": [
+      -0.0015369610435644995,
+      0.004505265140704944
+     ],
+     "ungueltig": 0
+    }
+   ],
+   "plus": {
+    "n": 10657,
+    "wert": 0.043996421633309274,
+    "ci": [
+     0.007388941591335862,
+     0.0785133993282112
+    ],
+    "ungueltig": 0
+   },
+   "minus": {
+    "n": 10657,
+    "wert": 0.04725784761612917,
+    "ci": [
+     0.01148550940496342,
+     0.08241918757429827
+    ],
+    "ungueltig": 0
+   },
+   "klassen": 80,
+   "unbesetzt": [],
+   "genug": true
+  }
+ },
+ "frage5a": {
+  "auswertungen": {
+   "B": {
+    "entscheidungen": 636,
+    "abweichungen": 135,
+    "ohneUrteil": 0,
+    "besser": 42,
+    "schlechter": 47,
+    "aehnlich": 46,
+    "entscheidbar": 89,
+    "anteil": {
+     "n": 89,
+     "wert": 0.47191011235955055,
+     "ci": [
+      0.37634142446502716,
+      0.5714285714285714
+     ],
+     "ungueltig": 0
+    },
+    "mittel": {
+     "n": 135,
+     "wert": -0.38793565465185237,
+     "ci": [
+      -1.8134471653533444,
+      1.0944971296497408
+     ],
+     "ungueltig": 0
+    },
+    "median": {
+     "n": 135,
+     "wert": -0.2484427000000018,
+     "ci": [
+      -1.0119174000000015,
+      0.30070660000001226
+     ],
+     "ungueltig": 0
+    },
+    "gegenlaeufig": false
+   },
+   "zusätzliches C1": {
+    "entscheidungen": 1825,
+    "abweichungen": 393,
+    "ohneUrteil": 0,
+    "besser": 106,
+    "schlechter": 110,
+    "aehnlich": 177,
+    "entscheidbar": 216,
+    "anteil": {
+     "n": 216,
+     "wert": 0.49074074074074076,
+     "ci": [
+      0.42452830188679247,
+      0.5583772826158613
+     ],
+     "ungueltig": 0
+    },
+    "mittel": {
+     "n": 393,
+     "wert": 0.33592609910804067,
+     "ci": [
+      -0.6035824077338791,
+      1.308875341202637
+     ],
+     "ungueltig": 0
+    },
+    "median": {
+     "n": 393,
+     "wert": 0.012944799999999645,
+     "ci": [
+      -0.11788020000000188,
+      0.14416480000000576
+     ],
+     "ungueltig": 0
+    },
+    "gegenlaeufig": true
+   },
+   "gesamt": {
+    "entscheidungen": 2461,
+    "abweichungen": 528,
+    "ohneUrteil": 0,
+    "besser": 148,
+    "schlechter": 157,
+    "aehnlich": 223,
+    "entscheidbar": 305,
+    "anteil": {
+     "n": 305,
+     "wert": 0.4852459016393443,
+     "ci": [
+      0.43041968784564333,
+      0.5415282392026578
+     ],
+     "ungueltig": 0
+    },
+    "mittel": {
+     "n": 528,
+     "wert": 0.15084780979443146,
+     "ci": [
+      -0.6483027456342836,
+      0.9838275361092517
+     ],
+     "ungueltig": 0
+    },
+    "median": {
+     "n": 528,
+     "wert": -0.01541296499999989,
+     "ci": [
+      -0.15470097374999983,
+      0.09301890000000057
+     ],
+     "ungueltig": 0
+    },
+    "gegenlaeufig": true
+   }
+  },
+  "teile": [
+   {
+    "name": "B",
+    "entscheidbar": 89,
+    "anteil": {
+     "n": 89,
+     "wert": 0.47191011235955055,
+     "ci": [
+      0.37634142446502716,
+      0.5714285714285714
+     ],
+     "ungueltig": 0
+    },
+    "einwand": "kein Einwand"
+   },
+   {
+    "name": "zusätzliches C1",
+    "entscheidbar": 216,
+    "anteil": {
+     "n": 216,
+     "wert": 0.49074074074074076,
+     "ci": [
+      0.42452830188679247,
+      0.5583772826158613
+     ],
+     "ungueltig": 0
+    },
+    "einwand": "kein Einwand"
+   },
+   {
+    "name": "Selbstspiel",
+    "entscheidbar": 180,
+    "anteil": {
+     "n": 180,
+     "wert": 0.45,
+     "ci": [
+      0.3764705882352941,
+      0.5240649764834739
+     ],
+     "ungueltig": 0
+    },
+    "einwand": "kein Einwand"
+   },
+   {
+    "name": "Archiv",
+    "entscheidbar": 125,
+    "anteil": {
+     "n": 125,
+     "wert": 0.536,
+     "ci": [
+      0.4518458781362007,
+      0.6216216216216216
+     ],
+     "ungueltig": 0
+    },
+    "einwand": "kein Einwand"
+   },
+   {
+    "name": "Schwarz am Zug",
+    "entscheidbar": 149,
+    "anteil": {
+     "n": 149,
+     "wert": 0.4429530201342282,
+     "ci": [
+      0.3669064748201439,
+      0.5194856324777584
+     ],
+     "ungueltig": 0
+    },
+    "einwand": "kein Einwand"
+   },
+   {
+    "name": "Weiß am Zug",
+    "entscheidbar": 156,
+    "anteil": {
+     "n": 156,
+     "wert": 0.5256410256410257,
+     "ci": [
+      0.44871794871794873,
+      0.6034508263619669
+     ],
+     "ungueltig": 0
+    },
+    "einwand": "kein Einwand"
+   },
+   {
+    "name": "bis Zeitpunkt 200",
+    "entscheidbar": 262,
+    "anteil": {
+     "n": 262,
+     "wert": 0.5,
+     "ci": [
+      0.439559331797235,
+      0.5592608286252354
+     ],
+     "ungueltig": 0
+    },
+    "einwand": "kein Einwand"
+   },
+   {
+    "name": "ab Zeitpunkt 240",
+    "entscheidbar": 43,
+    "anteil": {
+     "n": 43,
+     "wert": 0.3953488372093023,
+     "ci": [
+      0.25,
+      0.55
+     ],
+     "ungueltig": 0
+    },
+    "einwand": "kein Einwand"
+   }
+  ],
+  "unterschiede": [
+   {
+    "name": "B − zusätzliches C1",
+    "n": [
+     89,
+     216
+    ],
+    "differenz": {
+     "n": 89,
+     "wert": -0.018830628381190206,
+     "ci": [
+      -0.13892997584488584,
+      0.09940846872525946
+     ],
+     "ungueltig": 0
+    }
+   },
+   {
+    "name": "Selbstspiel − Archiv",
+    "n": [
+     180,
+     125
+    ],
+    "differenz": {
+     "n": 125,
+     "wert": -0.08600000000000002,
+     "ci": [
+      -0.20143960737304722,
+      0.02410235671782045
+     ],
+     "ungueltig": 0
+    }
+   },
+   {
+    "name": "Schwarz am Zug − Weiß am Zug",
+    "n": [
+     149,
+     156
+    ],
+    "differenz": {
+     "n": 149,
+     "wert": -0.08268800550679745,
+     "ci": [
+      -0.187925096974333,
+      0.022978554933670785
+     ],
+     "ungueltig": 0
+    }
+   },
+   {
+    "name": "bis Zeitpunkt 200 − ab Zeitpunkt 240",
+    "n": [
+     262,
+     43
+    ],
+    "differenz": {
+     "n": 43,
+     "wert": 0.1046511627906977,
+     "ci": [
+      -0.060010989010989,
+      0.26270689818939413
+     ],
+     "ungueltig": 0
+    }
+   }
+  ],
+  "gemeinsam": {
+   "n": [
+    [
+     27,
+     47
+    ],
+    [
+     95,
+     62
+    ]
+   ],
+   "B": {
+    "n": 74,
+    "wert": 0.46690307328605196,
+    "ci": [
+     0.35491661389740475,
+     0.5833377659574468
+    ],
+    "ungueltig": 0
+   },
+   "C1": {
+    "n": 157,
+    "wert": 0.5110356536502546,
+    "ci": [
+     0.43019347683337666,
+     0.589838180624263
+    ],
+    "ungueltig": 0
+   },
+   "differenz": {
+    "n": 74,
+    "wert": -0.044132580364202645,
+    "ci": [
+     -0.18474007466128384,
+     0.0949229259520282
+    ],
+    "ungueltig": 0
+   }
+  }
+ },
+ "frage5b": {
+  "paare": 838,
+  "entscheidungen": 334,
+  "anteil": {
+   "n": 334,
+   "wert": 0.4847554890219561,
+   "ci": [
+    0.4391513435655878,
+    0.5294242014937232
+   ],
+   "ungueltig": 0
+  }
+ },
+ "aufschluesselung": {
+  "paare": [
+   {
+    "name": "Zeitpunkt 80",
+    "B": {
+     "n": 159,
+     "wert": 0.5318812884370255,
+     "ci": [
+      0.4991672953943745,
+      0.5645727408148922
+     ],
+     "ungueltig": 0
+    },
+    "J B": {
+     "n": 2563,
+     "wert": 0.10148614849892881,
+     "ci": [
+      0.03821089634774866,
+      0.1604643878224782
+     ],
+     "ungueltig": 0,
+     "klassen": 20
+    },
+    "C3": {
+     "n": 159,
+     "wert": 0.562478541304947,
+     "ci": [
+      0.5262269591130065,
+      0.598310433760781
+     ],
+     "ungueltig": 0
+    },
+    "J C3": {
+     "n": 2563,
+     "wert": 0.10927305797803877,
+     "ci": [
+      0.032593864970335056,
+      0.18500150619780914
+     ],
+     "ungueltig": 0,
+     "klassen": 20
+    },
+    "start": {
+     "n": 159,
+     "wert": 0.6374236984667422,
+     "ci": [
+      0.5992073073319835,
+      0.6749875106767403
+     ],
+     "ungueltig": 0
+    },
+    "gleichheit": {
+     "n": 159,
+     "wert": 0.8186641203891803,
+     "ci": [
+      0.7909106931036397,
+      0.8441563970717686
+     ],
+     "ungueltig": 0
+    },
+    "5b": {
+     "n": 89,
+     "wert": 0.5346441947565542,
+     "ci": [
+      0.4475605477107402,
+      0.6224752464591674
+     ],
+     "ungueltig": 0
+    }
+   },
+   {
+    "name": "Zeitpunkt 120",
+    "B": {
+     "n": 158,
+     "wert": 0.5122932060854732,
+     "ci": [
+      0.4841727051199033,
+      0.5403292268369297
+     ],
+     "ungueltig": 0
+    },
+    "J B": {
+     "n": 2889,
+     "wert": 0.04689019962403658,
+     "ci": [
+      -0.00788443062975511,
+      0.1013703506068252
+     ],
+     "ungueltig": 0,
+     "klassen": 20
+    },
+    "C3": {
+     "n": 158,
+     "wert": 0.5019580896879707,
+     "ci": [
+      0.4674430593288172,
+      0.5368880370373952
+     ],
+     "ungueltig": 0
+    },
+    "J C3": {
+     "n": 2889,
+     "wert": 0.0006135014282117601,
+     "ci": [
+      -0.0668324684207165,
+      0.06579369761196528
+     ],
+     "ungueltig": 0,
+     "klassen": 20
+    },
+    "start": {
+     "n": 158,
+     "wert": 0.5554514891061945,
+     "ci": [
+      0.5182877160917506,
+      0.5926634173245537
+     ],
+     "ungueltig": 0
+    },
+    "gleichheit": {
+     "n": 158,
+     "wert": 0.7645258296979424,
+     "ci": [
+      0.7403862724968884,
+      0.7879660389020181
+     ],
+     "ungueltig": 0
+    },
+    "5b": {
+     "n": 90,
+     "wert": 0.5633333333333334,
+     "ci": [
+      0.47653263006654567,
+      0.647888160699062
+     ],
+     "ungueltig": 0
+    }
+   },
+   {
+    "name": "Zeitpunkt 160",
+    "B": {
+     "n": 155,
+     "wert": 0.5322227641403235,
+     "ci": [
+      0.5045589590237112,
+      0.5600210697882123
+     ],
+     "ungueltig": 0
+    },
+    "J B": {
+     "n": 2859,
+     "wert": 0.1308374575396503,
+     "ci": [
+      0.0784125564763099,
+      0.17977237647238023
+     ],
+     "ungueltig": 0,
+     "klassen": 20
+    },
+    "C3": {
+     "n": 155,
+     "wert": 0.5319609569374815,
+     "ci": [
+      0.5016819314486395,
+      0.5618995368096474
+     ],
+     "ungueltig": 0
+    },
+    "J C3": {
+     "n": 2859,
+     "wert": 0.07153697859708856,
+     "ci": [
+      0.007397389893429349,
+      0.1320085589953444
+     ],
+     "ungueltig": 0,
+     "klassen": 20
+    },
+    "start": {
+     "n": 155,
+     "wert": 0.6330832754782707,
+     "ci": [
+      0.5948625821901526,
+      0.6716053453175487
+     ],
+     "ungueltig": 0
+    },
+    "gleichheit": {
+     "n": 155,
+     "wert": 0.7678617591238245,
+     "ci": [
+      0.7427637203136678,
+      0.7919495843360171
+     ],
+     "ungueltig": 0
+    },
+    "5b": {
+     "n": 85,
+     "wert": 0.4369607843137255,
+     "ci": [
+      0.3496711866564807,
+      0.5256521057347671
+     ],
+     "ungueltig": 0
+    }
+   },
+   {
+    "name": "Zeitpunkt 200",
+    "B": {
+     "n": 146,
+     "wert": 0.4402883668390235,
+     "ci": [
+      0.4032084303520671,
+      0.4771793792895714
+     ],
+     "ungueltig": 0
+    },
+    "J B": {
+     "n": 2346,
+     "wert": -0.02779093582470704,
+     "ci": [
+      -0.09549749343810776,
+      0.04549726363239469
+     ],
+     "ungueltig": 0,
+     "klassen": 20
+    },
+    "C3": {
+     "n": 146,
+     "wert": 0.50574342375742,
+     "ci": [
+      0.46263680116946704,
+      0.5481801624743317
+     ],
+     "ungueltig": 0
+    },
+    "J C3": {
+     "n": 2346,
+     "wert": 0.000534142982766167,
+     "ci": [
+      -0.08143779529144736,
+      0.08075136508631778
+     ],
+     "ungueltig": 0,
+     "klassen": 20
+    },
+    "start": {
+     "n": 146,
+     "wert": 0.668095044935412,
+     "ci": [
+      0.6258458626385959,
+      0.7093959032089701
+     ],
+     "ungueltig": 0
+    },
+    "gleichheit": {
+     "n": 146,
+     "wert": 0.7527853735223202,
+     "ci": [
+      0.7235537279308826,
+      0.7810298397400568
+     ],
+     "ungueltig": 0
+    },
+    "5b": {
+     "n": 70,
+     "wert": 0.3783333333333334,
+     "ci": [
+      0.28941738816738816,
+      0.470484897906531
+     ],
+     "ungueltig": 0
+    }
+   },
+   {
+    "name": "Selbstspiel",
+    "B": {
+     "n": 313,
+     "wert": 0.48623926246885424,
+     "ci": [
+      0.4655037362465528,
+      0.506958099934701
+     ],
+     "ungueltig": 0
+    },
+    "J B": {
+     "n": 5427,
+     "wert": 0.02484099380792957,
+     "ci": [
+      -0.01569518519618655,
+      0.0637908554566557
+     ],
+     "ungueltig": 0,
+     "klassen": 40
+    },
+    "C3": {
+     "n": 313,
+     "wert": 0.4959384375699867,
+     "ci": [
+      0.4706202370160293,
+      0.5204248068031969
+     ],
+     "ungueltig": 0
+    },
+    "J C3": {
+     "n": 5427,
+     "wert": -0.019981065240487796,
+     "ci": [
+      -0.06882554262922568,
+      0.02845883292949545
+     ],
+     "ungueltig": 0,
+     "klassen": 40
+    },
+    "start": {
+     "n": 313,
+     "wert": 0.6282385269053342,
+     "ci": [
+      0.6006072641567102,
+      0.6563963448112421
+     ],
+     "ungueltig": 0
+    },
+    "gleichheit": {
+     "n": 313,
+     "wert": 0.7844047311156869,
+     "ci": [
+      0.7662445058412307,
+      0.8023110672974095
+     ],
+     "ungueltig": 0
+    },
+    "5b": {
+     "n": 160,
+     "wert": 0.46458333333333324,
+     "ci": [
+      0.4003143677487402,
+      0.5303922838565477
+     ],
+     "ungueltig": 0
+    }
+   },
+   {
+    "name": "gegen GNU Go",
+    "B": {
+     "n": 148,
+     "wert": 0.5616453110434466,
+     "ci": [
+      0.519983193192184,
+      0.6033748064390176
+     ],
+     "ungueltig": 0
+    },
+    "J B": {
+     "n": 2415,
+     "wert": 0.1831057979562596,
+     "ci": [
+      0.11318010214799573,
+      0.2538453893905099
+     ],
+     "ungueltig": 1,
+     "klassen": 38
+    },
+    "C3": {
+     "n": 148,
+     "wert": 0.5931693546372506,
+     "ci": [
+      0.5524796327707568,
+      0.6320392634364849
+     ],
+     "ungueltig": 0
+    },
+    "J C3": {
+     "n": 2415,
+     "wert": 0.17705516812074928,
+     "ci": [
+      0.1012693272937132,
+      0.24725833276369535
+     ],
+     "ungueltig": 1,
+     "klassen": 38
+    },
+    "start": {
+     "n": 148,
+     "wert": 0.6262187190857774,
+     "ci": [
+      0.586897885960265,
+      0.6661765052556312
+     ],
+     "ungueltig": 0
+    },
+    "gleichheit": {
+     "n": 148,
+     "wert": 0.7915551718378476,
+     "ci": [
+      0.7611655801191366,
+      0.8193106186769092
+     ],
+     "ungueltig": 0
+    },
+    "5b": {
+     "n": 84,
+     "wert": 0.5456774376417233,
+     "ci": [
+      0.4484642665439767,
+      0.6399632950619794
+     ],
+     "ungueltig": 0
+    }
+   },
+   {
+    "name": "gegen Fuego",
+    "B": {
+     "n": 157,
+     "wert": 0.49026551742712077,
+     "ci": [
+      0.45939707624157927,
+      0.5227083524361147
+     ],
+     "ungueltig": 0
+    },
+    "J B": {
+     "n": 2815,
+     "wert": 0.03658804651415491,
+     "ci": [
+      -0.0200293502420237,
+      0.09672688566172662
+     ],
+     "ungueltig": 0,
+     "klassen": 40
+    },
+    "C3": {
+     "n": 157,
+     "wert": 0.522408655964076,
+     "ci": [
+      0.4848165973752631,
+      0.5594256319213132
+     ],
+     "ungueltig": 0
+    },
+    "J C3": {
+     "n": 2815,
+     "wert": 0.05398419503645728,
+     "ci": [
+      -0.01926511566472014,
+      0.12529316868268714
+     ],
+     "ungueltig": 0,
+     "klassen": 40
+    },
+    "start": {
+     "n": 157,
+     "wert": 0.6080411353415818,
+     "ci": [
+      0.5671958560105275,
+      0.6466604087492772
+     ],
+     "ungueltig": 0
+    },
+    "gleichheit": {
+     "n": 157,
+     "wert": 0.7466182621744892,
+     "ci": [
+      0.7214450615578399,
+      0.7711788590802239
+     ],
+     "ungueltig": 0
+    },
+    "5b": {
+     "n": 90,
+     "wert": 0.4637566137566138,
+     "ci": [
+      0.37873325743689623,
+      0.5482508731340636
+     ],
+     "ungueltig": 0
+    }
+   }
+  ],
+  "teile": [
+   {
+    "name": "Zeitpunkt 80",
+    "B": [
+     {
+      "n": 8,
+      "zuWenige": true
+     },
+     {
+      "n": 8,
+      "zuWenige": true
+     },
+     {
+      "n": 159,
+      "wert": -0.011322228914314447,
+      "ci": [
+       -0.06258724953421234,
+       0.03928432003051609
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 159,
+      "wert": -0.032188023970330826,
+      "ci": [
+       -0.053580156933516886,
+       -0.01142097360657181
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 14,
+      "zuWenige": true
+     },
+     {
+      "n": 0,
+      "zuWenige": true
+     }
+    ],
+    "C3": [
+     {
+      "n": 159,
+      "wert": -0.007177449968888583,
+      "ci": [
+       -0.025561034231830548,
+       0.011853736593522771
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 159,
+      "wert": -0.005039318326309217,
+      "ci": [
+       -0.01111792105764078,
+       0.0003888221114077036
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 159,
+      "wert": -0.03452712830154492,
+      "ci": [
+       -0.07658698949771396,
+       0.007480292572568662
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 159,
+      "wert": -0.03954001677682106,
+      "ci": [
+       -0.07710009771253466,
+       -0.00363590149438378
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 159,
+      "wert": 0.01125576893588931,
+      "ci": [
+       -0.0023027034223772973,
+       0.026046413576549507
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 0,
+      "zuWenige": true
+     }
+    ]
+   },
+   {
+    "name": "Zeitpunkt 120",
+    "B": [
+     {
+      "n": 158,
+      "wert": 0.0080440094364147,
+      "ci": [
+       0.0008922884209671525,
+       0.016571462449626966
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 158,
+      "wert": 0,
+      "ci": [
+       0,
+       0
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 158,
+      "wert": 0.0018479393660421062,
+      "ci": [
+       -0.045832492898123973,
+       0.04811997746890705
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 158,
+      "wert": -0.02192689450492108,
+      "ci": [
+       -0.03913419398315241,
+       -0.0038465654623465145
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 158,
+      "wert": 0.006064000944864589,
+      "ci": [
+       -0.0030289945707471537,
+       0.0166686546654119
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 0,
+      "zuWenige": true
+     }
+    ],
+    "C3": [
+     {
+      "n": 158,
+      "wert": 0.008564130642889745,
+      "ci": [
+       -0.00766270108004658,
+       0.025013663412166817
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 158,
+      "wert": -0.0037103929960207727,
+      "ci": [
+       -0.009361721220472772,
+       0.001685081200223019
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 158,
+      "wert": -0.00005865821335593324,
+      "ci": [
+       -0.034352538816231626,
+       0.033691102236115794
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 158,
+      "wert": -0.016163968223179448,
+      "ci": [
+       -0.04101405504189688,
+       0.007702244164785824
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 158,
+      "wert": 0.003977479313770682,
+      "ci": [
+       -0.011554267074220147,
+       0.019718143799204935
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 0,
+      "zuWenige": true
+     }
+    ]
+   },
+   {
+    "name": "Zeitpunkt 160",
+    "B": [
+     {
+      "n": 155,
+      "wert": 0.008024112088628077,
+      "ci": [
+       0.0009679198151316044,
+       0.016998164010930024
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 155,
+      "wert": 0.0002688172043010528,
+      "ci": [
+       0,
+       0.0008741258741258306
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 155,
+      "wert": 0.018453523096388702,
+      "ci": [
+       -0.024604923730459114,
+       0.06173525320750278
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 155,
+      "wert": -0.019714124171591463,
+      "ci": [
+       -0.03562976591163501,
+       -0.004200827593527202
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 155,
+      "wert": -0.009825343304120993,
+      "ci": [
+       -0.01995742286511519,
+       -0.0013591475239593323
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 0,
+      "zuWenige": true
+     }
+    ],
+    "C3": [
+     {
+      "n": 155,
+      "wert": 0.0023778751317077296,
+      "ci": [
+       -0.016721747196541407,
+       0.021737774511463578
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 155,
+      "wert": -0.0009659640350179188,
+      "ci": [
+       -0.007803459418582578,
+       0.005704423887024183
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 155,
+      "wert": -0.010754927557274363,
+      "ci": [
+       -0.03953071171182205,
+       0.017632170498637936
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 155,
+      "wert": -0.023064266221857532,
+      "ci": [
+       -0.046179620293184294,
+       0.0007488417707925822
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 155,
+      "wert": 0.0016301768496193025,
+      "ci": [
+       -0.01817087780817202,
+       0.021117525648935116
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 0,
+      "zuWenige": true
+     }
+    ]
+   },
+   {
+    "name": "Zeitpunkt 200",
+    "B": [
+     {
+      "n": 146,
+      "wert": 0.009686636009847316,
+      "ci": [
+       -0.0019642273576096483,
+       0.021467683162961267
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 146,
+      "wert": 0.0023483365949118484,
+      "ci": [
+       0,
+       0.0061834707264406446
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 146,
+      "wert": 0.13317210870990437,
+      "ci": [
+       0.08280109914042665,
+       0.18320037115990356
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 146,
+      "wert": -0.030284852238041005,
+      "ci": [
+       -0.04494251950235907,
+       -0.015935493395040197
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 146,
+      "wert": -0.005405904542883033,
+      "ci": [
+       -0.02099546467902569,
+       0.009043616267708825
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 0,
+      "zuWenige": true
+     }
+    ],
+    "C3": [
+     {
+      "n": 146,
+      "wert": -0.011968828622151206,
+      "ci": [
+       -0.04159923394824571,
+       0.01723502785196571
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 146,
+      "wert": -0.009366324759616407,
+      "ci": [
+       -0.0172942718385093,
+       -0.0016511960308494065
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 146,
+      "wert": 0.0419061403171872,
+      "ci": [
+       0.009227616922071762,
+       0.07193483060139587
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 146,
+      "wert": -0.014585437298225867,
+      "ci": [
+       -0.03704132014765091,
+       0.007164578357603028
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 146,
+      "wert": -0.018340876614928225,
+      "ci": [
+       -0.05376079261198315,
+       0.01520652190721686
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 146,
+      "wert": 0.0003653882323438884,
+      "ci": [
+       -0.0011520670705753827,
+       0.0020004533577092
+      ],
+      "ungueltig": 0
+     }
+    ]
+   },
+   {
+    "name": "Selbstspiel",
+    "B": [
+     {
+      "n": 313,
+      "wert": 0.004800976446343863,
+      "ci": [
+       -0.0008317840402081927,
+       0.010721186843003463
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 313,
+      "wert": 0,
+      "ci": [
+       0,
+       0
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 313,
+      "wert": 0.04124645832359036,
+      "ci": [
+       0.0076939823341645236,
+       0.07464507142182808
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 313,
+      "wert": -0.022256939400751574,
+      "ci": [
+       -0.034935281672309144,
+       -0.009636066571754686
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 313,
+      "wert": 0.001229526856146912,
+      "ci": [
+       -0.005892144307475166,
+       0.008645210198466105
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 0,
+      "zuWenige": true
+     }
+    ],
+    "C3": [
+     {
+      "n": 313,
+      "wert": 0.00984098294314717,
+      "ci": [
+       -0.002331503812148991,
+       0.02233953428111123
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 313,
+      "wert": -0.0017980033348303226,
+      "ci": [
+       -0.005715238287290761,
+       0.002057525369459358
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 313,
+      "wert": 0.00925606257552658,
+      "ci": [
+       -0.016329812136717588,
+       0.034271913556984085
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 313,
+      "wert": -0.016324290091948246,
+      "ci": [
+       -0.03601522027402317,
+       0.0034583028096023087
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 313,
+      "wert": 0.003478974935692658,
+      "ci": [
+       -0.00994485402906434,
+       0.016487922392301436
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 17,
+      "zuWenige": true
+     }
+    ]
+   },
+   {
+    "name": "gegen GNU Go",
+    "B": [
+     {
+      "n": 148,
+      "wert": 0.0042468552143475335,
+      "ci": [
+       0.0002000800320127727,
+       0.0100027563411163
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 148,
+      "wert": 0.0013513513513513375,
+      "ci": [
+       0,
+       0.004286485097636214
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 148,
+      "wert": -0.01211746780695333,
+      "ci": [
+       -0.07164765678622204,
+       0.0465082529301652
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 148,
+      "wert": -0.026253884136421934,
+      "ci": [
+       -0.042572034628471714,
+       -0.010913584337223031
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 148,
+      "wert": -0.003374788852730126,
+      "ci": [
+       -0.013360007574437107,
+       0.006513879791640205
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 0,
+      "zuWenige": true
+     }
+    ],
+    "C3": [
+     {
+      "n": 148,
+      "wert": -0.01052244784585954,
+      "ci": [
+       -0.0365309295436958,
+       0.014930798352393408
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 148,
+      "wert": -0.009459036096201356,
+      "ci": [
+       -0.018227395602120576,
+       -0.0011669923192689
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 148,
+      "wert": -0.0387308180165562,
+      "ci": [
+       -0.07866734408503168,
+       0.001518079253951798
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 148,
+      "wert": -0.029318239921534484,
+      "ci": [
+       -0.057674540256516284,
+       -0.001551413435926833
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 148,
+      "wert": -0.0065735771916783925,
+      "ci": [
+       -0.032956041742376305,
+       0.018335151419581103
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 10,
+      "zuWenige": true
+     }
+    ]
+   },
+   {
+    "name": "gegen Fuego",
+    "B": [
+     {
+      "n": 157,
+      "wert": 0.011450315431207336,
+      "ci": [
+       0.0025881771085756525,
+       0.021651011059308525
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 157,
+      "wert": 0.0011753108886867758,
+      "ci": [
+       0,
+       0.003375580505329572
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 157,
+      "wert": 0.06164590926235658,
+      "ci": [
+       0.017800453171571366,
+       0.10402419928266271
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 157,
+      "wert": -0.033169591922196984,
+      "ci": [
+       -0.05134299968444859,
+       -0.015511900326065657
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 157,
+      "wert": -0.006022594457298525,
+      "ci": [
+       -0.01889531499606739,
+       0.005987431055665112
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 0,
+      "zuWenige": true
+     }
+    ],
+    "C3": [
+     {
+      "n": 157,
+      "wert": -0.017132902018560436,
+      "ci": [
+       -0.042884234383420955,
+       0.008780822859440842
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 157,
+      "wert": -0.005999930965265077,
+      "ci": [
+       -0.012785799463096732,
+       0.0003180215229754475
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 157,
+      "wert": 0.011383533742587937,
+      "ci": [
+       -0.014696541257735875,
+       0.03723515586724871
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 157,
+      "wert": -0.032462435984324245,
+      "ci": [
+       -0.057036380614130314,
+       -0.007556909711585516
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 157,
+      "wert": -0.0007835115427370365,
+      "ci": [
+       -0.022010592403637466,
+       0.02045195557403257
+      ],
+      "ungueltig": 0
+     },
+     {
+      "n": 9,
+      "zuWenige": true
+     }
+    ]
+   }
+  ],
+  "fuenfA": [
+   {
+    "name": "Zeitpunkt 80",
+    "entscheidungen": 271,
+    "abweichungen": 65,
+    "n": 49,
+    "wert": 0.5306122448979592,
+    "ci": [
+     0.3958333333333333,
+     0.66
+    ],
+    "ungueltig": 0
+   },
+   {
+    "name": "Zeitpunkt 100",
+    "entscheidungen": 127,
+    "abweichungen": 28,
+    "n": 16,
+    "zuWenige": true
+   },
+   {
+    "name": "Zeitpunkt 120",
+    "entscheidungen": 521,
+    "abweichungen": 106,
+    "n": 71,
+    "wert": 0.5070422535211268,
+    "ci": [
+     0.3928458408679928,
+     0.6231884057971014
+    ],
+    "ungueltig": 0
+   },
+   {
+    "name": "Zeitpunkt 160",
+    "entscheidungen": 519,
+    "abweichungen": 114,
+    "n": 75,
+    "wert": 0.49333333333333335,
+    "ci": [
+     0.37837013843111406,
+     0.609375
+    ],
+    "ungueltig": 0
+   },
+   {
+    "name": "Zeitpunkt 200",
+    "entscheidungen": 514,
+    "abweichungen": 108,
+    "n": 51,
+    "wert": 0.43137254901960786,
+    "ci": [
+     0.29411764705882354,
+     0.5692857142857135
+    ],
+    "ungueltig": 0
+   },
+   {
+    "name": "Zeitpunkt 240",
+    "entscheidungen": 256,
+    "abweichungen": 55,
+    "n": 31,
+    "wert": 0.3225806451612903,
+    "ci": [
+     0.16277498428661222,
+     0.5
+    ],
+    "ungueltig": 0
+   },
+   {
+    "name": "Zeitpunkt 280",
+    "entscheidungen": 253,
+    "abweichungen": 52,
+    "n": 12,
+    "zuWenige": true
+   },
+   {
+    "name": "Selbstspiel",
+    "entscheidungen": 1571,
+    "abweichungen": 315,
+    "n": 180,
+    "wert": 0.45,
+    "ci": [
+     0.3764705882352941,
+     0.5240649764834739
+    ],
+    "ungueltig": 0
+   },
+   {
+    "name": "gegen GNU Go",
+    "entscheidungen": 445,
+    "abweichungen": 114,
+    "n": 60,
+    "wert": 0.5333333333333333,
+    "ci": [
+     0.4098360655737705,
+     0.6551865460712265
+    ],
+    "ungueltig": 0
+   },
+   {
+    "name": "gegen Fuego",
+    "entscheidungen": 445,
+    "abweichungen": 99,
+    "n": 65,
+    "wert": 0.5384615384615384,
+    "ci": [
+     0.4126750700280112,
+     0.6666666666666666
+    ],
+    "ungueltig": 0
+   },
+   {
+    "name": "Schwarz am Zug",
+    "entscheidungen": 1224,
+    "abweichungen": 260,
+    "n": 149,
+    "wert": 0.4429530201342282,
+    "ci": [
+     0.3669064748201439,
+     0.5194856324777584
+    ],
+    "ungueltig": 0
+   },
+   {
+    "name": "Weiß am Zug",
+    "entscheidungen": 1237,
+    "abweichungen": 268,
+    "n": 156,
+    "wert": 0.5256410256410257,
+    "ci": [
+     0.44871794871794873,
+     0.6034508263619669
+    ],
+    "ungueltig": 0
+   }
+  ]
+ }
+}
