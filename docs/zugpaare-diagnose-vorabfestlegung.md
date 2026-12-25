@@ -4,7 +4,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 -->
 # Warum ordnet der heutige Bewerter Zugpaare kaum besser als geraten? (Vorabfestlegung, explorativ)
 
-**Stand: 25.12.2026. Status: nach vier Reviews von Hazeberry überarbeitet (§10), Werkzeug und Tests umgesetzt (§11) und nach dem Code-Review nachgebessert (§12). Einmal gerechnet, gültig, Ergebnis in §13. Die gemeinsame Auswertung (Schritt 4) steht aus.**
+**Stand: 25.12.2026. Status: nach vier Reviews von Hazeberry überarbeitet (§10), Werkzeug und Tests umgesetzt (§11) und nach dem Code-Review nachgebessert (§12). Einmal gerechnet, gültig, Ergebnis in §13. Für zwei Zeilen zu Frage 3 in C3 gilt eine Einschränkung (§14). Die gemeinsame Auswertung (Schritt 4) steht aus.**
 
 Auftrag von Hazeberry am 24.12.2026: „Explorativ reicht, schreib die Vorabfestlegung zu den Zugpaaren“. Sein Ablauf steht in §8.
 
@@ -768,7 +768,7 @@ In B gab es nur 93 entscheidbare Fälle zu „Gefangene“ und „Steine“ und 
   Nach §5 könnte dem Bewerter eine Eigenschaft fehlen, die zeigt, was ein einzelner Zug verändert. Auch das ist nicht gemessen.
 - **4 trifft in B und C3 zu, gleichgerichtet.** Abstand, absolutes Startgewicht und Kandidatenrang erklären je für sich nicht, wie der Bewerter ordnet. Nach §5 könnten Bewerter und Startgewicht
   zusammen besser ordnen als das Startgewicht allein. Gemessen ist das nicht.
-- **Kein Teil des Bewerters zieht belegt in die falsche Richtung.** Die gegnerischen Freiheiten nützen in B und C3, die Steine in C3.
+- **Kein Teil des Bewerters zieht belegt in die falsche Richtung.** Die gegnerischen Freiheiten nützen in B und C3, die Steine in C3. (Für die Freiheiten in C3 eingeschränkt, siehe §14.)
 
 Für die Muster in §5 mit 5a und 5b passt keine Zeile, beide sind offen.
 
@@ -776,7 +776,7 @@ Für die Muster in §5 mit 5a und 5b passt keine Zeile, beide sind offen.
 
 - **Eigene Freiheiten:** In B ordnet der Bewerter ohne sie besser (+3,4), allein liegen sie aber nicht ganz unter 50 %. In C3 ist es umgekehrt: Allein liegen sie ganz darunter (47,5 [45,5; 49,4]),
   ein Vorteil durch Weglassen ist aber nicht nachgewiesen (−0,2 [−1,8; +1,5]). Die Bedingung aus §5 ist also in keinem der beiden Fälle erfüllt. Am größten ist der Unterschied bei Zeitpunkt 200, in B
-  mit +13,3 [+8,3; +18,3] und in C3 mit +4,2 [+0,9; +7,2]. Die Zeitpunkte sind nicht eigens gegeneinander geprüft. Bei Widersprüchen zählt C3 mehr (§7).
+  mit +13,3 [+8,3; +18,3] und in C3 mit +4,2 [+0,9; +7,2]. Die Zeitpunkte sind nicht eigens gegeneinander geprüft. Bei Widersprüchen zählt C3 mehr (§7). (Für C3 eingeschränkt, siehe §14.)
 - **Gefangene in B:** Beide Intervalle erfüllen die Bedingung für „falsche Richtung“, es fehlt nur an der Fallzahl (93 statt 100). In C3, wo dieser Teil an 549 Entscheidungen einen Unterschied macht,
   ist weder das eine noch das andere nachgewiesen (ohne ihn −0,2 [−1,3; +0,9], allein 49,7 [48,1; 51,3]).
 - **Das J unterscheidet sich beschreibend nach Herkunft.** Gegen GNU Go sind es +18,3 [+11,3; +25,4] in B und +17,7 [+10,1; +24,7] in C3, im Selbstspiel nur +2,5 [−1,6; +6,4] und −2,0 [−6,9; +2,8]. Ein eigener
@@ -810,3 +810,23 @@ Für einen Auswahlfehler an der Wurzel als Ursache des offenen 5a gibt es damit 
 - **Nicht, dass die Suche nichts bringt.** 5a gilt für 120 Simulationen und nur für Züge, die vom Favoriten abweichen (§7).
 - **Nichts über Spielstärke** und nichts über Züge außerhalb der Wurzelliste (§7).
 - **Keine Ursache.** Welche Hypothese weiterverfolgt wird, ist die gemeinsame Auswertung in Schritt 4. Jede Messung danach braucht eine eigene Vorabfestlegung und ein eigenes Go.
+
+## 14. Nachtrag 4: „Ohne ihn“ verschiebt in C3 auch das Niveau (25.12.2026)
+
+Gefunden hat es Hazeberry im Review von PR #600. §1 bis §13 sind unverändert bis auf die Statuszeile und zwei Verweise in §13.
+
+**Der Fehler im Aufbau:** In C3 wird der weggelassene Teil an jeder Endstellung vor dem tanh abgezogen (§4). Bei den beiden Freiheitsteilen ist das mehr als ein Weglassen. Sie zählen jeweils nur eine Seite und
+machen deshalb mehrere hundert Punkte aus. Ohne sie rutschen alle Werte in den flachen Bereich des tanh, und schon das kann die Reihenfolge ändern. Beispiel und Größenordnung stehen in
+`docs/eigene-freiheiten-vorabfestlegung.md` §2.
+
+| | |
+|---|---|
+| **betroffen** | C3, „ohne ihn“, bei eigenen (−0,2) und gegnerischen Freiheiten (−2,4), samt allen Teilgruppen und den +4,2 bei Zeitpunkt 200 |
+| **nicht betroffen** | B, weil dort jeder Kandidat nur einen Wert hat; die Spalten „allein“; alle übrigen Fragen |
+| **vermutlich kaum betroffen** | die vier anderen Teile in C3, weil sie beide Seiten gegeneinander rechnen. In einer einzelnen lokalen Partie lagen sie im Mittel zwischen −59 und +60 Punkten. Dort drehte ein gleicher Abzug von 60 Punkten höchstens 1 von 28 Paaren, einer von 350 bis zu 4. |
+
+**Was das ändert:**
+
+- **Die zwölf Lesarten zu Frage 3 bleiben stehen.** Gerechnet ist, was in §4 festgelegt war. Nur die Deutung ist für zwei davon enger: Ob das Fehlen des Teils oder die Verschiebung wirkt, lässt sich nicht trennen.
+- **„Die gegnerischen Freiheiten nützen in B und C3“** ist mit dieser Rechnung nur für B belegt. In C3 spricht noch dafür, dass sie allein zu 54,6 % [52,7; 56,4] richtig ordnen.
+- **Die Auffälligkeit bei Zeitpunkt 200** steht in B weiter mit +13,3 [+8,3; +18,3]. Was in C3 ohne die Verschiebung übrig bleibt, ist nicht gerechnet. Das wäre eine Archivrechnung und bräuchte ein eigenes Go.
