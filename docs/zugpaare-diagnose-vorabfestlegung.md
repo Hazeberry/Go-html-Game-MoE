@@ -646,7 +646,7 @@ und blieb „gültig“. Nachgestellt und bestätigt. Auch ein negatives Startge
 2. Kein Startgewicht ist negativ.
 3. Die Startgewichte ergeben zusammen 1, auf 0,000000001 genau.
 4. Gespielt ist das Wurzelkind mit den meisten Besuchen, bei Gleichstand das erste in der Liste. So wählt die Engine.
-5. Die erste Simulation ging an das größte Startgewicht.
+5. Die erste Simulation ging an das größte Startgewicht, bei Gleichstand an das erste in der Liste (Fassung nach dem zweiten Review, siehe unten).
 
 Die ersten vier hat Hazeberry vorgeschlagen. **Die fünfte ist ergänzt**, weil zwei vertauschte Startgewichte alle vier bestehen und trotzdem einen falschen Favoriten ergeben. Vor der ersten
 Simulation haben alle Wurzelkinder denselben Wert, also entscheidet allein das Startgewicht. An den unverschobenen Stellungen ist die Folge der Simulationen schon gegen Prüfung 2 geprüft, dort
@@ -670,6 +670,14 @@ jedes Intervall. Das Werkzeug war überall richtig, es hätte nur niemand gemerk
 - Die künstlichen Wurzellisten passten nicht zu den künstlichen Simulationen. Sie erfüllen jetzt alle fünf Bedingungen.
 - Ein ungenutztes Feld mit dem Feldindex des Kandidaten ist aus der Eingabe entfernt.
 
+### Zweites Review
+
+Hazeberry hat beide Befunde als behoben bestätigt und eine Restlücke in der fünften Bedingung gefunden. Sie verlangte nur, dass die erste Simulation an **ein** größtes Startgewicht ging. Sind alle
+Startgewichte in C1 gleich, trifft das immer zu: Die Abweichungen sanken von 56 auf 22, und der Lauf blieb „gültig“. Nachgestellt und bestätigt. Der Test mit echten Suchen fand die Verfälschung schon.
+
+Jetzt rechnet Regel 7 die Auswahl der ersten Simulation genau wie die Engine nach (`mctsFPU + puctC · Startgewicht`, das erste größte gewinnt) und lässt keine Toleranz mehr zu. Ein Test vergleicht
+beide Festwerte mit der Engine. An 929 echten Suchen auf künstlichen Stellungen hielt die Regel ohne Verletzung, 772-mal stand der Favorit dabei nicht am Anfang der Liste. Dazu vier Gegenproben.
+
 ### Was weiterhin offen bleibt
 
 - **Im Lauf selbst prüft nichts die 448 zusätzlichen Rollouts an ihren Endstellungen.** Die Rohdaten enthalten nur die Werte. Die Sicherung ist der Test, nicht der Lauf.
@@ -677,7 +685,7 @@ jedes Intervall. Das Werkzeug war überall richtig, es hätte nur niemand gemerk
 
 ### Gegenproben
 
-21 weitere Fehler, zusammen mit §11 sind es 108. **Ergebnis: alle 108 gefunden**, ohne eingebauten Fehler sind dieselben Tests grün. Bei zwei Zeilen aus §11 („Regel 7 ausgebaut: Zug“ und „Regel 10
+25 weitere Fehler, zusammen mit §11 sind es 112. **Ergebnis: alle 112 gefunden**, ohne eingebauten Fehler sind dieselben Tests grün. Bei zwei Zeilen aus §11 („Regel 7 ausgebaut: Zug“ und „Regel 10
 ausgebaut: Startgewicht“) greift jetzt zusätzlich die neue Bedingung, dort ist die erwartete Meldung angepasst.
 
 | Eingebauter Fehler | Datei | Test, der rot wird |
@@ -695,6 +703,10 @@ ausgebaut: Startgewicht“) greift jetzt zusätzlich die neue Bedingung, dort is
 | Regel 7 aufgeweicht: bei Gleichstand gilt jedes Kind | `bericht.js` | Regel 7: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
 | Regel 7 zu streng: bei Gleichstand das letzte Kind verlangt | `bericht.js` | Erlaubt sind einzelne Absagen von KataGo und verschobene Stellungen ohne Suche, beide werden genannt |
 | Regel 7 ausgebaut: erste Simulation am Favoriten | `bericht.js` | Regel 7: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Regel 7 aufgeweicht: erste Simulation an irgendein größtes Startgewicht (zweites Review) | `bericht.js` | Regel 7: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Regel 7 zu streng: erste Simulation am letzten größten Startgewicht verlangt | `bericht.js` | Künstlicher Lauf ist gültig: Sicht der ziehenden Seite, Grundmaß, 5a und 5b gleich einer zweiten Rechnung aus den Rohdaten |
+| Regel 7 mit anderem Festwert als die Engine | `bericht.js` | Echte Suchen: Die Wurzelliste stimmt in sich, jedes Feld kommt unverändert an |
+| alle Startgewichte gleich (zweites Review) | `lauf.js` | Echte Suchen: Die Wurzelliste stimmt in sich, jedes Feld kommt unverändert an |
 | Rang im Los statt in der Wurzelliste | `bericht.js` | Eingaben der Auswertung: jedes Feld gleich einem zweiten Aufbau aus Material und Rohdaten |
 | falsche Gruppe an den Entscheidungen | `bericht.js` | Eingaben der Auswertung: jedes Feld gleich einem zweiten Aufbau aus Material und Rohdaten |
 | falsche Quelle an den Entscheidungen | `bericht.js` | Eingaben der Auswertung: jedes Feld gleich einem zweiten Aufbau aus Material und Rohdaten |
