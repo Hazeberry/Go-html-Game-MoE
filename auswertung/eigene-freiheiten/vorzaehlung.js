@@ -32,9 +32,19 @@ const BEKANNT = 1e-12, NIVEAU = 1e-9, UEBER_NULL = 1e-12;
 const seite = amZug => amZug === 1 ? 1 : -1, endlich = l => Array.isArray(l) && l.length === F.KURZ && l.every(Number.isFinite);
 
 /* ── Lesen ──────────────────────────────────────────────────────────────── */
-function liesLauf1(wurzel = M.WURZEL) {
-  const lies = ([datei, soll]) => { const b = fs.readFileSync(path.join(wurzel, datei)), ist = M.sha256(b); if (ist !== soll) throw new Error(`Regel 1: Prüfsumme ${datei}: ${ist.slice(0, 12)} statt ${soll.slice(0, 12)}`); return b; };
+/* Sperre: Die Variable VORZAEHLUNG_AM_ARCHIV setzt nur der eigene Workflow, weder ein lokaler Aufruf noch ein Test in der CI */
+function verlangeWorkflow() {
+  if (process.env.GITHUB_ACTIONS !== 'true' || process.env.VORZAEHLUNG_AM_ARCHIV !== 'ja') throw Object.assign(new Error('am Archiv rechnet die Vorzählung nur in ihrem Workflow in GitHub Actions'), {aufruf: true});
+}
+/* Nicht exportiert: Sonst käme ein Aufruf von außen an der Sperre vorbei */
+function liesLauf1() {
+  const lies = ([datei, soll]) => { const b = fs.readFileSync(path.join(M.WURZEL, datei)), ist = M.sha256(b); if (ist !== soll) throw new Error(`Regel 1: Prüfsumme ${datei}: ${ist.slice(0, 12)} statt ${soll.slice(0, 12)}`); return b; };
   return {zeilen: zlib.gunzipSync(lies(DATEIEN.rohdaten)).toString('utf8').split('\n').filter(Boolean).map(z => JSON.parse(z)), ergebnis: JSON.parse(lies(DATEIEN.ergebnis).toString('utf8'))};
+}
+/* Die drei Quellen am Archiv. In diesem Werkzeug führt kein anderer Weg dorthin, deshalb sitzt die Sperre hier und nicht nur in main. */
+function ausArchiv() {
+  verlangeWorkflow();
+  return {material: M.baue(M.liesQuellen()), pruefung2: P.liesPruefung2(), lauf1: liesLauf1()};
 }
 /* Regel 3: zu jeder Entscheidung aus B genau ein Datensatz, kein fremder */
 function ordne(zeilen, plan, woher, alle) {
@@ -179,8 +189,7 @@ function bericht(a) {
 }
 
 /* ── Schreiben und Aufruf ───────────────────────────────────────────────── */
-/* Die drei Quellen am Archiv. Gelesen wird erst beim Aufruf, und nur main reicht diese Funktion weiter: Ohne Angabe rechnet schreibe an nichts. */
-const ausArchiv = () => ({material: M.baue(M.liesQuellen()), pruefung2: P.liesPruefung2(), lauf1: liesLauf1()});
+/* quellen liefert {material, pruefung2, lauf1} und hat keinen Standard: Ohne Angabe wird an nichts gerechnet */
 function schreibe(o, quellen) {
   const lauf = process.env.GITHUB_RUN_ID || null;
   let a;
@@ -198,15 +207,16 @@ function schreibe(o, quellen) {
   console.log(a.gueltig ? 'Bericht gültig' : 'KEIN URTEIL, Gründe in bericht.md');
   return a.gueltig ? 0 : 1;
 }
-/* Sperre: Die Variable VORZAEHLUNG_AM_ARCHIV setzt nur der eigene Workflow, weder ein lokaler Aufruf noch ein Test in der CI. los ist in den Tests ein Ersatz. */
+/* los ist in den Tests ein Ersatz */
 function main(argv, los = schreibe) {
   const falsch = text => Object.assign(new Error(text), {aufruf: true}), o = L.optionen(argv);
   for (const k of Object.keys(o)) if (!['commit', 'aus'].includes(k)) throw falsch(`--${k} unbekannt`);
   for (const k of ['commit', 'aus']) if (o[k] === undefined) throw falsch(`--${k} fehlt`);
   if (!/^[0-9a-f]{40}$/.test(o.commit)) throw falsch('--commit verlangt 40 Hex-Zeichen');
-  if (process.env.GITHUB_ACTIONS !== 'true' || process.env.VORZAEHLUNG_AM_ARCHIV !== 'ja') throw falsch('am Archiv rechnet die Vorzählung nur in ihrem Workflow in GitHub Actions');
+  /* schon hier, damit ein gesperrter Aufruf auch nichts schreibt */
+  verlangeWorkflow();
   return los(o, ausArchiv);
 }
 
-module.exports = {DOC, DATEIEN, SOLL, PARTIEN, ZIEHUNGEN, ANGENOMMEN, FOLGE_UMFANG, FOLGE_C3, liesLauf1, umfang, haeufigkeiten, folgeC3, genauigkeit, pruefeBekannte, auswerten, bericht, ausArchiv, schreibe, main};
+module.exports = {DOC, DATEIEN, SOLL, PARTIEN, ZIEHUNGEN, ANGENOMMEN, FOLGE_UMFANG, FOLGE_C3, umfang, haeufigkeiten, folgeC3, genauigkeit, pruefeBekannte, auswerten, bericht, ausArchiv, schreibe, main};
 if (require.main === module) { try { process.exitCode = main(process.argv.slice(2)); } catch (e) { console.error(e.aufruf ? `Bedienfehler: ${e.message}` : e.stack || String(e)); process.exitCode = 2; } }

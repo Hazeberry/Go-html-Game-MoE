@@ -22,6 +22,15 @@ const einmal = f => { const da = new Map(); return k => { if (!da.has(k)) da.set
 /* Setzt o[k] nur für die Dauer von f */
 const mit = (o, k, wert, f) => { const alt = o[k]; if (wert === undefined) delete o[k]; else o[k] = wert; try { return f(); } finally { if (alt === undefined) delete o[k]; else o[k] = alt; } };
 const stumm = f => { const zeilen = []; return [mit(console, 'log', x => zeilen.push(x), () => mit(console, 'error', () => {}, f)), zeilen]; };
+/* Das echte Archiv ist in dieser Testdatei gesperrt, auch für ein kaputtes Werkzeug: Ein Lesezugriff auf docs/daten wird notiert und bricht ab. Nur Regel 1 bildet
+   mit echtLesen die beiden Prüfsummen. */
+const ARCHIV = path.join(WURZEL, 'docs', 'daten') + path.sep, zugriffe = [], echtLesen = fs.readFileSync;
+fs.readFileSync = (datei, ...rest) => { const p = path.resolve(String(datei)); if (p.startsWith(ARCHIV)) { zugriffe.push(path.relative(WURZEL, p)); throw new Error('Archivzugriff im Test'); } return echtLesen(datei, ...rest); };
+/* Führt f so aus, als liefe es in der genannten Umgebung. Gesperrt sind alle, bis auf den eigenen Workflow. */
+const umgebung = (actions, erlaubt, f) => mit(process.env, 'GITHUB_ACTIONS', actions, () => mit(process.env, 'VORZAEHLUNG_AM_ARCHIV', erlaubt, f)), WORKFLOW = ['true', 'ja'];
+const GESPERRT = [['lokal', undefined, undefined], ['lokal mit Erlaubnis', undefined, 'ja'], ['in einem anderen Workflow', 'true', undefined], ['ohne ausdrückliches Ja', 'true', 'nein']];
+/* Grenzen aus Nachtrag 1. Die Prüfungen gehen je einmal knapp darüber und knapp darunter, der Doc-Test vergleicht sie mit dem Wortlaut. */
+const GRENZE = {ueberNull: 1e-12, teile: 1e-9, bekannt: 1e-12, niveau: 1e-9};
 /* Zahlen auf 10⁻¹² gleich, alles andere genau, und auf beiden Seiten dieselben Felder */
 function gleicht(ist, soll, wo) {
   if (typeof soll === 'number' && typeof ist === 'number') return pruefeNah(ist, soll, 1e-12, wo);
@@ -68,6 +77,7 @@ function gueltig(W, name) { const a = rechne(W, fall(name)); pruefe(a.gueltig, `
 const neben = i => [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => [i % 19 + dx, Math.floor(i / 19) + dy]).filter(([x, y]) => x >= 0 && x < 19 && y >= 0 && y < 19).map(([x, y]) => 19 * y + x);
 const kette = (brett, i) => { const da = new Set([i]); for (const f of da) for (const n of neben(f)) if (brett[n] === brett[i]) da.add(n); return Math.min(...da); };
 const kettenNeben = (brett, feld, farbe) => new Set(neben(feld).filter(n => brett[n] === farbe).map(n => kette(brett, n))).size;
+const folgeZweitens = d200 => d200 > GRENZE.ueberNull ? 'bleibt' : 'nicht';
 /* Das ganze Ergebnis noch einmal aus den Rohdaten, so schlicht wie möglich und ohne ein Modul der Vorzählung */
 const zweite = einmal(name => {
   const {m, pruefung2, lauf1} = fall(name), {kg, nachId} = basis(), gruppen = P.plane(m, pruefung2.zeilen, P.KONFIG, {}).gruppen, Z = T.ziehe(gruppen, ZIEHUNGEN);
@@ -92,7 +102,7 @@ const zweite = einmal(name => {
   return {commit: A.COMMIT, stand: M.STAND, lauf: '7', node: process.version, gueltig: true, gruende: [], umfang: {ziehungen: ZIEHUNGEN, gruppen: gruppen.length},
     zugarten: {entscheidungen: 25, kandidaten: {verbindend: zahl(2), angeschlossen: zahl(1), lose: zahl(0)}, paare: {'verbindend gegen angeschlossen': paare('12'), 'verbindend gegen lose': paare('02'), 'angeschlossen gegen lose': paare('01'), 'gleiche Art': paare('00', '11', '22')},
       mit: zugartenMit, erwartet: {'V und R': erwartet('V und R'), K_verb: erwartet('K_verb'), K_lose: erwartet('K_lose')}, folge: erwartet('V und R') >= 400 ? 'bleibt' : erwartet('V und R') >= 100 ? 'neu' : 'beschreibend'},
-    c3: {reihen, folge: Math.abs(d200) > 1e-9 && d200 > 0 ? 'bleibt' : 'nicht'}, genauigkeit: {frage1: 1.959964 * Math.sqrt(varianz[3]), frage2: 2.241403 * Math.sqrt(varianz[3] + (varianz[0] + varianz[1] + varianz[2]) / 9), sicherheit: 1.959964 * Math.sqrt(summe(varianz) / 16)},
+    c3: {reihen, folge: folgeZweitens(d200)}, genauigkeit: {frage1: 1.959964 * Math.sqrt(varianz[3]), frage2: 2.241403 * Math.sqrt(varianz[3] + (varianz[0] + varianz[1] + varianz[2]) / 9), sicherheit: 1.959964 * Math.sqrt(summe(varianz) / 16)},
     ketten: spaet.map(e => ({id: e.id, kandidaten: Object.fromEntries(e.felder.map((f, i) => [M.zuGtp(f), e.ketten[i]]))}))};
 });
 
@@ -147,7 +157,8 @@ bekannt: ['Bekannte Antworten: ein Teil, der überall gleich ist, ergibt D genau
   for (const [name, c3, frueher] of [['kennt', kennt, () => 0], ['gemischt', gemischt, r => -r.heute.wert]]) for (const r of c3.reihen.slice(1)) genau(r.ersetzt, r.name === 'Zeitpunkt 200' ? (name === 'kennt' ? 1 : 15 / 24) - r.heute.wert : frueher(r), `${name}, ${r.name}: D`);
 }],
 folge: ['Regel zu D₂₀₀: Es zählt der Schätzwert bei Zeitpunkt 200, und null ist nicht über null', W => {
-  pruefeListe([1, 2e-12, 5e-13, 0, -5e-13, -1].map(W.V.folgeC3), ['bleibt', 'bleibt', 'nicht', 'nicht', 'nicht', 'nicht'], 'Grenze');
+  const g = GRENZE.ueberNull, ueber = [1, 1e-8, 1e-10, 2 * g], nicht = [g / 2, 0, -g / 2, -1e-10, -1], soll = [...ueber.map(() => 'bleibt'), ...nicht.map(() => 'nicht')];
+  for (const [wer, f] of [['Werkzeug', W.V.folgeC3], ['zweite Rechnung', folgeZweitens]]) pruefeListe([...ueber, ...nicht].map(f), soll, `Grenze, ${wer}`);
   for (const [name, soll, vor] of [['kennt', 'bleibt', d => d.ci[0] > 0], ['gleich', 'nicht', d => Math.abs(d.wert) < 1e-12], ['zufall', 'nicht', d => d.wert < 0 && d.ci[1] > 0], ['gemischt', 'bleibt', (d, ges) => d.wert > 0 && d.ci[0] < 0 && ges.wert < 0]]) { const {reihen, folge} = gueltig(W, name).c3; pruefe(vor(zweite(name).c3.reihen[4].ersetzt, zweite(name).c3.reihen[0].ersetzt) && reihen.length === 5, `Vorbedingung: ${name}`); pruefeGleich(folge, soll, `Fall ${name}`); }
 }],
 genauigkeit: ['Genauigkeit der Messung an runden Zahlen', W => {
@@ -189,21 +200,30 @@ function verletzt(W, faelle) {
     pruefeListe(Object.keys(a), ['commit', 'stand', 'lauf', 'node', 'gueltig', 'gruende'], `${name}: keine Ergebniszahl`); const b = W.V.bericht(a); pruefe(b.includes('- **KEIN URTEIL**') && b.includes(`- ${a.gruende[0]}`) && !/\*\*Gültig|##|\| /.test(b), `${name}: Bericht`);
   }
 }
+/* Das Gegenstück: Knapp unter der Grenze bleibt der Lauf gültig */
+function erlaubt(W, name, veraendere) { const d = satz(); veraendere(d); const a = rechne(W, d); pruefe(a.gueltig, `${name}: ungültig: ${a.gruende.slice(0, 2).join(' | ')}`); }
 const weg = (l, z) => l.splice(l.indexOf(z), 1), k0 = d => d.neu.kandidaten[0], feld0 = d => k0(d).feld;
 /* Setzt den ersten Kandidaten auf ein besetztes Feld, mit passendem Urteil: Nur die Prüfung des Felds kann das merken */
 function besetze(d) {
   const feld = d.st.brett.findIndex(c => c), frage = L.frageKandidat(d.s.id, d.st, feld); d.alt.katago[feld] = {frage, antwort: katagoAntwort(frage)};
   for (const z of [d.alt, d.neu]) z.kandidaten[0].feld = feld;
 }
+/* Führt f so aus, als liefe es im eigenen Workflow, alle drei Quellen sind durch künstliche ersetzt. Das echte Archiv bleibt oben gesperrt.
+   inhalt: {rohdaten, ergebnis} zu Lauf 1, ihre Prüfsummen gelten für die Dauer von f. f bekommt schreibe(name, bytes) zum Verändern. */
+function mitErsatz(W, inhalt, f) {
+  const d = fall('zufall'), w = fs.mkdtempSync(path.join(tmp, 'wurzel-')), {DATEIEN: D} = W.V, schreibe = (k, b) => { const ziel = path.join(w, D[k][0]); fs.mkdirSync(path.dirname(ziel), {recursive: true}); fs.writeFileSync(ziel, b); };
+  const ersatz = [[M, 'WURZEL', w], [M, 'liesQuellen', () => 'Partien'], [M, 'baue', q => q === 'Partien' ? d.m : null], [P, 'liesPruefung2', () => d.pruefung2]];
+  for (const [k, b] of Object.entries(inhalt)) { schreibe(k, b); ersatz.push([D[k], 1, M.sha256(b)]); }
+  return ersatz.reduce((g, [o, k, wert]) => () => mit(o, k, wert, g), () => umgebung(...WORKFLOW, () => f(schreibe)))();
+}
 const REGELN = {
 regel1: ['Regel 1: Lauf 1 wird nur mit den festen Prüfsummen gelesen', W => {
-  const w = fs.mkdtempSync(path.join(tmp, 'wurzel-')), {DATEIEN: D} = W.V, inhalt = {rohdaten: zlib.gzipSync('{"id":"a"}\n{"id":"b"}\n'), ergebnis: Buffer.from('{"x":1}\n')}, schreibe = (k, b) => { const f = path.join(w, D[k][0]); fs.mkdirSync(path.dirname(f), {recursive: true}); fs.writeFileSync(f, b); };
-  for (const k of ['rohdaten', 'ergebnis']) schreibe(k, inhalt[k]);
-  mit(D.rohdaten, 1, M.sha256(inhalt.rohdaten), () => mit(D.ergebnis, 1, M.sha256(inhalt.ergebnis), () => {
-    pruefeListe(W.V.liesLauf1(w), {zeilen: [{id: 'a'}, {id: 'b'}], ergebnis: {x: 1}}, 'richtige Prüfsummen');
-    for (const [k, b] of [['rohdaten', zlib.gzipSync('{"id":"a"}\n{"id":"c"}\n')], ['ergebnis', Buffer.from('{"x":2}\n')]]) { schreibe(k, b); let e = null; try { W.V.liesLauf1(w); } catch (x) { e = x; } pruefe(e && e.message.startsWith(`Regel 1: Prüfsumme ${D[k][0]}: `), `${k} verändert: ${e ? e.message : 'trotzdem gelesen'}`); schreibe(k, inhalt[k]); }
-  }));
-  for (const [k, [datei, sha]] of Object.entries(D)) pruefeGleich(M.sha256(fs.readFileSync(path.join(WURZEL, datei))), sha, `feste Prüfsumme, ${k}`);
+  const {DATEIEN: D} = W.V, inhalt = {rohdaten: zlib.gzipSync('{"id":"a"}\n{"id":"b"}\n'), ergebnis: Buffer.from('{"x":1}\n')};
+  mitErsatz(W, inhalt, schreibe => {
+    pruefeListe(W.V.ausArchiv().lauf1, {zeilen: [{id: 'a'}, {id: 'b'}], ergebnis: {x: 1}}, 'richtige Prüfsummen');
+    for (const [k, b] of [['rohdaten', zlib.gzipSync('{"id":"a"}\n{"id":"c"}\n')], ['ergebnis', Buffer.from('{"x":2}\n')]]) { schreibe(k, b); let e = null; try { W.V.ausArchiv(); } catch (x) { e = x; } pruefe(e && e.message.startsWith(`Regel 1: Prüfsumme ${D[k][0]}: `), `${k} verändert: ${e ? e.message : 'trotzdem gelesen'}`); schreibe(k, inhalt[k]); }
+  });
+  for (const [k, [datei, sha]] of Object.entries(D)) pruefeGleich(M.sha256(echtLesen(path.join(WURZEL, datei))), sha, `feste Prüfsumme, ${k}`);
 }],
 regel2: ['Regel 2: Plan, Entscheidungen und Entscheidungen mit Paar je Zeitpunkt', W => verletzt(W, [
   ['Material', d => { d.m.gruende = ['Regel 1: Partie 7 fehlt']; }, /^Regel 2: Partie 7 fehlt$/], ['Zahl aus der Diagnose', d => { d.o.sollPlan = {'B: Entscheidungen': 636}; }, /^Regel 2: B: Entscheidungen: 100 statt 636$/],
@@ -213,18 +233,27 @@ regel3: ['Regel 3: jede Entscheidung genau einmal, dieselbe Stellung, dieselben 
     [`fremd in ${n}`, d => { d[l].zeilen.push({...d[z], id: 's9-1'}); }, new RegExp(`^Regel 3: s9-1 in ${n} gehört nicht zum Plan$`)], [`andere Stellung in ${n}`, d => { d[z].stellung = 'x'; }, /^Regel 3: \S+: andere Stellung als in der Partie$/]]),
   ['andere Reihenfolge', d => { d.neu.kandidaten.reverse(); }, /^Regel 3: \S+: die Kandidaten beider Rohdaten weichen ab$/], ['ein Kandidat fehlt', d => { d.neu.kandidaten.pop(); }, /^Regel 3: \S+: die Kandidaten beider Rohdaten weichen ab$/], ['besetztes Feld', besetze, /^Regel 3: \S+ nach \S+: das Feld ist schon besetzt$/],
   ['Urteil fehlt', d => { delete d.alt.katago[feld0(d)]; }, /^Regel 3: \S+ nach \S+: Urteil fehlt$/], ['Urteil abgelehnt', d => { const u = d.alt.katago[feld0(d)]; u.antwort = {id: u.antwort.id, fehler: 'x'}; }, /^Regel 3: \S+ nach \S+: KataGo: x$/], ['Urteil zu einem anderen Zug', d => { d.alt.katago[feld0(d)] = d.alt.katago[d.neu.kandidaten[1].feld]; }, /^Regel 3: \S+ nach \S+: Urteil gehört zu einer anderen Stellung$/]])],
-regel4: ['Regel 4: 64 endliche Rollouts und Teile, Werte wie in Prüfung 2, Teile ergeben den Wert', W => verletzt(W, [
+regel4: ['Regel 4: 64 endliche Rollouts und Teile, Werte wie in Prüfung 2, Teile ergeben den Wert', W => { verletzt(W, [
   ['Wert fehlt', d => { k0(d).heute[63] = null; }, /^Regel 4: \S+ nach \S+: Rollout-Werte fehlen oder sind nicht endlich$/], ['zu wenige Rollouts', d => { k0(d).heute.length = 63; }, /^Regel 4: \S+ nach \S+: Rollout-Werte fehlen/], ['Teil zu kurz', d => { k0(d).teile[2].pop(); }, /^Regel 4: \S+ nach \S+: Rollout-Werte fehlen/], ['Teil nicht endlich', d => { k0(d).teile[0][5] = null; }, /^Regel 4: \S+ nach \S+: Rollout-Werte fehlen/], ['nur fünf Teile', d => { k0(d).teile.pop(); }, /^Regel 4: \S+ nach \S+: Rollout-Werte fehlen/],
-  ['anderer Wert als in Prüfung 2', d => { k0(d).heute[63]++; k0(d).teile[5][63]++; }, /^Regel 4: \S+ nach \S+: der Wert eines Rollouts weicht von Prüfung 2 ab$/], ['Rollouts zweier Kandidaten vertauscht', d => { const [a, b] = d.neu.kandidaten; for (const f of ['heute', 'teile']) [a[f], b[f]] = [b[f], a[f]]; }, /^Regel 4: \S+ nach \S+: der Wert eines Rollouts weicht von Prüfung 2 ab$/], ['ein Teil verfälscht', d => { k0(d).teile[2][63] += 3; }, /^Regel 4: \S+ nach \S+: die sechs Teile ergeben nicht den Wert$/]])],
+  ['Teil zu lang', d => { k0(d).teile[0].push(0); }, /^Regel 4: \S+ nach \S+: Rollout-Werte fehlen/], ['sieben Teile', d => { k0(d).teile.push(k0(d).teile[0].map(() => 0)); }, /^Regel 4: \S+ nach \S+: Rollout-Werte fehlen/],
+  ['anderer Wert als in Prüfung 2', d => { k0(d).heute[63]++; k0(d).teile[5][63]++; }, /^Regel 4: \S+ nach \S+: der Wert eines Rollouts weicht von Prüfung 2 ab$/], ['Rollouts zweier Kandidaten vertauscht', d => { const [a, b] = d.neu.kandidaten; for (const f of ['heute', 'teile']) [a[f], b[f]] = [b[f], a[f]]; }, /^Regel 4: \S+ nach \S+: der Wert eines Rollouts weicht von Prüfung 2 ab$/], ['ein Teil verfälscht', d => { k0(d).teile[2][63] += 3; }, /^Regel 4: \S+ nach \S+: die sechs Teile ergeben nicht den Wert$/],
+  ['Teile knapp daneben', d => { k0(d).teile[2][63] += 2 * GRENZE.teile; }, /^Regel 4: \S+ nach \S+: die sechs Teile ergeben nicht den Wert$/]]); erlaubt(W, 'Teile innerhalb der Grenze', d => { k0(d).teile[2][63] += GRENZE.teile / 2; }); }],
 regel5: ['Regel 5: Die zweite Kettenzählung muss bei Zeitpunkt 200 überall dasselbe ergeben', W => {
   const d0 = satz(200), echt = W.Z.angrenzendeKettenZweitens, feld = d0.neu.kandidaten[7].feld; mit(W.Z, 'angrenzendeKettenZweitens', (b, f, c) => echt(b, f, c) + (f === feld && text([...b]) === text([...d0.st.brett]) ? 1 : 0), () => verletzt(W, [['eine Abweichung', () => {}, new RegExp(`^Regel 5: ${d0.s.id} nach ${M.zuGtp(feld)}: die zweite Zählung ergibt eine andere Zahl angrenzender Ketten$`)]]));
 }],
 regel6: ['Regel 6: Die veröffentlichten Werte zu „heute“ und „weggelassen“ kommen samt Fallzahl und Intervall wieder', W => {
   const {reihen} = gueltig(W, 'zufall').c3, e = fall('zufall').lauf1.ergebnis, stellen = [['gesamt', 'heute', x => x.gesamt.heute.C3], ['gesamt', 'weggelassen', x => x.frage3.C3[2].differenz], ...ZEITEN.flatMap((t, i) => [[`Zeitpunkt ${t}`, 'heute', x => x.aufschluesselung.paare[i].C3], [`Zeitpunkt ${t}`, 'weggelassen', x => x.aufschluesselung.teile[i].C3[2]]])];
-  for (const [zeile, was, finde] of stellen) for (const [feld, veraendere] of [['Fallzahl', m => { m.n--; }], ['Schätzwert', m => { m.wert += 2e-12; }], ['Untergrenze', m => { m.ci[0] += 2e-12; }], ['Obergrenze', m => { m.ci[1] -= 2e-12; }], ['Intervall', m => { m.ci = null; }]]) { const x = structuredClone(e), gruende = []; veraendere(finde(x)); W.V.pruefeBekannte(reihen, x, gruende); pruefeListe(gruende, [`Regel 6: ${zeile}: der veröffentlichte Wert zu „${was}“ kommt nicht wieder`], `${zeile}, ${was}, ${feld}`); }
+  const g = GRENZE.bekannt, nachher = veraendere => { const x = structuredClone(e), gruende = []; veraendere(x); W.V.pruefeBekannte(reihen, x, gruende); return gruende; };
+  for (const [zeile, was, finde] of stellen) {
+    for (const [feld, veraendere] of [['Fallzahl', m => { m.n--; }], ['Schätzwert', m => { m.wert += 2 * g; }], ['Untergrenze', m => { m.ci[0] += 2 * g; }], ['Obergrenze', m => { m.ci[1] -= 2 * g; }], ['Intervall', m => { m.ci = null; }]]) pruefeListe(nachher(x => veraendere(finde(x))), [`Regel 6: ${zeile}: der veröffentlichte Wert zu „${was}“ kommt nicht wieder`], `${zeile}, ${was}, ${feld}`);
+    pruefeListe(nachher(x => { const m = finde(x); m.wert += g / 2; m.ci[0] -= g / 2; m.ci[1] += g / 2; }), [], `${zeile}, ${was}, innerhalb der Grenze`);
+  }
   verletzt(W, [['ganzer Weg', d => { d.lauf1.ergebnis = structuredClone(e); d.lauf1.ergebnis.aufschluesselung.teile[3].C3[2].ci[1] += 1e-6; }, /^Regel 6: Zeitpunkt 200: der veröffentlichte Wert zu „weggelassen“ kommt nicht wieder$/]]);
 }],
-regel7: ['Regel 7: „ersetzt“ lässt das Mittel vor dem tanh stehen', W => mit(W.R.BEWERTER, 'ersetzt', (x, l, c) => x - l + c + 2e-9, () => verletzt(W, [['Niveau verschoben', () => {}, /^Regel 7: \S+: „ersetzt“ verschiebt das Mittel vor dem tanh$/]]))]
+regel7: ['Regel 7: „ersetzt“ lässt das Mittel vor dem tanh stehen', W => {
+  const verschoben = (um, f) => mit(W.R.BEWERTER, 'ersetzt', (x, l, c) => x - l + c + um, f);
+  verschoben(2 * GRENZE.niveau, () => verletzt(W, [['Niveau verschoben', () => {}, /^Regel 7: \S+: „ersetzt“ verschiebt das Mittel vor dem tanh$/]])); verschoben(GRENZE.niveau / 2, () => erlaubt(W, 'Niveau innerhalb der Grenze', () => {}));
+}]
 };
 
 const WEG = {
@@ -235,18 +264,25 @@ dateien: ['Dateien: gültig mit Ketten je Kandidat, ungültig ohne eine Zahl, di
   for (const [name, o, q, grund] of [['ungültig', {soll: {...d.o.soll, 80: [1, 25]}}, {}, /^Regel 2: 25 statt 1 /], ['Abbruch', {}, {lauf1: {...d.lauf1, ergebnis: {}}}, /^Abbruch: /]]) { const x = ruf(o, q), e = JSON.parse(x.lies('ergebnis.json')); pruefeListe(x.kurz, [1, ['KEIN URTEIL, Gründe in bericht.md'], ['bericht.md', 'ergebnis.json']], name); pruefe(e.gueltig === false && grund.test(e.gruende[0]) && !['umfang', 'zugarten', 'c3', 'genauigkeit'].some(k => k in e) && x.lies('bericht.md').includes('**KEIN URTEIL**'), `${name}: ${e.gruende[0]}`); }
 }],
 quellen: ['Quellen: Partien, Prüfung 2 und Lauf 1 kommen jede an ihre Stelle, und ohne Angabe wird nichts gelesen', W => {
-  /* Alle drei Quellen sind hier durch künstliche ersetzt, das Archiv wird nicht gelesen */
-  const d = fall('zufall'), w = fs.mkdtempSync(path.join(tmp, 'wurzel-')), aus = path.join(w, 'aus'), {DATEIEN: D} = W.V, inhalt = {rohdaten: zlib.gzipSync(d.lauf1.zeilen.map(z => text(z) + '\n').join('')), ergebnis: Buffer.from(text(d.lauf1.ergebnis))}, ersatz = [[M, 'WURZEL', w], [M, 'liesQuellen', () => 'Partien'], [M, 'baue', q => q === 'Partien' ? d.m : null], [P, 'liesPruefung2', () => d.pruefung2]];
-  for (const [k, b] of Object.entries(inhalt)) { const f = path.join(w, D[k][0]); fs.mkdirSync(path.dirname(f), {recursive: true}); fs.writeFileSync(f, b); ersatz.push([D[k], 1, M.sha256(b)]); }
-  const {soll, sollPlan} = d.o, [code] = stumm(ersatz.reduce((f, [o, k, wert]) => () => mit(o, k, wert, f), () => W.V.schreibe({commit: A.COMMIT, aus, ziehungen: ZIEHUNGEN, soll, sollPlan}, W.V.ausArchiv))), e = JSON.parse(fs.readFileSync(path.join(aus, 'ergebnis.json'), 'utf8')); pruefeListe([code, e.gruende], [0, []], 'ganzer Weg'); gleicht(e.zugarten, zweite('zufall').zugarten, 'zugarten');
-  let gelesen = 0; const [ohne] = mit(M, 'liesQuellen', () => { gelesen++; throw new Error('Archiv gelesen'); }, () => stumm(() => W.V.schreibe({commit: A.COMMIT, aus}))); pruefeListe([ohne, gelesen], [1, 0], 'ohne Angabe');
+  const d = fall('zufall'), aus = path.join(fs.mkdtempSync(path.join(tmp, 'quellen-')), 'aus'), inhalt = {rohdaten: zlib.gzipSync(d.lauf1.zeilen.map(z => text(z) + '\n').join('')), ergebnis: Buffer.from(text(d.lauf1.ergebnis))}, {soll, sollPlan} = d.o;
+  const [code] = stumm(() => mitErsatz(W, inhalt, () => W.V.schreibe({commit: A.COMMIT, aus, ziehungen: ZIEHUNGEN, soll, sollPlan}, W.V.ausArchiv))), e = JSON.parse(fs.readFileSync(path.join(aus, 'ergebnis.json'), 'utf8')); pruefeListe([code, e.gruende], [0, []], 'ganzer Weg'); gleicht(e.zugarten, zweite('zufall').zugarten, 'zugarten');
+  let gelesen = 0; const [ohne] = mit(M, 'liesQuellen', () => { gelesen++; throw new Error('Archiv gelesen'); }, () => umgebung(...WORKFLOW, () => stumm(() => W.V.schreibe({commit: A.COMMIT, aus})))); pruefeListe([ohne, gelesen], [1, 0], 'ohne Angabe');
 }],
-aufruf: ['Aufruf: nur mit ganzem Commit und Ziel, nur im eigenen Workflow', W => {
+aufruf: ['Aufruf: nur mit ganzem Commit und Ziel', W => {
   /* Statt der Rechnung bekommt main hier immer einen Ersatz */
-  const ruf = (argv, actions, erlaubt) => mit(process.env, 'GITHUB_ACTIONS', actions, () => mit(process.env, 'VORZAEHLUNG_AM_ARCHIV', erlaubt, () => { let da = null; try { return [W.V.main(argv, (...x) => { da = x; return 7; }), da]; } catch (e) { return [e.aufruf ? 'Bedienfehler' : 'Absturz', e.message]; } })), voll = 'a1'.repeat(20), ganz = ['--commit', voll, '--aus', 'x'];
-  const [code, [o, quellen]] = ruf(ganz, 'true', 'ja'); pruefeListe([code, o, quellen === W.V.ausArchiv], [7, {commit: voll, aus: 'x'}, true], 'vollständig');
-  for (const [wo, ...umgebung] of [['lokal'], ['lokal mit Erlaubnis', undefined, 'ja'], ['in einem anderen Workflow', 'true'], ['ohne ausdrückliches Ja', 'true', 'nein']]) { const [art, meldung] = ruf(ganz, ...umgebung); pruefe(art === 'Bedienfehler' && /nur in ihrem Workflow/.test(meldung), `${wo}: ${art} ${text(meldung)}`); }
-  for (const [argv, muster] of [[['--commit', voll.slice(1), '--aus', 'x'], /40 Hex/], [['--aus', 'x'], /--commit fehlt/], [['--commit', voll], /--aus fehlt/], [[...ganz, '--soll', 'x'], /--soll unbekannt/], [['los'], /unbekannt oder ohne Wert/]]) { const [art, meldung] = ruf(argv, 'true', 'ja'); pruefe(art === 'Bedienfehler' && muster.test(meldung), `${argv.join(' ')}: ${art} ${text(meldung)}`); }
+  const ruf = argv => umgebung(...WORKFLOW, () => { let da = null; try { return [W.V.main(argv, (...x) => { da = x; return 7; }), da]; } catch (e) { return [e.aufruf ? 'Bedienfehler' : 'Absturz', e.message]; } }), voll = 'a1'.repeat(20), ganz = ['--commit', voll, '--aus', 'x'];
+  const [code, [o, quellen]] = ruf(ganz); pruefeListe([code, o, quellen === W.V.ausArchiv], [7, {commit: voll, aus: 'x'}, true], 'vollständig');
+  for (const [argv, muster] of [[['--commit', voll.slice(1), '--aus', 'x'], /40 Hex/], [['--aus', 'x'], /--commit fehlt/], [['--commit', voll], /--aus fehlt/], [[...ganz, '--soll', 'x'], /--soll unbekannt/], [['los'], /unbekannt oder ohne Wert/]]) { const [art, meldung] = ruf(argv); pruefe(art === 'Bedienfehler' && muster.test(meldung), `${argv.join(' ')}: ${art} ${text(meldung)}`); }
+}],
+sperre: ['Sperre: Außerhalb des eigenen Workflows kommt keine Funktion an das Archiv, auch nicht direkt aufgerufen', W => {
+  const neu = () => path.join(fs.mkdtempSync(path.join(tmp, 'sperre-')), 'aus'), gesperrt = /nur in ihrem Workflow in GitHub Actions/;
+  for (const [wo, ...u] of GESPERRT) {
+    const ruf = f => { zugriffe.length = 0; let e = null, code = null; umgebung(...u, () => stumm(() => { try { code = f(); } catch (x) { e = x; } })); return {e, code}; };
+    for (const [name, f] of [['ausArchiv', () => W.V.ausArchiv()], ['main', aus => W.V.main(['--commit', A.COMMIT, '--aus', aus])]]) { const aus = neu(), {e} = ruf(() => f(aus)); pruefeListe([zugriffe, !!e && e.aufruf === true && gesperrt.test(e.message), fs.existsSync(aus)], [[], true, false], `${name}, ${wo}`); }
+    const aus = neu(), {code} = ruf(() => W.V.schreibe({commit: A.COMMIT, aus}, W.V.ausArchiv)); pruefeListe([zugriffe, code, gesperrt.test(fs.readFileSync(path.join(aus, 'bericht.md'), 'utf8'))], [[], 1, true], `schreibe, ${wo}`);
+    /* Ohne Angaben darf jede Funktion scheitern, aber keine liest */
+    for (const [name, f] of Object.values(W).flatMap(m => Object.entries(m))) if (typeof f === 'function') { ruf(() => f()); pruefeListe(zugriffe, [], `${name} ohne Angaben, ${wo}`); }
+  }
 }]
 };
 const PRUEFUNGEN = {...EINS, ...REGELN, ...WEG};
@@ -301,8 +337,9 @@ const Z = 'zugarten.js', B = 'bewerter.js', V = 'vorzaehlung.js', FEHLER = [
   ['Niveau aus „heute“ für alle Bewerter', V, [['R.mittelwert(e.q[b])', 'R.mittelwert(e.q.heute)']], 'rechnung', /reihen\.0\.niveau\.ersetzt/],
   ['Streuung von „weggelassen“ statt „ersetzt“', V, [['streuung(quoten.ersetzt.map(', 'streuung(quoten.weggelassen.map(']], 'rechnung', /reihen\.0\.streuung/],
   ['Streuung mit Teiler n', V, [['/ (l.length - 1)', '/ l.length']], 'rechnung', /reihen\.0\.streuung/],
-  ['Regel zu D₂₀₀ umgedreht', V, [['d200 > UEBER_NULL', 'd200 < -UEBER_NULL']], 'folge', /^Grenze/],
-  ['D₂₀₀ genau null zählt als über null', V, [['d200 > UEBER_NULL', 'd200 >= 0']], 'folge', /^Grenze/],
+  ['Regel zu D₂₀₀ umgedreht', V, [['d200 > UEBER_NULL', 'd200 < -UEBER_NULL']], 'folge', /^Grenze, Werkzeug/],
+  ['D₂₀₀ genau null zählt als über null', V, [['d200 > UEBER_NULL', 'd200 >= 0']], 'folge', /^Grenze, Werkzeug/],
+  ['Grenze für D₂₀₀ bei 10⁻⁹ statt 10⁻¹²', V, [['UEBER_NULL = 1e-12', 'UEBER_NULL = 1e-9']], 'folge', /^Grenze, Werkzeug/],
   ['Regel zu D₂₀₀ am Gesamtwert', V, [['r.name === `Zeitpunkt ${SPAET}`).ersetzt.wert', "r.name === 'gesamt').ersetzt.wert"]], 'folge', /^Fall gemischt: erwartet bleibt, bekommen nicht/],
   ['Regel zu D₂₀₀ an der Untergrenze', V, [['.ersetzt.wert;', '.ersetzt.ci[0];']], 'folge', /^Fall gemischt: erwartet bleibt, bekommen nicht/],
   ['Regel zu D₂₀₀ mit „weggelassen“', V, [['.ersetzt.wert;', '.weggelassen.wert;']], 'folge', /^Fall zufall: erwartet nicht, bekommen bleibt/],
@@ -334,20 +371,31 @@ const Z = 'zugarten.js', B = 'bewerter.js', V = 'vorzaehlung.js', FEHLER = [
   ['Regel 3 ausgebaut: besetztes Feld', V, [['if (st.brett[k.feld]) alle.push', 'if (st.brett[k.feld] === 3) alle.push']], 'regel3', /^besetztes Feld: anderer Grund: Regel 6/],
   ['Regel 3 ausgebaut: fremdes Urteil', V, [['if (u.vorsprung === undefined) alle.push', 'if (u.fehlt) alle.push']], 'regel3', /^Urteil fehlt: anderer Grund: Regel 6/],
   ['Regel 4 ausgebaut: endlich', V, [["if (!endlich(x) || k.teile.length !== F.TEILE.length || !k.teile.every(endlich)) alle.push(`Regel 4: ${wo}: Rollout-Werte fehlen oder sind nicht endlich`);\n    else {", '{']], 'regel4', /^Wert fehlt: /],
+  ['Regel 4 mit mindestens statt genau 64', V, [['l.length === F.KURZ', 'l.length >= F.KURZ']], 'regel4', /^Teil zu lang: trotzdem gültig/],
+  ['Regel 4 mit mindestens statt genau sechs Teilen', V, [['k.teile.length !== F.TEILE.length', 'k.teile.length < F.TEILE.length']], 'regel4', /^sieben Teile: trotzdem gültig/],
   ['Regel 4 ausgebaut: Werte aus Prüfung 2', V, [['if (x.some((w, j) => w !== v * ende[j])) alle.push', 'if (x.some((w, j) => ende[j] === undefined)) alle.push']], 'regel4', /^anderer Wert als in Prüfung 2: trotzdem gültig/],
   ['Regel 4 ausgebaut: Summe der Teile', V, [['- w) <= NIVEAU))) alle.push', '- w) <= Infinity))) alle.push']], 'regel4', /^ein Teil verfälscht: trotzdem gültig/],
+  ['Regel 4 mit zu weiter Grenze', V, [['NIVEAU = 1e-9', 'NIVEAU = 1e-6']], 'regel4', /^Teile knapp daneben: trotzdem gültig/],
+  ['Regel 4 mit zu enger Grenze', V, [['NIVEAU = 1e-9', 'NIVEAU = 1e-10']], 'regel4', /^Teile innerhalb der Grenze: ungültig: Regel 4/],
   ['Regel 5 ausgebaut', V, [['Z.angrenzendeKettenZweitens(st.brett, k.feld, s.amZug) !== ketten', 'ketten > 4']], 'regel5', /^eine Abweichung: trotzdem gültig/],
   ['Regel 6 ausgebaut: „heute“', V, [["for (const b of ['heute', 'weggelassen']) if", "for (const b of ['weggelassen']) if"]], 'regel6', /^gesamt, heute, /],
   ['Regel 6 ausgebaut: „weggelassen“', V, [["for (const b of ['heute', 'weggelassen']) if", "for (const b of ['heute']) if"]], 'regel6', /^gesamt, weggelassen, /],
   ['Regel 6 ausgebaut: Fallzahl', V, [['!!b && a.n === b.n &&', '!!b &&']], 'regel6', /^gesamt, heute, Fallzahl/],
   ['Regel 6 ausgebaut: Intervalle', V, [['[[a.wert, b.wert], [a.ci[0], b.ci[0]], [a.ci[1], b.ci[1]]]', '[[a.wert, b.wert]]']], 'regel6', /^gesamt, heute, Untergrenze/],
   ['Regel 6 ausgebaut: Aufruf', V, [['pruefeBekannte(reihen, lauf1.ergebnis, alle);', '']], 'regel6', /^ganzer Weg: trotzdem gültig/],
+  ['Regel 6 mit zu weiter Grenze', V, [['BEKANNT = 1e-12', 'BEKANNT = 1e-9']], 'regel6', /^gesamt, heute, Schätzwert: .*bekommen \[\]$/],
+  ['Regel 6 mit zu enger Grenze', V, [['BEKANNT = 1e-12', 'BEKANNT = 0']], 'regel6', /^gesamt, heute, innerhalb der Grenze/],
+  ['Regel 7 mit zu weiter Grenze', V, [['NIVEAU = 1e-9', 'NIVEAU = 1e-6']], 'regel7', /^Niveau verschoben: trotzdem gültig/],
+  ['Regel 7 mit zu enger Grenze', V, [['NIVEAU = 1e-9', 'NIVEAU = 1e-10']], 'regel7', /^Niveau innerhalb der Grenze: ungültig: Regel 7/],
   ['Regel 7 ausgebaut', V, [['if (!(Math.abs(w.vorher.ersetzt - w.vorher.heute) <= NIVEAU)) alle.push', 'if (!w.vorher) alle.push']], 'regel7', /^Niveau verschoben: trotzdem gültig/],
   /* Aufruf */
   ['Prüfung 2 und Lauf 1 verwechselt', V, [['pruefung2: P.liesPruefung2(), lauf1: liesLauf1()', 'pruefung2: liesLauf1(), lauf1: P.liesPruefung2()']], 'quellen', /^ganzer Weg: erwartet \[0,\[\]\]/],
   ['ohne Angabe wird doch das Archiv gelesen', V, [['function schreibe(o, quellen)', 'function schreibe(o, quellen = ausArchiv)']], 'quellen', /^ohne Angabe: erwartet \[1,0\]/],
-  ['rechnet auch außerhalb von GitHub Actions', V, [["process.env.GITHUB_ACTIONS !== 'true' || ", '']], 'aufruf', /^lokal mit Erlaubnis: 7/],
-  ['rechnet auch in den Tests der CI', V, [[" || process.env.VORZAEHLUNG_AM_ARCHIV !== 'ja'", '']], 'aufruf', /^in einem anderen Workflow: 7/],
+  ['Sperre nur in main, nicht beim Lesen', V, [['function ausArchiv() {\n  verlangeWorkflow();', 'function ausArchiv() {']], 'sperre', /^ausArchiv, lokal: .*bekommen \[\["docs\/daten\//],
+  ['Sperre nur beim Lesen, main schreibt trotzdem', V, [['  verlangeWorkflow();\n  return los', '  return los']], 'sperre', /^main, lokal: .*bekommen \[\[\],false,true\]$/],
+  ['Lauf 1 ist an der Sperre vorbei zu lesen', V, [['FOLGE_C3, umfang,', 'FOLGE_C3, liesLauf1, umfang,']], 'sperre', /^liesLauf1 ohne Angaben, lokal: .*bekommen \["docs\/daten\/zugpaare\//],
+  ['rechnet auch außerhalb von GitHub Actions', V, [["process.env.GITHUB_ACTIONS !== 'true' || ", '']], 'sperre', /^ausArchiv, lokal mit Erlaubnis: .*bekommen \[\["docs\/daten\//],
+  ['rechnet auch in den Tests der CI', V, [[" || process.env.VORZAEHLUNG_AM_ARCHIV !== 'ja'", '']], 'sperre', /^ausArchiv, in einem anderen Workflow: .*bekommen \[\["docs\/daten\//],
   ['gekürzter Commit erlaubt', V, [['/^[0-9a-f]{40}$/', '/^[0-9a-f]+$/']], 'aufruf', /^--commit [0-9a-f]{39} --aus x: 7/]
 ];
 for (const d of ['bewertung-messlatte', 'zugpaare', 'endspiel']) fs.symlinkSync(path.join(AUSWERTUNG, d), path.join(tmp, d));
@@ -382,7 +430,8 @@ test('Vorabfestlegung: Grenzen, Folgen, Fallzahlen, Annahmen und Umfang der Gege
   const {V} = ECHT, doc = fs.readFileSync(path.join(WURZEL, V.DOC), 'utf8'), abschnitt = n => { const t = doc.split(`\n## ${n}. `)[1]; pruefe(t, `§${n} fehlt`); return t.split('\n## ')[0]; }, de = x => x.toFixed(1).replace('.', ','), [p7, p8, p13, p14] = [7, 8, 13, 14].map(abschnitt), da = (t, x) => pruefe(t.includes(x), `fehlt: ${x}`);
   /* Die drei Folgen im Wortlaut von §8, die Zahlen in Klammern sind genau die Grenzen des Werkzeugs */
   for (const [text8, folge, n, daneben] of [['mindestens 400 (53 der 158)', 'bleibt', 53, 52], ['100 bis unter 400', 'neu', 52, 53], ['unter 100 (höchstens 13 der 158)', 'beschreibend', 13, 14]]) { da(p8, `| ${text8} | ${V.FOLGE_UMFANG[folge]} |`); pruefeListe([V.umfang(n, 158).folge, V.umfang(daneben, 158).folge === folge], [folge, false], text8); }
-  da(p13, 'nicht über null, wird nicht gemessen, es sei denn, Hazeberry entscheidet anders'); da(p14, 'nicht über null, wird nicht gemessen, es sei denn, Hazeberry entscheidet anders'); da(p14, 'heißt mehr als 10⁻¹²'); pruefe(V.FOLGE_C3.nicht.endsWith('Es wird nicht gemessen, es sei denn, Hazeberry entscheidet anders.'), 'Folge im Bericht');
+  da(p13, 'nicht über null, wird nicht gemessen, es sei denn, Hazeberry entscheidet anders'); da(p14, 'nicht über null, wird nicht gemessen, es sei denn, Hazeberry entscheidet anders'); pruefe(V.FOLGE_C3.nicht.endsWith('Es wird nicht gemessen, es sei denn, Hazeberry entscheidet anders.'), 'Folge im Bericht');
+  const hoch = x => `10${[...String(Math.round(Math.log10(x)))].map(c => c === '-' ? '⁻' : '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('')}`; for (const x of [`„Über null“ heißt mehr als ${hoch(GRENZE.ueberNull)}`, `die Teile ihn nicht auf ${hoch(GRENZE.teile)} ergeben`, `samt Fallzahl und Intervall auf ${hoch(GRENZE.bekannt)}`, `um mehr als ${hoch(GRENZE.niveau)} von „heute“ abweicht`]) da(p14, x);
   for (const [name, x] of [['Frage 1', V.ANGENOMMEN.frage1], ['Frage 2, 97,5 %', V.ANGENOMMEN.frage2], ['Sicherheitskriterium', V.ANGENOMMEN.sicherheit]]) da(p7, `| ${name} | rund ${de(x)} |`);
   const soll = Object.values(V.SOLL), spalte = i => soll.map(x => x[i]); da(p14, `| Zeitpunkt | ${Object.keys(V.SOLL).join(' | ')} |`); da(p14, `| Entscheidungen | ${spalte(0).join(' | ')} |`); da(p14, `| davon mit Paar | ${spalte(1).join(' | ')} |`); da(p14, `| ${summe(spalte(1))} Entscheidungen mit Paar, zusammen und je Zeitpunkt |`); da(p14, `| ${V.SOLL[200][0]} Entscheidungen bei Zeitpunkt 200 |`); da(p14, `Die ${String(V.ZIEHUNGEN).replace(/(\d+)(\d{3})/, '$1 $2')} Ziehungen`);
   pruefeListe((p14.split('### Gültigkeit der Vorzählung')[1].match(/^\d+\. /gm) || []).map(Number), Object.keys(REGELN).map((_, i) => i + 1), 'sieben Regeln'); da(p14, `**${FEHLER.length} Fehler**`); da(fs.readFileSync(path.join(__dirname, 'README.md'), 'utf8'), `baut ${FEHLER.length} Fehler einzeln in eine Kopie des Werkzeugs ein`);

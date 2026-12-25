@@ -383,6 +383,7 @@ Hazeberrys Antworten vom 25.12.2026:
 |---|---|
 | Offen 1: „ersetzt“ als Hauptgröße | bleibt so |
 | Offen 2: Zeile C3 in der Vorzählung | ja |
+| Regel zu D₂₀₀ dazu, nächster Absatz | bestätigt im Review zu PR #601 |
 
 **Mit der Zeile C3 gilt auch die Regel dazu aus §13:** Liegt der Schätzwert von D₂₀₀ dort nicht über null, wird nicht gemessen, es sei denn, Hazeberry entscheidet anders.
 
@@ -430,7 +431,8 @@ Ungültig heißt wie in §9 „KEIN URTEIL“ mit Grund und ohne Ergebniszahlen,
 - **Lauf:** nur von Hand und nur auf `main`, ein Job ohne Engine, GNU Go und KataGo. Das Protokoll nennt kein Ergebnis. Bericht und Zahlen kommen auf einen eigenen Ergebnisbranch unter `docs/daten/eigene-freiheiten/`.
 - **`ketten.jsonl`** nennt dort zu jedem Kandidaten bei Zeitpunkt 200 die Zahl angrenzender Ketten. Damit lässt sich die Zählung am Brett nachsehen.
 - **Sperre:** Das Werkzeug liest das Archiv nur, wenn der eigene Workflow es ausdrücklich erlaubt. Bei der Paartabelle zur Aufgabe hatte ein Test das Archiv unbeabsichtigt durchgerechnet, lokal und in der CI
-  (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 3 §7).
+  (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 3 §7). Geprüft wird beim Lesen selbst, nicht nur beim Aufruf. Das verhindert Versehen, mehr nicht: Wer die Dateien selbst liest und an `auswerten`
+  übergibt, kommt daran vorbei.
 
 Teil 3, `ketten.jsonl` und die Sperre sind Zusätze von Claude.
 
@@ -439,8 +441,11 @@ Teil 3, `ketten.jsonl` und die Sperre sind Zusätze von Claude.
 - **Vier künstliche Fälle** mit je 100 Entscheidungen. Eine zweite, getrennt geschriebene Rechnung aus den Rohdaten ergibt jede Zahl des Ergebnisses noch einmal. In drei Fällen steht D außerdem schon vorher fest.
 - **Der erste Test mit bekanntem Ergebnis aus §9** ist dabei: Ist L überall gleich, ist D null, während „verschoben“ in dem Beispiel aus §2 die Reihenfolge dreht. Der zweite betrifft K und gehört zum Werkzeug der
   Messung.
-- **87 Fehler**, jeder einzeln in eine Kopie des Werkzeugs eingebaut. Verlangt ist, dass die zuständige Prüfung rot wird, und zwar mit der erwarteten Meldung. Eine Kopie ohne Fehler besteht alle Prüfungen.
+- **99 Fehler**, jeder einzeln in eine Kopie des Werkzeugs eingebaut. Verlangt ist, dass die zuständige Prüfung rot wird, und zwar mit der erwarteten Meldung. Eine Kopie ohne Fehler besteht alle Prüfungen.
   **Ergebnis: alle gefunden.** Aus der Liste in §9 sind alle dabei, die diese Rechnung betreffen, dazu jede ausgebaute Gültigkeitsregel.
 - **Beim Bau fiel ein schwaches Beispiel auf:** Zwei Züge hatten dort zufällig denselben Mittelwert von L. Der Fehler „c je Kandidat statt je Entscheidung“ blieb an dieser Stelle unbemerkt, gefunden hat ihn erst die
   nächste Prüfung. Das Beispiel ist geändert.
+- **Jede zulässige Abweichung** (10⁻⁹ und 10⁻¹²) wird knapp darüber und knapp darunter geprüft, die Grenze für „über null“ auch in der zweiten Rechnung.
+- **Zwei Lücken fand das Review zu PR #601.** Die Sperre saß nur im Aufruf: Ein Test hätte `ausArchiv` direkt aufrufen können, und beim Nachprüfen zeigte sich dasselbe bei `liesLauf1`. Und die zweite Rechnung zog die
+  Grenze für „über null“ bei 10⁻⁹ statt 10⁻¹². Das Werkzeug rechnete richtig, aber in keinem der vier Fälle lag D₂₀₀ dazwischen, deshalb fiel der Unterschied nicht auf. Beides ist behoben und wird jetzt geprüft.
 - **Was die Tests nicht zeigen:** ob die Zahlen aus Regel 2 und 6 am Archiv wiederkommen. Das zeigt erst der Lauf, vor jeder Ausgabe.
