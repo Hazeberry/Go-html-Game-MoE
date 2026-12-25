@@ -1,0 +1,78 @@
+# Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+name: Eigene Freiheiten, Vorzählung
+
+# Manueller Lauf aus docs/eigene-freiheiten-vorabfestlegung.md §8 und Nachtrag 1: Wie oft kommen Verbindungspaare bei Zeitpunkt 200 vor, und was wird aus der Zeile C3
+# mit „ersetzt“? Archivrechnung von wenigen Minuten, ohne Partien, ohne neue Rollouts und ohne KataGo. Am Spiel ändert sich nichts.
+#
+# Start nur nach Hazeberrys Go und nur von main. Die Rechnung hat keinen Zufall außer den festen Ziehungen: Ein technisch gescheiterter Job darf identisch wiederholt werden.
+# Das Protokoll nennt kein Ergebnis. Der Bericht steht auf dem Ergebnisbranch und in der Zusammenfassung des Laufs.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: eigene-freiheiten-vorzaehlung
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  rechnen:
+    name: Rechnung, Bericht und Ergebnisbranch
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # Geschrieben wird nur auf einen neuen Branch.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      # Ohne diese Variable verweigert das Werkzeug das Archiv. Kein anderer Workflow setzt sie.
+      - name: Rechnung
+        id: rechnung
+        env:
+          VORZAEHLUNG_AM_ARCHIV: ja
+        run: |
+          status=0
+          node auswertung/eigene-freiheiten/vorzaehlung.js --commit "$GITHUB_SHA" --aus ergebnisse || status=$?
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+
+      # Auch ein ungültiger Lauf legt seinen Bericht ab, dann mit den Gründen und ohne Zahlen.
+      - name: Ergebnisbranch
+        env:
+          LAUF: ${{ github.run_number }}
+          LAUF_ID: ${{ github.run_id }}
+          VERSUCH: ${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          # Eine Wiederholung behält die Laufnummer; ab dem zweiten Versuch trägt der Name den Versuch, sonst kollidiert der Push.
+          name="vorzaehlung-lauf${LAUF}"
+          if [ "$VERSUCH" -gt 1 ]; then name="${name}-versuch${VERSUCH}"; fi
+          zweig="ergebnisse/eigene-freiheiten-${name}"
+          ziel="docs/daten/eigene-freiheiten/${name}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$zweig"
+          mkdir -p "$ziel"
+          cp -r ergebnisse/. "$ziel/"
+          git add "$ziel"
+          git commit -q -m "Eigene Freiheiten: Vorzählung, Lauf ${LAUF}, Versuch ${VERSUCH}" \
+                     -m "Workflow-Lauf ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${LAUF_ID}/attempts/${VERSUCH}"
+          git push origin "$zweig"
+          echo "Ergebnisse auf Branch \`$zweig\` unter \`$ziel\`" >> "$GITHUB_STEP_SUMMARY"
+          cat ergebnisse/bericht.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Gültigkeit
+        env:
+          STATUS: ${{ steps.rechnung.outputs.status }}
+        run: |
+          if [ "$STATUS" != 0 ]; then echo "::error::KEIN URTEIL (Exit $STATUS, Gründe in bericht.md)"; exit 1; fi
