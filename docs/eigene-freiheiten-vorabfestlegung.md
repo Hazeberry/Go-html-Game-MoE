@@ -62,12 +62,12 @@ Alle drei Seed-Angaben kommen im Repo bisher nicht vor.
   sind zwei Kandidaten, zwischen denen KataGo mindestens 2 Punkte Unterschied sieht.
 - **Engine:** `index.html` mit SHA-256 `a54ab5ce37b3520211a1b5e48f8ee314ad608cdc6c6b6fbece93c0b00e538c38`, unverändert seit der Messlatte.
 - **Ausfälle:** Endet eine Partie vor dem Zeitpunkt oder sucht die Engine dort nicht, fällt die Entscheidung weg und wird genannt. Dasselbe gilt für eine Stellung, die schon in B oder C1 vorkam, auch gedreht
-  oder gespiegelt. Ersetzt wird nichts.
+  oder gespiegelt. Lehnt KataGo einen Kandidaten ab, fallen nur dessen Paare weg. Ersetzt wird nichts.
 
 ## 4. Die drei Fragen
 
 **Grundgröße** ist D, die Trefferquote **ohne** eigene Freiheiten minus die Trefferquote **heute**, in C3. Je Entscheidung zählt der Anteil richtig geordneter Paare, Gleichstand halb, danach das Mittel über
-die Entscheidungen. Der Teil wird an jeder der 64 Endstellungen vor dem tanh abgezogen, wie in der Zugpaar-Diagnose. Beide Bewerter sehen dieselben Rollouts.
+alle Entscheidungen mit mindestens einem Paar. Der Teil wird an jeder der 64 Endstellungen vor dem tanh abgezogen, wie in der Zugpaar-Diagnose. Beide Bewerter sehen dieselben Rollouts.
 
 ### Frage 1: Verbessert das Weglassen die Zugordnung bei Zug 200?
 
@@ -87,6 +87,8 @@ Größe: **D₂₀₀ minus das Mittel aus D₈₀, D₁₂₀ und D₁₆₀**,
 | angeschlossen | 1 |
 | lose | 0 |
 
+Passen ist nie ein Wurzelkind. Jeder Kandidat hat also genau eine dieser drei Arten.
+
 **Verbindungspaare (V)** sind Paare, in denen genau ein Zug verbindend ist. Alle anderen bilden den **Rest (R)**. D_V und D_R werden wie D gerechnet, je über die Entscheidungen mit mindestens einem solchen Paar
 bei Zug 200.
 
@@ -95,7 +97,8 @@ Größen: **D_V** und **D_V − D_R**. Beide müssen über null liegen. Sonst k�
 **Kein Beleg ist, dass gute Verbindungszüge ohne den Teil besser abschneiden.** Das folgt fast zwangsläufig aus §2, weil das Weglassen Verbindungen meist anhebt, die guten wie die schlechten. Erst die Bilanz über
 beide sagt etwas. Der Bericht zeigt deshalb beide Hälften: V⁺ (der verbindende Zug ist nach KataGo der bessere) und V⁻ (der schlechtere).
 
-**Gegenprobe zur zweiten Erklärung aus §2.** Der Bericht zerlegt D₂₀₀ in vier Beiträge, die zusammen D₂₀₀ ergeben:
+**Gegenprobe zur zweiten Erklärung aus §2.** Der Bericht zerlegt D₂₀₀ in vier Beiträge, einen je Zeile. Ein Beitrag ist je Entscheidung die Summe der Unterschiede über ihre Paare dieser Art, geteilt durch
+**alle** Paare der Entscheidung, danach das Mittel über alle Entscheidungen bei Zug 200. Die vier ergeben zusammen genau D₂₀₀.
 
 | Paar | zeigt |
 |---|---|
@@ -104,10 +107,11 @@ beide sagt etwas. Der Bericht zeigt deshalb beide Hälften: V⁺ (der verbindend
 | angeschlossen gegen lose | nur die Wirkung loser Steine |
 | beide von derselben Art | keines von beiden |
 
-Zwei Zusätze sind Pflicht, wenn Frage 3 zutrifft:
+Zwei Zusätze sind Pflicht, wenn Frage 3 zutrifft. Beide richten sich nach dem 97,5-%-Intervall des Beitrags. Mit weniger als 100 Entscheidungen, die ein solches Paar haben, oder ohne Intervall gilt er als
+nicht geprüft.
 
-- Liegt D in „verbindend gegen angeschlossen“ nicht gesichert über null, heißt es: **„Verbinden ist nicht von losen Steinen getrennt.“**
-- Liegt D in „angeschlossen gegen lose“ gesichert über null, heißt es: **„Auch lose Steine tragen bei.“**
+- **„Verbinden ist nicht von losen Steinen getrennt“** steht da, wenn der Beitrag „verbindend gegen angeschlossen“ nicht ganz über null liegt oder nicht geprüft ist.
+- **„Auch lose Steine tragen bei“** steht da, wenn der Beitrag „angeschlossen gegen lose“ ganz über null liegt. Ist er nicht geprüft, sagt der Bericht das.
 
 ### Sicherheitskriterium: die Gesamtwirkung
 
@@ -119,7 +123,7 @@ Größe: **D_ges**, das Mittel aus D₈₀, D₁₂₀, D₁₆₀ und D₂₀�
 | **erfüllt** | Nicht verletzt, und die Untergrenze von D_ges liegt über −2. |
 | **offen** | Alles andere. |
 
-Das Kriterium ändert an den drei Fragen nichts. Es begrenzt, was daraus folgen darf (§5). Bei vier Prüfungen kann es auch zufällig als verletzt gelten. Das ist gewollt, es soll eher zu früh warnen.
+Das Kriterium ändert an den drei Fragen nichts. Es begrenzt, was daraus folgen darf (§5). Bei vier Prüfungen gilt es manchmal auch zufällig als verletzt (§7). Das ist gewollt, es soll eher zu früh warnen.
 
 ### Nur beschreibend
 
@@ -143,9 +147,13 @@ Bei Frage 3 gilt die Tabelle für D_V − D_R. „Trifft zu“ verlangt zusätzl
 **Mindestzahlen:** 1 000 Entscheidungen mit Paar bei Zug 200, je 300 bei den früheren Zeitpunkten, in Frage 3 je 100 mit einem Paar aus V und aus R. Darunter ist die betroffene Aussage „offen“, beim
 Sicherheitskriterium ebenso.
 
-**Intervalle:** 10 000 Bootstrap-Ziehungen über ganze Gruppen, je Herkunft getrennt gezogen, für alle Größen dieselben. Eine Gruppe ist eine Partie im Selbstspiel und ein Farbpaar gegen fremde Gegner. Haben zwei
-Gruppen nach 80 Halbzügen oder in einer benutzten Entscheidung dieselbe Stellung, auch gedreht oder gespiegelt, werden sie zusammengelegt. Ungültige Ziehungen zählen gegen jede Aussage. Ab 250 davon (bei
-97,5 % ab 125) gibt es kein Intervall, und die Aussage ist „offen“.
+**Intervalle:**
+
+- **Ziehungen:** 10 000 Bootstrap-Ziehungen über ganze Gruppen, je Herkunft getrennt, für alle Größen dieselben.
+- **Gruppen:** eine Partie im Selbstspiel, ein Farbpaar gegen fremde Gegner. Haben zwei Gruppen nach 80 Halbzügen oder in einer benutzten Entscheidung dieselbe Stellung, auch gedreht oder gespiegelt, werden sie
+  zusammengelegt. Stammen sie aus verschiedenen Herkünften, zählt die gemeinsame Gruppe zu der, die in §3 zuerst steht.
+- **Gleiche Stellungen sind zu erwarten:** Im früheren Selbstspiel wurden aus 3 500 Partien nach 80 Halbzügen 2 503 Gruppen.
+- **Ungültige Ziehungen** zählen gegen jede Aussage. Ab 250 davon (bei 97,5 % ab 125) gibt es kein Intervall, und die Aussage ist „offen“.
 
 ### Was aus dem Ergebnis folgt
 
@@ -153,8 +161,10 @@ Gruppen nach 80 Halbzügen oder in einer benutzten Entscheidung dieselbe Stellun
 |---|---|
 | 1 trifft nicht zu | Die Beobachtung bei Zug 200 hat sich nicht bestätigt. Der Ansatz wird nicht weiterverfolgt. |
 | 1 offen | Weder bestätigt noch widerlegt. Kein Nachlegen mit weiteren Partien. |
+| 1 trifft zu, aber kleiner als 2 | Die Wirkung ist belegt, aber klein. Ob sich eine Korrektur lohnt, entscheidet Hazeberry, auch wenn 3 zutrifft. |
 | 1 trifft zu, 3 nicht oder offen | Es gibt eine Wirkung bei Zug 200, aber die Erklärung über Verbindungen ist nicht belegt. Eine Korrektur wird damit nicht begründet. |
-| 1 und 3 treffen zu | Die Hypothese ist gestützt. Als Nächstes käme eine Vorabfestlegung zu einer **symmetrischen** Korrektur der Freiheitszählung (§6). |
+| 1 und 3 treffen zu, Verbinden nicht von losen Steinen getrennt | Gestützt ist nur, dass die Zählung in Paaren mit Verbindungszügen schadet. Ob Verbinden zu wenig oder ein loser Stein zu viel bekommt, bleibt offen und wäre vor einer Korrektur zu klären. |
+| 1 und 3 treffen zu, ohne diesen Zusatz | Die Hypothese ist gestützt. Als Nächstes käme eine Vorabfestlegung zu einer **symmetrischen** Korrektur der Freiheitszählung (§6). |
 | 2 trifft nicht zu oder ist offen | Es heißt nicht mehr „im späteren Spiel“, nur „bei Zug 200“. |
 | Sicherheitskriterium verletzt oder offen | Eine spätere Korrektur muss die früheren Phasen eigens prüfen, bevor sie gespielt wird. |
 
@@ -172,20 +182,22 @@ Gruppen nach 80 Halbzügen oder in einer benutzten Entscheidung dieselbe Stellun
 
 - **Für diese Messung stört das nicht.** Verglichen werden immer zwei Züge derselben Seite.
 - **Im Spiel wäre es ein Problem.** Dieselbe Stellung wäre je nach Farbe der KI verschieden viel wert.
-- **Beide Freiheitsteile zu streichen** wäre zwar symmetrisch, liegt aber nicht nahe: Schon ohne die gegnerischen fiel die Trefferquote in C3 um 2,4 Prozentpunkte [−3,8; −1,0]. Ohne beide ist nichts gerechnet.
+- **Beide Freiheitsteile zu streichen** wäre zwar symmetrisch, liegt aber nicht nahe: Schon ohne die gegnerischen änderte sich die Trefferquote in C3 um −2,4 Prozentpunkte [−3,8; −1,0]. Ohne beide ist nichts
+  gerechnet.
 - **Ein möglicher Weg** ist, jeden freien Punkt je Farbe nur einmal zu zählen. Verbinden kostet dann nicht mehr wegen der Doppelzählung, und die Bewertung bleibt symmetrisch. Das ändert aber auch den
   gegnerischen Teil, der heute nützt. Ob es insgesamt hilft, ist offen.
 
 ## 7. Umfang, Genauigkeit und Aufwand
 
-Geschätzt aus den veröffentlichten Intervallen der Zugpaar-Diagnose, ohne Rohdaten. Angenommen ist, dass bei Zug 200 wieder 92 % der Entscheidungen ein Paar haben.
+Geschätzt aus den veröffentlichten Intervallen der Zugpaar-Diagnose, ohne Rohdaten. Angenommen ist, dass bei Zug 200 wieder 92 % der Entscheidungen ein Paar haben. Abhängigkeiten innerhalb der neuen Gruppen
+sind nicht eingerechnet, die Intervalle können also etwas breiter werden.
 
 | Größe | halbes Intervall | bisher | Aussicht |
 |---|---:|---:|---|
 | Frage 1 | rund 1,1 | 3,1 | Ein wahrer Effekt von 2 Punkten wird in 93 % der Fälle erkannt. |
 | Frage 2, 97,5 % | rund 2,0 | 3,7 bei 95 % | Ein wahrer Unterschied von 3 Punkten wird in 88 % erkannt, einer von 2 nur in jedem zweiten Fall. |
 | Frage 3, 97,5 % | rund 3 bis 9 | – | hängt daran, wie häufig Verbindungspaare sind (unten) |
-| Sicherheitskriterium | rund 1,0 | 1,7 | Ist die wahre Gesamtwirkung null, reicht die Untergrenze in 97 %, bei −0,5 in 82 %. |
+| Sicherheitskriterium | rund 1,0 | 1,7 | Ohne jede wahre Wirkung gilt es in 91 % der Fälle als erfüllt und in 8 % zufällig als verletzt. Liegt sie überall bei −0,5, sind es 74 und 25 %. |
 
 - **Wie häufig Verbindungspaare sind, ist nicht bekannt.** Sie sind nicht gezählt, weil das eine Archivrechnung wäre. Kommen sie nur in jeder zehnten Entscheidung vor, bräuchte Frage 3 einen Unterschied von
   rund 9 bis 12 Punkten, bei jeder zweiten reichen rund 4 bis 6. Die Streuung dafür ist angenommen (30 bis 40 Punkte je Entscheidung).
@@ -203,11 +215,16 @@ Der Lauf ist gültig oder ungültig. Ungültig heißt „KEIN URTEIL“ mit Grun
 5. an 100 gelosten Entscheidungen eine zweite, getrennt geschriebene Zählung der angrenzenden Ketten eine andere Zugart ergibt,
 6. die unveränderte Engine in einem eigenen Prozess an 100 gelosten Stellungen nicht dieselbe Wurzelliste liefert oder wiederholte Rollouts andere Werte ergeben,
 7. KataGo mehr als 5 % der Urteile ablehnt, eine Antwort nicht zu ihrer Anfrage passt oder 20 wiederholte Urteile im Mittel um mehr als 1 Punkt abweichen,
-8. die Beiträge aus Frage 3 zusammen nicht D₂₀₀ ergeben oder ein Wert nicht endlich ist.
+8. die vier Beiträge aus Frage 3 zusammen nicht auf 10⁻¹² D₂₀₀ ergeben oder ein Wert nicht endlich ist.
 
-**Die Tests müssen rot werden**, wenn man dem Werkzeug diese Fehler einbaut: eigene und gegnerische Freiheiten vertauscht; Teil nach statt vor dem tanh abgezogen; Vorzeichen von D umgekehrt; Zeitpunkte
-vertauscht oder nach Fallzahl gewichtet; Ketten nach dem Zug gezählt; Diagonale als Verbindung gezählt; Steine statt Ketten gezählt; Paare aus zwei Verbindungszügen in V; V⁺ und V⁻ vertauscht; Frage 2 oder 3
-beurteilt, obwohl Frage 1 nicht zutrifft; 95 statt 97,5 %; ein Pflichtzusatz fehlt; ein verletztes Sicherheitskriterium übergangen; Bootstrap über Entscheidungen statt über Gruppen; Ergebniszahlen trotz ungültigem Lauf.
+**Die Tests müssen rot werden**, wenn man dem Werkzeug diese Fehler einbaut:
+
+- **Rechnung:** eigene und gegnerische Freiheiten vertauscht; Teil nach statt vor dem tanh abgezogen; Vorzeichen von D umgekehrt; Zeitpunkte vertauscht oder nach Fallzahl gewichtet; Bootstrap über
+  Entscheidungen statt über Gruppen.
+- **Zugarten:** Ketten nach dem Zug gezählt; Diagonale als Verbindung gezählt; Steine statt Ketten gezählt; Paare aus zwei Verbindungszügen in V; V⁺ und V⁻ vertauscht; ein Beitrag durch die Paare seiner Art
+  statt durch alle geteilt.
+- **Lesarten:** Frage 2 oder 3 beurteilt, obwohl Frage 1 nicht zutrifft; 95 statt 97,5 %; ein Pflichtzusatz fehlt; ein nicht geprüfter Beitrag als geprüft behandelt; ein verletztes Sicherheitskriterium
+  übergangen; Ergebniszahlen trotz ungültigem Lauf.
 
 ## 9. Was ein Ergebnis nicht aussagt
 
