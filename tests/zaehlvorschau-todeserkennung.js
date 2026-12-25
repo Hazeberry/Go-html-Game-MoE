@@ -276,4 +276,4 @@ test('Die festgelegten Eingabe-Prüfsummen stimmen mit den Dateien im Repository
   for (const e of r) pruefe(e.ok, `${e.name}: ${e.ist} ≠ ${e.soll}`);
 });
 
-laufeTests('Zählvorschau und Todeserkennung (Einstufung toter Steine und ihre Auswirkung)');
+laufeTests('Zählvorschau und Todeserkennung (Einstufung toter Steine und ihre Auswirkung)').then(ok => process.exit(ok ? 0 : 1));
