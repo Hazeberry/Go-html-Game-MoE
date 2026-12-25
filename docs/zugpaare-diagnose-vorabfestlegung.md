@@ -4,7 +4,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 -->
 # Warum ordnet der heutige Bewerter Zugpaare kaum besser als geraten? (Vorabfestlegung, explorativ)
 
-**Stand: 24.12.2026. Status: Entwurf, nach vier Reviews von Hazeberry überarbeitet (§10). Nichts umgesetzt, nichts gerechnet.**
+**Stand: 25.12.2026. Status: nach vier Reviews von Hazeberry überarbeitet (§10), Werkzeug und Tests umgesetzt (§11) und nach dem Code-Review nachgebessert (§12), nichts gerechnet.**
 
 Auftrag von Hazeberry am 24.12.2026: „Explorativ reicht, schreib die Vorabfestlegung zu den Zugpaaren“. Sein Ablauf steht in §8.
 
@@ -494,3 +494,224 @@ weiteren methodischen Änderungsbedarf. Der dritte ist eine Klarstellung dazu.
 2. **Fehlendes Intervall bei einem Teil mit Veto.** Es zählt als Veto, 5a ist dann „offen“ mit dem Zusatz „nicht prüfbar“.
 3. **Das Veto ist kein statistischer Nachweis** verschiedener Wirkungen. Das steht jetzt ausdrücklich in §4 und §7. Dazu kommt der direkte Vergleich der beiden Teile je Aufteilung,
    nur beschreibend.
+
+## 11. Nachtrag 1: Umsetzung (25.12.2026)
+
+Hazeberrys Go vom 25.12.2026 gilt für Werkzeug, Workflow und Tests, ausschließlich mit künstlichen Testdaten. **Gerechnet ist nichts, für die Rechnung gibt es weiter kein Go.** §1 bis §10
+sind unverändert, geändert ist nur die Statuszeile oben.
+
+**Dateien:** `auswertung/zugpaare/` (`plan.js` Material und Zahlen, `engine.js` die sechs Teile, `statistik.js` Bootstrap, `fragen.js` Fragen und Lesarten, `bericht.js` Gültigkeit und Text,
+`lauf.js` Ablauf), `.github/workflows/zugpaare.yml`, `tests/zugpaare.js`, `tests/zugpaare-gegenproben.js` und die künstlichen Daten in `tests/zugpaare-attrappe.js`. Am Werkzeug der
+Messlatte und am Spiel ist nichts geändert.
+
+**Ablauf im Workflow:** nur von Hand und nur auf `main`. Zuerst prüft ein eigener Job alle Prüfsummen und Zahlen aus §3 und §4. Schlägt er fehl, rechnet kein Teil. Dann zwölf Teile, je mit
+der Gegenprobe der unveränderten Engine in eigenem Prozess, zuletzt Bericht und Ergebnisbranch. Bei „KEIN URTEIL“ ist der Lauf rot.
+
+### Setzungen, die §4 bis §6 offen lassen
+
+1. **Paare in 5b** sind wie im Grundmaß nur solche mit mindestens 2 Punkten Unterschied nach KataGo.
+2. **1a** braucht 100 Entscheidungen in **beiden** Klassen, „ab 10“ und „2 bis unter 5“.
+3. **Gleich große Klassen** in Frage 4: Gleiche Werte kommen immer in dieselbe Klasse. Bei vielen gleichen Werten sind die Klassen deshalb nicht genau gleich groß.
+4. **J in den Aufschlüsselungen** benutzt dieselben 80 Klassen. Verlangt sind für die vorkommenden Zeitpunkte und Herkünfte wieder je 8 von 10 und zusammen 90 %.
+5. **Beschreibende Unterschiede in 5a** (je Aufteilung und an den gemeinsamen Zeitpunkten) stehen nur da, wenn beide Seiten mindestens 20 entscheidbare Fälle haben.
+6. **„Verschiedene Richtungen“ in 5a** heißt: Anteil über 50 % und Mittel unter 0 oder umgekehrt.
+7. **Vollständigkeit:** Fehlt ein Datensatz oder eine Kopfdatei, ist einer doppelt oder gehört er nicht zum Plan, gilt der Lauf ebenfalls als ungültig.
+8. **Farbtausch** (§6 Nr. 6): geprüft wird an den 100 Entscheidungen jeder geloste Kandidat, je das Brett nach dem Zug und die ersten 64 Endstellungen.
+9. **Wiederholte Urteile** (§6 Nr. 9): Lehnt KataGo eines der 20 ab, ist der Lauf ungültig.
+
+### Was die Tests nicht zeigen
+
+- **Die Zahlen am echten Material sind nicht geprüft**, etwa 636, 1 825 und 1 509. Die Tests prüfen, dass jede dieser Zahlen verlangt wird und mit §3 und §4 übereinstimmt. Ob sie im Archiv
+  zusammenkommen, zeigt erst der Lauf, im ersten Job und vor jeder Rechnung.
+- **Das echte KataGo läuft in keinem Test**, nur eine Attrappe mit demselben Ein- und Ausgabeformat.
+- **Die Protokolle** nennen kein Ergebnis und auch nicht, wie viele Urteile KataGo rechnet. Aus der Dauer eines Teils lässt sich das grob schätzen, und daran hängt, wie oft die Suche abweicht.
+
+### Gegenproben
+
+87 Fehler, jeder einzeln in eine Kopie des Werkzeugs eingebaut. `tests/zugpaare-gegenproben.js` verlangt, dass genau der genannte Test rot wird, und zwar mit der erwarteten Meldung. Ein
+Absturz oder ein anderer Grund zählt nicht. Ohne eingebauten Fehler sind alle diese Tests an der Kopie grün. **Ergebnis: alle 87 gefunden.** Die ersten 48 Zeilen sind die Liste aus §6.
+
+**Beim ersten Durchlauf blieben vier hängen.** Drei davon waren echte Lücken in den Tests, das Werkzeug war jeweils richtig:
+
+- Der Test zum Veto übernahm die acht Teile aus dem Werkzeug. Ein falsch gebildeter Teil wäre nicht aufgefallen. Jetzt stehen sie im Test eigenständig.
+- Der Test „5 Entscheidungen, nicht 5 Paare“ verdoppelte dasselbe Objekt und hätte beide Zählweisen durchgelassen.
+- Bei den Teilen der Rollout-Enden war die Sicht nur an der Übertragung geprüft, und die war an diesen Stellungen null. Jetzt zählt der Test Steine und Gefangene selbst.
+- Der vierte war nur ein falsch gesetzter Erwartungstext in der Gegenprobe (Regel 7, Zug).
+
+Beim Bau fiel außerdem ein Fehler im Bericht auf: Die Kurve in Frage 2 zeigte statt der Stufen 1 bis 512 überall die Fallzahl. Er ist behoben und als Gegenprobe aufgenommen.
+
+| Eingebauter Fehler | Datei | Test, der rot wird |
+|---|---|---|
+| Sicht der ziehenden Seite vertauscht: neue Urteile in 5a | `bericht.js` | Künstlicher Lauf ist gültig: Sicht der ziehenden Seite, Grundmaß, 5a und 5b gleich einer zweiten Rechnung aus den Rohdaten |
+| Sicht der ziehenden Seite vertauscht: KataGo in B | `bericht.js` | Künstlicher Lauf ist gültig: Sicht der ziehenden Seite, Grundmaß, 5a und 5b gleich einer zweiten Rechnung aus den Rohdaten |
+| Sicht der ziehenden Seite vertauscht: Bewerter nach dem Zug | `bericht.js` | Künstlicher Lauf ist gültig: Sicht der ziehenden Seite, Grundmaß, 5a und 5b gleich einer zweiten Rechnung aus den Rohdaten |
+| Sicht der ziehenden Seite vertauscht: Ausgangsstellungen in 1b | `bericht.js` | Künstlicher Lauf ist gültig: Sicht der ziehenden Seite, Grundmaß, 5a und 5b gleich einer zweiten Rechnung aus den Rohdaten |
+| Sicht der ziehenden Seite vertauscht: Teile der Rollout-Enden | `lauf.js` | Eine Entscheidung mit echter Engine: Rollouts des richtigen Kandidaten, aus Sicht der ziehenden Seite, Kennung aller vier Bewerter |
+| Klassen nach dem Unterschied des Bewerters statt nach KataGo | `fragen.js` | Frage 1: Klassen nach KataGos Unterschied, eine leere Klasse bleibt unbesetzt |
+| Stellungspaare über Schichtgrenzen | `fragen.js` | Frage 1b: Stellungspaare nur in derselben Schicht und nur aus verschiedenen Gruppen |
+| Stellungspaare aus derselben Gruppe | `fragen.js` | Frage 1b: Stellungspaare nur in derselben Schicht und nur aus verschiedenen Gruppen |
+| Blöcke mit gemeinsamen Rollouts | `fragen.js` | Frage 2: getrennte Blöcke, alle Stufen aus denselben 512 Rollouts |
+| Schätzwert statt Untergrenze in Frage 2 | `fragen.js` | Mindestwirkung: jede Zeile der Tabelle aus §5, es zählt das Intervall und nicht der Schätzwert |
+| 2a und 2b vertauscht | `fragen.js` | Frage 2: 2a ist der Bereich von 16 auf 64, 2b der von 128 auf 512 |
+| 2a und 2b nur in den Aussagen vertauscht | `fragen.js` | Frage 2: 2a ist der Bereich von 16 auf 64, 2b der von 128 auf 512 |
+| Klassen in Frage 4 ohne Zeitpunkt | `fragen.js` | Frage 4: 80 Klassen aus Zeitpunkt, Herkunft und Verhältnis, Felder der Nachahmer ohne Blick auf KataGo, unabhängig nachgerechnet |
+| Klassen in Frage 4 ohne Herkunft | `fragen.js` | Frage 4: 80 Klassen aus Zeitpunkt, Herkunft und Verhältnis, Felder der Nachahmer ohne Blick auf KataGo, unabhängig nachgerechnet |
+| Nachahmer mit Blick auf KataGo: Folgequote | `fragen.js` | Frage 4: 80 Klassen aus Zeitpunkt, Herkunft und Verhältnis, Felder der Nachahmer ohne Blick auf KataGo, unabhängig nachgerechnet |
+| Nachahmer mit Blick auf KataGo: eigenes Wissen wird wegerklärt | `fragen.js` | Frage 4: eigenes Wissen trifft zu, gleichgerichtet; umgedrehtes Wissen trifft zu, umgekehrt |
+| unbesetzte Klasse als 0 gezählt: Frage 1 | `fragen.js` | Frage 1: Klassen nach KataGos Unterschied, eine leere Klasse bleibt unbesetzt |
+| unbesetzte Klasse als 50 % gezählt: Frage 1 | `fragen.js` | Frage 1: Klassen nach KataGos Unterschied, eine leere Klasse bleibt unbesetzt |
+| unbesetzte Klasse als 0 gezählt: Frage 4 | `fragen.js` | Frage 4: J je Ziehung gleich einer einfachen zweiten Rechnung, leere Klassen fallen für Bewerter und Nachahmer weg |
+| fehlende Seite einer Klasse als 50 % gezählt: Frage 4 | `fragen.js` | Frage 4: J je Ziehung gleich einer einfachen zweiten Rechnung, leere Klassen fallen für Bewerter und Nachahmer weg |
+| leere Klasse nur beim Bewerter weggelassen | `fragen.js` | Frage 4: J je Ziehung gleich einer einfachen zweiten Rechnung, leere Klassen fallen für Bewerter und Nachahmer weg |
+| in Frage 5 Besuche und Startgewicht vertauscht | `fragen.js` | Frage 5b: umgedreht heißt mehr Besuche bei kleinerem Startgewicht, Gleichstände zählen nicht, jede Entscheidung gleich viel |
+| in Frage 5 Gleichstände mitgezählt | `fragen.js` | Frage 5b: umgedreht heißt mehr Besuche bei kleinerem Startgewicht, Gleichstände zählen nicht, jede Entscheidung gleich viel |
+| „ähnlich“ in 5a als entscheidbar gezählt | `fragen.js` | Frage 5a: 99 entscheidbare Fälle bleiben offen, 100 ergeben ein Urteil; ähnliche zählen nicht dazu |
+| neue Urteile aus 5a in 5b | `bericht.js` | Künstlicher Lauf ist gültig: Sicht der ziehenden Seite, Grundmaß, 5a und 5b gleich einer zweiten Rechnung aus den Rohdaten |
+| neue Urteile aus 5a nur in 5b | `bericht.js` | Künstlicher Lauf ist gültig: Sicht der ziehenden Seite, Grundmaß, 5a und 5b gleich einer zweiten Rechnung aus den Rohdaten |
+| Archivstellungen mit dem Gegner am Zug | `plan.js` | Plan: im Archiv ist immer die KI am Zug, Verschobenes liegt genau einen Halbzug später |
+| Stellungen aus B in C1 doppelt gezählt | `plan.js` | Plan: keine Entscheidung doppelt, nichts aus B noch einmal in C1 |
+| ein Veto übergangen: „uneinheitlich“ | `fragen.js` | Frage 5a: jeder der acht Teile kann ein Veto einlegen, 19 Fälle reichen dafür nicht |
+| ein Veto übergangen: „nicht prüfbar“ | `fragen.js` | Frage 5a: ein Teil mit 20 Fällen ohne Intervall ist ein Veto, nicht prüfbar |
+| ein Veto übergangen: Farben am Zug | `fragen.js` | Frage 5a: jeder der acht Teile kann ein Veto einlegen, 19 Fälle reichen dafür nicht |
+| fehlendes Intervall als Zustimmung gewertet | `fragen.js` | Frage 5a: ein Teil mit 20 Fällen ohne Intervall ist ein Veto, nicht prüfbar |
+| Unterschied zweier Teile als Veto gewertet | `fragen.js` | Frage 5a: der Unterschied zweier Teile ist nur beschreibend, weder Veto noch eigene Aussage |
+| Unterschied zweier Teile als Aussage gewertet | `fragen.js` | Frage 5a: der Unterschied zweier Teile ist nur beschreibend, weder Veto noch eigene Aussage |
+| Gruppen ohne verwertbare Stellung mitgezogen | `plan.js` | Plan: Gruppen ohne verwertbare Stellung werden nicht gezogen |
+| ungültige Ziehungen weggelassen | `statistik.js` | Intervall: 249 ungültige Ziehungen ergeben eines, 250 keines; keine wird weggelassen oder ersetzt |
+| ungültige Ziehungen durch gültige ersetzt | `statistik.js` | Intervall: 249 ungültige Ziehungen ergeben eines, 250 keines; keine wird weggelassen oder ersetzt |
+| der größte Nachahmer nur einmal statt je Ziehung bestimmt | `fragen.js` | Frage 4: der größte Nachahmer wird in jeder Ziehung neu bestimmt |
+| B und C1 mit verschiedenen Ziehungen | `fragen.js` | Frage 5a: B und C1 benutzen dieselben Ziehungen |
+| ein Teil doppelt gezählt | `engine.js` | Zerlegung: sechs Teile von Hand gerechnet, Summe gleich evaluateBoard, Farbtausch tauscht die Freiheiten |
+| ein Teil gar nicht gezählt | `engine.js` | Zerlegung: sechs Teile von Hand gerechnet, Summe gleich evaluateBoard, Farbtausch tauscht die Freiheiten |
+| ein Teil doppelt abgezogen: Frage 3 in C3 | `fragen.js` | Frage 3: allein und ohne ihn, unabhängig nachgerechnet; in C3 vor dem tanh abgezogen |
+| Gleichstand als Treffer | `fragen.js` | Paare: ab 2 Punkten nach KataGo, Gleichstand zählt halb, jede Entscheidung gleich viel |
+| Rollouts eines anderen Kandidaten: im Lauf | `lauf.js` | Eine Entscheidung mit echter Engine: Rollouts des richtigen Kandidaten, aus Sicht der ziehenden Seite, Kennung aller vier Bewerter |
+| Rollouts eines anderen Kandidaten: im Bericht | `bericht.js` | Künstlicher Lauf ist gültig: Sicht der ziehenden Seite, Grundmaß, 5a und 5b gleich einer zweiten Rechnung aus den Rohdaten |
+| Bootstrap über Paare statt über Gruppen | `statistik.js` | Ziehungen: ganze Gruppen, Selbstspiel und Archiv getrennt, nicht einzelne Fälle |
+| Ergebniszahlen trotz ungültigem Lauf | `bericht.js` | Regel 9: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Rohdaten trotz ungültigem Lauf | `bericht.js` | Dateien: ein gültiger Lauf schreibt Rohdaten, ein ungültiger weder Zahlen noch Rohdaten |
+| Nachahmer weggelassen, nur gegen null geprüft (Betrag) | `fragen.js` | Frage 4: wer dem Startgewicht nur nach Betrag folgt, bleibt offen |
+| Nachahmer weggelassen, nur gegen null geprüft (Rang) | `fragen.js` | Frage 4: wer dem Startgewicht nur nach Rang folgt, bleibt offen |
+| umgekehrtes Wissen übersehen | `fragen.js` | Frage 4: eigenes Wissen trifft zu, gleichgerichtet; umgedrehtes Wissen trifft zu, umgekehrt |
+| 71 besetzte Klassen reichen | `fragen.js` | Frage 4: 72 besetzte Klassen und 8 je Zeitpunkt und Herkunft reichen, weniger nicht |
+| Klassen gelten ab 5 Paaren statt ab 5 Entscheidungen als besetzt | `fragen.js` | Frage 4: 72 besetzte Klassen und 8 je Zeitpunkt und Herkunft reichen, weniger nicht |
+| Teilwerte in 1b nach Fallzahl statt gleich gewichtet | `statistik.js` | Frage 1b: sechs Teilwerte zählen gleich, 20 Entscheidungen und 20 Stellungen je Teilwert, sonst kein Gesamtwert |
+| Stellungspaare nur mit dem Gewicht einer Seite gezogen | `statistik.js` | Quote, Paarmittel, Median und Verrechnung: jede Ziehung gleich einer einfachen zweiten Rechnung |
+| Mindestfallzahl 100 übergangen | `fragen.js` | Frage 5a: 99 entscheidbare Fälle bleiben offen, 100 ergeben ein Urteil; ähnliche zählen nicht dazu |
+| Veto schon ab 19 Fällen | `fragen.js` | Frage 5a: jeder der acht Teile kann ein Veto einlegen, 19 Fälle reichen dafür nicht |
+| Mittel in 5a nur über entscheidbare Fälle | `fragen.js` | Frage 5a: drei Auswertungen mit Anteil, Mittel und Median, gegenläufig wird gemeldet; gemeinsame Zeitpunkte gleich gewichtet |
+| umgedrehter Teil nur an der Differenz erkannt | `fragen.js` | Frage 3: ein absichtlich umgedrehter Teil wird gefunden, in B und in C3, und nur er |
+| Aussage 5a nur aus B | `fragen.js` | Frage 5a: 99 entscheidbare Fälle bleiben offen, 100 ergeben ein Urteil; ähnliche zählen nicht dazu |
+| Stufen der Rollout-Kurve durch Fallzahlen ersetzt (eigener Fehler, beim Bau gefunden) | `bericht.js` | Berichtstext: jede Aussage, jede Stufe, Intervalle mit Zahl der ungültigen Ziehungen, nichts Unlesbares |
+| Regel 1 ausgebaut: Kopfdateien | `bericht.js` | Regel 1: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Regel 1 ausgebaut: Dateien aus Prüfung 2 | `plan.js` | Regel 1: falsche Prüfsumme der Dateien aus Prüfung 2 bricht ab |
+| Regel 2 ausgebaut: Zahlen aus §3 und §4 | `plan.js` | Regel 2: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Regel 2 ausgebaut: 618 mit Paar | `bericht.js` | Regel 2: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Regel 3 ausgebaut | `bericht.js` | Regel 3: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Regel 4 ausgebaut: heutiger Bewerter und Kontrolle | `bericht.js` | Regel 4: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Regel 4 ausgebaut: alle vier Bewerter | `bericht.js` | Regel 4: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Regel 5 ausgebaut: Rollout-Enden | `bericht.js` | Regel 5: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Regel 5 ausgebaut: Bretter | `bericht.js` | Regel 5: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Regel 6 ausgebaut: im Bericht | `bericht.js` | Regel 6: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Regel 6 ausgebaut: im Lauf, Freiheiten ohne Rollentausch | `engine.js` | Zerlegung: sechs Teile von Hand gerechnet, Summe gleich evaluateBoard, Farbtausch tauscht die Freiheiten |
+| Regel 7 ausgebaut: Zug | `bericht.js` | Regel 7: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Regel 7 ausgebaut: Q | `bericht.js` | Regel 7: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Regel 7 ausgebaut: Folge der Simulationen | `bericht.js` | Regel 7: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Regel 7 ausgebaut: Startgewichte | `bericht.js` | Regel 7: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Regel 7 ausgebaut: fehlende Suche | `bericht.js` | Regel 7: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Regel 8 ausgebaut: Prüfsummen von KataGo und Netz | `bericht.js` | Regel 8: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Regel 8 ausgebaut: Antwort passt nicht zur Anfrage | `bericht.js` | Regel 8: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Regel 8 ausgebaut: genau die fehlenden Urteile | `bericht.js` | Regel 8: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Regel 8 ausgebaut: 5 % Absagen | `bericht.js` | Regel 8: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Regel 9 ausgebaut | `bericht.js` | Regel 9: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Regel 10 ausgebaut: Bewerter | `bericht.js` | Regel 10: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Regel 10 ausgebaut: Startgewicht | `bericht.js` | Regel 10: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Vollständigkeit ausgebaut: fremder Datensatz | `bericht.js` | Vollständigkeit: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Vollständigkeit ausgebaut: doppelter Datensatz | `bericht.js` | Vollständigkeit: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| einzelne Absagen nicht genannt | `bericht.js` | Erlaubt sind einzelne Absagen von KataGo und verschobene Stellungen ohne Suche, beide werden genannt |
+
+## 12. Nachtrag 2: Code-Review zu PR #596 (25.12.2026)
+
+Hazeberry hat zwei Lücken in der Absicherung nachgewiesen, beide mit absichtlich eingebauten Fehlern. Einen Fehler in der regulären Berechnung hat das Review nicht gefunden. Beide Lücken sind
+geschlossen, weiter nur mit künstlichen Daten. §1 bis §11 sind unverändert bis auf die Statuszeile oben.
+
+### Befund 1: Frage 5a konnte unbemerkt verfälscht werden
+
+Zu C1 sind die Startgewichte aus Prüfung 2 nicht gespeichert, und §6 Nr. 7 verglich sie deshalb nur in B. Mit lauter Nullen als Startgewichten in C1 zählte die Auswertung 22 statt 59 Abweichungen
+und blieb „gültig“. Nachgestellt und bestätigt. Auch ein negatives Startgewicht und ein doppeltes Wurzelkind gingen durch.
+
+**§6 Nr. 7 verlangt jetzt zusätzlich**, in B und in C1:
+
+1. Jedes Wurzelkind steht genau einmal in der Liste.
+2. Kein Startgewicht ist negativ.
+3. Die Startgewichte ergeben zusammen 1, auf 0,000000001 genau.
+4. Gespielt ist das Wurzelkind mit den meisten Besuchen, bei Gleichstand das erste in der Liste. So wählt die Engine.
+5. Die erste Simulation ging an das größte Startgewicht, bei Gleichstand an das erste in der Liste (Fassung nach dem zweiten Review, siehe unten).
+
+Die ersten vier hat Hazeberry vorgeschlagen. **Die fünfte ist ergänzt**, weil zwei vertauschte Startgewichte alle vier bestehen und trotzdem einen falschen Favoriten ergeben. Vor der ersten
+Simulation haben alle Wurzelkinder denselben Wert, also entscheidet allein das Startgewicht. An den unverschobenen Stellungen ist die Folge der Simulationen schon gegen Prüfung 2 geprüft, dort
+hängt der Favorit damit an gespeicherten Daten.
+
+**Eine zu strenge Regel machte einen richtigen Lauf ungültig.** Deshalb sind alle fünf in der Engine nachgelesen und an 1 689 echten Suchen auf künstlichen Stellungen geprüft, ohne Verletzung. An
+786 davon ist gezählt, wo der Favorit steht: 648-mal nicht am Anfang der Liste, dort zeigt sich Bedingung 5 wirklich. Die Summe wich in den übrigen 903 höchstens um 4,4 · 10⁻¹⁶ von 1 ab.
+
+### Befund 2: Die zusätzlichen 448 Rollouts waren kaum geprüft
+
+Der Test mit echter Engine verglich nur die ersten 64 der 512 Werte. Wurden sie achtmal wiederholt, blieb alles grün, und Frage 2b hätte einen ausbleibenden Nutzen gemeldet, den es nicht gibt. Jetzt
+rechnet der Test an zwei Kandidaten jeden der 512 Werte an seiner eigenen Endstellung nach und verlangt acht verschiedene Blöcke.
+
+### Beim Nacharbeiten selbst gefunden
+
+Befund 2 warf die Frage auf, was sonst noch ungeprüft vom Lauf in die Auswertung wandert. Dazu wurde jedes weitergereichte Feld einzeln verfälscht. **Acht weitere Verfälschungen blieben grün:** der
+Rang, Gruppe, Quelle und Zeitpunkt der Entscheidungen, dazu Gruppe, Quelle, Zeitpunkt und Farbe in 5a. An Zeitpunkt und Quelle hängen die Klassen in Frage 4 und die Vetos in 5a, an der Gruppe
+jedes Intervall. Das Werkzeug war überall richtig, es hätte nur niemand gemerkt, wenn nicht. Ein neuer Test baut alle Eingaben der Auswertung ein zweites Mal auf und vergleicht sie Feld für Feld.
+
+- Der Berichtstest zu „verschiedene Richtungen“ erkannte nur Namen ohne Leerzeichen und hätte „zusätzliches C1“ übersehen. Er prüft jetzt jede Auswertung einzeln.
+- Die künstlichen Wurzellisten passten nicht zu den künstlichen Simulationen. Sie erfüllen jetzt alle fünf Bedingungen.
+- Ein ungenutztes Feld mit dem Feldindex des Kandidaten ist aus der Eingabe entfernt.
+
+### Zweites Review
+
+Hazeberry hat beide Befunde als behoben bestätigt und eine Restlücke in der fünften Bedingung gefunden. Sie verlangte nur, dass die erste Simulation an **ein** größtes Startgewicht ging. Sind alle
+Startgewichte in C1 gleich, trifft das immer zu: Die Abweichungen sanken von 56 auf 22, und der Lauf blieb „gültig“. Nachgestellt und bestätigt. Der Test mit echten Suchen fand die Verfälschung schon.
+
+Jetzt rechnet Regel 7 die Auswahl der ersten Simulation genau wie die Engine nach (`mctsFPU + puctC · Startgewicht`, das erste größte gewinnt) und lässt keine Toleranz mehr zu. Ein Test vergleicht
+beide Festwerte mit der Engine. An 929 echten Suchen auf künstlichen Stellungen hielt die Regel ohne Verletzung, 772-mal stand der Favorit dabei nicht am Anfang der Liste. Dazu vier Gegenproben.
+
+### Was weiterhin offen bleibt
+
+- **Im Lauf selbst prüft nichts die 448 zusätzlichen Rollouts an ihren Endstellungen.** Die Rohdaten enthalten nur die Werte. Die Sicherung ist der Test, nicht der Lauf.
+- **An den verschobenen Stellungen gibt es nichts Gespeichertes.** Dort sind Zug und Q gegen die unveränderte Engine geprüft und die Wurzelliste nur in sich.
+
+### Gegenproben
+
+25 weitere Fehler, zusammen mit §11 sind es 112. **Ergebnis: alle 112 gefunden**, ohne eingebauten Fehler sind dieselben Tests grün. Bei zwei Zeilen aus §11 („Regel 7 ausgebaut: Zug“ und „Regel 10
+ausgebaut: Startgewicht“) greift jetzt zusätzlich die neue Bedingung, dort ist die erwartete Meldung angepasst.
+
+| Eingebauter Fehler | Datei | Test, der rot wird |
+|---|---|---|
+| Review: erste 64 Rollouts achtmal wiederholt | `lauf.js` | Eine Entscheidung mit echter Engine: Rollouts des richtigen Kandidaten, aus Sicht der ziehenden Seite, Kennung aller vier Bewerter |
+| Review: erste 64 Rollouts achtmal wiederholt, im Bericht | `bericht.js` | Eingaben der Auswertung: jedes Feld gleich einem zweiten Aufbau aus Material und Rohdaten |
+| Review: alle Startgewichte null | `lauf.js` | Echte Suchen: Die Wurzelliste stimmt in sich, jedes Feld kommt unverändert an |
+| Review: Prüfung der Wurzelliste ausgebaut | `bericht.js` | Regel 7: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Sicht der ziehenden Seite vertauscht: Rollouts ab dem 65. | `lauf.js` | Eine Entscheidung mit echter Engine: Rollouts des richtigen Kandidaten, aus Sicht der ziehenden Seite, Kennung aller vier Bewerter |
+| Startgewichte an das falsche Wurzelkind geschrieben | `lauf.js` | Echte Suchen: Die Wurzelliste stimmt in sich, jedes Feld kommt unverändert an |
+| Regel 7 ausgebaut: doppeltes Wurzelkind | `bericht.js` | Regel 7: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Regel 7 ausgebaut: negatives Startgewicht | `bericht.js` | Regel 7: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Regel 7 ausgebaut: Summe der Startgewichte | `bericht.js` | Regel 7: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Regel 7 ausgebaut: gespielter Zug nach Besuchen | `bericht.js` | Regel 7: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Regel 7 aufgeweicht: bei Gleichstand gilt jedes Kind | `bericht.js` | Regel 7: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Regel 7 zu streng: bei Gleichstand das letzte Kind verlangt | `bericht.js` | Erlaubt sind einzelne Absagen von KataGo und verschobene Stellungen ohne Suche, beide werden genannt |
+| Regel 7 ausgebaut: erste Simulation am Favoriten | `bericht.js` | Regel 7: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Regel 7 aufgeweicht: erste Simulation an irgendein größtes Startgewicht (zweites Review) | `bericht.js` | Regel 7: einzeln verletzt, KEIN URTEIL mit Grund und ohne Ergebniszahl |
+| Regel 7 zu streng: erste Simulation am letzten größten Startgewicht verlangt | `bericht.js` | Künstlicher Lauf ist gültig: Sicht der ziehenden Seite, Grundmaß, 5a und 5b gleich einer zweiten Rechnung aus den Rohdaten |
+| Regel 7 mit anderem Festwert als die Engine | `bericht.js` | Echte Suchen: Die Wurzelliste stimmt in sich, jedes Feld kommt unverändert an |
+| alle Startgewichte gleich (zweites Review) | `lauf.js` | Echte Suchen: Die Wurzelliste stimmt in sich, jedes Feld kommt unverändert an |
+| Rang im Los statt in der Wurzelliste | `bericht.js` | Eingaben der Auswertung: jedes Feld gleich einem zweiten Aufbau aus Material und Rohdaten |
+| falsche Gruppe an den Entscheidungen | `bericht.js` | Eingaben der Auswertung: jedes Feld gleich einem zweiten Aufbau aus Material und Rohdaten |
+| falsche Quelle an den Entscheidungen | `bericht.js` | Eingaben der Auswertung: jedes Feld gleich einem zweiten Aufbau aus Material und Rohdaten |
+| falscher Zeitpunkt an den Entscheidungen | `bericht.js` | Eingaben der Auswertung: jedes Feld gleich einem zweiten Aufbau aus Material und Rohdaten |
+| falsche Gruppe in 5a | `bericht.js` | Eingaben der Auswertung: jedes Feld gleich einem zweiten Aufbau aus Material und Rohdaten |
+| falsche Quelle in 5a | `bericht.js` | Eingaben der Auswertung: jedes Feld gleich einem zweiten Aufbau aus Material und Rohdaten |
+| falscher Zeitpunkt in 5a | `bericht.js` | Eingaben der Auswertung: jedes Feld gleich einem zweiten Aufbau aus Material und Rohdaten |
+| falsche Farbe in 5a | `bericht.js` | Eingaben der Auswertung: jedes Feld gleich einem zweiten Aufbau aus Material und Rohdaten |

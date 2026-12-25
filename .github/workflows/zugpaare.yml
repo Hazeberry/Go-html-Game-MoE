@@ -1,0 +1,167 @@
+# Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+name: Zugpaar-Diagnose
+
+# Manueller Lauf aus docs/zugpaare-diagnose-vorabfestlegung.md: Woran liegt es, dass der heutige Bewerter Zugpaare kaum besser ordnet als geraten?
+# Explorative Rechnung auf Archivdaten. Partien werden keine gespielt, am Spiel ändert sich nichts.
+#
+# Start nur nach Hazeberrys Go und nur von main. Einmal gerechnet, keine Zwischenauswertung, kein Nachlegen (§8).
+#   vorab      Prüfsummen und alle Zahlen aus §3 und §4, bevor irgendetwas rechnet
+#   rechnen    zwölf Teile: Suchen, Rollouts, KataGo, danach die Gegenprobe mit der unveränderten Engine in einem eigenen Prozess
+#   ergebnis   Gültigkeit (§6), Bericht, Ergebnisbranch
+#
+# Ein gescheiterter Job darf einmal identisch wiederholt werden („Re-run failed jobs“). Die Protokolle zeigen nur Dauer und technische Fehler, kein Ergebnis.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: zugpaare
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  KATAGO_URL: https://github.com/lightvector/KataGo/releases/download/v1.18.1/katago-v1.18.1-eigenavx2-linux-x64.zip
+  KATAGO_ZIP_SHA: 33e79780dbe3bf6ee859e16f64952cdfc90f7210c8f71ad978ffcba85ad20d79
+  KATAGO_SHA: 05c3450274bb8008e57e3011a7c80eb6e370ea395d29ab49c400bda9473766b1
+  LIZENZ_URL: https://katagotraining.org/network_license/
+  NETZ_DATEI: 'kata1-b18c384nbt-s9996604416-d4316597426.bin.gz'
+  NETZ_URL: 'https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-b18c384nbt-s9996604416-d4316597426.bin.gz'
+  NETZ_SHA: '9d7a6afed8ff5b74894727e156f04f0cd36060a24824892008fbb6e0cba51f1d'
+
+jobs:
+  vorab:
+    name: Prüfsummen und Zahlen aus §3 und §4
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Vorabprüfung
+        run: node auswertung/zugpaare/lauf.js vorbereiten --aus alt --commit "$GITHUB_SHA"
+
+  rechnen:
+    name: Teil ${{ matrix.teil }}
+    needs: vorab
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: KataGo, Netz und Lizenz
+        run: bash auswertung/zaehlung-katago/einrichten.sh
+
+      - name: Messstand und Werkzeug-Kopie
+        run: node auswertung/zugpaare/lauf.js vorbereiten --aus alt --commit "$GITHUB_SHA"
+
+      - name: Suchen, Rollouts und Urteile
+        env:
+          TEIL: ${{ matrix.teil }}
+        run: |
+          set -euo pipefail
+          node auswertung/zugpaare/lauf.js teil --teil "$TEIL" --alt alt --aus stand \
+            --katago "$RUNNER_TEMP/katago/squashfs-root/AppRun" --katago-bild "$RUNNER_TEMP/katago/katago" --modell "$RUNNER_TEMP/netz/$NETZ_DATEI"
+
+      # Die verschobenen Stellungen mit der unveränderten Engine, in einem eigenen Prozess (§6 Nr. 7)
+      - name: Gegenprobe
+        env:
+          TEIL: ${{ matrix.teil }}
+        run: node auswertung/zugpaare/lauf.js gegenprobe --teil "$TEIL" --alt alt --aus stand
+
+      # overwrite: Die Wiederholung eines gescheiterten Jobs ersetzt sein Artefakt; ohne das scheitert sie am schon vergebenen Namen.
+      - name: Rohdaten sichern
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: stand-${{ matrix.teil }}
+          path: stand/
+          if-no-files-found: warn
+          overwrite: true
+          retention-days: 90
+
+  ergebnis:
+    name: Bericht und Ergebnisbranch
+    needs: rechnen
+    # Auch wenn ein Teil scheitert: Der Bericht nennt, was fehlt, und urteilt dann nicht (KEIN URTEIL).
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    # Nur dieser Job schreibt ins Repo, und nur auf einen neuen Branch.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: stand-*
+          path: stand
+          merge-multiple: true
+
+      - name: Bericht
+        id: bericht
+        run: |
+          status=0
+          node auswertung/zugpaare/lauf.js vorbereiten --aus alt --commit "$GITHUB_SHA" || status=$?
+          node auswertung/zugpaare/lauf.js bericht --alt alt --roh stand --commit "$GITHUB_SHA" --aus ergebnisse || status=$?
+          mkdir -p ergebnisse
+          cat stand/zeit-*.txt > ergebnisse/zeiten.txt 2>/dev/null || true
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+
+      - name: Ergebnisbranch
+        env:
+          LAUF: ${{ github.run_number }}
+          LAUF_ID: ${{ github.run_id }}
+          VERSUCH: ${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          # Eine Wiederholung gescheiterter Jobs behält die Laufnummer; ab dem zweiten Versuch trägt der Name den Versuch, sonst kollidiert der Push.
+          name="lauf${LAUF}"
+          if [ "$VERSUCH" -gt 1 ]; then name="${name}-versuch${VERSUCH}"; fi
+          zweig="ergebnisse/zugpaare-${name}"
+          ziel="docs/daten/zugpaare/${name}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$zweig"
+          mkdir -p "$ziel"
+          cp -r ergebnisse/. "$ziel/"
+          git add "$ziel"
+          git commit -q -m "Zugpaar-Diagnose: Lauf ${LAUF}, Versuch ${VERSUCH}" \
+                     -m "Workflow-Lauf ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${LAUF_ID}/attempts/${VERSUCH}"
+          git push origin "$zweig"
+          echo "Ergebnisse auf Branch \`$zweig\` unter \`$ziel\`" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f ergebnisse/bericht.md ]; then cat ergebnisse/bericht.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Gültigkeit
+        env:
+          STATUS: ${{ steps.bericht.outputs.status }}
+        run: |
+          if [ "$STATUS" != 0 ]; then echo "::error::KEIN URTEIL (Bericht Exit $STATUS, Gründe in bericht.md)"; exit 1; fi
