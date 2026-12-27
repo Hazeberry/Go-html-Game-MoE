@@ -1,27 +1,36 @@
 # Übergabe: Querverweis zwischen Go-html-Game-MoE und codex
 
-Stand 12.11.2026, `main` dieses Repos bei `a229458` (Merge von #297; davor `0887732`, `12ec527`, `35e3581`). Ergänzt am 15. und 16.11.2026 (Diagonalprüfung, §2 und §4), am 03.12.2026 (Messungen im Umfeld von Befund 3, §2), am 06.12.2026 (K3-Abschluss) und am 11.12.2026 (Abgleich mit `main` bei `de98e8e`, Merge von #496, und mit codex bei `d465996`; §1, §2, §4) und am 14.12.2026 (Endspiel-Nachbewertung abgeschlossen, #498 und #499; Rückschläge im Rollout, #500; §2) und am 16.12.2026 (Zufall in den Startgewichten, Netz-Symmetrie, KataGo-Stufen A bis C, #502 bis #517; §2) und am 19.12.2026 (KataGo-Stufen D bis G, netzTopSchutz, Rückgängig und Aufgabeserien, Aufgabe nach Q, Ursache der Fehlaufgaben, Versuchsnummer im Ergebnisbranch, Bug Hunt vom 19.12.; #519 bis #550; §2 und §4) und am 23.12.2026 (Abgleich mit `main` bei `685389b4`, Merge von #569: Korrekturen aus dem Bug Hunt vom 19.12., `resignKomi` Standard 1, GTP-Adapter, CI und Lizenztest, #551 bis #569; §2 und §4) und am Abend des 23.12.2026 (Abgleich mit `main` bei `1953c7f8`, Merge von #576: Aufgabebremse und Rohfläche, #570 bis #576; Abschnitt „Übergabe“, §2 und §4) und in der Nacht zum 24.12.2026 (Abgleich mit `main` bei `7fa45f1f`, Merge von #578: zerschnittener Satz in `CLAUDE.md` berichtigt; Abschnitt „Übergabe“) und am 24.12.2026 (Abgleich mit `main` bei `1dbdeb2b`, Merge von #584: Paarrechnung B(0) gegen W(11) und Schalter `resignVorschau`, #581 bis #584; danach bei `74c4f387`, Merge von #580: `PEBBLE_KICK.md` bis Nr. 58; am Nachmittag bei `83423a3b`, Merge von #587: Messlatte für die Stellungsbewertung; am Abend bei `a75078f9`, Merge von #593: Messlatte umgesetzt und gerechnet, #589 bis #593; Abschnitt „Übergabe“, §2 und §4) und am 25.12.2026 (Abgleich mit `main` bei `9e2d5a0a`, Merge von #597: Zugpaar-Diagnose festgelegt, umgesetzt und gerechnet, #595 bis #597; Abschnitt „Übergabe“, §2 und §4). **Zweck:** zeigen, was wo steht, damit nichts doppelt geschrieben oder gepflegt wird. Diese Datei enthält **keine Regeln**
+Stand 12.11.2026, `main` dieses Repos bei `a229458` (Merge von #297; davor `0887732`, `12ec527`, `35e3581`). Ergänzt am 15. und 16.11.2026 (Diagonalprüfung, §2 und §4), am 03.12.2026 (Messungen im Umfeld von Befund 3, §2), am 06.12.2026 (K3-Abschluss) und am 11.12.2026 (Abgleich mit `main` bei `de98e8e`, Merge von #496, und mit codex bei `d465996`; §1, §2, §4) und am 14.12.2026 (Endspiel-Nachbewertung abgeschlossen, #498 und #499; Rückschläge im Rollout, #500; §2) und am 16.12.2026 (Zufall in den Startgewichten, Netz-Symmetrie, KataGo-Stufen A bis C, #502 bis #517; §2) und am 19.12.2026 (KataGo-Stufen D bis G, netzTopSchutz, Rückgängig und Aufgabeserien, Aufgabe nach Q, Ursache der Fehlaufgaben, Versuchsnummer im Ergebnisbranch, Bug Hunt vom 19.12.; #519 bis #550; §2 und §4) und am 23.12.2026 (Abgleich mit `main` bei `685389b4`, Merge von #569: Korrekturen aus dem Bug Hunt vom 19.12., `resignKomi` Standard 1, GTP-Adapter, CI und Lizenztest, #551 bis #569; §2 und §4) und am Abend des 23.12.2026 (Abgleich mit `main` bei `1953c7f8`, Merge von #576: Aufgabebremse und Rohfläche, #570 bis #576; Abschnitt „Übergabe“, §2 und §4) und in der Nacht zum 24.12.2026 (Abgleich mit `main` bei `7fa45f1f`, Merge von #578: zerschnittener Satz in `CLAUDE.md` berichtigt; Abschnitt „Übergabe“) und am 24.12.2026 (Abgleich mit `main` bei `1dbdeb2b`, Merge von #584: Paarrechnung B(0) gegen W(11) und Schalter `resignVorschau`, #581 bis #584; danach bei `74c4f387`, Merge von #580: `PEBBLE_KICK.md` bis Nr. 58; am Nachmittag bei `83423a3b`, Merge von #587: Messlatte für die Stellungsbewertung; am Abend bei `a75078f9`, Merge von #593: Messlatte umgesetzt und gerechnet, #589 bis #593; Abschnitt „Übergabe“, §2 und §4) und am 25.12.2026 (Abgleich mit `main` bei `9e2d5a0a`, Merge von #597: Zugpaar-Diagnose festgelegt, umgesetzt und gerechnet, #595 bis #597; Abschnitt „Übergabe“, §2 und §4) und am 28.12.2026 (Abgleich mit `main` bei `ab767bc4`, Merge von #602: Vorabfestlegung und Vorzählung zu den eigenen Freiheiten, blinde Testsuiten, #599 bis #602, dazu der offene PR #603; Abschnitt „Übergabe“, §2 und §4). **Zweck:** zeigen, was wo steht, damit nichts doppelt geschrieben oder gepflegt wird. Diese Datei enthält **keine Regeln**
 (die stehen in `CLAUDE.md`) und **keine Ergebnisse** (die stehen in den jeweils genannten Docs). Sie erteilt kein Go.
 
-## Übergabe: Stand am 25.12.2026, 17:36 MEZ
+## Übergabe: Stand am 28.12.2026, 00:45 MEZ
 
-Auf GitHub geprüft. Das ist eine Momentaufnahme. Der Merge dieser Übergabe (#598) ist schon eingerechnet, mit dem nächsten danach veraltet sie; wie man sie
-nachprüft, steht am Ende des Abschnitts.
+Auf GitHub geprüft. Das ist eine Momentaufnahme, mit dem nächsten Merge nach dieser Übergabe veraltet sie. Wie man sie nachprüft, steht am Ende des Abschnitts.
 
 | Punkt | Stand |
 |---|---|
-| `main` | `9e2d5a0a` (Merge von #597), danach nur noch der Merge von #598, der allein diese Datei ändert. `9e2d5a0a` ist inhaltsgleich mit dem PR-Stand `3d95b549`, an dem die CI vollständig grün war (Lauf 51808259399) |
-| Offene PRs | außer #598 keine |
+| `main` | `ab767bc4` (Merge von #602), danach nur noch der Merge dieser Übergabe, die allein diese Datei ändert. `ab767bc4` ist inhaltsgleich mit dem PR-Stand `5b96a01f`, an dem die CI grün war (Lauf 51854928372) |
+| Offene PRs | **#603** (Entwurf): Werkzeug der Messung zu den eigenen Freiheiten, Branch `claude/eigene-freiheiten-messung`, Kopf `5f179d24`, CI grün (Lauf 52187206304). Dazu der PR dieser Übergabe |
 | Offene Issues | keine |
-| Messläufe | keiner läuft, keiner ist freigegeben. Zuletzt lief am 25.12.2026 die Rechnung der Zugpaar-Diagnose (Lauf 51800349886, gültig) |
-| Spiel und Harness | seit #584 gibt es den Schalter `resignVorschau`, **Standard 0**: Im normalen Spiel ändert sich nichts. `index.html` und `ab-harness.js` sind damit nicht mehr byteidentisch mit dem Messstand `67744ad1`; `shared-go-logic`, `policy-net` und `gtp-ki.js` sind es noch |
+| Messläufe | keiner läuft, keiner ist freigegeben. Zuletzt lief am 25.12.2026 die Vorzählung zu den eigenen Freiheiten (Lauf 51844398875, gültig) |
+| Spiel und Harness | seit #584 unverändert: Schalter `resignVorschau`, **Standard 0**. `index.html` und `ab-harness.js` sind deshalb nicht byteidentisch mit dem Messstand `67744ad1` |
 | `Hazeberry/codex` | weiterhin nicht geprüft, letzter Abgleich am 11.12.2026 (§1) |
 
+**Wo die Arbeit steht: #603, Schritt 4 aus `docs/eigene-freiheiten-vorabfestlegung.md` §12**
+- **Es fehlt:** Hazeberrys Review am Kopf `5f179d24`. Gemergt wird erst auf „Merge #603“. Der Messlauf (Schritt 5) braucht danach ein eigenes Go. Keine Partie daraus ist gespielt.
+- **Zwei Reviews sind eingearbeitet.** Das zweite galt `84fa8989`. Neu sind `dc359b65` (der Auftrag: Absturzstelle und Zahl der Simulationseinträge) und `5f179d24` (Claudes
+  Zusatz: jedes Datenfeld einzeln verfälscht, dazu die fehlenden Kontrollen). Der Zusatz lässt sich einzeln verwerfen.
+- **Zum Lesen:** die PR-Beschreibung und §16 im Doc auf dem Branch. §16 ist noch nicht auf `main`. Es ist die einzige Ausnahme von den Gültigkeitsregeln in §9: höchstens zwei Partien mit
+  nachweislich wiederholtem GNU-Go-Absturz.
+- **Offene Entscheidung:** Soll es für Partien mit gelungenem Neustart eine Obergrenze geben? Bisher gibt es keine, und die Ursache des ersten Absturzes spielt keine Rolle. Claudes Vorschlag:
+  keine setzen, denn die Partie wird regulär zu Ende gespielt, und der Bericht nennt jeden Absturz.
+- **Was die Tests nicht zeigen:** ob KataGo, GNU Go und Fuego im Workflow so antworten wie die Attrappen. Das zeigt erst der Lauf, und der ist nur einmal vorgesehen.
+- **CI-Zeit:** Der Node-Job brauchte zuletzt 16:46 min bei einem Limit von 20. Die übrigen Suiten liefen dabei im Median 1,6-mal so lange wie im Lauf davor (10:35 min), der Runner war also langsamer.
+  Das Limit anzuheben wäre ein eigener kleiner PR, bisher ohne Go.
+- **Nach dem Merge dieser Übergabe** muss `main` in den Branch von #603 gemergt werden, danach läuft dort die CI neu.
+
 **Nächste Entscheidungen, alle bei Hazeberry und alle ohne Go:**
-1. **Welche Hypothese zur Stellungsbewertung folgt aus der Zugpaar-Diagnose?** Das ist Schritt 4 aus `docs/zugpaare-diagnose-vorabfestlegung.md` §8, die gemeinsame
-   Auswertung. Die Rechnung liegt vor (§13 dort), die Hauptfrage 5a ist offen. Hazeberry nennt die eigenen Freiheiten um Zug 200 als interessantesten Ansatz, eine
-   nachträgliche Beobachtung. Claudes Vorschlag, nicht entschieden: an neuen Partien prüfen, ob der Bewerter ohne diesen Teil über alle Zeitpunkte besser ordnet, mit
-   Zeitpunkt 200 als zweiter, vorab festgelegter Frage. Das bräuchte eine eigene Vorabfestlegung und ein eigenes Go.
+1. **Messung zu den eigenen Freiheiten:** erst #603, dann das Go für den Messlauf (1 200 neue Partien, geschätzt 48 Runner-Stunden).
 2. **`resignVorschau` auf Standard 1?** Bräuchte eine eigene Vorabfestlegung. Von den vier Punkten aus `docs/resign-vorschau-vorabfestlegung.md` §9 ist die Abnahme
    mit #584 erfüllt (Nachtrag 1, CI-Lauf 51484213813). Es fehlen `nachMs` vom Handy aus einem Fehlerbericht mit zurückgehaltener Aufgabe, Hazeberrys Eindruck aus
    Partien mit Schalter 1 und die Grundeinstellung 0 im Harness.
@@ -29,11 +38,14 @@ nachprüft, steht am Ende des Abschnitts.
    (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 4). Was sich lohnt, ist eine Wertung. Eine Kombination beider Wege ist nicht gerechnet. Eine
    Änderung bräuchte ebenfalls eine eigene Vorabfestlegung.
 4. **Rohfläche je Farbe bei gleichem Aufwand prüfen?** Offen geblieben ist, ob R(25) bei Weiß besser bewertet oder nur länger wartet (ebenda, Nachtrag 2, „Je Farbe“).
+5. **Acht offene Befunde vom 25.12.2026:** Tabelle in §4.
 
 **Erledigt:** `PEBBLE_KICK.md` pflegt Hazeberry selbst (entschieden am 23.12.2026). Seit #580 reicht die Datei bis Nr. 58, die Lücke ab Nr. 32 ist geschlossen. Sie
 trennt jetzt die Befunde bis zur Übergabe #577 („Alte Session“) von denen danach („Neue Session“).
 
 **Was man vor der Weiterarbeit wissen muss:**
+- **Die Auffälligkeit bei Zug 200 ist nicht bestätigt.** Die Vorzählung ergab dort +4,4 [+1,3; +7,3] Prozentpunkte, aber an denselben Daten, an denen sie aufgefallen ist. An den früheren
+  Zeitpunkten ist nichts nachgewiesen, die Schätzwerte liegen dort eher unter null (`docs/eigene-freiheiten-vorabfestlegung.md` §15).
 - **Der Hauptlauf zur Rohfläche ist gültig und wird nicht wiederholt** (§8 des Docs). An seinen 3 500 Partien werden auch keine weiteren Grenzen gerechnet (§3).
   Dieser Satz steht bei den Aufgaberegeln jener Messung. Die Messlatte benutzt dieselben Partien für eine andere Frage und legt an 1 000 davon Dosis, Teiler und
   Nullpunkte fest. Eine Aufgabegrenze ist nicht dabei (Messlatte §4, §5 und §8). Hazeberry hat am 24.12.2026 klargestellt, dass das zulässig ist und
@@ -58,9 +70,12 @@ trennt jetzt die Befunde bis zur Übergabe #577 („Alte Session“) von denen d
 - Messlatte: `claude/bewertung-messlatte-vorab`, `claude/messlatte-nachtrag-1`, `claude/messlatte-werkzeug`, `claude/messlatte-auswahl`, `claude/messlatte-pruefung1`,
   `claude/messlatte-pruefung2`, `ergebnisse/bewertung-messlatte-auswahl-lauf1`, `ergebnisse/bewertung-messlatte-pruefung1-lauf2`,
   `ergebnisse/bewertung-messlatte-pruefung2-lauf3`
+- Eigene Freiheiten und Tests: `claude/eigene-freiheiten-vorab`, `claude/eigene-freiheiten-vorzaehlung`, `claude/vorzaehlung-ergebnis`,
+  `ergebnisse/eigene-freiheiten-vorzaehlung-lauf1`, `claude/testlauf-blinde-suiten`
 - Zugpaar-Diagnose: `claude/zugpaare-vorab`, `claude/zugpaare-werkzeug`, `claude/zugpaare-ergebnis`, `ergebnisse/zugpaare-lauf1`
 - Übergaben und `PEBBLE_KICK.md`: `claude/handoff-20261224`, `claude/handoff-20261224-morgen`, `claude/handoff-20261224-messlatte`,
-  `claude/handoff-20261224-abend`, `codex/pebble-kick-sessions`, nach dem Merge von #598 auch `claude/handoff-20261225`
+  `claude/handoff-20261224-abend`, `claude/handoff-20261225`, `codex/pebble-kick-sessions`, nach dem Merge dieser Übergabe auch `claude/handoff-20261228`
+- **Nicht löschen:** `claude/eigene-freiheiten-messung` (#603) und `claude/skalierung-stand` (soll bleiben)
 
 **Nachprüfen:**
 
@@ -165,10 +180,11 @@ Gruppe 1 (2, 4, 5, 6) lässt die Engine-Blöcke unverändert (`shared-go-logic 5
 | `resignVorschau`: Aufgabe nach der Q-Serie nur, wenn die KI nach der Zählvorschau mit Komi hinten liegt (B(0) als Schalter, #583, #584); **Standard 0** | dieses Repo | `docs/resign-vorschau-vorabfestlegung.md` (Nachtrag 1 Umsetzung), `tests/resign-vorschau.js`, `tests/browser-resign-vorschau.js` |
 | Messlatte für die Stellungsbewertung: Vergleich von Bewertern an festen Stellungen in drei Teilen (A Lage auf dem Brett, B Zugpaare, C Rollout-Endstellungen) (#587, #589 bis #593; alle drei Läufe am 24.12.2026 gültig: kein Kandidat erfüllte sämtliche Anforderungen für einen Einsatzort, keine Folge für das Spiel) | dieses Repo | `docs/bewertung-messlatte-vorabfestlegung.md` (Nachtrag 2 Werkzeug, 3 Auswahl, 4 und 5 Ergebnisse), `auswertung/bewertung-messlatte/`, `.github/workflows/bewertung-messlatte.yml`, Rohdaten `docs/daten/bewertung-messlatte/` |
 | Zugpaar-Diagnose: Warum ordnet der heutige Bewerter Zugpaare kaum besser als geraten? 21 Aussagen an den Prüfstellungen der Messlatte, explorativ (#595 bis #597; Lauf 1 am 25.12.2026 gültig: Hauptfrage 5a offen, keine Folge für das Spiel) | dieses Repo | `docs/zugpaare-diagnose-vorabfestlegung.md` (§5 Lesarten, §11 und §12 Werkzeug, §13 Ergebnis), `auswertung/zugpaare/`, `.github/workflows/zugpaare.yml`, `tests/zugpaare.js`, `tests/zugpaare-gegenproben.js`, Rohdaten `docs/daten/zugpaare/` |
+| Eigene Freiheiten: Benachteiligt ihre Zählung späte Verbindungszüge? (#600 bis #602; Vorzählung am 25.12.2026 gültig: Anlass und Umfang der Messung bleiben, keine Bestätigung, keine Folge für das Spiel; Werkzeug der Messung in #603, noch nicht gemergt) | dieses Repo | `docs/eigene-freiheiten-vorabfestlegung.md` (§14 Werkzeug der Vorzählung, §15 Ergebnis, §16 nur auf dem Branch von #603), `auswertung/eigene-freiheiten/`, Rohdaten `docs/daten/eigene-freiheiten/` |
 | Ergebnisbranch einer Wiederholung trägt die Versuchsnummer (`-versuchN`; #548 für `aufgabe-q-ursache.yml`, #549 für 45 weitere Workflows) | dieses Repo | die Workflows unter `.github/workflows/`, Schritt „Ergebnisbranch“ |
 | Bug Hunt 19.12.2026: Werkzeug der Ursachen-Untersuchung, Workflow-Korrekturen und `index.html`; **alle sieben Befunde behoben** (A-1 #552, A-2 #553, A-3 #556, A-4 #557, B-1 #555, B-2 #559, B-3 #561; Abschluss #560) | dieses Repo | `docs/bughunt-20261219.md` (§2 Stand je Befund), `docs/korrektur-b1-vorabfestlegung.md`, `docs/korrektur-b2-vorabfestlegung.md` |
 | GTP-Adapter `gtp-ki.js`: beendet sich erst nach vollständigem Schreiben und meldet Schreibfehler mit Exit 1 (#564); das Komi überlebt `clear_board` (#566) | dieses Repo | `docs/korrektur-gtp-vorabfestlegung.md` (§12 Komi), `tests/pwa.js` (T-G3, T-G6 bis T-G8) |
-| CI und Lizenztest: GNU-Go-Job mit voller Historie, kein übersprungener Schiedsrichter-Test mehr (#562); Lizenztest auch für `.cjs` und `.mjs` (#563); Zeitlimit des Node-Jobs 20 Minuten (#567) | dieses Repo | `.github/workflows/tests.yml`, `tests/testlauf.js`, `tests/lizenz.js` |
+| CI und Lizenztest: GNU-Go-Job mit voller Historie, kein übersprungener Schiedsrichter-Test mehr (#562); Lizenztest auch für `.cjs` und `.mjs` (#563); Zeitlimit des Node-Jobs 20 Minuten (#567); Exit 0 allein gilt nicht mehr als bestanden, zwei blinde Suiten behoben (#599) | dieses Repo | `.github/workflows/tests.yml`, `tests/testlauf.js`, `tests/lizenz.js` |
 | Fehlerdokumentation: Fehler mit Auswirkung und Korrektur oder Stand, ohne Zuschreibung an Personen oder Modelle (#545, ergänzt mit #557 und #580; Stand: Nr. 1 bis 58, davon Nr. 53 offen; gepflegt von Hazeberry) | dieses Repo | `PEBBLE_KICK.md` |
 | Passregel: Versuch, Vergleich (Stufen A bis C), Zähldiagnose, Vorsprung-Untersuchung | dieses Repo | `docs/passregel-versuch.md`, `docs/passregel-vergleich.md` (§13 bis §15), `docs/passregel-zaehldiagnose.md`, `docs/passregel-vorsprung.md` (§9) |
 | Stärkemessungen, Komponenten, Skalierung, Fuego, PWA-Vergleich, Kandidaten-Orakel (älterer Stand) | dieses Repo (in codex als übernommene Historie) | `docs/skalierung.md`, `docs/komponenten.md`, `docs/fuego.md`, `docs/pwa-vergleich.md`, `docs/kandidaten-orakel.md`, `docs/kandidaten-orakel-vierarm.md` |
@@ -201,7 +217,7 @@ Stand der Diagnose: `docs/zaehlung-mechanismus.md` (lokal, nur lesend; keine Spi
   **Seit #448 (06.12.2026)** prüft ein Test die vom Adapter mit `genmove` erzeugten Züge an 13 festgelegten Ausgangsstellungen auf Legalität (`tests/gtp-genmove-legal.js`, `DOKU.md`). **Offen bleibt**, ob der Adapter bei der Zugwahl alle legalen Kandidaten berücksichtigt, und „PWA-Läufe nicht betroffen“ ist nicht gesichert.
 - Korrekturen der Bughunt-Befunde: eigene Vorabfestlegung und Go. **Maßgeblich für den Stand ist `docs/bughunt-20261116.md` §3**, dort steht je Befund, ob und seit wann er behoben ist. Zur Orientierung: UI-1 bis UI-3, H-1, NET-1, TRAIN-1, TRAIN-2, DASH-1 und GTP-1 bis GTP-3 sind seit November 2026 behoben. D-1, W-1, K-1, K-2, L-1 und R-1 wurden beim Bug Hunt vom 19.12.2026 im Code als behoben gesehen (`docs/bughunt-20261219.md` §3).
 
-- **Stand 25.12.2026 (`main` bei `9e2d5a0a`):** #545 und #550 sind gemergt (19. und 21.12.2026), die sieben Befunde
+- **Stand 28.12.2026 (`main` bei `ab767bc4`):** #545 und #550 sind gemergt (19. und 21.12.2026), die sieben Befunde
   des Bug Hunts vom 19.12.2026 sind behoben (§2). Offen und ohne Go:
   - **Fehlaufgaben nach Q:** 91 der 622 untersuchten Q-Aufgaben hätte der Aufgebende nach GNU Go noch gewonnen
     (`docs/aufgabe-q-vorabfestlegung.md`, Nachtrag 4), auf dem neueren Stand `67744ad1` waren es 251 von 2 137
@@ -214,14 +230,27 @@ Stand der Diagnose: `docs/zaehlung-mechanismus.md` (lokal, nur lesend; keine Spi
     Hypothese (§1), weder belegt noch widerlegt. Nachträglich beobachtet und ohne Urteil: Der heutige Bewerter ordnet Zugpaare nur in 50,5 % (B) und 52,6 %
     (C3) richtig, das Startgewicht in 62,3 %. Die Zugpaar-Diagnose dazu ist gerechnet, eine Ursache steht damit nicht fest. Offen ist, ob ein Zug besser wird, wenn die
     Suche vom Favoriten abweicht (48,5 % [43,0; 54,2]; `docs/zugpaare-diagnose-vorabfestlegung.md` §13).
+    Als nächste Hypothese ist die Zählung der eigenen Freiheiten festgelegt (`docs/eigene-freiheiten-vorabfestlegung.md`), gemessen ist sie nicht.
   - **Aufgabebremse:** gerechnet, das Urteil ist ein explorativer Hinweis (`docs/aufgabebremse-vorabfestlegung.md`, Nachtrag 2). Die Messung
     an neuen Seeds mit der Rohfläche statt der Vorschau ist abgeschlossen: kein belegter Vorteil gegenüber Abwarten, keine Rohflächenbremse
     (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 2). Die Zählvorschau ist als Schalter `resignVorschau` eingebaut, Standard 0;
     der Standard 1 ist offen (`docs/resign-vorschau-vorabfestlegung.md` §9). Ob die KI länger abwarten soll (`resignStreak`), ist eine eigene
     Frage; beides bräuchte je eine eigene Festlegung und ein eigenes Go.
-  - **Zehn Befunde vom 25.12.2026:** Hazeberry hat sie an `41e8576d` zusammengestellt (Tests, Endstand bei gleich schwachen Gruppen, Zähler für die Aufgabe, Bedienung,
-    Messwerkzeuge, GTP-Adapter), Claude hat sie bestätigt, fünf nachgestellt und fünf nur am Code. Auf `main` steht dazu noch nichts. Das Befund-Doc und die Korrekturen zu Nr. 1 und 5 sind nach
-    Hazeberrys Angabe fertig, aber nicht gepusht. Nr. 2 bis 4 und 8 ändern das Spiel und brauchen je eine eigene Vorabfestlegung und ein eigenes Go.
+  - **Zehn Befunde vom 25.12.2026:** Hazeberry hat sie an `41e8576d` zusammengestellt, Claude hat sie bestätigt, fünf nachgestellt und fünf nur am Code. Nr. 1 und 5 (blinde
+    Testsuiten) sind mit #599 behoben. Die übrigen acht sind offen. Ein eigenes Doc gibt es dazu nicht, deshalb stehen sie hier. Nr. 2 bis 4 und 8 ändern das Spiel und
+    brauchen je eine eigene Vorabfestlegung und ein eigenes Go. Die Zeilennummern gelten für `41e8576d` und `ab767bc4`.
+
+    | Nr. | Befund | Stelle | Schwere |
+    |---|---|---|---|
+    | 2 | Sind zwei Gruppen genau gleich schwach, entscheidet ihre Lage auf dem Brett, welche als tot gilt. Drehen oder Spiegeln kann den Endstand ändern (Seki-Stellung in acht Lagen: 4× Weiß +20,5, 4× Schwarz +7,5; in 10 Testpartien 3 von 1 197 Stellungen betroffen) | `index.html:785` (`toteSteineAmEnde`) | mittel, Häufigkeit offen |
+    | 3 | Der Zähler für die Aufgabe zählt Rechnungen statt Züge. Wechsel von Stufe, KI an/aus und Farbe setzen ihn nicht zurück, die KI kann zu früh aufgeben | `index.html:5793`, Knöpfe ab `index.html:7061` | gering |
+    | 4 | Der Vorschau-Stein übersteht „Passen“ (Touch, ohne KI). Tippt der nächste Spieler dasselbe Feld an, sitzt sein Stein sofort | `index.html:6004` (`pass`) | gering |
+    | 6 | Tippfehler in Parametern werden nicht gemeldet (`--ki mctsfixedsims=4`: Exit 0, im Mittel 5 127 Simulationen statt 4) | `gnugo-duell.js:170`, `ab-harness.js:791` | gering |
+    | 7 | Züge unter 50 Simulationen fehlen in der ausgewiesenen Zahl der Simulationen, sie ist dann zu hoch | `gnugo-duell.js:477`, `auswertung/netz-zeit.js:60` | gering |
+    | 8 | `nachrichtMs` im Fehlerbericht ist falsch, wenn man während der Rechnung auf Leicht wechselt oder neu startet | `index.html:6248` | Kleinigkeit |
+    | 9 | Fehlt im GTP-Strom der Pass des Gegners, darf die schlagende Farbe ihr eigenes Ko nicht füllen (`play b E4` schlägt, dann `play b D4`: „Ko verboten“) | `gtp-ki.js:149` | Kleinigkeit |
+    | 10 | In der Tabelle der Tests fehlten 12 Suiten (eine einfache Namenssuche findet auf `ab767bc4` noch 11 ohne Eintrag) | `tests/README.md` | gering |
+
   - **`netzTopSchutz`:** Der beschreibende Punktverlust gegen GNU Go (`docs/netz-top-schutz-vorabfestlegung.md`, Nachträge 3 und 4)
     bleibt ein offener Befund.
   - **Werkzeug der Rohflächen-Messung:** Meldet GNU Go bei Komi 7,5 den Stand 0, entfällt die vorgesehene Wiederholung (`PEBBLE_KICK.md` Nr. 53,
