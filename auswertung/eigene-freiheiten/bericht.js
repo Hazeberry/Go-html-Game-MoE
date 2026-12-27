@@ -85,8 +85,8 @@ function entscheidung(plan, s, z, original, alle) {
 /* ── Auswerten ──────────────────────────────────────────────────────────── */
 /* daten: {partien, koepfe, zeilen, original, metas}. bekannt: Normalformen aus B und C1. o: {commit, werkzeug, konfig, lauf} */
 function auswerten(daten, bekannt, o) {
-  const konfig = o.konfig || P.KONFIG, meta = {commit: o.commit, werkzeug: o.werkzeug}, plan = A.pruefePlan(daten, bekannt, meta, konfig), alle = plan.gruende;
-  const maschinen = l => l.map(x => ({teil: x.teil, ...x.umgebung})), kopf = {commit: o.commit, stand: M.STAND, lauf: o.lauf || null, umgebung: {partien: maschinen(daten.koepfe), rechnen: maschinen(daten.metas)}}, ungueltig = () => ({...kopf, gueltig: false, gruende: [...new Set(alle)]});
+  const {konfig} = o, meta = {commit: o.commit, werkzeug: o.werkzeug}, plan = A.pruefePlan(daten, bekannt, meta, konfig), alle = plan.gruende;
+  const maschinen = l => l.map(x => ({teil: x.teil, ...x.umgebung})), kopf = {commit: o.commit, stand: M.STAND, lauf: o.lauf, umgebung: {partien: maschinen(daten.koepfe), rechnen: maschinen(daten.metas)}}, ungueltig = () => ({...kopf, gueltig: false, gruende: [...new Set(alle)]});
   if (alle.length) return ungueltig();
   alle.push(...A.pruefeKoepfe('Rechnung', daten.metas, konfig.teile, {...A.kopfSoll(meta), katago: M.KATAGO_SHA, netz: M.NETZ_SHA, konfiguration: M.DATEIEN.cfg[1]}));
   const da = ordne(plan.entscheidungen.map(e => e.id), daten.zeilen, 'Rohdaten', 'Regel 3', alle), original = ordne(plan.gegenprobe, daten.original, 'Gegenprobe', 'Regel 6', alle);
