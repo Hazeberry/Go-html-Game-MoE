@@ -49,7 +49,7 @@ function brettFehler(k, nach, seite) {
 /* Eine gesuchte Entscheidung. z: Datensatz, original: Datensatz der unveränderten Engine oder undefined. Rückgabe die Eingabe für fragen.js samt Stellung und den
    Zahlen zu KataGo, oder null, wenn etwas nicht stimmt. Eine Entscheidung ohne Suche kommt als {ohneSuche} zurück. */
 function entscheidung(plan, s, z, original, alle) {
-  const st = M.hole(plan, s), seite = s.amZug, vorher = alle.length, nenne = (regel, text) => alle.push(`${regel}: ${s.id}: ${text}`), gelost = name => plan[name].includes(s.id), hash = M.stellungsHash(st.brett, st.gefangen, st.amZug);
+  const st = P.stellungVon(plan.spiel.get(s.partie).zuege, s), seite = s.amZug, vorher = alle.length, nenne = (regel, text) => alle.push(`${regel}: ${s.id}: ${text}`), gelost = name => plan[name].includes(s.id), hash = M.stellungsHash(st.brett, st.gefangen, st.amZug);
   if (z.stellung !== hash) { nenne('Vollständigkeit', 'gerechnet auf einer anderen Stellung'); return null; }
   if (gelost('gegenprobe') && original.stellung !== hash) nenne('Regel 6', 'Gegenprobe auf einer anderen Stellung');
   const farbtausch = bretter => { if (gelost('farbtausch') && !gleich(z.farbtausch, {bretter, falsch: 0})) nenne('Regel 4', 'der Farbtausch fehlt oder ergibt nicht das Erwartete'); };

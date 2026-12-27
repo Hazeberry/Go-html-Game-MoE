@@ -142,8 +142,6 @@ function planen(o) {
   return 0;
 }
 const liesPlan = dir => leseJson(path.join(dir, 'plan.json'));
-/* Stellung einer Entscheidung aus dem Plan, nachgespielt mit den Regeln aus material.js */
-const stellungVon = s => M.hole({spiel: new Map([[s.partie, {zuege: s.zuege}]])}, s);
 const kennung = (s, st) => ({id: s.id, stellung: M.stellungsHash(st.brett, st.gefangen, st.amZug)});
 
 /* ── Suche und Rollouts ─────────────────────────────────────────────────── */
@@ -170,7 +168,7 @@ function teil(o) {
   const t0 = Date.now(), plan = liesPlan(o.plan), E = X.ladeEngine(path.join(o.alt, 'index-werkzeug.html')), [farbtausch, wiederholung] = [plan.farbtausch, plan.wiederholung].map(l => new Set(l)), zeilen = [], fragen = [], nochmal = [];
   fs.mkdirSync(o.aus, {recursive: true});
   for (const s of plan.entscheidungen.filter(e => e.teil === o.teil)) {
-    const st = stellungVon(s), zeile = entscheidungsZeile(E, s, st, farbtausch.has(s.id)), frage = (feld, wo) => ({zeile, wo, feld, frage: L.frageKandidat(s.id, st, feld)});
+    const st = P.stellungVon(s.zuege, s), zeile = entscheidungsZeile(E, s, st, farbtausch.has(s.id)), frage = (feld, wo) => ({zeile, wo, feld, frage: L.frageKandidat(s.id, st, feld)});
     zeilen.push(zeile);
     if (zeile.ohneSuche) continue;
     fragen.push(...zeile.kandidaten.map(k => frage(k.feld, 'katago')));
@@ -215,7 +213,7 @@ function originalZeile(E, s, st) {
 }
 function gegenprobe(o) {
   const plan = liesPlan(o.plan), gelost = new Set(plan.gegenprobe), E = X.ladeEngine(path.join(o.alt, 'index-original.html'));
-  const zeilen = plan.entscheidungen.filter(e => e.teil === o.teil && gelost.has(e.id)).map(s => originalZeile(E, s, stellungVon(s)));
+  const zeilen = plan.entscheidungen.filter(e => e.teil === o.teil && gelost.has(e.id)).map(s => originalZeile(E, s, P.stellungVon(s.zuege, s)));
   fs.mkdirSync(o.aus, {recursive: true});
   L.schreibeZeilen(path.join(o.aus, `original-${o.teil}.jsonl.gz`), zeilen);
   console.log(`Gegenprobe Teil ${o.teil}: ${zeilen.length} Stellungen mit der unveränderten Engine`);
@@ -245,5 +243,5 @@ function main(argv, befehle = BEFEHLE) {
   return los(o);
 }
 
-module.exports = {BEFEHLE, konfigVon, ausArchiv, vorbereiten, vorab, selbstspiel, fremde, partien, lade, ladePartien, leseZeilen, leseJson, pruefeKoepfe, kopfSoll, pruefePlan, planen, stellungVon, entscheidungsZeile, teil, mitWurzelliste, originalZeile, gegenprobe, main};
+module.exports = {BEFEHLE, konfigVon, ausArchiv, vorbereiten, vorab, selbstspiel, fremde, partien, lade, ladePartien, leseZeilen, leseJson, pruefeKoepfe, kopfSoll, pruefePlan, planen, entscheidungsZeile, teil, mitWurzelliste, originalZeile, gegenprobe, main};
 if (require.main === module) { try { process.exitCode = main(process.argv.slice(2)); } catch (e) { console.error(e.aufruf ? `Bedienfehler: ${e.message}` : e.stack || String(e)); process.exitCode = 2; } }

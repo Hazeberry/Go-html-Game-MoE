@@ -29,21 +29,23 @@ const entscheidungen = k => spiele(k).flatMap(p => [[80, 120, 160][(p.nr - 1) % 
 const lose = (zweck, ids, n) => ids.map(id => [M.sha256(`eigene-freiheiten/${zweck}/${id}`), id]).sort().slice(0, n).map(x => x[1]);
 
 /* ── Partien ────────────────────────────────────────────────────────────── */
-/* n regelgerechte Züge, die ersten wie in anfang, danach zwei Pässe */
+/* Stellung nach felder, abwechselnd ab Schwarz. Sie darf hier wiederkehren; wem das Werkzeug es erlauben muss, prüft die Suite. */
+function nach(felder) { const s = new M.Spiel(null, null, {geschichte: false}); felder.forEach((f, k) => { const grund = s.setze(f, 1 + k % 2); if (grund) throw new Error(grund); }); return s; }
+/* Wer hier anfängt, lässt sich am Rand zwei Steine schlagen und holt einen zurück: Sein letzter Zug stellt die Stellung von vor drei Zügen wieder her. */
+const WIEDERHOLT = [1, 19, 3, 20, 21, 200, 0, 2, 1];
+/* n regelgerechte Züge, die ersten wie in anfang, danach zwei Pässe. Nach dem Anfang kehrt keine Stellung wieder. */
 function zugfolge(R, n, anfang = []) {
-  const s = new M.Spiel(), aus = [];
-  for (const i of anfang) { const f = s.setze(i, 1 + aus.length % 2); if (f) throw new Error(f); aus.push(i); }
+  const s = nach(anfang), aus = [...anfang], gesehen = new Set(anfang.map((_, k) => nach(anfang.slice(0, k + 1)).text()));
   while (aus.length < n) {
     const farbe = 1 + aus.length % 2, i = R.ganz(361), t = new M.Spiel(s.brett, s.gefangen, {geschichte: false});
-    if (s.brett[i] || t.setze(i, farbe) || s.gesehen.has(t.text())) continue;
-    s.setze(i, farbe); aus.push(i);
+    if (s.brett[i] || t.setze(i, farbe) || gesehen.has(t.text())) continue;
+    s.setze(i, farbe); gesehen.add(s.text()); aus.push(i);
   }
   return [...aus, -1, -1];
 }
 /* Datensatz einer Partie, wie ihn lauf.js aus ab-harness.js oder gnugo-duell.js macht */
 function partie(p, felder, k = KLEIN) {
-  const {brett, gefangen, fehler} = M.nachspielen(felder), zuege = felder.map(M.zuGtp), spec = `mctsFixedSims=${k.simulationen},resignEnabled=0`;
-  if (fehler) throw new Error(fehler);
+  const {brett, gefangen} = nach(felder), zuege = felder.map(M.zuGtp), spec = `mctsFixedSims=${k.simulationen},resignEnabled=0`;
   if (p.q === 's') return {partie: p.name, quelle: 's', nr: p.nr, seed: p.seed, paramsHash: k.paramsHash, konfig: {A: spec, B: spec, budgetMs: 250, komi: 7.5, modus: 'standard', abgeschlossen: true}, aufgabe: null, sieger: 'S', brett: M.brettHash(brett), gefangen: {S: gefangen[1], W: gefangen[2]},
     sims: felder.map(f => f < 0 ? null : k.simulationen), zuege};
   return {partie: p.name, quelle: p.q, nr: p.nr, stufe: 1, ki: {mctsFixedSims: k.simulationen, resignEnabled: 0}, seed: p.seed, wirFarbe: p.weiss ? 'W' : 'S', gewonnen: true, sieger: p.weiss ? 'W' : 'S', vorgabe: 0, komi: 7.5, vorgabeSteine: [], beginnt: 'S', aufgabe: null, gnugoDarfAufgeben: false,
@@ -56,7 +58,8 @@ const spiegle = f => f < 0 ? f : 19 * Math.floor(f / 19) + 18 - f % 19, drehe = 
      g3 beginnt wie s7, aber gespiegelt: Das Farbpaar g3 und g4 zählt damit zum Selbstspiel
      f6 beginnt wie f1, aber gedreht: Die Farbpaare f1/f2 und f5/f6 werden eine Gruppe
      g10 ist g8 gedreht und mit zwei vertauschten Zügen: Nach 80 Zügen steht ein anderes Brett, bei Zug 200 dasselbe, nur gedreht. So verbindet allein eine
-     benutzte Entscheidung g7/g8 mit g9/g10. */
+     benutzte Entscheidung g7/g8 mit g9/g10.
+     g5 und f4 beginnen mit einer Wiederholung durch den Gegner: in g5 ist er Schwarz, in f4 Weiß. */
 function partien(k = KLEIN, saat = 5) {
   const R = zufall(saat), folge = new Map(), nr = (q, n) => spiele(k).find(p => p.q === q && p.nr === n).name;
   for (const p of spiele(k)) {
@@ -70,6 +73,7 @@ function partien(k = KLEIN, saat = 5) {
     if (!M.nachspielen(b).fehler && text(a, 80) !== text(b, 80) && text(a, 81) === text(b, 81)) { folge.set(nr('g', 8), a); folge.set(nr('g', 10), b.map(drehe)); break; }
     if (versuch > 200) throw new Error('kein Tausch gefunden');
   }
+  folge.set(nr('g', 5), zugfolge(R, 206, WIEDERHOLT)); folge.set(nr('f', 4), zugfolge(R, 206, [202, ...WIEDERHOLT]));
   return {liste: spiele(k).map(p => partie(p, folge.get(p.name), k)), folge};
 }
 
@@ -114,7 +118,7 @@ function rollouts(R, grund) {
    kein Paar, in der siebten lehnt KataGo einen Kandidaten ab. Dazu ist die Stellung bei Zug 200 aus s9 schon bekannt, in gedrehter Lage.
    Rückgabe {partien, koepfe, zeilen, original, metas, bekannt, plan} */
 function rohsatz(welt, k = KLEIN, saat = 7) {
-  const {liste, folge} = partien(k), R = zufall(saat), stelle = e => { const zuege = folge.get(e.name).slice(0, e.halbzug), r = M.nachspielen(zuege); return {brett: Uint8Array.from(r.brett), gefangen: {...r.gefangen}, zuege, amZug: e.amZug}; };
+  const {liste, folge} = partien(k), R = zufall(saat), stelle = e => { const zuege = folge.get(e.name).slice(0, e.halbzug), {brett, gefangen} = nach(zuege); return {brett, gefangen, zuege, amZug: e.amZug}; };
   const alle = entscheidungen(k), s9 = alle.find(e => e.name === `s${k.seeds.s + 8}` && e.t === 200), gedreht = new Uint8Array(361); stelle(s9).brett.forEach((c, i) => { gedreht[drehe(i)] = c; });
   const bekannt = new Set([M.normalform(gedreht), 'fremd']), ausfaelle = [], uebrig = alle.filter(e => { const grund = folge.get(e.name).length <= e.halbzug ? 'Partie endet vorher' : e === s9 ? 'Stellung kam schon in B oder C1 vor' : null; if (grund) ausfaelle.push({id: e.id, grund}); return !grund; });
   const ids = uebrig.map(e => e.id), plan = {uebrig, ausfaelle, farbtausch: lose('farbtausch', ids, k.farbtausch), gegenprobe: lose('gegenprobe', ids, k.gegenprobe), wiederholung: lose('wiederholung', ids, k.wiederholung + k.reserve)};
@@ -143,7 +147,7 @@ function rohsatz(welt, k = KLEIN, saat = 7) {
   return {partien: liste, koepfe: teile({duell: M.SHA_INDEX, umgebung: {node: 'v22', gnugo: 'GNU Go 3.8'}}), zeilen, original, metas: teile({katago: M.KATAGO_SHA, netz: M.NETZ_SHA, konfiguration: M.DATEIEN.cfg[1], umgebung: {node: 'v22', katago: 'KataGo v1'}}), bekannt, plan, stelle, folge};
 }
 
-module.exports = {COMMIT, WERKZEUG, KLEIN, WELTEN, zufall, katagoAntwort, spiele, entscheidungen, lose, zugfolge, partie, partien, spiegle, drehe, kettenNeben, zaehle, rohsatz};
+module.exports = {COMMIT, WERKZEUG, KLEIN, WELTEN, zufall, katagoAntwort, spiele, entscheidungen, lose, WIEDERHOLT, zugfolge, partie, partien, spiegle, drehe, kettenNeben, zaehle, rohsatz};
 /* Kindprozess: node tests/eigene-freiheiten-attrappe.js <auftrag.json> <befehl> [teil]. Der Auftrag nennt die Ordner, die künstlichen Angaben und die Programme. */
 if (require.main === module) {
   const [auftrag, befehl, teil] = process.argv.slice(2), o = JSON.parse(fs.readFileSync(auftrag, 'utf8')), A = require('../auswertung/eigene-freiheiten/lauf.js'), P = require('../auswertung/eigene-freiheiten/plan.js');

@@ -41,6 +41,28 @@ function partienTeil(teil, konfig = KONFIG) {
   return Object.fromEntries(QUELLEN.map(q => { const l = plan.filter(p => p.quelle === q), ab = i => Math.floor(i * l.length / konfig.teile); return [q, l.slice(ab(teil), ab(teil + 1))]; }));
 }
 
+/* ── Nachspielen ────────────────────────────────────────────────────────── */
+/* Wie M.nachspielen, nur darf die Farbe gast eine frühere Stellung wiederherstellen (Superko): So nimmt gnugo-duell.js die Züge von GNU Go und Fuego an, und in
+   früheren Partien kam es vor (docs/muster-anker-pass-vorabfestlegung.md, Stufe 1, Lauf 1). Die KI hält Superko ein, im Selbstspiel also beide Farben.
+   halbzuege: nach welchen Halbzügen das Brett gebraucht wird. Rückgabe {fehler} oder {brett, gefangen, bretter: Map Halbzug → Brett} */
+const gastVon = (quelle, ki) => quelle === 's' ? null : 3 - ki;
+function nachspielen(felder, halbzuege, gast) {
+  const s = new M.Spiel(null, null, {geschichte: false}), gesehen = new Set(), bretter = new Map();
+  for (const [k, feld] of felder.entries()) {
+    const farbe = 1 + k % 2, grund = s.setze(feld, farbe) || (feld !== -1 && farbe !== gast && gesehen.has(s.text()) ? `${M.zuGtp(feld)} wiederholt eine Stellung` : null);
+    if (grund) return {fehler: `Halbzug ${k + 1}: ${grund}`};
+    gesehen.add(s.text());
+    if (halbzuege.includes(k + 1)) bretter.set(k + 1, Uint8Array.from(s.brett));
+  }
+  return {brett: s.brett, gefangen: s.gefangen, bretter};
+}
+/* Die Stellung einer Entscheidung aus der Zugfolge der Partie, in derselben Form wie M.hole */
+function stellungVon(zuege, e) {
+  const bis = zuege.slice(0, e.halbzug), r = nachspielen(bis, [], gastVon(e.quelle, e.amZug));
+  if (r.fehler) throw new Error(`${e.id}: ${r.fehler}`);
+  return {brett: r.brett, gefangen: r.gefangen, zuege: bis, amZug: e.amZug};
+}
+
 /* ── Eine Partie prüfen (§9 Nr. 2) ──────────────────────────────────────── */
 const gleich = (a, b) => JSON.stringify(a) === JSON.stringify(b), spec = konfig => `mctsFixedSims=${konfig.simulationen},resignEnabled=0`;
 const fremd = (p, k) => ({seed: p.seed, stufe: 1, ki: {mctsFixedSims: k.simulationen, resignEnabled: 0}, wirFarbe: p.ki === 1 ? 'S' : 'W', vorgabe: 0, komi: X.KOMI, beginnt: 'S', aufgabe: null, gnugoDarfAufgeben: false, simsMittel: k.simulationen});
@@ -49,7 +71,7 @@ const BEDINGUNGEN = {
   g: (p, k) => ({...fremd(p, k), gegner: undefined}),
   f: (p, k) => ({...fremd(p, k), gegner: {name: 'fuego', spiele: 100, schiedsrichterStufe: 1}})
 };
-/* p: Datensatz, soll: Eintrag des Spielplans. Rückgabe {fehler} oder {fehler: [], felder, punkte: Map Halbzug → {brett, gefangen}} */
+/* p: Datensatz, soll: Eintrag des Spielplans. Rückgabe {fehler} oder {fehler: [], felder, bretter: Map Halbzug → Brett} */
 function pruefePartie(p, soll, konfig) {
   if (p.abgebrochen !== undefined) return {fehler: [`abgebrochen (${p.abgebrochen})`]};
   const fehler = [];
@@ -57,7 +79,7 @@ function pruefePartie(p, soll, konfig) {
   if (!Array.isArray(p.zuege) || !p.zuege.every(z => typeof z === 'string')) return {fehler: [...fehler, 'Zugfolge fehlt']};
   let felder;
   try { felder = p.zuege.map(M.vonGtp); } catch (e) { return {fehler: [...fehler, e.message]}; }
-  const n = felder.length, r = M.nachspielen(felder, [GRUPPEN_HALBZUG, ...entscheidungenVon(soll).map(e => e.halbzug)]), zweiPaesse = k => k >= 1 && felder[k] === -1 && felder[k - 1] === -1;
+  const n = felder.length, r = nachspielen(felder, [GRUPPEN_HALBZUG, ...entscheidungenVon(soll).map(e => e.halbzug)], gastVon(soll.quelle, soll.ki)), zweiPaesse = k => k >= 1 && felder[k] === -1 && felder[k - 1] === -1;
   if (r.fehler) return {fehler: [...fehler, r.fehler]};
   const ende = felder.findIndex((_, k) => zweiPaesse(k));
   if (n > konfig.maxZuege || (ende < 0 ? n !== konfig.maxZuege : ende !== n - 1)) fehler.push(`endet nach ${n} Zügen weder mit dem ersten Paar von Pässen noch am Zuglimit`);
@@ -68,15 +90,15 @@ function pruefePartie(p, soll, konfig) {
     /* null: Die Engine hat ohne Suche gezogen, etwa gepasst */
     if (!Array.isArray(p.sims) || p.sims.length !== n || !p.sims.some(x => x !== null) || !p.sims.every(x => x === null || x === konfig.simulationen)) fehler.push(`nicht jede Suche hatte ${konfig.simulationen} Simulationen`);
   } else if (p.zuegeAnzahl !== n) fehler.push(`${n} Züge statt ${p.zuegeAnzahl}`);
-  return fehler.length ? {fehler} : {fehler, felder, punkte: r.punkte};
+  return fehler.length ? {fehler} : {fehler, felder, bretter: r.bretter};
 }
 
 /* ── Plan ───────────────────────────────────────────────────────────────── */
 /* Ausfall vor der Suche (§3). Endet die Partie genau an dieser Stelle, gibt es dort nichts mehr zu entscheiden. */
-const ausfall = (r, e, bekannt) => r.felder.length <= e.halbzug ? 'Partie endet vorher' : bekannt.has(M.normalform(r.punkte.get(e.halbzug).brett)) ? 'Stellung kam schon in B oder C1 vor' : null;
+const ausfall = (r, e, bekannt) => r.felder.length <= e.halbzug ? 'Partie endet vorher' : bekannt.has(M.normalform(r.bretter.get(e.halbzug))) ? 'Stellung kam schon in B oder C1 vor' : null;
 /* partien: Datensätze aller Partien. bekannt: Normalformen der Stellungen aus B und C1. Rückgabe:
      gruende         Verstöße gegen Regel 2; mit einem davon gibt es nichts weiter zu rechnen
-     spiel           Map Partie → {zuege: [Feld], nach80: Normalform nach 80 Halbzügen oder null}, dient auch M.hole
+     spiel           Map Partie → {zuege: [Feld], nach80: Normalform nach 80 Halbzügen oder null}
      entscheidungen  was gesucht wird, ausfaelle: [{id, grund}] was schon hier wegfällt
      farbtausch, gegenprobe, wiederholung: geloste Kennungen */
 function plane(partien, bekannt, konfig = KONFIG) {
@@ -90,8 +112,8 @@ function plane(partien, bekannt, konfig = KONFIG) {
     if (!da.has(s.partie)) { gruende.push(`Regel 2: Partie ${s.partie} fehlt`); return; }
     const r = pruefePartie(da.get(s.partie), s, konfig);
     if (r.fehler.length) { gruende.push(...r.fehler.map(f => `Regel 2: Partie ${s.partie}: ${f}`)); return; }
-    const nach80 = r.punkte.get(GRUPPEN_HALBZUG);
-    spiel.set(s.partie, {zuege: r.felder, nach80: nach80 ? M.normalform(nach80.brett) : null});
+    const nach80 = r.bretter.get(GRUPPEN_HALBZUG);
+    spiel.set(s.partie, {zuege: r.felder, nach80: nach80 ? M.normalform(nach80) : null});
     for (const e of entscheidungenVon(s)) { const grund = ausfall(r, e, bekannt); if (grund) ausfaelle.push({id: e.id, grund}); else entscheidungen.push({...e, teil: i % konfig.teile}); }
   });
   const lose = (text, n) => M.gelost(entscheidungen, e => text(e.id)).slice(0, n).map(e => e.id);
@@ -129,4 +151,4 @@ function gruppiere(spiel, benutzt, konfig = KONFIG) {
   return {gruppe, quellen: QUELLEN.map(q => ({name: ZIEHUNG[q], gruppen: namen.filter(g => g[0] === q)})).filter(q => q.gruppen.length)};
 }
 
-module.exports = {DOC, SPAET, FRUEHER, ZEITEN, GRUPPEN_HALBZUG, HERKUNFT, QUELLEN, KONFIG, LOSE, ZIEHUNG, spielplan, entscheidungenVon, partienTeil, spec, pruefePartie, plane, pruefeZahlen, gruppiere};
+module.exports = {DOC, SPAET, FRUEHER, ZEITEN, GRUPPEN_HALBZUG, HERKUNFT, QUELLEN, KONFIG, LOSE, ZIEHUNG, spielplan, entscheidungenVon, partienTeil, spec, stellungVon, pruefePartie, plane, pruefeZahlen, gruppiere};
