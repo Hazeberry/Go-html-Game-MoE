@@ -85,17 +85,26 @@ function abstuerzeVon(p, soll) {
   return aus.includes(null) ? null : aus;
 }
 /* Nachgewiesen wiederholt heißt: Beide Prozesse enden nach gleich vielen Zügen beim selben Befehl mit einem Speicherfehler, und das Ende des zweiten hat die Partie
-   abgebrochen. Rückgabe der erste Absturz oder null. */
-function wiederholterAbsturz(p, soll, konfig) {
-  const l = abstuerzeVon(p, soll) || [], stellen = l.map(a => [a.zuege, a.befehl, a.ursache]), {stufe, ki} = fremd(soll, konfig);
-  return l.length === 2 && gleich(...stellen) && l[0].ursache === SPEICHERFEHLER && p.abgebrochen === p.laufProtokoll.abstuerze[1].meldung.slice(0, 120) && gleich([p.stufe, p.ki], [stufe, ki]) ? l[0] : null;
+   abgebrochen. Im Selbstspiel läuft GNU Go nicht mit. Rückgabe der erste Absturz oder null. */
+function wiederholterAbsturz(p, soll) {
+  const l = abstuerzeVon(p, soll) || [], stellen = l.map(a => [a.zuege, a.befehl, a.ursache]);
+  return soll.quelle !== 's' && l.length === 2 && gleich(...stellen) && l[0].ursache === SPEICHERFEHLER && p.abgebrochen === p.laufProtokoll.abstuerze[1].meldung.slice(0, 120) ? l[0] : null;
+}
+const abweichungen = (p, soll) => Object.entries(soll).filter(([was, w]) => !gleich(p[was], w)).map(([was, w]) => `${was} ist ${JSON.stringify(p[was])} statt ${JSON.stringify(w)}`);
+/* Eine abgebrochene Partie hat keine Zugfolge. Geduldet ist sie nur nach einem wiederholten Absturz, und was der Datensatz sonst nennt, muss auch dann zu §3 passen. */
+function pruefeAbbruch(p, soll, konfig) {
+  const absturz = wiederholterAbsturz(p, soll);
+  if (!absturz) return {fehler: [`abgebrochen (${p.abgebrochen}), kein nachgewiesen wiederholter Absturz von GNU Go`]};
+  const {stufe, ki} = fremd(soll, konfig), {sims} = p.laufProtokoll, fehler = abweichungen(p, {stufe, ki});
+  if (!(Array.isArray(sims) && sims.every(n => n === null || n === konfig.simulationen))) fehler.push(`nicht jede Suche der KI hat ${konfig.simulationen} Simulationen`);
+  return fehler.length ? {fehler} : {fehler, absturz};
 }
 /* p: Datensatz, soll: Eintrag des Spielplans. Rückgabe {fehler}, {fehler: [], felder, bretter, absturz} oder bei einem wiederholten Absturz {fehler: [], absturz} */
 function pruefePartie(p, soll, konfig) {
-  if (p.abgebrochen !== undefined) { const absturz = wiederholterAbsturz(p, soll, konfig); return absturz ? {fehler: [], absturz} : {fehler: [`abgebrochen (${p.abgebrochen}), kein nachgewiesen wiederholter Absturz von GNU Go`]}; }
+  if (p.abgebrochen !== undefined) return pruefeAbbruch(p, soll, konfig);
   const fehler = [], abstuerze = soll.quelle === 's' ? [] : abstuerzeVon(p, soll);
   if (soll.quelle !== 's' && !(abstuerze && abstuerze.length <= 1 && p.neustarts === abstuerze.length)) fehler.push('Abstürze und Neustarts von GNU Go passen nicht zusammen');
-  for (const [was, w] of Object.entries(BEDINGUNGEN[soll.quelle](soll, konfig))) if (!gleich(p[was], w)) fehler.push(`${was} ist ${JSON.stringify(p[was])} statt ${JSON.stringify(w)}`);
+  fehler.push(...abweichungen(p, BEDINGUNGEN[soll.quelle](soll, konfig)));
   if (!Array.isArray(p.zuege) || !p.zuege.every(z => typeof z === 'string')) return {fehler: [...fehler, 'Zugfolge fehlt']};
   let felder;
   try { felder = p.zuege.map(M.vonGtp); } catch (e) { return {fehler: [...fehler, e.message]}; }

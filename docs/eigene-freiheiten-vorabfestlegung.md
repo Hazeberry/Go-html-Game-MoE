@@ -544,8 +544,8 @@ ungültig. **Davon gibt es genau eine Ausnahme.** Hazeberry hat sie im Review em
 
 - **Höchstens zwei Partien im ganzen Lauf** dürfen fehlen, weil GNU Go nachweislich zweimal an derselben Stelle abstürzt. Gezählt wird über beide Gegner zusammen, denn gegen Fuego läuft GNU Go als Schiedsrichter mit.
 - **Nachweislich** heißt: Beide Prozesse enden nach gleich vielen Zügen beim selben Befehl mit einem Speicherzugriffsfehler (SIGSEGV). `gnugo-duell.js` schreibt dafür jeden Absturz auf.
-- **Alles andere bleibt ungültig:** ein zweiter Absturz an einer anderen Stelle, auch schon beim Nachspielen, eine andere Ursache, ein Absturz von Fuego, ein abgelehnter Befehl. Als „abgebrochen“ meldet
-  `gnugo-duell.js` auch Partien mit abgelehntem Befehl, diese Meldung allein genügt deshalb nicht.
+- **Alles andere bleibt ungültig:** ein zweiter Absturz an einer anderen Stelle, auch schon beim Nachspielen, eine andere Ursache, ein Absturz von Fuego, ein abgelehnter Befehl, jeder Abbruch im
+  Selbstspiel. Als „abgebrochen“ meldet `gnugo-duell.js` auch Partien mit abgelehntem Befehl, diese Meldung allein genügt deshalb nicht. Einstellungen und Simulationen müssen auch in einer geduldeten Partie stimmen.
 - **Folge:** Die zwei Entscheidungen der Partie fallen weg und werden mit Grund genannt. Ersatzpartien gibt es nicht, und die Mindestzahlen aus §5 bleiben.
 - **Gelingt der Neustart,** wird die Partie zu Ende gespielt und zählt, wie bisher.
 - **Der Bericht nennt jeden Absturz,** auch nach einem gelungenen Neustart: Partie, Nummer, Seed, Stelle, Ursache, Seed des Neustarts und wie er ausging.
@@ -618,12 +618,12 @@ Festgelegt von Claude, vor der ersten Partie:
 
 - **Fünf künstliche Fälle** mit je 48 Partien und 96 Entscheidungen. Eine zweite, getrennt geschriebene Rechnung aus den Rohdaten ergibt jede Zahl des Ergebnisses noch einmal.
 - **Beide Tests mit bekanntem Ergebnis aus §9** sind dabei.
-- **441 Fehler**, jeder einzeln in eine Kopie des Werkzeugs eingebaut. Verlangt ist, dass die zuständige Prüfung mit der erwarteten Meldung rot wird. Eine Kopie ohne Fehler besteht alle Prüfungen.
+- **445 Fehler**, jeder einzeln in eine Kopie des Werkzeugs eingebaut. Verlangt ist, dass die zuständige Prüfung mit der erwarteten Meldung rot wird. Eine Kopie ohne Fehler besteht alle Prüfungen.
   **Ergebnis: alle gefunden.** Die Liste aus §9 ist vollständig dabei, dazu jede ausgebaute Gültigkeitsregel.
 - **Zusätzlich, einmal lokal und nicht in der CI:** Ein Programm hat kleine Änderungen nach festem Muster erzeugt (Vergleiche, Bedingungen, Zahlen, Rechenzeichen, fehlende Anweisungen) und jede einzeln
   eingebaut. Im ersten Durchgang blieben 136 von 1 437 unbemerkt, im letzten 71 von 1 468. Claude hat jede davon angesehen: Die echten Lücken stehen jetzt als Fehler in der Liste. Die übrigen ändern nur einen
   Hinweistext oder gar nichts, oder sie wirken erst, wenn ein Wert eine Grenze bis auf die letzte Stelle trifft. Nach Hazeberrys Review lief das Programm noch einmal über alle seither geänderten Zeilen: 6 von
-  229 blieben unbemerkt. Zwei davon bemerkt `tests/fuego-gegner.js`, die übrigen vier ändern nichts.
+  246 blieben unbemerkt. Zwei davon bemerkt `tests/fuego-gegner.js`, die übrigen vier ändern nichts.
 - **Mit der echten Engine** laufen einzelne Suchen, sehr kurze Partien unter fremden Seeds und einmal der ganze Weg von sechs künstlichen Partien bis zum Bericht. KataGo, GNU Go und Fuego sind dabei Attrappen.
 - **Ein Fehler im Werkzeug fiel erst spät auf:** Das Nachspielen lehnte zunächst auch Züge von GNU Go und Fuego ab, die eine frühere Stellung wiederherstellen. In zwei früheren Messungen kam das in mindestens 4 von
   1 920 Partien vor (`docs/muster-anker-pass-vorabfestlegung.md`, Stufe 1, Lauf 1). Bei 600 Partien gegen fremde Gegner wäre der Lauf deshalb in rund 70 % der Fälle ungültig geworden. Die Tests blieben grün, weil keine
