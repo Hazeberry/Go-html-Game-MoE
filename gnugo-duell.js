@@ -121,7 +121,7 @@ const opt = {partien: 10, seed: 1, stufe: 10, ki: {}, kiStufen: {}, roh: null, g
              maxZuege: 400, von: 1, vorgabe: 0, schaetzung: [], gnugoAufgabe: 1, orakel: 0,
              orakelZug: null, orakelZugStufe: 10, kandidatenOrakel: null, kandidatenAb: 80,
              gegner: 'gnugo', fuego: path.join(__dirname, 'fuego-bin', 'fuego'), fuegoSpiele: 1000,
-             gegnerHtml: null, gegnerKi: '', netzProtokoll: false, musterAnkerProtokoll: false};
+             gegnerHtml: null, gegnerKi: '', netzProtokoll: false, musterAnkerProtokoll: false, laufProtokoll: false};
 for (let i = 0; i < a.length; i++) {
   const v = a[i + 1];
   switch (a[i]) {
@@ -130,6 +130,9 @@ for (let i = 0; i < a.length; i++) {
        (endspielNetzProtokoll) als netzProtokoll in den Datensatz; ohne die Option bleibt der Datensatz wie bisher. */
     case '--netz-protokoll': opt.netzProtokoll = true; break;
     case '--muster-anker-protokoll': opt.musterAnkerProtokoll = true; break;
+    /* Messmittel (docs/eigene-freiheiten-vorabfestlegung.md §16): je Zug der KI die Zahl der Simulationen, ohne Suche null, als
+       laufProtokoll in den Datensatz; ohne die Option bleibt er wie bisher. simsMittel ist gerundet und zählt Züge ohne Suche nicht mit. */
+    case '--lauf-protokoll': opt.laufProtokoll = true; break;
     case '--seed': opt.seed = +v; i++; break;
     case '--stufe': opt.stufe = +v; i++; break;
     case '--roh': opt.roh = v; i++; break;
@@ -415,7 +418,7 @@ async function partieSpielen(nr) {
   /* Letzter Zug und Zug davor, ein Pass ist -1 (Befund 3, korrektur-gruppe2 §3). */
   let zk = {gegnerzug: -1, eigenerVorzug: -1};
   let stufenSig = null, phasenwechsel = 0;
-  const zuege = [], sims = [], schaetzung = {};
+  const zuege = [], sims = [], schaetzung = {}, laufSims = [];
   const mitspielen = async (farbe, i) => {
     const befehl = `play ${farbe} ${i < 0 ? 'pass' : zuGtp(i)}`;
     if (o) await o.frage(befehl);
@@ -475,6 +478,7 @@ async function partieSpielen(nr) {
         if (r.type === 'resign') { aufgabe = f; break; }
         i = r.type === 'stone' ? r.y * 19 + r.x : -1;
         const m = /MCTS (\d+) Sims/.exec(r.info || ''); if (m) sims.push(+m[1]);
+        const suche = /MCTS (\d+)(?: ⚠)? Sims/.exec(r.info || ''); laufSims.push(suche ? +suche[1] : null);   /* ⚠ steht unter 50 Simulationen dabei */
         if (extra) {
           const p = E.kandidatenProtokoll ? E.kandidatenProtokoll() : null, k = extra.kandidatenOrakel;
           /* kompakt: ein Eintrag je Zug; p = null, wenn die Wurzel nicht neu gebildet wurde */
@@ -567,6 +571,7 @@ async function partieSpielen(nr) {
             wurzel: E.wurzel ? E.wurzel(true) : undefined,
             ...(opt.netzProtokoll ? {netzProtokoll: E.netzProtokoll(false)} : {}),
             ...(opt.musterAnkerProtokoll ? {musterAnkerProtokoll: E.musterAnkerProtokoll(false)} : {}),
+            ...(opt.laufProtokoll ? {laufProtokoll: {sims: laufSims}} : {}),
             zuege};
   } finally { g.ende(); if (fu) fu.ende(); if (o) o.ende(); if (oz) oz.ende(); E.setzeLebensurteil(null); }
 }

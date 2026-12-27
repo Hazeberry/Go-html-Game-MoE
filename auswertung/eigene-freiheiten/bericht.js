@@ -119,7 +119,9 @@ function auswerten(daten, bekannt, o) {
   let ergebnis;
   /* statistik.js der Zugpaar-Diagnose nennt einen nicht endlichen Wert „Regel 10“, hier ist das Regel 9 */
   try { ergebnis = Q.ergebnis(liste, quellen, konfig); } catch (e) { if (!(e instanceof T.WerkzeugFehler)) throw e; alle.push(e.message.replace(/^Regel \d+/, 'Regel 9')); return ungueltig(); }
-  return {...kopf, gueltig: true, gruende: [], umfang: {partien: konfig.partien, geplant: plan.entscheidungen.length + plan.ausfaelle.length, benutzt: liste.length, mitPaar: liste.filter(e => e.paare.length).length, urteile, ziehungen: konfig.ziehungen, gruppen: Object.fromEntries(quellen.map(q => [q.name.split('/')[1], q.gruppen.length])), neustarts: daten.partien.reduce((s, p) => s + (p.neustarts || 0), 0)},
+  /* Gelost wird vor der Suche. An wie vielen gelosten Stellungen die Engine dann wirklich gesucht hat, nennt der Bericht. */
+  const geprueft = name => ({gelost: plan[name].length, mitSuche: plan[name].filter(id => da.get(id).ohneSuche === undefined).length});
+  return {...kopf, gueltig: true, gruende: [], umfang: {partien: konfig.partien, geplant: plan.entscheidungen.length + plan.ausfaelle.length, benutzt: liste.length, mitPaar: liste.filter(e => e.paare.length).length, urteile, ziehungen: konfig.ziehungen, gruppen: Object.fromEntries(quellen.map(q => [q.name.split('/')[1], q.gruppen.length])), neustarts: daten.partien.reduce((s, p) => s + (p.neustarts || 0), 0), gegenprobe: geprueft('gegenprobe'), farbtausch: geprueft('farbtausch')},
           ausfaelle, abgelehnt, wiederholung: {n: betraege.length, betrag}, ...ergebnis};
 }
 
@@ -160,6 +162,8 @@ function textMessung(g, m) {
 }
 function textUmfang(a) {
   const u = a.umfang, h = a.zugarten, summe = o => Object.values(o).reduce((x, y) => x + y, 0), gruende = new Map();
+  /* Ohne Suche lässt sich an einer gelosten Stellung weniger prüfen. Das steht dabei. */
+  const gelost = (l, mit, ohne) => `an ${tausend(l.mitSuche)} von ${tausend(l.gelost)} gelosten Stellungen ${mit}` + (l.mitSuche < l.gelost ? `, an ${tausend(l.gelost - l.mitSuche)} ohne Suche ${ohne}` : '');
   for (const x of a.ausfaelle) gruende.set(x.grund, [...(gruende.get(x.grund) || []), x.id]);
   return ['## Zugarten bei Zug 200', '', ...tabelle(['Art des Zugs', 'Kandidaten', 'Anteil'], Z.ZUGARTEN.map(x => [x, tausend(h.kandidaten[x]), anteil(h.kandidaten[x], summe(h.kandidaten))])), ...tabelle(['Art des Paars', 'Paare', 'Anteil'], Z.PAARARTEN.map(x => [x, tausend(h.paare[x]), anteil(h.paare[x], summe(h.paare))])),
     ...tabelle(['Entscheidungen mit mindestens einem Paar', 'Zahl', `Anteil an ${tausend(h.entscheidungen)}`], [['aus V', 'V'], ['aus R', 'R'], ['aus V und aus R, für Frage 3', 'V und R'], ['aus beiden Gruppen für K_verb', 'K_verb'], ['aus beiden Gruppen für K_lose', 'K_lose']].map(([name, k]) => [name, tausend(h.mit[k]), anteil(h.mit[k], h.entscheidungen)])),
@@ -167,6 +171,7 @@ function textUmfang(a) {
     '## Umfang und Ausfälle', '', `- ${P.QUELLEN.map(q => `${tausend(u.partien[q])} Partien ${P.HERKUNFT[q]}`).join(', ')}. GNU Go wurde ${tausend(u.neustarts)}-mal nach einem Absturz neu gestartet.`,
     `- ${tausend(u.geplant)} Entscheidungen geplant, ${tausend(a.ausfaelle.length)} ausgefallen, ${tausend(u.benutzt)} benutzt, davon ${tausend(u.mitPaar)} mit mindestens einem Paar.`, ...[...gruende].map(([grund, ids]) => `- Ausgefallen, ${grund}: ${ids.length} (${liste(ids)})`),
     `- ${tausend(u.urteile)} Urteile von KataGo, ${tausend(a.abgelehnt.length)} abgelehnt${a.abgelehnt.length ? ` (${liste(a.abgelehnt)})` : ''}. ${a.wiederholung.n} wiederholte Urteile weichen im Mittel um ${komma(a.wiederholung.betrag, 2)} Punkte ab.`,
+    `- Gegenprobe mit der unveränderten Engine: ${gelost(u.gegenprobe, 'Zug, Q, Wurzelliste und alle Rollouts gleich', 'nur der Grund gleich')}. Farbtausch: ${gelost(u.farbtausch, 'alle Bretter geprüft', 'nur das Ausgangsbrett')}.`,
     `- ${tausend(u.ziehungen)} Ziehungen über ganze Gruppen: ${Object.entries(u.gruppen).map(([name, n]) => `${tausend(n)} ${{selbstspiel: 'Selbstspiel', gnugo: 'GNU Go', fuego: 'Fuego'}[name]}`).join(', ')}.`];
 }
 function bericht(a) {

@@ -44,14 +44,17 @@ function partienTeil(teil, konfig = KONFIG) {
 /* ── Nachspielen ────────────────────────────────────────────────────────── */
 /* Wie M.nachspielen, nur darf die Farbe gast eine frühere Stellung wiederherstellen (Superko): So nimmt gnugo-duell.js die Züge von GNU Go und Fuego an, und in
    früheren Partien kam es vor (docs/muster-anker-pass-vorabfestlegung.md, Stufe 1, Lauf 1). Die KI hält Superko ein, im Selbstspiel also beide Farben.
+   Das einfache Ko bleibt allen verboten: Steht nach einem Stein wieder das Brett von vor zwei Halbzügen, hat er sofort zurückgeschlagen.
    Rückgabe {fehler} oder {bretter, gefangen}; bretter[n] ist das Brett nach n Halbzügen, gefangen der Stand am Ende. */
 const gastVon = (quelle, ki) => quelle === 's' ? null : 3 - ki;
 function nachspielen(felder, gast) {
-  const s = new M.Spiel(null, null, {geschichte: false}), gesehen = new Set(), bretter = [Uint8Array.from(s.brett)];
+  /* zuletzt: Stellung → Zahl der Halbzüge, nach denen sie zuletzt stand */
+  const s = new M.Spiel(null, null, {geschichte: false}), zuletzt = new Map(), bretter = [Uint8Array.from(s.brett)];
   for (const [k, feld] of felder.entries()) {
-    const farbe = 1 + k % 2, grund = s.setze(feld, farbe) || (feld !== -1 && farbe !== gast && gesehen.has(s.text()) ? `${M.zuGtp(feld)} wiederholt eine Stellung` : null);
+    const farbe = 1 + k % 2, falsch = s.setze(feld, farbe), stand = feld === -1 ? undefined : zuletzt.get(s.text());
+    const grund = falsch || (stand === k - 1 ? `${M.zuGtp(feld)} schlägt im Ko sofort zurück` : stand !== undefined && farbe !== gast ? `${M.zuGtp(feld)} wiederholt eine Stellung` : null);
     if (grund) return {fehler: `Halbzug ${k + 1}: ${grund}`};
-    gesehen.add(s.text());
+    zuletzt.set(s.text(), k + 1);
     bretter.push(Uint8Array.from(s.brett));
   }
   return {bretter, gefangen: s.gefangen};
@@ -85,11 +88,11 @@ function pruefePartie(p, soll, konfig) {
   if (n > konfig.maxZuege || (ende < 0 ? n !== konfig.maxZuege : ende !== n - 1)) fehler.push(`endet nach ${n} Zügen weder mit dem ersten Paar von Pässen noch am Zuglimit`);
   const gefangen = soll.quelle === 's' ? p.gefangen : p.gefangen && {S: p.gefangen[soll.ki === 1 ? 'wir' : 'gegner'], W: p.gefangen[soll.ki === 1 ? 'gegner' : 'wir']};
   if (!gleich(gefangen, {S: r.gefangen[1], W: r.gefangen[2]})) fehler.push('Gefangene am Ende passen nicht zur Zugfolge');
-  if (soll.quelle === 's') {
-    if (p.brett !== M.brettHash(r.bretter.at(-1))) fehler.push('Endbrett passt nicht zur Zugfolge');
-    /* null: Die Engine hat ohne Suche gezogen, etwa gepasst */
-    if (!Array.isArray(p.sims) || p.sims.length !== n || !p.sims.some(x => x !== null) || !p.sims.every(x => x === null || x === konfig.simulationen)) fehler.push(`nicht jede Suche hatte ${konfig.simulationen} Simulationen`);
-  } else if (p.zuegeAnzahl !== n) fehler.push(`${n} Züge statt ${p.zuegeAnzahl}`);
+  /* Die KI sucht vor jedem Stein und passt nur ohne Suche. Im Selbstspiel zieht sie für beide Farben. ab-harness.js verlangt bei K3 dasselbe. */
+  const sims = soll.quelle === 's' ? p.sims : p.laufProtokoll && p.laufProtokoll.sims, eigene = soll.quelle === 's' ? felder : felder.filter((_, k) => 1 + k % 2 === soll.ki);
+  if (!gleich(sims, eigene.map(f => f === -1 ? null : konfig.simulationen))) fehler.push(`nicht jeder Stein der KI hat ${konfig.simulationen} Simulationen und jeder Pass keine`);
+  if (soll.quelle === 's' && p.brett !== M.brettHash(r.bretter.at(-1))) fehler.push('Endbrett passt nicht zur Zugfolge');
+  if (soll.quelle !== 's' && p.zuegeAnzahl !== n) fehler.push(`${n} Züge statt ${p.zuegeAnzahl}`);
   return fehler.length ? {fehler} : {fehler, felder, bretter: r.bretter};
 }
 

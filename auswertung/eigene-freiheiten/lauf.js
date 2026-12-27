@@ -31,8 +31,9 @@ const leseZeilen = datei => zlib.gunzipSync(fs.readFileSync(datei)).toString('ut
 function verlangeWorkflow() {
   if (process.env.GITHUB_ACTIONS !== 'true' || process.env.MESSUNG_EIGENE_FREIHEITEN !== 'ja') throw Object.assign(new Error('gemessen wird nur im Workflow eigene-freiheiten-messung.yml in GitHub Actions'), {aufruf: true});
 }
-/* Eine Partie aus §3 beginnt nur dort. Geprüft wird unmittelbar vor dem Start, gleich woher der Spielplan kommt. */
-const GEMESSEN = new Set(P.spielplan().map(p => p.partie)), vorDemStart = liste => { if (liste.some(p => GEMESSEN.has(p.partie))) verlangeWorkflow(); };
+/* An einer Partie aus §3 wird nur dort gespielt und gesucht. Es zählt allein der Seed, den das Programm bekommt oder aus dem gelost wird, nicht Name, Spielplan oder
+   Einstellungen des Aufrufers. Was keine ganze Zahl ist, lässt sich nicht vergleichen und gilt deshalb als gesperrt. */
+const GEMESSEN = new Set(P.spielplan().map(p => p.seed)), vorDemStart = seeds => { if (seeds.some(s => !Number.isInteger(s) || GEMESSEN.has(s))) verlangeWorkflow(); };
 /* Der Spielplan aus §3. Tests geben eigene Angaben mit fremden Seeds herein, ohne sie führt kein Weg an der Sperre vorbei. */
 function konfigVon(o) { if (o.konfig) return o.konfig; verlangeWorkflow(); return P.KONFIG; }
 /* Normalformen der Stellungen aus B und C1, aus dem Archiv. In diesem Werkzeug führt kein anderer Weg dorthin, deshalb sitzt die Sperre auch hier. */
@@ -70,7 +71,7 @@ function starte(programm, argumente, {env, log, frist}) {
 }
 /* Selbstspiel: je Partie ein Prozess. Vom Rohdump bleibt, was Bedingungen und Zugfolge belegt. */
 function selbstspiel(o, p, konfig) {
-  vorDemStart([p]);
+  vorDemStart([p.seed]);
   const f = endung => path.join(o.aus, `${p.partie}.${endung}`), spec = P.spec(konfig);
   for (const e of ['json', 'roh.jsonl']) fs.rmSync(f(e), {force: true});   /* der Rohdump wird sonst angehängt */
   starte(process.execPath, [path.join(M.WURZEL, 'ab-harness.js'), '--html', path.join(o.alt, 'index-original.html'), '--games', '1', '--seed', String(p.seed), '--budget', '250', '--maxmoves', String(konfig.maxZuege),
@@ -85,10 +86,11 @@ function selbstspiel(o, p, konfig) {
 /* Gegen GNU Go und Fuego: ein Block aufeinanderfolgender Nummern mit spielen.sh, Arm D (heutiger Standard) ohne Vorgabe wie im Archiv der Messlatte */
 function fremde(o, quelle, liste, konfig) {
   if (!liste.length) return [];
-  vorDemStart(liste);
-  const roh = path.join(o.aus, `${quelle}-${o.teil}.roh.jsonl`), seed = konfig.seeds[quelle];
-  starte('bash', [path.join(M.WURZEL, 'auswertung', 'komponenten', 'spielen.sh'), quelle, 'D', String(liste[0].nr), String(liste.length), String(seed), roh],
-    {env: {ARME: path.join(M.WURZEL, 'auswertung', 'komponenten', 'arme-o.sh'), VORGABE: '0', SIMS: String(konfig.simulationen)}, log: path.join(o.aus, `${quelle}-${o.teil}.log.txt`), frist: liste.length * PARTIE_FRIST_MS});
+  /* Gespielt werden so viele Partien, wie die Liste lang ist, ab der ersten Nummer. gnugo-duell.js macht aus Seed und Nummer den Seed der Partie. */
+  const roh = path.join(o.aus, `${quelle}-${o.teil}.roh.jsonl`), seed = konfig.seeds[quelle], ab = liste[0].nr;
+  vorDemStart(liste.map((_, i) => seed * 100000 + ab + i));
+  starte('bash', [path.join(M.WURZEL, 'auswertung', 'komponenten', 'spielen.sh'), quelle, 'D', String(ab), String(liste.length), String(seed), roh],
+    {env: {ARME: path.join(M.WURZEL, 'auswertung', 'komponenten', 'arme-o.sh'), VORGABE: '0', SIMS: String(konfig.simulationen), DUELL_ZUSATZ: '--lauf-protokoll'}, log: path.join(o.aus, `${quelle}-${o.teil}.log.txt`), frist: liste.length * PARTIE_FRIST_MS});
   const zeilen = fs.readFileSync(roh, 'utf8').split('\n').filter(Boolean).map(z => JSON.parse(z));
   fs.rmSync(roh);
   return zeilen.map(z => ({partie: `${quelle}${seed * 100000 + z.nr}`, quelle, ...z}));
@@ -141,7 +143,12 @@ function planen(o) {
   console.log(`${plan.entscheidungen.length} Entscheidungen, ${plan.ausfaelle.length} schon vor der Suche ausgefallen`);
   return 0;
 }
-const liesPlan = dir => leseJson(path.join(dir, 'plan.json'));
+/* Suche und Rollouts lost die Kennung der Entscheidung, darin steht der Seed der Partie */
+function liesPlan(dir) {
+  const plan = leseJson(path.join(dir, 'plan.json'));
+  vorDemStart(plan.entscheidungen.map(e => Number((/^[sgf](\d+)-\d+$/.exec(e.id) || [])[1])));
+  return plan;
+}
 const kennung = (s, st) => ({id: s.id, stellung: M.stellungsHash(st.brett, st.gefangen, st.amZug)});
 
 /* ── Suche und Rollouts ─────────────────────────────────────────────────── */

@@ -33,6 +33,8 @@ const lose = (zweck, ids, n) => ids.map(id => [M.sha256(`eigene-freiheiten/${zwe
 function nach(felder) { const s = new M.Spiel(null, null, {geschichte: false}); felder.forEach((f, k) => { const grund = s.setze(f, 1 + k % 2); if (grund) throw new Error(grund); }); return s; }
 /* Wer hier anfängt, lässt sich am Rand zwei Steine schlagen und holt einen zurück: Sein letzter Zug stellt die Stellung von vor drei Zügen wieder her. */
 const WIEDERHOLT = [1, 19, 3, 20, 21, 200, 0, 2, 1];
+/* Wer hier anfängt, dem schlägt der Gegner mit dem achten Zug im Ko einen Stein, und er schlägt mit dem neunten sofort zurück: Es steht wieder das Brett nach dem siebten. */
+const KO = [1, 2, 19, 22, 39, 40, 21, 20, 21];
 /* n regelgerechte Züge, die ersten wie in anfang, danach zwei Pässe. Nach dem Anfang kehrt keine Stellung wieder. */
 function zugfolge(R, n, anfang = []) {
   const s = nach(anfang), aus = [...anfang], gesehen = new Set(anfang.map((_, k) => nach(anfang.slice(0, k + 1)).text()));
@@ -49,7 +51,8 @@ function partie(p, felder, k = KLEIN) {
   if (p.q === 's') return {partie: p.name, quelle: 's', nr: p.nr, seed: p.seed, paramsHash: k.paramsHash, konfig: {A: spec, B: spec, budgetMs: 250, komi: 7.5, modus: 'standard', abgeschlossen: true}, aufgabe: null, sieger: 'S', brett: M.brettHash(brett), gefangen: {S: gefangen[1], W: gefangen[2]},
     sims: felder.map(f => f < 0 ? null : k.simulationen), zuege};
   return {partie: p.name, quelle: p.q, nr: p.nr, stufe: 1, ki: {mctsFixedSims: k.simulationen, resignEnabled: 0}, seed: p.seed, wirFarbe: p.weiss ? 'W' : 'S', gewonnen: true, sieger: p.weiss ? 'W' : 'S', vorgabe: 0, komi: 7.5, vorgabeSteine: [], beginnt: 'S', aufgabe: null, gnugoDarfAufgeben: false,
-    gefangen: {wir: gefangen[p.weiss ? 2 : 1], gegner: gefangen[p.weiss ? 1 : 2]}, zuegeAnzahl: felder.length, simsMittel: k.simulationen, neustarts: p.nr === 3 ? 1 : 0, ...(p.q === 'f' ? {gegner: {name: 'fuego', spiele: 100, schiedsrichterStufe: 1}} : {}), zuege};
+    gefangen: {wir: gefangen[p.weiss ? 2 : 1], gegner: gefangen[p.weiss ? 1 : 2]}, zuegeAnzahl: felder.length, simsMittel: k.simulationen, neustarts: p.nr === 3 ? 1 : 0, ...(p.q === 'f' ? {gegner: {name: 'fuego', spiele: 100, schiedsrichterStufe: 1}} : {}),
+    laufProtokoll: {sims: felder.filter((_, i) => i % 2 === (p.weiss ? 1 : 0)).map(f => f < 0 ? null : k.simulationen)}, zuege};
 }
 const spiegle = f => f < 0 ? f : 19 * Math.floor(f / 19) + 18 - f % 19, drehe = f => f < 0 ? f : 19 * (f % 19) + 18 - Math.floor(f / 19);
 /* Alle Partien und was an ihnen besonders ist. Nummern ab 1 je Herkunft:
@@ -147,7 +150,7 @@ function rohsatz(welt, k = KLEIN, saat = 7) {
   return {partien: liste, koepfe: teile({duell: M.SHA_INDEX, umgebung: {node: 'v22', gnugo: 'GNU Go 3.8'}}), zeilen, original, metas: teile({katago: M.KATAGO_SHA, netz: M.NETZ_SHA, konfiguration: M.DATEIEN.cfg[1], umgebung: {node: 'v22', katago: 'KataGo v1'}}), bekannt, plan, stelle, folge};
 }
 
-module.exports = {COMMIT, WERKZEUG, KLEIN, WELTEN, zufall, katagoAntwort, spiele, entscheidungen, lose, WIEDERHOLT, zugfolge, partie, partien, spiegle, drehe, kettenNeben, zaehle, rohsatz};
+module.exports = {COMMIT, WERKZEUG, KLEIN, WELTEN, zufall, katagoAntwort, spiele, entscheidungen, lose, WIEDERHOLT, KO, zugfolge, partie, partien, spiegle, drehe, kettenNeben, zaehle, rohsatz};
 /* Kindprozess: node tests/eigene-freiheiten-attrappe.js <auftrag.json> <befehl> [teil]. Der Auftrag nennt die Ordner, die künstlichen Angaben und die Programme. */
 if (require.main === module) {
   const [auftrag, befehl, teil] = process.argv.slice(2), o = JSON.parse(fs.readFileSync(auftrag, 'utf8')), A = require('../auswertung/eigene-freiheiten/lauf.js'), P = require('../auswertung/eigene-freiheiten/plan.js');
