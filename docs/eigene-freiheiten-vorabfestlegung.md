@@ -604,9 +604,9 @@ Festgelegt von Claude, vor der ersten Partie:
 | Regel | So wird geprüft |
 |---|---|
 | 1 | Auch die `index.html` neben `gnugo-duell.js` muss der Messstand sein, denn diese lädt es. Jeder Teil nennt seine Prüfsummen selbst. |
-| 2 | Je Partie: Seed, Einstellungen, jeder Zug, die Gefangenen am Ende und das Ende selbst, mit zwei Pässen oder am Zuglimit von 600. Jeder Stein der KI muss aus 120 Simulationen kommen, jeder Pass der KI ohne Suche. Im Selbstspiel muss auch das Endbrett stimmen. Zu jedem Neustart von GNU Go gehört genau ein Absturz an einer möglichen Stelle, abgebrochene Partien sind nur nach der Regel oben erlaubt. |
+| 2 | Je Partie: Herkunft, Nummer, Seed, Einstellungen, jeder Zug, die Gefangenen am Ende und das Ende selbst, mit zwei Pässen oder am Zuglimit von 600. Vorgabesteine gibt es keine, und kein Zusatz von `gnugo-duell.js` darf die Einstellungen der KI wechseln oder in ihre Züge eingreifen. Jeder Stein der KI muss aus 120 Simulationen kommen, jeder Pass der KI ohne Suche. Im Selbstspiel muss auch das Endbrett stimmen. Zu jedem Neustart von GNU Go gehört genau ein Absturz an einer möglichen Stelle, abgebrochene Partien sind nur nach der Regel oben erlaubt. |
 | 3 | Farben und Zeitpunkte werden nur aus den Kennungen gezählt, getrennt vom Spielplan. |
-| 4 | Die sechs Teile werden an jedem Brett geprüft, direkt nach dem Zug und an allen 64 Endstellungen. Steine, Gefangene, Freiheiten und freie Punkte nach dem Zug zählt der Bericht selbst nach. Der Farbtausch gilt auch für „einmal gezählt“. |
+| 4 | Die sechs Teile werden an jedem Brett geprüft, direkt nach dem Zug und an allen 64 Endstellungen. Steine, Gefangene, Freiheiten und freie Punkte nach dem Zug zählt der Bericht selbst nach. Die Bretter der Endstellungen sind nicht gespeichert, dort bleibt für die freien Punkte eine Schranke: höchstens so viele wie Freiheiten und mindestens ein Viertel davon, denn ein Punkt grenzt an höchstens vier Ketten. Der Farbtausch gilt auch für „einmal gezählt“. |
 | 5 | an allen Kandidaten bei Zeitpunkt 200, nicht nur an 100 Entscheidungen |
 | 6 | Zug, Q, Wurzelliste und alle Rollouts der 100 gelosten Stellungen, mit der unveränderten Datei in einem eigenen Prozess. Passt die Engine dort ohne Suche, ist nur der Grund zu vergleichen. Der Bericht nennt, an wie vielen der 100 wirklich gesucht wurde, ebenso beim Farbtausch. |
 | 7 | Gelost werden 30 Entscheidungen, 10 davon als Reserve für Ausfälle. Es zählen die ersten 20 mit zwei Urteilen. Wiederholt wird das Urteil zum ersten gelosten Kandidaten, in einem neuen Prozess von KataGo. |
@@ -614,6 +614,8 @@ Festgelegt von Claude, vor der ersten Partie:
 - **Fehlt eine Datei oder ist sie nicht lesbar,** heißt es ebenfalls „KEIN URTEIL“. Dasselbe gilt, wenn die Startgewichte einer Wurzelliste zusammen um mehr als 10⁻⁹ von 1 abweichen.
 - **Simulationen gegen GNU Go und Fuego:** `gnugo-duell.js` meldete je Partie nur das gerundete Mittel. Eine einzelne zu kurze Suche fiel damit nicht auf, ein Stein ohne Suche auch nicht. Mit der neuen Option
   `--lauf-protokoll` nennt es die Zahl zu jedem Zug der KI, dazu jeden Absturz von GNU Go und bei einer abgebrochenen Partie die Züge bis dahin. Ohne die Option schreibt es dieselben Datensätze wie vorher.
+- **Ohne eigene Kontrolle** geht zweierlei ins Ergebnis ein: KataGos Urteile, die sich nur durch Wiederholen prüfen lassen (Regel 7), und innerhalb der Schranke aus Regel 4 die freien Punkte der Endstellungen. Ungeprüft
+  bleiben auch Angaben, die in keine Größe eingehen: Sieger, Endstand und Schätzungen von GNU Go, Rechner und Versionen. Q und die nicht gelosten Züge der Wurzelliste sieht nur die Gegenprobe (Regel 6).
 
 ### Werkzeug und Ablauf
 
@@ -633,12 +635,14 @@ Festgelegt von Claude, vor der ersten Partie:
 
 - **Fünf künstliche Fälle** mit je 48 Partien und 96 Entscheidungen. Eine zweite, getrennt geschriebene Rechnung aus den Rohdaten ergibt jede Zahl des Ergebnisses noch einmal.
 - **Beide Tests mit bekanntem Ergebnis aus §9** sind dabei.
-- **481 Fehler**, jeder einzeln in eine Kopie des Werkzeugs eingebaut. Verlangt ist, dass die zuständige Prüfung mit der erwarteten Meldung rot wird. Eine Kopie ohne Fehler besteht alle Prüfungen.
+- **505 Fehler**, jeder einzeln in eine Kopie des Werkzeugs eingebaut. Verlangt ist, dass die zuständige Prüfung mit der erwarteten Meldung rot wird. Eine Kopie ohne Fehler besteht alle Prüfungen.
   **Ergebnis: alle gefunden.** Die Liste aus §9 ist vollständig dabei, dazu jede ausgebaute Gültigkeitsregel.
+- **Feldprobe:** Eingebaute Fehler zeigen, ob eine Kontrolle getestet ist, aber nicht, ob eine fehlt. Deshalb verfälscht ein Test jedes Feld gültiger Datensätze einzeln, etwa gelöscht, gekürzt oder um eins verändert, in
+  langen Listen den ersten und den letzten Eintrag. Was danach noch als gültig durchgeht, muss genau in seiner Liste stehen, sonst wird er rot.
 - **Zusätzlich, einmal lokal und nicht in der CI:** Ein Programm hat kleine Änderungen nach festem Muster erzeugt (Vergleiche, Bedingungen, Zahlen, Rechenzeichen, fehlende Anweisungen) und jede einzeln
   eingebaut. Im ersten Durchgang blieben 136 von 1 437 unbemerkt, im letzten 71 von 1 468. Claude hat jede davon angesehen: Die echten Lücken stehen jetzt als Fehler in der Liste. Die übrigen ändern nur einen
-  Hinweistext oder gar nichts, oder sie wirken erst, wenn ein Wert eine Grenze bis auf die letzte Stelle trifft. Nach Hazeberrys Review lief das Programm noch einmal über alle seither geänderten Zeilen: 6 von
-  246 blieben unbemerkt. Zwei davon bemerkt `tests/fuego-gegner.js`, die übrigen vier ändern nichts.
+  Hinweistext oder gar nichts, oder sie wirken erst, wenn ein Wert eine Grenze bis auf die letzte Stelle trifft. Nach Hazeberrys Reviews lief das Programm noch einmal über alle seither geänderten Zeilen: 6 von
+  354 blieben unbemerkt. Zwei davon bemerkt `tests/fuego-gegner.js`, die übrigen vier ändern nichts.
 - **Mit der echten Engine** laufen einzelne Suchen, sehr kurze Partien unter fremden Seeds und einmal der ganze Weg von sechs künstlichen Partien bis zum Bericht. KataGo, GNU Go und Fuego sind dabei Attrappen.
 - **Ein Fehler im Werkzeug fiel erst spät auf:** Das Nachspielen lehnte zunächst auch Züge von GNU Go und Fuego ab, die eine frühere Stellung wiederherstellen. In zwei früheren Messungen kam das in mindestens 4 von
   1 920 Partien vor (`docs/muster-anker-pass-vorabfestlegung.md`, Stufe 1, Lauf 1). Bei 600 Partien gegen fremde Gegner wäre der Lauf deshalb in rund 70 % der Fälle ungültig geworden. Die Tests blieben grün, weil keine

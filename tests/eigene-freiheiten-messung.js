@@ -187,7 +187,9 @@ partie: ['Regel 2: Jede Bedingung aus §3 einzeln verletzt, je Herkunft, dazu Zu
     ...[['zwei Züge später', p => [9, `play W ${p.zuege[7]}`]], ['mit einem anderen Zug', p => [7, `play W ${p.zuege[9]}`]]].map(([was, f]) => [q, `Absturz ${was}`, p => { const [zuege, befehl] = f(p); einer(p, {zuege, befehl}); }, /^Absturz von GNU Go passt nicht zur Zugfolge$/])];
   };
   /* [Partie, Name, verändere, Muster]; genau ein Grund */
-  const beide = q => [['Seed', p => { p.seed++; }, /^seed ist/], ['Aufgabe', p => { p.aufgabe = 'S'; }, /^aufgabe ist/]].map(x => [q, ...x]), wieFremd = q => [...beide(q), ...[['Stufe', p => { p.stufe = 2; }, /^stufe ist 2 statt 1$/], ['Simulationen', p => { p.ki.mctsFixedSims = 240; }, /^ki ist/], ['Aufgabe an', p => { p.ki.resignEnabled = 1; }, /^ki ist/], ['weiterer Schalter', p => { p.ki.resignKomi = 1; }, /^ki ist/], ['Farbe', p => { p.wirFarbe = p.wirFarbe === 'S' ? 'W' : 'S'; }, /^wirFarbe ist/],
+  const beide = q => [['Herkunft', p => { p.quelle = 'x'; }, /^quelle ist "x" statt "[sgf]"$/], ['Nummer', p => { p.nr++; }, /^nr ist/], ['Seed', p => { p.seed++; }, /^seed ist/], ['Aufgabe', p => { p.aufgabe = 'S'; }, /^aufgabe ist/]].map(x => [q, ...x]), wieFremd = q => [...beide(q), ...[['Stufe', p => { p.stufe = 2; }, /^stufe ist 2 statt 1$/], ['Simulationen', p => { p.ki.mctsFixedSims = 240; }, /^ki ist/], ['Aufgabe an', p => { p.ki.resignEnabled = 1; }, /^ki ist/], ['weiterer Schalter', p => { p.ki.resignKomi = 1; }, /^ki ist/], ['Farbe', p => { p.wirFarbe = p.wirFarbe === 'S' ? 'W' : 'S'; }, /^wirFarbe ist/],
+    /* Mit jedem dieser Zusätze zieht nicht mehr allein die KI mit festen Einstellungen */
+    ...['kiStufen', 'orakel', 'orakelZug', 'kandidatenOrakel'].map(x => [`Zusatz ${x}`, p => { p[x] = {}; }, new RegExp(`^${x} ist \\{\\} statt undefined$`)]), ['Vorgabesteine', p => { p.vorgabeSteine = ['D4', 'Q16']; }, /^vorgabeSteine ist \["D4","Q16"\] statt \[\]$/],
     ['Vorgabe', p => { p.vorgabe = 2; }, /^vorgabe ist/], ['Komi', p => { p.komi = 6.5; }, /^komi ist 6.5 statt 7.5$/], ['Beginn', p => { p.beginnt = 'W'; }, /^beginnt ist/], ['Gegner darf aufgeben', p => { p.gnugoDarfAufgeben = true; }, /^gnugoDarfAufgeben ist/], ['Mittel der Simulationen', p => { p.simsMittel = 119.9; }, /^simsMittel ist/], ['Mittel fehlt', p => { p.simsMittel = null; }, /^simsMittel ist null/],
     ['Zahl der Züge', p => { p.zuegeAnzahl--; }, /^\d+ Züge statt \d+$/], ['Zug auf ein besetztes Feld', p => { p.zuege[4] = p.zuege[3]; }, /^Halbzug 5: \w+ ist besetzt$/], ['eigene Gefangene', p => { p.gefangen.wir++; }, /^Gefangene am Ende/], ['gegnerische Gefangene', p => { p.gefangen.gegner++; }, /^Gefangene am Ende/], ['Gefangene vertauscht', p => { p.gefangen = {wir: p.gefangen.gegner, gegner: p.gefangen.wir}; }, /^Gefangene am Ende/], ['Gefangene fehlen', p => { delete p.gefangen; }, /^Gefangene am Ende/]].map(x => [q, ...x]), ...simulationen(q, p => p.laufProtokoll, 1), ...stuerze(q)];
   const faelle = [...simulationen('s5000', p => p, 2), ...beide('s5000'), ...[['Parameter', p => { p.paramsHash = 'd'.repeat(64); }, /^paramsHash ist/], ['Schalter A', p => { p.konfig.A = 'mctsFixedSims=120'; }, /^konfig ist/], ['Schalter B', p => { p.konfig.B += ',resignKomi=1'; }, /^konfig ist/], ['Budget', p => { p.konfig.budgetMs = 300; }, /^konfig ist/], ['Komi', p => { p.konfig.komi = 6.5; }, /^konfig ist/], ['Modus', p => { p.konfig.modus = 'schnell'; }, /^konfig ist/], ['nicht abgeschlossen', p => { p.konfig.abgeschlossen = false; }, /^konfig ist/],
@@ -230,9 +232,9 @@ absturz: ['Regel 2: Ein Abbruch ist nur geduldet, wenn GNU Go nachgewiesen zweim
     ['Abstürze fehlen', x => { delete x.laufProtokoll.abstuerze; }], ['Protokoll fehlt', x => { delete x.laufProtokoll; }]])
     for (const name of ['g800002', 'f900001']) { const [r, x] = ruf(name, a, b, f); pruefeListe(r, {fehler: [`abgebrochen (${x.abgebrochen}), kein nachgewiesen wiederholter Absturz von GNU Go`]}, `${name}, ${was}`); }
   const [s, x] = ruf('s5000'); pruefeListe(s, {fehler: [`abgebrochen (${x.abgebrochen}), kein nachgewiesen wiederholter Absturz von GNU Go`]}, 'im Selbstspiel');
-  /* Auch nach einem wiederholten Absturz muss bis dahin alles stimmen: Einstellungen, jeder Zug und jede Suche. a: Angaben zu beiden Abstürzen */
+  /* Auch nach einem wiederholten Absturz muss bis dahin alles stimmen: Herkunft, Einstellungen, jeder Zug und jede Suche. a: Angaben zu beiden Abstürzen */
   const mit = (name, f, a = {}, felder = undefined, konfig = KLEIN) => ruf(name, a, a, f, felder, konfig)[0], letzter = y => y.laufProtokoll.sims.length - 1, sims = 'nicht jeder Stein der KI hat 120 Simulationen und jeder Pass keine', passt = 'Absturz von GNU Go passt nicht zur Zugfolge';
-  for (const [was, f, ...fehler] of [['Stufe 2', y => { y.stufe = 2; }, 'stufe ist 2 statt 1'], ['Aufgabe an', y => { y.ki.resignEnabled = 1; }, 'ki ist {"mctsFixedSims":120,"resignEnabled":1} statt {"mctsFixedSims":120,"resignEnabled":0}'],
+  for (const [was, f, ...fehler] of [['Herkunft', y => { y.quelle = 'x'; }, /^quelle ist "x" statt "[gf]"$/], ['Nummer', y => { y.nr = 7; }, /^nr ist 7 statt [12]$/], ['Stufe 2', y => { y.stufe = 2; }, 'stufe ist 2 statt 1'], ['Aufgabe an', y => { y.ki.resignEnabled = 1; }, 'ki ist {"mctsFixedSims":120,"resignEnabled":1} statt {"mctsFixedSims":120,"resignEnabled":0}'],
     ['240 Simulationen', y => { y.ki.mctsFixedSims = 240; y.laufProtokoll.sims.fill(240); }, 'ki ist {"mctsFixedSims":240,"resignEnabled":0} statt {"mctsFixedSims":120,"resignEnabled":0}', sims], ['eine Suche mit 119', y => { y.laufProtokoll.sims[7] = 119; }, sims], ['ein Stein ohne Suche', y => { y.laufProtokoll.sims[7] = null; }, sims], ['letzter Stein ohne Suche', y => { y.laufProtokoll.sims[letzter(y)] = null; }, sims],
     ['eine Angabe fehlt', y => { y.laufProtokoll.sims.pop(); }, sims], ['eine Angabe zu viel', y => { y.laufProtokoll.sims.push(120); }, sims], ['keine einzige Angabe', y => { y.laufProtokoll.sims = []; }, sims], ['Simulationen fehlen', y => { delete y.laufProtokoll.sims; }, sims],
     ['Zugfolge fehlt', y => { delete y.zuege; }, 'Zugfolge fehlt'], ['ein Zug zu viel', y => { y.zuege.push('pass'); }, passt], ['ein Zug fehlt', y => { y.zuege.pop(); }, passt], ['Zug auf ein besetztes Feld', y => { y.zuege[4] = y.zuege[3]; }, /^Halbzug 5: \w+ ist besetzt$/], ['Zug unlesbar', y => { y.zuege[4] = 'Z99'; }, 'Zug „Z99“ unlesbar'],
@@ -422,8 +424,35 @@ const erlaubt = (W, name, veraendere) => { const d = satz(); veraendere(d); cons
 /* Erste Entscheidung mit Suche und ohne Absage von KataGo, bei Zug 200 oder früher, die in genau den genannten Losen steht */
 const LOS = ['farbtausch', 'gegenprobe', 'wiederholung'], datensatz = id => roh('zufall').zeilen.find(z => z.id === id);
 const waehle = (spaet, ...lose) => roh('zufall').plan.uebrig.find(e => (e.t === 200) === spaet && LOS.every(l => roh('zufall').plan[l].includes(e.id) === lose.includes(l)) && datensatz(e.id).kandidaten && !Object.values(datensatz(e.id).katago).some(a => a.fehler)).id;
-const k0 = z => z.kandidaten[0], antwort0 = z => z.katago[k0(z).feld], gtp0 = id => M.zuGtp(k0(datensatz(id)).feld), ohneSuche = (z, grund = 'Pass vor der Suche') => { for (const k of ['zug', 'q', 'kinder', 'kandidaten', 'katago', 'roll', 'wiederholt']) delete z[k]; z.ohneSuche = grund; if (z.farbtausch) z.farbtausch.bretter = 1; };
+const k0 = z => z.kandidaten[0], antwort0 = z => z.katago[k0(z).feld], gtp0 = id => M.zuGtp(k0(datensatz(id)).feld), /* erste Endstellung, in der die Freiheiten einer Farbe (i: 0 eigene) durch vier teilbar sind und mindestens so viele */
+  frei = (k, i, mindestens) => k.roll.teile[2 + i].findIndex(x => Math.abs(x) / 3 >= mindestens && Math.abs(x) / 3 % 4 === 0), ohneSuche = (z, grund = 'Pass vor der Suche') => { for (const k of ['zug', 'q', 'kinder', 'kandidaten', 'katago', 'roll', 'wiederholt']) delete z[k]; z.ohneSuche = grund; if (z.farbtausch) z.farbtausch.bretter = 1; };
 
+/* Feldprobe. Eingebaute Fehler zeigen, ob eine Kontrolle getestet ist, nicht ob eine fehlt. Deshalb wird jedes Feld eines gültigen Datensatzes einzeln verfälscht. Was danach
+   noch gültig ist, muss genau hier stehen: nicht mehr, sonst fehlt eine Kontrolle, und nicht weniger, sonst stimmt die Liste nicht. */
+const UNGEPRUEFT = {
+  /* Wer gewann, geht nirgends ein. Gewertet werden Stellungen. */
+  selbstspiel: {sieger: 'alles'}, fremd: {gewonnen: 'alles', sieger: 'alles'},
+  /* Diese Angaben schreibt nur das echte gnugo-duell.js, sie gehen auch nirgends ein */
+  echt: {endstand: 'alles', gnugoStand: 'alles', schaetzung: 'alles', unsereZaehlung: 'alles', wurzel: 'alles'},
+  /* Hinter der Ursache steht im Wortlaut, was GNU Go noch ausgab. Der Grund eines Abbruchs nennt davon die ersten 120 Zeichen. */
+  absturz: {'laufProtokoll.abstuerze.0.meldung': 'länger'}, zweiter: {'laufProtokoll.abstuerze.1.meldung': 'länger'},
+  /* Rechner und Versionen nennt der Bericht. Geprüft sind die Prüfsummen von Engine, KataGo, Netz und Konfiguration. */
+  kopf: {umgebung: 'alles'},
+  /* Die Bretter der Endstellungen sind nicht gespeichert, für ihre freien Punkte bleibt die Schranke. Was KataGo sagt, ist der Maßstab: Nachprüfen lässt es sich nur durch
+     Wiederholen, und mehr Besuche als verlangt sind erlaubt. */
+  stellung: {'kandidaten.*.roll.einmal.0.*': 'größer, kleiner', 'kandidaten.*.roll.einmal.1.*': 'größer, kleiner', 'katago.*.fehler': 'länger', 'katago.*.scoreLead': 'größer, kleiner, etwas größer', 'katago.*.visits': 'größer, etwas größer, als Text', 'wiederholt.*.scoreLead': 'kleiner, etwas größer', 'wiederholt.*.visits': 'größer, etwas größer, als Text'},
+  /* Q und die Züge der Wurzelliste, die nicht gelost wurden, sieht nur die Gegenprobe. Ein dritter Eintrag zu einem Zug wird nicht gelesen. */
+  ohneGegenprobe: {'kinder.*': 'letztes doppelt', 'kinder.*.0': 'größer, kleiner', q: 'größer, kleiner, etwas größer'}, ohneSuche: {ohneSuche: 'länger'}
+};
+const FEHLT = Symbol('fehlt'), ZIFFERN = /^\d+$/, hole = (x, weg) => weg.reduce((o, k) => o[k], x), nachNamen = o => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a < b ? -1 : 1));
+const verfaelschungen = w => [['fehlt', FEHLT], ...(w === null ? [['0', 0], ['Text', 'S']] : [['null', null]]), ...(typeof w === 'number' ? [['größer', w + 1], ['kleiner', w - 1], ['etwas größer', w + 1e-6 * Math.max(1, Math.abs(w))], ['als Text', String(w)]] : []), ...(typeof w === 'string' ? [['länger', `${w}x`], ['leer', '']] : []), ...(typeof w === 'boolean' ? [['umgekehrt', !w]] : []),
+  ...(Array.isArray(w) ? w.length ? [['leer', []], ['kürzer', w.slice(0, -1)], ['letztes doppelt', [...w, w.at(-1)]]] : [['nicht leer', ['D4']]] : w && typeof w === 'object' && Object.keys(w).length ? [['leer', {}]] : [])];
+/* Alle Stellen in x: Weg und Name. Aus Listen und aus Angaben je Feld nur die erste und die letzte, aus der Wurzelliste alle; in langen steht „*“ statt der Nummer. */
+function* wege(x, weg = [], name = []) {
+  if (x === null || typeof x !== 'object') return;
+  const alle = Object.keys(x), liste = alle.length > 0 && alle.every(k => ZIFFERN.test(k)), stern = liste && (alle.length > 6 || !Array.isArray(x)) ? '*' : null;
+  for (const k of liste && name.at(-1) !== 'kinder' ? new Set([alle[0], alle.at(-1)]) : alle) { const l = [[...weg, k], [...name, stern || k]]; yield l; yield* wege(x[k], ...l); }
+}
 /* Vergleicht mit ungeprueft, was an x niemand bemerkt: {Stelle: Verfälschungen}, „alles“, wenn es jede ist. Stürzt die Prüfung ab, gilt das als bemerkt, dann gibt es kein Urteil. */
 function feldprobe(was, x, gueltig, ...ungeprueft) {
   pruefe(gueltig(structuredClone(x)), `${was}: unverfälscht ungültig`); const versucht = new Map();
@@ -435,6 +464,24 @@ function feldprobe(was, x, gueltig, ...ungeprueft) {
   pruefeListe(nachNamen(Object.fromEntries(ist)), nachNamen(Object.assign({}, ...ungeprueft)), `${was}, unbemerkt`);
 }
 const REGELN = {
+felder: ['Feldprobe: Jedes Feld eines Datensatzes einzeln verfälscht macht den Lauf ungültig, bis auf die genannten', W => {
+  const U = UNGEPRUEFT, r = roh('zufall'), meta = {commit: COMMIT, werkzeug: WERKZEUG};
+  /* Sechs kurze Partien durch den Plan: vier zu Ende gespielt, davon eine nach einem Neustart, zwei abgebrochen, als GNU Go ziehen sollte und als es einen Zug der KI annehmen sollte */
+  const k = {...KLEIN, partien: {s: 1, g: 3, f: 2}}, zuege = E.zugfolge(zufall(3), 20), abbruch = (p, befehl) => E.abbruch(p, [0, 1].map(v => E.absturz(p, v, {zuege: 9, befehl})), k, zuege), einAbsturz = {...U.fremd, ...U.absturz};
+  const partien = E.spiele(k).map(p => p.name === 'g800002' ? abbruch(p, 'genmove W') : p.name === 'f900001' ? abbruch(p, `play W ${M.zuGtp(zuege[9])}`) : E.partie(p, zuege, k)); partien[3].laufProtokoll.abstuerze = [E.absturz(spiel('g800003'), 0, {zuege: 8, befehl: 'genmove B'})];
+  [U.selbstspiel, U.fremd, U.absturz, einAbsturz, U.absturz, U.fremd].forEach((ungeprueft, i) => feldprobe(partien[i].partie, partien[i], y => !W.P.plane(partien.with(i, y), new Set(), k).gruende.length, ungeprueft));
+  /* Eine Kopfdatei: Auch ohne Partien nennt der Plan dieselben Gründe, solange sie stimmt */
+  const gruende = koepfe => text(W.A.pruefePlan({partien: [], koepfe}, new Set(), meta, KLEIN).gruende), vorher = gruende(r.koepfe); feldprobe('Kopf der Partien', r.koepfe[1], y => gruende(r.koepfe.with(1, y)) === vorher, U.kopf);
+  /* Eine Stellung durch die ganze Prüfung, nur ohne Gruppen und Statistik. Im zweiten Kandidaten lehnt KataGo ab. gelost: Stellungen in Farbtausch und Gegenprobe */
+  const plan = W.P.plane(r.partien, r.bekannt, KLEIN), id = waehle(true, 'wiederholung'), z = structuredClone(datensatz(id)), antwort = z.katago[z.kandidaten[1].feld]; z.katago[z.kandidaten[1].feld] = {id: antwort.id, fehler: 'Illegal move'};
+  const gueltig_ = (gelost, zeilen, original = [], metas = r.metas) => mit(W.A, 'pruefePlan', () => ({...plan, gruende: [], ausfaelle: [], entscheidungen: plan.entscheidungen.filter(e => zeilen.some(x => x.id === e.id) || e.id === gelost[0]), farbtausch: gelost, gegenprobe: gelost, wiederholung: [id]}), () => mit(W.P, 'gruppiere', () => ({gruppe: new Map(), quellen: []}), () => mit(W.Q, 'ergebnis', () => ({}), () => auswerten(W, {...r, zeilen, original, metas}, {...KLEIN, wiederholung: 1, ohneUrteil: 0.5})))).gueltig;
+  feldprobe('Stellung', z, y => gueltig_([], [y]), U.stellung, U.ohneGegenprobe); feldprobe('Kopf der Rechnung', r.metas[1], y => gueltig_([], [z], [], r.metas.with(1, y)), U.kopf);
+  const voll = {...z, farbtausch: {bretter: 65 * z.kandidaten.length, falsch: 0}}, gegen = {id, stellung: z.stellung, zug: z.zug, q: z.q, kinder: z.kinder, roll: Object.fromEntries(z.kandidaten.map(x => [x.feld, x.roll.heute]))};
+  feldprobe('Stellung in jedem Los', voll, y => gueltig_([id], [y], [gegen]), U.stellung); feldprobe('Gegenprobe', gegen, y => gueltig_([id], [voll], [y]));
+  /* Ohne Suche braucht es eine zweite Stellung, sonst wäre kein Urteil wiederholt */
+  const ohne = {id: waehle(false, 'wiederholung')}; Object.assign(ohne, {stellung: datensatz(ohne.id).stellung, ohneSuche: 'Pass vor der Suche'}); const ohneVoll = {...ohne, farbtausch: {bretter: 1, falsch: 0}};
+  feldprobe('Stellung ohne Suche', ohne, y => gueltig_([], [y, z]), U.ohneSuche); feldprobe('Stellung ohne Suche in jedem Los', ohneVoll, y => gueltig_([ohne.id], [y, z], [ohne])); feldprobe('Gegenprobe ohne Suche', ohne, y => gueltig_([ohne.id], [ohneVoll, z], [y]));
+}],
 regel1: ['Regel 1: Jeder Teil nennt die verlangten Prüfsummen, genau einmal', W => verletzt(W, [['Partien', 'koepfe', ['commit', 'stand', 'index', 'werkzeug', 'duell']], ['Rechnung', 'metas', ['commit', 'stand', 'index', 'werkzeug', 'katago', 'netz', 'konfiguration']]].flatMap(([was, l, felder]) => [
   ...felder.map(f => [`${was}, ${f}`, d => { d[l][2][f] = 'f'.repeat(64); }, new RegExp(`^Regel 1: ${was}, Teil 2: ${f} ist f{12} statt [0-9a-f]{12}$`)]), [`${was}, eine Angabe fehlt`, d => { delete d[l][0].index; }, new RegExp(`^Regel 1: ${was}, Teil 0: index ist undefined statt [0-9a-f]{12}$`)],
   [`${was}, ein Teil fehlt`, d => { d[l].splice(1, 1); }, new RegExp(`^Vollständigkeit: ${was}, Teil 1: 0 Kopfdateien statt einer$`)], [`${was}, ein Teil doppelt`, d => { d[l].push(d[l][3]); }, new RegExp(`^Vollständigkeit: ${was}, Teil 3: 2 Kopfdateien statt einer$`)],
@@ -467,7 +514,10 @@ regel4: ['Regel 4: Die sechs Teile ergeben überall den Wert, was sich zählen l
   const a = waehle(true), t = waehle(false, 'farbtausch'), fall = (name, f, was) => [name, d => { f(k0(d.zeile(a))); }, new RegExp(`^Regel 4: ${a}: ${gtp0(a)}: ${was}$`)], zaehlen = 'Steine, Gefangene oder Freiheiten nach dem Zug kommen beim Nachzählen anders heraus', tausch = (name, f, id = t) => [name, d => { f(d.zeile(id)); }, new RegExp(`^Regel 4: ${id}: der Farbtausch fehlt oder ergibt nicht das Erwartete$`)];
   verletzt(W, [fall('nach dem Zug', k => { k.nach.teile[4] += 10; }, 'die sechs Teile ergeben nicht den Wert des Bretts nach dem Zug'), fall('Wert nach dem Zug', k => { k.nach.heute++; }, 'die sechs Teile ergeben nicht den Wert des Bretts nach dem Zug'), fall('letzte Endstellung', k => { k.roll.teile[4][63] += 10; }, 'die sechs Teile ergeben nicht den Wert einer Endstellung'), fall('Wert der ersten Endstellung', k => { k.roll.heute[0]--; }, 'die sechs Teile ergeben nicht den Wert einer Endstellung'),
     ...['Gefangene', 'Steine', 'eigene Freiheiten', 'gegnerische Freiheiten'].map((n, i) => fall(`${n}, Summe bleibt gleich`, k => { k.nach.teile[i] += 5; k.nach.teile[5] -= 5; }, zaehlen)), ...[0, 1].map(i => fall(`freie Punkte, ${i ? 'gegnerische' : 'eigene'}`, k => { k.nach.einmal[i]++; }, zaehlen)),
+    /* An einer Endstellung bleibt nur die Schranke: Ein freier Punkt grenzt an eine bis vier Ketten derselben Farbe */
+    ...[0, 1].flatMap(i => [['mehr als Freiheiten', (s, l, j) => s + 1], ['weniger als ein Viertel der Freiheiten', s => Math.ceil(s / 4) - 1], ['keine ganze Zahl', (s, l, j) => l[j] - 0.5], ['negativ', () => -1000]].map(([was, f]) => fall(`Endstellung, ${i ? 'gegnerische' : 'eigene'} freie Punkte ${was}`, k => { const j = frei(k, i, 9); k.roll.einmal[i][j] = f(Math.abs(k.roll.teile[2 + i][j]) / 3, k.roll.einmal[i], j); }, 'freie Punkte und Freiheiten einer Endstellung passen nicht zusammen'))),
     tausch('Farbtausch fehlt', z => { delete z.farbtausch; }), tausch('ein Brett falsch', z => { z.farbtausch.falsch = 1; }), tausch('ein Brett zu wenig', z => { z.farbtausch.bretter--; }), tausch('nur die Bretter nach dem Zug', z => { z.farbtausch.bretter = 8; }), tausch('ohne Suche, aber viele Bretter', z => { ohneSuche(z); z.farbtausch.bretter = 520; }), tausch('ohne Suche, Farbtausch fehlt', z => { ohneSuche(z); delete z.farbtausch; })]);
+  for (const i of [0, 1]) for (const [was, teiler] of [['jeder freie Punkt an einer Kette', 1], ['jeder an vier Ketten', 4]]) erlaubt(W, `Endstellung, ${was}`, d => { const k = k0(d.zeile(a)), j = frei(k, i, 4); k.roll.einmal[i][j] = Math.abs(k.roll.teile[2 + i][j]) / 3 / teiler; });
   const ohne = erlaubt(W, 'ohne Suche, nur das Ausgangsbrett', d => { ohneSuche(d.zeile(t)); }); pruefeListe([ohne.umfang.gegenprobe, ohne.umfang.farbtausch], [{gelost: 10, mitSuche: 10}, {gelost: 10, mitSuche: 9}], 'Farbtausch an allen Brettern');
   pruefe(W.B.bericht(ohne).includes(' Farbtausch: an 9 von 10 gelosten Stellungen alle Bretter geprüft, an 1 ohne Suche nur das Ausgangsbrett.'), 'im Bericht');
 }],
@@ -807,6 +857,7 @@ kette: ['Durchlauf mit echter Engine: Plan, zwei Rechenjobs und die Gegenprobe d
 selbstspiel: ['Selbstspiel mit dem echten ab-harness.js: zwölf Züge erfüllen jede Bedingung, die Kennung der Parameter ist die getrennt gerechnete', async W => {
   const {dir} = engine(), konfig = {...KLEIN, maxZuege: 12, paramsHash: kennung(120, 12)}, r = await auftrag({konfig, alt: dir, partien: neuerOrdner('partien')})('selbstspiel'); pruefeListe([r.code, r.fehler], [0, ''], 'Kindprozess'); const p = JSON.parse(r.aus);
   pruefeListe([W.P.pruefePartie(p, W.P.spielplan(konfig)[0], konfig).fehler, p.partie, p.zuege.length, p.sims.length], [[], 's5000', 12, 12], 'Datensatz'); pruefeListe(Object.keys(p), Object.keys(partieVon('s5000')), 'Felder wie in den künstlichen Partien');
+  const k = {...konfig, partien: {s: 1, g: 0, f: 0}}; feldprobe('echter Datensatz', p, y => !W.P.plane([y], new Set(), k).gruende.length, UNGEPRUEFT.selbstspiel);
 }],
 fremde: ['Gegen fremde Gegner mit dem echten spielen.sh und gnugo-duell.js: je eine Partie mit Weiß und mit Schwarz erfüllt jede Bedingung, GNU Go bekommt genau die Befehle der zweiten Fassung, und zwei gleiche Abstürze werden als solche erkannt', async W => {
   const gtp = huelle(neuerOrdner('programme'), 'gtp', 'gtp-attrappe.js'), konfig = {...KLEIN, simulationen: 50}, pruefung = p => W.P.pruefePartie(p, W.P.spielplan(konfig).find(x => x.partie === p.partie), konfig);
@@ -829,6 +880,8 @@ fremde: ['Gegen fremde Gegner mit dem echten spielen.sh und gnugo-duell.js: je e
     const [p, befehle] = stuerze[i], {fehler, felder, absturz} = pruefung(p), [n, befehl] = befehle.at(-1), was = `${p.partie}, zweimal abgestürzt nach ${n} Zügen bei ${befehl}`; pruefe(muster.test(befehl), was);
     pruefeListe([fehler, felder === undefined, absturz && [absturz.zuege, absturz.befehl, absturz.ursache], p.laufProtokoll.sims, sims.length], [[], true, [n, befehl, 'code null, signal SIGSEGV'], sims, E.eintraege(spiel(p.partie), n, befehl)], was);
   }
+  /* Feldprobe an vier dieser Datensätze, die Partie f900001 dazwischen ist erfunden */
+  const k = {...konfig, partien: {s: 0, g: 1, f: 2}}, U = UNGEPRUEFT; for (const [l, ...ungeprueft] of [[[g, f], U.fremd, U.echt], [stuerze.slice(0, 2), U.absturz, U.zweiter]]) { const [[a], [b]] = l, partien = [a, E.partie(spiel('f900001'), E.zugfolge(zufall(3), 20), k), b]; for (const i of [0, 2]) feldprobe(`echter Datensatz ${partien[i].partie}`, partien[i], y => !W.P.plane(partien.with(i, y), new Set(), k).gruende.length, ...ungeprueft); }
 }],
 protokoll: ['gnugo-duell.js: --lauf-protokoll nennt zu jedem Zug der KI die Simulationen, auch wo keine waren, und ändert sonst nichts am Datensatz', async (W, duell = path.join(WURZEL, DUELL)) => {
   const spiele = duelliere(duell), [ohne, mit_, gemischt] = await Promise.all([spiele('ohne', 'mctsFixedSims=20', {}), spiele('mit', 'mctsFixedSims=20', {}, '--lauf-protokoll'), spiele('gemischt', 'mctsFixedSims=60,useMCTS@4=0', {}, '--lauf-protokoll')]), {laufProtokoll, ...rest} = mit_;

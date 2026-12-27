@@ -141,12 +141,14 @@ const WELTEN = {
   lose: e => ({rest: 14 * e.kg, L: e.t === 200 && e.ketten === 0 ? 240 : 90}),
   anders: (e, R) => e.t === 200 ? {rest: 14 * e.kg, L: 120 + 3 * R.ganz(80)} : {rest: 40 * R.normal(), L: 150 + 12 * Math.max(-10, Math.min(10, Math.round(e.kg)))}
 };
-/* Rollouts eines Kandidaten: 64 ganze Werte und ihre sechs Teile, dazu die Zahl freier Punkte, höchstens so groß wie die Summe der Freiheiten */
+/* Zahl freier Punkte zu einer Summe von Freiheiten: Jeder grenzt an eine bis vier Ketten */
+const freiePunkte = (R, freiheiten) => Math.max(Math.ceil(freiheiten / 4), freiheiten - R.ganz(12));
+/* Rollouts eines Kandidaten: 64 ganze Werte und ihre sechs Teile, dazu die Zahl freier Punkte */
 function rollouts(R, grund) {
   const heute = [], teile = Array.from({length: 6}, () => []), einmal = [[], []];
   for (let j = 0; j < 64; j++) {
     const L0 = Math.max(0, grund.L + (grund.fest ? 0 : 3 * (R.ganz(5) - 2))), x = Math.round(grund.rest + L0 + (grund.streuung || 25) * R.normal()), t = [20 * (R.ganz(5) - 2), 5 * (R.ganz(9) - 4), L0, -3 * R.ganz(60), 10 * (R.ganz(7) - 3)];
-    heute.push(x); [...t, x - summe(t)].forEach((v, i) => teile[i].push(v)); einmal[0].push(Math.max(0, L0 / 3 - R.ganz(12))); einmal[1].push(Math.max(0, -t[3] / 3 - R.ganz(12)));
+    heute.push(x); [...t, x - summe(t)].forEach((v, i) => teile[i].push(v)); einmal[0].push(freiePunkte(R, L0 / 3)); einmal[1].push(freiePunkte(R, -t[3] / 3));
   }
   return {heute, teile, einmal};
 }

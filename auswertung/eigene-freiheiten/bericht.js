@@ -43,6 +43,9 @@ function brettFehler(k, nach, seite) {
   const aus = [], {steine, freiheiten} = N.zaehleKetten(nach.brett), {gefangen} = nach;
   if (!N.summeStimmt(b)) aus.push(['Regel 4', 'die sechs Teile ergeben nicht den Wert des Bretts nach dem Zug']);
   if (r.heute.some((heute, i) => !N.summeStimmt({heute, teile: r.teile.map(t => t[i])}))) aus.push(['Regel 4', 'die sechs Teile ergeben nicht den Wert einer Endstellung']);
+  /* Die Bretter der Endstellungen sind nicht gespeichert, nachzählen lässt sich dort nichts. Aber ein freier Punkt grenzt an eine bis vier Ketten einer Farbe. */
+  const moeglich = (frei, freiheiten) => Number.isInteger(frei) && frei <= freiheiten && freiheiten <= 4 * frei;
+  if (r.heute.some((_, i) => !moeglich(r.einmal[0][i], r.teile[2][i] / 3) || !moeglich(r.einmal[1][i], r.teile[3][i] / -3))) aus.push(['Regel 4', 'freie Punkte und Freiheiten einer Endstellung passen nicht zusammen']);
   if (!gleich(b.teile.slice(0, 4), [20 * (gefangen[seite] - gefangen[g]), 5 * (steine[seite] - steine[g]), 3 * freiheiten[seite], -3 * freiheiten[g]]) || !gleich(b.einmal, [freieNachbarn(nach.brett, seite), freieNachbarn(nach.brett, g)])) aus.push(['Regel 4', 'Steine, Gefangene oder Freiheiten nach dem Zug kommen beim Nachzählen anders heraus']);
   return aus;
 }

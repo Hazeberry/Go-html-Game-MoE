@@ -68,9 +68,11 @@ function stellungVon(zuege, e) {
 
 /* ── Eine Partie prüfen (§9 Nr. 2) ──────────────────────────────────────── */
 const gleich = (a, b) => JSON.stringify(a) === JSON.stringify(b), spec = konfig => `mctsFixedSims=${konfig.simulationen},resignEnabled=0`;
-const fremd = (p, k) => ({seed: p.seed, stufe: 1, ki: {mctsFixedSims: k.simulationen, resignEnabled: 0}, wirFarbe: p.ki === 1 ? 'S' : 'W', vorgabe: 0, komi: X.KOMI, beginnt: 'S', aufgabe: null, gnugoDarfAufgeben: false, simsMittel: k.simulationen});
+const fremd = (p, k) => ({quelle: p.quelle, nr: p.nr, seed: p.seed, stufe: 1, ki: {mctsFixedSims: k.simulationen, resignEnabled: 0}, wirFarbe: p.ki === 1 ? 'S' : 'W', vorgabe: 0, vorgabeSteine: [], komi: X.KOMI, beginnt: 'S', aufgabe: null, gnugoDarfAufgeben: false, simsMittel: k.simulationen,
+  /* Zusätze von gnugo-duell.js, mit denen nicht mehr allein die KI mit festen Einstellungen zieht. Ihr Feld steht nur im Datensatz, wenn sie an sind. */
+  kiStufen: undefined, orakel: undefined, orakelZug: undefined, kandidatenOrakel: undefined});
 const BEDINGUNGEN = {
-  s: (p, k) => ({seed: p.seed, paramsHash: k.paramsHash, konfig: {A: spec(k), B: spec(k), budgetMs: 250, komi: X.KOMI, modus: 'standard', abgeschlossen: true}, aufgabe: null}),
+  s: (p, k) => ({quelle: 's', nr: p.nr, seed: p.seed, paramsHash: k.paramsHash, konfig: {A: spec(k), B: spec(k), budgetMs: 250, komi: X.KOMI, modus: 'standard', abgeschlossen: true}, aufgabe: null}),
   g: (p, k) => ({...fremd(p, k), gegner: undefined}),
   f: (p, k) => ({...fremd(p, k), gegner: {name: 'fuego', spiele: 100, schiedsrichterStufe: 1}})
 };
@@ -122,7 +124,7 @@ function simsFehler(sims, felder, soll, konfig) {
 function pruefeAbbruch(p, soll, konfig) {
   const absturz = wiederholterAbsturz(p, soll);
   if (!absturz) return {fehler: [`abgebrochen (${p.abgebrochen}), kein nachgewiesen wiederholter Absturz von GNU Go`]};
-  const {stufe, ki} = fremd(soll, konfig), fehler = abweichungen(p, {stufe, ki});
+  const {quelle, nr, stufe, ki} = fremd(soll, konfig), fehler = abweichungen(p, {quelle, nr, stufe, ki});
   /* Einen Zug, den GNU Go nicht mehr annahm, nennt nur der Befehl. Ist er von der KI, hat sie für ihn schon gesucht. */
   const [was, , zug] = absturz.befehl.split(' '), r = liesZuege(p.zuege, gastVon(soll.quelle, soll.ki), was === 'play' ? [zug] : []);
   if (r.fehler) return {fehler: [...fehler, r.fehler]};
