@@ -77,7 +77,7 @@ const BEDINGUNGEN = {
 /* Abstürze von GNU Go (§16). gnugo-duell.js startet es nach dem ersten einmal neu, mit einem um NEUSTART höheren Seed, und spielt die Züge nach. Nach dem zweiten bricht
    es die Partie ab. Gegen Fuego läuft GNU Go als Schiedsrichter mit und kann dort ebenso abstürzen.
    Rückgabe [{seed, zuege, befehl, ursache}] in der Folge der Prozesse, oder null, wenn die Angaben fehlen oder nicht zur Partie gehören. */
-const NEUSTART = 7919, SPEICHERFEHLER = 'code null, signal SIGSEGV', ABSTURZ = 'GNU Go stürzt zweimal an derselben Stelle ab';
+const NEUSTART = 7919, SPEICHERFEHLER = 'code null, signal SIGSEGV', ABSTURZ = 'GNU Go stürzt zweimal an derselben Stelle ab', UNPASSEND = 'Absturz von GNU Go passt nicht zur Zugfolge';
 function abstuerzeVon(p, soll) {
   const l = p.laufProtokoll && p.laufProtokoll.abstuerze;
   if (!Array.isArray(l)) return null;
@@ -90,13 +90,44 @@ function wiederholterAbsturz(p, soll) {
   const l = abstuerzeVon(p, soll) || [], stellen = l.map(a => [a.zuege, a.befehl, a.ursache]);
   return soll.quelle !== 's' && l.length === 2 && gleich(...stellen) && l[0].ursache === SPEICHERFEHLER && p.abgebrochen === p.laufProtokoll.abstuerze[1].meldung.slice(0, 120) ? l[0] : null;
 }
+/* Zahl der Züge, mit der eine Partie zu Ende ist: das erste Paar von Pässen, spätestens das Zuglimit */
+const endeNach = (felder, konfig) => Math.min(konfig.maxZuege, ...felder.flatMap((f, k) => f === -1 && felder[k - 1] === -1 ? [k + 1] : []));
+/* Kann GNU Go nach n Zügen bei diesem Befehl abgestürzt sein? Nur, wenn gnugo-duell.js ihn dort auch schickt:
+     genmove          solange die Partie läuft und GNU Go als Gegner dran ist
+     play             jeder andere Zug, also der KI und von Fuego
+     estimate_score   nach so vielen Zügen wie in SCHAETZUNG, auch wenn die Partie damit gerade endet
+     AUSZAEHLEN       erst am Ende
+   ende: Zahl der Züge, mit der die Partie zu Ende ist. Beim Start gibt es noch keinen Neustart, ein Absturz dort bricht die Partie schon beim ersten Mal ab. */
+const SCHAETZUNG = [40, 80, 120, 200], AUSZAEHLEN = ['list_stones black', 'list_stones white', 'final_score'];
+function stelleStimmt({zuege: n, befehl}, zuege, ende, soll) {
+  if (befehl === 'estimate_score') return SCHAETZUNG.includes(n) && n <= ende;
+  if (AUSZAEHLEN.includes(befehl)) return n === ende;
+  const farbe = 'BW'[n % 2];
+  return n >= 0 && n < ende && befehl === (soll.quelle === 'g' && 1 + n % 2 !== soll.ki ? `genmove ${farbe}` : `play ${farbe} ${zuege[n]}`);
+}
 const abweichungen = (p, soll) => Object.entries(soll).filter(([was, w]) => !gleich(p[was], w)).map(([was, w]) => `${was} ist ${JSON.stringify(p[was])} statt ${JSON.stringify(w)}`);
-/* Eine abgebrochene Partie hat keine Zugfolge. Geduldet ist sie nur nach einem wiederholten Absturz, und was der Datensatz sonst nennt, muss auch dann zu §3 passen. */
+/* Zugfolge lesen und nachspielen, mehr: Züge dahinter. Rückgabe {fehler} oder {zuege, felder, bretter, gefangen} */
+function liesZuege(zuege, gast, mehr = []) {
+  if (!Array.isArray(zuege) || !zuege.every(z => typeof z === 'string')) return {fehler: 'Zugfolge fehlt'};
+  const alle = [...zuege, ...mehr]; let felder;
+  try { felder = alle.map(M.vonGtp); } catch (e) { return {fehler: e.message}; }
+  return {zuege: alle, felder, ...nachspielen(felder, gast)};
+}
+/* Die KI sucht vor jedem Stein und passt nur ohne Suche. Im Selbstspiel zieht sie für beide Farben. ab-harness.js verlangt bei K3 dasselbe. */
+function simsFehler(sims, felder, soll, konfig) {
+  const eigene = soll.quelle === 's' ? felder : felder.filter((_, k) => 1 + k % 2 === soll.ki);
+  return gleich(sims, eigene.map(f => f === -1 ? null : konfig.simulationen)) ? [] : [`nicht jeder Stein der KI hat ${konfig.simulationen} Simulationen und jeder Pass keine`];
+}
+/* Geduldet ist eine abgebrochene Partie nur nach einem wiederholten Absturz. Bis dahin muss sie zu §3 passen wie jede andere. */
 function pruefeAbbruch(p, soll, konfig) {
   const absturz = wiederholterAbsturz(p, soll);
   if (!absturz) return {fehler: [`abgebrochen (${p.abgebrochen}), kein nachgewiesen wiederholter Absturz von GNU Go`]};
-  const {stufe, ki} = fremd(soll, konfig), {sims} = p.laufProtokoll, fehler = abweichungen(p, {stufe, ki});
-  if (!(Array.isArray(sims) && sims.every(n => n === null || n === konfig.simulationen))) fehler.push(`nicht jede Suche der KI hat ${konfig.simulationen} Simulationen`);
+  const {stufe, ki} = fremd(soll, konfig), fehler = abweichungen(p, {stufe, ki});
+  /* Einen Zug, den GNU Go nicht mehr annahm, nennt nur der Befehl. Ist er von der KI, hat sie für ihn schon gesucht. */
+  const [was, , zug] = absturz.befehl.split(' '), r = liesZuege(p.zuege, gastVon(soll.quelle, soll.ki), was === 'play' ? [zug] : []);
+  if (r.fehler) return {fehler: [...fehler, r.fehler]};
+  if (p.zuege.length !== absturz.zuege || !stelleStimmt(absturz, r.zuege, endeNach(r.felder, konfig), soll)) return {fehler: [...fehler, UNPASSEND]};
+  fehler.push(...simsFehler(p.laufProtokoll.sims, r.felder, soll, konfig));
   return fehler.length ? {fehler} : {fehler, absturz};
 }
 /* p: Datensatz, soll: Eintrag des Spielplans. Rückgabe {fehler}, {fehler: [], felder, bretter, absturz} oder bei einem wiederholten Absturz {fehler: [], absturz} */
@@ -105,18 +136,14 @@ function pruefePartie(p, soll, konfig) {
   const fehler = [], abstuerze = soll.quelle === 's' ? [] : abstuerzeVon(p, soll);
   if (soll.quelle !== 's' && !(abstuerze && abstuerze.length <= 1 && p.neustarts === abstuerze.length)) fehler.push('Abstürze und Neustarts von GNU Go passen nicht zusammen');
   fehler.push(...abweichungen(p, BEDINGUNGEN[soll.quelle](soll, konfig)));
-  if (!Array.isArray(p.zuege) || !p.zuege.every(z => typeof z === 'string')) return {fehler: [...fehler, 'Zugfolge fehlt']};
-  let felder;
-  try { felder = p.zuege.map(M.vonGtp); } catch (e) { return {fehler: [...fehler, e.message]}; }
-  const n = felder.length, r = nachspielen(felder, gastVon(soll.quelle, soll.ki)), zweiPaesse = k => k >= 1 && felder[k] === -1 && felder[k - 1] === -1;
+  const r = liesZuege(p.zuege, gastVon(soll.quelle, soll.ki));
   if (r.fehler) return {fehler: [...fehler, r.fehler]};
-  const ende = felder.findIndex((_, k) => zweiPaesse(k));
-  if (n > konfig.maxZuege || (ende < 0 ? n !== konfig.maxZuege : ende !== n - 1)) fehler.push(`endet nach ${n} Zügen weder mit dem ersten Paar von Pässen noch am Zuglimit`);
+  const {felder} = r, n = felder.length, ende = endeNach(felder, konfig);
+  if (abstuerze && abstuerze.length && !stelleStimmt(abstuerze[0], p.zuege, ende, soll)) fehler.push(UNPASSEND);
+  if (n !== ende) fehler.push(`endet nach ${n} Zügen weder mit dem ersten Paar von Pässen noch am Zuglimit`);
   const gefangen = soll.quelle === 's' ? p.gefangen : p.gefangen && {S: p.gefangen[soll.ki === 1 ? 'wir' : 'gegner'], W: p.gefangen[soll.ki === 1 ? 'gegner' : 'wir']};
   if (!gleich(gefangen, {S: r.gefangen[1], W: r.gefangen[2]})) fehler.push('Gefangene am Ende passen nicht zur Zugfolge');
-  /* Die KI sucht vor jedem Stein und passt nur ohne Suche. Im Selbstspiel zieht sie für beide Farben. ab-harness.js verlangt bei K3 dasselbe. */
-  const sims = soll.quelle === 's' ? p.sims : p.laufProtokoll && p.laufProtokoll.sims, eigene = soll.quelle === 's' ? felder : felder.filter((_, k) => 1 + k % 2 === soll.ki);
-  if (!gleich(sims, eigene.map(f => f === -1 ? null : konfig.simulationen))) fehler.push(`nicht jeder Stein der KI hat ${konfig.simulationen} Simulationen und jeder Pass keine`);
+  fehler.push(...simsFehler(soll.quelle === 's' ? p.sims : p.laufProtokoll && p.laufProtokoll.sims, felder, soll, konfig));
   if (soll.quelle === 's' && p.brett !== M.brettHash(r.bretter.at(-1))) fehler.push('Endbrett passt nicht zur Zugfolge');
   if (soll.quelle !== 's' && p.zuegeAnzahl !== n) fehler.push(`${n} Züge statt ${p.zuegeAnzahl}`);
   return fehler.length ? {fehler} : {fehler, felder, bretter: r.bretter, absturz: abstuerze[0]};
@@ -186,4 +213,4 @@ function gruppiere(spiel, benutzt, konfig = KONFIG) {
   return {gruppe, quellen: QUELLEN.map(q => ({name: ZIEHUNG[q], gruppen: namen.filter(g => g[0] === q)})).filter(q => q.gruppen.length)};
 }
 
-module.exports = {DOC, SPAET, FRUEHER, ZEITEN, GRUPPEN_HALBZUG, HERKUNFT, QUELLEN, KONFIG, LOSE, ZIEHUNG, spielplan, entscheidungenVon, partienTeil, spec, stellungVon, pruefePartie, plane, pruefeZahlen, gruppiere};
+module.exports = {DOC, SCHAETZUNG, SPAET, FRUEHER, ZEITEN, GRUPPEN_HALBZUG, HERKUNFT, QUELLEN, KONFIG, LOSE, ZIEHUNG, spielplan, entscheidungenVon, partienTeil, spec, stellungVon, pruefePartie, plane, pruefeZahlen, gruppiere};

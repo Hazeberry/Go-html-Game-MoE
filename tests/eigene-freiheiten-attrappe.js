@@ -45,12 +45,38 @@ function zugfolge(R, n, anfang = []) {
   }
   return [...aus, -1, -1];
 }
+/* n regelgerechte Züge ohne Ende: Jeder elfte ist ein Pass, abwechselnd von beiden Seiten, nie kommen zwei nacheinander. Keine Stellung kehrt wieder. */
+function ohneEnde(R, n) {
+  const s = nach([]), aus = [], gesehen = new Set([s.text()]);
+  const stein = farbe => { for (let v = 0; v < 2000; v++) { const i = R.ganz(361), t = new M.Spiel(s.brett, s.gefangen, {geschichte: false}); if (!s.brett[i] && !t.setze(i, farbe) && !gesehen.has(t.text())) return i; } throw new Error('kein Zug gefunden'); };
+  while (aus.length < n) { const farbe = 1 + aus.length % 2, i = aus.length % 11 === 10 ? -1 : stein(farbe); s.setze(i, farbe); gesehen.add(s.text()); aus.push(i); }
+  return aus;
+}
+/* Zweite Fassung der Befehle, die GNU Go in der Partie felder bekommt: [Zahl der Züge davor, Befehl], ohne die vom Start und quit. Die Suite vergleicht sie mit dem echten gnugo-duell.js. */
+function befehle(p, felder) {
+  const aus = [], ki = p.weiss ? 'W' : 'B';
+  felder.forEach((f, n) => {
+    const farbe = n % 2 ? 'W' : 'B'; aus.push([n, p.q === 'f' || farbe === ki ? `play ${farbe} ${M.zuGtp(f)}` : `genmove ${farbe}`]);
+    if ([40, 80, 120, 200].includes(n + 1)) aus.push([n + 1, 'estimate_score']);
+  });
+  return [...aus, ...['list_stones black', 'list_stones white', 'final_score'].map(b => [felder.length, b])];
+}
+/* Zweite Fassung der Zahl der Einträge: jeder zweite Zug davor, Schwarz beginnt, und der Zug, den GNU Go gerade annehmen soll, wenn er von der KI ist */
+const eintraege = (p, n, befehl) => (p.weiss ? Math.floor(n / 2) : Math.ceil(n / 2)) + (befehl.startsWith(p.weiss ? 'play W ' : 'play B ') ? 1 : 0);
 /* Absturz von GNU Go, wie gnugo-duell.js ihn aufschreibt. versuch: 0 im ersten Prozess, 1 nach dem Neustart. Gegen Fuego ist GNU Go Schiedsrichter und schätzt nach 80 Zügen. */
 function absturz(p, versuch = 0, {zuege = p.q === 'f' || p.weiss ? 80 : 81, befehl = p.q === 'f' ? 'estimate_score' : `genmove ${p.weiss ? 'B' : 'W'}`, ursache = 'code null, signal SIGSEGV', rest = ''} = {}) {
   return {seed: p.seed + 7919 * versuch, zuege, meldung: `GNU Go: ${befehl} → ? GNU Go beendet (${ursache}) ${rest}`};
 }
-/* Abgebrochene Partie: Eine Zugfolge gibt es dann nicht. Ohne Angabe stürzt GNU Go zweimal an derselben Stelle ab. */
-const abbruch = (p, abstuerze = [absturz(p), absturz(p, 1)], k = KLEIN) => ({partie: p.name, quelle: p.q, nr: p.nr, stufe: 1, ki: {mctsFixedSims: k.simulationen, resignEnabled: 0}, abgebrochen: abstuerze.at(-1).meldung.slice(0, 120), laufProtokoll: {sims: Array(40).fill(k.simulationen), abstuerze}});
+/* Zugfolge, aus der eine abgebrochene Partie ohne weitere Angabe besteht */
+const anfang = p => zugfolge(zufall(p.seed), 120);
+/* Abgebrochene Partie mit den Zügen bis zum ersten Absturz. Nimmt GNU Go einen Zug der KI nicht mehr an (play), hat sie für ihn schon gesucht. Ohne Angabe stürzt GNU Go zweimal
+   an derselben Stelle ab. */
+function abbruch(p, abstuerze = [absturz(p), absturz(p, 1)], k = KLEIN, felder = anfang(p)) {
+  const [{zuege: n, meldung}] = abstuerze, gezogen = felder.slice(0, meldung.startsWith('GNU Go: play') ? n + 1 : n);
+  return {partie: p.name, quelle: p.q, nr: p.nr, stufe: 1, ki: {mctsFixedSims: k.simulationen, resignEnabled: 0}, abgebrochen: abstuerze.at(-1).meldung.slice(0, 120), laufProtokoll: {sims: simsVon(p, gezogen, k), abstuerze}, zuege: felder.slice(0, n).map(M.zuGtp)};
+}
+/* Simulationen je Zug der KI gegen einen fremden Gegner */
+const simsVon = (p, felder, k) => felder.filter((_, i) => i % 2 === (p.weiss ? 1 : 0)).map(f => f < 0 ? null : k.simulationen);
 /* Datensatz einer Partie, wie ihn lauf.js aus ab-harness.js oder gnugo-duell.js macht. In g3 und f3 ist GNU Go einmal abgestürzt und hat danach zu Ende gespielt. */
 function partie(p, felder, k = KLEIN) {
   const {brett, gefangen} = nach(felder), zuege = felder.map(M.zuGtp), spec = `mctsFixedSims=${k.simulationen},resignEnabled=0`;
@@ -58,7 +84,7 @@ function partie(p, felder, k = KLEIN) {
     sims: felder.map(f => f < 0 ? null : k.simulationen), zuege};
   return {partie: p.name, quelle: p.q, nr: p.nr, stufe: 1, ki: {mctsFixedSims: k.simulationen, resignEnabled: 0}, seed: p.seed, wirFarbe: p.weiss ? 'W' : 'S', gewonnen: true, sieger: p.weiss ? 'W' : 'S', vorgabe: 0, komi: 7.5, vorgabeSteine: [], beginnt: 'S', aufgabe: null, gnugoDarfAufgeben: false,
     gefangen: {wir: gefangen[p.weiss ? 2 : 1], gegner: gefangen[p.weiss ? 1 : 2]}, zuegeAnzahl: felder.length, simsMittel: k.simulationen, neustarts: p.nr === 3 ? 1 : 0, ...(p.q === 'f' ? {gegner: {name: 'fuego', spiele: 100, schiedsrichterStufe: 1}} : {}),
-    laufProtokoll: {sims: felder.filter((_, i) => i % 2 === (p.weiss ? 1 : 0)).map(f => f < 0 ? null : k.simulationen), abstuerze: p.nr === 3 ? [absturz(p)] : []}, zuege};
+    laufProtokoll: {sims: simsVon(p, felder, k), abstuerze: p.nr === 3 ? [absturz(p)] : []}, zuege};
 }
 const spiegle = f => f < 0 ? f : 19 * Math.floor(f / 19) + 18 - f % 19, drehe = f => f < 0 ? f : 19 * (f % 19) + 18 - Math.floor(f / 19);
 /* Alle Partien und was an ihnen besonders ist. Nummern ab 1 je Herkunft:
@@ -84,7 +110,7 @@ function partien(k = KLEIN, saat = 5, abgebrochen = []) {
     if (versuch > 200) throw new Error('kein Tausch gefunden');
   }
   folge.set(nr('g', 5), zugfolge(R, 206, WIEDERHOLT)); folge.set(nr('f', 4), zugfolge(R, 206, [202, ...WIEDERHOLT]));
-  return {liste: spiele(k).map(p => abgebrochen.includes(p.name) ? abbruch(p, undefined, k) : partie(p, folge.get(p.name), k)), folge};
+  return {liste: spiele(k).map(p => abgebrochen.includes(p.name) ? abbruch(p, undefined, k, folge.get(p.name)) : partie(p, folge.get(p.name), k)), folge};
 }
 
 /* ── Rohdaten ───────────────────────────────────────────────────────────── */
@@ -157,7 +183,7 @@ function rohsatz(welt, k = KLEIN, saat = 7, abgebrochen = []) {
   return {partien: liste, koepfe: teile({duell: M.SHA_INDEX, umgebung: {node: 'v22', gnugo: 'GNU Go 3.8'}}), zeilen, original, metas: teile({katago: M.KATAGO_SHA, netz: M.NETZ_SHA, konfiguration: M.DATEIEN.cfg[1], umgebung: {node: 'v22', katago: 'KataGo v1'}}), bekannt, plan, stelle, folge};
 }
 
-module.exports = {COMMIT, WERKZEUG, KLEIN, WELTEN, zufall, katagoAntwort, spiele, entscheidungen, lose, WIEDERHOLT, KO, zugfolge, absturz, abbruch, partie, partien, spiegle, drehe, kettenNeben, zaehle, rohsatz};
+module.exports = {COMMIT, WERKZEUG, KLEIN, WELTEN, zufall, katagoAntwort, spiele, entscheidungen, lose, WIEDERHOLT, KO, zugfolge, ohneEnde, befehle, eintraege, absturz, anfang, abbruch, partie, partien, spiegle, drehe, kettenNeben, zaehle, rohsatz};
 /* Kindprozess: node tests/eigene-freiheiten-attrappe.js <auftrag.json> <befehl> [teil]. Der Auftrag nennt die Ordner, die künstlichen Angaben und die Programme. */
 if (require.main === module) {
   const [auftrag, befehl, teil] = process.argv.slice(2), o = JSON.parse(fs.readFileSync(auftrag, 'utf8')), A = require('../auswertung/eigene-freiheiten/lauf.js'), P = require('../auswertung/eigene-freiheiten/plan.js');

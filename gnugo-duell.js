@@ -130,8 +130,8 @@ for (let i = 0; i < a.length; i++) {
        (endspielNetzProtokoll) als netzProtokoll in den Datensatz; ohne die Option bleibt der Datensatz wie bisher. */
     case '--netz-protokoll': opt.netzProtokoll = true; break;
     case '--muster-anker-protokoll': opt.musterAnkerProtokoll = true; break;
-    /* Messmittel (docs/eigene-freiheiten-vorabfestlegung.md §16): laufProtokoll in den Datensatz, auch bei einer abgebrochenen Partie;
-       ohne die Option bleibt er wie bisher.
+    /* Messmittel (docs/eigene-freiheiten-vorabfestlegung.md §16): laufProtokoll in den Datensatz, auch bei einer abgebrochenen Partie,
+       dort dazu die Züge bis zum Abbruch; ohne die Option bleibt er wie bisher.
          sims       je Zug der KI die Zahl der Simulationen, ohne Suche null (simsMittel ist gerundet und zählt solche Züge nicht mit)
          abstuerze  jeder Absturz von GNU Go als Gegner oder Schiedsrichter: Seed des Prozesses, Zahl der Züge davor, Wortlaut mit Befehl
                     und Ursache; die Orakel zählen nicht dazu */
@@ -386,18 +386,18 @@ function gnugoMitNeustart(seed, stufe = opt.stufe, abstuerze = []) {
 }
 
 async function partie(nr) {
-  const protokoll = {sims: [], abstuerze: []};
-  try { return await partieSpielen(nr, protokoll); }
+  const protokoll = {sims: [], abstuerze: []}, zuege = [];
+  try { return await partieSpielen(nr, protokoll, zuege); }
   catch (e) {
     const weich = /(GNU Go|Fuego|KI-Gegner) beendet/.test(e.message)
       || (opt.gegner === 'fuego' && /^(GNU Go|Fuego): (play|genmove|set_free_handicap) /.test(e.message))
       || (opt.gegner === 'ki' && /^(GNU Go|KI-Gegner): (play|genmove|set_free_handicap) /.test(e.message));
     if (!weich) throw e;
-    return {nr, stufe: opt.stufe, ki: opt.ki, abgebrochen: e.message.slice(0, 120), ...(opt.laufProtokoll ? {laufProtokoll: protokoll} : {})};
+    return {nr, stufe: opt.stufe, ki: opt.ki, abgebrochen: e.message.slice(0, 120), ...(opt.laufProtokoll ? {laufProtokoll: protokoll, zuege} : {})};
   }
 }
 
-async function partieSpielen(nr, protokoll) {
+async function partieSpielen(nr, protokoll, zuege) {
   /* Ohne Vorgabe: gerade Nummer wir Schwarz. Mit Vorgabe immer Schwarz. */
   const wir = opt.vorgabe >= 2 || nr % 2 === 0 ? 1 : 2;
   const seed = opt.seed * 100000 + nr;
@@ -435,7 +435,7 @@ async function partieSpielen(nr, protokoll) {
   /* Letzter Zug und Zug davor, ein Pass ist -1 (Befund 3, korrektur-gruppe2 §3). */
   let zk = {gegnerzug: -1, eigenerVorzug: -1};
   let stufenSig = null, phasenwechsel = 0;
-  const zuege = [], sims = [], schaetzung = {};
+  const sims = [], schaetzung = {};
   const mitspielen = async (farbe, i) => {
     const befehl = `play ${farbe} ${i < 0 ? 'pass' : zuGtp(i)}`;
     if (o) await o.frage(befehl);

@@ -90,7 +90,7 @@ function fremde(o, quelle, liste, konfig) {
   const roh = path.join(o.aus, `${quelle}-${o.teil}.roh.jsonl`), seed = konfig.seeds[quelle], ab = liste[0].nr;
   vorDemStart(liste.map((_, i) => seed * 100000 + ab + i));
   starte('bash', [path.join(M.WURZEL, 'auswertung', 'komponenten', 'spielen.sh'), quelle, 'D', String(ab), String(liste.length), String(seed), roh],
-    {env: {ARME: path.join(M.WURZEL, 'auswertung', 'komponenten', 'arme-o.sh'), VORGABE: '0', SIMS: String(konfig.simulationen), DUELL_ZUSATZ: '--lauf-protokoll'}, log: path.join(o.aus, `${quelle}-${o.teil}.log.txt`), frist: liste.length * PARTIE_FRIST_MS});
+    {env: {ARME: path.join(M.WURZEL, 'auswertung', 'komponenten', 'arme-o.sh'), VORGABE: '0', SIMS: String(konfig.simulationen), SCHAETZUNG: P.SCHAETZUNG.join(','), DUELL_ZUSATZ: '--lauf-protokoll'}, log: path.join(o.aus, `${quelle}-${o.teil}.log.txt`), frist: liste.length * PARTIE_FRIST_MS});
   const zeilen = fs.readFileSync(roh, 'utf8').split('\n').filter(Boolean).map(z => JSON.parse(z));
   fs.rmSync(roh);
   return zeilen.map(z => ({partie: `${quelle}${seed * 100000 + z.nr}`, quelle, ...z}));

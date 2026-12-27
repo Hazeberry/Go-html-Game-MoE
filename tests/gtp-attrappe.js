@@ -16,8 +16,8 @@
    <ATTRAPPE_LOG>.gnugo, je Zeile `<Start-Nr> <Befehl>`.
    ATTRAPPE_SCHLECHT=N lässt den N-ten genmove einen besetzten Punkt nennen.
    ATTRAPPE_PASS_AB=N lässt jeden genmove ab dem N-ten passen (tests/netz-zugkontext.js: Gelegenheiten nach Gegnerpass).
-   ATTRAPPE_ABSTURZ=SEED:BEFEHL:ZUEGE[:SIGNAL],… lässt GNU Go mit --seed SEED abstürzen, wenn nach ZUEGE Zügen BEFEHL kommt, ohne Angabe mit
-   SIGSEGV. Vorher steht ein langer Text mit dem Seed auf stderr (tests/eigene-freiheiten-messung.js: Neustart und Abbruch). */
+   ATTRAPPE_ABSTURZ=SEED:BEFEHL:ZUEGE[:SIGNAL],… lässt GNU Go mit --seed SEED abstürzen, wenn nach ZUEGE Zügen BEFEHL kommt (* heißt: gleich nach
+   wie vielen), ohne Angabe mit SIGSEGV. Vorher steht ein langer Text mit dem Seed auf stderr (tests/eigene-freiheiten-messung.js: Neustart und Abbruch). */
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -88,7 +88,7 @@ rl.on('line', zeile => {
   if (!t) return;
   if (logDatei) fs.appendFileSync(logDatei, `${startNr} ${t}\n`);
   const [c, ...a] = t.split(/\s+/);
-  if (absturz && c === absturz[1] && zuege === +absturz[2]) return process.kill(process.pid, absturz[3] || 'SIGSEGV');
+  if (absturz && c === absturz[1] && (absturz[2] === '*' || zuege === +absturz[2])) return process.kill(process.pid, absturz[3] || 'SIGSEGV');
   if (c === 'play' || c === 'genmove') zuege++;
   switch (c) {
     case 'boardsize': case 'komi': case 'uct_param_player': case 'uct_param_search': case 'deterministic_mode':
