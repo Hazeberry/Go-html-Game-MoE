@@ -121,8 +121,8 @@ function auswerten(daten, bekannt, o) {
   try { ergebnis = Q.ergebnis(liste, quellen, konfig); } catch (e) { if (!(e instanceof T.WerkzeugFehler)) throw e; alle.push(e.message.replace(/^Regel \d+/, 'Regel 9')); return ungueltig(); }
   /* Gelost wird vor der Suche. An wie vielen gelosten Stellungen die Engine dann wirklich gesucht hat, nennt der Bericht. */
   const geprueft = name => ({gelost: plan[name].length, mitSuche: plan[name].filter(id => da.get(id).ohneSuche === undefined).length});
-  return {...kopf, gueltig: true, gruende: [], umfang: {partien: konfig.partien, geplant: plan.entscheidungen.length + plan.ausfaelle.length, benutzt: liste.length, mitPaar: liste.filter(e => e.paare.length).length, urteile, ziehungen: konfig.ziehungen, gruppen: Object.fromEntries(quellen.map(q => [q.name.split('/')[1], q.gruppen.length])), neustarts: daten.partien.reduce((s, p) => s + (p.neustarts || 0), 0), gegenprobe: geprueft('gegenprobe'), farbtausch: geprueft('farbtausch')},
-          ausfaelle, abgelehnt, wiederholung: {n: betraege.length, betrag}, ...ergebnis};
+  return {...kopf, gueltig: true, gruende: [], umfang: {partien: konfig.partien, geplant: plan.entscheidungen.length + plan.ausfaelle.length, benutzt: liste.length, mitPaar: liste.filter(e => e.paare.length).length, urteile, ziehungen: konfig.ziehungen, gruppen: Object.fromEntries(quellen.map(q => [q.name.split('/')[1], q.gruppen.length])), geduldeteAbstuerze: konfig.abstuerze, gegenprobe: geprueft('gegenprobe'), farbtausch: geprueft('farbtausch')},
+          ausfaelle, abstuerze: plan.abstuerze, abgelehnt, wiederholung: {n: betraege.length, betrag}, ...ergebnis};
 }
 
 /* ── Text ───────────────────────────────────────────────────────────────── */
@@ -131,6 +131,8 @@ const anteil = (n, von) => von ? `${komma(100 * n / von)} %` : '–', tabelle = 
 /* Wert und Intervall in Prozent oder Prozentpunkten; ungültige Ziehungen werden genannt, wenn es welche gibt */
 const zelle = (m, f = vorz) => m.wert === null ? '–' : `${f(100 * m.wert)} ${m.ci ? `[${f(100 * m.ci[0])}; ${f(100 * m.ci[1])}]` : 'kein Intervall'}${m.ungueltig ? ` (ungültige Ziehungen: ${tausend(m.ungueltig)})` : ''}`;
 const liste = (l, n = 30) => l.slice(0, n).join(', ') + (l.length > n ? ` und ${l.length - n} weitere` : '');
+/* Ende eines Programms, wie Node es meldet: Exit-Code und Signal, eines davon ist null */
+const ende = ursache => ursache.replace(/^code null, signal /, 'Signal ').replace(/^code (\d+), signal null$/, 'Exit $1');
 const NAMEN = {heute: 'heute', ersetzt: 'ersetzt', verschoben: 'verschoben', weggelassen: 'weggelassen', einmal: 'einmal gezählt'};
 
 function textErgebnis(a) {
@@ -168,7 +170,8 @@ function textUmfang(a) {
   return ['## Zugarten bei Zug 200', '', ...tabelle(['Art des Zugs', 'Kandidaten', 'Anteil'], Z.ZUGARTEN.map(x => [x, tausend(h.kandidaten[x]), anteil(h.kandidaten[x], summe(h.kandidaten))])), ...tabelle(['Art des Paars', 'Paare', 'Anteil'], Z.PAARARTEN.map(x => [x, tausend(h.paare[x]), anteil(h.paare[x], summe(h.paare))])),
     ...tabelle(['Entscheidungen mit mindestens einem Paar', 'Zahl', `Anteil an ${tausend(h.entscheidungen)}`], [['aus V', 'V'], ['aus R', 'R'], ['aus V und aus R, für Frage 3', 'V und R'], ['aus beiden Gruppen für K_verb', 'K_verb'], ['aus beiden Gruppen für K_lose', 'K_lose']].map(([name, k]) => [name, tausend(h.mit[k]), anteil(h.mit[k], h.entscheidungen)])),
     `In ${tausend(h.verbindenderBesser.besser)} von ${tausend(h.verbindenderBesser.paare)} Paaren aus V ist der verbindende Zug nach KataGo der bessere (${anteil(h.verbindenderBesser.besser, h.verbindenderBesser.paare)}).`, '',
-    '## Umfang und Ausfälle', '', `- ${P.QUELLEN.map(q => `${tausend(u.partien[q])} Partien ${P.HERKUNFT[q]}`).join(', ')}. GNU Go wurde ${tausend(u.neustarts)}-mal nach einem Absturz neu gestartet.`,
+    '## Umfang und Ausfälle', '', `- ${P.QUELLEN.map(q => `${tausend(u.partien[q])} Partien ${P.HERKUNFT[q]}`).join(', ')}. GNU Go wurde ${tausend(a.abstuerze.length)}-mal nach einem Absturz neu gestartet und stürzte ${a.abstuerze.filter(x => x.wiederholt).length}-mal an derselben Stelle wieder ab, geduldet sind höchstens ${u.geduldeteAbstuerze}.`,
+    ...a.abstuerze.map(x => `- Absturz in Partie ${x.partie} (Nr. ${x.nr}, Seed ${x.seed}): nach ${x.zuege} Zügen bei \`${x.befehl}\`, ${ende(x.ursache)}. Neustart mit Seed ${x.neustart}: ${x.wiederholt ? 'Absturz an derselben Stelle, die Partie fällt weg' : 'Partie zu Ende gespielt'}.`),
     `- ${tausend(u.geplant)} Entscheidungen geplant, ${tausend(a.ausfaelle.length)} ausgefallen, ${tausend(u.benutzt)} benutzt, davon ${tausend(u.mitPaar)} mit mindestens einem Paar.`, ...[...gruende].map(([grund, ids]) => `- Ausgefallen, ${grund}: ${ids.length} (${liste(ids)})`),
     `- ${tausend(u.urteile)} Urteile von KataGo, ${tausend(a.abgelehnt.length)} abgelehnt${a.abgelehnt.length ? ` (${liste(a.abgelehnt)})` : ''}. ${a.wiederholung.n} wiederholte Urteile weichen im Mittel um ${komma(a.wiederholung.betrag, 2)} Punkte ab.`,
     `- Gegenprobe mit der unveränderten Engine: ${gelost(u.gegenprobe, 'Zug, Q, Wurzelliste und alle Rollouts gleich', 'nur der Grund gleich')}. Farbtausch: ${gelost(u.farbtausch, 'alle Bretter geprüft', 'nur das Ausgangsbrett')}.`,

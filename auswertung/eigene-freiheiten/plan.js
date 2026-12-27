@@ -18,7 +18,7 @@ const KONFIG = {
   partien: {s: 600, g: 300, f: 300}, seeds: {s: 29900000, g: 244, f: 245}, maxZuege: 600, simulationen: X.SIMULATIONEN,
   /* Kennung aller Parameter einer Selbstspielpartie, wie sie ab-harness.js schreibt; tests/eigene-freiheiten-messung.js rechnet sie getrennt nach */
   paramsHash: 'c037da61863ee0099fec8f1c41783ce0a31e759fb5f2233a201f2143b77513cb',
-  teile: 20, farbtausch: 100, gegenprobe: 100, wiederholung: 20, reserve: 10, ohneUrteil: 0.05, wiederholungPunkte: 1,
+  teile: 20, farbtausch: 100, gegenprobe: 100, wiederholung: 20, reserve: 10, ohneUrteil: 0.05, wiederholungPunkte: 1, abstuerze: 2,
   ziehungen: 10000, mindestens: {spaet: 1000, frueher: 300, gemeinsam: 100}
 };
 /* Die Zeichenketten hinter allem, was hier neu gelost wird. Suche, Kandidaten und Rollouts lost die Messlatte mit derselben Kennung (material.js, LOSE). */
@@ -74,10 +74,27 @@ const BEDINGUNGEN = {
   g: (p, k) => ({...fremd(p, k), gegner: undefined}),
   f: (p, k) => ({...fremd(p, k), gegner: {name: 'fuego', spiele: 100, schiedsrichterStufe: 1}})
 };
-/* p: Datensatz, soll: Eintrag des Spielplans. Rückgabe {fehler} oder {fehler: [], felder, bretter} */
+/* Abstürze von GNU Go (§16). gnugo-duell.js startet es nach dem ersten einmal neu, mit einem um NEUSTART höheren Seed, und spielt die Züge nach. Nach dem zweiten bricht
+   es die Partie ab. Gegen Fuego läuft GNU Go als Schiedsrichter mit und kann dort ebenso abstürzen.
+   Rückgabe [{seed, zuege, befehl, ursache}] in der Folge der Prozesse, oder null, wenn die Angaben fehlen oder nicht zur Partie gehören. */
+const NEUSTART = 7919, SPEICHERFEHLER = 'code null, signal SIGSEGV', ABSTURZ = 'GNU Go stürzt zweimal an derselben Stelle ab';
+function abstuerzeVon(p, soll) {
+  const l = p.laufProtokoll && p.laufProtokoll.abstuerze;
+  if (!Array.isArray(l)) return null;
+  const aus = l.map(({seed, zuege, meldung}, i) => { const [, befehl, ursache] = /^GNU Go: (.+?) → \? GNU Go beendet \((.+?)\)/.exec(meldung) || []; return befehl && seed === soll.seed + NEUSTART * i && Number.isInteger(zuege) ? {seed, zuege, befehl, ursache} : null; });
+  return aus.includes(null) ? null : aus;
+}
+/* Nachgewiesen wiederholt heißt: Beide Prozesse enden nach gleich vielen Zügen beim selben Befehl mit einem Speicherfehler, und das Ende des zweiten hat die Partie
+   abgebrochen. Rückgabe der erste Absturz oder null. */
+function wiederholterAbsturz(p, soll, konfig) {
+  const l = abstuerzeVon(p, soll) || [], stellen = l.map(a => [a.zuege, a.befehl, a.ursache]), {stufe, ki} = fremd(soll, konfig);
+  return l.length === 2 && gleich(...stellen) && l[0].ursache === SPEICHERFEHLER && p.abgebrochen === p.laufProtokoll.abstuerze[1].meldung.slice(0, 120) && gleich([p.stufe, p.ki], [stufe, ki]) ? l[0] : null;
+}
+/* p: Datensatz, soll: Eintrag des Spielplans. Rückgabe {fehler}, {fehler: [], felder, bretter, absturz} oder bei einem wiederholten Absturz {fehler: [], absturz} */
 function pruefePartie(p, soll, konfig) {
-  if (p.abgebrochen !== undefined) return {fehler: [`abgebrochen (${p.abgebrochen})`]};
-  const fehler = [];
+  if (p.abgebrochen !== undefined) { const absturz = wiederholterAbsturz(p, soll, konfig); return absturz ? {fehler: [], absturz} : {fehler: [`abgebrochen (${p.abgebrochen}), kein nachgewiesen wiederholter Absturz von GNU Go`]}; }
+  const fehler = [], abstuerze = soll.quelle === 's' ? [] : abstuerzeVon(p, soll);
+  if (soll.quelle !== 's' && !(abstuerze && abstuerze.length <= 1 && p.neustarts === abstuerze.length)) fehler.push('Abstürze und Neustarts von GNU Go passen nicht zusammen');
   for (const [was, w] of Object.entries(BEDINGUNGEN[soll.quelle](soll, konfig))) if (!gleich(p[was], w)) fehler.push(`${was} ist ${JSON.stringify(p[was])} statt ${JSON.stringify(w)}`);
   if (!Array.isArray(p.zuege) || !p.zuege.every(z => typeof z === 'string')) return {fehler: [...fehler, 'Zugfolge fehlt']};
   let felder;
@@ -93,7 +110,7 @@ function pruefePartie(p, soll, konfig) {
   if (!gleich(sims, eigene.map(f => f === -1 ? null : konfig.simulationen))) fehler.push(`nicht jeder Stein der KI hat ${konfig.simulationen} Simulationen und jeder Pass keine`);
   if (soll.quelle === 's' && p.brett !== M.brettHash(r.bretter.at(-1))) fehler.push('Endbrett passt nicht zur Zugfolge');
   if (soll.quelle !== 's' && p.zuegeAnzahl !== n) fehler.push(`${n} Züge statt ${p.zuegeAnzahl}`);
-  return fehler.length ? {fehler} : {fehler, felder, bretter: r.bretter};
+  return fehler.length ? {fehler} : {fehler, felder, bretter: r.bretter, absturz: abstuerze[0]};
 }
 
 /* ── Plan ───────────────────────────────────────────────────────────────── */
@@ -103,9 +120,10 @@ const ausfall = (r, e, bekannt) => r.felder.length <= e.halbzug ? 'Partie endet 
      gruende         Verstöße gegen Regel 2; mit einem davon gibt es nichts weiter zu rechnen
      spiel           Map Partie → {zuege: [Feld], nach80: Normalform nach 80 Halbzügen oder null}
      entscheidungen  was gesucht wird, ausfaelle: [{id, grund}] was schon hier wegfällt
+     abstuerze       jede Partie, in der GNU Go neu gestartet wurde: {partie, nr, seed, zuege, befehl, ursache, neustart (Seed), wiederholt}
      farbtausch, gegenprobe, wiederholung: geloste Kennungen */
 function plane(partien, bekannt, konfig = KONFIG) {
-  const soll = spielplan(konfig), namen = new Set(soll.map(p => p.partie)), da = new Map(), gruende = [], spiel = new Map(), entscheidungen = [], ausfaelle = [];
+  const soll = spielplan(konfig), namen = new Set(soll.map(p => p.partie)), da = new Map(), gruende = [], spiel = new Map(), entscheidungen = [], ausfaelle = [], abstuerze = [];
   for (const p of partien) {
     if (!namen.has(p.partie)) gruende.push(`Regel 2: Partie ${p.partie} gehört nicht zum Spielplan`);
     else if (da.has(p.partie)) gruende.push(`Regel 2: Partie ${p.partie} ist doppelt`);
@@ -115,12 +133,17 @@ function plane(partien, bekannt, konfig = KONFIG) {
     if (!da.has(s.partie)) { gruende.push(`Regel 2: Partie ${s.partie} fehlt`); return; }
     const r = pruefePartie(da.get(s.partie), s, konfig);
     if (r.fehler.length) { gruende.push(...r.fehler.map(f => `Regel 2: Partie ${s.partie}: ${f}`)); return; }
+    if (r.absturz) abstuerze.push({partie: s.partie, nr: s.nr, ...r.absturz, neustart: s.seed + NEUSTART, wiederholt: !r.felder});
+    /* Geduldet wird der wiederholte Absturz, ersetzt wird die Partie nicht: Beide Entscheidungen fallen weg */
+    if (!r.felder) { ausfaelle.push(...entscheidungenVon(s).map(e => ({id: e.id, grund: ABSTURZ}))); return; }
     const nach80 = r.bretter[GRUPPEN_HALBZUG];
     spiel.set(s.partie, {zuege: r.felder, nach80: nach80 ? M.normalform(nach80) : null});
     for (const e of entscheidungenVon(s)) { const grund = ausfall(r, e, bekannt); if (grund) ausfaelle.push({id: e.id, grund}); else entscheidungen.push({...e, teil: i % konfig.teile}); }
   });
+  const zweimal = abstuerze.filter(a => a.wiederholt).map(a => a.partie);
+  if (zweimal.length > konfig.abstuerze) gruende.push(`Regel 2: ${ABSTURZ}, in ${zweimal.length} Partien statt höchstens ${konfig.abstuerze}: ${zweimal.join(', ')}`);
   const lose = (text, n) => M.gelost(entscheidungen, e => text(e.id)).slice(0, n).map(e => e.id);
-  return {gruende, spiel, entscheidungen, ausfaelle, farbtausch: lose(LOSE.farbtausch, konfig.farbtausch), gegenprobe: lose(LOSE.gegenprobe, konfig.gegenprobe), wiederholung: lose(LOSE.wiederholung, konfig.wiederholung + konfig.reserve)};
+  return {gruende, spiel, entscheidungen, ausfaelle, abstuerze, farbtausch: lose(LOSE.farbtausch, konfig.farbtausch), gegenprobe: lose(LOSE.gegenprobe, konfig.gegenprobe), wiederholung: lose(LOSE.wiederholung, konfig.wiederholung + konfig.reserve)};
 }
 /* §9 Nr. 3, absichtlich getrennt vom Spielplan gezählt und nur aus den Kennungen: Je Herkunft jede Partie einmal bei Zug 200 und je ein Drittel bei 80, 120 und
    160, überall zur Hälfte Weiß am Zug (ungerader Halbzug). ids: alle Entscheidungen, auch die ausgefallenen. */

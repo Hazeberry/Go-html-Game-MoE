@@ -4,7 +4,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 -->
 # Benachteiligt die Zählung eigener Freiheiten späte Verbindungszüge? (Vorabfestlegung)
 
-**Stand: 27.12.2026, mit Nachtrag 3 (§16). Status: Das Werkzeug der Messung ist gebaut und an künstlichen Daten geprüft. Vor dem Lauf ist noch zu entscheiden, was bei abgebrochenen Partien gilt (§16). Es gibt kein Go für einen Messlauf oder für eine Änderung am Spiel.**
+**Stand: 27.12.2026, mit Nachtrag 3 (§16). Status: Das Werkzeug der Messung ist gebaut und an künstlichen Daten geprüft. Es gibt kein Go für einen Messlauf oder für eine Änderung am Spiel.**
 
 ## 1. Anlass und Hypothese
 
@@ -537,21 +537,32 @@ Von den 2 346 Paaren sind 439 Verbindungspaare, das sind 18,7 %. Der Überschlag
 Schritt 4 aus §12, nach Hazeberrys Go. §1 bis §15 sind unverändert, geändert ist nur die Statuszeile oben. Ausprobiert ist das Werkzeug nur an künstlichen Daten. **Keine Partie aus §3 ist gespielt, am Archiv
 ist nichts gerechnet. Der Messlauf braucht ein eigenes Go.**
 
-### Vor dem Lauf zu entscheiden: abgebrochene Partien
+### Abgebrochene Partien
 
-GNU Go 3.8 stürzt an manchen Stellungen ab. `gnugo-duell.js` startet es dann einmal neu, nach dem zweiten Absturz gilt die Partie als abgebrochen. Nach §9 Nr. 2 fehlt damit eine Partie, und der ganze Lauf ist
-ungültig. **So streng ist das Werkzeug gebaut.**
+GNU Go 3.8 stürzt an manchen Stellungen ab. `gnugo-duell.js` startet es dann einmal neu und spielt die Züge nach. Nach dem zweiten Absturz gilt die Partie als abgebrochen, und nach §9 Nr. 2 wäre der ganze Lauf
+ungültig. **Davon gibt es genau eine Ausnahme.** Hazeberry hat sie im Review empfohlen, und sie steht vor der ersten Partie fest:
 
-- **Wie wahrscheinlich das ist:** In sieben früheren Messungen gegen GNU Go Stufe 1 ohne Vorgabe brachen 9 von 10 080 Partien ab, in den Armen mit der jeweils unveränderten KI 2 von 3 360. Auf 300 Partien
-  gerechnet träfe es den Lauf in rund 16 bis 24 % der Fälle. Das ist ein Überschlag: Dieselbe Partienummer kommt in mehreren Armen vor, die Partien sind also nicht unabhängig. Gegen Fuego brach dort keine ab.
-- **Was es kostet:** rund 10 Runner-Stunden. Der Abbruch fällt im Job „plan“ auf, vor den Stunden mit KataGo.
-- **Eine Wiederholung hilft vermutlich nicht.** Dieselben Seeds ergeben dieselbe Partie, und den Absturz löst nach `docs/gnugo.md` die Stellung aus. Nötig wären neue Seeds und dafür ein weiterer Nachtrag.
+- **Höchstens zwei Partien im ganzen Lauf** dürfen fehlen, weil GNU Go nachweislich zweimal an derselben Stelle abstürzt. Gezählt wird über beide Gegner zusammen, denn gegen Fuego läuft GNU Go als Schiedsrichter mit.
+- **Nachweislich** heißt: Beide Prozesse enden nach gleich vielen Zügen beim selben Befehl mit einem Speicherzugriffsfehler (SIGSEGV). `gnugo-duell.js` schreibt dafür jeden Absturz auf.
+- **Alles andere bleibt ungültig:** ein zweiter Absturz an einer anderen Stelle, auch schon beim Nachspielen, eine andere Ursache, ein Absturz von Fuego, ein abgelehnter Befehl. Als „abgebrochen“ meldet
+  `gnugo-duell.js` auch Partien mit abgelehntem Befehl, diese Meldung allein genügt deshalb nicht.
+- **Folge:** Die zwei Entscheidungen der Partie fallen weg und werden mit Grund genannt. Ersatzpartien gibt es nicht, und die Mindestzahlen aus §5 bleiben.
+- **Gelingt der Neustart,** wird die Partie zu Ende gespielt und zählt, wie bisher.
+- **Der Bericht nennt jeden Absturz,** auch nach einem gelungenen Neustart: Partie, Nummer, Seed, Stelle, Ursache, Seed des Neustarts und wie er ausging.
 
-**Vorschlag von Claude:** Abgebrochene Partien sind erlaubt und werden mit Grund genannt, ihre zwei Entscheidungen fallen weg. Ungültig ist der Lauf erst, wenn gegen einen Gegner mehr als 5 % der Partien abbrechen,
-also mehr als 15 von 300. Dieselbe Grenze steht schon in den Vorabfestlegungen zu `netzZugKontext`, `netzTopSchutz` und zum Musteranker, dort für Paare.
+**Wie wahrscheinlich das ist:** In sieben früheren Messungen gegen GNU Go Stufe 1 ohne Vorgabe brachen 9 von 10 080 Partien ab, in den Armen mit der jeweils unveränderten KI 2 von 3 360. Auf 300 Partien
+gerechnet fehlt mindestens eine in rund 16 bis 24 % der Fälle, mehr als zwei fehlen in rund 0,08 bis 0,26 %. Das ist ein Überschlag: Dieselbe Partienummer kommt in mehreren Armen vor, die Partien sind also nicht
+unabhängig. Gegen Fuego brach dort keine ab. Ausgeschlossen ist es nicht: In einer Diagnose stürzte GNU Go an 2 von 960 beendeten Fuego-Partien ab, bei einem Befehl, den `gnugo-duell.js` nicht benutzt
+(`docs/diagnose-p1p2.md`).
 
-- **Dafür:** Sonst verwirft ein einziger Absturz alle anderen Partien, obwohl nur zwei von 2 400 Entscheidungen fehlen.
-- **Dagegen:** Es ändert §9 nachträglich, wenn auch vor der ersten Partie. Und die Ausfälle sind nicht zufällig: Es fehlen gerade die Partien mit Stellungen, an denen GNU Go abstürzt.
+**Ob beide Abstürze an derselben Stelle liegen,** steht in den alten Daten nicht, sie nennen nur den zweiten (jedes Mal `genmove` und SIGSEGV). Zu erwarten ist es, denn die Stellung selbst löst den Absturz aus
+(`docs/gnugo.md`). Einmal lokal mit echtem GNU Go ausprobiert, an 56 künstlichen Treppenstellungen: 46 führten zum Absturz, jedes Mal zweimal an derselben Stelle, und das Werkzeug ordnet alle 46 richtig ein. In
+Partien kann es anders sein. Dann ist der Lauf häufiger ungültig als oben gerechnet.
+
+**Was ein ungültiger Lauf kostet:** rund 10 Runner-Stunden, denn ein Verstoß fällt im Job „plan“ auf, vor den Stunden mit KataGo. Eine Wiederholung hilft vermutlich nicht, weil dieselben Seeds dieselbe Partie
+ergeben. Nötig wären neue Seeds und dafür ein weiterer Nachtrag.
+
+**Grenze:** Die Ausfälle sind nicht zufällig. Es fehlen gerade Partien mit Stellungen, an denen GNU Go abstürzt. Das betrifft höchstens 4 von 2 400 Entscheidungen.
 
 ### Was §3 bis §5 offen lassen
 
@@ -578,7 +589,7 @@ Festgelegt von Claude, vor der ersten Partie:
 | Regel | So wird geprüft |
 |---|---|
 | 1 | Auch die `index.html` neben `gnugo-duell.js` muss der Messstand sein, denn diese lädt es. Jeder Teil nennt seine Prüfsummen selbst. |
-| 2 | Je Partie: Seed, Einstellungen, jeder Zug, die Gefangenen am Ende und das Ende selbst, mit zwei Pässen oder am Zuglimit von 600. Jeder Stein der KI muss aus 120 Simulationen kommen, jeder Pass der KI ohne Suche. Im Selbstspiel muss auch das Endbrett stimmen. |
+| 2 | Je Partie: Seed, Einstellungen, jeder Zug, die Gefangenen am Ende und das Ende selbst, mit zwei Pässen oder am Zuglimit von 600. Jeder Stein der KI muss aus 120 Simulationen kommen, jeder Pass der KI ohne Suche. Im Selbstspiel muss auch das Endbrett stimmen. Zu jedem Neustart von GNU Go gehört genau ein Absturz, abgebrochene Partien sind nur nach der Regel oben erlaubt. |
 | 3 | Farben und Zeitpunkte werden nur aus den Kennungen gezählt, getrennt vom Spielplan. |
 | 4 | Die sechs Teile werden an jedem Brett geprüft, direkt nach dem Zug und an allen 64 Endstellungen. Steine, Gefangene, Freiheiten und freie Punkte nach dem Zug zählt der Bericht selbst nach. Der Farbtausch gilt auch für „einmal gezählt“. |
 | 5 | an allen Kandidaten bei Zeitpunkt 200, nicht nur an 100 Entscheidungen |
@@ -587,7 +598,7 @@ Festgelegt von Claude, vor der ersten Partie:
 
 - **Fehlt eine Datei oder ist sie nicht lesbar,** heißt es ebenfalls „KEIN URTEIL“. Dasselbe gilt, wenn die Startgewichte einer Wurzelliste zusammen um mehr als 10⁻⁹ von 1 abweichen.
 - **Simulationen gegen GNU Go und Fuego:** `gnugo-duell.js` meldete je Partie nur das gerundete Mittel. Eine einzelne zu kurze Suche fiel damit nicht auf, ein Stein ohne Suche auch nicht. Mit der neuen Option
-  `--lauf-protokoll` nennt es die Zahl zu jedem Zug der KI. Ohne die Option schreibt es dieselben Datensätze wie vorher.
+  `--lauf-protokoll` nennt es die Zahl zu jedem Zug der KI, dazu jeden Absturz von GNU Go. Ohne die Option schreibt es dieselben Datensätze wie vorher.
 
 ### Werkzeug und Ablauf
 
@@ -607,11 +618,12 @@ Festgelegt von Claude, vor der ersten Partie:
 
 - **Fünf künstliche Fälle** mit je 48 Partien und 96 Entscheidungen. Eine zweite, getrennt geschriebene Rechnung aus den Rohdaten ergibt jede Zahl des Ergebnisses noch einmal.
 - **Beide Tests mit bekanntem Ergebnis aus §9** sind dabei.
-- **385 Fehler**, jeder einzeln in eine Kopie des Werkzeugs eingebaut. Verlangt ist, dass die zuständige Prüfung mit der erwarteten Meldung rot wird. Eine Kopie ohne Fehler besteht alle Prüfungen.
+- **441 Fehler**, jeder einzeln in eine Kopie des Werkzeugs eingebaut. Verlangt ist, dass die zuständige Prüfung mit der erwarteten Meldung rot wird. Eine Kopie ohne Fehler besteht alle Prüfungen.
   **Ergebnis: alle gefunden.** Die Liste aus §9 ist vollständig dabei, dazu jede ausgebaute Gültigkeitsregel.
 - **Zusätzlich, einmal lokal und nicht in der CI:** Ein Programm hat kleine Änderungen nach festem Muster erzeugt (Vergleiche, Bedingungen, Zahlen, Rechenzeichen, fehlende Anweisungen) und jede einzeln
   eingebaut. Im ersten Durchgang blieben 136 von 1 437 unbemerkt, im letzten 71 von 1 468. Claude hat jede davon angesehen: Die echten Lücken stehen jetzt als Fehler in der Liste. Die übrigen ändern nur einen
-  Hinweistext oder gar nichts, oder sie wirken erst, wenn ein Wert eine Grenze bis auf die letzte Stelle trifft.
+  Hinweistext oder gar nichts, oder sie wirken erst, wenn ein Wert eine Grenze bis auf die letzte Stelle trifft. Nach Hazeberrys Review lief das Programm noch einmal über alle seither geänderten Zeilen: 6 von
+  229 blieben unbemerkt. Zwei davon bemerkt `tests/fuego-gegner.js`, die übrigen vier ändern nichts.
 - **Mit der echten Engine** laufen einzelne Suchen, sehr kurze Partien unter fremden Seeds und einmal der ganze Weg von sechs künstlichen Partien bis zum Bericht. KataGo, GNU Go und Fuego sind dabei Attrappen.
 - **Ein Fehler im Werkzeug fiel erst spät auf:** Das Nachspielen lehnte zunächst auch Züge von GNU Go und Fuego ab, die eine frühere Stellung wiederherstellen. In zwei früheren Messungen kam das in mindestens 4 von
   1 920 Partien vor (`docs/muster-anker-pass-vorabfestlegung.md`, Stufe 1, Lauf 1). Bei 600 Partien gegen fremde Gegner wäre der Lauf deshalb in rund 70 % der Fälle ungültig geworden. Die Tests blieben grün, weil keine
@@ -620,5 +632,7 @@ Festgelegt von Claude, vor der ersten Partie:
   wären dort nicht aufgefallen. Beides ist behoben.
 - **Drei Lücken fand erst Hazeberrys Review.** Angenommen wurden Steine ohne Simulationen und ein Gegner, der im Ko sofort zurückschlägt, und die Sperre prüfte den Namen der Partie statt ihres Seeds. Die Tests konnten das
   nicht zeigen: Eingebaute Fehler und erzeugte Änderungen prüfen, ob eine Abweichung von der Vorgabe auffällt. Hier war die Vorgabe selbst zu weit gefasst.
+- **Abstürze von GNU Go** erzwingt in den Tests eine Attrappe: zweimal an derselben Stelle, an verschiedenen Stellen, beim Nachspielen, beim Einrichten und mit anderer Ursache. In einer Partie mit
+  echtem GNU Go ist das nicht ausprobiert.
 - **Was die Tests nicht zeigen:** ob KataGo, GNU Go und Fuego im Workflow so antworten wie die Attrappen, und ob der Workflow in GitHub Actions durchläuft. Das zeigt erst der Lauf. KataGo sollte auch Partien mit
   wiederholten Stellungen annehmen, denn für `chinese` nennt seine Dokumentation nur einfaches Ko. Ausprobiert ist das nicht.
