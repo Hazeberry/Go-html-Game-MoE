@@ -4,7 +4,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 -->
 # Benachteiligt die Zählung eigener Freiheiten späte Verbindungszüge? (Vorabfestlegung)
 
-**Stand: 28.12.2026, mit Nachtrag 3 (§16). Status: Das Werkzeug der Messung ist gebaut und an künstlichen Daten geprüft. Es gibt kein Go für einen Messlauf oder für eine Änderung am Spiel.**
+**Stand: 28.12.2026, mit Nachtrag 4 (§17). Status: gemessen, gültig. Bei Zug 200 gibt es eine Wirkung, aber nicht über Verbindungszüge. Eine Korrektur ist damit nicht begründet, und es gibt kein Go für eine Änderung am Spiel.**
 
 ## 1. Anlass und Hypothese
 
@@ -697,3 +697,66 @@ Festgelegt von Claude, vor der ersten Partie:
   Befehl, den GNU Go vom echten `gnugo-duell.js` bekommt, mit der Tabelle oben. In einer Partie mit echtem GNU Go ist das nicht ausprobiert.
 - **Was die Tests nicht zeigen:** ob KataGo und Fuego im Workflow so antworten wie die Attrappen, und ob der Workflow in GitHub Actions durchläuft. Das zeigt erst der Lauf. Partien mit wiederholten Stellungen nimmt KataGo
   v1.18.1 nach seinem Quelltext an: Beim Nachspielen einer Anfrage prüft es kein Ko (`makeBoardMoveTolerant` in `cpp/game/boardhistory.cpp`). Mit dem Programm ausprobiert ist das nicht.
+
+## 17. Nachtrag 4: Ergebnis der Messung (28.12.2026)
+
+Schritte 5 und 6 aus §12, der Lauf nach Hazeberrys Go. Der Lauf ist **gültig**. §1 bis §16 sind unverändert bis auf die Statuszeile oben.
+
+- **Lauf:** [Lauf 1](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/52224196054) auf `60678b1553a6706e83d7ab4a9babfd3f9babf66d`, von 05:26 bis 08:19 Uhr MEZ. Alle 44 Jobs liefen im ersten Versuch durch, nichts
+  wurde wiederholt.
+- **Aufwand:** 42 Runner-Stunden, 10 davon für die Partien und 32 für die Rechnung. Geschätzt waren 48 (§7).
+- **Umfang:** 1 200 Partien, 2 400 Entscheidungen geplant, 2 398 benutzt. Zwei fielen weg, weil ihre Stellung schon in B oder C1 vorkam. GNU Go stürzte nie ab, KataGo lehnte keines der 19 184 Urteile ab.
+- **Daten:** `docs/daten/eigene-freiheiten/messung-lauf1/`, unverändert vom Ergebnisbranch.
+
+### Die drei Fragen
+
+D ist die Trefferquote mit „ersetzt“ minus die mit „heute“, in Prozentpunkten und in C3. Lesarten nach §5.
+
+| Frage | Größe | Ergebnis | Lesart |
+|---|---|---:|---|
+| 1: Ordnet der Bewerter bei Zug 200 besser, wenn eigene Freiheiten nichts mehr unterscheiden? | D₂₀₀, 1 084 Entscheidungen | +2,5 [+1,4; +3,6], 95 % | **trifft zu, Größe offen** |
+| 2: Ist das bei Zug 200 anders als früher? | D₂₀₀ minus Mittel der drei früheren | +2,6 [+0,7; +4,5], 97,5 % | **trifft zu, Größe offen** |
+| 3: Liegt es an Verbindungszügen? | K, 662 gemeinsame Entscheidungen | −6,1 [−9,0; −3,3], 97,5 % | **trifft nicht zu** |
+| Sicherheitskriterium | D_ges | +0,6 [−0,4; +1,5], 95 % | **erfüllt** |
+
+Alle Mindestzahlen aus §5 sind erreicht.
+
+**Folge nach §5:** „Es gibt eine Wirkung bei Zug 200, aber die Erklärung über Verbindungen ist nicht belegt. Eine Korrektur wird damit nicht begründet.“ Auch jetzt folgt daraus nicht, die eigenen Freiheiten im Spiel
+abzuschalten.
+
+### Was das für die Hypothese heißt
+
+**Belegt nach den vorab festgelegten Regeln:**
+
+- **Die Beobachtung bei Zug 200 hat sich an neuen Partien bestätigt.** Der Schätzwert ist kleiner als in der Vorzählung (+4,4). Das passt dazu, dass der Zeitpunkt dort nachträglich
+  ausgesucht war (§1).
+- **Hazeberrys Hypothese ist nicht gestützt.** Der Gewinn sitzt nicht in den Paaren mit einem Verbindungszug.
+
+**Beschreibend, ohne eigenes Urteil:**
+
+- **Bei Verbindungspaaren geht es eher in die andere Richtung.** An den gemeinsamen Entscheidungen ordnet „ersetzt“ sie schlechter als „heute“: D_V −3,3 [−6,0; −0,6]. Der verbindende Zug ist nach KataGo nur in 1 551 von
+  3 927 dieser Paare der bessere (39,5 %). Der Abzug trifft also öfter den schwächeren Zug. Einzelne gute Verbindungen benachteiligt er trotzdem, das zeigt V⁺ mit +22,1. Ein Beleg ist das nicht (§4).
+- **Der Gewinn kommt fast ganz aus den übrigen Paaren:** angeschlossen gegen lose +1,6 [+0,9; +2,2], gleiche Art +0,8 [+0,3; +1,3]. Die beiden Paararten, in
+  denen genau ein Zug verbindet, tragen zusammen +0,1 bei.
+- **Dass lose Steine zu viel bekommen, ist damit nicht belegt.** K_lose liegt bei +2,0 [−0,4; +4,5], das Intervall enthält die Null.
+- **„Einmal gezählt“, der mögliche Weg aus §6, ordnet hier schlechter als heute:** −4,4 [−6,0; −2,8] bei Zug 120, −2,9 [−4,1; −1,6] bei 160 und −1,2 [−2,0; −0,3] bei 200. Bei 80 ist es offen (−1,3 [−2,9; +0,4]).
+- **Der Bewerter bleibt bei Zug 200 schwach.** Heute ordnet er 50,2 % der Paare richtig, mit „ersetzt“ rechnerisch 52,7 %. Die eigenen Freiheiten erklären also höchstens einen kleinen Teil davon.
+- **Nach Herkunft ist es ungleich:** gegen GNU Go +5,0 [+2,5; +7,7], im Selbstspiel +2,6 [+1,1; +4,1], gegen Fuego +0,4 [−1,8; +2,5]. Woran das liegt, ist nicht untersucht.
+
+### Claudes Erwartung aus §11
+
+- **Frage 1 trifft zu:** richtig.
+- **Verbinden und lose Steine tragen etwa gleich viel bei:** falsch. Die Verbindungspaare tragen fast nichts bei, an den gemeinsamen Entscheidungen ist ihr D sogar negativ. Aus den Obergrenzen in §2 ließ sich ablesen, wie viel ein
+  Zug in diesem Teil gewinnt, aber nicht, ob er gut ist. Diesen Schluss habe ich trotzdem gezogen.
+
+### Was nun offen ist, alles ohne Go
+
+- **Woher die Wirkung bei Zug 200 kommt.** Lose Steine sind eine Vermutung aus diesen Daten. An denselben Daten lässt sie sich nicht bestätigen, dafür bräuchte es eine eigene Vorabfestlegung und neue Partien.
+- **Warum der Bewerter spät kaum besser ordnet als geraten.** Das bleibt die größere Frage (`docs/zugpaare-diagnose-vorabfestlegung.md` §13).
+- **Nichts zur Spielstärke** und nichts zu Stellungen nach Zug 200 (§10).
+
+### Zum Lauf selbst
+
+- **KataGo und Fuego** antworteten im Workflow so, wie das Werkzeug es erwartet. Das war bis dahin offen (§16).
+- **Gegenproben:** An 100 gelosten Stellungen lieferte die unveränderte Engine Zug, Q, Wurzelliste und Rollouts genau gleich. 20 wiederholte Urteile von KataGo wichen im Mittel um 0,09 Punkte ab, erlaubt ist 1.
+- **Nicht gemacht:** Eine zweite, getrennt geschriebene Rechnung gibt es nur in den Tests an künstlichen Daten. An diesen Rohdaten hat niemand unabhängig nachgerechnet.
