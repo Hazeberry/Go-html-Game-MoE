@@ -106,14 +106,13 @@ function partien(o) {
   fs.writeFileSync(path.join(o.aus, `kopf-${o.teil}.json`), JSON.stringify(kopf) + '\n');
   console.log(`Partien Teil ${o.teil}: ${zeilen.length} Partien in ${Math.round((Date.now() - t0) / 1000)} s`);
 }
-/* Liest aus einem Ordner die Dateien aller Teile. arten: {Feld: [Name, Endung, lies]}, die Datei zu Teil 3 heißt <Name>-3.<Endung>, auch wenn sie leer ist.
+/* Liest aus einem Ordner die Dateien aller Teile. arten: {Feld: [Name, Endung, lies, zuTeil]}, die Datei zu Teil 3 heißt <Name>-3.<Endung>, auch wenn sie leer ist.
+   zuTeil(Datensatz) ist der Teil, zu dem er gehört. Bei Partien und Entscheidungen sagt das allein die Kennung, nicht ein Feld, das jemand dazuschreibt.
    Rückgabe {daten: {Feld: [Datensätze]}, gruende}: Jede fehlende, unlesbare oder überzählige Datei ist ein Grund, ebenso eine mit Datensätzen eines anderen Teils. Was
    lesbar ist, wird trotzdem gelesen. Nur die Protokolle der Programme (.log.txt) dürfen außerdem dort liegen. */
 function ladeTeile(dir, was, konfig, arten) {
-  const da = new Set(fs.existsSync(dir) ? fs.readdirSync(dir).filter(n => !n.endsWith('.log.txt')) : []), daten = {}, gruende = [], fehlt = [], teilVon = new Map(P.spielplan(konfig).map((p, i) => [p.partie, i % konfig.teile]));
-  /* Kopfdateien nennen ihren Teil selbst, eine Partie steht im Spielplan, eine Entscheidung nennt ihre Partie */
-  const zuTeil = z => z.teil !== undefined ? z.teil : teilVon.get(z.partie || String(z.id).split('-')[0]);
-  for (const [feld, [name, endung, lies]] of Object.entries(arten)) {
+  const da = new Set(fs.existsSync(dir) ? fs.readdirSync(dir).filter(n => !n.endsWith('.log.txt')) : []), daten = {}, gruende = [], fehlt = [];
+  for (const [feld, [name, endung, lies, zuTeil]] of Object.entries(arten)) {
     daten[feld] = [];
     for (let t = 0; t < konfig.teile; t++) {
       const datei = `${name}-${t}.${endung}`;
@@ -129,8 +128,13 @@ function ladeTeile(dir, was, konfig, arten) {
   if (da.size) gruende.push(`Vollständigkeit: ${was}: nicht vorgesehen ist ${[...da].sort().join(', ')}`);
   return {daten, gruende};
 }
+/* Eine Kopfdatei nennt ihren Teil selbst */
+const kopfdatei = name => [name, 'json', f => [leseJson(f)], z => z.teil];
 /* partienDateien: Verstöße an den Dateien, pruefePlan nennt sie zuerst */
-function ladePartien(dir, konfig) { const {daten, gruende} = ladeTeile(dir, 'Partien', konfig, {partien: ['partien', 'jsonl.gz', leseZeilen], koepfe: ['kopf', 'json', f => [leseJson(f)]]}); return {...daten, partienDateien: gruende}; }
+function ladePartien(dir, konfig) {
+  const teile = P.spielTeile(konfig), {daten, gruende} = ladeTeile(dir, 'Partien', konfig, {partien: ['partien', 'jsonl.gz', leseZeilen, z => teile.get(z.partie)], koepfe: kopfdatei('kopf')});
+  return {...daten, partienDateien: gruende};
+}
 /* Regel 1: Jeder Teil hat genau eine Kopfdatei, und sie nennt die erwarteten Werte */
 function pruefeKoepfe(was, koepfe, teile, soll) {
   const gruende = [];
@@ -272,5 +276,5 @@ function main(argv, befehle = BEFEHLE) {
   return los(o);
 }
 
-module.exports = {BEFEHLE, konfigVon, ausArchiv, vorbereiten, vorab, selbstspiel, fremde, partien, ladeTeile, ladePartien, leseZeilen, leseJson, pruefeKoepfe, kopfSoll, pruefePlan, planen, entscheidungsZeile, teil, mitWurzelliste, originalZeile, gegenprobe, main};
+module.exports = {BEFEHLE, konfigVon, ausArchiv, vorbereiten, vorab, selbstspiel, fremde, partien, ladeTeile, kopfdatei, ladePartien, leseZeilen, leseJson, pruefeKoepfe, kopfSoll, pruefePlan, planen, entscheidungsZeile, teil, mitWurzelliste, originalZeile, gegenprobe, main};
 if (require.main === module) { try { process.exitCode = main(process.argv.slice(2)); } catch (e) { console.error(e.aufruf ? `Bedienfehler: ${e.message}` : e.stack || String(e)); process.exitCode = 2; } }

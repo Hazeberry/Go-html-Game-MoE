@@ -55,18 +55,24 @@ function entscheidung(plan, s, z, original, alle) {
   const st = P.stellungVon(plan.spiel.get(s.partie).zuege, s), seite = s.amZug, vorher = alle.length, nenne = (regel, text) => alle.push(`${regel}: ${s.id}: ${text}`), gelost = name => plan[name].includes(s.id), hash = M.stellungsHash(st.brett, st.gefangen, st.amZug);
   if (z.stellung !== hash) { nenne('Vollständigkeit', 'gerechnet auf einer anderen Stellung'); return null; }
   if (gelost('gegenprobe') && original.stellung !== hash) nenne('Regel 6', 'Gegenprobe auf einer anderen Stellung');
+  /* Jeder Datensatz hat nur die Angaben, die zu ihm gehören. Ein Ausfall mit Rest einer Suche ist ein Widerspruch: Er nähme eine gerechnete Entscheidung aus der Stichprobe. */
+  const nur = (regel, wer, x, ...angaben) => { const weitere = Object.keys(x).filter(k => !['id', 'stellung', ...angaben].includes(k)); if (weitere.length) nenne(regel, `${wer} nennt auch ${weitere.join(', ')}`); }, wennGelost = name => gelost(name) ? [name] : [];
   const farbtausch = bretter => { if (gelost('farbtausch') && !gleich(z.farbtausch, {bretter, falsch: 0})) nenne('Regel 4', 'der Farbtausch fehlt oder ergibt nicht das Erwartete'); };
   if (z.ohneSuche !== undefined) {
-    if (typeof z.ohneSuche !== 'string' || !z.ohneSuche || z.kandidaten !== undefined) nenne('Regel 3', 'Ausfall ohne Grund');
+    if (typeof z.ohneSuche !== 'string' || !z.ohneSuche.trim()) nenne('Regel 3', 'Ausfall ohne Grund');
+    nur('Regel 3', 'der Ausfall', z, 'ohneSuche', ...wennGelost('farbtausch'));
     farbtausch(1);
     if (gelost('gegenprobe') && original.ohneSuche !== z.ohneSuche) nenne('Regel 6', 'die unveränderte Engine sucht hier');
+    else if (gelost('gegenprobe')) nur('Regel 6', 'der Ausfall in der Gegenprobe', original, 'ohneSuche');
     return alle.length > vorher ? null : {ohneSuche: z.ohneSuche};
   }
   const wurzel = wurzelFehler(z, st);
   if (wurzel) { nenne('Vollständigkeit', wurzel); return null; }
   if (!Array.isArray(z.kandidaten) || !gleich(z.kandidaten.map(k => [k.feld, k.startgewicht]), X.waehleKandidaten(s.id, z.kinder))) { nenne('Vollständigkeit', 'nicht die gelosten Kandidaten'); return null; }
+  nur('Vollständigkeit', 'der Datensatz', z, 'zug', 'q', 'kinder', 'kandidaten', 'katago', ...['farbtausch', 'wiederholung'].flatMap(wennGelost).map(x => x === 'wiederholung' ? 'wiederholt' : x));
   farbtausch(z.kandidaten.length * (1 + F.KURZ));
   if (gelost('gegenprobe')) {
+    nur('Regel 6', 'die Gegenprobe', original, 'zug', 'q', 'kinder', 'roll');
     if (!gleich([original.zug, original.q, original.kinder], [z.zug, z.q, z.kinder])) nenne('Regel 6', 'Zug, Q oder Wurzelliste der unveränderten Engine weicht ab');
     if (!gleich(original.roll, Object.fromEntries(z.kandidaten.map(k => [k.feld, k.roll && k.roll.heute])))) nenne('Regel 6', 'ein wiederholter Rollout hat einen anderen Wert');
   }
@@ -81,6 +87,7 @@ function entscheidung(plan, s, z, original, alle) {
   });
   /* Betrag, um den KataGo sich beim ersten Kandidaten selbst widerspricht; undefined ohne zwei Urteile */
   let wiederholt;
+  if (Object.keys(z.wiederholt || {}).some(feld => feld !== String(kandidaten[0].feld))) nenne('Regel 7', 'eine wiederholte Antwort gehört nicht zum ersten Kandidaten');
   if (gelost('wiederholung')) { const d = Math.abs(urteil(z.wiederholt, kandidaten[0].feld) - kandidaten[0].kg); if (!Number.isNaN(d)) wiederholt = d; }
   return alle.length > vorher ? null : {st, kandidaten, wiederholt};
 }
@@ -197,7 +204,10 @@ function bericht(a) {
 }
 
 /* ── Schreiben ──────────────────────────────────────────────────────────── */
-function ladeRoh(dir, konfig) { const {daten, gruende} = A.ladeTeile(dir, 'Rechnung', konfig, {zeilen: ['roh', 'jsonl.gz', A.leseZeilen], original: ['original', 'jsonl.gz', A.leseZeilen], metas: ['meta', 'json', f => [A.leseJson(f)]]}); return {...daten, rohDateien: gruende}; }
+function ladeRoh(dir, konfig) {
+  const teile = P.rechenTeile(konfig), zuTeil = z => teile.get(String(z.id).split('-')[0]), {daten, gruende} = A.ladeTeile(dir, 'Rechnung', konfig, {zeilen: ['roh', 'jsonl.gz', A.leseZeilen, zuTeil], original: ['original', 'jsonl.gz', A.leseZeilen, zuTeil], metas: A.kopfdatei('meta')});
+  return {...daten, rohDateien: gruende};
+}
 function schreibe(o) {
   const konfig = A.konfigVon(o), lauf = process.env.GITHUB_RUN_ID || null;
   const daten = {...A.ladePartien(o.partien, konfig), ...ladeRoh(o.roh, konfig)};

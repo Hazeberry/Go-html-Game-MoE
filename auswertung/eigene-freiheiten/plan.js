@@ -40,6 +40,9 @@ function partienTeil(teil, konfig = KONFIG) {
   const plan = spielplan(konfig);
   return Object.fromEntries(QUELLEN.map(q => { const l = plan.filter(p => p.quelle === q), ab = i => Math.floor(i * l.length / konfig.teile); return [q, l.slice(ab(teil), ab(teil + 1))]; }));
 }
+/* Map Partie → Teil, zwei verschiedene Verteilungen: Gespielt wird in Blöcken (partienTeil), gerechnet reihum über den ganzen Spielplan */
+const spielTeile = (konfig = KONFIG) => new Map(Array.from({length: konfig.teile}, (_, t) => Object.values(partienTeil(t, konfig)).flat().map(p => [p.partie, t])).flat());
+const rechenTeile = (konfig = KONFIG) => new Map(spielplan(konfig).map((p, i) => [p.partie, i % konfig.teile]));
 
 /* ── Nachspielen ────────────────────────────────────────────────────────── */
 /* Wie M.nachspielen, nur darf die Farbe gast eine frühere Stellung wiederherstellen (Superko): So nimmt gnugo-duell.js die Züge von GNU Go und Fuego an, und in
@@ -67,7 +70,8 @@ function stellungVon(zuege, e) {
 }
 
 /* ── Eine Partie prüfen (§9 Nr. 2) ──────────────────────────────────────── */
-const gleich = (a, b) => JSON.stringify(a) === JSON.stringify(b), spec = konfig => `mctsFixedSims=${konfig.simulationen},resignEnabled=0`;
+/* Eine Zahl wie 1e400 liest JSON.parse als Infinity, und JSON.stringify macht daraus null. Hier bleibt sie von null verschieden. */
+const text = x => JSON.stringify(x, (_, w) => typeof w === 'number' && !Number.isFinite(w) ? String(w) : w), gleich = (a, b) => text(a) === text(b), spec = konfig => `mctsFixedSims=${konfig.simulationen},resignEnabled=0`;
 const fremd = (p, k) => ({quelle: p.quelle, nr: p.nr, seed: p.seed, stufe: 1, ki: {mctsFixedSims: k.simulationen, resignEnabled: 0}, wirFarbe: p.ki === 1 ? 'S' : 'W', vorgabe: 0, vorgabeSteine: [], komi: X.KOMI, beginnt: 'S', aufgabe: null, gnugoDarfAufgeben: false, simsMittel: k.simulationen,
   /* Zusätze von gnugo-duell.js, mit denen nicht mehr allein die KI mit festen Einstellungen zieht. Ihr Feld steht nur im Datensatz, wenn sie an sind. */
   kiStufen: undefined, orakel: undefined, orakelZug: undefined, kandidatenOrakel: undefined});
@@ -76,6 +80,11 @@ const BEDINGUNGEN = {
   g: (p, k) => ({...fremd(p, k), gegner: undefined}),
   f: (p, k) => ({...fremd(p, k), gegner: {name: 'fuego', spiele: 100, schiedsrichterStufe: 1}})
 };
+/* Was ein Datensatz außer den Bedingungen nennen darf. Jede weitere Angabe ist ein Verstoß: Sie passt nicht zu dem, was hier gespielt wird. */
+const ANGABEN = {selbstspiel: ['partie', 'sieger', 'brett', 'gefangen', 'sims', 'zuege'], abgebrochen: ['partie', 'abgebrochen', 'laufProtokoll', 'zuege'],
+  fremd: ['partie', 'gewonnen', 'sieger', 'gnugoStand', 'endstand', 'unsereZaehlung', 'gefangen', 'zuegeAnzahl', 'neustarts', 'schaetzung', 'wurzel', 'laufProtokoll', 'zuege']};
+/* Bedingungen, die gnugo-duell.js erst bei einer fertigen Partie nennt */
+const AM_ENDE = ['vorgabeSteine', 'aufgabe', 'simsMittel'];
 /* Abstürze von GNU Go (§16). gnugo-duell.js startet es nach dem ersten einmal neu, mit einem um NEUSTART höheren Seed, und spielt die Züge nach. Nach dem zweiten bricht
    es die Partie ab. Gegen Fuego läuft GNU Go als Schiedsrichter mit und kann dort ebenso abstürzen.
    Rückgabe [{seed, zuege, befehl, ursache}] in der Folge der Prozesse, oder null, wenn die Angaben fehlen oder nicht zur Partie gehören. */
@@ -124,7 +133,10 @@ function stelleStimmt({zuege: n, befehl}, zuege, ende, soll) {
   const farbe = 'BW'[n % 2];
   return n >= 0 && n < ende && befehl === (soll.quelle === 'g' && 1 + n % 2 !== soll.ki ? `genmove ${farbe}` : `play ${farbe} ${zuege[n]}`);
 }
-const abweichungen = (p, soll) => Object.entries(soll).filter(([was, w]) => !gleich(p[was], w)).map(([was, w]) => `${was} ist ${JSON.stringify(p[was])} statt ${JSON.stringify(w)}`);
+function abweichungen(p, soll, angaben) {
+  const weitere = Object.keys(p).filter(was => !(was in soll) && !angaben.includes(was));
+  return [...Object.entries(soll).filter(([was, w]) => !gleich(p[was], w)).map(([was, w]) => `${was} ist ${text(p[was])} statt ${text(w)}`), ...(weitere.length ? [`nicht vorgesehen: ${weitere.join(', ')}`] : [])];
+}
 /* Zugfolge lesen und nachspielen, mehr: Züge dahinter. Rückgabe {fehler} oder {zuege, felder, bretter, gefangen} */
 function liesZuege(zuege, gast, mehr = []) {
   if (!Array.isArray(zuege) || !zuege.every(z => typeof z === 'string')) return {fehler: 'Zugfolge fehlt'};
@@ -141,7 +153,7 @@ function simsFehler(sims, felder, soll, konfig) {
 function pruefeAbbruch(p, soll, konfig) {
   const absturz = wiederholterAbsturz(p, soll);
   if (!absturz) return {fehler: [`abgebrochen (${p.abgebrochen}), kein nachgewiesen wiederholter Absturz von GNU Go`]};
-  const {quelle, nr, stufe, ki} = fremd(soll, konfig), fehler = abweichungen(p, {quelle, nr, stufe, ki});
+  const fehler = abweichungen(p, Object.fromEntries(Object.entries(BEDINGUNGEN[soll.quelle](soll, konfig)).filter(([was]) => !AM_ENDE.includes(was))), ANGABEN.abgebrochen);
   /* Einen Zug, den GNU Go nicht mehr annahm, nennt nur der Befehl. Ist er von der KI, hat sie für ihn schon gesucht. */
   const [was, , zug] = absturz.befehl.split(' '), r = liesZuege(p.zuege, gastVon(soll.quelle, soll.ki), was === 'play' ? [zug] : []);
   if (r.fehler) return {fehler: [...fehler, r.fehler]};
@@ -154,7 +166,7 @@ function pruefePartie(p, soll, konfig) {
   if (p.abgebrochen !== undefined) return pruefeAbbruch(p, soll, konfig);
   const fehler = [], abstuerze = soll.quelle === 's' ? [] : abstuerzeVon(p, soll);
   if (soll.quelle !== 's' && !(abstuerze && abstuerze.length <= 1 && p.neustarts === abstuerze.length)) fehler.push('Abstürze und Neustarts von GNU Go passen nicht zusammen');
-  fehler.push(...abweichungen(p, BEDINGUNGEN[soll.quelle](soll, konfig)));
+  fehler.push(...abweichungen(p, BEDINGUNGEN[soll.quelle](soll, konfig), soll.quelle === 's' ? ANGABEN.selbstspiel : ANGABEN.fremd));
   const r = liesZuege(p.zuege, gastVon(soll.quelle, soll.ki));
   if (r.fehler) return {fehler: [...fehler, r.fehler]};
   const {felder} = r, n = felder.length, ende = endeNach(felder, konfig);
@@ -178,13 +190,13 @@ const ausfall = (r, e, bekannt) => r.felder.length <= e.halbzug ? 'Partie endet 
      abstuerze       jede Partie, in der GNU Go neu gestartet wurde: {partie, nr, seed, zuege, befehl, ursache, neustart (Seed), wiederholt}
      farbtausch, gegenprobe, wiederholung: geloste Kennungen */
 function plane(partien, bekannt, konfig = KONFIG) {
-  const soll = spielplan(konfig), namen = new Set(soll.map(p => p.partie)), da = new Map(), gruende = [], spiel = new Map(), entscheidungen = [], ausfaelle = [], abstuerze = [];
+  const soll = spielplan(konfig), teile = rechenTeile(konfig), namen = new Set(soll.map(p => p.partie)), da = new Map(), gruende = [], spiel = new Map(), entscheidungen = [], ausfaelle = [], abstuerze = [];
   for (const p of partien) {
     if (!namen.has(p.partie)) gruende.push(`Regel 2: Partie ${p.partie} gehört nicht zum Spielplan`);
     else if (da.has(p.partie)) gruende.push(`Regel 2: Partie ${p.partie} ist doppelt`);
     else da.set(p.partie, p);
   }
-  soll.forEach((s, i) => {
+  soll.forEach(s => {
     if (!da.has(s.partie)) { gruende.push(`Regel 2: Partie ${s.partie} fehlt`); return; }
     const r = pruefePartie(da.get(s.partie), s, konfig);
     if (r.fehler.length) { gruende.push(...r.fehler.map(f => `Regel 2: Partie ${s.partie}: ${f}`)); return; }
@@ -193,7 +205,7 @@ function plane(partien, bekannt, konfig = KONFIG) {
     if (!r.felder) { ausfaelle.push(...entscheidungenVon(s).map(e => ({id: e.id, grund: ABSTURZ}))); return; }
     const nach80 = r.bretter[GRUPPEN_HALBZUG];
     spiel.set(s.partie, {zuege: r.felder, nach80: nach80 ? M.normalform(nach80) : null});
-    for (const e of entscheidungenVon(s)) { const grund = ausfall(r, e, bekannt); if (grund) ausfaelle.push({id: e.id, grund}); else entscheidungen.push({...e, teil: i % konfig.teile}); }
+    for (const e of entscheidungenVon(s)) { const grund = ausfall(r, e, bekannt); if (grund) ausfaelle.push({id: e.id, grund}); else entscheidungen.push({...e, teil: teile.get(s.partie)}); }
   });
   const zweimal = abstuerze.filter(a => a.wiederholt).map(a => a.partie);
   if (zweimal.length > konfig.abstuerze) gruende.push(`Regel 2: ${ABSTURZ}, in ${zweimal.length} Partien statt höchstens ${konfig.abstuerze}: ${zweimal.join(', ')}`);
@@ -232,4 +244,4 @@ function gruppiere(spiel, benutzt, konfig = KONFIG) {
   return {gruppe, quellen: QUELLEN.map(q => ({name: ZIEHUNG[q], gruppen: namen.filter(g => g[0] === q)})).filter(q => q.gruppen.length)};
 }
 
-module.exports = {DOC, SCHAETZUNG, SPAET, FRUEHER, ZEITEN, GRUPPEN_HALBZUG, HERKUNFT, QUELLEN, KONFIG, LOSE, ZIEHUNG, spielplan, entscheidungenVon, partienTeil, spec, stellungVon, pruefePartie, abstuerzeUngeprueft, plane, pruefeZahlen, gruppiere};
+module.exports = {DOC, SCHAETZUNG, SPAET, FRUEHER, ZEITEN, GRUPPEN_HALBZUG, HERKUNFT, QUELLEN, KONFIG, LOSE, ZIEHUNG, spielplan, entscheidungenVon, partienTeil, spielTeile, rechenTeile, spec, stellungVon, pruefePartie, abstuerzeUngeprueft, plane, pruefeZahlen, gruppiere};

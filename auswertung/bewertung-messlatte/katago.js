@@ -57,6 +57,7 @@ function urteil(paar, erwartet) {
   if (a.id !== erwartet.id) return {falsch: 'Antwort gehört zu einer anderen Anfrage'};
   if (a.fehler) return {fehlt: `KataGo: ${a.fehler}`};
   if (a.turnNumber !== erwartet.analyzeTurns[0] || a.currentPlayer !== amZugNach(erwartet)) return {falsch: 'Halbzug oder Seite am Zug der Antwort weicht ab'};
+  if (!Number.isInteger(a.visits)) return {falsch: 'Zahl der Besuche ist keine ganze Zahl'};
   if (!(a.visits >= erwartet.maxVisits)) return {falsch: `${a.visits} Besuche statt ${erwartet.maxVisits}`};
   if (!Number.isFinite(a.scoreLead)) return {falsch: 'Vorsprung nicht endlich'};
   return {vorsprung: a.scoreLead};

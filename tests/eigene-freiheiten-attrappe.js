@@ -24,6 +24,8 @@ function spiele(k = KLEIN) {
   return aus;
 }
 /* je Partie zuerst der frühere Zeitpunkt, dann Zug 200 */
+/* Teil je Partie, zwei Verteilungen: gespielt je Herkunft in gleich langen Blöcken, gerechnet reihum über alle Partien */
+const spielTeil = (p, k) => Math.floor((p.nr - 1) * k.teile / k.partien[p.q]), rechenTeil = (p, k) => spiele(k).findIndex(x => x.name === p.name) % k.teile;
 const entscheidungen = k => spiele(k).flatMap(p => [[80, 120, 160][(p.nr - 1) % 3], 200].map(t => ({id: `${p.name}-${p.weiss ? t + 1 : t}`, name: p.name, q: p.q, t, halbzug: p.weiss ? t + 1 : t, amZug: p.weiss ? 2 : 1})));
 /* die n Kennungen mit den kleinsten Hashwerten */
 const lose = (zweck, ids, n) => ids.map(id => [M.sha256(`eigene-freiheiten/${zweck}/${id}`), id]).sort().slice(0, n).map(x => x[1]);
@@ -73,7 +75,8 @@ const anfang = p => zugfolge(zufall(p.seed), 120);
    an derselben Stelle ab. */
 function abbruch(p, abstuerze = [absturz(p), absturz(p, 1)], k = KLEIN, felder = anfang(p)) {
   const [{zuege: n, meldung}] = abstuerze, gezogen = felder.slice(0, meldung.startsWith('GNU Go: play') ? n + 1 : n);
-  return {partie: p.name, quelle: p.q, nr: p.nr, stufe: 1, ki: {mctsFixedSims: k.simulationen, resignEnabled: 0}, abgebrochen: abstuerze.at(-1).meldung.slice(0, 120), laufProtokoll: {sims: simsVon(p, gezogen, k), abstuerze}, zuege: felder.slice(0, n).map(M.zuGtp)};
+  return {partie: p.name, quelle: p.q, nr: p.nr, stufe: 1, ki: {mctsFixedSims: k.simulationen, resignEnabled: 0}, abgebrochen: abstuerze.at(-1).meldung.slice(0, 120), seed: p.seed, wirFarbe: p.weiss ? 'W' : 'S', vorgabe: 0, komi: 7.5, beginnt: 'S', gnugoDarfAufgeben: false,
+    ...(p.q === 'f' ? {gegner: {name: 'fuego', spiele: 100, schiedsrichterStufe: 1}} : {}), laufProtokoll: {sims: simsVon(p, gezogen, k), abstuerze}, zuege: felder.slice(0, n).map(M.zuGtp)};
 }
 /* Simulationen je Zug der KI gegen einen fremden Gegner */
 const simsVon = (p, felder, k) => felder.filter((_, i) => i % 2 === (p.weiss ? 1 : 0)).map(f => f < 0 ? null : k.simulationen);
@@ -185,7 +188,7 @@ function rohsatz(welt, k = KLEIN, saat = 7, abgebrochen = []) {
   return {partien: liste, koepfe: teile({duell: M.SHA_INDEX, umgebung: {node: 'v22', gnugo: 'GNU Go 3.8'}}), zeilen, original, metas: teile({katago: M.KATAGO_SHA, netz: M.NETZ_SHA, konfiguration: M.DATEIEN.cfg[1], umgebung: {node: 'v22', katago: 'KataGo v1'}}), partienDateien: [], rohDateien: [], bekannt, plan, stelle, folge};
 }
 
-module.exports = {COMMIT, WERKZEUG, KLEIN, WELTEN, zufall, katagoAntwort, spiele, entscheidungen, lose, WIEDERHOLT, KO, zugfolge, ohneEnde, befehle, eintraege, absturz, anfang, abbruch, partie, partien, spiegle, drehe, kettenNeben, zaehle, rohsatz};
+module.exports = {COMMIT, WERKZEUG, KLEIN, WELTEN, zufall, katagoAntwort, spiele, spielTeil, rechenTeil, entscheidungen, lose, WIEDERHOLT, KO, zugfolge, ohneEnde, befehle, eintraege, absturz, anfang, abbruch, partie, partien, spiegle, drehe, kettenNeben, zaehle, rohsatz};
 /* Kindprozess: node tests/eigene-freiheiten-attrappe.js <auftrag.json> <befehl> [teil]. Der Auftrag nennt die Ordner, die künstlichen Angaben und die Programme. */
 if (require.main === module) {
   const [auftrag, befehl, teil] = process.argv.slice(2), o = JSON.parse(fs.readFileSync(auftrag, 'utf8')), A = require('../auswertung/eigene-freiheiten/lauf.js'), P = require('../auswertung/eigene-freiheiten/plan.js');
