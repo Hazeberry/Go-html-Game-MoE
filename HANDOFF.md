@@ -5,15 +5,15 @@
 
 Am 28.12.2026 aufgeräumt. Die ausführliche Fassung davor zeigt `git show 60678b15:HANDOFF.md`.
 
-## Stand am 28.12.2026, 12:30 MEZ
+## Stand am 28.12.2026, 13:33 MEZ
 
 Momentaufnahme, auf GitHub geprüft. Wie man sie nachprüft, steht am Ende des Abschnitts.
 
 | Punkt | Stand |
 |---|---|
-| `main` | `6546c019` (Merge von #605), CI grün (Lauf 52228663552). Danach nur der Merge des Ergebnisses der Messung samt dieser Übergabe |
+| `main` | `4d7e69b5` (Merge von #606), CI beim Schreiben noch nicht fertig (Lauf 52295154153), am inhaltsgleichen PR-Stand `389c24fd` grün. Danach nur der Merge der Rohdatensicherung samt dieser Übergabe |
 | Messläufe | keiner läuft, keiner ist freigegeben. Zuletzt lief am 28.12.2026 die Messung zu den eigenen Freiheiten (Lauf 52224196054, gültig) |
-| Offene PRs und Issues | nur der PR mit dem Ergebnis der Messung und dieser Übergabe, keine Issues |
+| Offene PRs und Issues | nur der PR mit der Rohdatensicherung und dieser Übergabe, keine Issues |
 | Spiel und Harness | zuletzt mit #584 geändert (24.12.2026), nicht byteidentisch mit dem Messstand `67744ad1` |
 | Schalter | Standard 1: `resignKomi`, `netzTopSchutz`, `netzZugKontext`. Standard 0: `resignVorschau`, `passNachGegnerpass`, `musterAnkerPass`, `diagonalAugeEnde`, `diagonalAugeSchluss` |
 | `Hazeberry/codex` | seit dem 11.12.2026 nicht geprüft (§1) |
@@ -28,7 +28,6 @@ nächstes Vorhaben ist nicht festgelegt.
    gerechnet. Auch das bräuchte eine eigene Vorabfestlegung.
 3. **Rohfläche je Farbe bei gleichem Aufwand prüfen?** Offen ist, ob R(25) bei Weiß besser bewertet oder nur länger wartet (ebenda, Nachtrag 2, „Je Farbe“).
 4. **Acht Befunde vom 25.12.2026** angehen? Tabelle in §4.
-5. **Drei Artefakte der Passregel sichern?** Sie laufen am 04. und 05.02.2027 ab (§3).
 
 **Was man vor der Weiterarbeit wissen muss:**
 - **Eigene Freiheiten:** Einmal gemessen, ein Nachlegen ist nicht vorgesehen (§12 des Docs). Dass lose Steine zu viel bekommen, ist nur eine Vermutung aus diesen Daten. An ihnen lässt sie sich nicht bestätigen (§17).
@@ -42,7 +41,7 @@ nächstes Vorhaben ist nicht festgelegt.
   `auswertung/aufgabe-rohflaeche/lauf.js` (§4 des Docs).
 - **CI-Zeit:** Der Node-Job brauchte am 28.12.2026 zwischen 12 und 18 Minuten bei einem Limit von 20, bei fast gleichem Testumfang. Das Limit anzuheben wäre ein eigener kleiner PR.
 
-**Branches** (löscht Hazeberry; mit voller Historie gegen `60678b15` verglichen, die Branches vom 28.12.2026 gegen `6546c019`):
+**Branches** (löscht Hazeberry; mit voller Historie gegen `60678b15` verglichen, die Branches vom 28.12.2026 gegen `4d7e69b5`):
 - **Löschbar, alle Commits in `main`:**
   - Aufgabe: `claude/aufgabe-rohflaeche-paare`, `claude/aufgabe-rohflaeche-paare-ergebnis`, `claude/resign-vorschau-vorab`, `claude/resign-vorschau-umsetzung`
   - Messlatte: `claude/bewertung-messlatte-vorab`, `claude/messlatte-nachtrag-1`, `claude/messlatte-werkzeug`, `claude/messlatte-auswahl`, `claude/messlatte-pruefung1`, `claude/messlatte-pruefung2`
@@ -53,7 +52,7 @@ nächstes Vorhaben ist nicht festgelegt.
   - Übriges: `diagnose/katago-ply-11-runner`, nach dem Merge dieser Übergabe `claude/brave-dijkstra-qkdzgd`
 - **Löschbar, jede Datei liegt mit gleichem Inhalt in `main`:** `ergebnisse/aufgabe-rohflaeche-paare-lauf1`, `ergebnisse/bewertung-messlatte-auswahl-lauf1`, `ergebnisse/bewertung-messlatte-pruefung1-lauf2`,
   `ergebnisse/bewertung-messlatte-pruefung2-lauf3`, `ergebnisse/eigene-freiheiten-vorzaehlung-lauf1`, `ergebnisse/zugpaare-lauf1`, `ergebnisse/fuego-gerade-lauf2`, `ergebnisse/prior-neun-lauf1`,
-  `ergebnisse/zaehlung-katago-vorbereitung-lauf1`, `ergebnisse/zaehlung-katago-vorbereitung-lauf2`, nach dem Merge dieser Übergabe auch `ergebnisse/eigene-freiheiten-messung-lauf1`
+  `ergebnisse/zaehlung-katago-vorbereitung-lauf1`, `ergebnisse/zaehlung-katago-vorbereitung-lauf2`, `ergebnisse/eigene-freiheiten-messung-lauf1`
 - **Soll bleiben:** `claude/skalierung-stand`
 - **Messbranches, Commits in `main`, in den Docs mit Namen genannt:** `claude/k3-a-gegen-b-messung`, `claude/k3-wurzeldiagnose-messung`, `claude/k3-wiederholung-messung`
 - **Nicht löschen, ohne vorher zu entscheiden: der Inhalt liegt nur dort.**
@@ -156,10 +155,9 @@ Die Regel `passNachGegnerpass` bleibt **ausgeschaltet** (Standard 0). Aus keinem
 
 - **Vergleich:** Stufe A abgeschlossen, Probe 1 ungültig, Probe 2 und Stufe C laut Auswertung gültig. Zahlen und Grenzen: `docs/passregel-vergleich.md` §15.
 - **Vorsprung-Untersuchung:** gültig. Ursache und Richtigkeit der Tot-Bewertung waren dort offen (`docs/passregel-vorsprung.md` §9), weiter ging es mit der Todeserkennung (§2).
-- **Rohdaten gesichert**, als unveränderte ZIPs mit Prüfsummen: [Stufe C](docs/daten/passregel-vergleich/stufe-c-42331033107/README.md), [Probe 2](docs/daten/passregel-vergleich/probe-2-42324497564/README.md),
-  [Vorsprung](docs/daten/passregel-vorsprung/lauf-42340940626/README.md).
-- **Nicht gesichert** (am 28.12.2026 noch abrufbar): Stufe A (Lauf 42302248358, läuft am 04.02.2027 um 23:07 MEZ ab), Probe 1 (Lauf 42302924212, 04.02.2027 um 23:12 MEZ) und die Zähldiagnose (Lauf 42317041690, 05.02.2027 um
-  01:14 MEZ). Von der Zähldiagnose liegt nur der Bericht in `main`, ohne Zugfolge und GTP-Protokoll.
+- **Rohdaten gesichert**, als unveränderte ZIPs mit Prüfsummen: [Stufe A](docs/daten/passregel-vergleich/stufe-a-42302248358/README.md), [Probe 1](docs/daten/passregel-vergleich/probe-1-42302924212/README.md) (ungültig),
+  [Probe 2](docs/daten/passregel-vergleich/probe-2-42324497564/README.md), [Stufe C](docs/daten/passregel-vergleich/stufe-c-42331033107/README.md),
+  [Vorsprung](docs/daten/passregel-vorsprung/lauf-42340940626/README.md) und [Zähldiagnose](docs/daten/passregel-zaehldiagnose/lauf1/README.md).
 
 ## 4. Offene Punkte (alle ohne Go)
 

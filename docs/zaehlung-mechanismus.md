@@ -192,7 +192,7 @@ Getrennt zu besprechen (Vorabfestlegung und Go jeweils für genau einen Punkt):
 4. **Gruppenzahlen 71/10 gegen 76/8 abgleichen** (§6.7).
 5. Warum nur Fuego zu Vorzeichenwechseln führt; warum die Pixel-Hashes schwanken; `reproduce.cjs` gegen die eigenen Dateien.
 6. Gegenverweis in `Hazeberry/codex` `HANDOFF.md` (dort zu schreiben, nicht hier).
-7. Nicht gesichert, laufen im Februar 2027 ab: Artefakte von Stufe A, Probe 1 und der Zähldiagnose.
+7. Nicht gesichert, laufen im Februar 2027 ab: Artefakte von Stufe A, Probe 1 und der Zähldiagnose. *Erledigt am 28.12.2026:* [`passregel-vergleich.md`](passregel-vergleich.md) §18 und [`passregel-zaehldiagnose.md`](passregel-zaehldiagnose.md) §9.
 
 ## 10. Dateien und Reproduktion
 

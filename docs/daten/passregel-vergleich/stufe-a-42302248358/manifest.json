@@ -1,0 +1,41 @@
+{
+  "saved_date": "2026-12-28",
+  "repository": "Hazeberry/Go-html-Game-MoE",
+  "run_id": 42302248358,
+  "source_commit": "df557efabebfe0012248f59588a4b803dad9e185",
+  "artifact_id": 13544627733,
+  "artifact_name": "stufe-a",
+  "artifact_expires_at": "2027-02-04T22:07:34Z",
+  "archive": "stufe-a.zip",
+  "archive_bytes": 289130,
+  "archive_sha256": "dac04d6d760c46674d65740940e523344a94703ac00ae4ebc9472285053ae749",
+  "github_digest": "sha256:dac04d6d760c46674d65740940e523344a94703ac00ae4ebc9472285053ae749",
+  "checks": {
+    "github_digest_matches": true,
+    "zip_integrity": true,
+    "files": 3,
+    "stored_valid": true,
+    "unit_rows": 563,
+    "unique_unit_keys": 563,
+    "stored_triggers_area": 561,
+    "stored_triggers_territory": 520,
+    "files_identical_in_stufe_c_zip": true
+  },
+  "files": [
+    {
+      "path": "einheiten.jsonl",
+      "bytes": 1407315,
+      "sha256": "9d7cbb6ff4be586961c87c2df931dd7708538c24ef6edd0a8b39df52c0cb6753"
+    },
+    {
+      "path": "stufe-a.json",
+      "bytes": 6845,
+      "sha256": "e521a62c7a8af8eeca1a2c6158327e9234b39e032b274345257fd87378cde8e5"
+    },
+    {
+      "path": "stufe-a.md",
+      "bytes": 2741,
+      "sha256": "6d145875cdb772f3b13c964e7bbd2b518e635afd985a518c2fbaf2455e32d58a"
+    }
+  ]
+}
