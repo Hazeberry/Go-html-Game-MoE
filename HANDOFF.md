@@ -5,23 +5,21 @@
 
 Am 28.12.2026 aufgeräumt. Die ausführliche Fassung davor zeigt `git show 60678b15:HANDOFF.md`.
 
-## Stand am 28.12.2026, 05:30 MEZ
+## Stand am 28.12.2026, 12:30 MEZ
 
 Momentaufnahme, auf GitHub geprüft. Wie man sie nachprüft, steht am Ende des Abschnitts.
 
 | Punkt | Stand |
 |---|---|
-| `main` | `60678b15` (Merge von #603), CI grün (Lauf 52221201117). Danach nur der Merge dieser Übergabe |
-| Messlauf | **läuft:** eigene Freiheiten, Lauf 52224196054 auf `60678b15`, gestartet am 28.12.2026 um 05:26 MEZ auf Hazeberrys Go. Kein weiterer Lauf ist freigegeben |
-| Offene PRs und Issues | nur der PR dieser Übergabe, keine Issues |
+| `main` | `6546c019` (Merge von #605), CI grün (Lauf 52228663552). Danach nur der Merge des Ergebnisses der Messung samt dieser Übergabe |
+| Messläufe | keiner läuft, keiner ist freigegeben. Zuletzt lief am 28.12.2026 die Messung zu den eigenen Freiheiten (Lauf 52224196054, gültig) |
+| Offene PRs und Issues | nur der PR mit dem Ergebnis der Messung und dieser Übergabe, keine Issues |
 | Spiel und Harness | zuletzt mit #584 geändert (24.12.2026), nicht byteidentisch mit dem Messstand `67744ad1` |
 | Schalter | Standard 1: `resignKomi`, `netzTopSchutz`, `netzZugKontext`. Standard 0: `resignVorschau`, `passNachGegnerpass`, `musterAnkerPass`, `diagonalAugeEnde`, `diagonalAugeSchluss` |
 | `Hazeberry/codex` | seit dem 11.12.2026 nicht geprüft (§1) |
 
-**Wo die Arbeit steht: Messung zu den eigenen Freiheiten, Schritt 5 aus `docs/eigene-freiheiten-vorabfestlegung.md` §12**
-- **Grün** heißt gültig. Der Bericht liegt dann auf dem Branch `ergebnisse/eigene-freiheiten-messung-lauf1`. Es folgt Schritt 6: Ergebnis als Nachtrag ins Doc, Rohdaten nach `docs/daten/eigene-freiheiten/`.
-- **Rot** heißt KEIN URTEIL, sofern der Bericht noch lief. Er nennt dann die Gründe.
-- Der Lauf ist einmal vorgesehen, ohne Zwischenauswertung und ohne Nachlegen (§12). Nur ein technisch gescheiterter Job darf identisch wiederholt werden, ein Verstoß gegen §9 ist kein technischer Fehler (§16).
+**Wo die Arbeit steht:** Die Messung zu den eigenen Freiheiten ist abgeschlossen (Schritt 6 aus `docs/eigene-freiheiten-vorabfestlegung.md` §12, Ergebnis in §17). Eine Korrektur der Zählung ist damit nicht begründet. Ein
+nächstes Vorhaben ist nicht festgelegt.
 
 **Entscheidungen bei Hazeberry, alle ohne Go:**
 1. **`resignVorschau` auf Standard 1?** Bräuchte eine eigene Vorabfestlegung. Von den vier Punkten aus `docs/resign-vorschau-vorabfestlegung.md` §9 ist die Abnahme erfüllt. Es fehlen `nachMs` vom Handy aus einem
@@ -33,7 +31,7 @@ Momentaufnahme, auf GitHub geprüft. Wie man sie nachprüft, steht am Ende des A
 5. **Drei Artefakte der Passregel sichern?** Sie laufen am 04. und 05.02.2027 ab (§3).
 
 **Was man vor der Weiterarbeit wissen muss:**
-- **Eigene Freiheiten:** Die Auffälligkeit bei Zug 200 ist nicht bestätigt. Die Vorzählung fand sie an denselben Daten, an denen sie aufgefallen war (§15 des Docs).
+- **Eigene Freiheiten:** Einmal gemessen, ein Nachlegen ist nicht vorgesehen (§12 des Docs). Dass lose Steine zu viel bekommen, ist nur eine Vermutung aus diesen Daten. An ihnen lässt sie sich nicht bestätigen (§17).
 - **Rohfläche:** Der Hauptlauf ist gültig und wird nicht wiederholt. An seinen 3 500 Partien werden keine weiteren Aufgabegrenzen gerechnet (§3 und §8 des Docs). Die Messlatte darf dieselben Partien für ihre andere Frage
   benutzen, das hat Hazeberry am 24.12.2026 klargestellt (`docs/bewertung-messlatte-vorabfestlegung.md`, Nachtrag 1).
 - **Messlatte:** Der Prüfteil ist einmal gerechnet und damit verbraucht. Ein Bewerter, der erst nach dem Ergebnis entsteht, braucht neue Prüfpartien (§4 des Docs). Die Kontrolle in C3 schlägt nicht an: `deathTransfer` half
@@ -44,7 +42,7 @@ Momentaufnahme, auf GitHub geprüft. Wie man sie nachprüft, steht am Ende des A
   `auswertung/aufgabe-rohflaeche/lauf.js` (§4 des Docs).
 - **CI-Zeit:** Der Node-Job brauchte am 28.12.2026 zwischen 12 und 18 Minuten bei einem Limit von 20, bei fast gleichem Testumfang. Das Limit anzuheben wäre ein eigener kleiner PR.
 
-**Branches** (löscht Hazeberry; mit voller Historie gegen `60678b15` verglichen):
+**Branches** (löscht Hazeberry; mit voller Historie gegen `60678b15` verglichen, die Branches vom 28.12.2026 gegen `6546c019`):
 - **Löschbar, alle Commits in `main`:**
   - Aufgabe: `claude/aufgabe-rohflaeche-paare`, `claude/aufgabe-rohflaeche-paare-ergebnis`, `claude/resign-vorschau-vorab`, `claude/resign-vorschau-umsetzung`
   - Messlatte: `claude/bewertung-messlatte-vorab`, `claude/messlatte-nachtrag-1`, `claude/messlatte-werkzeug`, `claude/messlatte-auswahl`, `claude/messlatte-pruefung1`, `claude/messlatte-pruefung2`
@@ -52,10 +50,10 @@ Momentaufnahme, auf GitHub geprüft. Wie man sie nachprüft, steht am Ende des A
   - Eigene Freiheiten und Tests: `claude/eigene-freiheiten-vorab`, `claude/eigene-freiheiten-vorzaehlung`, `claude/vorzaehlung-ergebnis`, `claude/eigene-freiheiten-messung`, `claude/testlauf-blinde-suiten`
   - Übergaben: `claude/handoff-20261224`, `claude/handoff-20261224-morgen`, `claude/handoff-20261224-messlatte`, `claude/handoff-20261224-abend`, `claude/handoff-20261225`, `claude/handoff-20261228`,
     `codex/pebble-kick-sessions`
-  - Übriges: `diagnose/katago-ply-11-runner`
+  - Übriges: `diagnose/katago-ply-11-runner`, nach dem Merge dieser Übergabe `claude/brave-dijkstra-qkdzgd`
 - **Löschbar, jede Datei liegt mit gleichem Inhalt in `main`:** `ergebnisse/aufgabe-rohflaeche-paare-lauf1`, `ergebnisse/bewertung-messlatte-auswahl-lauf1`, `ergebnisse/bewertung-messlatte-pruefung1-lauf2`,
   `ergebnisse/bewertung-messlatte-pruefung2-lauf3`, `ergebnisse/eigene-freiheiten-vorzaehlung-lauf1`, `ergebnisse/zugpaare-lauf1`, `ergebnisse/fuego-gerade-lauf2`, `ergebnisse/prior-neun-lauf1`,
-  `ergebnisse/zaehlung-katago-vorbereitung-lauf1`, `ergebnisse/zaehlung-katago-vorbereitung-lauf2`
+  `ergebnisse/zaehlung-katago-vorbereitung-lauf1`, `ergebnisse/zaehlung-katago-vorbereitung-lauf2`, nach dem Merge dieser Übergabe auch `ergebnisse/eigene-freiheiten-messung-lauf1`
 - **Soll bleiben:** `claude/skalierung-stand`
 - **Messbranches, Commits in `main`, in den Docs mit Namen genannt:** `claude/k3-a-gegen-b-messung`, `claude/k3-wurzeldiagnose-messung`, `claude/k3-wiederholung-messung`
 - **Nicht löschen, ohne vorher zu entscheiden: der Inhalt liegt nur dort.**
@@ -75,7 +73,6 @@ Momentaufnahme, auf GitHub geprüft. Wie man sie nachprüft, steht am Ende des A
 
 ```
 git fetch origin && git log -1 --oneline origin/main
-gh api repos/Hazeberry/Go-html-Game-MoE/actions/runs/52224196054 --jq '[.status,.conclusion,.run_attempt]|@tsv'
 gh api 'repos/Hazeberry/Go-html-Game-MoE/pulls?state=open' --jq '.[]|[.number,.head.ref,.head.sha]|@tsv'
 gh api 'repos/Hazeberry/Go-html-Game-MoE/actions/runs?per_page=5' --jq '.workflow_runs[]|[.name,.status,.conclusion,.head_sha]|@tsv'
 ```
@@ -100,7 +97,7 @@ Werkzeug, Workflow und Rohdaten nennt jedes Doc selbst; die Rohdaten liegen unte
 | Thema | Stand | Doc |
 |---|---|---|
 | **Bewertung und Zugwahl** | | |
-| Eigene Freiheiten: Benachteiligt ihre Zählung späte Verbindungszüge? | Vorzählung gültig (25.12.2026), Messung läuft | `docs/eigene-freiheiten-vorabfestlegung.md` (§15 Vorzählung, §16 Werkzeug der Messung) |
+| Eigene Freiheiten: Benachteiligt ihre Zählung späte Verbindungszüge? | gültig (28.12.2026): Wirkung bei Zug 200, aber nicht über Verbindungszüge; keine Folge für das Spiel | `docs/eigene-freiheiten-vorabfestlegung.md` (§17 Ergebnis, §16 Werkzeug, §15 Vorzählung) |
 | Zugpaar-Diagnose: Warum ordnet der heutige Bewerter Zugpaare kaum besser als geraten? | gültig, explorativ, Hauptfrage 5a offen | `docs/zugpaare-diagnose-vorabfestlegung.md` (§13) |
 | Messlatte für die Stellungsbewertung | gültig, kein Kandidat erfüllte alle Anforderungen | `docs/bewertung-messlatte-vorabfestlegung.md` (Nachträge 4 und 5) |
 | Endspiel-Nachbewertung der 16 Wurzelkinder | abgeschlossen, keine Folge für das Spiel | `docs/endspiel-nachbewertung-vorabfestlegung.md` (§14) |
@@ -172,7 +169,7 @@ Die Regel `passNachGegnerpass` bleibt **ausgeschaltet** (Standard 0). Aus keinem
   (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 2). Im normalen Spiel ist daran nichts geändert: `resignKomi` wirkt nur, wenn alle legalen Züge todgeboren sind, und `resignVorschau` steht auf 0.
 - **Ursache der Fehlaufgaben:** kein Kandidat für die Korrektur eines einzelnen Bewertungsterms. Die Neuentscheidung mit Schalter je Term ist zurückgestellt (`docs/aufgabe-q-ursache-vorabfestlegung.md` §10 Nr. 3).
 - **Qualität der Bewertung:** Dass ein besserer Bewerter Fehlaufgaben senkt und stärker spielt, ist eine Hypothese, weder belegt noch widerlegt (`docs/bewertung-messlatte-vorabfestlegung.md` §1). Warum der heutige Bewerter
-  Zugpaare kaum besser als geraten ordnet, ist offen. Offen ist auch, ob ein Zug besser wird, wenn die Suche vom Favoriten abweicht (`docs/zugpaare-diagnose-vorabfestlegung.md` §13).
+  Zugpaare kaum besser als geraten ordnet, ist offen. Auch nach dem rechnerischen Ersetzen des eigenen Freiheitsteils bleibt er bei Zug 200 nahe am Zufallsniveau (`docs/eigene-freiheiten-vorabfestlegung.md` §17). Offen ist auch, ob ein Zug besser wird, wenn die Suche vom Favoriten abweicht (`docs/zugpaare-diagnose-vorabfestlegung.md` §13).
 - **`netzTopSchutz`:** Der beschreibende Punktverlust gegen GNU Go bleibt ein offener Befund (`docs/netz-top-schutz-vorabfestlegung.md`, Nachträge 3 und 4).
 - **Werkzeug der Rohflächen-Messung:** Meldet GNU Go bei Komi 7,5 den Stand 0, entfällt die vorgesehene Wiederholung (`PEBBLE_KICK.md` Nr. 53). Nur künstlich nachgestellt, im Hauptlauf fehlte kein Urteil.
 
