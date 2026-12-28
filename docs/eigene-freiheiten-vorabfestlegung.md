@@ -628,7 +628,7 @@ Festgelegt von Claude, vor der ersten Partie:
 | 4 | Die sechs Teile werden an jedem Brett geprüft, direkt nach dem Zug und an allen 64 Endstellungen. Steine, Gefangene, Freiheiten und freie Punkte nach dem Zug zählt der Bericht selbst nach. Die Bretter der Endstellungen sind nicht gespeichert, dort bleibt für die freien Punkte eine Schranke: höchstens so viele wie Freiheiten und mindestens ein Viertel davon, denn ein Punkt grenzt an höchstens vier Ketten. Der Farbtausch gilt auch für „einmal gezählt“. |
 | 5 | an allen Kandidaten bei Zeitpunkt 200, nicht nur an 100 Entscheidungen |
 | 6 | Zug, Q, Wurzelliste und alle Rollouts der 100 gelosten Stellungen, mit der unveränderten Datei in einem eigenen Prozess. Passt die Engine dort ohne Suche, ist nur der Grund zu vergleichen. Der Bericht nennt, an wie vielen der 100 wirklich gesucht wurde, ebenso beim Farbtausch. |
-| 7 | Gelost werden 30 Entscheidungen, 10 davon als Reserve für Ausfälle. Es zählen die ersten 20 mit zwei Urteilen. Wiederholt wird das Urteil zum ersten gelosten Kandidaten, in einem neuen Prozess von KataGo. Andere wiederholte Antworten darf es nicht geben. Die Zahl der Besuche muss eine ganze Zahl sein, mindestens die verlangte. Eine Antwort ist entweder ein Ergebnis oder eine Ablehnung mit Grund, nie beides. |
+| 7 | Gelost werden 30 Entscheidungen, 10 davon als Reserve für Ausfälle. Es zählen die ersten 20 mit zwei Urteilen. Wiederholt wird das Urteil zum ersten gelosten Kandidaten, in einem neuen Prozess von KataGo. Andere wiederholte Antworten darf es nicht geben. Die Zahl der Besuche muss eine ganze Zahl sein, mindestens die verlangte. Eine Antwort ist entweder ein Ergebnis oder eine Ablehnung mit Grund, nie beides. Das prüft schon das Einlesen der Ausgabe von KataGo: Widerspricht sie sich, oder warnt KataGo, scheitert der Job, und es gibt kein Urteil. |
 
 - **Fehlt eine Datei oder ist sie nicht lesbar,** heißt es ebenfalls „KEIN URTEIL“. Zu jedem Teil gehören genau fünf Dateien, auch wenn eine davon leer ist: `partien`, `kopf`, `roh`, `original` und `meta`, jeweils mit der
   Nummer des Teils. Eine überzählige Datei macht den Lauf ebenso ungültig wie eine mit Datensätzen eines anderen Teils. Wohin ein Datensatz gehört, sagt allein seine Kennung. Gespielt wird in Blöcken (Teil 0 hat die
@@ -643,7 +643,9 @@ Festgelegt von Claude, vor der ersten Partie:
 - **Dateien:** neu in `auswertung/eigene-freiheiten/` sind `plan.js` (Spielplan, Prüfung der Partien, Entscheidungen, Gruppen), `lauf.js` (Ablauf), `fragen.js` (Größen, Intervalle, Lesarten) und `bericht.js` (Gültigkeit
   und Text), dazu `.github/workflows/eigene-freiheiten-messung.yml`. Die Tests stehen in `tests/eigene-freiheiten-messung.js`, `tests/eigene-freiheiten-attrappe.js` und `tests/eigene-freiheiten-fehler.js`. Am Spiel ist nichts
   geändert, an den früheren Werkzeugen zweierlei: `gnugo-duell.js` hat eine neue Option, Standard aus, und
-  `auswertung/bewertung-messlatte/katago.js` lehnt Besuchszahlen ab, die keine ganze Zahl sind, und Antworten, die zugleich Ergebnis und Ablehnung sind.
+  `auswertung/bewertung-messlatte/katago.js` lehnt Besuchszahlen ab, die keine ganze Zahl sind, und Antworten, die zugleich Ergebnis und Ablehnung sind, beim Einlesen und im gespeicherten Datensatz.
+- **Warnungen von KataGo** brechen den Rechenjob ab. Eine Warnung heißt, dass KataGo ein Feld oder die Regeln der Anfrage nicht übernommen hat, obwohl es danach trotzdem ein Ergebnis schreibt (Quelltext von v1.18.1,
+  `cpp/command/analysis.cpp`). Dann ist nicht gerechnet, was hier festgelegt ist. Bei den Anfragen dieser Messung ist keine Warnung zu erwarten, mit dem echten Programm geprüft ist das nicht.
 - **Lauf:** nur von Hand und nur auf `main`, in sechs Stufen: `vorab` prüft Prüfsummen und Archiv, `fuego-bauen` baut Fuego, `partien` spielt in 20 Teilen, `plan` prüft jede Partie, `rechnen` sucht und urteilt in
   20 Teilen, `ergebnis` schreibt den Bericht. Der Aufwand bleibt wie in §7 bei rund 48 Runner-Stunden.
 - **Wiederholen:** Ein technisch gescheiterter Job darf identisch wiederholt werden, die Seeds sind fest. Ein Verstoß gegen §9 ist kein technischer Fehler.
@@ -685,6 +687,7 @@ Festgelegt von Claude, vor der ersten Partie:
   falsche Einstellungen nennen, und im Selbstspiel fiel ein Absturzprotokoll nicht auf. Bei KataGo gingen `1e400` und `"64"` als Besuchszahl durch, ebenso eine fremde Antwort unter den Wiederholungen.
 - **Zwei weitere fand die Nachprüfung dieser Korrekturen,** auch am 28.12.2026. Ein vollständiges Urteil von KataGo galt als Ablehnung, sobald ein Feld `fehler` danebenstand: An künstlichen Daten sank die Zahl der Paare bei
   Zug 200 von 918 auf 913, und der Lauf blieb gültig. Und ein zweiter Aufruf mit „KEIN URTEIL“ ließ im selben Ausgabeordner die Rohdaten eines früheren gültigen liegen. Beides ist behoben.
+  Das erste war es zunächst nur im gespeicherten Datensatz: Beim Einlesen fielen die Ergebnisfelder weiter weg, bevor jemand sie prüfte. Das fand erst die nächste Nachprüfung am selben Tag.
 - **Was die Prüfungen nicht leisten:** Sie finden Widersprüche in den Daten, keine sauber gefälschten. Wer aus einer Entscheidung alle Reste der Suche löscht oder aus einem Urteil alle Reste des Ergebnisses, fällt damit nur auf, wenn
   die Gegenprobe die Entscheidung enthält oder mehr als 5 % der Urteile fehlen.
 - **Abstürze von GNU Go** erzwingt in den Tests eine Attrappe: zweimal an derselben Stelle, an verschiedenen Stellen, beim Nachspielen, beim Einrichten und mit anderer Ursache. An zwei Partien vergleicht ein Test jeden

@@ -26,6 +26,19 @@ function frageStellung(zweck, brett, amZug, besuche = BESUCHE) {
 }
 const amZugNach = frage => frage.initialPlayer || farbe(1 + frage.moves.length % 2);
 
+/* Eine Zeile von KataGo, geprüft, bevor Felder wegfallen. v1.18.1 (cpp/command/analysis.cpp) schreibt eine Ablehnung als {id, field, error}, nie mit einem Ergebnis.
+   Eine Warnung ist eine eigene Zeile {id, field, warning}, und das Ergebnis folgt trotzdem. Sie heißt, dass KataGo ein Feld oder die Regeln der Anfrage nicht übernommen hat:
+   Dann ist nicht gerechnet, was gefragt war, und weder die Warnung noch das Ergebnis danach zählt. */
+function ausZeile(a) {
+  if (a.warning !== undefined) throw new Error(`KataGo warnt bei ${a.id}: ${JSON.stringify(a).slice(0, 300)}`);
+  if (a.error !== undefined) {
+    const rest = Object.keys(a).filter(k => !['id', 'field', 'error'].includes(k));
+    if (typeof a.error !== 'string' || !a.error.trim() || rest.length) throw new Error(`KataGo: widersprüchliche Ablehnung von ${a.id}${rest.length ? `, dazu ${rest.join(', ')}` : ', ohne Grund'}`);
+    return {id: a.id, fehler: a.error.trim().slice(0, 200)};
+  }
+  const w = a.rootInfo || {};
+  return {id: a.id, turnNumber: a.turnNumber, currentPlayer: w.currentPlayer, visits: w.visits, scoreLead: w.scoreLead};
+}
 /* Rechnet alle Fragen in Portionen, je Portion ein Prozess. Rückgabe Map id → {id, turnNumber, currentPlayer, visits, scoreLead} oder {id, fehler}.
    Fehlt eine Antwort oder stürzt KataGo ab, wirft die Funktion; der Job ist dann gescheitert. */
 function rechne(fragen, {katago, modell, cfg, fristMs = FRIST_MS, jeProzess = JE_PROZESS}) {
@@ -38,11 +51,9 @@ function rechne(fragen, {katago, modell, cfg, fristMs = FRIST_MS, jeProzess = JE
     for (const z of r.stdout.split('\n')) {
       if (!z.trim()) continue;
       const a = JSON.parse(z);
-      if (a.isDuringSearch === true) continue;
+      if (a.isDuringSearch === true && a.error === undefined && a.warning === undefined) continue;
       if (!teil.some(f => f.id === a.id) || aus.has(a.id)) throw new Error(`KataGo: unerwartete oder doppelte Antwort ${String(z).slice(0, 200)}`);
-      const w = a.rootInfo || {};
-      aus.set(a.id, a.error || a.warning ? {id: a.id, fehler: String(a.error || a.warning).slice(0, 200)}
-        : {id: a.id, turnNumber: a.turnNumber, currentPlayer: w.currentPlayer, visits: w.visits, scoreLead: w.scoreLead});
+      aus.set(a.id, ausZeile(a));
     }
     for (const f of teil) if (!aus.has(f.id)) throw new Error(`KataGo: keine Antwort auf ${f.id}`);
   }
@@ -55,7 +66,7 @@ function urteil(paar, erwartet) {
   if (JSON.stringify(paar.frage) !== JSON.stringify(erwartet)) return {falsch: 'Urteil gehört zu einer anderen Stellung'};
   const a = paar.antwort;
   if (a.id !== erwartet.id) return {falsch: 'Antwort gehört zu einer anderen Anfrage'};
-  /* rechne() schreibt entweder eine Ablehnung oder ein Ergebnis. Steht beides da, ist die Antwort verändert und zählt weder als das eine noch als das andere. */
+  /* ausZeile() schreibt entweder eine Ablehnung oder ein Ergebnis. Steht beides da, ist die Antwort verändert und zählt weder als das eine noch als das andere. */
   if (a.fehler !== undefined) {
     const rest = Object.keys(a).filter(k => k !== 'id' && k !== 'fehler');
     if (typeof a.fehler !== 'string' || !a.fehler.trim()) return {falsch: 'Ablehnung ohne Grund'};
