@@ -169,7 +169,7 @@ Die Regel `passNachGegnerpass` bleibt **ausgeschaltet** (Standard 0). Aus keinem
   (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 2). Im normalen Spiel ist daran nichts geändert: `resignKomi` wirkt nur, wenn alle legalen Züge todgeboren sind, und `resignVorschau` steht auf 0.
 - **Ursache der Fehlaufgaben:** kein Kandidat für die Korrektur eines einzelnen Bewertungsterms. Die Neuentscheidung mit Schalter je Term ist zurückgestellt (`docs/aufgabe-q-ursache-vorabfestlegung.md` §10 Nr. 3).
 - **Qualität der Bewertung:** Dass ein besserer Bewerter Fehlaufgaben senkt und stärker spielt, ist eine Hypothese, weder belegt noch widerlegt (`docs/bewertung-messlatte-vorabfestlegung.md` §1). Warum der heutige Bewerter
-  Zugpaare kaum besser als geraten ordnet, ist offen, die eigenen Freiheiten erklären höchstens einen kleinen Teil (`docs/eigene-freiheiten-vorabfestlegung.md` §17). Offen ist auch, ob ein Zug besser wird, wenn die Suche vom Favoriten abweicht (`docs/zugpaare-diagnose-vorabfestlegung.md` §13).
+  Zugpaare kaum besser als geraten ordnet, ist offen. Auch nach dem rechnerischen Ersetzen des eigenen Freiheitsteils bleibt er bei Zug 200 nahe am Zufallsniveau (`docs/eigene-freiheiten-vorabfestlegung.md` §17). Offen ist auch, ob ein Zug besser wird, wenn die Suche vom Favoriten abweicht (`docs/zugpaare-diagnose-vorabfestlegung.md` §13).
 - **`netzTopSchutz`:** Der beschreibende Punktverlust gegen GNU Go bleibt ein offener Befund (`docs/netz-top-schutz-vorabfestlegung.md`, Nachträge 3 und 4).
 - **Werkzeug der Rohflächen-Messung:** Meldet GNU Go bei Komi 7,5 den Stand 0, entfällt die vorgesehene Wiederholung (`PEBBLE_KICK.md` Nr. 53). Nur künstlich nachgestellt, im Hauptlauf fehlte kein Urteil.
 

@@ -734,13 +734,14 @@ abzuschalten.
 
 **Beschreibend, ohne eigenes Urteil:**
 
-- **Bei Verbindungspaaren geht es eher in die andere Richtung.** An den gemeinsamen Entscheidungen ordnet „ersetzt“ sie schlechter als „heute“: D_V −3,3 [−6,0; −0,6]. Der verbindende Zug ist nach KataGo nur in 1 551 von
-  3 927 dieser Paare der bessere (39,5 %). Der Abzug trifft also öfter den schwächeren Zug. Einzelne gute Verbindungen benachteiligt er trotzdem, das zeigt V⁺ mit +22,1. Ein Beleg ist das nicht (§4).
+- **Bei Verbindungspaaren geht es eher in die andere Richtung.** An den 662 gemeinsamen Entscheidungen ordnet „ersetzt“ sie schlechter als „heute“: D_V −3,3 [−6,0; −0,6].
+- **Der verbindende Zug ist öfter der schwächere.** Über alle 685 Entscheidungen mit Verbindungspaaren hinweg ist er nach KataGo nur in 1 551 von 3 927 Paaren der bessere (39,5 %). Der Abzug trifft also öfter den
+  schwächeren Zug. Einzelne gute Verbindungen benachteiligt er trotzdem, das zeigt V⁺ mit +22,1. Ein Beleg ist das nicht (§4).
 - **Der Gewinn kommt fast ganz aus den übrigen Paaren:** angeschlossen gegen lose +1,6 [+0,9; +2,2], gleiche Art +0,8 [+0,3; +1,3]. Die beiden Paararten, in
   denen genau ein Zug verbindet, tragen zusammen +0,1 bei.
 - **Dass lose Steine zu viel bekommen, ist damit nicht belegt.** K_lose liegt bei +2,0 [−0,4; +4,5], das Intervall enthält die Null.
 - **„Einmal gezählt“, der mögliche Weg aus §6, ordnet hier schlechter als heute:** −4,4 [−6,0; −2,8] bei Zug 120, −2,9 [−4,1; −1,6] bei 160 und −1,2 [−2,0; −0,3] bei 200. Bei 80 ist es offen (−1,3 [−2,9; +0,4]).
-- **Der Bewerter bleibt bei Zug 200 schwach.** Heute ordnet er 50,2 % der Paare richtig, mit „ersetzt“ rechnerisch 52,7 %. Die eigenen Freiheiten erklären also höchstens einen kleinen Teil davon.
+- **Der Bewerter bleibt bei Zug 200 schwach.** Heute ordnet er 50,2 % der Paare richtig. Auch nach dem rechnerischen Ersetzen des Freiheitsteils bleibt die Trefferquote mit 52,7 % nahe am Zufallsniveau.
 - **Nach Herkunft ist es ungleich:** gegen GNU Go +5,0 [+2,5; +7,7], im Selbstspiel +2,6 [+1,1; +4,1], gegen Fuego +0,4 [−1,8; +2,5]. Woran das liegt, ist nicht untersucht.
 
 ### Claudes Erwartung aus §11
