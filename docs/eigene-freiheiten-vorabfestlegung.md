@@ -552,7 +552,8 @@ ungültig. **Davon gibt es genau eine Ausnahme.** Hazeberry hat sie im Review em
 - **Folge:** Die zwei Entscheidungen der Partie fallen weg und werden mit Grund genannt. Ersatzpartien gibt es nicht, und die Mindestzahlen aus §5 bleiben.
 - **Gelingt der Neustart,** wird die Partie zu Ende gespielt und zählt, wie bisher. Begrenzt ist dabei weder die Zahl solcher Partien noch die Ursache des Absturzes.
   Hazeberry hat am 28.12.2026 entschieden, dass es dafür keine Obergrenze gibt.
-- **Der Bericht nennt jeden Absturz,** auch nach einem gelungenen Neustart: Partie, Nummer, Seed, Stelle, Ursache, Seed des Neustarts und wie er ausging.
+- **Der Bericht nennt jeden Absturz,** auch nach einem gelungenen Neustart: Partie, Nummer, Seed, Stelle, Ursache, Seed des Neustarts und wie er ausging. Das gilt auch bei „KEIN URTEIL“. Dort
+  stehen die Abstürze so, wie sie aufgezeichnet sind, ohne Prüfung und auch aus Partien, die gegen eine Regel verstoßen. Ergebniszahlen nennt der Bericht dann weiterhin nicht.
 
 **Wo GNU Go abstürzen kann:** nur bei einem Befehl, den es dort auch bekommt. Das prüft das Werkzeug bei jedem Absturz, auch wenn der Neustart gelang.
 
@@ -628,7 +629,8 @@ Festgelegt von Claude, vor der ersten Partie:
 | 6 | Zug, Q, Wurzelliste und alle Rollouts der 100 gelosten Stellungen, mit der unveränderten Datei in einem eigenen Prozess. Passt die Engine dort ohne Suche, ist nur der Grund zu vergleichen. Der Bericht nennt, an wie vielen der 100 wirklich gesucht wurde, ebenso beim Farbtausch. |
 | 7 | Gelost werden 30 Entscheidungen, 10 davon als Reserve für Ausfälle. Es zählen die ersten 20 mit zwei Urteilen. Wiederholt wird das Urteil zum ersten gelosten Kandidaten, in einem neuen Prozess von KataGo. |
 
-- **Fehlt eine Datei oder ist sie nicht lesbar,** heißt es ebenfalls „KEIN URTEIL“. Dasselbe gilt, wenn die Startgewichte einer Wurzelliste zusammen um mehr als 10⁻⁹ von 1 abweichen.
+- **Fehlt eine Datei oder ist sie nicht lesbar,** heißt es ebenfalls „KEIN URTEIL“. Zu jedem Teil gehören genau fünf Dateien, auch wenn eine davon leer ist: `partien`, `kopf`, `roh`, `original` und `meta`, jeweils mit der
+  Nummer des Teils. Eine überzählige Datei macht den Lauf ebenso ungültig wie eine mit Datensätzen eines anderen Teils. Nur die Protokolle der Programme dürfen daneben liegen. Dasselbe gilt, wenn die Startgewichte einer Wurzelliste zusammen um mehr als 10⁻⁹ von 1 abweichen.
 - **Simulationen gegen GNU Go und Fuego:** `gnugo-duell.js` meldete je Partie nur das gerundete Mittel. Eine einzelne zu kurze Suche fiel damit nicht auf, ein Stein ohne Suche auch nicht. Mit der neuen Option
   `--lauf-protokoll` nennt es die Zahl zu jedem Zug der KI, dazu jeden Absturz von GNU Go und bei einer abgebrochenen Partie die Züge bis dahin. Ohne die Option schreibt es dieselben Datensätze wie vorher.
 - **Ohne eigene Kontrolle** geht zweierlei ins Ergebnis ein: KataGos Urteile, die sich nur durch Wiederholen prüfen lassen (Regel 7), und innerhalb der Schranke aus Regel 4 die freien Punkte der Endstellungen. Ungeprüft
@@ -652,7 +654,7 @@ Festgelegt von Claude, vor der ersten Partie:
 
 - **Fünf künstliche Fälle** mit je 48 Partien und 96 Entscheidungen. Eine zweite, getrennt geschriebene Rechnung aus den Rohdaten ergibt jede Zahl des Ergebnisses noch einmal.
 - **Beide Tests mit bekanntem Ergebnis aus §9** sind dabei.
-- **505 Fehler**, jeder einzeln in eine Kopie des Werkzeugs eingebaut. Verlangt ist, dass die zuständige Prüfung mit der erwarteten Meldung rot wird. Eine Kopie ohne Fehler besteht alle Prüfungen.
+- **524 Fehler**, jeder einzeln in eine Kopie des Werkzeugs eingebaut. Verlangt ist, dass die zuständige Prüfung mit der erwarteten Meldung rot wird. Eine Kopie ohne Fehler besteht alle Prüfungen.
   **Ergebnis: alle gefunden.** Die Liste aus §9 ist vollständig dabei, dazu jede ausgebaute Gültigkeitsregel.
 - **Feldprobe:** Eingebaute Fehler zeigen, ob eine Kontrolle getestet ist, aber nicht, ob eine fehlt. Deshalb verfälscht ein Test jedes Feld gültiger Datensätze einzeln, etwa gelöscht, gekürzt oder um eins verändert, in
   langen Listen den ersten und den letzten Eintrag. Was danach noch als gültig durchgeht, muss genau in seiner Liste stehen, sonst wird er rot.
@@ -669,6 +671,9 @@ Festgelegt von Claude, vor der ersten Partie:
 - **Fünf Lücken fanden erst Hazeberrys Reviews.** Angenommen wurden Steine ohne Simulationen, ein Gegner, der im Ko sofort zurückschlägt, und bei abgebrochenen Partien leere oder zu kurze Listen der Simulationen und
   Abstürze an unmöglichen Stellen, etwa nach 601 Zügen. Die Sperre prüfte den Namen der Partie statt ihres Seeds. Die Tests konnten das nicht zeigen: Eingebaute Fehler und erzeugte Änderungen prüfen, ob eine
   Abweichung von der Vorgabe auffällt. Hier war die Vorgabe selbst zu weit gefasst. In einer künstlichen Partie fehlte sogar selbst ein Eintrag, und sie galt als gültig.
+- **Zwei weitere Lücken fand das Review des CI-Laufs 52192289067 am 28.12.2026.** Fehlte eine leere Datei der Gegenprobe oder trug eine Datei die Nummer eines Teils, den es nicht gibt, galt der Lauf trotzdem als gültig.
+  Und bei „KEIN URTEIL“ nannte der Bericht die Abstürze von GNU Go nicht. Beim Nachstellen kam eine dritte dazu: Auch zwei vertauschte Teile fielen nicht auf. Alle drei sind behoben und stehen als Fehler in der
+  Liste. Auch hier fehlte die Kontrolle selbst: Der alte Test löschte nur eine Datei, die nicht leer war.
 - **Abstürze von GNU Go** erzwingt in den Tests eine Attrappe: zweimal an derselben Stelle, an verschiedenen Stellen, beim Nachspielen, beim Einrichten und mit anderer Ursache. An zwei Partien vergleicht ein Test jeden
   Befehl, den GNU Go vom echten `gnugo-duell.js` bekommt, mit der Tabelle oben. In einer Partie mit echtem GNU Go ist das nicht ausprobiert.
 - **Was die Tests nicht zeigen:** ob KataGo, GNU Go und Fuego im Workflow so antworten wie die Attrappen, und ob der Workflow in GitHub Actions durchläuft. Das zeigt erst der Lauf. KataGo sollte auch Partien mit

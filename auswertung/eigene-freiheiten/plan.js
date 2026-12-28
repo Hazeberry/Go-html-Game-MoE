@@ -80,10 +80,11 @@ const BEDINGUNGEN = {
    es die Partie ab. Gegen Fuego läuft GNU Go als Schiedsrichter mit und kann dort ebenso abstürzen.
    Rückgabe [{seed, zuege, befehl, ursache}] in der Folge der Prozesse, oder null, wenn die Angaben fehlen oder nicht zur Partie gehören. */
 const NEUSTART = 7919, SPEICHERFEHLER = 'code null, signal SIGSEGV', ABSTURZ = 'GNU Go stürzt zweimal an derselben Stelle ab', UNPASSEND = 'Absturz von GNU Go passt nicht zur Zugfolge';
+const liesMeldung = meldung => (/^GNU Go: (.+?) → \? GNU Go beendet \((.+?)\)/.exec(meldung) || []).slice(1);
 function abstuerzeVon(p, soll) {
   const l = p.laufProtokoll && p.laufProtokoll.abstuerze;
   if (!Array.isArray(l)) return null;
-  const aus = l.map(({seed, zuege, meldung}, i) => { const [, befehl, ursache] = /^GNU Go: (.+?) → \? GNU Go beendet \((.+?)\)/.exec(meldung) || []; return befehl && seed === soll.seed + NEUSTART * i && Number.isInteger(zuege) ? {seed, zuege, befehl, ursache} : null; });
+  const aus = l.map(({seed, zuege, meldung}, i) => { const [befehl, ursache] = liesMeldung(meldung); return befehl && seed === soll.seed + NEUSTART * i && Number.isInteger(zuege) ? {seed, zuege, befehl, ursache} : null; });
   return aus.includes(null) ? null : aus;
 }
 /* Nachgewiesen wiederholt heißt: Beide Prozesse enden nach gleich vielen Zügen beim selben Befehl mit einem Speicherfehler, und das Ende des zweiten hat die Partie
@@ -91,6 +92,22 @@ function abstuerzeVon(p, soll) {
 function wiederholterAbsturz(p, soll) {
   const l = abstuerzeVon(p, soll) || [], stellen = l.map(a => [a.zuege, a.befehl, a.ursache]);
   return soll.quelle !== 's' && l.length === 2 && gleich(...stellen) && l[0].ursache === SPEICHERFEHLER && p.abgebrochen === p.laufProtokoll.abstuerze[1].meldung.slice(0, 120) ? l[0] : null;
+}
+/* Für einen ungültigen Lauf: jeder aufgezeichnete Absturz in der Folge des Spielplans, ungeprüft und auch aus Partien, die gegen eine Regel verstoßen. Ein Ergebnis steht
+   nicht darin. Rückgabe wie abstuerze aus plane(), was fehlt oder unlesbar ist, als null, dazu
+     abgebrochen     die Partie wurde nicht zu Ende gespielt
+     weitere         spätere Abstürze derselben Partie, [{seed, zuege, befehl, ursache}]; leer, wenn der zweite nur den ersten wiederholt
+   neustart ist null, wenn nichts einen Neustart belegt: Nach nur einem Absturz kann die Partie schon beim Start oder erst nach dem Neustart abgebrochen sein. */
+function abstuerzeUngeprueft(partien, konfig = KONFIG) {
+  const platz = new Map(spielplan(konfig).map((p, i) => [p.partie, i])), ort = x => platz.has(x.partie) ? platz.get(x.partie) : platz.size, ganz = n => Number.isInteger(n) ? n : null, aus = [];
+  for (const p of partien) {
+    const {abstuerze: l} = p.laufProtokoll || {};
+    if (!Array.isArray(l) || !l.length) continue;
+    const [erster, ...weitere] = l.map(a => { const {seed, zuege, meldung} = a || {}, [befehl = null, ursache = null] = liesMeldung(meldung); return {seed: ganz(seed), zuege: ganz(zuege), befehl, ursache}; });
+    const abgebrochen = p.abgebrochen !== undefined, wiederholt = abgebrochen && weitere.length === 1 && erster.befehl !== null && gleich({...weitere[0], seed: 0}, {...erster, seed: 0});
+    aus.push({partie: p.partie, nr: p.nr, ...erster, neustart: weitere.length ? weitere[0].seed : abgebrochen || erster.seed === null ? null : erster.seed + NEUSTART, wiederholt, abgebrochen, weitere: wiederholt ? [] : weitere});
+  }
+  return aus.sort((a, b) => ort(a) - ort(b));
 }
 /* Zahl der Züge, mit der eine Partie zu Ende ist: das erste Paar von Pässen, spätestens das Zuglimit */
 const endeNach = (felder, konfig) => Math.min(konfig.maxZuege, ...felder.flatMap((f, k) => f === -1 && felder[k - 1] === -1 ? [k + 1] : []));
@@ -215,4 +232,4 @@ function gruppiere(spiel, benutzt, konfig = KONFIG) {
   return {gruppe, quellen: QUELLEN.map(q => ({name: ZIEHUNG[q], gruppen: namen.filter(g => g[0] === q)})).filter(q => q.gruppen.length)};
 }
 
-module.exports = {DOC, SCHAETZUNG, SPAET, FRUEHER, ZEITEN, GRUPPEN_HALBZUG, HERKUNFT, QUELLEN, KONFIG, LOSE, ZIEHUNG, spielplan, entscheidungenVon, partienTeil, spec, stellungVon, pruefePartie, plane, pruefeZahlen, gruppiere};
+module.exports = {DOC, SCHAETZUNG, SPAET, FRUEHER, ZEITEN, GRUPPEN_HALBZUG, HERKUNFT, QUELLEN, KONFIG, LOSE, ZIEHUNG, spielplan, entscheidungenVon, partienTeil, spec, stellungVon, pruefePartie, abstuerzeUngeprueft, plane, pruefeZahlen, gruppiere};

@@ -3,7 +3,7 @@
 /* Eigene Freiheiten (docs/eigene-freiheiten-vorabfestlegung.md §9 und Nachtrag 3): Gültigkeit der Messung, Aufbereitung der Rohdaten und Text.
 
    auswerten() ist rein und lädt keine Engine: Partien und Rohdaten hinein, Ergebnis heraus. Was sich am Brett nachrechnen lässt, rechnet es selbst nach. Ungültig
-   heißt KEIN URTEIL mit Grund und ohne eine einzige Ergebniszahl. */
+   heißt KEIN URTEIL mit Grund, dazu die Abstürze von GNU Go, und ohne eine einzige Ergebniszahl. */
 'use strict';
 const fs = require('fs'), path = require('path');
 const M = require('../bewertung-messlatte/material.js'), X = require('../bewertung-messlatte/engine.js'), K = require('../bewertung-messlatte/katago.js'), L = require('../bewertung-messlatte/lauf.js');
@@ -86,12 +86,14 @@ function entscheidung(plan, s, z, original, alle) {
 }
 
 /* ── Auswerten ──────────────────────────────────────────────────────────── */
-/* daten: {partien, koepfe, zeilen, original, metas}. bekannt: Normalformen aus B und C1. o: {commit, werkzeug, konfig, lauf} */
+/* Was auch ein ungültiger Lauf nennt: wie viele Partien gelesen sind und jeden Absturz darin, ungeprüft. Kein Ergebnis, nur Technik. */
+const technik = (partien, konfig) => ({gelesenePartien: partien.length, abstuerze: P.abstuerzeUngeprueft(partien, konfig)});
+/* daten: {partien, koepfe, zeilen, original, metas, partienDateien, rohDateien}, die letzten beiden sind Verstöße an den Dateien. bekannt: Normalformen aus B und C1. o: {commit, werkzeug, konfig, lauf} */
 function auswerten(daten, bekannt, o) {
   const {konfig} = o, meta = {commit: o.commit, werkzeug: o.werkzeug}, plan = A.pruefePlan(daten, bekannt, meta, konfig), alle = plan.gruende;
-  const maschinen = l => l.map(x => ({teil: x.teil, ...x.umgebung})), kopf = {commit: o.commit, stand: M.STAND, lauf: o.lauf, umgebung: {partien: maschinen(daten.koepfe), rechnen: maschinen(daten.metas)}}, ungueltig = () => ({...kopf, gueltig: false, gruende: [...new Set(alle)]});
+  const maschinen = l => l.map(x => ({teil: x.teil, ...x.umgebung})), kopf = {commit: o.commit, stand: M.STAND, lauf: o.lauf, umgebung: {partien: maschinen(daten.koepfe), rechnen: maschinen(daten.metas)}}, ungueltig = () => ({...kopf, gueltig: false, gruende: [...new Set(alle)], ...technik(daten.partien, konfig)});
   if (alle.length) return ungueltig();
-  alle.push(...A.pruefeKoepfe('Rechnung', daten.metas, konfig.teile, {...A.kopfSoll(meta), katago: M.KATAGO_SHA, netz: M.NETZ_SHA, konfiguration: M.DATEIEN.cfg[1]}));
+  alle.push(...daten.rohDateien, ...A.pruefeKoepfe('Rechnung', daten.metas, konfig.teile, {...A.kopfSoll(meta), katago: M.KATAGO_SHA, netz: M.NETZ_SHA, konfiguration: M.DATEIEN.cfg[1]}));
   const da = ordne(plan.entscheidungen.map(e => e.id), daten.zeilen, 'Rohdaten', 'Regel 3', alle), original = ordne(plan.gegenprobe, daten.original, 'Gegenprobe', 'Regel 6', alle);
   if (alle.length) return ungueltig();
 
@@ -180,25 +182,32 @@ function textUmfang(a) {
     `- Gegenprobe mit der unveränderten Engine: ${gelost(u.gegenprobe, 'Zug, Q, Wurzelliste und alle Rollouts gleich', 'nur der Grund gleich')}. Farbtausch: ${gelost(u.farbtausch, 'alle Bretter geprüft', 'nur das Ausgangsbrett')}.`,
     `- ${tausend(u.ziehungen)} Ziehungen über ganze Gruppen: ${Object.entries(u.gruppen).map(([name, n]) => `${tausend(n)} ${{selbstspiel: 'Selbstspiel', gnugo: 'GNU Go', fuego: 'Fuego'}[name]}`).join(', ')}.`];
 }
+/* Absturz ohne Prüfung, für einen ungültigen Lauf. Was nicht aufgezeichnet ist, steht als „unbekannt“ da. */
+function textAbsturz(x) {
+  const wert = w => w === null || w === undefined ? 'unbekannt' : w, stelle = y => `nach ${wert(y.zuege)} Zügen bei ${y.befehl === null ? 'unbekanntem Befehl' : `\`${y.befehl}\``}, ${y.ursache === null ? 'Ursache unbekannt' : ende(y.ursache)}`;
+  const danach = [...(x.wiederholt ? ['Absturz an derselben Stelle'] : x.weitere.map(y => `erneuter Absturz ${stelle(y)}`)), x.abgebrochen ? 'Partie abgebrochen' : 'Partie zu Ende gespielt'].join(', ');
+  return `- Absturz in Partie ${wert(x.partie)} (Nr. ${wert(x.nr)}, Seed ${wert(x.seed)}): ${stelle(x)}. ${x.neustart === null ? 'Seed des Neustarts unbekannt' : `Neustart mit Seed ${x.neustart}`}: ${danach}.`;
+}
 function bericht(a) {
   const z = ['<!-- Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE) · SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->', '# Messung zu den eigenen Freiheiten', '',
     `- Vorabfestlegung: \`${P.DOC}\``, `- Commit \`${a.commit}\`, Engine vom Stand \`${a.stand}\``, `- **${a.gueltig ? 'Gültig' : 'KEIN URTEIL'}**`, ''];
-  if (!a.gueltig) return [...z, 'Gründe:', '', ...a.gruende.slice(0, 30).map(g => `- ${g}`), ...(a.gruende.length > 30 ? [`- und ${a.gruende.length - 30} weitere`] : [])].join('\n') + '\n';
+  if (!a.gueltig) return [...z, 'Gründe:', '', ...a.gruende.slice(0, 30).map(g => `- ${g}`), ...(a.gruende.length > 30 ? [`- und ${a.gruende.length - 30} weitere`] : []), '',
+    `Abstürze von GNU Go, wie aufgezeichnet und nicht geprüft: in ${tausend(a.abstuerze.length)} von ${tausend(a.gelesenePartien)} gelesenen Partien.`, '', ...a.abstuerze.map(textAbsturz)].join('\n').trimEnd() + '\n';
   return [...z, ...textErgebnis(a), ...textMessung(a.C3, 'C3'), ...textMessung(a.B, 'B'), ...textUmfang(a)].join('\n').replace(/\n{3,}/g, '\n\n').trimEnd() + '\n';
 }
 
 /* ── Schreiben ──────────────────────────────────────────────────────────── */
-const ladeRoh = dir => ({zeilen: A.lade(dir, /^roh-\d+\.jsonl\.gz$/, A.leseZeilen), original: A.lade(dir, /^original-\d+\.jsonl\.gz$/, A.leseZeilen), metas: A.lade(dir, /^meta-\d+\.json$/, f => [A.leseJson(f)])});
+function ladeRoh(dir, konfig) { const {daten, gruende} = A.ladeTeile(dir, 'Rechnung', konfig, {zeilen: ['roh', 'jsonl.gz', A.leseZeilen], original: ['original', 'jsonl.gz', A.leseZeilen], metas: ['meta', 'json', f => [A.leseJson(f)]]}); return {...daten, rohDateien: gruende}; }
 function schreibe(o) {
   const konfig = A.konfigVon(o), lauf = process.env.GITHUB_RUN_ID || null;
-  let a, daten;
+  const daten = {...A.ladePartien(o.partien, konfig), ...ladeRoh(o.roh, konfig)};
+  let a;
   try {
-    daten = {...A.ladePartien(o.partien), ...ladeRoh(o.roh)};
     a = auswerten(daten, o.bekannt || A.ausArchiv(), {commit: o.commit, werkzeug: A.leseJson(path.join(o.alt, 'meta.json')).werkzeug, konfig, lauf});
   } catch (e) {
-    /* Prüfsummen, fehlende oder unlesbare Dateien: kein Urteil, der Grund steht im Bericht */
+    /* Messstand fehlt, Archiv passt nicht oder ein Datensatz bringt die Prüfung zum Absturz: kein Urteil, der Grund steht im Bericht */
     console.error(e.stack || String(e));
-    a = {commit: o.commit, stand: M.STAND, lauf, gueltig: false, gruende: [`Abbruch: ${e.message}`]};
+    a = {commit: o.commit, stand: M.STAND, lauf, gueltig: false, gruende: [`Abbruch: ${e.message}`, ...daten.partienDateien, ...daten.rohDateien], ...technik(daten.partien, konfig)};
   }
   fs.mkdirSync(o.aus, {recursive: true});
   fs.writeFileSync(path.join(o.aus, 'ergebnis.json'), JSON.stringify(a, null, 1) + '\n');

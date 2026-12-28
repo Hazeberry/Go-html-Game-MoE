@@ -106,9 +106,31 @@ function partien(o) {
   fs.writeFileSync(path.join(o.aus, `kopf-${o.teil}.json`), JSON.stringify(kopf) + '\n');
   console.log(`Partien Teil ${o.teil}: ${zeilen.length} Partien in ${Math.round((Date.now() - t0) / 1000)} s`);
 }
-/* Alle Partien und Kopfdateien aus einem Ordner */
-function lade(dir, muster, lies) { return fs.existsSync(dir) ? fs.readdirSync(dir).filter(n => muster.test(n)).sort().flatMap(n => lies(path.join(dir, n))) : []; }
-const ladePartien = dir => ({partien: lade(dir, /^partien-\d+\.jsonl\.gz$/, leseZeilen), koepfe: lade(dir, /^kopf-\d+\.json$/, f => [leseJson(f)])});
+/* Liest aus einem Ordner die Dateien aller Teile. arten: {Feld: [Name, Endung, lies]}, die Datei zu Teil 3 heißt <Name>-3.<Endung>, auch wenn sie leer ist.
+   Rückgabe {daten: {Feld: [Datensätze]}, gruende}: Jede fehlende, unlesbare oder überzählige Datei ist ein Grund, ebenso eine mit Datensätzen eines anderen Teils. Was
+   lesbar ist, wird trotzdem gelesen. Nur die Protokolle der Programme (.log.txt) dürfen außerdem dort liegen. */
+function ladeTeile(dir, was, konfig, arten) {
+  const da = new Set(fs.existsSync(dir) ? fs.readdirSync(dir).filter(n => !n.endsWith('.log.txt')) : []), daten = {}, gruende = [], fehlt = [], teilVon = new Map(P.spielplan(konfig).map((p, i) => [p.partie, i % konfig.teile]));
+  /* Kopfdateien nennen ihren Teil selbst, eine Partie steht im Spielplan, eine Entscheidung nennt ihre Partie */
+  const zuTeil = z => z.teil !== undefined ? z.teil : teilVon.get(z.partie || String(z.id).split('-')[0]);
+  for (const [feld, [name, endung, lies]] of Object.entries(arten)) {
+    daten[feld] = [];
+    for (let t = 0; t < konfig.teile; t++) {
+      const datei = `${name}-${t}.${endung}`;
+      if (!da.delete(datei)) { fehlt.push(datei); continue; }
+      try {
+        const zeilen = lies(path.join(dir, datei)), fremd = zeilen.filter(z => zuTeil(z) !== t).length;
+        if (fremd) gruende.push(`Vollständigkeit: ${was}: ${datei} enthält Datensätze, die nicht zu Teil ${t} gehören (${fremd})`);
+        daten[feld].push(...zeilen);
+      } catch (e) { gruende.push(`Vollständigkeit: ${was}: ${datei} ist nicht lesbar (${e.message})`); }
+    }
+  }
+  if (fehlt.length) gruende.unshift(`Vollständigkeit: ${was}: es fehlt ${fehlt.join(', ')}`);
+  if (da.size) gruende.push(`Vollständigkeit: ${was}: nicht vorgesehen ist ${[...da].sort().join(', ')}`);
+  return {daten, gruende};
+}
+/* partienDateien: Verstöße an den Dateien, pruefePlan nennt sie zuerst */
+function ladePartien(dir, konfig) { const {daten, gruende} = ladeTeile(dir, 'Partien', konfig, {partien: ['partien', 'jsonl.gz', leseZeilen], koepfe: ['kopf', 'json', f => [leseJson(f)]]}); return {...daten, partienDateien: gruende}; }
 /* Regel 1: Jeder Teil hat genau eine Kopfdatei, und sie nennt die erwarteten Werte */
 function pruefeKoepfe(was, koepfe, teile, soll) {
   const gruende = [];
@@ -124,15 +146,15 @@ const kopfSoll = meta => ({commit: meta.commit, stand: M.STAND, index: M.SHA_IND
 
 /* ── Plan ───────────────────────────────────────────────────────────────── */
 /* Gleich für den Job „plan“ und den Bericht. Ein Verstoß zeigt sich so schon vor den Stunden mit KataGo. */
-function pruefePlan({partien, koepfe}, bekannt, meta, konfig) {
+function pruefePlan({partien, koepfe, partienDateien}, bekannt, meta, konfig) {
   const plan = P.plane(partien, bekannt, konfig);
-  plan.gruende.unshift(...pruefeKoepfe('Partien', koepfe, konfig.teile, {...kopfSoll(meta), duell: M.SHA_INDEX}));
+  plan.gruende.unshift(...partienDateien, ...pruefeKoepfe('Partien', koepfe, konfig.teile, {...kopfSoll(meta), duell: M.SHA_INDEX}));
   /* gezählt wird erst, wenn alle Partien stimmen: Sonst fehlten hier nur noch einmal dieselben */
   if (!plan.gruende.length) plan.gruende.push(...P.pruefeZahlen([...plan.entscheidungen, ...plan.ausfaelle].map(e => e.id), konfig));
   return plan;
 }
 function planen(o) {
-  const konfig = konfigVon(o), plan = pruefePlan(ladePartien(o.partien), o.bekannt || ausArchiv(), leseJson(path.join(o.alt, 'meta.json')), konfig);
+  const konfig = konfigVon(o), plan = pruefePlan(ladePartien(o.partien, konfig), o.bekannt || ausArchiv(), leseJson(path.join(o.alt, 'meta.json')), konfig);
   if (plan.gruende.length) {
     console.error(`KEIN URTEIL, ${plan.gruende.length} Verstöße, zuerst:\n${plan.gruende.slice(0, 20).join('\n')}`);
     return 1;
@@ -250,5 +272,5 @@ function main(argv, befehle = BEFEHLE) {
   return los(o);
 }
 
-module.exports = {BEFEHLE, konfigVon, ausArchiv, vorbereiten, vorab, selbstspiel, fremde, partien, lade, ladePartien, leseZeilen, leseJson, pruefeKoepfe, kopfSoll, pruefePlan, planen, entscheidungsZeile, teil, mitWurzelliste, originalZeile, gegenprobe, main};
+module.exports = {BEFEHLE, konfigVon, ausArchiv, vorbereiten, vorab, selbstspiel, fremde, partien, ladeTeile, ladePartien, leseZeilen, leseJson, pruefeKoepfe, kopfSoll, pruefePlan, planen, entscheidungsZeile, teil, mitWurzelliste, originalZeile, gegenprobe, main};
 if (require.main === module) { try { process.exitCode = main(process.argv.slice(2)); } catch (e) { console.error(e.aufruf ? `Bedienfehler: ${e.message}` : e.stack || String(e)); process.exitCode = 2; } }

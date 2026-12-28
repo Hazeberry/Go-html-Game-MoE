@@ -182,7 +182,7 @@ function rohsatz(welt, k = KLEIN, saat = 7, abgebrochen = []) {
     zeilen.push(zeile);
   }
   const meta = {commit: COMMIT, stand: M.STAND, index: M.SHA_INDEX, werkzeug: WERKZEUG}, teile = f => Array.from({length: k.teile}, (_, teil) => ({teil, ...meta, ...f}));
-  return {partien: liste, koepfe: teile({duell: M.SHA_INDEX, umgebung: {node: 'v22', gnugo: 'GNU Go 3.8'}}), zeilen, original, metas: teile({katago: M.KATAGO_SHA, netz: M.NETZ_SHA, konfiguration: M.DATEIEN.cfg[1], umgebung: {node: 'v22', katago: 'KataGo v1'}}), bekannt, plan, stelle, folge};
+  return {partien: liste, koepfe: teile({duell: M.SHA_INDEX, umgebung: {node: 'v22', gnugo: 'GNU Go 3.8'}}), zeilen, original, metas: teile({katago: M.KATAGO_SHA, netz: M.NETZ_SHA, konfiguration: M.DATEIEN.cfg[1], umgebung: {node: 'v22', katago: 'KataGo v1'}}), partienDateien: [], rohDateien: [], bekannt, plan, stelle, folge};
 }
 
 module.exports = {COMMIT, WERKZEUG, KLEIN, WELTEN, zufall, katagoAntwort, spiele, entscheidungen, lose, WIEDERHOLT, KO, zugfolge, ohneEnde, befehle, eintraege, absturz, anfang, abbruch, partie, partien, spiegle, drehe, kettenNeben, zaehle, rohsatz};
