@@ -210,6 +210,8 @@ function ladeRoh(dir, konfig) {
 }
 function schreibe(o) {
   const konfig = A.konfigVon(o), lauf = process.env.GITHUB_RUN_ID || null;
+  /* Was ein früherer Aufruf hier geschrieben hat, darf nicht neben dem neuen Bericht liegen bleiben, erst recht keine Rohdaten neben KEIN URTEIL */
+  for (const datei of ['ergebnis.json', 'bericht.md', 'partien.jsonl.gz', 'rohdaten.jsonl.gz', 'gegenprobe.jsonl.gz']) fs.rmSync(path.join(o.aus, datei), {force: true});
   const daten = {...A.ladePartien(o.partien, konfig), ...ladeRoh(o.roh, konfig)};
   let a;
   try {

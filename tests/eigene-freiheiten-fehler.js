@@ -503,6 +503,7 @@ const FEHLER = [
   ['zweiter Absturz an anderer Stelle gilt als derselbe', P, [[' && gleich({...weitere[0], seed: 0}, {...erster, seed: 0})', '']], 'absturzliste', /^an anderer Stelle: /],
   ['unlesbarer Absturz bringt die Liste zum Absturz', P, [['= a || {}, [befehl = null', '= a, [befehl = null']], 'absturzliste', /^Cannot destructure property/],
   ['Exit 0 trotz ungültigem Lauf', B, [['return a.gueltig ? 0 : 1;', 'return 0;']], 'schreibe', /^ein Teil fehlt: erwartet \[\[1,/],
+  ['Rohdaten eines früheren gültigen Laufs bleiben liegen', B, [["'partien.jsonl.gz', 'rohdaten.jsonl.gz', 'gegenprobe.jsonl.gz']) fs.rmSync", "'partien.jsonl.gz', 'gegenprobe.jsonl.gz']) fs.rmSync"]], 'schreibe', /^derselbe Ordner nach einem gültigen Lauf: /],
   ['Lesart auf der Konsole', B, [["console.log(a.gueltig ? 'Bericht gültig' :", 'console.log(a.gueltig ? `Bericht gültig, Frage 1 ${a.urteile.frage1.lesart}` :']], 'schreibe', /^gültig: erwartet /],
   ['fehlender Messstand führt zum Absturz statt zu KEIN URTEIL', B, [['    console.error(e.stack || String(e));\n    a =', '    throw e;\n    a =']], 'schreibe', /^ENOENT/],
   ['Abbruch steht ohne Herkunft im Protokoll', B, [['    console.error(e.stack || String(e));\n    a =', '    console.error(String(e));\n    a =']], 'schreibe', /^nicht vorbereitet: Fehlerausgabe und Laufnummer: /],

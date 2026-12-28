@@ -55,7 +55,12 @@ function urteil(paar, erwartet) {
   if (JSON.stringify(paar.frage) !== JSON.stringify(erwartet)) return {falsch: 'Urteil gehört zu einer anderen Stellung'};
   const a = paar.antwort;
   if (a.id !== erwartet.id) return {falsch: 'Antwort gehört zu einer anderen Anfrage'};
-  if (a.fehler) return {fehlt: `KataGo: ${a.fehler}`};
+  /* rechne() schreibt entweder eine Ablehnung oder ein Ergebnis. Steht beides da, ist die Antwort verändert und zählt weder als das eine noch als das andere. */
+  if (a.fehler !== undefined) {
+    const rest = Object.keys(a).filter(k => k !== 'id' && k !== 'fehler');
+    if (typeof a.fehler !== 'string' || !a.fehler.trim()) return {falsch: 'Ablehnung ohne Grund'};
+    return rest.length ? {falsch: `Ablehnung nennt auch ${rest.join(', ')}`} : {fehlt: `KataGo: ${a.fehler}`};
+  }
   if (a.turnNumber !== erwartet.analyzeTurns[0] || a.currentPlayer !== amZugNach(erwartet)) return {falsch: 'Halbzug oder Seite am Zug der Antwort weicht ab'};
   if (!Number.isInteger(a.visits)) return {falsch: 'Zahl der Besuche ist keine ganze Zahl'};
   if (!(a.visits >= erwartet.maxVisits)) return {falsch: `${a.visits} Besuche statt ${erwartet.maxVisits}`};

@@ -157,7 +157,7 @@ test('KataGo: Anfragen beschreiben die Stellung, jede Antwort wird zugeordnet, e
   pruefe(/Illegal/.test(K.urteil({frage: q, antwort: rechne({ATTRAPPE_ABSAGE: '1'}).get(q.id)}, q).fehlt), 'Absage zählt als ohne Wert');
   const falsch = (p, e, muster) => pruefe(muster.test(K.urteil(p, e).falsch || ''), `${muster}: ${JSON.stringify(K.urteil(p, e))}`), mit = x => ({frage: q, antwort: {...a.get(q.id), ...x}});
   falsch(paar(z), q, /andere/); falsch({frage: q, antwort: a.get(z.id)}, q, /andere/); falsch(mit({visits: 511}), q, /511 Besuche/); for (const visits of ['512', 512.5, Infinity, null, undefined]) falsch(mit({visits}), q, /keine ganze Zahl/); falsch(mit({currentPlayer: 'B'}), q, /Seite am Zug/); falsch(mit({turnNumber: 1}), q, /Halbzug/);
-  falsch(mit({scoreLead: null}), q, /nicht endlich/); falsch(undefined, q, /fehlt/);
+  falsch(mit({scoreLead: null}), q, /nicht endlich/); falsch(mit({fehler: 'x'}), q, /^Ablehnung nennt auch turnNumber, currentPlayer, visits, scoreLead$/); for (const fehler of ['', ' ', null, 5, true]) falsch({frage: q, antwort: {id: q.id, fehler}}, q, /^Ablehnung ohne Grund$/); falsch(undefined, q, /fehlt/);
 });
 
 /* ── 3. Bericht an künstlichen Daten ────────────────────────────────────── */
