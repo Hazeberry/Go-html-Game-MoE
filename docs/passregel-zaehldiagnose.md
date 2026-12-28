@@ -142,3 +142,13 @@ unveränderten Antworten; es war aus der Arbeitsumgebung nicht ladbar.
 Flood-Fill-Fläche mit `final_score` wird als Vergleich zweier Zählverfahren berichtet und ist keine Pflicht mehr; Brett, Gefangene,
 Tot-Liste, Komi und die Übereinstimmung mit dem App-Code bleiben Pflicht. Territory bleibt „App-Rechnung mit GNU-Go-Tot-Liste“, die
 Fläche verwendet direkt `final_score`. Probe 1 bleibt ungültig.
+
+## 9. Nachtrag: Rohdaten gesichert (28.12.2026)
+
+Das Artefakt `zaehldiagnose` (ID 13551695622) liegt jetzt unverändert als [`zaehldiagnose.zip`](daten/passregel-zaehldiagnose/lauf1/README.md) im Repo: 12279 Bytes, SHA-256
+`6dbbccd8910be87ba6f343c9b10358434fbb7e68d96c801965c66d17dee6d566`, gleich dem Digest von GitHub. Claude hat es auf Hazeberrys Auftrag über die GitHub-API heruntergeladen. „Nicht gesichert“ in §8 ist damit überholt.
+
+- **Inhalt:** fünf Dateien, darunter `zaehldiagnose.json` mit Zugfolge und Listen und das GTP-Protokoll mit den unveränderten Antworten. Der Bericht im ZIP ist bytegleich mit dem aus dem Job-Log, abgesehen von dessen
+  Herkunftskommentar.
+- **`black_territory` und `white_territory`** stehen nun roh im GTP-Protokoll. Der feste Testfall leitet sie weiter aus der Kreuztabelle ab (§8). Mit den Rohlisten verglichen wurde er nicht.
+- **Nichts neu gerechnet.** Der Befund aus §8 und seine Grenzen bleiben unverändert.

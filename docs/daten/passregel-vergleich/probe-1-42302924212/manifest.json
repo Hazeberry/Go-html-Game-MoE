@@ -1,0 +1,76 @@
+{
+  "saved_date": "2026-12-28",
+  "repository": "Hazeberry/Go-html-Game-MoE",
+  "run_id": 42302924212,
+  "source_commit": "df557efabebfe0012248f59588a4b803dad9e185",
+  "artifact_id": 13543729865,
+  "artifact_name": "bericht",
+  "artifact_expires_at": "2027-02-04T22:12:42Z",
+  "archive": "bericht.zip",
+  "archive_bytes": 14163,
+  "archive_sha256": "624ce3dc474a0f119146bb2eb15719889450ac075a5d3d5f20f581532e6ad1f1",
+  "github_digest": "sha256:624ce3dc474a0f119146bb2eb15719889450ac075a5d3d5f20f581532e6ad1f1",
+  "checks": {
+    "github_digest_matches": true,
+    "zip_integrity": true,
+    "files": 7,
+    "stored_valid": false,
+    "stored_verdict": "KEIN URTEIL",
+    "unit_rows": 11,
+    "result_rows": 11,
+    "unique_unit_keys": 11,
+    "unique_result_keys": 11,
+    "unit_and_result_keys_match": true,
+    "other_artifacts_of_run_contained_identically": [
+      {
+        "name": "stufe-a",
+        "id": 13543609334
+      },
+      {
+        "name": "ergebnisse-teil-1",
+        "id": 13545067179
+      },
+      {
+        "name": "nachspiel",
+        "id": 13544064021
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "bericht/bericht.md",
+      "bytes": 1909,
+      "sha256": "5691060faa8e11b91dd360e743523314caecd1357789070212802987ec9366a5"
+    },
+    {
+      "path": "bericht/zahlen.json",
+      "bytes": 933,
+      "sha256": "93033750b6e93c313eef6e8a9586270f4694f63a581b622f2b21839da9d72e98"
+    },
+    {
+      "path": "stufe-a/einheiten.jsonl",
+      "bytes": 26073,
+      "sha256": "1e253f7d547377c4790e1273ff9561a22e949c369fc148cb35d6fc89ea3206aa"
+    },
+    {
+      "path": "stufe-a/stufe-a.json",
+      "bytes": 6700,
+      "sha256": "246c56346e14f82d4268449c7491d713408b9807416c0aec226a709bfb254e10"
+    },
+    {
+      "path": "stufe-a/stufe-a.md",
+      "bytes": 2733,
+      "sha256": "220eec949c1e22532d4a27e84c0bd5ecdce985eb722c3f0d0133ab2a8a044736"
+    },
+    {
+      "path": "teile/teil-1.jsonl",
+      "bytes": 14150,
+      "sha256": "805a46840a03aa769a9138c4dca844e0f5a588e211548b7a8831735ecfccf1cb"
+    },
+    {
+      "path": "nachspiel/nachspiel.json",
+      "bytes": 785,
+      "sha256": "63c43346e3ceaae29fe8690534f9d840a7a5c86e7b642fa087cb38e7e248f8ff"
+    }
+  ]
+}

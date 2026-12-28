@@ -1,0 +1,50 @@
+{
+  "saved_date": "2026-12-28",
+  "repository": "Hazeberry/Go-html-Game-MoE",
+  "run_id": 42317041690,
+  "source_commit": "358ca0951480d9b46e0b7e3f4e4b93b86487bdd9",
+  "artifact_id": 13551695622,
+  "artifact_name": "zaehldiagnose",
+  "artifact_expires_at": "2027-02-05T00:14:54Z",
+  "archive": "zaehldiagnose.zip",
+  "archive_bytes": 12279,
+  "archive_sha256": "6dbbccd8910be87ba6f343c9b10358434fbb7e68d96c801965c66d17dee6d566",
+  "github_digest": "sha256:6dbbccd8910be87ba6f343c9b10358434fbb7e68d96c801965c66d17dee6d566",
+  "checks": {
+    "github_digest_matches": true,
+    "zip_integrity": true,
+    "files": 5,
+    "stored_valid": true,
+    "stored_result": "Abweichung reproduziert",
+    "stored_commands_run1": 360,
+    "stored_run2_identical_to_run1": true,
+    "report_equals_repo_copy_without_comment": true
+  },
+  "files": [
+    {
+      "path": "apt-policy.txt",
+      "bytes": 210,
+      "sha256": "e60483af437d285bc6e6b951588b8f8cd1430e24c424f414de82859704eac0f3"
+    },
+    {
+      "path": "gnugo-version.txt",
+      "bytes": 571,
+      "sha256": "73fdf5a564ee9866f35a549ab2631a62a8b391500776816d6c09e6e3ae58d628"
+    },
+    {
+      "path": "gtp-protokoll.txt",
+      "bytes": 11245,
+      "sha256": "9e4eff50a62a6cee0d2bd78a3b54647cb4ba0337d2fa4763691d7717e3b3ed51"
+    },
+    {
+      "path": "zaehldiagnose.json",
+      "bytes": 37448,
+      "sha256": "6c65d753b2f07a8f400b799a4658cfd3628f4f305a11f7124856db02bae88155"
+    },
+    {
+      "path": "zaehldiagnose.md",
+      "bytes": 2611,
+      "sha256": "ed240217d866064041c380995c161c863ea75b44ba7468f44401ffa17a97431d"
+    }
+  ]
+}

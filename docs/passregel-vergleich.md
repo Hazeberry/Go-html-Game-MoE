@@ -597,3 +597,20 @@ Beide ZIPs stimmen in Größe und SHA-256 exakt mit den direkt von GitHub gelese
 - **Probe 2:** sieben Dateien, einschließlich Stufe-A-Daten, Ergebnispaket und Nachspiel-Kontrolle. Der Bericht meldet „Lauf gültig“, `zahlen.json` nennt elf Einheiten und elf Ergebniszeilen. Die beiden JSONL-Dateien enthalten jeweils elf eindeutige, vollständig übereinstimmende Schlüssel.
 
 Das Vorsprung-Artefakt läuft am 05.02.2027 um 05:01:37 UTC ab, das Probe-2-Artefakt am selben Tag um 01:31:15 UTC. Die Git-Kopien unterliegen dieser Artefakt-Aufbewahrungsfrist nicht. Die Konsistenzprüfung gespeicherter Angaben ist keine unabhängige Neuberechnung der Befunde. Frühere Aussagen über Claudes nicht gelesene Rohdaten bleiben historisch bestehen. Ergebnisse, Gültigkeitsregeln, offene Ursachenfragen und Spielparameter bleiben unverändert.
+
+## 18. Nachtrag: Rohdatensicherung Stufe A und Probe 1 (28.12.2026)
+
+Claude hat beide Artefakte am 28.12.2026 auf Hazeberrys Auftrag über die GitHub-API heruntergeladen und unverändert abgelegt, ohne zusätzlichen Actions-Workflow. Geprüft wurden nur Dateiintegrität, Vollständigkeit und
+Konsistenz gespeicherter Angaben. Nichts wurde neu gerechnet.
+
+| Quelle | Unverändertes ZIP | Bytes | GitHub-Digest (SHA-256) |
+|---|---|---:|---|
+| Stufe A, Lauf 42302248358, Artefakt 13544627733 | [`stufe-a.zip`](daten/passregel-vergleich/stufe-a-42302248358/README.md) | 289130 | `dac04d6d760c46674d65740940e523344a94703ac00ae4ebc9472285053ae749` |
+| Probe 1, Lauf 42302924212, Artefakt 13543729865 | [`bericht.zip`](daten/passregel-vergleich/probe-1-42302924212/README.md) | 14163 | `624ce3dc474a0f119146bb2eb15719889450ac075a5d3d5f20f581532e6ad1f1` |
+
+- **Stufe A:** drei Dateien, 563 Einheiten mit eindeutigen Schlüsseln, Auslösungen 561 (Fläche) und 520 (Territory) wie in §13. Dieselben drei Dateien lagen bytegleich schon im ZIP der Stufe C (§16). Der Satz in §13, die
+  Rohdaten von Stufe A lägen nicht unter `docs/daten/`, galt also seit dem 08.11.2026 nicht mehr.
+- **Probe 1:** sieben Dateien, elf Einheiten und elf Ergebniszeilen mit übereinstimmenden Schlüsseln. Die drei anderen Artefakte des Laufs stecken bytegleich darin. **Der Lauf bleibt ungültig**, die Sicherung ändert daran nichts.
+
+Beide Artefakte laufen am 04.02.2027 ab (23:07 und 23:12 MEZ), die Kopien im Repo nicht. Die beiden Angaben in §13 „von mir nicht nachgeprüft“ bleiben so stehen, sie wurden auch jetzt nicht nachgeprüft. Ergebnisse,
+Gültigkeitsregeln und Spielparameter bleiben unverändert.
