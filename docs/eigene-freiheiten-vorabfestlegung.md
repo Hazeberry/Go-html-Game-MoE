@@ -669,6 +669,9 @@ Festgelegt von Claude, vor der ersten Partie:
   354 blieben unbemerkt. Zwei davon bemerkt `tests/fuego-gegner.js`, die übrigen vier ändern nichts. Über die Änderungen
   vom 28.12.2026 lief es nicht mehr.
 - **Mit der echten Engine** laufen einzelne Suchen, sehr kurze Partien unter fremden Seeds und einmal der ganze Weg von sechs künstlichen Partien bis zum Bericht. KataGo, GNU Go und Fuego sind dabei Attrappen.
+- **Mit echtem GNU Go** spielt `tests/eigene-freiheiten-gnugo.js` in der CI zwei ganze Partien unter fremden Seeds und prüft sie mit denselben Regeln wie die Messung.
+- **Einmal lokal, nicht in der CI (28.12.2026):** Sechs ganze Partien Selbstspiel unter fremden Seeds, 338 bis 406 Züge lang, gingen durch die ganze Kette bis zu einem gültigen Bericht, mit einer Attrappe statt KataGo. Und an
+  1 200 erfundenen Partien braucht der Bericht mit allen 10 000 Ziehungen 12 Sekunden und 391 MB Speicher.
 - **Ein Fehler im Werkzeug fiel erst spät auf:** Das Nachspielen lehnte zunächst auch Züge von GNU Go und Fuego ab, die eine frühere Stellung wiederherstellen. In zwei früheren Messungen kam das in mindestens 4 von
   1 920 Partien vor (`docs/muster-anker-pass-vorabfestlegung.md`, Stufe 1, Lauf 1). Bei 600 Partien gegen fremde Gegner wäre der Lauf deshalb in rund 70 % der Fälle ungültig geworden. Die Tests blieben grün, weil keine
   künstliche Partie eine solche Wiederholung enthielt. Jetzt beginnen in jedem der fünf Fälle zwei Partien damit.
@@ -692,5 +695,5 @@ Festgelegt von Claude, vor der ersten Partie:
   die Gegenprobe die Entscheidung enthält oder mehr als 5 % der Urteile fehlen.
 - **Abstürze von GNU Go** erzwingt in den Tests eine Attrappe: zweimal an derselben Stelle, an verschiedenen Stellen, beim Nachspielen, beim Einrichten und mit anderer Ursache. An zwei Partien vergleicht ein Test jeden
   Befehl, den GNU Go vom echten `gnugo-duell.js` bekommt, mit der Tabelle oben. In einer Partie mit echtem GNU Go ist das nicht ausprobiert.
-- **Was die Tests nicht zeigen:** ob KataGo, GNU Go und Fuego im Workflow so antworten wie die Attrappen, und ob der Workflow in GitHub Actions durchläuft. Das zeigt erst der Lauf. KataGo sollte auch Partien mit
-  wiederholten Stellungen annehmen, denn für `chinese` nennt seine Dokumentation nur einfaches Ko. Ausprobiert ist das nicht.
+- **Was die Tests nicht zeigen:** ob KataGo und Fuego im Workflow so antworten wie die Attrappen, und ob der Workflow in GitHub Actions durchläuft. Das zeigt erst der Lauf. Partien mit wiederholten Stellungen nimmt KataGo
+  v1.18.1 nach seinem Quelltext an: Beim Nachspielen einer Anfrage prüft es kein Ko (`makeBoardMoveTolerant` in `cpp/game/boardhistory.cpp`). Mit dem Programm ausprobiert ist das nicht.
