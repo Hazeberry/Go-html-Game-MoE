@@ -114,6 +114,9 @@ else if (require.main === module) {
   zeilen.reverse().forEach((q, k) => {            /* andere Reihenfolge als gefragt, wie bei mehreren Threads */
     if (process.env.ATTRAPPE_LUECKE && k === 0) return;
     const {id, turnNumber, currentPlayer, visits, scoreLead} = katagoAntwort(q);
-    console.log(JSON.stringify(process.env.ATTRAPPE_ABSAGE && k === 0 ? {id, error: 'Illegal position'} : {id, isDuringSearch: false, turnNumber, moveInfos: [], rootInfo: {currentPlayer, visits, scoreLead, winrate: 0.5}}));
+    /* Zur ersten Antwort: ATTRAPPE_DAVOR eine eigene Zeile davor, ATTRAPPE_DAZU weitere Felder in derselben Zeile, beides als JSON. ATTRAPPE_HOECHSTENS: nur in einem Prozess mit so wenigen Anfragen. */
+    const hier = k === 0 && zeilen.length <= Number(process.env.ATTRAPPE_HOECHSTENS || Infinity), json = name => hier && process.env[name] ? JSON.parse(process.env[name]) : null, davor = json('ATTRAPPE_DAVOR');
+    if (davor) console.log(JSON.stringify({id, ...davor}));
+    console.log(JSON.stringify({...(process.env.ATTRAPPE_ABSAGE && k === 0 ? {id, field: 'moves', error: 'Illegal position'} : {id, isDuringSearch: false, turnNumber, moveInfos: [], rootInfo: {currentPlayer, visits, scoreLead, winrate: 0.5}}), ...json('ATTRAPPE_DAZU')}));
   });
 }

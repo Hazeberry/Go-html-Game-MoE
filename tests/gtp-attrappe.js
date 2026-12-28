@@ -15,7 +15,9 @@
    Befehl in die Datei <ATTRAPPE_LOG>.fuego (wenn mit --srand gestartet) oder
    <ATTRAPPE_LOG>.gnugo, je Zeile `<Start-Nr> <Befehl>`.
    ATTRAPPE_SCHLECHT=N lässt den N-ten genmove einen besetzten Punkt nennen.
-   ATTRAPPE_PASS_AB=N lässt jeden genmove ab dem N-ten passen (tests/netz-zugkontext.js: Gelegenheiten nach Gegnerpass). */
+   ATTRAPPE_PASS_AB=N lässt jeden genmove ab dem N-ten passen (tests/netz-zugkontext.js: Gelegenheiten nach Gegnerpass).
+   ATTRAPPE_ABSTURZ=SEED:BEFEHL:ZUEGE[:SIGNAL],… lässt GNU Go mit --seed SEED abstürzen, wenn nach ZUEGE Zügen BEFEHL kommt (* heißt: gleich nach
+   wie vielen), ohne Angabe mit SIGSEGV. Vorher steht ein langer Text mit dem Seed auf stderr (tests/eigene-freiheiten-messung.js: Neustart und Abbruch). */
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -35,6 +37,8 @@ const logDatei = process.env.ATTRAPPE_LOG ? `${process.env.ATTRAPPE_LOG}.${istFu
 const startNr = process.pid;
 const schlecht = +(process.env.ATTRAPPE_SCHLECHT || 0);
 const passAb = +(process.env.ATTRAPPE_PASS_AB || 0);
+const absturz = istFuego ? null : (process.env.ATTRAPPE_ABSTURZ || '').split(',').map(x => x.split(':')).find(x => +x[0] === seed) || null;
+if (absturz) process.stderr.write(`Attrappe mit Seed ${seed}: ${'.'.repeat(200)}\n`);
 
 const SPALTEN = 'ABCDEFGHJKLMNOPQRST';
 const zuGtp = i => SPALTEN[i % 19] + (19 - Math.floor(i / 19));
@@ -47,7 +51,7 @@ function vonGtp(s) {
 }
 const STERNE = {2: ['D4', 'Q16'], 6: ['D4', 'Q16', 'Q4', 'D16', 'D10', 'Q10']};
 
-let board = new Uint8Array(N), genmoves = 0;
+let board = new Uint8Array(N), genmoves = 0, zuege = 0;
 let zufall = seed;
 const wuerfel = () => { zufall = (Math.imul(zufall, 1103515245) + 12345) >>> 0; return zufall / 4294967296; };
 
@@ -84,11 +88,13 @@ rl.on('line', zeile => {
   if (!t) return;
   if (logDatei) fs.appendFileSync(logDatei, `${startNr} ${t}\n`);
   const [c, ...a] = t.split(/\s+/);
+  if (absturz && c === absturz[1] && (absturz[2] === '*' || zuege === +absturz[2])) return process.kill(process.pid, absturz[3] || 'SIGSEGV');
+  if (c === 'play' || c === 'genmove') zuege++;
   switch (c) {
     case 'boardsize': case 'komi': case 'uct_param_player': case 'uct_param_search': case 'deterministic_mode':
       return antwort(true);
     case 'set_random_seed': seed = +a[0]; zufall = seed; return antwort(true);
-    case 'clear_board': board = new Uint8Array(N); return antwort(true);
+    case 'clear_board': board = new Uint8Array(N); zuege = 0; return antwort(true);
     case 'fixed_handicap': {
       const pt = STERNE[+a[0]];
       if (!pt) return antwort(false, 'invalid number of stones');

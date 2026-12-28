@@ -1,0 +1,302 @@
+# Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+name: Eigene Freiheiten, Messung
+
+# Manueller Lauf aus docs/eigene-freiheiten-vorabfestlegung.md §3 bis §5, §9 und Nachtrag 3: Benachteiligt die Zählung eigener Freiheiten späte Verbindungszüge?
+# 1 200 neue Partien, je zwei Entscheidungen daraus, KataGo als Maßstab. Am Spiel ändert sich nichts.
+#
+# Start nur nach Hazeberrys Go und nur von main. Einmal gerechnet, keine Zwischenauswertung, kein Nachlegen (§12 Schritt 5).
+#   vorab         Prüfsummen und die Stellungen aus B und C1, bevor irgendetwas rechnet
+#   fuego-bauen   Fuego einmal bauen, für alle Teile
+#   partien       20 Teile zu 30 Partien Selbstspiel, 15 gegen GNU Go und 15 gegen Fuego
+#   plan          prüft jede Partie und legt die Entscheidungen fest. Ein Verstoß endet hier, vor den Stunden mit KataGo
+#   rechnen       20 Teile: Suchen, Rollouts, KataGo, danach die Gegenprobe mit der unveränderten Engine in einem eigenen Prozess
+#   ergebnis      Gültigkeit (§9), Bericht, Ergebnisbranch
+#
+# Ein technisch gescheiterter Job darf identisch wiederholt werden („Re-run failed jobs“), die Seeds sind fest. Die Protokolle zeigen nur Dauer, Umfang und
+# technische Fehler, kein Ergebnis. Der Bericht steht auf dem Ergebnisbranch und in der Zusammenfassung des Laufs.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: eigene-freiheiten-messung
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  # Ohne diese Variable verweigert das Werkzeug jede Arbeit. Kein anderer Workflow setzt sie.
+  MESSUNG_EIGENE_FREIHEITEN: ja
+  KATAGO_URL: https://github.com/lightvector/KataGo/releases/download/v1.18.1/katago-v1.18.1-eigenavx2-linux-x64.zip
+  KATAGO_ZIP_SHA: 33e79780dbe3bf6ee859e16f64952cdfc90f7210c8f71ad978ffcba85ad20d79
+  KATAGO_SHA: 05c3450274bb8008e57e3011a7c80eb6e370ea395d29ab49c400bda9473766b1
+  LIZENZ_URL: https://katagotraining.org/network_license/
+  NETZ_DATEI: 'kata1-b18c384nbt-s9996604416-d4316597426.bin.gz'
+  NETZ_URL: 'https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-b18c384nbt-s9996604416-d4316597426.bin.gz'
+  NETZ_SHA: '9d7a6afed8ff5b74894727e156f04f0cd36060a24824892008fbb6e0cba51f1d'
+
+jobs:
+  vorab:
+    name: Prüfsummen und bekannte Stellungen
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Vorabprüfung
+        run: node auswertung/eigene-freiheiten/lauf.js vorab --aus alt --commit "$GITHUB_SHA"
+
+  fuego-bauen:
+    name: Fuego bauen
+    needs: vorab
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Werkzeuge installieren
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq build-essential autoconf automake libtool subversion libboost-all-dev
+
+      - name: Bauen
+        run: bash auswertung/fuego/bauen.sh svn gnu++14 fuego-bin
+
+      - name: Fuego sichern
+        uses: actions/upload-artifact@v7
+        with:
+          name: fuego-bin
+          path: fuego-bin/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+
+  partien:
+    name: Partien, Teil ${{ matrix.teil }}
+    needs: fuego-bauen
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: GNU Go und Bibliotheken installieren
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gnugo libboost-all-dev
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: fuego-bin
+          path: fuego-bin
+
+      - name: Messstand und Werkzeug-Kopie
+        run: node auswertung/eigene-freiheiten/lauf.js vorbereiten --aus alt --commit "$GITHUB_SHA"
+
+      - name: 60 Partien spielen
+        env:
+          TEIL: ${{ matrix.teil }}
+        run: |
+          set -euo pipefail
+          chmod +x fuego-bin/fuego
+          node auswertung/eigene-freiheiten/lauf.js partien --teil "$TEIL" --alt alt --aus partien
+
+      # Auch nach einem Abbruch: Die Ausgabe von ab-harness.js und spielen.sh steht nur hier, sie nennt Sieger und gehört nicht ins Protokoll.
+      # overwrite: Die Wiederholung eines gescheiterten Jobs ersetzt sein Artefakt; ohne das scheitert sie am schon vergebenen Namen.
+      - name: Partien sichern
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: partien-${{ matrix.teil }}
+          path: partien/
+          if-no-files-found: warn
+          overwrite: true
+          retention-days: 90
+
+  plan:
+    name: Partien prüfen, Entscheidungen festlegen
+    needs: partien
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: partien-*
+          path: partien
+          merge-multiple: true
+
+      - name: Messstand und Werkzeug-Kopie
+        run: node auswertung/eigene-freiheiten/lauf.js vorbereiten --aus alt --commit "$GITHUB_SHA"
+
+      - name: Plan
+        run: node auswertung/eigene-freiheiten/lauf.js plan --alt alt --partien partien --aus plan
+
+      - name: Plan sichern
+        uses: actions/upload-artifact@v7
+        with:
+          name: plan
+          path: plan/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 90
+
+  rechnen:
+    name: Rechnung, Teil ${{ matrix.teil }}
+    needs: plan
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: KataGo, Netz und Lizenz
+        run: bash auswertung/zaehlung-katago/einrichten.sh
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: plan
+          path: plan
+
+      - name: Messstand und Werkzeug-Kopie
+        run: node auswertung/eigene-freiheiten/lauf.js vorbereiten --aus alt --commit "$GITHUB_SHA"
+
+      - name: Suchen, Rollouts und Urteile
+        env:
+          TEIL: ${{ matrix.teil }}
+        run: |
+          set -euo pipefail
+          node auswertung/eigene-freiheiten/lauf.js teil --teil "$TEIL" --alt alt --plan plan --aus roh \
+            --katago "$RUNNER_TEMP/katago/squashfs-root/AppRun" --katago-bild "$RUNNER_TEMP/katago/katago" --modell "$RUNNER_TEMP/netz/$NETZ_DATEI"
+
+      # Die gelosten Stellungen mit der unveränderten Engine, in einem eigenen Prozess (§9 Nr. 6)
+      - name: Gegenprobe
+        env:
+          TEIL: ${{ matrix.teil }}
+        run: node auswertung/eigene-freiheiten/lauf.js gegenprobe --teil "$TEIL" --alt alt --plan plan --aus roh
+
+      - name: Rohdaten sichern
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: roh-${{ matrix.teil }}
+          path: roh/
+          if-no-files-found: warn
+          overwrite: true
+          retention-days: 90
+
+  ergebnis:
+    name: Bericht und Ergebnisbranch
+    needs: [vorab, partien, plan, rechnen]
+    # Auch wenn vorher etwas scheitert: Der Bericht nennt, was fehlt, und urteilt dann nicht (KEIN URTEIL). Ist schon die Vorabprüfung rot, gibt es nichts zu berichten.
+    if: always() && github.ref == 'refs/heads/main' && needs.vorab.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    # Nur dieser Job schreibt ins Repo, und nur auf einen neuen Branch.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      # Fehlen Partien oder Rohdaten ganz, soll das im Bericht stehen und nicht den Job abbrechen
+      - uses: actions/download-artifact@v7
+        continue-on-error: true
+        with:
+          pattern: partien-*
+          path: partien
+          merge-multiple: true
+
+      - uses: actions/download-artifact@v7
+        continue-on-error: true
+        with:
+          pattern: roh-*
+          path: roh
+          merge-multiple: true
+
+      - name: Bericht
+        id: bericht
+        run: |
+          status=0
+          node auswertung/eigene-freiheiten/lauf.js vorbereiten --aus alt --commit "$GITHUB_SHA" || status=$?
+          node auswertung/eigene-freiheiten/lauf.js bericht --alt alt --partien partien --roh roh --commit "$GITHUB_SHA" --aus ergebnisse || status=$?
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+
+      - name: Ergebnisbranch
+        env:
+          LAUF: ${{ github.run_number }}
+          LAUF_ID: ${{ github.run_id }}
+          VERSUCH: ${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          # Eine Wiederholung gescheiterter Jobs behält die Laufnummer; ab dem zweiten Versuch trägt der Name den Versuch, sonst kollidiert der Push.
+          name="messung-lauf${LAUF}"
+          if [ "$VERSUCH" -gt 1 ]; then name="${name}-versuch${VERSUCH}"; fi
+          zweig="ergebnisse/eigene-freiheiten-${name}"
+          ziel="docs/daten/eigene-freiheiten/${name}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$zweig"
+          mkdir -p "$ziel"
+          cp -r ergebnisse/. "$ziel/"
+          git add "$ziel"
+          git commit -q -m "Eigene Freiheiten: Messung, Lauf ${LAUF}, Versuch ${VERSUCH}" \
+                     -m "Workflow-Lauf ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${LAUF_ID}/attempts/${VERSUCH}"
+          git push origin "$zweig"
+          echo "Ergebnisse auf Branch \`$zweig\` unter \`$ziel\`" >> "$GITHUB_STEP_SUMMARY"
+          cat ergebnisse/bericht.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Gültigkeit
+        env:
+          STATUS: ${{ steps.bericht.outputs.status }}
+        run: |
+          if [ "$STATUS" != 0 ]; then echo "::error::KEIN URTEIL (Bericht Exit $STATUS, Gründe in bericht.md)"; exit 1; fi

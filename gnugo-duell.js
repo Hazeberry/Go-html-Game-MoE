@@ -121,7 +121,7 @@ const opt = {partien: 10, seed: 1, stufe: 10, ki: {}, kiStufen: {}, roh: null, g
              maxZuege: 400, von: 1, vorgabe: 0, schaetzung: [], gnugoAufgabe: 1, orakel: 0,
              orakelZug: null, orakelZugStufe: 10, kandidatenOrakel: null, kandidatenAb: 80,
              gegner: 'gnugo', fuego: path.join(__dirname, 'fuego-bin', 'fuego'), fuegoSpiele: 1000,
-             gegnerHtml: null, gegnerKi: '', netzProtokoll: false, musterAnkerProtokoll: false};
+             gegnerHtml: null, gegnerKi: '', netzProtokoll: false, musterAnkerProtokoll: false, laufProtokoll: false};
 for (let i = 0; i < a.length; i++) {
   const v = a[i + 1];
   switch (a[i]) {
@@ -130,6 +130,12 @@ for (let i = 0; i < a.length; i++) {
        (endspielNetzProtokoll) als netzProtokoll in den Datensatz; ohne die Option bleibt der Datensatz wie bisher. */
     case '--netz-protokoll': opt.netzProtokoll = true; break;
     case '--muster-anker-protokoll': opt.musterAnkerProtokoll = true; break;
+    /* Messmittel (docs/eigene-freiheiten-vorabfestlegung.md §16): laufProtokoll in den Datensatz, auch bei einer abgebrochenen Partie,
+       dort dazu die Einstellungen der Partie und die Züge bis zum Abbruch; ohne die Option bleibt er wie bisher.
+         sims       je Zug der KI die Zahl der Simulationen, ohne Suche null (simsMittel ist gerundet und zählt solche Züge nicht mit)
+         abstuerze  jeder Absturz von GNU Go als Gegner oder Schiedsrichter: Seed des Prozesses, Zahl der Züge davor, Wortlaut mit Befehl
+                    und Ursache; die Orakel zählen nicht dazu */
+    case '--lauf-protokoll': opt.laufProtokoll = true; break;
     case '--seed': opt.seed = +v; i++; break;
     case '--stufe': opt.stufe = +v; i++; break;
     case '--roh': opt.roh = v; i++; break;
@@ -340,19 +346,31 @@ function setze(board, i, f) {
    nachgespielt) bleibt als Gegenprobe; stürzt es wieder ab, wird die
    Partie als abgebrochen gezählt und nicht gewertet. */
 const MAX_NEUSTARTS = 1;
-function gnugoMitNeustart(seed, stufe = opt.stufe) {
+/* abstuerze: Liste, in die jeder Absturz eingetragen wird (--lauf-protokoll) */
+function gnugoMitNeustart(seed, stufe = opt.stufe, abstuerze = []) {
   const verlauf = [];
-  let g = null, versuch = 0, neustarts = 0;
+  let g = null, versuch = 0, neustarts = 0, zuege = 0;   /* zuege: so viele kennt der laufende Prozess */
+  async function schicke(befehl) {
+    try {
+      const antwort = await g.frage(befehl);
+      if (befehl.startsWith('play ')) zuege++;
+      return antwort;
+    } catch (e) {
+      if (/GNU Go beendet/.test(e.message)) abstuerze.push({seed: seed + 7919 * versuch, zuege, meldung: e.message});
+      throw e;
+    }
+  }
   async function starte() {
     if (g) g.ende();
+    zuege = 0;
     g = gnugoStarten(seed + 7919 * versuch, stufe);
-    await g.frage('boardsize 19'); await g.frage('clear_board'); await g.frage('komi ' + KOMI);
-    for (const z of verlauf) await g.frage(z);
+    await schicke('boardsize 19'); await schicke('clear_board'); await schicke('komi ' + KOMI);
+    for (const z of verlauf) await schicke(z);
   }
   async function frage(befehl) {
     for (;;) {
       try {
-        const antwort = await g.frage(befehl);
+        const antwort = await schicke(befehl);
         if (befehl.startsWith('play ')) verlauf.push(befehl);
         return antwort;
       } catch (e) {
@@ -363,25 +381,34 @@ function gnugoMitNeustart(seed, stufe = opt.stufe) {
       }
     }
   }
-  return {starte, frage, merke: z => verlauf.push(z), neustarts: () => neustarts, ende: () => g && g.ende()};
+  /* merke: Diesen Zug hat GNU Go selbst gelegt (genmove, fixed_handicap) */
+  return {starte, frage, merke: z => { verlauf.push(z); if (z.startsWith('play ')) zuege++; }, neustarts: () => neustarts, ende: () => g && g.ende()};
 }
 
+/* Was vor dem ersten Zug feststeht. Ohne Vorgabe spielen wir bei gerader Nummer Schwarz, mit Vorgabe immer. */
+const farbeVon = nr => opt.vorgabe >= 2 || nr % 2 === 0 ? 1 : 2, seedVon = nr => opt.seed * 100000 + nr, ZUERST = opt.vorgabe >= 2 ? 2 : 1;
+const gegnerAngabe = () => opt.gegner === 'fuego' ? {gegner: {name: 'fuego', spiele: opt.fuegoSpiele, schiedsrichterStufe: opt.stufe}}
+  : opt.gegner === 'ki' ? {gegner: {name: 'ki', html: path.basename(opt.gegnerHtml), sha256: GEGNER_SHA, ki: opt.gegnerKi, schiedsrichterStufe: opt.stufe}} : {};
+/* Einstellungen im Datensatz einer abgebrochenen Partie (--lauf-protokoll), mit den Namen aus dem Datensatz einer fertigen. Von den Orakeln nur, dass und wie sie laufen. */
+const einstellungen = nr => ({seed: seedVon(nr), wirFarbe: farbeVon(nr) === 1 ? 'S' : 'W', vorgabe: opt.vorgabe, komi: KOMI, beginnt: ZUERST === 1 ? 'S' : 'W', gnugoDarfAufgeben: !!opt.gnugoAufgabe, ...gegnerAngabe(),
+  ...(MIT_STUFEN ? {kiStufen: opt.kiStufen} : {}), ...(opt.orakel ? {orakel: {stufe: opt.orakel}} : {}), ...(opt.orakelZug ? {orakelZug: {ab: opt.orakelZug.ab, anteil: opt.orakelZug.anteil, stufe: opt.orakelZugStufe}} : {}),
+  ...(opt.kandidatenOrakel ? {kandidatenOrakel: {arm: opt.kandidatenOrakel, ab: opt.kandidatenAb, stufe: opt.orakelZugStufe}} : {})});
+
 async function partie(nr) {
-  try { return await partieSpielen(nr); }
+  const protokoll = {sims: [], abstuerze: []}, zuege = [];
+  try { return await partieSpielen(nr, protokoll, zuege); }
   catch (e) {
     const weich = /(GNU Go|Fuego|KI-Gegner) beendet/.test(e.message)
       || (opt.gegner === 'fuego' && /^(GNU Go|Fuego): (play|genmove|set_free_handicap) /.test(e.message))
       || (opt.gegner === 'ki' && /^(GNU Go|KI-Gegner): (play|genmove|set_free_handicap) /.test(e.message));
     if (!weich) throw e;
-    return {nr, stufe: opt.stufe, ki: opt.ki, abgebrochen: e.message.slice(0, 120)};
+    return {nr, stufe: opt.stufe, ki: opt.ki, abgebrochen: e.message.slice(0, 120), ...(opt.laufProtokoll ? {...einstellungen(nr), laufProtokoll: protokoll, zuege} : {})};
   }
 }
 
-async function partieSpielen(nr) {
-  /* Ohne Vorgabe: gerade Nummer wir Schwarz. Mit Vorgabe immer Schwarz. */
-  const wir = opt.vorgabe >= 2 || nr % 2 === 0 ? 1 : 2;
-  const seed = opt.seed * 100000 + nr;
-  const g = gnugoMitNeustart(seed);
+async function partieSpielen(nr, protokoll, zuege) {
+  const wir = farbeVon(nr), seed = seedVon(nr);
+  const g = gnugoMitNeustart(seed, opt.stufe, protokoll.abstuerze);
   await g.starte();
   /* Orakel: eigenes GNU Go, spielt jeden Zug mit, zieht nie selbst. */
   const o = opt.orakel ? gnugoMitNeustart(seed + 50000, opt.orakel) : null;
@@ -415,7 +442,7 @@ async function partieSpielen(nr) {
   /* Letzter Zug und Zug davor, ein Pass ist -1 (Befund 3, korrektur-gruppe2 §3). */
   let zk = {gegnerzug: -1, eigenerVorzug: -1};
   let stufenSig = null, phasenwechsel = 0;
-  const zuege = [], sims = [], schaetzung = {};
+  const sims = [], schaetzung = {};
   const mitspielen = async (farbe, i) => {
     const befehl = `play ${farbe} ${i < 0 ? 'pass' : zuGtp(i)}`;
     if (o) await o.frage(befehl);
@@ -432,7 +459,7 @@ async function partieSpielen(nr) {
     for (const v of vorgabeSteine) board[vonGtp(v)] = 1;
     merke();
   }
-  const zuerst = opt.vorgabe >= 2 ? 2 : 1;
+  const zuerst = ZUERST;
   try {
     if (fu) await fu.einstellen();
     while (mc < opt.maxZuege && paesse < 2 && !aufgabe) {
@@ -475,6 +502,7 @@ async function partieSpielen(nr) {
         if (r.type === 'resign') { aufgabe = f; break; }
         i = r.type === 'stone' ? r.y * 19 + r.x : -1;
         const m = /MCTS (\d+) Sims/.exec(r.info || ''); if (m) sims.push(+m[1]);
+        const suche = /MCTS (\d+)(?: ⚠)? Sims/.exec(r.info || ''); protokoll.sims.push(suche ? +suche[1] : null);   /* ⚠ steht unter 50 Simulationen dabei */
         if (extra) {
           const p = E.kandidatenProtokoll ? E.kandidatenProtokoll() : null, k = extra.kandidatenOrakel;
           /* kompakt: ein Eintrag je Zug; p = null, wenn die Wurzel nicht neu gebildet wurde */
@@ -557,9 +585,7 @@ async function partieSpielen(nr) {
             gnugoStand, endstand, unsereZaehlung: unsereZaehlung(board), gefangen: {wir: caps[wir], gegner: caps[3 - wir]}, zuegeAnzahl: mc,
             simsMittel: sims.length ? Math.round(sims.reduce((x, y) => x + y, 0) / sims.length) : null,
             neustarts: g.neustarts(), schaetzung,
-            ...(opt.gegner === 'fuego' ? {gegner: {name: 'fuego', spiele: opt.fuegoSpiele, schiedsrichterStufe: opt.stufe}} : {}),
-            ...(opt.gegner === 'ki' ? {gegner: {name: 'ki', html: path.basename(opt.gegnerHtml), sha256: GEGNER_SHA,
-                                                 ki: opt.gegnerKi, schiedsrichterStufe: opt.stufe}} : {}),
+            ...gegnerAngabe(),
             ...(MIT_STUFEN ? {kiStufen: opt.kiStufen, phasenwechsel} : {}),
             ...(o ? {orakel: {stufe: opt.orakel, ...orakel, neustarts: o.neustarts()}} : {}),
             ...(oz && opt.orakelZug ? {orakelZug: {ab: opt.orakelZug.ab, anteil: opt.orakelZug.anteil, stufe: opt.orakelZugStufe, ...orakelZug, neustarts: oz.neustarts()}} : {}),
@@ -567,6 +593,7 @@ async function partieSpielen(nr) {
             wurzel: E.wurzel ? E.wurzel(true) : undefined,
             ...(opt.netzProtokoll ? {netzProtokoll: E.netzProtokoll(false)} : {}),
             ...(opt.musterAnkerProtokoll ? {musterAnkerProtokoll: E.musterAnkerProtokoll(false)} : {}),
+            ...(opt.laufProtokoll ? {laufProtokoll: protokoll} : {}),
             zuege};
   } finally { g.ende(); if (fu) fu.ende(); if (o) o.ende(); if (oz) oz.ende(); E.setzeLebensurteil(null); }
 }
