@@ -551,6 +551,7 @@ ungültig. **Davon gibt es genau eine Ausnahme.** Hazeberry hat sie im Review em
   Selbstspiel. Als „abgebrochen“ meldet `gnugo-duell.js` auch Partien mit abgelehntem Befehl, diese Meldung allein genügt deshalb nicht.
 - **Folge:** Die zwei Entscheidungen der Partie fallen weg und werden mit Grund genannt. Ersatzpartien gibt es nicht, und die Mindestzahlen aus §5 bleiben.
 - **Gelingt der Neustart,** wird die Partie zu Ende gespielt und zählt, wie bisher. Begrenzt ist dabei weder die Zahl solcher Partien noch die Ursache des Absturzes.
+  Hazeberry hat am 28.12.2026 entschieden, dass es dafür keine Obergrenze gibt.
 - **Der Bericht nennt jeden Absturz,** auch nach einem gelungenen Neustart: Partie, Nummer, Seed, Stelle, Ursache, Seed des Neustarts und wie er ausging.
 
 **Wo GNU Go abstürzen kann:** nur bei einem Befehl, den es dort auch bekommt. Das prüft das Werkzeug bei jedem Absturz, auch wenn der Neustart gelang.
@@ -569,6 +570,22 @@ Start gibt es noch keinen Neustart, ein Absturz dort macht den Lauf ungültig.
 gerechnet fehlt mindestens eine in rund 16 bis 24 % der Fälle, mehr als zwei fehlen in rund 0,08 bis 0,26 %. Das ist ein Überschlag: Dieselbe Partienummer kommt in mehreren Armen vor, die Partien sind also nicht
 unabhängig. Gegen Fuego brach dort keine ab. Ausgeschlossen ist es nicht: In einer Diagnose stürzte GNU Go an 2 von 960 beendeten Fuego-Partien ab, bei einem Befehl, den `gnugo-duell.js` nicht benutzt
 (`docs/diagnose-p1p2.md`).
+
+**Woher die Zahlen stammen** (nachgetragen am 28.12.2026, abgelesen aus den veröffentlichten Ergebnissen, am Archiv ist dafür nichts gerechnet). Jeder Arm hat 480 Partien gegen GNU Go, zusammen 21 Arme und sieben
+unveränderte:
+
+| Messung | Arme | Abbrüche | davon unveränderte KI | Quelle |
+|---|---:|---:|---:|---|
+| Leeres Brett | 4 | 1 (A80 Nr. 268) | 0 | `docs/leeres-brett.md` |
+| Muster ohne Vorgabe | 4 | 0 | 0 | `docs/muster-ohne-vorgabe.md` |
+| netzZugKontext, Lauf 1 | 2 | 2 (D und Z0, beide Nr. 391) | 1 | `docs/netz-zugkontext-messung-vorabfestlegung.md` |
+| Muster-Anker nach Pass, Stufe 2 | 2 | 0 | 0 | `docs/muster-anker-pass-vorabfestlegung.md` |
+| netzTopSchutz | 2 | 0 | 0 | `docs/netz-top-schutz-vorabfestlegung.md` |
+| Kandidaten-Orakel, Hauptversuch | 3 | 2 (S Nr. 401, ZS Nr. 422) | 0 | `docs/kandidaten-orakel.md` |
+| Kandidaten-Orakel, vier Arme | 4 | 4 (alle Arme, Nr. 127) | 1 | `docs/kandidaten-orakel-vierarm.md` |
+| **zusammen** | **21** | **9** | **2** | |
+
+Die neun Abbrüche verteilen sich auf fünf Partienummern.
 
 **Ob beide Abstürze an derselben Stelle liegen,** steht in den alten Daten nicht, sie nennen nur den zweiten (jedes Mal `genmove` und SIGSEGV). Zu erwarten ist es, denn die Stellung selbst löst den Absturz aus
 (`docs/gnugo.md`). Einmal lokal mit echtem GNU Go ausprobiert, an 48 künstlichen Zugfolgen mit langen Treppen: Es stürzte jedes Mal zweimal an derselben Stelle ab, 24-mal beim Ziehen und 24-mal beim Auszählen. Das
