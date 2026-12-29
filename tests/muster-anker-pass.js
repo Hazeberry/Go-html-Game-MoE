@@ -132,10 +132,11 @@ test('Harness-Rohdump mit Schalter 0 bleibt gegenüber dem bisherigen Engine-Sta
   if (alt.skip) return alt;
   const roh0 = path.join(ordner, 'alt.jsonl'), roh1 = path.join(ordner, 'neu.jsonl');
   /* netzTopSchutz ist seit docs/netz-top-schutz-vorabfestlegung.md Nachtrag 4 standardmäßig 1; mit 0 (dem Verhalten von
-     ecd555f) fällt er aus der Kennung, und der Vergleich prüft weiter nur musterAnkerPass 0 gegen den alten Stand. */
-  const alterStand = fest + ',netzTopSchutz=0';
-  aufruf('ab-harness.js', ['--html', alt.datei, '--seed', '79', '--A', alterStand, '--B', alterStand, '--games', '1', '--maxmoves', '8', '--roh', roh0]);
-  aufruf('ab-harness.js', ['--html', STANDARD_HTML, '--seed', '79', '--A', alterStand, '--B', alterStand, '--games', '1', '--maxmoves', '8', '--roh', roh1]);
+     ecd555f) fällt er aus der Kennung, und der Vergleich prüft weiter nur musterAnkerPass 0 gegen den alten Stand. Der alte
+     Stand kennt den Schalter nicht und bekommt ihn nicht mit; das Harness bräche sonst ab (docs/korrektur-werkzeuge.md §1). */
+  const wieAlt = fest + ',netzTopSchutz=0';
+  aufruf('ab-harness.js', ['--html', alt.datei, '--seed', '79', '--A', fest, '--B', fest, '--games', '1', '--maxmoves', '8', '--roh', roh0]);
+  aufruf('ab-harness.js', ['--html', STANDARD_HTML, '--seed', '79', '--A', wieAlt, '--B', wieAlt, '--games', '1', '--maxmoves', '8', '--roh', roh1]);
   pruefe(fs.readFileSync(roh0).equals(fs.readFileSync(roh1)), 'Rohdumps einschließlich params_hash bytegleich');
 });
 

@@ -57,7 +57,7 @@ const zug = (s, netz) => {
   globalThis.endspielNetzMerke(s.c, s.vorletzt, s.k - 2);
   const t0 = ms();
   const r = E.getAIMove(new Uint8Array(s.b), s.c, s.hist, {...s.caps}, s.k, 'hard', 1, s.ko >= 0 ? s.ko : null, s.letzt >= 0 ? s.letzt : null);
-  const m = /MCTS (\d+) Sims/.exec(r.info || '');
+  const m = /MCTS (\d+)(?: ⚠)? Sims/.exec(r.info || '');
   return {zeit: ms() - t0, sims: m ? +m[1] : null};
 };
 const ohne = [], mit = [];

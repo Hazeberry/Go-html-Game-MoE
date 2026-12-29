@@ -67,6 +67,7 @@ globalThis.document = {getElementById: () => null};
   + 'bensonClassify,_bnDead,BOARD_SIZE,NEIGHBORS,setzeKrisenDauer};');
 const E = globalThis.__W;
 const DEFAULT = JSON.parse(JSON.stringify(E.PARAMS));
+for (const arm of ['A', 'B']) for (const [k, v] of Object.entries(opt[arm])) if (!(k in DEFAULT) || !Number.isFinite(v)) { console.error(`--${arm}: ${k} ist kein Parameter dieser index.html oder der Wert keine Zahl`); process.exit(2); }
 
 function mulberry32(seed) {
   let s = seed >>> 0;

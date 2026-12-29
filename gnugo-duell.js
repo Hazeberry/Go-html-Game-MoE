@@ -132,7 +132,7 @@ for (let i = 0; i < a.length; i++) {
     case '--muster-anker-protokoll': opt.musterAnkerProtokoll = true; break;
     /* Messmittel (docs/eigene-freiheiten-vorabfestlegung.md §16): laufProtokoll in den Datensatz, auch bei einer abgebrochenen Partie,
        dort dazu die Einstellungen der Partie und die Züge bis zum Abbruch; ohne die Option bleibt er wie bisher.
-         sims       je Zug der KI die Zahl der Simulationen, ohne Suche null (simsMittel ist gerundet und zählt solche Züge nicht mit)
+         sims       je Zug der KI die Zahl der Simulationen, ohne Suche null (simsMittel ist gerundet und zählt Züge ohne Suche nicht mit)
          abstuerze  jeder Absturz von GNU Go als Gegner oder Schiedsrichter: Seed des Prozesses, Zahl der Züge davor, Wortlaut mit Befehl
                     und Ursache; die Orakel zählen nicht dazu */
     case '--lauf-protokoll': opt.laufProtokoll = true; break;
@@ -173,7 +173,10 @@ for (let i = 0; i < a.length; i++) {
     case '--ki':
       for (const kv of v.split(',')) {
         const [k, w] = kv.split('='), at = k.indexOf('@');
-        if (at < 0) { opt.ki[k] = +w; continue; }
+        if (at < 0) {
+          if (!/^[A-Za-z]\w*$/.test(k) || w === undefined || w === '' || !Number.isFinite(+w)) { console.error(`--ki: ungültige Angabe ${kv} (erwartet name=zahl)`); process.exit(2); }
+          opt.ki[k] = +w; continue;
+        }
         const name = k.slice(0, at), ab = k.slice(at + 1);
         if (!name || !/^\d+$/.test(ab) || !Number.isFinite(+w) || w === undefined || w === '') {
           console.error(`--ki: ungültige Phasenstufe ${kv} (erwartet name@N=wert mit N ≥ 0)`); process.exit(2);
@@ -215,6 +218,8 @@ if (opt.netzProtokoll && !E.netzProtokoll) { console.error('--netz-protokoll: di
 if (opt.musterAnkerProtokoll && !E.musterAnkerProtokoll) { console.error('--muster-anker-protokoll: diese index.html kennt musterAnkerProtokoll nicht'); process.exit(2); }
 const {urteilAusGtp} = require('./auswertung/lebensurteil.js');
 const DEFAULT = JSON.parse(JSON.stringify(E.PARAMS));
+/* Ein unbekannter Name wirkte auf nichts, und der Lauf sah aus wie einer mit dem Parameter (docs/korrektur-werkzeuge.md §1) */
+for (const k of [...Object.keys(opt.ki), ...Object.keys(opt.kiStufen)]) if (!(k in DEFAULT)) { console.error(`--ki: ${k} ist kein Parameter dieser index.html`); process.exit(2); }
 const N = E.BOARD_SIZE;
 const KOMI = opt.vorgabe >= 2 ? 0.5 : 7.5;
 const MIT_STUFEN = Object.keys(opt.kiStufen).length > 0;
@@ -501,8 +506,9 @@ async function partieSpielen(nr, protokoll, zuege) {
           {...extra, gegnerPasste: paesse >= 1, wertung: 'flaeche', komi: KOMI, zugKontext: zk});
         if (r.type === 'resign') { aufgabe = f; break; }
         i = r.type === 'stone' ? r.y * 19 + r.x : -1;
-        const m = /MCTS (\d+) Sims/.exec(r.info || ''); if (m) sims.push(+m[1]);
-        const suche = /MCTS (\d+)(?: ⚠)? Sims/.exec(r.info || ''); protokoll.sims.push(suche ? +suche[1] : null);   /* ⚠ steht unter 50 Simulationen dabei */
+        const suche = /MCTS (\d+)(?: ⚠)? Sims/.exec(r.info || '');   /* ⚠ steht unter 50 Simulationen dabei; bis 29.12.2026 fehlten solche Züge in simsMittel */
+        if (suche) sims.push(+suche[1]);
+        protokoll.sims.push(suche ? +suche[1] : null);
         if (extra) {
           const p = E.kandidatenProtokoll ? E.kandidatenProtokoll() : null, k = extra.kandidatenOrakel;
           /* kompakt: ein Eintrag je Zug; p = null, wenn die Wurzel nicht neu gebildet wurde */

@@ -225,7 +225,11 @@ if (require.main === module) {
     else if (a[i] === '--abstand') opt.abstand = +a[++i];
     else if (a[i] === '--A' || a[i] === '--B') {
       opt.armParams = opt.armParams || {A: {}, B: {}};
-      for (const kv of a[++i].split(',')) { const [k, v] = kv.split('='); opt.armParams[a[i - 1].slice(2)][k] = +v; }
+      for (const kv of a[++i].split(',')) {
+        const [k, v] = kv.split('=');
+        if (!(k in E.PARAMS) || !v || !Number.isFinite(+v)) { console.error(`${a[i - 1]}: ${kv} ist kein Parameter dieser index.html oder der Wert keine Zahl`); process.exit(2); }
+        opt.armParams[a[i - 1].slice(2)][k] = +v;
+      }
     }
   }
   console.log(bericht(messen(a[0], opt), !!opt.armParams));

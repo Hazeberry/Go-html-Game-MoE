@@ -785,7 +785,7 @@ function parseArgs(argv) {
     for (const part of s.split(',')) {
       const [lhs, v] = part.split('=').map(t => t.trim());
       if (!lhs) continue;
-      const n = Number(v);
+      const n = v === undefined || v === '' ? NaN : Number(v);
       if (!Number.isFinite(n)) { console.error(`Ungültiger Wert: ${part}`); process.exit(2); }
       const at = lhs.indexOf('@');
       if (at < 0) { cfg.plain[lhs] = n; continue; }
@@ -909,6 +909,10 @@ const policyNetSrc = extractScript(html, 'policy-net');
 /* ── Driver: läuft im selben eval-Scope wie die KI ───────────── */
 const driver = `
 ;(function abMain(AB) {
+  /* Ein unbekannter Name wirkte auf nichts, und der Lauf sah aus wie einer mit dem Parameter
+     (docs/korrektur-werkzeuge.md §1). Eine ältere index.html kennt neuere Namen nicht; auch das ist ein Abbruch. */
+  for (const arm of ['A', 'B']) for (const k of [...Object.keys(AB[arm].plain), ...Object.keys(AB[arm].steps)])
+    if (!(k in PARAMS)) { console.error('--' + arm + ': ' + k + ' ist kein Parameter dieser index.html'); process.exit(2); }
   /* Superko-Geschichte: mit der Engine dieses Repos über die Brettbelegung
      (docs/korrektur-gruppe2-vorabfestlegung.md §2, Befund 1), mit einer älteren
      index.html wie bisher als Hash-Menge (z. B. k3-zug100 an 98aa1ad). Ohne
