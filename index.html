@@ -894,6 +894,29 @@ function zaehlVorschau(board, komi = 7.5, opt = {}) {
           sicher: nGT === 0 && nUB === 0};   /* sicher: alles bewiesen, kein Raum für Annahmen */
 }
 
+/* Nur der Stand der Zählvorschau: Fläche Schwarz − Fläche Weiß ohne Komi, die geschätzt toten Steine entfernt. Für jedes Brett
+   genau zaehlVorschau(board, 0).mitSchaetzung.stand (tests/punkte-bewertung.js), ohne die Angaben, die nur die Anzeige braucht.
+   Gebraucht von PARAMS.punkteBewertungAb: Dort wird am Ende jeder Simulation einmal gezählt. */
+function punkteStand(board) {
+  const N = BOARD_SIZE, tot = toteSteineAmEnde(board), b = new Uint8Array(N), v = new Uint8Array(N), q = [];
+  let stand = 0;
+  for (let i = 0; i < N; i++) {
+    if (!board[i] || tot[i]) continue;
+    b[i] = board[i];
+    stand += b[i] === 1 ? 1 : -1;
+  }
+  for (let i = 0; i < N; i++) {
+    if (b[i] || v[i]) continue;
+    q.length = 0; q.push(i); v[i] = 1;
+    let rand = 0;
+    for (let k = 0; k < q.length; k++) for (const n of NEIGHBORS[q[k]]) {
+      if (b[n]) rand |= b[n]; else if (!v[n]) { v[n] = 1; q.push(n); }
+    }
+    if (rand === 1) stand += q.length; else if (rand === 2) stand -= q.length;
+  }
+  return stand;
+}
+
 function coordToLabel(x, y) { return `${COL_LETTERS[x]}${SIZE-y}`; }
 </script>
 <script id="worker-ai">
@@ -3081,6 +3104,11 @@ globalThis.PARAMS = {
      weniger, 1,5 Halbzüge mehr je berechtigter Aufgabe. Die Vorschau erkennt Seki und Ko nicht. Kein Nachweis, dass 1
      gegen Menschen besser ist. */
   resignVorschau: 0,
+  /* VERSUCH, AUS (0): das Verhalten ist dann bit-gleich zu vorher (docs/punkte-bewertung-vorabfestlegung.md). Bei N > 0
+     bewertet die Suche (mctsPUCT) jede Simulation mit dem Stand der Zählvorschau statt mit evaluateBoard, sobald N Züge
+     gespielt sind; geprüft wird nur 200. Q hat dann eine andere Bedeutung, und die Aufgabe (resignQ) hängt an Q: nicht
+     einschalten, bevor Stufe 3 der Festlegung das geprüft hat. Deshalb auch kein Eintrag im Dashboard. */
+  punkteBewertungAb: 0,
 };
 globalThis.PARAMS_DEFAULT = Object.freeze({...PARAMS});
 
@@ -4458,7 +4486,17 @@ function koNachZug(board, i, cap) {
   return (ff.group.length === 1 && ff.liberties.length === 1) ? ff.liberties[0] : null;
 }
 
-function rollout(board, startColor, histHashes, captures, depth, rootColor, koPoint, hardDeadline) {
+/* Bewertung nach Punkten (PARAMS.punkteBewertungAb, docs/punkte-bewertung-vorabfestlegung.md §2): der Stand der Zählvorschau aus
+   Sicht von seite, ohne Komi. Der Teiler für tanh stammt aus der Messlatte (docs/daten/bewertung-messlatte/festlegung.json).
+   _punkteSims zählt die so bewerteten Simulationen des letzten Zuges, nur für die Messwerkzeuge. */
+const PUNKTE_TEILER = 21.1485;
+let _punkteSims = 0;
+function punkteBewertung(board, seite) {
+  _punkteSims++;
+  return seite === 1 ? punkteStand(board) : -punkteStand(board);
+}
+
+function rollout(board, startColor, histHashes, captures, depth, rootColor, koPoint, hardDeadline, punkte = false) {
   _rolloutScratch.set(board);
   const simCap = {1: captures[1]||0, 2: captures[2]||0};
   let color = startColor, passes = 0;
@@ -4491,6 +4529,7 @@ function rollout(board, startColor, histHashes, captures, depth, rootColor, koPo
     currentKo = koNachZug(_rolloutScratch, ch.m.idx, cap);
     color = opp;
   }
+  if (punkte) return punkteBewertung(_rolloutScratch, rootColor);
   return evaluateBoard(_rolloutScratch, rootColor, simCap);
 }
 
@@ -4704,7 +4743,7 @@ function _kandBesuche(root, bm) {
    macht das möglich) und verschwindet automatisch bei resetGame, weil der
    gepoolte Worker dann terminiert und beim nächsten Hard-Zug neu gebaut wird —
    kein explizites Invalidieren nötig. */
-let _mctsSavedRoot = null;   // {node, board (Zustand NACH unserem Zug), aiColor}
+let _mctsSavedRoot = null;   // {node, board (Zustand NACH unserem Zug), aiColor, punkte (Bewertung nach Punkten)}
 
 /* Waechter fuer Tree-Reuse und frische Wurzel: Suchen, davon mit
    uebernommenem Teilbaum, und bei wurzelFrisch die Zahl der Wurzelkinder mit
@@ -4751,7 +4790,9 @@ function _tryReuseSubtree(savedBoard, aiColor, savedNode, currentBoard) {
   return null;   /* Board passt zu keinem Kind → Undo/Pass/Fremdzug → frischer Baum */
 }
 
-function mctsPUCT(board, aiColor, captures, rootScored, koPoint) {
+/* punkte: bewertet nach Punkten statt mit evaluateBoard (PARAMS.punkteBewertungAb). Ein Baum mit der anderen Bewertung wird
+   nicht weitergeführt, sonst mischten sich beide Skalen in denselben Knoten. */
+function mctsPUCT(board, aiColor, captures, rootScored, koPoint, punkte = false) {
   const _simStart = Date.now();
   _zeit.simStart = _simStart;
   _mctsNonFinite = 0;
@@ -4780,11 +4821,11 @@ function mctsPUCT(board, aiColor, captures, rootScored, koPoint) {
      überhaupt griff. hardDeadline begrenzt eine einzelne Simulation hart,
      unabhängig davon wie teuer floodFill auf dem aktuellen Brett gerade ist. */
   const hardDeadline = festeSims > 0 ? Infinity : deadline + timeBudget;
-  const scale = PARAMS.mctsValueScale, c = PARAMS.puctC;
+  const scale = punkte ? PUNKTE_TEILER : PARAMS.mctsValueScale, c = PARAMS.puctC;
   const rave = PARAMS.raveEnabled >= 1, raveK = PARAMS.raveK;
 
   let root = null;
-  if (PARAMS.mctsTreeReuse >= 1 && _mctsSavedRoot && _mctsSavedRoot.aiColor === aiColor) {
+  if (PARAMS.mctsTreeReuse >= 1 && _mctsSavedRoot && _mctsSavedRoot.aiColor === aiColor && !!_mctsSavedRoot.punkte === punkte) {
     root = _tryReuseSubtree(_mctsSavedRoot.board, aiColor, _mctsSavedRoot.node, board);
     /* Wiederverwendete Wurzeln VALIDIEREN — zwei bewiesene Fallen aus der
        347-Züge-Partie vom 16.7.:
@@ -4894,11 +4935,11 @@ function mctsPUCT(board, aiColor, captures, rootScored, koPoint) {
       const firstVisit = best.N === 0;
       color = opp; node = best;
       if (firstVisit) {   /* Blatt: kurzer Rollout als Wert-Schätzung */
-        v = Math.tanh(rollout(_mctsScratch, color, null, cap, PARAMS.mctsRolloutDepth, aiColor, ko, hardDeadline) / scale);
+        v = Math.tanh(rollout(_mctsScratch, color, null, cap, PARAMS.mctsRolloutDepth, aiColor, ko, hardDeadline, punkte) / scale);
         break;
       }
     }
-    if (v === null) v = Math.tanh(evaluateBoard(_mctsScratch, aiColor, cap) / scale);
+    if (v === null) v = Math.tanh((punkte ? punkteBewertung(_mctsScratch, aiColor) : evaluateBoard(_mctsScratch, aiColor, cap)) / scale);
     root.N++;
     for (const step of path) { step.kid.N++; step.kid.W += v; }
 
@@ -4939,7 +4980,7 @@ function mctsPUCT(board, aiColor, captures, rootScored, koPoint) {
     const postBoard = new Uint8Array(board);
     postBoard[bm.idx] = aiColor;
     removeDeadGroups(postBoard, opp, bm.idx);
-    _mctsSavedRoot = {node: bm, board: postBoard, aiColor};
+    _mctsSavedRoot = {node: bm, board: postBoard, aiColor, punkte};
   }
 
   if (_mctsNonFinite)
@@ -5468,6 +5509,7 @@ function getAIMove(board, aiColor, histHashes, captures, mc, diff, reqId, koPoin
   let r;
   const _t0 = Date.now();
   _zeit.t0 = _t0; _zeit.simStart = 0; _zeit.simEnd = 0; _zeit.netzMs = 0;
+  _punkteSims = 0;
   const vp = diff === 'hard' ? passNachGegnerpassPruefung(board, aiColor, captures, extra) : null;
   _kandProt = null;
   _kandOrakel = (diff === 'hard' && extra && extra.kandidatenOrakel) ? extra.kandidatenOrakel : null;   /* Messmittel, docs/kandidaten-orakel.md */
@@ -5802,7 +5844,8 @@ function _getAIMoveKern(board, aiColor, histHashes, captures, mc, diff, reqId, k
     /* ── Schwer: MCTS-PUCT (neu) oder Kandidaten+Rollouts (alt, useMCTS=0) ── */
     if (PARAMS.useMCTS >= 1) {
       endspielNetzWurzel(board, aiColor, mc, scored, koPoint);
-      const r = mctsPUCT(board, aiColor, captures, scored, koPoint);
+      const punkte = PARAMS.punkteBewertungAb > 0 && mc >= PARAMS.punkteBewertungAb;
+      const r = mctsPUCT(board, aiColor, captures, scored, koPoint, punkte);
       if (r) {
         /* Aufgabe-Prüfung: Q ist aus KI-Sicht — anhaltend ≤ -resignQ heißt,
            selbst die beste gefundene Fortsetzung verliert praktisch sicher.
@@ -5840,7 +5883,7 @@ function _getAIMoveKern(board, aiColor, histHashes, captures, mc, diff, reqId, k
           _hopelessStreak = 0;
         }
         return {type:'stone', x:r.m.x, y:r.m.y, requestId:reqId,
-          info:`MCTS ${r.sims}${r.sims < 50 ? ' ⚠' : ''} Sims · ${r.share}% ${coordToLabel(r.m.x,r.m.y)} · Q ${r.q.toFixed(2)}${gehalten}`};
+          info:`MCTS ${r.sims}${r.sims < 50 ? ' ⚠' : ''} Sims · ${r.share}% ${coordToLabel(r.m.x,r.m.y)} · Q ${r.q.toFixed(2)}${punkte ? ' (Punkte)' : ''}${gehalten}`};
       }
       return {type:'pass', requestId:reqId};
     }

@@ -42,7 +42,8 @@ function ersetzeEinmal(text, alt, neu, wo) {
   return text.slice(0, i) + neu + text.slice(i + alt.length);
 }
 
-const ANKER_SUCHE = '      const r = mctsPUCT(board, aiColor, captures, scored, koPoint);';
+/* ohne das Ende der Zeile: seit punkteBewertungAb steht dahinter noch ein Argument, in älteren Ständen nicht */
+const ANKER_SUCHE = '      const r = mctsPUCT(board, aiColor, captures, scored, koPoint';
 const ANKER_PRIOR = '  for (let r = 0; r < n; r++)\n    kids[r] = {idx: list[r].m.idx, x: list[r].m.x, y: list[r].m.y,';
 
 /* index.html mit den beiden Haken */

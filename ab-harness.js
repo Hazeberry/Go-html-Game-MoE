@@ -914,6 +914,7 @@ const driver = `
      (docs/korrektur-werkzeuge.md §1). Eine ältere index.html kennt neuere Namen nicht; auch das ist ein Abbruch. */
   for (const arm of ['A', 'B']) for (const k of [...Object.keys(AB[arm].plain), ...Object.keys(AB[arm].steps)])
     if (!(k in PARAMS)) { console.error('--' + arm + ': ' + k + ' ist kein Parameter dieser index.html'); process.exit(2); }
+  const PUNKTE_GENANNT = ['A', 'B'].some(arm => 'punkteBewertungAb' in AB[arm].plain || 'punkteBewertungAb' in AB[arm].steps);
   /* Superko-Geschichte: mit der Engine dieses Repos über die Brettbelegung
      (docs/korrektur-gruppe2-vorabfestlegung.md §2, Befund 1), mit einer älteren
      index.html wie bisher als Hash-Menge (z. B. k3-zug100 an 98aa1ad). Ohne
@@ -1030,6 +1031,8 @@ const driver = `
       if (params.resignVorschau === 0) delete params.resignVorschau;
       /* netzTopSchutz (docs/netz-top-schutz-vorabfestlegung.md): ausgeschaltet dieselbe Kennung wie vor dem Schalter. */
       if (params.netzTopSchutz === 0) delete params.netzTopSchutz;
+      /* punkteBewertungAb (docs/punkte-bewertung-vorabfestlegung.md): ausgeschaltet dieselbe Kennung wie vor dem Schalter. */
+      if (params.punkteBewertungAb === 0) delete params.punkteBewertungAb;
       return params;
     };
     const kennung = {A: eff(AB.A), B: eff(AB.B),
@@ -1363,7 +1366,13 @@ const driver = `
          die Stellung, in der die KI entschieden hat. Nur geschlagen gehoert
          zum Zug selbst und wird unten nachgetragen. */
       const ereignis = AB.roh ? _zugEreignis(board, color, res, zugSims, zugQ, 0) : null;
-      if (ereignis) { ereignis.zug = mc + 1; ereignisse.push(ereignis); }
+      if (ereignis) {
+        ereignis.zug = mc + 1;
+        /* Simulationen, die nach Punkten bewertet wurden, und die Zugzeit: nur, wenn ein Arm punkteBewertungAb nennt (docs/punkte-bewertung-vorabfestlegung.md
+           §6 Nr. 4). Sonst bleibt der Rohdump Zeichen für Zeichen wie bisher. */
+        if (PUNKTE_GENANNT) { ereignis.punkte = _punkteSims; ereignis.ms = dt; }
+        ereignisse.push(ereignis);
+      }
 
       if (res.type === 'resign') { resignedBy = color; resignInfo = res.info || null; break; }
       if (AB.k3Sonde) _sondeLog.zugliste.push(res.type === 'pass' ? -1
