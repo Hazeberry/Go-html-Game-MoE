@@ -98,6 +98,14 @@ test('ALLE: jede Datei gibt es, keine doppelt, jede Suite in tests/ steht darin'
   for (const f of R.GNUGO_SUITEN) pruefe(R.ALLE.includes(f), `GNU-Go-Suite ${f} steht nicht in ALLE`);
 });
 
+test('tests/README.md: Die Tabelle nennt jede Suite aus ALLE genau einmal und keine andere', () => {
+  const tabelle = fs.readFileSync(path.join(TESTS, 'README.md'), 'utf8').split('## Was geprüft wird')[1].split('\n## ')[0];
+  const zeilen = [...tabelle.matchAll(/^\| `([^`]+\.js)` \|/gm)].map(m => m[1]);
+  pruefeGleich(R.ALLE.filter(f => !zeilen.includes(f)).join(' '), '', 'ohne Zeile');
+  pruefeGleich(zeilen.filter((f, i) => zeilen.indexOf(f) !== i).join(' '), '', 'doppelt');
+  pruefeGleich(zeilen.filter(f => !R.ALLE.includes(f)).join(' '), '', 'Zeile ohne Suite');
+});
+
 /* ── 3. Der Workflow ───────────────────────────────────────────── */
 
 test('Workflow: keine einzelne Testdatei, je Job der Runner mit dem richtigen Schalter', () => {

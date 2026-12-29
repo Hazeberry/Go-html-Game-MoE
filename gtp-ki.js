@@ -57,7 +57,7 @@ const ex = id => {
 globalThis.localStorage = {getItem: () => null, setItem() {}, removeItem() {}};
 globalThis.document = {getElementById: () => null};
 (0, eval)(ex('shared-go-logic') + '\n' + ex('worker-ai')
-  + ';globalThis.__K={PARAMS,getAIMove,computeZobrist,removeDeadGroups,floodFill,BOARD_SIZE,'
+  + ';globalThis.__K={PARAMS,getAIMove,getLegalMoves,computeZobrist,removeDeadGroups,floodFill,BOARD_SIZE,'
   /* Superko über die Belegung (korrektur-gruppe2 §2); ältere index.html kennen sie nicht. */
   + 'Geschichte:typeof Stellungsgeschichte==="function"?Stellungsgeschichte:null,'
   + 'wiederholt:typeof _wiederholt==="function"?_wiederholt:null,'
@@ -95,7 +95,7 @@ const neueGeschichte = b => E.Geschichte ? new E.Geschichte().add(E.computeZobri
 const merke = (h, b) => (E.Geschichte ? h.add(E.computeZobrist(b), b) : h.add(E.computeZobrist(b)));
 const wiederholt = (h, b) => (E.wiederholt ? E.wiederholt(h, b) : h.has(E.computeZobrist(b)));
 
-let board, caps, hist, ko, last, mc, vorgabe, letzterPass, verlauf;
+let board, caps, hist, ko, koGegen, last, mc, vorgabe, letzterPass, verlauf;
 /* Das Komi gehört zur Einstellung, nicht zur Partie: clear_board lässt es stehen, wie bei GNU Go
    (docs/resign-komi-aktivierung-vorabfestlegung.md §5a). */
 let komi = 7.5;
@@ -105,7 +105,7 @@ function neu() {
      Endspiel-Netzes (Befund 3, korrektur-gruppe2 §3), siehe zugKontextFuer. last bleibt der
      letzte gesetzte Stein. */
   verlauf = [];
-  ko = null; last = null; mc = 0; vorgabe = 0; letzterPass = null; E.neuePartie();
+  ko = null; koGegen = 0; last = null; mc = 0; vorgabe = 0; letzterPass = null; E.neuePartie();
 }
 neu();
 Math.random = mulberry32(1);
@@ -124,6 +124,9 @@ function zugKontextFuer(f) {
   const gegnerzug = nimm(3 - f);
   return {gegnerzug, eigenerVorzug: nimm(f)};
 }
+/* Das Ko-Verbot gilt nur für den Gegner dessen, der geschlagen hat. Zieht dieselbe Farbe noch einmal (der Pass des Gegners
+   fehlt im Strom), darf sie ihr Ko füllen (docs/korrektur-werkzeuge.md §3). Bei abwechselnden Zügen ist das immer ko. */
+const koFuer = f => (koGegen === f ? ko : null);
 function merkeAktion(i, f) { verlauf.push({i, f}); if (verlauf.length > 2) verlauf.shift(); }
 
 function setze(i, f) {
@@ -133,6 +136,7 @@ function setze(i, f) {
   const cap = E.removeDeadGroups(board, 3 - f, i);
   ko = null;
   if (cap === 1) { const ff = E.floodFill(board, i); if (ff.group.length === 1 && ff.liberties.length === 1) ko = ff.liberties[0]; }
+  koGegen = 3 - f;
   caps[f] += cap; last = i; letzterPass = null; mc++;
   merke(hist, board);
   merkeAktion(i, f);
@@ -146,7 +150,7 @@ function setze(i, f) {
    Die Wiederholungsregel ist positional, wie die der Engine ueber histHashes. */
 function pruefeRegeln(i, f) {
   if (i < 0) return;
-  if (ko !== null && i === ko) throw new Error('Ko verboten: ' + zuGtp(i));
+  if (koFuer(f) !== null && i === ko) throw new Error('Ko verboten: ' + zuGtp(i));
   if (board[i]) return;                        /* setze meldet das selbst */
   const probe = Uint8Array.from(board);
   probe[i] = f;
@@ -199,10 +203,13 @@ function antworte(zeile) {
       const f = farbeVon(rest[0]);
       Object.assign(E.PARAMS, DEFAULT, {adaptiveBudgetEnabled: 0}, 'vorgabeSteine' in DEFAULT ? {vorgabeSteine: vorgabe} : {}, opt.ki);
       const kontext = zugKontextFuer(f);
+      const geschichte = E.Geschichte ? hist : Array.from(hist);
       /* Nur für Tests: die Zugmerkmale und die Zahl der Vorgabesteine, die genmove an die Engine gibt
-         (tests/korrektur-gruppe2.js, tests/korrektur-gruppe1.js). */
-      if (process.env.GTP_KI_DIAG === '1') process.stderr.write('zugKontext ' + JSON.stringify(kontext) + '\nvorgabe ' + vorgabe + '\n');
-      const r = E.getAIMove(board, f, E.Geschichte ? hist : Array.from(hist), {...caps}, mc, 'hard', 1, ko, last,
+         (tests/korrektur-gruppe2.js, tests/korrektur-gruppe1.js), und die legalen Züge, mit denen getAIMove aus denselben
+         Angaben anfängt (tests/gtp-genmove-legal.js). */
+      if (process.env.GTP_KI_DIAG === '1') process.stderr.write('zugKontext ' + JSON.stringify(kontext) + '\nvorgabe ' + vorgabe + '\n'
+        + 'legal ' + E.getLegalMoves(board, f, E.Geschichte ? hist : new Set(hist), koFuer(f)).map(m => zuGtp(m.idx)).join(' ') + '\n');
+      const r = E.getAIMove(board, f, geschichte, {...caps}, mc, 'hard', 1, koFuer(f), last,
         {gegnerPasste: letzterPass === 3 - f, wertung: 'flaeche', komi, zugKontext: kontext});
       if (r.type === 'resign') return 'resign';
       const i = r.type === 'stone' ? r.y * 19 + r.x : -1;

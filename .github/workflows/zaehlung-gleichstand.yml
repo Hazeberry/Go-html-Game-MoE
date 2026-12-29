@@ -1,0 +1,72 @@
+# Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+name: Zählung bei Gleichstand
+
+# Manueller Lauf aus docs/zaehlung-gleichstand-vorabfestlegung.md §4: Wie oft hängt der Endstand von der Lage auf dem Brett ab, und ist die neue Regel
+# nicht schlechter als die heutige? Archivrechnung, ohne Partien, ohne Suche und ohne GNU Go. Am Spiel ändert der Lauf nichts.
+# Die Rechnung hat keinen Zufall: Ein technisch gescheiterter Job darf identisch wiederholt werden.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: zaehlung-gleichstand
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  rechnen:
+    name: Rechnung, Bericht und Ergebnisbranch
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    # Geschrieben wird nur auf einen neuen Branch.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Rechnung
+        id: rechnung
+        env:
+          ZAEHLUNG_AM_ARCHIV: ja
+        run: |
+          status=0
+          node auswertung/zaehlung-gleichstand/lauf.js --aus ergebnisse --prozesse 4 || status=$?
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+
+      # Auch ein ungültiger Lauf legt seinen Bericht ab, dann mit den Gründen und ohne Zahlen.
+      - name: Ergebnisbranch
+        env:
+          LAUF: ${{ github.run_number }}
+          LAUF_ID: ${{ github.run_id }}
+          VERSUCH: ${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          name="lauf${LAUF}"
+          if [ "$VERSUCH" -gt 1 ]; then name="${name}-versuch${VERSUCH}"; fi
+          zweig="ergebnisse/zaehlung-gleichstand-${name}"
+          ziel="docs/daten/zaehlung-gleichstand/${name}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$zweig"
+          mkdir -p "$ziel"
+          cp -r ergebnisse/. "$ziel/"
+          git add "$ziel"
+          git commit -q -m "Zählung bei Gleichstand: Archivrechnung, Lauf ${LAUF}, Versuch ${VERSUCH}" \
+                     -m "Workflow-Lauf ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${LAUF_ID}/attempts/${VERSUCH}"
+          git push origin "$zweig"
+          echo "Ergebnisse auf Branch \`$zweig\` unter \`$ziel\`" >> "$GITHUB_STEP_SUMMARY"
+          cat ergebnisse/bericht.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Gültigkeit
+        env:
+          STATUS: ${{ steps.rechnung.outputs.status }}
+        run: |
+          if [ "$STATUS" != 0 ]; then echo "::error::KEIN URTEIL (Exit $STATUS, Gründe in bericht.md)"; exit 1; fi

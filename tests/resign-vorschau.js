@@ -1,7 +1,7 @@
 // Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 'use strict';
-/* Schalter resignVorschau (docs/resign-vorschau-vorabfestlegung.md §6 Nr. 1 bis 8): Ist die Aufgabe nach der Q-Serie fällig, gibt die KI nur auf,
+/* Schalter resignVorschau (docs/resign-vorschau-vorabfestlegung.md §6 Nr. 1 bis 8, dazu §9 Nr. 4): Ist die Aufgabe nach der Q-Serie fällig, gibt die KI nur auf,
    wenn sie nach der Zählvorschau mit Komi hinten liegt; sonst spielt sie den gefundenen Zug, und die Serie läuft weiter. Nur künstliche Stellungen
    und kurze Partien (tests/resign-vorschau-szenarien.js), keine Messung. Nr. 9 steht in tests/browser-resign-vorschau.js.
    Die Suche läuft mit 4 festen Simulationen und festem Zufall; mit resignQ −1 gilt jede Suche als hoffnungslos.
@@ -215,6 +215,30 @@ test('Nr. 8, Harness: resignVorschau=1 bricht in Arm A und B mit klarer Meldung 
   } finally { fs.rmSync(ordner, {recursive: true, force: true}); }
   const hilfe = kind([harness, '--help']);
   pruefe(/resignVorschau=1/.test(hilfe.stdout + hilfe.stderr), 'die Hilfe nennt den Wächter');
+});
+
+/* Vorbereitung für einen möglichen Spielstandard 1 (§9 Nr. 4 des Docs): eine Kopie der index.html mit Standard 1, die bei jedem Zug den wirksamen Wert mitliest.
+   Ohne die Grundeinstellung bräche jede Partie am Wächter ab, und die Paareröffnung liefe still mit 1. */
+test('Harness: Stünde der Spielstandard auf 1, rechnete er in Paareröffnung und Partien trotzdem mit 0, mit derselben Kennung', () => {
+  const html = fs.readFileSync(HTML, 'utf8'), m = /<script id="worker-ai">([\s\S]*?)<\/script>/.exec(html), ende = m.index + m[0].length - '</script>'.length;
+  const mitlesen = `
+const _echtesGetAIMove = getAIMove;
+getAIMove = function (...a) { console.error('WIRKSAM ' + [PARAMS.aiTimeBudget, a[4], PARAMS.resignVorschau, PARAMS_DEFAULT.resignVorschau].join(' ')); return _echtesGetAIMove.apply(this, a); };
+`;
+  const kopie = (html.slice(0, ende) + mitlesen + html.slice(ende)).replace('\n  resignVorschau: 0,', '\n  resignVorschau: 1,'), ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'resign-vorschau-standard-'));
+  try {
+    const datei = path.join(ordner, 'standard1.html'), harness = path.join(WURZEL, 'ab-harness.js'), roh = path.join(ordner, 'roh.jsonl'), KI = 'mctsFixedSims=4,resignEnabled=0';
+    fs.writeFileSync(datei, kopie);
+    const paar = kind([harness, '--html', datei, '--paired', '1', '--opening', '4', '--obudget', '21', '--maxmoves', '6', '--budget', '20', '--seed', '1']);
+    pruefeGleich(paar.status, 0, 'der Paarlauf geht durch: ' + paar.stderr.slice(-200));
+    pruefeGleich(paar.stderr.split('\n').filter(z => z.startsWith('WIRKSAM ')).join('|'), ['21 0', '21 1', '21 2', '21 3', '20 4', '20 5', '20 4', '20 5'].map(z => `WIRKSAM ${z} 0 1`).join('|'),
+      'Budget, Zug, wirksamer Wert und Standard: vier Aufrufe in der Paareröffnung, je zwei in den Partien');
+    const r = kind([harness, '--html', datei, '--seed', '5', '--roh', roh, '--games', '2', '--maxmoves', '8', '--komi', '7.5', '--A', KI, '--B', KI]);
+    pruefeGleich(r.status, 0, 'der Lauf mit Rohdump geht durch');
+    pruefeGleich([...new Set(fs.readFileSync(roh, 'utf8').trim().split('\n').map(z => JSON.parse(z).params_hash))].join(), 'd712b8d6d3f070ae24fb4e751200c05b9da9871820956145c76c47f7e584915b', 'params_hash wie beim Standard 0');
+    const arm = kind([harness, '--html', datei, '--games', '1', '--maxmoves', '2', '--budget', '20', '--seed', '1', '--A', 'resignVorschau=1']);
+    pruefe(arm.status !== 0 && /resignVorschau: dieses Werkzeug versorgt extra nicht/.test(arm.stderr), 'eine ausdrückliche 1 bricht weiter ab');
+  } finally { fs.rmSync(ordner, {recursive: true, force: true}); }
 });
 
 laufeTests('Schalter resignVorschau').then(ok => process.exit(ok ? 0 : 1));

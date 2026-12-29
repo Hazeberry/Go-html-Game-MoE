@@ -86,7 +86,7 @@ function schreibeEntwicklung(verz, zeilenFilter = x => x) {
 }
 function baueStaende(verz) {
   const orig = fs.readFileSync(htmlNeu, 'utf8');
-  const a = '      if (diagAuge && r.groesse === 1 && !_diagIsTrueEye(b, r.punkte[0], r.rand)) continue;\n', p = '  diagonalAugeEnde: 0,\n';
+  const a = 'if (diagAuge && r.groesse === 1 && !_diagIsTrueEye(b, r.punkte[0], r.rand)) continue;\n', p = '  diagonalAugeEnde: 0,\n';
   if (orig.split(a).length !== 2 || orig.split(p).length !== 2) throw new Error('Attrappe „alt“ nicht baubar: Anker nicht genau einmal');
   fs.mkdirSync(path.join(verz, 'alt'), {recursive: true});
   const alt = orig.replace(a, '').replace(p, '');

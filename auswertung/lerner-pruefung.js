@@ -114,6 +114,7 @@ function pruefe(dateien, opt) {
   const E = ladeKI({htmlPfad: tmp, mitNetz: false});
   fs.unlinkSync(tmp);
   const DEFAULT = JSON.parse(JSON.stringify(E.PARAMS));
+  for (const [k, w] of Object.entries(opt.ki || {})) if (!(k in DEFAULT) || !Number.isFinite(w)) throw new Error(`--ki: ${k} ist kein Parameter dieser index.html oder der Wert keine Zahl`);
   const netz = opt.netz ? LN.netzAus(JSON.parse(liesText(opt.netz))) : null;
   const zustand = {letzt: -1, vorletzt: -1, ko: -1, aufgenommen: 0};
   const h = haken(E, netz, opt, zustand);

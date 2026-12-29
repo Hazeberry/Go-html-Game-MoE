@@ -423,8 +423,10 @@ Netz, Muster und Schiedsrichter alle auf GNU Go zurückgehen, kann mitwirken
   (`tests/gtp-genmove-legal.js`). Aus 13 festgelegten Ausgangsstellungen lässt
   er jeweils sechs Züge spielen. Nach jedem Zug prüft er dessen Legalität
   anhand der Stellung und ihrer Vorgeschichte und vergleicht die Ausgabe von
-  `list_stones` für beide Farben mit seinem unabhängig geführten Brett. Ob der
-  Adapter bei der Zugwahl alle legalen Kandidaten berücksichtigt, bleibt offen.
+  `list_stones` für beide Farben mit seinem unabhängig geführten Brett. Seit dem
+  29.12.2026 prüft er auch, dass die Zugwahl an jeder dieser Stellungen mit
+  allen legalen Zügen beginnt und mit keinem anderen. Was die Engine danach
+  absichtlich aussortiert, prüft er nicht.
 
 Das sind offene Fragen, keine neu beschlossenen Versuche. Vorhandene Werkzeuge
 und Ergebnisse zuerst nutzen; neue Läufe brauchen einen klaren Unterschied
