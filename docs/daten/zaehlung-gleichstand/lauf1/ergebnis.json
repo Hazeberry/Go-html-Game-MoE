@@ -1,0 +1,84 @@
+{
+ "zahl": {
+  "dateien": 186,
+  "partien": 43726,
+  "verschieden": 39690
+ },
+ "gueltig": true,
+ "gruende": [],
+ "partien": 39690,
+ "heute": {
+  "totMengeLageabhaengig": 75,
+  "standLageabhaengig": 37,
+  "siegerLageabhaengig": 6,
+  "spannen": [
+   10,
+   12,
+   15,
+   15,
+   22,
+   24,
+   24,
+   24,
+   24,
+   24,
+   25,
+   25,
+   25,
+   25,
+   25,
+   25,
+   25,
+   26,
+   26,
+   32,
+   35,
+   39,
+   48,
+   50,
+   53,
+   56,
+   58,
+   66,
+   70,
+   71,
+   81,
+   82,
+   94,
+   105,
+   131,
+   136,
+   140
+  ]
+ },
+ "zug200": {
+  "stellungen": 38167,
+  "standLageabhaengig": 436
+ },
+ "neuLageabhaengig": 0,
+ "genauWieGnuGo": {
+  "heute": 0.6780643738977072,
+  "neu": 0.6778785588309398
+ },
+ "siegerWieGnuGo": {
+  "heute": 0.9003495842781557,
+  "neu": 0.9003275384227765
+ },
+ "abweichung": {
+  "heute": 15.945266439909297,
+  "neu": 15.942932728647014
+ },
+ "betroffen": {
+  "partien": 43,
+  "besser": 11,
+  "schlechter": 23,
+  "gleich": 9,
+  "summe": 92.625
+ },
+ "bedingungen": {
+  "fest": true,
+  "haeufiger": false,
+  "summe": true
+ },
+ "entscheidung": "nicht übernehmen"
+}

@@ -63,6 +63,10 @@ Seki erkennt die Regel nicht: Von zwei Gruppen ohne zwei Augen, die sich
 Freiheiten teilen, stirbt die schwächere. Das konnte die alte Regel auch
 nicht.
 
+Sind beide genau gleich schwach, entscheidet ihre Lage auf dem Brett. Eine
+Regel ohne diese Willkür hat die Prüfung am 29.12.2026 nicht bestanden und
+bleibt aus (`docs/zaehlung-gleichstand-vorabfestlegung.md` §8).
+
 ## 3. Prüfung gegen GNU Go
 
 `auswertung/zaehlung-pruefen.js` zählt die Schlussstellungen von 480
