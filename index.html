@@ -5923,7 +5923,7 @@ const state = {
   aiEnabled: false, aiColor: 2, aiDifficulty: 'easy',
   aiThinking: false, aiRequestId: 0, aiWorker: null, aiWorkerCtx: null, deadStones: new Set(), deadFarben: new Map(), undoStack: [],
   vorschau: null,  /* Zählvorschau: {schluessel, v}; nur Anzeige, nie Teil des Spiels */
-  serienZuruecksetzen: false   /* nach Rückgängig: nächste Worker-Anfrage setzt die Aufgabeserien zurück */
+  serienZuruecksetzen: false   /* siehe aufgabeserienNeu: nächste Worker-Anfrage setzt die Aufgabeserien zurück */
 };
 
 /* Touch-Bedienung: erster Tipp = Vorschau, zweiter Tipp = setzen */
@@ -5947,6 +5947,16 @@ function saveUndoState() {
   });
   if (state.undoStack.length > 50) state.undoStack.shift();
   updateUndoButton();
+}
+
+/* Aufgabeserien neu beginnen. Hier die Kopien des Hauptthreads (Rückfall, Leicht/Mittel); die des
+   Worker setzt die nächste Anfrage mit serienZuruecksetzen zurück. Gerufen nach Rückgängig und wenn
+   Stufe, KI-Farbe oder KI an/aus wirklich wechseln (docs/korrektur-gruppe4-vorabfestlegung.md §1):
+   Danach sind die Züge der KI keine Folge mehr, und eine verworfene Rechnung hat im Worker schon
+   mitgezählt, ohne dass ein Zug daraus wurde. */
+function aufgabeserienNeu() {
+  _hopelessStreak = 0; _allDeadStreak = 0;
+  state.serienZuruecksetzen = true;
 }
 
 function undo() {
@@ -5975,11 +5985,7 @@ function undo() {
   /* Eine Aufgabe der KI hat keinen eigenen Undo-Eintrag; wer danach
      zurücknimmt, spielt weiter, die Aufgabe gilt nicht mehr (SGF RE). */
   state.resignedBy = null; state.finalMargin = null;
-  /* Aufgabeserien neu beginnen (docs/undo-aufgabeserie-vorabfestlegung.md): zurückgenommene Züge
-     dürfen nicht weiter zählen. Hier die Kopien des Hauptthreads (Rückfall, Leicht/Mittel); die
-     des Worker setzt die nächste Anfrage mit serienZuruecksetzen zurück. */
-  _hopelessStreak = 0; _allDeadStreak = 0;
-  state.serienZuruecksetzen = true;
+  aufgabeserienNeu();   /* zurückgenommene Züge dürfen nicht weiter zählen (docs/undo-aufgabeserie-vorabfestlegung.md) */
   document.getElementById('territory-panel').style.display = 'none';
   drawStateToCache(); render(); updateUI(); updateAIStatus(); updateUndoButton();
 }
@@ -6036,6 +6042,7 @@ function pass() {
   state.sgfMoves.push({c: state.currentPlayer, pass: true});
   state.log.push(`${++state.moveCount}. ${name} passt`);
   state.consecutivePasses++;
+  pendingTouch = null;                    /* wie placeStone: Der Vorschau-Stein gehört dem, der gerade gepasst hat */
   state.koPoint = null;                   /* Fix 7: Passen bricht Ko */
   if (state.consecutivePasses >= 2) {
     state.gameOver = true; state.log.push('— Spiel beendet (2× Pass) —');
@@ -6474,6 +6481,7 @@ function attachWorkerHandlers() {
 function triggerAIMove() {
   if (!state.aiEnabled || state.gameOver || state.currentPlayer !== state.aiColor) return;
   state.aiThinking = true;
+  state.aiReqSend = 0;   /* Eine verworfene Anfrage an den Worker lässt ihre Sendezeit stehen; nachrichtMs gilt nur für die eigene */
   const reqId = ++state.aiRequestId;
   updateAIStatus(); updateUndoButton();
 
@@ -6587,7 +6595,7 @@ function triggerAIMove() {
         params:   JSON.parse(JSON.stringify(PARAMS)),
         netPriors: _netPriors ? Array.from(_netPriors) : null,
         netBlend:  _netPriors ? policyNet.blendWeight : 0,
-        /* nach Rückgängig: Aufgabeserien im Worker auf 0 (docs/undo-aufgabeserie-vorabfestlegung.md) */
+        /* siehe aufgabeserienNeu: Aufgabeserien im Worker auf 0 (docs/undo-aufgabeserie-vorabfestlegung.md) */
         ...(state.serienZuruecksetzen ? {serienZuruecksetzen: true} : {})
       };
       state.serienZuruecksetzen = false;
@@ -7087,6 +7095,7 @@ canvas.addEventListener('mouseleave',()=>{
 
 document.getElementById('btn-ai-toggle').addEventListener('click',function(){
   state.aiEnabled=!state.aiEnabled;
+  aufgabeserienNeu();
   this.textContent=state.aiEnabled?'KI deaktivieren':'KI aktivieren';
   this.classList.toggle('active-mode',state.aiEnabled);
   /* Abschalten verwirft die laufende Anfrage: ohne das erhöhte aiRequestId
@@ -7102,6 +7111,7 @@ document.getElementById('btn-ai-toggle').addEventListener('click',function(){
 document.querySelectorAll('.diff-btn').forEach(btn=>btn.addEventListener('click',function(){
   /* Gleiche Wahl während der Rechnung: keine weitere Anfrage (W-1) */
   if(this.dataset.diff===state.aiDifficulty&&state.aiThinking)return;
+  if(this.dataset.diff!==state.aiDifficulty)aufgabeserienNeu();
   document.querySelectorAll('.diff-btn').forEach(b=>b.classList.remove('active'));
   this.classList.add('active');state.aiDifficulty=this.dataset.diff;updateAIStatus();
   if(state.aiEnabled&&!state.gameOver&&!humanTurn()){state.aiRequestId++;triggerAIMove();}
@@ -7124,6 +7134,7 @@ document.querySelectorAll('.color-btn').forEach(btn=>btn.addEventListener('click
     policyNet._gameBuffer=[];
     updateUI();   /* zeichnet das Protokoll; sonst stünde die Zeile nur in state.log */
   }
+  if(neu!==state.aiColor)aufgabeserienNeu();
   document.querySelectorAll('.color-btn').forEach(b=>b.classList.remove('active'));
   this.classList.add('active');state.aiColor=neu;updateAIStatus();
   if(state.aiEnabled&&!state.gameOver&&!humanTurn()){state.aiRequestId++;triggerAIMove();}
