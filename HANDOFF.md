@@ -29,8 +29,7 @@ der Umbau dazu (Schalter mit Standard aus) und der Messlauf der Stufe 1. Er ist 
 2. **Länger abwarten vor der Aufgabe (`resignStreak`)?** Das ist eine Wertung. W(11) verhindert 88 von 251 Fehlaufgaben und kostet im Mittel rund 27 Halbzüge je berechtigter Aufgabe, `resignVorschau` (dort B(0)) verhindert 60 und kostet 1,5
    (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 4).
 3. **Rohfläche je Farbe bei gleichem Aufwand?** Hängt am vorigen Punkt: Die Frage, welche Regel einen hohen Aufwand besser nutzt, lohnt neue Partien nur, wenn dieser Aufwand überhaupt in Frage kommt (ebenda, Nachtrag 2, „Je Farbe“).
-4. **Vorabfestlegung für Stufe 2 von „Punkte zählen in der Suche ab Zug 200“?** Das ist die Folge, die für dieses Ergebnis festgelegt war: gleiche Rechenzeit, schnellere Zählung, nahe am Handy. Dagegen spricht: Der Schätzwert liegt
-   unter 2 Punkten, das Intervall reicht darüber. Unter rund 2 Punkten lohnt der Mehraufwand laut §5 kaum (`docs/punkte-bewertung-vorabfestlegung.md` §5 und §12).
+4. **Stufe 2 von „Punkte zählen in der Suche ab Zug 200“** liegt als [Entwurf](docs/punkte-bewertung-stufe2-vorabfestlegung.md) vor. Vor dem Merge sind Suchzeit, Mindestbeschleunigung, Umfang und Entscheidungsregel zu klären (§9). Umbau und Läufe brauchen je ein eigenes Go.
 
 **Was man vor der Weiterarbeit wissen muss:**
 - **Punkte zählen ab Zug 200:** Stufe 1 gilt nur für das Selbstspiel mit 120 Simulationen. Über gleiche Rechenzeit, das Handy und fremde Gegner sagt sie nichts (§8 und §12 des Docs).
@@ -105,7 +104,7 @@ Werkzeug, Workflow und Rohdaten nennt jedes Doc selbst; die Rohdaten liegen unte
 | Eigene Freiheiten: Benachteiligt ihre Zählung späte Verbindungszüge? | gültig (28.12.2026): Wirkung bei Zug 200, aber nicht über Verbindungszüge; keine Folge für das Spiel | `docs/eigene-freiheiten-vorabfestlegung.md` (§17 Ergebnis, §16 Werkzeug, §15 Vorzählung) |
 | Zugpaar-Diagnose: Warum ordnet der heutige Bewerter Zugpaare kaum besser als geraten? | gültig, explorativ, Hauptfrage 5a offen | `docs/zugpaare-diagnose-vorabfestlegung.md` (§13) |
 | Zählvorschau an späten Zügen, Archivrechnung | gültig, alle drei Fragen treffen zu, keine Folge für das Spiel | `docs/zaehlvorschau-spaet-vorabfestlegung.md` (§9) |
-| Punkte zählen in der Suche ab Zug 200 (`punkteBewertungAb`), Spielvergleich | Stufe 1 gültig (29.12.2026): hilft bei 120 Simulationen. Standard bleibt 0, Stufe 2 noch nicht festgelegt | `docs/punkte-bewertung-vorabfestlegung.md` (§12 Ergebnis, §11 Umbau) |
+| Punkte zählen in der Suche ab Zug 200 (`punkteBewertungAb`), Spielvergleich | Stufe 1 gültig (29.12.2026): hilft bei 120 Simulationen. Standard bleibt 0, Stufe 2 im Entwurf | `docs/punkte-bewertung-vorabfestlegung.md` (§12 Ergebnis, §11 Umbau), `docs/punkte-bewertung-stufe2-vorabfestlegung.md` (§9 Entscheidungen) |
 | Messlatte für die Stellungsbewertung | gültig, kein Kandidat erfüllte alle Anforderungen | `docs/bewertung-messlatte-vorabfestlegung.md` (Nachträge 4 und 5) |
 | Endspiel-Nachbewertung der 16 Wurzelkinder | abgeschlossen, keine Folge für das Spiel | `docs/endspiel-nachbewertung-vorabfestlegung.md` (§14) |
 | Netz-Spitze unter den Wurzelkindern (`netzTopSchutz`) | seit #535 Standard 1 | `docs/netz-top-schutz-vorabfestlegung.md` (Nachträge 1 bis 4) |
