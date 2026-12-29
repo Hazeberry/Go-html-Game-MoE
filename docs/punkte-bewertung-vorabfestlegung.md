@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # Punkte zählen in der Suche ab Zug 200 (Vorabfestlegung)
 
-**Stand: 29.12.2026. Status: festgelegt und umgebaut, Schalter aus, nichts gemessen.** Die drei Entscheidungen aus §9 und der Umbau stehen in §11. **Für den Messlauf gibt es noch kein Go.** Ergebnisse kommen als Nachtrag darunter, §1 bis §8 bleiben
+**Stand: 29.12.2026. Status: Stufe 1 gemessen, Lauf gültig, Lesart „hilft“ (§12), Schalter aus.** Die drei Entscheidungen aus §9 und der Umbau stehen in §11. **Für Stufe 2 gibt es noch kein Go.** §1 bis §8 sind seit der Festlegung
 unverändert.
 
 ## 1. Anlass und Frage
@@ -168,3 +168,50 @@ Der Messstand ist `3e68728b` (Engine und Harness, mit Prüfsummen im Werkzeug). 
 **Mit echtem GNU Go** läuft in der CI ein ganzes Paar durch das Werkzeug, ohne Verstoß gegen §6. Im Container ist GNU Go nicht installiert.
 
 **Offen vor dem Messlauf:** Hazeberrys Go.
+
+## 12. Nachtrag 2 (29.12.2026): Ergebnis der Stufe 1
+
+Hazeberry: „Go für den Messlauf“. [Lauf 1](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/52512150400) auf `18d1c642ac21e8ebe37fb87f030b61182b5902b9`, 12:36 bis 14:17 Uhr MEZ, erster Versuch, 28,8 Runner-Stunden. Der Lauf ist **gültig**:
+Alle 3 040 Partien sind da, die 20 Kontrollpaare sind vollständig gleich, kein Startwert fiel weg. GNU Go brauchte keine Wiederholung. Daten: `docs/daten/punkte-bewertung/lauf1/`.
+
+### Die zwei Fragen
+
+Aus Sicht der Seite mit Zählvorschau, 1 500 Startwerte mit je zwei Partien, 95-%-Intervalle.
+
+| Frage | Ergebnis | Lesart |
+|---|---:|---|
+| 1: Punkte je Partie | +1,62 [+0,80; +2,41] | **hilft** |
+| 2: Siegquote in Prozent (Sicherheit) | 52,8 [51,4; 54,1] | **erfüllt** |
+
+**Folge nach §5:** Stufe 2 wird festgelegt: gleiche Rechenzeit, schnellere Zählung, nahe am Handy. Der Schalter bleibt aus. Stufe 2 braucht ein eigenes Go (§3).
+
+### Was es heißt
+
+**Belegt nach den vorab festgelegten Regeln:** Im Selbstspiel mit 120 Simulationen holt die KI ab Zug 200 mehr Punkte, wenn ihre Suche die Zählvorschau statt des heutigen Bewerters benutzt. Auch die Siegquote liegt mit ihrem ganzen Intervall über
+50 %, verlangt waren 48 %.
+
+**Nicht belegt: dass sich der Aufwand lohnt.** Der Schätzwert liegt unter 2 Punkten, das Intervall reicht darüber. §5 sagt dazu zweierlei: Unter rund 2 Punkten lohnt der Mehraufwand kaum, und auf „hilft“ folgt Stufe 2. Hier gilt die Folge aus der Tabelle.
+Den Aufwand rechnet erst Stufe 2 mit ein, weil dort beide Seiten gleich viel Zeit haben.
+
+**Beschreibend, ohne eigenes Urteil:**
+
+- **Rechenzeit:** Ab Zug 201 brauchte ein Zug 153 statt 101 ms, rund die Hälfte mehr.
+- **Abstand nach Zug 200:** bis 10 Punkte +1,22 [−0,52; +2,96], über 10 bis 30 Punkte +2,56 [+1,32; +3,81], über 30 Punkte +0,94 [−0,44; +2,25]. Ob sich die Klassen wirklich unterscheiden, ist nicht geprüft.
+- **Farben:** Zählvorschau auf Schwarz +2,41 [+0,56; +4,23], auf Weiß +0,83 [−0,96; +2,69]. Darin stecken Komi und Farbvorteil, erst das Mittel beider Partien hebt sie auf.
+- **Schlusszählung des Spiels** statt GNU Go: +1,78 [+0,96; +2,58], etwas mehr als bei GNU Go. In 14 Startwerten nennt sie in mindestens einer Partie einen anderen Sieger.
+- **Länge:** im Mittel 372 Züge, höchstens 488. Zum ersten Mal passt die Seite mit Zählvorschau im Mittel bei Zug 332, die andere bei Zug 329.
+- **In Elo umgerechnet** sind 52,8 % Siege rund 19 Elo (10 bis 28). Das ist nur eine andere Schreibweise derselben Zahl.
+- **Gleiche Eröffnungen:** Die 1 500 Startwerte führen nach 80 Zügen zu 1 180 verschiedenen Stellungen, die häufigste kommt 30-mal vor. Die Intervalle ziehen ganze Gruppen und berücksichtigen das.
+
+**Claudes Erwartung aus §8:** Die Größe traf zu (ein bis zwei Punkte), das für möglich gehaltene „offen“ nicht. Die Streuung je Startwert war mit 15,9 statt rund 24 Punkten kleiner als angenommen, das Intervall deshalb rund ±0,8 statt ±1,2 Punkte breit.
+
+**Nachgerechnet:** Ein getrennt geschriebenes Skript mit eigenen Spielregeln findet in den Rohdaten keinen Verstoß gegen §6. Es kommt für jeden Startwert auf dieselben Punkte und Siege, auf dieselben 1 180 Gruppen und dieselben Mittelwerte. Mit einer Formel statt
+der Ziehungen lauten die Intervalle [+0,82; +2,42] und [51,5; 54,1]. Beide Rechnungen stammen von Claude, ein fremdes Review ersetzt das nicht. Dass aus den Rohdaten derselbe Bericht entsteht, prüft ein Test.
+
+### Weiter offen
+
+- **Gleiche Rechenzeit** (Stufe 2). Auf dem Handy sucht die KI nach Zeit, dort kostet das Zählen Simulationen.
+- **Andere Simulationszahlen.** Gemessen sind nur 120 (§8).
+- **Fremde Gegner und die Aufgabe** (Stufe 3).
+- **Warum es hilft.** Vielleicht sieht die Zählvorschau etwas Richtiges, vielleicht zählt der heutige Bewerter etwas Falsches. Dieser Vergleich trennt das nicht (§8).
+- **Zusammenhang mit K3, nur eine Hypothese:** Dort verliert mehr Suche ab Zug 101 Punkte (`docs/skalierung.md` §6). Eine schwache späte Bewertung würde dazu passen, gezeigt ist es nicht.
