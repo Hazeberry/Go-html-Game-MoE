@@ -5,21 +5,21 @@
 
 Am 28.12.2026 aufgeräumt. Die ausführliche Fassung davor zeigt `git show 60678b15:HANDOFF.md`.
 
-## Stand am 29.12.2026, 05:50 MEZ
+## Stand am 29.12.2026, 06:00 MEZ
 
 Momentaufnahme, auf GitHub geprüft. Wie man sie nachprüft, steht am Ende des Abschnitts.
 
 | Punkt | Stand |
 |---|---|
-| `main` | nach #608 (Regel für gleich schwache Gruppen hinter einem Parameter) und nach dem PR mit dieser Übergabe |
-| Messläufe | Keiner läuft. **Als Nächstes:** ein Archivlauf zu Nr. 2 (§4), Workflow `zaehlung-gleichstand.yml`, von Hazeberrys Go für die Liste gedeckt |
+| `main` | nach #608, dem PR mit dieser Übergabe |
+| Messläufe | Keiner läuft. **Als Nächstes:** zwei Archivrechnungen, Nr. 2 (`zaehlung-gleichstand.yml`) und die Zählvorschau an späten Zügen (`zaehlvorschau-spaet.yml`), beide in §4 und von Hazeberrys Go für die Liste gedeckt |
 | Offene PRs und Issues | nach dem Merge dieser Übergabe keine |
 | Spiel und Harness | am 29.12.2026 geändert (Nr. 3, 4 und 8 im Spiel, Nr. 6, 7 und 9 in den Werkzeugen). Engine-Blöcke bei ausgeschaltetem Parameter mit gleichem Verhalten, aber nicht byteidentisch mit dem Messstand `67744ad1` |
 | Schalter | Standard 1: `resignKomi`, `netzTopSchutz`, `netzZugKontext`. Standard 0: `resignVorschau`, `passNachGegnerpass`, `musterAnkerPass`, `diagonalAugeEnde`, `diagonalAugeSchluss` |
 | `Hazeberry/codex` | seit dem 11.12.2026 nicht geprüft (§1) |
 
 **Wo die Arbeit steht:** Am 29.12.2026 hat Hazeberry ein Go für die Liste der offenen Punkte aus dieser Datei gegeben, ohne Vorlage und nur für diese Liste. Erledigt sind die Befunde Nr. 3, 4 und 6 bis 10
-(`docs/korrektur-gruppe4-vorabfestlegung.md`, `docs/korrektur-werkzeuge.md`) und die kleineren Reste. Offen sind der Archivlauf zu Nr. 2 und die Punkte, die nur Hazeberry entscheiden kann.
+(`docs/korrektur-gruppe4-vorabfestlegung.md`, `docs/korrektur-werkzeuge.md`) und die kleineren Reste. Offen sind die beiden Archivrechnungen und die Punkte, die nur Hazeberry entscheiden kann.
 
 **Bei Hazeberry:**
 1. **`resignVorschau` auf Standard 1?** Es fehlen zwei Dinge, die nur aus Hazeberrys Partien kommen können: `nachMs` vom Handy aus einem Fehlerbericht mit zurückgehaltener Aufgabe und der Eindruck, ob die Verzögerung stört
@@ -169,7 +169,8 @@ Die Regel `passNachGegnerpass` bleibt **ausgeschaltet** (Standard 0). Aus keinem
   (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 2). Im normalen Spiel ist daran nichts geändert: `resignKomi` wirkt nur, wenn alle legalen Züge todgeboren sind, und `resignVorschau` steht auf 0.
 - **Ursache der Fehlaufgaben:** kein Kandidat für die Korrektur eines einzelnen Bewertungsterms. Die Neuentscheidung mit Schalter je Term ist zurückgestellt (`docs/aufgabe-q-ursache-vorabfestlegung.md` §10 Nr. 3).
 - **Qualität der Bewertung:** Dass ein besserer Bewerter Fehlaufgaben senkt und stärker spielt, ist eine Hypothese, weder belegt noch widerlegt (`docs/bewertung-messlatte-vorabfestlegung.md` §1). Warum der heutige Bewerter
-  Zugpaare kaum besser als geraten ordnet, ist offen. Auch nach dem rechnerischen Ersetzen des eigenen Freiheitsteils bleibt er bei Zug 200 nahe am Zufallsniveau (`docs/eigene-freiheiten-vorabfestlegung.md` §17). Offen ist auch, ob ein Zug besser wird, wenn die Suche vom Favoriten abweicht (`docs/zugpaare-diagnose-vorabfestlegung.md` §13).
+  Zugpaare kaum besser als geraten ordnet, ist offen. Auch nach dem rechnerischen Ersetzen des eigenen Freiheitsteils bleibt er bei Zug 200 nahe am Zufallsniveau (`docs/eigene-freiheiten-vorabfestlegung.md` §17). Festgelegt, aber noch nicht gerechnet: Ordnet
+  die Zählvorschau späte Züge besser (`docs/zaehlvorschau-spaet-vorabfestlegung.md`)? Offen ist auch, ob ein Zug besser wird, wenn die Suche vom Favoriten abweicht (`docs/zugpaare-diagnose-vorabfestlegung.md` §13).
 - **`netzTopSchutz`:** Der beschreibende Punktverlust gegen GNU Go bleibt ein offener Befund (`docs/netz-top-schutz-vorabfestlegung.md`, Nachträge 3 und 4).
 - **Werkzeug der Rohflächen-Messung:** Meldet GNU Go bei Komi 7,5 den Stand 0, entfällt die vorgesehene Wiederholung (`PEBBLE_KICK.md` Nr. 53). Nur künstlich nachgestellt, im Hauptlauf fehlte kein Urteil.
 
