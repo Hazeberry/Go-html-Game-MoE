@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 /* Punkte zählen in der Suche ab Zug 200: das Messwerkzeug der Stufe 1 (docs/punkte-bewertung-vorabfestlegung.md §4 bis §7).
 
-     Spielplan, kleine echte Partien, Schiedsrichter, jede Regel aus §6 mit eingebautem Fehler, Auswertung und Lesarten aus §5, Sperre, Messstand, Workflow.
+     Spielplan, kleine echte Partien, Schiedsrichter, jede Regel aus §6 mit eingebautem Fehler, Auswertung und Lesarten aus §5, Lauf 1 im Repo, Sperre,
+     Messstand, Workflow.
    Kein Messlauf: Alle Startwerte sind fremd, die Partien der Auswertung erfunden. Engine und Harness sind die des Messstands (git show), nicht die der
    Arbeitskopie. Eine spätere Änderung am Spiel macht hier also nichts rot. Den Schalter im heutigen Spiel prüft tests/punkte-bewertung.js.
 
@@ -147,6 +148,20 @@ amStand('Bericht aus Dateien: gültig Exit 0, mit Fehler Exit 1 und ohne Startwe
   const kaputt = await los(roh); pruefeGleich([kaputt.wert, kaputt.da, kaputt.ergebnis.gueltig, 'punkte' in kaputt.ergebnis].join(), '1,bericht.md,ergebnis.json,partien.jsonl.gz,false,false', 'KEIN URTEIL');
   pruefe(kaputt.md.includes('partien-1.jsonl.gz fehlt') && kaputt.md.includes('kopf-2.json ist nicht lesbar'), kaputt.md);
   pruefeGleich([gut.text, kaputt.text].join(' | '), 'Bericht gültig | KEIN URTEIL, Gründe in bericht.md', 'das Protokoll nennt kein Ergebnis');
+});
+
+/* ── Lauf 1 im Repo ─────────────────────────────────────────────────────── */
+amStand('Lauf 1 im Repo: Aus den Rohdaten entsteht Zeichen für Zeichen derselbe Bericht, §12 nennt dieselben Zahlen', () => {
+  const lies = d => fs.readFileSync(path.join(WURZEL, 'docs/daten/punkte-bewertung/lauf1', d)), alt = JSON.parse(lies('ergebnis.json')), partien = zlib.gunzipSync(lies('partien.jsonl.gz')).toString('utf8').split('\n').filter(Boolean).map(z => JSON.parse(z));
+  const {einheiten, ...e} = B.werteAus({partien, koepfe: alt.koepfe, dateien: []}, {commit: '18d1c642ac21e8ebe37fb87f030b61182b5902b9', standard: E.PARAMS_DEFAULT}, zaehle), text = lies('bericht.md').toString('utf8');
+  pruefeGleich(B.bericht(e, `Werkzeug bei \`${alt.commit}\`, Engine und Harness bei \`${L.STAND}\`, Node ${alt.node}.`), text, 'Bericht');
+  pruefe(JSON.stringify({commit: alt.commit, stand: L.STAND, sha: L.SHA, node: alt.node, ...e, koepfe: alt.koepfe}) === JSON.stringify(alt), 'ergebnis.json weicht ab');
+  const tabelle = lies('startwerte.csv').toString('utf8').trim().split('\n').slice(1), anders = einheiten.filter((x, i) => [x.seed, x.gruppe, x.standS, x.standW, x.w.punkte, x.w.siege, x.merk.abstand, ...x.zuege].join() !== tabelle[i]);
+  pruefe(tabelle.length === einheiten.length && !anders.length, `Tabelle je Startwert: ${tabelle.length} Zeilen, ${anders.length} anders, zuerst ${anders.length ? anders[0].seed : '–'}`);
+  /* Jeder Wert mit Intervall in §12 steht genauso im Bericht, und dazu die Lesarten */
+  const doc = fs.readFileSync(path.join(WURZEL, 'docs/punkte-bewertung-vorabfestlegung.md'), 'utf8').split('\n## 12. ')[1].split('\n## ')[0], werte = [...doc.matchAll(/[+−]?\d+,\d+ \[[^\]]+\]/g)].map(m => m[0]);
+  pruefeGleich(werte.length, 8, 'Werte mit Intervall in §12'); for (const w of werte) pruefe(text.includes(`${w} `), `${w} steht nicht im Bericht`);
+  pruefe(doc.includes(`| 1: Punkte je Partie | ${werte[0]} | **${e.urteil.frage1}** |`) && doc.includes(`| 2: Siegquote in Prozent (Sicherheit) | ${werte[1]} | **${e.urteil.sicherheit}** |`), 'Lesarten in §12');
 });
 
 /* ── Sperre, Messstand, Workflow ────────────────────────────────────────── */

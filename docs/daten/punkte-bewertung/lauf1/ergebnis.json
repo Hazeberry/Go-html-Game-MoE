@@ -1,0 +1,385 @@
+{
+ "commit": "18d1c642ac21e8ebe37fb87f030b61182b5902b9",
+ "stand": "3e68728b6a4eb286ac310798990bf25c7bb29d47",
+ "sha": {
+  "index": "8ea3486d00ca2fc7bb3f21603de534e5a12efb8429b50399ed1974d89f62eeee",
+  "harness": "14335c59a19c98ca785499b5fccd5cc61339b4218f20782d53ddf4d6ff751c8c"
+ },
+ "node": "v22.23.5",
+ "gueltig": true,
+ "gruende": [],
+ "ausfaelle": [],
+ "startwerte": 1500,
+ "gruppen": 1180,
+ "punkte": {
+  "wert": 1.622,
+  "n": 1500,
+  "ci": [
+   0.8045742785795079,
+   2.4129404529403993
+  ]
+ },
+ "siege": {
+  "wert": 0.5276666666666666,
+  "n": 1500,
+  "ci": [
+   0.5144828686583025,
+   0.5407904466038944
+  ]
+ },
+ "streuung": 15.93672181058719,
+ "urteil": {
+  "frage1": "hilft",
+  "sicherheit": "erfüllt",
+  "folge": "Stufe 2 wird festgelegt: gleiche Zeit, schnellere Zählung, nahe am Handy. Der Schalter bleibt aus."
+ },
+ "vorzeichen": {
+  "besser": 837,
+  "schlechter": 591,
+  "gleich": 72
+ },
+ "farben": [
+  {
+   "name": "Schwarz",
+   "punkte": {
+    "wert": 2.4093333333333335,
+    "n": 1500,
+    "ci": [
+     0.5605796154564121,
+     4.234468705049237
+    ]
+   },
+   "siege": {
+    "wert": 0.534,
+    "n": 1500,
+    "ci": [
+     0.5076920391061452,
+     0.56
+    ]
+   }
+  },
+  {
+   "name": "Weiß",
+   "punkte": {
+    "wert": 0.8346666666666667,
+    "n": 1500,
+    "ci": [
+     -0.9608405615609503,
+     2.6861470608261704
+    ]
+   },
+   "siege": {
+    "wert": 0.5213333333333333,
+    "n": 1500,
+    "ci": [
+     0.4948848013756623,
+     0.5478265264268135
+    ]
+   }
+  }
+ ],
+ "abstaende": [
+  {
+   "name": "bis 10 Punkte",
+   "punkte": {
+    "wert": 1.2216494845360826,
+    "n": 388,
+    "ci": [
+     -0.5180904067397409,
+     2.9597883784528345
+    ]
+   },
+   "siege": {
+    "wert": 0.5219072164948454,
+    "n": 388,
+    "ci": [
+     0.496073040771736,
+     0.5492021276595744
+    ]
+   }
+  },
+  {
+   "name": "über 10 bis 30 Punkte",
+   "punkte": {
+    "wert": 2.561061946902655,
+    "n": 565,
+    "ci": [
+     1.3228973050713968,
+     3.8143100511073254
+    ]
+   },
+   "siege": {
+    "wert": 0.5424778761061947,
+    "n": 565,
+    "ci": [
+     0.5218478230218262,
+     0.5640008771929824
+    ]
+   }
+  },
+  {
+   "name": "über 30 Punkte",
+   "punkte": {
+    "wert": 0.9360146252285192,
+    "n": 547,
+    "ci": [
+     -0.4444813409234661,
+     2.2464987195902686
+    ]
+   },
+   "siege": {
+    "wert": 0.5164533820840951,
+    "n": 547,
+    "ci": [
+     0.49354213701564,
+     0.5385938050152952
+    ]
+   }
+  }
+ ],
+ "eigen": {
+  "punkte": {
+   "wert": 1.78,
+   "n": 1500,
+   "ci": [
+    0.9629038617363522,
+    2.5835533261042007
+   ]
+  },
+  "andererSieger": 14
+ },
+ "zuege": {
+  "neuSchwarz": 372.016,
+  "neuWeiss": 372.14666666666665
+ },
+ "ersterPass": {
+  "neu": 331.8806666666667,
+  "heute": 328.9073333333333
+ },
+ "msJeZug": {
+  "neu": 153.48264704300593,
+  "heute": 101.10518150219828
+ },
+ "koepfe": [
+  {
+   "teil": 0,
+   "commit": "18d1c642ac21e8ebe37fb87f030b61182b5902b9",
+   "stand": "3e68728b6a4eb286ac310798990bf25c7bb29d47",
+   "index": "8ea3486d00ca2fc7bb3f21603de534e5a12efb8429b50399ed1974d89f62eeee",
+   "harness": "14335c59a19c98ca785499b5fccd5cc61339b4218f20782d53ddf4d6ff751c8c",
+   "gnugo": "GNU Go 3.8",
+   "node": "v22.23.5",
+   "kerne": 4,
+   "cpu": "Intel(R) Xeon(R) 6973P-C"
+  },
+  {
+   "teil": 1,
+   "commit": "18d1c642ac21e8ebe37fb87f030b61182b5902b9",
+   "stand": "3e68728b6a4eb286ac310798990bf25c7bb29d47",
+   "index": "8ea3486d00ca2fc7bb3f21603de534e5a12efb8429b50399ed1974d89f62eeee",
+   "harness": "14335c59a19c98ca785499b5fccd5cc61339b4218f20782d53ddf4d6ff751c8c",
+   "gnugo": "GNU Go 3.8",
+   "node": "v22.23.5",
+   "kerne": 4,
+   "cpu": "AMD EPYC 9V74 80-Core Processor"
+  },
+  {
+   "teil": 2,
+   "commit": "18d1c642ac21e8ebe37fb87f030b61182b5902b9",
+   "stand": "3e68728b6a4eb286ac310798990bf25c7bb29d47",
+   "index": "8ea3486d00ca2fc7bb3f21603de534e5a12efb8429b50399ed1974d89f62eeee",
+   "harness": "14335c59a19c98ca785499b5fccd5cc61339b4218f20782d53ddf4d6ff751c8c",
+   "gnugo": "GNU Go 3.8",
+   "node": "v22.23.5",
+   "kerne": 4,
+   "cpu": "Intel(R) Xeon(R) 6975P-C"
+  },
+  {
+   "teil": 3,
+   "commit": "18d1c642ac21e8ebe37fb87f030b61182b5902b9",
+   "stand": "3e68728b6a4eb286ac310798990bf25c7bb29d47",
+   "index": "8ea3486d00ca2fc7bb3f21603de534e5a12efb8429b50399ed1974d89f62eeee",
+   "harness": "14335c59a19c98ca785499b5fccd5cc61339b4218f20782d53ddf4d6ff751c8c",
+   "gnugo": "GNU Go 3.8",
+   "node": "v22.23.5",
+   "kerne": 4,
+   "cpu": "AMD EPYC 9V74 80-Core Processor"
+  },
+  {
+   "teil": 4,
+   "commit": "18d1c642ac21e8ebe37fb87f030b61182b5902b9",
+   "stand": "3e68728b6a4eb286ac310798990bf25c7bb29d47",
+   "index": "8ea3486d00ca2fc7bb3f21603de534e5a12efb8429b50399ed1974d89f62eeee",
+   "harness": "14335c59a19c98ca785499b5fccd5cc61339b4218f20782d53ddf4d6ff751c8c",
+   "gnugo": "GNU Go 3.8",
+   "node": "v22.23.5",
+   "kerne": 4,
+   "cpu": "AMD EPYC 7763 64-Core Processor"
+  },
+  {
+   "teil": 5,
+   "commit": "18d1c642ac21e8ebe37fb87f030b61182b5902b9",
+   "stand": "3e68728b6a4eb286ac310798990bf25c7bb29d47",
+   "index": "8ea3486d00ca2fc7bb3f21603de534e5a12efb8429b50399ed1974d89f62eeee",
+   "harness": "14335c59a19c98ca785499b5fccd5cc61339b4218f20782d53ddf4d6ff751c8c",
+   "gnugo": "GNU Go 3.8",
+   "node": "v22.23.5",
+   "kerne": 4,
+   "cpu": "AMD EPYC 7763 64-Core Processor"
+  },
+  {
+   "teil": 6,
+   "commit": "18d1c642ac21e8ebe37fb87f030b61182b5902b9",
+   "stand": "3e68728b6a4eb286ac310798990bf25c7bb29d47",
+   "index": "8ea3486d00ca2fc7bb3f21603de534e5a12efb8429b50399ed1974d89f62eeee",
+   "harness": "14335c59a19c98ca785499b5fccd5cc61339b4218f20782d53ddf4d6ff751c8c",
+   "gnugo": "GNU Go 3.8",
+   "node": "v22.23.5",
+   "kerne": 4,
+   "cpu": "Intel(R) Xeon(R) 6975P-C"
+  },
+  {
+   "teil": 7,
+   "commit": "18d1c642ac21e8ebe37fb87f030b61182b5902b9",
+   "stand": "3e68728b6a4eb286ac310798990bf25c7bb29d47",
+   "index": "8ea3486d00ca2fc7bb3f21603de534e5a12efb8429b50399ed1974d89f62eeee",
+   "harness": "14335c59a19c98ca785499b5fccd5cc61339b4218f20782d53ddf4d6ff751c8c",
+   "gnugo": "GNU Go 3.8",
+   "node": "v22.23.5",
+   "kerne": 4,
+   "cpu": "Intel(R) Xeon(R) 6975P-C"
+  },
+  {
+   "teil": 8,
+   "commit": "18d1c642ac21e8ebe37fb87f030b61182b5902b9",
+   "stand": "3e68728b6a4eb286ac310798990bf25c7bb29d47",
+   "index": "8ea3486d00ca2fc7bb3f21603de534e5a12efb8429b50399ed1974d89f62eeee",
+   "harness": "14335c59a19c98ca785499b5fccd5cc61339b4218f20782d53ddf4d6ff751c8c",
+   "gnugo": "GNU Go 3.8",
+   "node": "v22.23.5",
+   "kerne": 4,
+   "cpu": "AMD EPYC 9V74 80-Core Processor"
+  },
+  {
+   "teil": 9,
+   "commit": "18d1c642ac21e8ebe37fb87f030b61182b5902b9",
+   "stand": "3e68728b6a4eb286ac310798990bf25c7bb29d47",
+   "index": "8ea3486d00ca2fc7bb3f21603de534e5a12efb8429b50399ed1974d89f62eeee",
+   "harness": "14335c59a19c98ca785499b5fccd5cc61339b4218f20782d53ddf4d6ff751c8c",
+   "gnugo": "GNU Go 3.8",
+   "node": "v22.23.5",
+   "kerne": 4,
+   "cpu": "AMD EPYC 7763 64-Core Processor"
+  },
+  {
+   "teil": 10,
+   "commit": "18d1c642ac21e8ebe37fb87f030b61182b5902b9",
+   "stand": "3e68728b6a4eb286ac310798990bf25c7bb29d47",
+   "index": "8ea3486d00ca2fc7bb3f21603de534e5a12efb8429b50399ed1974d89f62eeee",
+   "harness": "14335c59a19c98ca785499b5fccd5cc61339b4218f20782d53ddf4d6ff751c8c",
+   "gnugo": "GNU Go 3.8",
+   "node": "v22.23.5",
+   "kerne": 4,
+   "cpu": "AMD EPYC 9V74 80-Core Processor"
+  },
+  {
+   "teil": 11,
+   "commit": "18d1c642ac21e8ebe37fb87f030b61182b5902b9",
+   "stand": "3e68728b6a4eb286ac310798990bf25c7bb29d47",
+   "index": "8ea3486d00ca2fc7bb3f21603de534e5a12efb8429b50399ed1974d89f62eeee",
+   "harness": "14335c59a19c98ca785499b5fccd5cc61339b4218f20782d53ddf4d6ff751c8c",
+   "gnugo": "GNU Go 3.8",
+   "node": "v22.23.5",
+   "kerne": 4,
+   "cpu": "AMD EPYC 7763 64-Core Processor"
+  },
+  {
+   "teil": 12,
+   "commit": "18d1c642ac21e8ebe37fb87f030b61182b5902b9",
+   "stand": "3e68728b6a4eb286ac310798990bf25c7bb29d47",
+   "index": "8ea3486d00ca2fc7bb3f21603de534e5a12efb8429b50399ed1974d89f62eeee",
+   "harness": "14335c59a19c98ca785499b5fccd5cc61339b4218f20782d53ddf4d6ff751c8c",
+   "gnugo": "GNU Go 3.8",
+   "node": "v22.23.5",
+   "kerne": 4,
+   "cpu": "Intel(R) Xeon(R) 6975P-C"
+  },
+  {
+   "teil": 13,
+   "commit": "18d1c642ac21e8ebe37fb87f030b61182b5902b9",
+   "stand": "3e68728b6a4eb286ac310798990bf25c7bb29d47",
+   "index": "8ea3486d00ca2fc7bb3f21603de534e5a12efb8429b50399ed1974d89f62eeee",
+   "harness": "14335c59a19c98ca785499b5fccd5cc61339b4218f20782d53ddf4d6ff751c8c",
+   "gnugo": "GNU Go 3.8",
+   "node": "v22.23.5",
+   "kerne": 4,
+   "cpu": "AMD EPYC 7763 64-Core Processor"
+  },
+  {
+   "teil": 14,
+   "commit": "18d1c642ac21e8ebe37fb87f030b61182b5902b9",
+   "stand": "3e68728b6a4eb286ac310798990bf25c7bb29d47",
+   "index": "8ea3486d00ca2fc7bb3f21603de534e5a12efb8429b50399ed1974d89f62eeee",
+   "harness": "14335c59a19c98ca785499b5fccd5cc61339b4218f20782d53ddf4d6ff751c8c",
+   "gnugo": "GNU Go 3.8",
+   "node": "v22.23.5",
+   "kerne": 4,
+   "cpu": "Intel(R) Xeon(R) 6975P-C"
+  },
+  {
+   "teil": 15,
+   "commit": "18d1c642ac21e8ebe37fb87f030b61182b5902b9",
+   "stand": "3e68728b6a4eb286ac310798990bf25c7bb29d47",
+   "index": "8ea3486d00ca2fc7bb3f21603de534e5a12efb8429b50399ed1974d89f62eeee",
+   "harness": "14335c59a19c98ca785499b5fccd5cc61339b4218f20782d53ddf4d6ff751c8c",
+   "gnugo": "GNU Go 3.8",
+   "node": "v22.23.5",
+   "kerne": 4,
+   "cpu": "AMD EPYC 7763 64-Core Processor"
+  },
+  {
+   "teil": 16,
+   "commit": "18d1c642ac21e8ebe37fb87f030b61182b5902b9",
+   "stand": "3e68728b6a4eb286ac310798990bf25c7bb29d47",
+   "index": "8ea3486d00ca2fc7bb3f21603de534e5a12efb8429b50399ed1974d89f62eeee",
+   "harness": "14335c59a19c98ca785499b5fccd5cc61339b4218f20782d53ddf4d6ff751c8c",
+   "gnugo": "GNU Go 3.8",
+   "node": "v22.23.5",
+   "kerne": 4,
+   "cpu": "AMD EPYC 9V74 80-Core Processor"
+  },
+  {
+   "teil": 17,
+   "commit": "18d1c642ac21e8ebe37fb87f030b61182b5902b9",
+   "stand": "3e68728b6a4eb286ac310798990bf25c7bb29d47",
+   "index": "8ea3486d00ca2fc7bb3f21603de534e5a12efb8429b50399ed1974d89f62eeee",
+   "harness": "14335c59a19c98ca785499b5fccd5cc61339b4218f20782d53ddf4d6ff751c8c",
+   "gnugo": "GNU Go 3.8",
+   "node": "v22.23.5",
+   "kerne": 4,
+   "cpu": "AMD EPYC 9V45 96-Core Processor"
+  },
+  {
+   "teil": 18,
+   "commit": "18d1c642ac21e8ebe37fb87f030b61182b5902b9",
+   "stand": "3e68728b6a4eb286ac310798990bf25c7bb29d47",
+   "index": "8ea3486d00ca2fc7bb3f21603de534e5a12efb8429b50399ed1974d89f62eeee",
+   "harness": "14335c59a19c98ca785499b5fccd5cc61339b4218f20782d53ddf4d6ff751c8c",
+   "gnugo": "GNU Go 3.8",
+   "node": "v22.23.5",
+   "kerne": 4,
+   "cpu": "AMD EPYC 7763 64-Core Processor"
+  },
+  {
+   "teil": 19,
+   "commit": "18d1c642ac21e8ebe37fb87f030b61182b5902b9",
+   "stand": "3e68728b6a4eb286ac310798990bf25c7bb29d47",
+   "index": "8ea3486d00ca2fc7bb3f21603de534e5a12efb8429b50399ed1974d89f62eeee",
+   "harness": "14335c59a19c98ca785499b5fccd5cc61339b4218f20782d53ddf4d6ff751c8c",
+   "gnugo": "GNU Go 3.8",
+   "node": "v22.23.5",
+   "kerne": 4,
+   "cpu": "AMD EPYC 9V45 96-Core Processor"
+  }
+ ]
+}

@@ -5,14 +5,14 @@
 
 Am 28.12.2026 aufgeräumt. Die ausführliche Fassung davor zeigt `git show 60678b15:HANDOFF.md`.
 
-## Stand am 29.12.2026, 11:57 MEZ
+## Stand am 29.12.2026, 14:26 MEZ
 
 Momentaufnahme, auf GitHub geprüft. Wie man sie nachprüft, steht am Ende des Abschnitts.
 
 | Punkt | Stand |
 |---|---|
-| `main` | nach #610 und dem PR mit dieser Übergabe |
-| Messläufe | Keiner läuft, keiner ist freigegeben. Vorbereitet ist einer: `punkte-bewertung.yml`, er wartet auf Hazeberrys Go |
+| `main` | nach #611 und dem PR mit dieser Übergabe |
+| Messläufe | Keiner läuft, keiner ist freigegeben. Zuletzt lief `punkte-bewertung.yml` (Stufe 1, gültig) |
 | Offene PRs und Issues | nach dem Merge dieser Übergabe keine |
 | Spiel und Harness | am 29.12.2026 geändert (Nr. 3, 4 und 8 im Spiel, Nr. 6, 7 und 9 in den Werkzeugen, danach der Schalter `punkteBewertungAb`). Engine-Blöcke bei ausgeschaltetem Parameter mit gleichem Verhalten, aber nicht byteidentisch mit dem Messstand `67744ad1` |
 | Schalter | Standard 1: `resignKomi`, `netzTopSchutz`, `netzZugKontext`. Standard 0: `resignVorschau`, `passNachGegnerpass`, `musterAnkerPass`, `diagonalAugeEnde`, `diagonalAugeSchluss`, `punkteBewertungAb` |
@@ -21,7 +21,7 @@ Momentaufnahme, auf GitHub geprüft. Wie man sie nachprüft, steht am Ende des A
 **Wo die Arbeit steht:** Am 29.12.2026 hat Hazeberry ein Go für die Liste der offenen Punkte aus dieser Datei gegeben, ohne Vorlage und nur für diese Liste. Erledigt sind die Befunde Nr. 3, 4 und 6 bis 10
 (`docs/korrektur-gruppe4-vorabfestlegung.md`, `docs/korrektur-werkzeuge.md`) und die kleineren Reste. Beide Archivrechnungen sind gültig gelaufen: Nr. 2 wird nicht umgestellt, und die Zählvorschau
 ordnet späte Züge besser als der heutige Bewerter (§4). Danach entstanden, jeweils auf eigenes Go, die Vorabfestlegung für einen Bewerter, der ab Zug 200 Punkte zählt,
-und der Umbau dazu: Schalter mit Standard aus, Messwerkzeug, Workflow und Tests (`docs/punkte-bewertung-vorabfestlegung.md` §11). Gemessen ist nichts.
+der Umbau dazu (Schalter mit Standard aus) und der Messlauf der Stufe 1. Er ist gültig: Bei gleich vielen Simulationen hilft die Zählvorschau (`docs/punkte-bewertung-vorabfestlegung.md` §12).
 
 **Bei Hazeberry:**
 1. **`resignVorschau` auf Standard 1?** Es fehlen zwei Dinge, die nur aus Hazeberrys Partien kommen können: `nachMs` vom Handy aus einem Fehlerbericht mit zurückgehaltener Aufgabe und der Eindruck, ob die Verzögerung stört
@@ -29,9 +29,11 @@ und der Umbau dazu: Schalter mit Standard aus, Messwerkzeug, Workflow und Tests 
 2. **Länger abwarten vor der Aufgabe (`resignStreak`)?** Das ist eine Wertung. W(11) verhindert 88 von 251 Fehlaufgaben und kostet im Mittel rund 27 Halbzüge je berechtigter Aufgabe, `resignVorschau` (dort B(0)) verhindert 60 und kostet 1,5
    (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 4).
 3. **Rohfläche je Farbe bei gleichem Aufwand?** Hängt am vorigen Punkt: Die Frage, welche Regel einen hohen Aufwand besser nutzt, lohnt neue Partien nur, wenn dieser Aufwand überhaupt in Frage kommt (ebenda, Nachtrag 2, „Je Farbe“).
-4. **Go für den Messlauf „Punkte zählen in der Suche ab Zug 200“?** Alles ist vorbereitet: 3 000 Partien, geschätzt 40 bis 50 Runner-Stunden, rund drei Stunden Laufzeit (`docs/punkte-bewertung-vorabfestlegung.md` §4 und §11).
+4. **Vorabfestlegung für Stufe 2 von „Punkte zählen in der Suche ab Zug 200“?** Das ist die Folge, die für dieses Ergebnis festgelegt war: gleiche Rechenzeit, schnellere Zählung, nahe am Handy. Dagegen spricht: Der Schätzwert liegt
+   unter 2 Punkten, das Intervall reicht darüber. Unter rund 2 Punkten lohnt der Mehraufwand laut §5 kaum (`docs/punkte-bewertung-vorabfestlegung.md` §5 und §12).
 
 **Was man vor der Weiterarbeit wissen muss:**
+- **Punkte zählen ab Zug 200:** Stufe 1 gilt nur für das Selbstspiel mit 120 Simulationen. Über gleiche Rechenzeit, das Handy und fremde Gegner sagt sie nichts (§8 und §12 des Docs).
 - **Eigene Freiheiten:** Einmal gemessen, ein Nachlegen ist nicht vorgesehen (§12 des Docs). Dass lose Steine zu viel bekommen, ist nur eine Vermutung aus diesen Daten. An ihnen lässt sie sich nicht bestätigen (§17).
 - **Rohfläche:** Der Hauptlauf ist gültig und wird nicht wiederholt. An seinen 3 500 Partien werden keine weiteren Aufgabegrenzen gerechnet (§3 und §8 des Docs). Die Messlatte darf dieselben Partien für ihre andere Frage
   benutzen, das hat Hazeberry am 24.12.2026 klargestellt (`docs/bewertung-messlatte-vorabfestlegung.md`, Nachtrag 1).
@@ -56,7 +58,7 @@ und der Umbau dazu: Schalter mit Standard aus, Messwerkzeug, Workflow und Tests 
 - **Löschbar, jede Datei liegt mit gleichem Inhalt in `main`:** `ergebnisse/aufgabe-rohflaeche-paare-lauf1`, `ergebnisse/bewertung-messlatte-auswahl-lauf1`, `ergebnisse/bewertung-messlatte-pruefung1-lauf2`,
   `ergebnisse/bewertung-messlatte-pruefung2-lauf3`, `ergebnisse/eigene-freiheiten-vorzaehlung-lauf1`, `ergebnisse/zugpaare-lauf1`, `ergebnisse/fuego-gerade-lauf2`, `ergebnisse/prior-neun-lauf1`,
   `ergebnisse/zaehlung-katago-vorbereitung-lauf1`, `ergebnisse/zaehlung-katago-vorbereitung-lauf2`, `ergebnisse/eigene-freiheiten-messung-lauf1`,
-  `ergebnisse/zaehlung-gleichstand-lauf1`, `ergebnisse/zaehlvorschau-spaet-lauf1`
+  `ergebnisse/zaehlung-gleichstand-lauf1`, `ergebnisse/zaehlvorschau-spaet-lauf1`, `ergebnisse/punkte-bewertung-lauf1`
 - **Soll bleiben:** `claude/skalierung-stand`
 - **Messbranches, Commits in `main`, in den Docs mit Namen genannt:** `claude/k3-a-gegen-b-messung`, `claude/k3-wurzeldiagnose-messung`, `claude/k3-wiederholung-messung`
 - **Nicht löschen, ohne vorher zu entscheiden: der Inhalt liegt nur dort.**
@@ -103,7 +105,7 @@ Werkzeug, Workflow und Rohdaten nennt jedes Doc selbst; die Rohdaten liegen unte
 | Eigene Freiheiten: Benachteiligt ihre Zählung späte Verbindungszüge? | gültig (28.12.2026): Wirkung bei Zug 200, aber nicht über Verbindungszüge; keine Folge für das Spiel | `docs/eigene-freiheiten-vorabfestlegung.md` (§17 Ergebnis, §16 Werkzeug, §15 Vorzählung) |
 | Zugpaar-Diagnose: Warum ordnet der heutige Bewerter Zugpaare kaum besser als geraten? | gültig, explorativ, Hauptfrage 5a offen | `docs/zugpaare-diagnose-vorabfestlegung.md` (§13) |
 | Zählvorschau an späten Zügen, Archivrechnung | gültig, alle drei Fragen treffen zu, keine Folge für das Spiel | `docs/zaehlvorschau-spaet-vorabfestlegung.md` (§9) |
-| Punkte zählen in der Suche ab Zug 200 (`punkteBewertungAb`), Spielvergleich | eingebaut, Standard 0; Messlauf vorbereitet, nichts gemessen | `docs/punkte-bewertung-vorabfestlegung.md` (§11) |
+| Punkte zählen in der Suche ab Zug 200 (`punkteBewertungAb`), Spielvergleich | Stufe 1 gültig (29.12.2026): hilft bei 120 Simulationen. Standard bleibt 0, Stufe 2 noch nicht festgelegt | `docs/punkte-bewertung-vorabfestlegung.md` (§12 Ergebnis, §11 Umbau) |
 | Messlatte für die Stellungsbewertung | gültig, kein Kandidat erfüllte alle Anforderungen | `docs/bewertung-messlatte-vorabfestlegung.md` (Nachträge 4 und 5) |
 | Endspiel-Nachbewertung der 16 Wurzelkinder | abgeschlossen, keine Folge für das Spiel | `docs/endspiel-nachbewertung-vorabfestlegung.md` (§14) |
 | Netz-Spitze unter den Wurzelkindern (`netzTopSchutz`) | seit #535 Standard 1 | `docs/netz-top-schutz-vorabfestlegung.md` (Nachträge 1 bis 4) |
@@ -174,7 +176,8 @@ Die Regel `passNachGegnerpass` bleibt **ausgeschaltet** (Standard 0). Aus keinem
 - **Fehlaufgaben nach Q:** 91 von 622 Q-Aufgaben hätte der Aufgebende nach GNU Go noch gewonnen (`docs/aufgabe-q-vorabfestlegung.md`, Nachtrag 4), auf dem Stand `67744ad1` waren es 251 von 2 137
   (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 2). Im normalen Spiel ist daran nichts geändert: `resignKomi` wirkt nur, wenn alle legalen Züge todgeboren sind, und `resignVorschau` steht auf 0.
 - **Ursache der Fehlaufgaben:** kein Kandidat für die Korrektur eines einzelnen Bewertungsterms. Die Neuentscheidung mit Schalter je Term ist zurückgestellt (`docs/aufgabe-q-ursache-vorabfestlegung.md` §10 Nr. 3).
-- **Qualität der Bewertung:** Dass ein besserer Bewerter Fehlaufgaben senkt und stärker spielt, ist eine Hypothese, weder belegt noch widerlegt (`docs/bewertung-messlatte-vorabfestlegung.md` §1). Warum der heutige Bewerter
+- **Qualität der Bewertung:** Dass ein besserer Bewerter Fehlaufgaben senkt, ist eine Hypothese, weder belegt noch widerlegt (`docs/bewertung-messlatte-vorabfestlegung.md` §1). Dass er im Spiel mehr Punkte holt, ist seit dem 29.12.2026 für einen Fall
+  belegt: Zählvorschau ab Zug 200, Selbstspiel, 120 Simulationen (`docs/punkte-bewertung-vorabfestlegung.md` §12). Warum der heutige Bewerter
   Zugpaare kaum besser als geraten ordnet, ist offen. Auch nach dem rechnerischen Ersetzen des eigenen Freiheitsteils bleibt er bei Zug 200 nahe am Zufallsniveau (`docs/eigene-freiheiten-vorabfestlegung.md` §17). Ein Teil der
   Antwort liegt seit dem 29.12.2026 vor: Die Zählvorschau ordnet bei Zug 200 55,9 % richtig statt 50,2 % (`docs/zaehlvorschau-spaet-vorabfestlegung.md` §9). Gut ist auch das nicht, und bei Zug 80 und 120 ist sie schlechter. Offen ist auch, ob ein Zug besser wird, wenn die Suche vom Favoriten abweicht (`docs/zugpaare-diagnose-vorabfestlegung.md` §13).
 - **`netzTopSchutz`:** Der beschreibende Punktverlust gegen GNU Go bleibt ein offener Befund (`docs/netz-top-schutz-vorabfestlegung.md`, Nachträge 3 und 4).
