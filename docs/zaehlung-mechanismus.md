@@ -51,6 +51,10 @@ Zeilen aus `gnugo-duell.js` am Stand oben.
 **Folgerung:** „GTP-3 berührt die PWA-Läufe nicht“ ist nach dem Gelesenen belegt. „GTP-1 berührt die PWA-Läufe nicht“ ist **nicht gesichert**: für eingehende Züge geschützt, für vom Adapter erzeugte Züge **offen**.
 Eine Prüfung hieße, die archivierten Adapterzüge der Gruppe „alte PWA“ (`docs/daten/pwa-vergleich/`) Zug für Zug gegen eine Regelprüfung zu spielen. Sie wurde nicht durchgeführt und hat kein Go (§9).
 
+**Nachtrag 29.12.2026, geprüft (Go von Hazeberry für die Liste der offenen Punkte):** `node auswertung/pwa-regelpruefung.js` spielt alle 620 Partien aus `docs/daten/pwa-vergleich/lauf1` nach (600 verschiedene und 20 Kontrollpartien, die m1 zuggleich wiederholen; 237 858 Züge, davon 104 721 Steine
+vom Adapter und 114 485 von unserer Engine) und prüft jeden Zug auf besetztes Feld, Selbstmord und Wiederholung einer früheren Stellung. **Kein einziger Verstoß, in beiden Richtungen.** Die Prüfung übernimmt nichts aus
+`index.html` und prüft sich vorweg an vier gebauten Folgen selbst. GTP-1 hat diese PWA-Läufe also nicht berührt. Für andere Läufe über den Adapter sagt das nichts.
+
 ## 4. Teil B: `browser.cjs` gegen die eigene `index.html` (gemessen)
 
 Aufruf: `browser.cjs --html index.html` aus `Hazeberry/codex` (Stand §2), das `tests/browser-rahmen.js` aus codex lädt; Seitenaufrufe nur `127.0.0.1`, frische Browserkontexte, kein Nutzerprofil.
@@ -150,7 +154,7 @@ Test-Kopie, in der ein Ein-Punkt-Auge nur zählt, wenn `_diagIsTrueEye` es best�
   echte Partien ist eine **Hypothese**, nicht gemessen.
 - Eine Änderung am Spiel folgt daraus nicht. Sie brauchte eine eigene Vorabfestlegung (Schalter, Standard aus, bitgleich bei aus) und ein Go (§9). Einzelanalyse je Stellung (besser, schlechter, unverändert) und die vier verbleibenden V-Stellungen: §12.2.
 
-### 6.7 Abweichende Gruppenzahlen: ungeklärt
+### 6.7 Abweichende Gruppenzahlen: geklärt am 29.12.2026 (Nachtrag am Ende des Abschnitts)
 
 | | Zählung hier (`kennzahlen.txt`, Ketten) | `docs/passregel-vorsprung.md` §9 (Gruppen) |
 |---|---:|---:|
@@ -161,6 +165,20 @@ Die Zahlen sind **nicht gleich und nicht abgeglichen.** Mögliche Gründe, alle 
 Werkzeug wählt je Einheit die mit dem kleineren Stand), während hier immer die Annahmen-Variante (`toteSteineAmEnde`) gilt und Ketten gleicher Farbe gezählt werden. In der Variante „nur“ (nur Benson-tot entfernt)
 können zusätzliche Steine als „nur Tot-Liste tot“ gelten. Bis das geklärt ist, gilt für die Gruppenzahlen weiter die Angabe in `docs/passregel-vorsprung.md` §9 (dort von Hand aus Logzeilen
 gezählt, Herkunft dort beschrieben); die Zahlen hier sind eine andere, maschinell gezählte Größe. Dass in V alle Typ-A-Ketten in der Farbe der KI liegen und alle Typ-B-Ketten in der des Gegners, stimmt mit der dortigen Durchsicht überein.
+
+**Nachtrag 29.12.2026.** Beide Zahlenpaare stimmen, sie zählen in zwei Stellungen Verschiedenes. Das Werkzeug hat seine Gruppen damals gespeichert (`docs/daten/passregel-vorsprung/lauf-42340940626/vorsprung.zip`); maschinell gezählt sind es
+76 und 8, die Handzählung war richtig. Neben die gespeicherten Ketten gestellt (`auswertung/zaehlung-mechanismus/gruppen-abgleich.js`):
+
+- In **16 von 18** Stellungen sind Anzahl und Steinzahl in beiden Richtungen gleich. Das sind genau die 16, in denen das Werkzeug die Variante „mit“ nahm, also wie hier auch die geschätzt toten Steine entfernte. Ob man Gruppen oder Ketten zählt, macht dort
+  keinen Unterschied.
+- In den **zwei** übrigen (`Fuego 50 Spiele`, `179|366` und `903|306`) nahm es „nur“, entfernte also nur die bewiesen toten, weil der Stand der KI damit kleiner ist:
+
+| Stellung | Gruppen, nur Tot-Liste | Gruppen, nur Vorschau | Ketten Typ A | Ketten Typ B |
+|---|---:|---:|---:|---:|
+| `179\|366` | 6 (24 Steine) | 0 | 3 (6 Steine) | 1 (21 Steine) |
+| `903\|306` | 5 (14 Steine) | 0 | 3 (10 Steine) | 1 (11 Steine) |
+
+Diese zwei Stellungen ergeben den ganzen Unterschied: 11 − 6 = 5 bei Typ A und 0 − 2 = −2 bei Typ B. Der vermutete Grund „andere Variante“ trifft zu.
 
 ## 7. Eigene Fehler und Korrekturen
 
@@ -188,8 +206,8 @@ Getrennt zu besprechen (Vorabfestlegung und Go jeweils für genau einen Punkt):
 
 1. **Augenprüfung in `toteSteineAmEnde`:** Vorabfestlegung für einen Schalter (Standard aus, bitgleich bei aus, Test). Vorher die 46 und 97 „nur App tot“-Steine und die 60 und 167 „nur GNU tot“-Steine einzeln ansehen. Keine Änderung ohne Go.
 2. **Punktklassen der 15 Zählabweichungen ausgewertet:** GNU Gos Punktklassen je Stellung (Actions, eigene Vorabfestlegung und Go). *Erledigt am 06.12.2026:* [`zaehlung-punkte-vorabfestlegung.md`](zaehlung-punkte-vorabfestlegung.md), Nachtrag Ergebnis Lauf 1. Offen bleiben das Regelurteil an den strittigen Stellungen, der Rest von einem Punkt in 7 Stellungen und die Abhängigkeit von GNU Gos `final_score` vom Weg zur Stellung.
-3. **GTP-1, vom Adapter erzeugte Züge:** Archivzüge der Gruppe „alte PWA“ gegen eine Regelprüfung spielen (lokal oder Actions, eigenes Go).
-4. **Gruppenzahlen 71/10 gegen 76/8 abgleichen** (§6.7).
+3. **GTP-1, vom Adapter erzeugte Züge:** Archivzüge der Gruppe „alte PWA“ gegen eine Regelprüfung spielen (lokal oder Actions, eigenes Go). *Erledigt am 29.12.2026:* kein Verstoß (§3, Nachtrag).
+4. **Gruppenzahlen 71/10 gegen 76/8 abgleichen** (§6.7). *Erledigt am 29.12.2026.*
 5. Warum nur Fuego zu Vorzeichenwechseln führt; warum die Pixel-Hashes schwanken; `reproduce.cjs` gegen die eigenen Dateien.
 6. Gegenverweis in `Hazeberry/codex` `HANDOFF.md` (dort zu schreiben, nicht hier).
 7. Nicht gesichert, laufen im Februar 2027 ab: Artefakte von Stufe A, Probe 1 und der Zähldiagnose. *Erledigt am 28.12.2026:* [`passregel-vergleich.md`](passregel-vergleich.md) §18 und [`passregel-zaehldiagnose.md`](passregel-zaehldiagnose.md) §9.

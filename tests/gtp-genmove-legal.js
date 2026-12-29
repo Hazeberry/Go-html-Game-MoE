@@ -9,6 +9,8 @@
    Brettbelegung (damit auch Ko). Nach jedem genmove muss list_stones des Adapters mit dem eigenen
    Brett übereinstimmen (Schlagen gleich gezählt). Kein Eingriff in den Adapter; ein Fehlschlag hier
    ist ein konkreter Fehlerfall, aus dem ein Eingriff erst abzuleiten wäre.
+   Dazu die Vollständigkeit: Vor jedem genmove muss die Liste der legalen Züge, mit der getAIMove aus den Angaben des
+   Adapters anfängt (GTP_KI_DIAG=1), genau die der eigenen Prüfung sein. Was die Engine danach aussortiert, prüft er nicht.
 
    Stellungen: leeres Brett; Superko-Kontrolle B16 … S7 (Hash-Kollision mit dem leeren Brett); ein
    frisches Ko, bei dem das sofortige Zurückschlagen verboten ist; Züge nach einem Pass und nach zwei
@@ -47,8 +49,15 @@ function gruppe(b, i) {
 class Brett {
   constructor() { this.b = new Uint8Array(361); this.gewesen = new Set([this.schluessel()]); }
   schluessel() { return this.b.join(''); }
-  /* Rückgabe null, wenn legal (und gesetzt), sonst der Grund; bei einem Grund bleibt das Brett unverändert. */
-  spiele(i, f) {
+  /* alle legalen Züge der Farbe f, sortiert */
+  legale(f) {
+    const z = [], b = this.b;
+    for (let i = 0; i < 361; i++) if (this.spiele(i, f, true) === null) z.push(zuGtp(i));
+    pruefe(this.b === b, 'legale ändert das Brett nicht');
+    return z.sort().join(' ');
+  }
+  /* Rückgabe null, wenn legal (und gesetzt, außer bei nurPruefen), sonst der Grund; bei einem Grund bleibt das Brett unverändert. */
+  spiele(i, f, nurPruefen = false) {
     if (i < 0) return null;
     if (this.b[i]) return 'besetzt';
     const neu = Uint8Array.from(this.b);
@@ -58,6 +67,7 @@ class Brett {
     if (gruppe(neu, i).freiheiten === 0) return 'Selbstmord';
     const k = neu.join('');
     if (this.gewesen.has(k)) return 'Stellungswiederholung';
+    if (nurPruefen) return null;
     this.b = neu; this.gewesen.add(k);
     return null;
   }
@@ -77,8 +87,10 @@ function pruefeStellung({vorgabe = [], aufbau, ziehe}) {
   const start = befehle.length;
   for (const f of ziehe) befehle.push(`genmove ${farbe(f)}`, 'list_stones black', 'list_stones white');
   const p = spawnSync(process.execPath, [path.join(wurzel, 'gtp-ki.js'), '--html', HTML, '--ki', 'mctsFixedSims=16,resignEnabled=0'],
-    {input: [...befehle, 'quit'].join('\n') + '\n', encoding: 'utf8', timeout: 300000, maxBuffer: 1 << 24});
-  pruefeGleich(p.status, 0, 'gtp-ki.js endet mit 0' + (p.stderr ? ` (${p.stderr.slice(0, 300)})` : ''));
+    {input: [...befehle, 'quit'].join('\n') + '\n', encoding: 'utf8', timeout: 300000, maxBuffer: 1 << 24, env: {...process.env, GTP_KI_DIAG: '1'}});
+  pruefeGleich(p.status, 0, 'gtp-ki.js endet mit 0' + (p.status ? ` (${p.stderr.slice(-300)})` : ''));
+  const kandidaten = p.stderr.split('\n').filter(z => z.startsWith('legal ')).map(z => z.slice(6).split(' ').filter(Boolean).sort().join(' '));
+  pruefeGleich(kandidaten.length, ziehe.length, 'je genmove eine Liste der legalen Züge');
   const antworten = p.stdout.split(/\n\n/).filter(s => s.trim()).map(s => s.trim());
   pruefeGleich(antworten.length, befehle.length + 1, 'eine Antwort je Befehl');
   antworten.slice(0, start).forEach((a, k) => pruefe(a.startsWith('='), `Aufbau angenommen: ${befehle[k]} → ${a}`));
@@ -95,6 +107,7 @@ function pruefeStellung({vorgabe = [], aufbau, ziehe}) {
     const z = zug.slice(2).trim();
     pruefe(z !== 'resign', `genmove ${farbe(f)}: resign trotz resignEnabled=0`);
     pruefe(/^(pass|[A-HJ-T](1[0-9]|[1-9]))$/i.test(z), `genmove ${farbe(f)}: Koordinate lesbar (${z})`);
+    pruefeGleich(kandidaten[n], brett.legale(f), `vor ${z}: Die Zugwahl beginnt mit allen legalen Zügen und keinem anderen`);
     const grund = brett.spiele(vonGtp(z), f);
     pruefeGleich(grund, null, `genmove ${farbe(f)} ${z} legal nach eigener Prüfung`);
     pruefeGleich(schwarz.slice(1).trim().split(/\s+/).filter(Boolean).sort().join(' '), brett.steine(1), `nach ${z}: schwarze Steine gleich`);

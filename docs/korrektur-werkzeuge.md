@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # Korrektur der Werkzeuge: Parameternamen, Simulationszahl, Ko im GTP-Adapter
 
-**Stand: 29.12.2026. Status: umgesetzt.** Befunde Nr. 6, 7, 9 und 10 vom 25.12.2026 (`HANDOFF.md` §4). Go von Hazeberry am 29.12.2026 für die Liste der offenen Punkte. Geändert sind nur Werkzeuge und Tests. Die `index.html` ist
+**Stand: 29.12.2026. Status: umgesetzt.** Befunde Nr. 6, 7, 9 und 10 vom 25.12.2026 (`HANDOFF.md` §4). Go von Hazeberry am 29.12.2026 für die Liste der offenen Punkte. Dazu die kleineren Reste aus derselben Liste (§5). Geändert sind nur Werkzeuge und Tests. Die `index.html` ist
 nicht berührt, kein Messlauf.
 
 ## 1. Nr. 6: Tippfehler in Parametern
@@ -38,6 +38,13 @@ auch das Füllen des eigenen Kos ab („Ko verboten“).
 
 In `tests/README.md` fehlten zwölf Suiten, nicht elf: Neben den elf genannten auch `gebiet.js`. Die Zeilen sind ergänzt. `tests/testlauf.js` prüft jetzt, dass jede Suite aus `ALLE` genau eine Zeile hat und keine Zeile übrig ist.
 
-## 5. Tests
+## 5. Kleinere Reste
+
+- **Zugwahl im GTP-Adapter:** `tests/gtp-genmove-legal.js` vergleicht jetzt vor jedem `genmove` die Liste der legalen Züge, mit der die Engine aus den Angaben des Adapters anfängt, mit einer eigenen Regelprüfung. Sie ist an allen
+  Teststellungen vollständig. Zwei eingebaute Fehler (ein fälschlich verbotener Punkt, eine nicht übergebene Vorgeschichte) fallen auf. Was die Engine danach absichtlich aussortiert, etwa beweisbar tote Steine, ist nicht Teil der Prüfung.
+- **GTP-1 in den PWA-Läufen:** 600 verschiedene Partien nachgespielt, kein Regelverstoß (`docs/zaehlung-mechanismus.md` §3, Nachtrag).
+- **Gruppenzahlen 71/10 gegen 76/8:** abgeglichen, beide stimmen (`docs/zaehlung-mechanismus.md` §6.7, Nachtrag).
+
+## 6. Tests
 
 `tests/korrektur-werkzeuge.js`: fünf Tests, alle fünf am Stand vorher rot. Der neue Test in `tests/testlauf.js` ist mit der alten Tabelle rot.

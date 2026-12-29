@@ -57,7 +57,7 @@ const ex = id => {
 globalThis.localStorage = {getItem: () => null, setItem() {}, removeItem() {}};
 globalThis.document = {getElementById: () => null};
 (0, eval)(ex('shared-go-logic') + '\n' + ex('worker-ai')
-  + ';globalThis.__K={PARAMS,getAIMove,computeZobrist,removeDeadGroups,floodFill,BOARD_SIZE,'
+  + ';globalThis.__K={PARAMS,getAIMove,getLegalMoves,computeZobrist,removeDeadGroups,floodFill,BOARD_SIZE,'
   /* Superko über die Belegung (korrektur-gruppe2 §2); ältere index.html kennen sie nicht. */
   + 'Geschichte:typeof Stellungsgeschichte==="function"?Stellungsgeschichte:null,'
   + 'wiederholt:typeof _wiederholt==="function"?_wiederholt:null,'
@@ -203,10 +203,13 @@ function antworte(zeile) {
       const f = farbeVon(rest[0]);
       Object.assign(E.PARAMS, DEFAULT, {adaptiveBudgetEnabled: 0}, 'vorgabeSteine' in DEFAULT ? {vorgabeSteine: vorgabe} : {}, opt.ki);
       const kontext = zugKontextFuer(f);
+      const geschichte = E.Geschichte ? hist : Array.from(hist);
       /* Nur für Tests: die Zugmerkmale und die Zahl der Vorgabesteine, die genmove an die Engine gibt
-         (tests/korrektur-gruppe2.js, tests/korrektur-gruppe1.js). */
-      if (process.env.GTP_KI_DIAG === '1') process.stderr.write('zugKontext ' + JSON.stringify(kontext) + '\nvorgabe ' + vorgabe + '\n');
-      const r = E.getAIMove(board, f, E.Geschichte ? hist : Array.from(hist), {...caps}, mc, 'hard', 1, koFuer(f), last,
+         (tests/korrektur-gruppe2.js, tests/korrektur-gruppe1.js), und die legalen Züge, mit denen getAIMove aus denselben
+         Angaben anfängt (tests/gtp-genmove-legal.js). */
+      if (process.env.GTP_KI_DIAG === '1') process.stderr.write('zugKontext ' + JSON.stringify(kontext) + '\nvorgabe ' + vorgabe + '\n'
+        + 'legal ' + E.getLegalMoves(board, f, E.Geschichte ? hist : new Set(hist), koFuer(f)).map(m => zuGtp(m.idx)).join(' ') + '\n');
+      const r = E.getAIMove(board, f, geschichte, {...caps}, mc, 'hard', 1, koFuer(f), last,
         {gegnerPasste: letzterPass === 3 - f, wertung: 'flaeche', komi, zugKontext: kontext});
       if (r.type === 'resign') return 'resign';
       const i = r.type === 'stone' ? r.y * 19 + r.x : -1;
