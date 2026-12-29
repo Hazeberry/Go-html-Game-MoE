@@ -5,29 +5,28 @@
 
 Am 28.12.2026 aufgeräumt. Die ausführliche Fassung davor zeigt `git show 60678b15:HANDOFF.md`.
 
-## Stand am 28.12.2026, 13:33 MEZ
+## Stand am 29.12.2026, 05:50 MEZ
 
 Momentaufnahme, auf GitHub geprüft. Wie man sie nachprüft, steht am Ende des Abschnitts.
 
 | Punkt | Stand |
 |---|---|
-| `main` | `4d7e69b5` (Merge von #606), CI beim Schreiben noch nicht fertig (Lauf 52295154153), am inhaltsgleichen PR-Stand `389c24fd` grün. Danach nur der Merge der Rohdatensicherung samt dieser Übergabe |
-| Messläufe | keiner läuft, keiner ist freigegeben. Zuletzt lief am 28.12.2026 die Messung zu den eigenen Freiheiten (Lauf 52224196054, gültig) |
-| Offene PRs und Issues | nur der PR mit der Rohdatensicherung und dieser Übergabe, keine Issues |
-| Spiel und Harness | zuletzt mit #584 geändert (24.12.2026), nicht byteidentisch mit dem Messstand `67744ad1` |
+| `main` | nach #608 (Regel für gleich schwache Gruppen hinter einem Parameter) und nach dem PR mit dieser Übergabe |
+| Messläufe | Keiner läuft. **Als Nächstes:** ein Archivlauf zu Nr. 2 (§4), Workflow `zaehlung-gleichstand.yml`, von Hazeberrys Go für die Liste gedeckt |
+| Offene PRs und Issues | nach dem Merge dieser Übergabe keine |
+| Spiel und Harness | am 29.12.2026 geändert (Nr. 3, 4 und 8 im Spiel, Nr. 6, 7 und 9 in den Werkzeugen). Engine-Blöcke bei ausgeschaltetem Parameter mit gleichem Verhalten, aber nicht byteidentisch mit dem Messstand `67744ad1` |
 | Schalter | Standard 1: `resignKomi`, `netzTopSchutz`, `netzZugKontext`. Standard 0: `resignVorschau`, `passNachGegnerpass`, `musterAnkerPass`, `diagonalAugeEnde`, `diagonalAugeSchluss` |
 | `Hazeberry/codex` | seit dem 11.12.2026 nicht geprüft (§1) |
 
-**Wo die Arbeit steht:** Die Messung zu den eigenen Freiheiten ist abgeschlossen (Schritt 6 aus `docs/eigene-freiheiten-vorabfestlegung.md` §12, Ergebnis in §17). Eine Korrektur der Zählung ist damit nicht begründet. Ein
-nächstes Vorhaben ist nicht festgelegt.
+**Wo die Arbeit steht:** Am 29.12.2026 hat Hazeberry ein Go für die Liste der offenen Punkte aus dieser Datei gegeben, ohne Vorlage und nur für diese Liste. Erledigt sind die Befunde Nr. 3, 4 und 6 bis 10
+(`docs/korrektur-gruppe4-vorabfestlegung.md`, `docs/korrektur-werkzeuge.md`) und die kleineren Reste. Offen sind der Archivlauf zu Nr. 2 und die Punkte, die nur Hazeberry entscheiden kann.
 
-**Entscheidungen bei Hazeberry, alle ohne Go:**
-1. **`resignVorschau` auf Standard 1?** Bräuchte eine eigene Vorabfestlegung. Von den vier Punkten aus `docs/resign-vorschau-vorabfestlegung.md` §9 ist die Abnahme erfüllt. Es fehlen `nachMs` vom Handy aus einem
-   Fehlerbericht mit zurückgehaltener Aufgabe, Hazeberrys Eindruck aus Partien mit Schalter 1 und die Grundeinstellung 0 im Harness.
-2. **Länger abwarten vor der Aufgabe (`resignStreak`)?** Wirkung und Aufwand beider Wege stehen in `docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 4. Was sich lohnt, ist eine Wertung. Eine Kombination ist nicht
-   gerechnet. Auch das bräuchte eine eigene Vorabfestlegung.
-3. **Rohfläche je Farbe bei gleichem Aufwand prüfen?** Offen ist, ob R(25) bei Weiß besser bewertet oder nur länger wartet (ebenda, Nachtrag 2, „Je Farbe“).
-4. **Acht Befunde vom 25.12.2026** angehen? Tabelle in §4.
+**Bei Hazeberry:**
+1. **`resignVorschau` auf Standard 1?** Es fehlen zwei Dinge, die nur aus Hazeberrys Partien kommen können: `nachMs` vom Handy aus einem Fehlerbericht mit zurückgehaltener Aufgabe und der Eindruck, ob die Verzögerung stört
+   (`docs/resign-vorschau-vorabfestlegung.md`, Nachtrag 2). Alles andere ist erledigt.
+2. **Länger abwarten vor der Aufgabe (`resignStreak`)?** Das ist eine Wertung. W(11) verhindert 88 von 251 Fehlaufgaben und kostet im Mittel rund 27 Halbzüge je berechtigter Aufgabe, `resignVorschau` (dort B(0)) verhindert 60 und kostet 1,5
+   (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 4).
+3. **Rohfläche je Farbe bei gleichem Aufwand?** Hängt am vorigen Punkt: Die Frage, welche Regel einen hohen Aufwand besser nutzt, lohnt neue Partien nur, wenn dieser Aufwand überhaupt in Frage kommt (ebenda, Nachtrag 2, „Je Farbe“).
 
 **Was man vor der Weiterarbeit wissen muss:**
 - **Eigene Freiheiten:** Einmal gemessen, ein Nachlegen ist nicht vorgesehen (§12 des Docs). Dass lose Steine zu viel bekommen, ist nur eine Vermutung aus diesen Daten. An ihnen lässt sie sich nicht bestätigen (§17).
@@ -39,7 +38,8 @@ nächstes Vorhaben ist nicht festgelegt.
 - **Q in den Rohdaten der Rohflächen-Messung** ist in der Zugfolge auf zwei Stellen gerundet. Die Aufgabeserie gehört deshalb aus dem Protokoll gelesen (Nachtrag 2, „Nachgerechnet“).
 - **`ab-harness.js`** setzt `resignKomi` auf 0 und übergibt der Engine kein Komi, bei `resignVorschau=1` bricht es deshalb ab. Wer die Aufgabe wie im heutigen Spiel messen will, braucht die Harness-Kopie aus
   `auswertung/aufgabe-rohflaeche/lauf.js` (§4 des Docs).
-- **CI-Zeit:** Der Node-Job brauchte am 28.12.2026 zwischen 12 und 18 Minuten bei einem Limit von 20, bei fast gleichem Testumfang. Das Limit anzuheben wäre ein eigener kleiner PR.
+- **CI-Zeit:** Der Node-Job braucht je nach Runner 12 bis über 20 Minuten bei einem Limit von 20. Am 29.12.2026 riss er es einmal (#608, Runner 2,2-mal so langsam, kein Test rot). Ein Drittel der Zeit braucht allein
+  `eigene-freiheiten-messung.js`. Das Limit anzuheben oder die Suiten zu verteilen wäre ein eigener kleiner PR.
 
 **Branches** (löscht Hazeberry; mit voller Historie gegen `60678b15` verglichen, die Branches vom 28.12.2026 gegen `4d7e69b5`):
 - **Löschbar, alle Commits in `main`:**
@@ -49,7 +49,7 @@ nächstes Vorhaben ist nicht festgelegt.
   - Eigene Freiheiten und Tests: `claude/eigene-freiheiten-vorab`, `claude/eigene-freiheiten-vorzaehlung`, `claude/vorzaehlung-ergebnis`, `claude/eigene-freiheiten-messung`, `claude/testlauf-blinde-suiten`
   - Übergaben: `claude/handoff-20261224`, `claude/handoff-20261224-morgen`, `claude/handoff-20261224-messlatte`, `claude/handoff-20261224-abend`, `claude/handoff-20261225`, `claude/handoff-20261228`,
     `codex/pebble-kick-sessions`
-  - Übriges: `diagnose/katago-ply-11-runner`, nach dem Merge dieser Übergabe `claude/brave-dijkstra-qkdzgd`
+  - Übriges: `diagnose/katago-ply-11-runner`, nach Abschluss der Liste `claude/brave-dijkstra-qkdzgd`
 - **Löschbar, jede Datei liegt mit gleichem Inhalt in `main`:** `ergebnisse/aufgabe-rohflaeche-paare-lauf1`, `ergebnisse/bewertung-messlatte-auswahl-lauf1`, `ergebnisse/bewertung-messlatte-pruefung1-lauf2`,
   `ergebnisse/bewertung-messlatte-pruefung2-lauf3`, `ergebnisse/eigene-freiheiten-vorzaehlung-lauf1`, `ergebnisse/zugpaare-lauf1`, `ergebnisse/fuego-gerade-lauf2`, `ergebnisse/prior-neun-lauf1`,
   `ergebnisse/zaehlung-katago-vorbereitung-lauf1`, `ergebnisse/zaehlung-katago-vorbereitung-lauf2`, `ergebnisse/eigene-freiheiten-messung-lauf1`
@@ -118,24 +118,26 @@ Werkzeug, Workflow und Rohdaten nennt jedes Doc selbst; die Rohdaten liegen unte
 | Ursache der Fehlaufgaben nach Q | gültig, kein einzelner Term als Kandidat | `docs/aufgabe-q-ursache-vorabfestlegung.md` (Nachträge 1 bis 5) |
 | Aufgabebremse mit der Zählvorschau, Archivrechnung | gültig, explorativ | `docs/aufgabebremse-vorabfestlegung.md` (Nachtrag 2) |
 | Rohfläche als Aufgabebremse; Paartabelle B(0) gegen W(11) | gültig, kein belegter Vorteil gegenüber Abwarten; Paartabelle beschreibend | `docs/aufgabe-rohflaeche-vorabfestlegung.md` (Nachträge 2 bis 4) |
-| Aufgabe nur, wenn die Zählvorschau hinten liegt (`resignVorschau`) | eingebaut, Standard 0 | `docs/resign-vorschau-vorabfestlegung.md` (§9, Nachtrag 1) |
+| Aufgabe nur, wenn die Zählvorschau hinten liegt (`resignVorschau`) | eingebaut, Standard 0 | `docs/resign-vorschau-vorabfestlegung.md` (§9, Nachträge 1 und 2) |
 | Komi bei der Aufgabe, wenn alle Züge todgeboren sind (`resignKomi`) | seit dem 22.12.2026 Standard 1 | `docs/komi-aufgabe-vorabfestlegung.md`, `docs/komi-aufgabe-schalter-vorabfestlegung.md`, `docs/resign-komi-aktivierung-vorabfestlegung.md` |
 | Rückgängig setzt die Aufgabeserien zurück | behoben | `docs/undo-aufgabeserie-vorabfestlegung.md` |
 | **Zählung und Pass** | | |
 | Passregel (`passNachGegnerpass`) | Standard 0, siehe §3 | `docs/passregel-versuch.md`, `docs/passregel-vergleich.md`, `docs/passregel-zaehldiagnose.md`, `docs/passregel-vorsprung.md` |
 | Zählabweichungen: Diagnose, Punktklassen, Regelurteil, Nachrechnung, KataGo | gelaufen, Zusammenfassung in `DOKU.md` | `docs/zaehlung-mechanismus.md`, `docs/zaehlung-punkte-vorabfestlegung.md`, `docs/zaehlung-regelurteil-vorabfestlegung.md`, `docs/zaehlung-regelurteil-nachrechnung-vorabfestlegung.md`, `docs/zaehlung-katago-vorabfestlegung.md`, `docs/zaehlung-katago-diagnose-vorabfestlegung.md` |
 | Zählvorschau und Todeserkennung | gelaufen | `docs/zaehlvorschau-todeserkennung-vorabfestlegung.md`, `docs/todeserkennung-untersuchung-vorabfestlegung.md`, `docs/todeserkennung-ausweitung-vorabfestlegung.md`, `docs/zugrecht-sensitivitaet-vorabfestlegung.md`, `docs/zaehlvorschau-kettenwirkung-vorabfestlegung.md` |
+| Gleich schwache Gruppen in `toteSteineAmEnde` (Parameter `gleichstand`) | eingebaut, aus; Archivlauf offen | `docs/zaehlung-gleichstand-vorabfestlegung.md` |
 | Diagonalprüfung bei Ein-Punkt-Augen (`diagonalAugeEnde`, `diagonalAugeSchluss`) | beendet, beide Standard 0; für die Schlusszählung kein Urteil | `docs/diagonalpruefung-vorabfestlegung.md` (§15, §17.6, §18.11), `docs/diagonal-schluss-vorabfestlegung.md` (§8) |
 | **Spielstärke** | | |
 | Skalierung, Komponenten, Fuego, PWA-Vergleich, Kandidaten-Orakel | Zusammenfassung in `DOKU.md` | `docs/skalierung.md`, `docs/komponenten.md`, `docs/fuego.md`, `docs/pwa-vergleich.md`, `docs/kandidaten-orakel.md`, `docs/kandidaten-orakel-vierarm.md` |
 | K3: Warum verliert mehr Suche ab Zug 100? | am 06.12.2026 vorerst abgeschlossen, Ursache offen | [`DOKU.md`, K3-Abschluss](DOKU.md#stand-was-funktioniert-was-offen-ist), `docs/skalierung.md` §6, `docs/k3-zug100.md`, `docs/k3-katago.md`, `docs/k3-a-gegen-b-vorabfestlegung.md`, `docs/k3-wurzeldiagnose-vorabfestlegung.md`, `docs/k3-punktverlauf-vorabfestlegung.md`, `docs/k3-wiederholung-vorabfestlegung.md` |
 | Engine-Vergleich codex `0ab23b9` gegen dieses Repo (28.11.2026) | gleich bei Standardwerten | `docs/engine-vergleich-codex.md` |
 | **Fehler und Korrekturen** | | |
+| Befunde vom 25.12.2026, Nr. 3, 4, 8 (Spiel) und 6, 7, 9, 10 (Werkzeuge) | behoben | `docs/korrektur-gruppe4-vorabfestlegung.md`, `docs/korrektur-werkzeuge.md` |
 | Bug Hunt 19.12.2026 | alle sieben Befunde behoben | `docs/bughunt-20261219.md` (§2), `docs/korrektur-b1-vorabfestlegung.md`, `docs/korrektur-b2-vorabfestlegung.md` |
 | Prüfbefunde an `main` bei `685357d` (30.11.2026): Wortlaut, Nachprüfung und die elf Auswertungsskripte mit Hash-Menge | alle sieben behoben | `docs/pruefbefunde-20261130.md`, `docs/korrektur-gruppe2-vorabfestlegung.md`, `docs/korrektur-gruppe3-vorabfestlegung.md` |
 | Bug Hunt 16.11.2026 | behoben; D-1, W-1, K-1, K-2, L-1 und R-1 später im Code als behoben gesehen | `docs/bughunt-20261116.md` (§3), `docs/bughunt-20261219.md` (§3) |
 | Wiederholung der Bughunt-Prüfung aus codex | gelaufen | `docs/bughunt-wiederholung.md` |
-| GTP-Adapter `gtp-ki.js` | GTP-1 bis GTP-3, Schreibfehler und Komi behoben, ein Rest in §4 | `docs/korrektur-gtp-vorabfestlegung.md` (§11, §12), `docs/gnugo-superko-vorabfestlegung.md` (§8) |
+| GTP-Adapter `gtp-ki.js` | GTP-1 bis GTP-3, Schreibfehler, Komi und Ko nach fehlendem Pass behoben; eigene Züge geprüft | `docs/korrektur-gtp-vorabfestlegung.md` (§11, §12), `docs/gnugo-superko-vorabfestlegung.md` (§8), `docs/korrektur-werkzeuge.md` (§3, §5) |
 | Fehlerdokumentation | Nr. 1 bis 58, Nr. 53 offen; gepflegt von Hazeberry | `PEBBLE_KICK.md` |
 | CI, Testlauf und Lizenztest | in Betrieb | `tests/README.md` |
 
@@ -159,7 +161,7 @@ Die Regel `passNachGegnerpass` bleibt **ausgeschaltet** (Standard 0). Aus keinem
   [Probe 2](docs/daten/passregel-vergleich/probe-2-42324497564/README.md), [Stufe C](docs/daten/passregel-vergleich/stufe-c-42331033107/README.md),
   [Vorsprung](docs/daten/passregel-vorsprung/lauf-42340940626/README.md) und [Zähldiagnose](docs/daten/passregel-zaehldiagnose/lauf1/README.md).
 
-## 4. Offene Punkte (alle ohne Go)
+## 4. Offene Punkte (Go nur für die Liste vom 29.12.2026, siehe oben)
 
 ### Aufgabe und Bewertung
 
@@ -171,27 +173,13 @@ Die Regel `passNachGegnerpass` bleibt **ausgeschaltet** (Standard 0). Aus keinem
 - **`netzTopSchutz`:** Der beschreibende Punktverlust gegen GNU Go bleibt ein offener Befund (`docs/netz-top-schutz-vorabfestlegung.md`, Nachträge 3 und 4).
 - **Werkzeug der Rohflächen-Messung:** Meldet GNU Go bei Komi 7,5 den Stand 0, entfällt die vorgesehene Wiederholung (`PEBBLE_KICK.md` Nr. 53). Nur künstlich nachgestellt, im Hauptlauf fehlte kein Urteil.
 
-### Acht Befunde vom 25.12.2026
+### Befund Nr. 2 vom 25.12.2026
 
-Hazeberry hat an `41e8576d` zehn zusammengestellt, Claude hat sie bestätigt, fünf nachgestellt und fünf nur am Code. Nr. 1 und 5 sind mit #599 behoben. Ein eigenes Doc gibt es nicht, deshalb stehen sie hier. Nr. 2 bis 4 und 8
-ändern das Spiel und brauchen je eine eigene Vorabfestlegung und ein eigenes Go. Die Zeilennummern gelten für `60678b15`.
-
-| Nr. | Befund | Stelle | Schwere |
-|---|---|---|---|
-| 2 | Sind zwei Gruppen genau gleich schwach, entscheidet ihre Lage auf dem Brett, welche als tot gilt. Drehen oder Spiegeln kann den Endstand ändern (Seki-Stellung in acht Lagen: 4× Weiß +20,5, 4× Schwarz +7,5; in 10 Testpartien 3 von 1 197 Stellungen betroffen) | `index.html:785` (`toteSteineAmEnde`) | mittel, Häufigkeit offen |
-| 3 | Der Zähler für die Aufgabe zählt Rechnungen statt Züge. Wechsel von Stufe, KI an/aus und Farbe setzen ihn nicht zurück, die KI kann zu früh aufgeben | `index.html:5793`, Knöpfe ab `index.html:7061` | gering |
-| 4 | Der Vorschau-Stein übersteht „Passen“ (Touch, ohne KI). Tippt der nächste Spieler dasselbe Feld an, sitzt sein Stein sofort | `index.html:6004` (`pass`) | gering |
-| 6 | Tippfehler in Parametern werden nicht gemeldet (`--ki mctsfixedsims=4`: Exit 0, im Mittel 5 127 Simulationen statt 4) | `gnugo-duell.js:173`, `ab-harness.js:791` | gering |
-| 7 | Züge unter 50 Simulationen fehlen in der ausgewiesenen Zahl der Simulationen, sie ist dann zu hoch | `gnugo-duell.js:504`, `auswertung/netz-zeit.js:60` | gering |
-| 8 | `nachrichtMs` im Fehlerbericht ist falsch, wenn man während der Rechnung auf Leicht wechselt oder neu startet | `index.html:6248` | Kleinigkeit |
-| 9 | Fehlt im GTP-Strom der Pass des Gegners, darf die schlagende Farbe ihr eigenes Ko nicht füllen (`play b E4` schlägt, dann `play b D4`: „Ko verboten“) | `gtp-ki.js:149` | Kleinigkeit |
-| 10 | In der Tabelle der Tests fehlen elf Suiten: `benson-transfer`, `endspiel-augen`, `endspiel-gleichstand`, `epochen`, `feste-sims`, `gegnerwert`, `influence`, `lesen`, `raumrisiko`, `roh-dump`, `transfer-telemetry` | `tests/README.md` | gering |
+Sind zwei Gruppen genau gleich schwach, entscheidet ihre Lage auf dem Brett, welche als tot gilt. Drehen oder Spiegeln kann den Endstand ändern. Die neue Regel ist eingebaut und ausgeschaltet. Ob sie eingeschaltet wird, entscheidet ein
+Archivlauf nach vorab festgelegten Bedingungen (`docs/zaehlung-gleichstand-vorabfestlegung.md` §5). Die übrigen Befunde dieser Reihe sind behoben (§2).
 
 ### Kleinere Reste
 
-- **GTP-Adapter:** Offen ist, ob er bei der Zugwahl alle legalen Kandidaten berücksichtigt, und ob GTP-1 PWA-Läufe berührt hat. Vor der Korrektur schützte GNU Go bei `play` nur gegen Selbstmord und einfaches Ko, **nicht gegen
-  positionelle Wiederholung** (`docs/gnugo-superko-vorabfestlegung.md` §8). Der Schutz war also teilweise, nicht vollständig.
-- **Gruppenzahlen** 71 und 10 gegen 76 und 8: nicht abgeglichen (`docs/zaehlung-mechanismus.md` §6.7).
 - **`diagonalAugeSchluss`:** Die Beurteilung ist ohne Urteil abgebrochen. Eine Wiederaufnahme braucht eine eigene Festlegung (`docs/diagonal-schluss-vorabfestlegung.md` §8).
 
 ## 5. Pflege
