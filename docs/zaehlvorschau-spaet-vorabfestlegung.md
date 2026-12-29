@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # Zählvorschau an späten Zügen: Fehlt dem Bewerter spät das Zählen von Punkten? (Vorabfestlegung)
 
-**Stand: 29.12.2026. Status: festgelegt, noch nicht gerechnet.** Go von Hazeberry am 29.12.2026 für die Liste der offenen Punkte, ohne Vorlage. Dieser Punkt stand darauf: Warum ordnet die Bewertung späte Züge kaum besser als
+**Stand: 29.12.2026. Status: gerechnet, Lauf gültig, alle drei Fragen treffen zu (§9).** Go von Hazeberry am 29.12.2026 für die Liste der offenen Punkte, ohne Vorlage. Dieser Punkt stand darauf: Warum ordnet die Bewertung späte Züge kaum besser als
 geraten? **Am Spiel ändert sich nichts.** Das Ergebnis kommt als Nachtrag darunter, §1 bis §7 werden danach nicht mehr geändert.
 
 ## 1. Anlass
@@ -88,3 +88,46 @@ Die Rechnung hat keinen offenen Zufall. Ein technisch gescheiterter Job darf ide
 
 Werkzeug `auswertung/zaehlvorschau-spaet/lauf.js`, Tests `tests/zaehlvorschau-spaet.js` (nur künstliche Zählwerte), Workflow `zaehlvorschau-spaet.yml`. Nach dem Merge ein Lauf auf `main`, danach das Ergebnis als Nachtrag hier und
 die Daten unter `docs/daten/zaehlvorschau-spaet/`.
+
+## 9. Nachtrag: Ergebnis (29.12.2026)
+
+[Lauf 1](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/52455621437) auf `1534285df90e6a3e08acb598922b9f40036505aa`, 06:20 bis 06:26 Uhr MEZ. Der Lauf ist **gültig**: Alle Rollouts und Bretter gehen auf, das frühere Ergebnis
+kommt genau wieder heraus. §1 bis §8 sind bis auf die Statuszeile unverändert. Daten: `docs/daten/zaehlvorschau-spaet/lauf1/`.
+
+### Die drei Fragen
+
+Trefferquote der Zählvorschau in Prozent, Differenz in Prozentpunkten, 97,5-%-Intervalle, 1 084 Entscheidungen bei Zug 200.
+
+| Frage | Zählvorschau | Differenz | Lesart |
+|---|---:|---:|---|
+| 1: nach den Rollouts besser als heute und als geraten? | 55,9 [54,3; 57,5] | +5,7 [+3,5; +7,9] | **trifft zu** |
+| 2: dasselbe direkt nach dem Zug? | 55,5 [54,1; 56,9] | +8,8 [+6,5; +11,1] | **trifft zu** |
+| 3: Vorsprung bei Zug 200 größer als früher? | | +8,1 [+5,3; +10,9] | **trifft zu** |
+
+**Folge nach §5:** Dass dem Bewerter spät das Zählen von Punkten fehlt, ist gestützt. Als Nächstes käme eine eigene Vorabfestlegung für einen Bewerter, der spät Punkte zählt, mit einem Vergleich im Spiel. **Dafür gibt es noch kein Go.** Es
+wäre eine Änderung am Spiel und ein Messlauf, beides stand nicht auf der Liste.
+
+### Was es heißt
+
+**Belegt nach den vorab festgelegten Regeln:** Der nachträglich ausgesuchte Hinweis aus der Messlatte hat sich an anderen Partien bestätigt, fast in derselben Höhe (dort 55,3 % direkt nach dem Zug).
+
+**Beschreibend, ohne eigenes Urteil** (95-%-Intervalle):
+
+- **Der Vorteil gilt nur spät.** Nach den Rollouts ordnet die Zählvorschau bei Zug 80 und 120 schlechter als heute: −3,8 [−6,6; −0,9] und −4,0 [−6,5; −1,6]. Bei 160 ist es offen (+0,7 [−1,8; +3,0]).
+- **Der wachsende Vorsprung hat zwei Gründe.** Von Zug 160 auf 200 wird die Zählvorschau besser (52,7 auf 55,9 %) und der heutige Bewerter schlechter (52,0 auf 50,2 %).
+- **Punkte zählen ist nicht die einzige Erklärung.** Direkt nach dem Zug ordnet der heutige Bewerter ohne eigene Freiheiten („ersetzt“) fast genauso gut, der Unterschied zur Zählvorschau beträgt +0,6 [−1,0; +2,2]. Ein Teil des Vorsprungs kann
+  also daher kommen, dass der heutige Bewerter dort etwas Falsches zählt. Nach den Rollouts bleibt die Zählvorschau auch gegen „ersetzt“ vorn, mit +3,2 [+1,3; +5,1].
+- **Direkt nach dem Zug sieht sie oft keinen Unterschied.** Bei 51,4 % der Paare ist ihr Stand gleich. Bei den übrigen liegt sie in rund 60 % richtig.
+- **Gut ist das noch nicht.** 55,9 % heißt: Rund 44 von 100 Paaren sind weiter falsch geordnet. Das Startgewicht liegt an denselben Paaren bei 63,9 %.
+- **Nach Herkunft und Farbe** zeigt sich überall dieselbe Richtung.
+
+**Einschränkung zum Bericht:** Der Satz im automatischen Bericht, dem Bewerter fehle „genau das“, geht weiter als §5. Es gilt §5.
+
+**Nachgerechnet:** Ein getrennt geschriebenes Skript kommt aus den Rohdaten bei Zug 120, 160 und 200 auf genau dieselben Trefferquoten. Bei Zug 80 weicht es nach den Rollouts um höchstens 0,04 Punkte ab: Das Werkzeug wertet dort 18 Paare mit
+gleichem Mittelwert wegen der Rundung beim Aufsummieren nicht als gleich. Auf die Lesarten hat das keinen Einfluss. Die Intervalle des Skripts ziehen einzelne Entscheidungen statt ganzer Gruppen und weichen um höchstens 0,3 Punkte ab.
+
+### Weiter offen
+
+- **Ob es im Spiel hilft.** Die Kontrolle der Messlatte schlug in dieser Messung nicht an (§7). Darüber entscheidet nur ein Vergleich im Spiel.
+- **Was es an Rechenzeit kostet,** wenn an jedem Rollout-Ende gezählt wird.
+- **Ab welchem Zug umgeschaltet werden müsste.** Gemessen sind nur 160 (offen) und 200 (besser). Wer den Punkt an diesen Partien aussucht, braucht zum Bestätigen andere.

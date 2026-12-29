@@ -1,6 +1,6 @@
 # Vorabfestlegung: Gleich schwache Gruppen in der Zählung
 
-**Stand: 29.12.2026. Status: Regel und Prüfwerkzeug gebaut, Parameter aus. Das Spiel zählt unverändert, das Archiv ist nicht ausgewertet.**
+**Stand: 29.12.2026. Status: ausgewertet, die neue Regel wird nicht übernommen (§8). Der Parameter bleibt aus, das Spiel zählt unverändert, der Befund bleibt offen.**
 
 Befund Nr. 2 vom 25.12.2026 (`HANDOFF.md` §4). Go von Hazeberry am 29.12.2026 für die Liste der offenen Punkte, ohne Vorlage und ohne auf ein Review zu warten.
 
@@ -88,3 +88,28 @@ Ergebnis.
 1. Dieses Doc mit Regel, Werkzeug, Workflow und Tests, Parameter aus.
 2. Ein Lauf.
 3. Ergebnis als Nachtrag, Daten unter `docs/daten/zaehlung-gleichstand/`, je nach §5 Umstellung oder nicht.
+
+## 8. Nachtrag: Ergebnis (29.12.2026)
+
+[Lauf 1](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/52455618177) auf `1534285df90e6a3e08acb598922b9f40036505aa`, 06:20 bis 06:23 Uhr MEZ. Der Lauf ist **gültig**. §1 bis §7 sind unverändert. Daten:
+`docs/daten/zaehlung-gleichstand/lauf1/`.
+
+**Entscheidung nach §5: nicht übernehmen.** Bedingung 2 ist verfehlt.
+
+| Bedingung | Ergebnis | erfüllt |
+|---|---|---|
+| 1. Tot-Menge in allen 16 Varianten gleich | keine Ausnahme bei 39 690 Partien | ja |
+| 2. betroffene Partien mindestens so oft besser wie schlechter | 11 besser, 23 schlechter, 9 gleich | **nein** |
+| 3. Summe der Gewinne nicht negativ | +92,6 Punkte | ja |
+
+**Wie groß das Problem ist:** Von 39 690 Schlussstellungen hängt der Stand heute bei 37 von der Lage ab (0,09 %), der Sieger bei 6 (0,02 %). Wo es vorkommt, ist der Unterschied groß: im Median 26 Punkte, höchstens 140. Nach Zug 200 sind es
+436 von 38 167 Stellungen (1,1 %), dort betrifft es die Zählvorschau.
+
+**Was nicht hilft:** Sieben der 23 Verschlechterungen kosten je nur 0,5 Punkte, und in der Summe liegt die neue Regel vorn. Bedingung 2 zählt aber Partien und keine Punkte, und sie stand vorher fest. Ich lege sie nicht nachträglich anders aus.
+
+**Beobachtung, ohne Urteil:** In 28 der 37 Partien, in denen der Stand von der Lage abhängt, trifft eine der heutigen Lagen genau den Stand von GNU Go. Die neue Regel landet in 21 davon dazwischen. Vermutlich war dort nach GNU Go eine der
+beiden Gruppen wirklich tot, während die neue Regel beide stehen lässt. Sie beseitigt die Willkür, erkennt aber nicht, welche Gruppe stirbt. Geprüft habe ich das an keiner einzelnen Stellung.
+
+**Nachgerechnet:** Ein getrennt geschriebenes Skript kommt aus den gespeicherten Partien auf dieselben Zahlen für besser, schlechter, gleich und die Summe. Die Zählung der Stellungen selbst ist nicht unabhängig wiederholt.
+
+**Folge:** Der Parameter `gleichstand` bleibt aus, der Befund bleibt offen. Eine nachgebesserte Regel bräuchte andere Partien (§5). Bei 6 betroffenen Siegern in 39 690 Partien ist das nicht dringend.

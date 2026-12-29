@@ -5,21 +5,22 @@
 
 Am 28.12.2026 aufgeräumt. Die ausführliche Fassung davor zeigt `git show 60678b15:HANDOFF.md`.
 
-## Stand am 29.12.2026, 06:00 MEZ
+## Stand am 29.12.2026, 06:29 MEZ
 
 Momentaufnahme, auf GitHub geprüft. Wie man sie nachprüft, steht am Ende des Abschnitts.
 
 | Punkt | Stand |
 |---|---|
-| `main` | nach #608, dem PR mit dieser Übergabe |
-| Messläufe | Keiner läuft. **Als Nächstes:** zwei Archivrechnungen, Nr. 2 (`zaehlung-gleichstand.yml`) und die Zählvorschau an späten Zügen (`zaehlvorschau-spaet.yml`), beide in §4 und von Hazeberrys Go für die Liste gedeckt |
+| `main` | nach #608 und dem PR mit dieser Übergabe |
+| Messläufe | Keiner läuft, keiner ist freigegeben. Hazeberrys Go für die Liste ist verbraucht |
 | Offene PRs und Issues | nach dem Merge dieser Übergabe keine |
 | Spiel und Harness | am 29.12.2026 geändert (Nr. 3, 4 und 8 im Spiel, Nr. 6, 7 und 9 in den Werkzeugen). Engine-Blöcke bei ausgeschaltetem Parameter mit gleichem Verhalten, aber nicht byteidentisch mit dem Messstand `67744ad1` |
 | Schalter | Standard 1: `resignKomi`, `netzTopSchutz`, `netzZugKontext`. Standard 0: `resignVorschau`, `passNachGegnerpass`, `musterAnkerPass`, `diagonalAugeEnde`, `diagonalAugeSchluss` |
 | `Hazeberry/codex` | seit dem 11.12.2026 nicht geprüft (§1) |
 
 **Wo die Arbeit steht:** Am 29.12.2026 hat Hazeberry ein Go für die Liste der offenen Punkte aus dieser Datei gegeben, ohne Vorlage und nur für diese Liste. Erledigt sind die Befunde Nr. 3, 4 und 6 bis 10
-(`docs/korrektur-gruppe4-vorabfestlegung.md`, `docs/korrektur-werkzeuge.md`) und die kleineren Reste. Offen sind die beiden Archivrechnungen und die Punkte, die nur Hazeberry entscheiden kann.
+(`docs/korrektur-gruppe4-vorabfestlegung.md`, `docs/korrektur-werkzeuge.md`) und die kleineren Reste. Beide Archivrechnungen sind gültig gelaufen: Nr. 2 wird nicht umgestellt, und die Zählvorschau
+ordnet späte Züge besser als der heutige Bewerter (§4). Offen ist, was nur Hazeberry entscheiden kann.
 
 **Bei Hazeberry:**
 1. **`resignVorschau` auf Standard 1?** Es fehlen zwei Dinge, die nur aus Hazeberrys Partien kommen können: `nachMs` vom Handy aus einem Fehlerbericht mit zurückgehaltener Aufgabe und der Eindruck, ob die Verzögerung stört
@@ -27,6 +28,8 @@ Momentaufnahme, auf GitHub geprüft. Wie man sie nachprüft, steht am Ende des A
 2. **Länger abwarten vor der Aufgabe (`resignStreak`)?** Das ist eine Wertung. W(11) verhindert 88 von 251 Fehlaufgaben und kostet im Mittel rund 27 Halbzüge je berechtigter Aufgabe, `resignVorschau` (dort B(0)) verhindert 60 und kostet 1,5
    (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 4).
 3. **Rohfläche je Farbe bei gleichem Aufwand?** Hängt am vorigen Punkt: Die Frage, welche Regel einen hohen Aufwand besser nutzt, lohnt neue Partien nur, wenn dieser Aufwand überhaupt in Frage kommt (ebenda, Nachtrag 2, „Je Farbe“).
+4. **Bewerter, der spät Punkte zählt?** Die Vermutung ist an neuen Partien bestätigt, ob es im Spiel hilft, ist offen. Der nächste Schritt wäre eine Vorabfestlegung mit Schalter (Standard aus) und Spielvergleich
+   (`docs/zaehlvorschau-spaet-vorabfestlegung.md` §9).
 
 **Was man vor der Weiterarbeit wissen muss:**
 - **Eigene Freiheiten:** Einmal gemessen, ein Nachlegen ist nicht vorgesehen (§12 des Docs). Dass lose Steine zu viel bekommen, ist nur eine Vermutung aus diesen Daten. An ihnen lässt sie sich nicht bestätigen (§17).
@@ -98,6 +101,7 @@ Werkzeug, Workflow und Rohdaten nennt jedes Doc selbst; die Rohdaten liegen unte
 | **Bewertung und Zugwahl** | | |
 | Eigene Freiheiten: Benachteiligt ihre Zählung späte Verbindungszüge? | gültig (28.12.2026): Wirkung bei Zug 200, aber nicht über Verbindungszüge; keine Folge für das Spiel | `docs/eigene-freiheiten-vorabfestlegung.md` (§17 Ergebnis, §16 Werkzeug, §15 Vorzählung) |
 | Zugpaar-Diagnose: Warum ordnet der heutige Bewerter Zugpaare kaum besser als geraten? | gültig, explorativ, Hauptfrage 5a offen | `docs/zugpaare-diagnose-vorabfestlegung.md` (§13) |
+| Zählvorschau an späten Zügen, Archivrechnung | gültig, alle drei Fragen treffen zu, keine Folge für das Spiel | `docs/zaehlvorschau-spaet-vorabfestlegung.md` (§9) |
 | Messlatte für die Stellungsbewertung | gültig, kein Kandidat erfüllte alle Anforderungen | `docs/bewertung-messlatte-vorabfestlegung.md` (Nachträge 4 und 5) |
 | Endspiel-Nachbewertung der 16 Wurzelkinder | abgeschlossen, keine Folge für das Spiel | `docs/endspiel-nachbewertung-vorabfestlegung.md` (§14) |
 | Netz-Spitze unter den Wurzelkindern (`netzTopSchutz`) | seit #535 Standard 1 | `docs/netz-top-schutz-vorabfestlegung.md` (Nachträge 1 bis 4) |
@@ -125,7 +129,7 @@ Werkzeug, Workflow und Rohdaten nennt jedes Doc selbst; die Rohdaten liegen unte
 | Passregel (`passNachGegnerpass`) | Standard 0, siehe §3 | `docs/passregel-versuch.md`, `docs/passregel-vergleich.md`, `docs/passregel-zaehldiagnose.md`, `docs/passregel-vorsprung.md` |
 | Zählabweichungen: Diagnose, Punktklassen, Regelurteil, Nachrechnung, KataGo | gelaufen, Zusammenfassung in `DOKU.md` | `docs/zaehlung-mechanismus.md`, `docs/zaehlung-punkte-vorabfestlegung.md`, `docs/zaehlung-regelurteil-vorabfestlegung.md`, `docs/zaehlung-regelurteil-nachrechnung-vorabfestlegung.md`, `docs/zaehlung-katago-vorabfestlegung.md`, `docs/zaehlung-katago-diagnose-vorabfestlegung.md` |
 | Zählvorschau und Todeserkennung | gelaufen | `docs/zaehlvorschau-todeserkennung-vorabfestlegung.md`, `docs/todeserkennung-untersuchung-vorabfestlegung.md`, `docs/todeserkennung-ausweitung-vorabfestlegung.md`, `docs/zugrecht-sensitivitaet-vorabfestlegung.md`, `docs/zaehlvorschau-kettenwirkung-vorabfestlegung.md` |
-| Gleich schwache Gruppen in `toteSteineAmEnde` (Parameter `gleichstand`) | eingebaut, aus; Archivlauf offen | `docs/zaehlung-gleichstand-vorabfestlegung.md` |
+| Gleich schwache Gruppen in `toteSteineAmEnde` (Parameter `gleichstand`) | gültig geprüft, nicht übernommen, bleibt aus | `docs/zaehlung-gleichstand-vorabfestlegung.md` (§8) |
 | Diagonalprüfung bei Ein-Punkt-Augen (`diagonalAugeEnde`, `diagonalAugeSchluss`) | beendet, beide Standard 0; für die Schlusszählung kein Urteil | `docs/diagonalpruefung-vorabfestlegung.md` (§15, §17.6, §18.11), `docs/diagonal-schluss-vorabfestlegung.md` (§8) |
 | **Spielstärke** | | |
 | Skalierung, Komponenten, Fuego, PWA-Vergleich, Kandidaten-Orakel | Zusammenfassung in `DOKU.md` | `docs/skalierung.md`, `docs/komponenten.md`, `docs/fuego.md`, `docs/pwa-vergleich.md`, `docs/kandidaten-orakel.md`, `docs/kandidaten-orakel-vierarm.md` |
@@ -169,15 +173,15 @@ Die Regel `passNachGegnerpass` bleibt **ausgeschaltet** (Standard 0). Aus keinem
   (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 2). Im normalen Spiel ist daran nichts geändert: `resignKomi` wirkt nur, wenn alle legalen Züge todgeboren sind, und `resignVorschau` steht auf 0.
 - **Ursache der Fehlaufgaben:** kein Kandidat für die Korrektur eines einzelnen Bewertungsterms. Die Neuentscheidung mit Schalter je Term ist zurückgestellt (`docs/aufgabe-q-ursache-vorabfestlegung.md` §10 Nr. 3).
 - **Qualität der Bewertung:** Dass ein besserer Bewerter Fehlaufgaben senkt und stärker spielt, ist eine Hypothese, weder belegt noch widerlegt (`docs/bewertung-messlatte-vorabfestlegung.md` §1). Warum der heutige Bewerter
-  Zugpaare kaum besser als geraten ordnet, ist offen. Auch nach dem rechnerischen Ersetzen des eigenen Freiheitsteils bleibt er bei Zug 200 nahe am Zufallsniveau (`docs/eigene-freiheiten-vorabfestlegung.md` §17). Festgelegt, aber noch nicht gerechnet: Ordnet
-  die Zählvorschau späte Züge besser (`docs/zaehlvorschau-spaet-vorabfestlegung.md`)? Offen ist auch, ob ein Zug besser wird, wenn die Suche vom Favoriten abweicht (`docs/zugpaare-diagnose-vorabfestlegung.md` §13).
+  Zugpaare kaum besser als geraten ordnet, ist offen. Auch nach dem rechnerischen Ersetzen des eigenen Freiheitsteils bleibt er bei Zug 200 nahe am Zufallsniveau (`docs/eigene-freiheiten-vorabfestlegung.md` §17). Ein Teil der
+  Antwort liegt seit dem 29.12.2026 vor: Die Zählvorschau ordnet bei Zug 200 55,9 % richtig statt 50,2 % (`docs/zaehlvorschau-spaet-vorabfestlegung.md` §9). Gut ist auch das nicht, und bei Zug 80 und 120 ist sie schlechter. Offen ist auch, ob ein Zug besser wird, wenn die Suche vom Favoriten abweicht (`docs/zugpaare-diagnose-vorabfestlegung.md` §13).
 - **`netzTopSchutz`:** Der beschreibende Punktverlust gegen GNU Go bleibt ein offener Befund (`docs/netz-top-schutz-vorabfestlegung.md`, Nachträge 3 und 4).
 - **Werkzeug der Rohflächen-Messung:** Meldet GNU Go bei Komi 7,5 den Stand 0, entfällt die vorgesehene Wiederholung (`PEBBLE_KICK.md` Nr. 53). Nur künstlich nachgestellt, im Hauptlauf fehlte kein Urteil.
 
 ### Befund Nr. 2 vom 25.12.2026
 
-Sind zwei Gruppen genau gleich schwach, entscheidet ihre Lage auf dem Brett, welche als tot gilt. Drehen oder Spiegeln kann den Endstand ändern. Die neue Regel ist eingebaut und ausgeschaltet. Ob sie eingeschaltet wird, entscheidet ein
-Archivlauf nach vorab festgelegten Bedingungen (`docs/zaehlung-gleichstand-vorabfestlegung.md` §5). Die übrigen Befunde dieser Reihe sind behoben (§2).
+Sind zwei Gruppen genau gleich schwach, entscheidet ihre Lage auf dem Brett, welche als tot gilt. Drehen oder Spiegeln kann den Endstand ändern. Der Befund bleibt offen: Die neue Regel beseitigt die Willkür, lag aber öfter weiter weg von
+GNU Go als näher daran (23 gegen 11 Partien) und bleibt deshalb aus (`docs/zaehlung-gleichstand-vorabfestlegung.md` §8). Der Sieger hängt in 6 von 39 690 Partien davon ab. Die übrigen Befunde dieser Reihe sind behoben (§2).
 
 ### Kleinere Reste
 

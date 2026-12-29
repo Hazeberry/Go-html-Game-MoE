@@ -598,3 +598,8 @@ und Mischung sind in C3 „schlechter“, die Zählvorschau scheidet schon durch
 
 - **Nachtrag 4, Mischung:** Dort stand, C1 sei dafür da, den Ort des Verlusts zu klären. C1 liefert nur Hinweise.
 - **Nachtrag 4, Archiv:** Die 88 % bezogen sich auf alle 4 800 Archivstellungen. Jetzt steht dort der Anteil an den 3 180 Prüfstellungen.
+
+## Nachtrag 6: Zählvorschau bei Zug 200 an neuen Partien (29.12.2026)
+
+Die Beobachtung aus Nachtrag 5, dass die Zählvorschau spät besser ordnet als der heutige Bewerter, ist an den 1 200 Partien der Freiheiten-Messung geprüft und hat sich dort bestätigt (`docs/zaehlvorschau-spaet-vorabfestlegung.md` §9). Am
+Urteil über die Zählvorschau als Bewerter für alle Zeitpunkte ändert das nichts, bei Zug 80 und 120 ordnet sie auch dort schlechter.
