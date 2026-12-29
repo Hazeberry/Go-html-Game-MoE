@@ -59,8 +59,9 @@
                        nicht: Ohne Angabe rechnet der Harness mit 0
                        (docs/resign-komi-aktivierung-vorabfestlegung.md).
                        Auch resignVorschau=1 bricht ab: Die Zählvorschau
-                       braucht das Komi (Spielstandard ist 0;
-                       docs/resign-vorschau-vorabfestlegung.md).
+                       braucht das Komi. Ohne Angabe rechnet der
+                       Harness mit 0, unabhängig vom Spielstandard
+                       (docs/resign-vorschau-vorabfestlegung.md §9).
      --A k=v,k=v       PARAMS für Konfiguration A (Baseline)
      --B k=v,k=v       PARAMS für Konfiguration B (Kandidat)
                        Phasenabhängig: k@N=v setzt k AB Zug N. Beispiel
@@ -1020,12 +1021,12 @@ const driver = `
   function _paramsHash() {
     const eff = cfg => {
       const params = Object.assign({}, PARAMS_DEFAULT,
-        {aiTimeBudget: AB.budget, adaptiveBudgetEnabled: 0, resignKomi: 0}, cfgAt(cfg, 0));
+        {aiTimeBudget: AB.budget, adaptiveBudgetEnabled: 0, resignKomi: 0, resignVorschau: 0}, cfgAt(cfg, 0));
       /* Aus entspricht dem Verhalten alter Rohdumps samt Kennung. */
       if (params.musterAnkerPass === 0) delete params.musterAnkerPass;
       /* resignKomi: steht im Harness immer auf 0 (Grundeinstellung oben; bei 1 bricht er ab), dieselbe Kennung wie vor dem Schalter. */
       if (params.resignKomi === 0) delete params.resignKomi;
-      /* resignVorschau: bei 1 bricht der Harness ab; ausgeschaltet dieselbe Kennung wie vor dem Schalter. */
+      /* resignVorschau: wie resignKomi, Grundeinstellung 0, bei 1 bricht er ab; dieselbe Kennung wie vor dem Schalter. */
       if (params.resignVorschau === 0) delete params.resignVorschau;
       /* netzTopSchutz (docs/netz-top-schutz-vorabfestlegung.md): ausgeschaltet dieselbe Kennung wie vor dem Schalter. */
       if (params.netzTopSchutz === 0) delete params.netzTopSchutz;
@@ -1229,7 +1230,7 @@ const driver = `
       const color = (mc % 2 === 0) ? 1 : 2;
       const cfg = cfgAt(color === 1 ? cfgBlack : cfgWhite, mc);
       Object.assign(PARAMS, PARAMS_DEFAULT,
-        {aiTimeBudget: AB.budget, adaptiveBudgetEnabled: 0, resignKomi: 0}, cfg);
+        {aiTimeBudget: AB.budget, adaptiveBudgetEnabled: 0, resignKomi: 0, resignVorschau: 0}, cfg);
       /* Dieses Werkzeug versorgt extra nicht, und es soll es auch nicht: --komi
          aendert hier NUR die Abrechnung, nie einen Zug (Hilfe oben). extra.komi
          wuerde das aufheben. Ohne extra fiele die Regel aber STILL aus, und der
@@ -1244,8 +1245,8 @@ const driver = `
       if (PARAMS.resignKomi >= 1)
         throw new Error('resignKomi: dieses Werkzeug versorgt extra nicht, der Schalter wuerde '
           + 'still ausfallen (docs/komi-aufgabe-schalter-vorabfestlegung.md)');
-      /* resignVorschau liest dasselbe Komi (docs/resign-vorschau-vorabfestlegung.md §5). Der Spielstandard ist 0; hierher
-         führt nur eine ausdrückliche Angabe. */
+      /* resignVorschau liest dasselbe Komi (docs/resign-vorschau-vorabfestlegung.md §5). Die Grundeinstellung oben
+         setzt 0, auch falls der Spielstandard einmal 1 wird (§9 Nr. 4); hierher führt nur eine ausdrückliche Angabe. */
       if (PARAMS.resignVorschau >= 1)
         throw new Error('resignVorschau: dieses Werkzeug versorgt extra nicht, der Schalter wuerde '
           + 'still ausfallen (docs/resign-vorschau-vorabfestlegung.md)');
@@ -1553,7 +1554,7 @@ const driver = `
     while (mc < plies && passes < 2) {
       const color = (mc % 2 === 0) ? 1 : 2;
       Object.assign(PARAMS, PARAMS_DEFAULT,
-        {aiTimeBudget: AB.openingBudget, adaptiveBudgetEnabled: 0, resignKomi: 0});
+        {aiTimeBudget: AB.openingBudget, adaptiveBudgetEnabled: 0, resignKomi: 0, resignVorschau: 0});
       const res = getAIMove(board, color, _anKi(hist), {...caps},
                             mc, 'hard', 1, ko.point, lastIdx, {zugKontext: zk, gegnerPasste: passes >= 1});
       if (res.type !== 'stone') { passes++; ko.point = null; zkWeiter(-1); mc++; continue; }

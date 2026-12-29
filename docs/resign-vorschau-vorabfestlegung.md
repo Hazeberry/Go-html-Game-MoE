@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # `resignVorschau`: keine Aufgabe, solange die Zählvorschau die KI vorn sieht (Vorabfestlegung)
 
-**Stand: 24.12.2026. Status: umgesetzt mit Standard 0 (Nachtrag 1); für den Standard 1 gibt es kein Go (§9).** Auftrag von Hazeberry am 23.12.2026: „Anschließend Vorabfestlegung zu B(0). Noch keine
+**Stand: 29.12.2026. Status: umgesetzt mit Standard 0 (Nachtrag 1); für den Standard 1 fehlen zwei Angaben aus Hazeberrys Partien (§9 Nr. 2 und 3, Nachtrag 2).** Auftrag von Hazeberry am 23.12.2026: „Anschließend Vorabfestlegung zu B(0). Noch keine
 Umsetzung und kein neuer Messlauf.“
 
 Dieses Doc gibt die Umsetzung vor, Hazeberry liest es vor dem Merge. Der Merge ist **kein** Go für die Umsetzung und keines für einen Lauf. Angaben zum Code
@@ -240,3 +240,18 @@ bleibt `d712b8d6…` wie auf `bf9cd7c`. Die CI steht am Pull Request; ohne vier 
   sich der Einbau wie die gerechnete Regel. Wie oft sie hilft, steht in §2.
 - **Rechenzeit auf dem Handy:** weiter ungemessen (§8).
 - **Im normalen Spiel ändert sich nichts**, solange der Schalter auf 0 steht.
+
+## Nachtrag 2 (29.12.2026): Grundeinstellung 0 im Harness
+
+§9 Nr. 4 ist erledigt, im Rahmen von Hazeberrys Go für die Liste der offenen Punkte. `ab-harness.js` setzt `resignVorschau` an drei Stellen auf 0, wie `resignKomi`: vor jedem Zug, in der Paareröffnung und in der Kennung. Stünde der
+Spielstandard auf 1, bräche sonst jeder Selbstspiel-Lauf ab, und die Paareröffnung liefe still mit 1. Heute ändert das nichts, die Kennung bleibt `d712b8d6…`. Eine ausdrückliche 1 bricht weiter ab. Geprüft an einer Kopie der
+`index.html` mit Standard 1 (`tests/resign-vorschau.js`); ohne die Änderung ist der Test rot.
+
+| §9 | Was für den Standard 1 fehlt | Stand |
+|---|---|---|
+| 1 | Abnahme nach §7 | erfüllt |
+| 2 | `nachMs` vom Handy aus einem Fehlerbericht mit zurückgehaltener Aufgabe | **offen, nur Hazeberry** |
+| 3 | Eindruck aus Partien mit Schalter 1: Stört die Verzögerung? | **offen, nur Hazeberry** |
+| 4 | Grundeinstellung 0 im Harness | erfüllt |
+
+Der Standard bleibt 0. Das Go für die Liste ersetzt die beiden Angaben nicht: Sie waren als Bedingung festgelegt, und sie lassen sich nicht im Container gewinnen.
