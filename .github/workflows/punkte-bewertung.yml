@@ -1,0 +1,138 @@
+# Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+name: Punkte zählen in der Suche, Stufe 1
+
+# Manueller Lauf aus docs/punkte-bewertung-vorabfestlegung.md: Holt die KI ab Zug 200 mehr Punkte, wenn ihre Suche dort die Zählvorschau statt des heutigen
+# Bewerters benutzt, bei gleich vielen Simulationen? 1 500 Startwerte mit je zwei Partien, dazu 20 Kontrollpaare. Am Spiel ändert der Lauf nichts.
+#
+# Start nur nach Hazeberrys Go und nur von main. Einmal gerechnet, keine Zwischenauswertung, kein Nachlegen (§5).
+#   partien    20 Teile zu 152 Partien, jede mit dem Endstand von GNU Go
+#   ergebnis   Gültigkeit (§6), Bericht, Ergebnisbranch
+#
+# Ein technisch gescheiterter Job darf identisch wiederholt werden („Re-run failed jobs“), die Startwerte sind fest. Die Protokolle zeigen nur Dauer, Umfang und
+# technische Fehler, kein Ergebnis. Der Bericht steht auf dem Ergebnisbranch und in der Zusammenfassung des Laufs.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: punkte-bewertung
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  # Ohne diese Variable verweigert das Werkzeug jede Arbeit. Kein anderer Workflow setzt sie.
+  MESSUNG_PUNKTE_BEWERTUNG: ja
+
+jobs:
+  partien:
+    name: Partien, Teil ${{ matrix.teil }}
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # Engine und Harness kommen aus dem Commit des Messstands
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: GNU Go installieren
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gnugo
+
+      - name: Messstand
+        run: node auswertung/punkte-bewertung/lauf.js vorbereiten --aus alt --commit "$GITHUB_SHA"
+
+      - name: 152 Partien spielen und zählen lassen
+        env:
+          TEIL: ${{ matrix.teil }}
+        run: node auswertung/punkte-bewertung/lauf.js teil --teil "$TEIL" --alt alt --aus roh
+
+      # Auch nach einem Abbruch: Die Ausgabe von ab-harness.js zu einer gescheiterten Partie steht nur hier, sie nennt Sieger und gehört nicht ins Protokoll.
+      # overwrite: Die Wiederholung eines gescheiterten Jobs ersetzt sein Artefakt; ohne das scheitert sie am schon vergebenen Namen.
+      - name: Partien sichern
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: roh-${{ matrix.teil }}
+          path: roh/
+          if-no-files-found: warn
+          overwrite: true
+          retention-days: 90
+
+  ergebnis:
+    name: Bericht und Ergebnisbranch
+    needs: partien
+    # Auch wenn ein Teil scheitert: Der Bericht nennt, was fehlt, und urteilt dann nicht (KEIN URTEIL).
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    # Nur dieser Job schreibt ins Repo, und nur auf einen neuen Branch.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      # Fehlen Partien ganz, soll das im Bericht stehen und nicht den Job abbrechen
+      - uses: actions/download-artifact@v7
+        continue-on-error: true
+        with:
+          pattern: roh-*
+          path: roh
+          merge-multiple: true
+
+      - name: Bericht
+        id: bericht
+        run: |
+          status=0
+          node auswertung/punkte-bewertung/lauf.js vorbereiten --aus alt --commit "$GITHUB_SHA" || status=$?
+          node auswertung/punkte-bewertung/lauf.js bericht --alt alt --roh roh --commit "$GITHUB_SHA" --aus ergebnisse || status=$?
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+
+      - name: Ergebnisbranch
+        env:
+          LAUF: ${{ github.run_number }}
+          LAUF_ID: ${{ github.run_id }}
+          VERSUCH: ${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          # Eine Wiederholung gescheiterter Jobs behält die Laufnummer; ab dem zweiten Versuch trägt der Name den Versuch, sonst kollidiert der Push.
+          name="lauf${LAUF}"
+          if [ "$VERSUCH" -gt 1 ]; then name="${name}-versuch${VERSUCH}"; fi
+          zweig="ergebnisse/punkte-bewertung-${name}"
+          ziel="docs/daten/punkte-bewertung/${name}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$zweig"
+          mkdir -p "$ziel"
+          cp -r ergebnisse/. "$ziel/"
+          git add "$ziel"
+          git commit -q -m "Punkte zählen in der Suche, Stufe 1: Lauf ${LAUF}, Versuch ${VERSUCH}" \
+                     -m "Workflow-Lauf ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${LAUF_ID}/attempts/${VERSUCH}"
+          git push origin "$zweig"
+          echo "Ergebnisse auf Branch \`$zweig\` unter \`$ziel\`" >> "$GITHUB_STEP_SUMMARY"
+          cat ergebnisse/bericht.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Gültigkeit
+        env:
+          STATUS: ${{ steps.bericht.outputs.status }}
+        run: |
+          if [ "$STATUS" != 0 ]; then echo "::error::KEIN URTEIL (Bericht Exit $STATUS, Gründe in bericht.md)"; exit 1; fi

@@ -2,8 +2,8 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # Punkte zählen in der Suche ab Zug 200 (Vorabfestlegung)
 
-**Stand: 29.12.2026. Status: Entwurf, nichts umgesetzt, nichts gemessen.** Hazeberrys Go vom 29.12.2026 gilt für dieses Dokument. **Der Merge ist kein Go** für den Umbau und keines für den Messlauf. Ergebnisse kommen als Nachtrag darunter,
-§1 bis §8 werden danach nicht mehr geändert.
+**Stand: 29.12.2026. Status: festgelegt und umgebaut, Schalter aus, nichts gemessen.** Die drei Entscheidungen aus §9 und der Umbau stehen in §11. **Für den Messlauf gibt es noch kein Go.** Ergebnisse kommen als Nachtrag darunter, §1 bis §8 bleiben
+unverändert.
 
 ## 1. Anlass und Frage
 
@@ -119,6 +119,8 @@ Jeder Verstoß heißt KEIN URTEIL mit Grund, ohne Ergebniszahlen, und der Lauf w
 
 ## 9. Vor dem Merge zu entscheiden (Hazeberry)
 
+Entschieden am 29.12.2026, alle drei wie vorgeschlagen (§11).
+
 1. **120 oder 480 Simulationen?** Vorschlag: 120, wie in allen Standardmessungen und damit vergleichbar. Mit 480 hätte der Bewerter mehr Einfluss, und das Ergebnis sagte mehr über das Handy. Der Lauf würde dann aber grob dreimal so teuer.
 2. **2 Punkte als Grenze für „nennenswert“?** Vorschlag: ja.
 3. **1 500 Startwerte?** Vorschlag: ja. Mit 750 halbierte sich der Aufwand, sicher erkennbar wären dann aber erst rund 2,5 Punkte.
@@ -129,3 +131,36 @@ Jeder Verstoß heißt KEIN URTEIL mit Grund, ohne Ergebniszahlen, und der Lauf w
 2. Umbau, Werkzeug, Tests, Schalter aus. Eigenes Go, eigener PR.
 3. Messlauf in Actions. Eigenes Go.
 4. Ergebnis als Nachtrag, Daten unter `docs/daten/punkte-bewertung/`.
+
+## 11. Nachtrag 1 (29.12.2026): Entscheidungen und Umbau
+
+**Entscheidungen.** Hazeberry zu §9: „Vorschläge gelten so“. Damit gelten **120 Simulationen**, **2 Punkte** als Grenze für „nennenswert“ und **1 500 Startwerte**. Danach: „Go für den Umbau als Entwurfs-PR“. Für den Messlauf und für den Engine-Vergleich
+in Actions gilt das nicht.
+
+**Umgebaut:**
+
+| Teil | Wo |
+|---|---|
+| Schalter, Standard 0, kein Eintrag im Dashboard | `PARAMS.punkteBewertungAb` in `index.html` |
+| Schlanke Zählung, nur der Stand | `punkteStand` in `index.html` |
+| Zähler je Zug für §6 Nr. 4 und Zugzeit | `ab-harness.js`, nur wenn ein Arm den Schalter nennt |
+| Spielen und zählen, Prüfung und Bericht | `auswertung/punkte-bewertung/lauf.js` und `bericht.js` |
+| Messlauf, nur von Hand und nur auf `main` | `.github/workflows/punkte-bewertung.yml` |
+| Tests | `tests/punkte-bewertung.js`, mit echtem GNU Go `tests/punkte-bewertung-gnugo.js` |
+
+Der Messstand ist `3e68728b` (Engine und Harness, mit Prüfsummen im Werkzeug). Mit eingeschaltetem Schalter steht hinter dem Q im Zugtext „(Punkte)“, weil die Zahl dann etwas anderes bedeutet.
+
+**Geprüft, alles in kurzen Tests im Container, kein Messlauf:**
+- **Aus heißt unverändert:** 600 Züge aus zwei Partien mit 12 Simulationen, Zug und Text samt Q wie vorher. Der Test in CI wiederholt das an 100 Zügen von der Eröffnung bis ins Endspiel.
+- **Schlanke Zählung:** an 800 Brettern überall der Stand der Zählvorschau. Sie ist nur rund 15 % schneller (0,56 statt 0,66 ms). Die eigentliche Beschleunigung gehört in Stufe 2.
+- **Umschalten:** nach 199 Zügen der heutige Bewerter, nach 200 der neue, mit leerem Baum. Danach wird der Baum wieder weitergeführt.
+- **Eingebaute Fehler:** Acht Fehler in der Engine machen jeweils mindestens einen Test rot, und 39 Verstöße gegen §6 führen im Bericht jeweils zu KEIN URTEIL.
+- **Ein ganzes Paar unter Messbedingungen**, mit fremdem Startwert und ohne GNU Go: keine Verstöße, 325 und 392 Züge, je rund 40 Sekunden. Ab Zug 201 brauchte ein Zug rund 200 ms mit Zählvorschau und 125 ms ohne. Die Schätzung aus §4 bleibt damit stehen.
+
+**Festgelegt, wo §4 bis §6 es offenließen:**
+1. **Kontrollpaare (§6 Nr. 5):** Zehn spielen auf beiden Seiten mit dem heutigen Bewerter, zehn auf beiden Seiten mit der Zählvorschau. So ist auch der neue Weg auf Wiederholbarkeit geprüft. Ihr Endstand wird nicht gebraucht, GNU Go zählt sie nicht.
+2. **GNU Go (§6 Nr. 6):** Der Stand 0 ist bei Komi 7,5 unmöglich und gilt als gescheiterte Sitzung. Wiederholt wird genau einmal, ein gültiger Stand wird nie ersetzt.
+3. **Technik:** Scheitert eine Partie technisch, fehlt sie, und das ist ein Verstoß gegen Nr. 2. Der gescheiterte Job darf identisch wiederholt werden, die Startwerte sind fest.
+4. **Beschreibendes (§5):** Der Abstand bei Zug 200 kommt aus der Zählvorschau mit Komi, in den Klassen bis 10, über 10 bis 30 und über 30 Punkte. Der erste Pass zählt ab Zug 201, die Rechenzeit ebenso.
+
+**Offen vor dem Messlauf:** Hazeberrys Go. Den Weg mit echtem GNU Go prüft erst die CI, im Container ist GNU Go nicht installiert.

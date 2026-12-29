@@ -5,23 +5,23 @@
 
 Am 28.12.2026 aufgeräumt. Die ausführliche Fassung davor zeigt `git show 60678b15:HANDOFF.md`.
 
-## Stand am 29.12.2026, 11:23 MEZ
+## Stand am 29.12.2026, 11:57 MEZ
 
 Momentaufnahme, auf GitHub geprüft. Wie man sie nachprüft, steht am Ende des Abschnitts.
 
 | Punkt | Stand |
 |---|---|
-| `main` | nach #609 und dem PR mit dieser Übergabe |
-| Messläufe | Keiner läuft, keiner ist freigegeben. Hazeberrys Go für die Liste ist verbraucht |
+| `main` | nach #610 und dem PR mit dieser Übergabe |
+| Messläufe | Keiner läuft, keiner ist freigegeben. Vorbereitet ist einer: `punkte-bewertung.yml`, er wartet auf Hazeberrys Go |
 | Offene PRs und Issues | nach dem Merge dieser Übergabe keine |
-| Spiel und Harness | am 29.12.2026 geändert (Nr. 3, 4 und 8 im Spiel, Nr. 6, 7 und 9 in den Werkzeugen). Engine-Blöcke bei ausgeschaltetem Parameter mit gleichem Verhalten, aber nicht byteidentisch mit dem Messstand `67744ad1` |
-| Schalter | Standard 1: `resignKomi`, `netzTopSchutz`, `netzZugKontext`. Standard 0: `resignVorschau`, `passNachGegnerpass`, `musterAnkerPass`, `diagonalAugeEnde`, `diagonalAugeSchluss` |
+| Spiel und Harness | am 29.12.2026 geändert (Nr. 3, 4 und 8 im Spiel, Nr. 6, 7 und 9 in den Werkzeugen, danach der Schalter `punkteBewertungAb`). Engine-Blöcke bei ausgeschaltetem Parameter mit gleichem Verhalten, aber nicht byteidentisch mit dem Messstand `67744ad1` |
+| Schalter | Standard 1: `resignKomi`, `netzTopSchutz`, `netzZugKontext`. Standard 0: `resignVorschau`, `passNachGegnerpass`, `musterAnkerPass`, `diagonalAugeEnde`, `diagonalAugeSchluss`, `punkteBewertungAb` |
 | `Hazeberry/codex` | seit dem 11.12.2026 nicht geprüft (§1) |
 
 **Wo die Arbeit steht:** Am 29.12.2026 hat Hazeberry ein Go für die Liste der offenen Punkte aus dieser Datei gegeben, ohne Vorlage und nur für diese Liste. Erledigt sind die Befunde Nr. 3, 4 und 6 bis 10
 (`docs/korrektur-gruppe4-vorabfestlegung.md`, `docs/korrektur-werkzeuge.md`) und die kleineren Reste. Beide Archivrechnungen sind gültig gelaufen: Nr. 2 wird nicht umgestellt, und die Zählvorschau
-ordnet späte Züge besser als der heutige Bewerter (§4). Danach entstand auf Hazeberrys Go die Vorabfestlegung für einen Bewerter, der ab Zug 200 Punkte zählt
-(`docs/punkte-bewertung-vorabfestlegung.md`), nur das Dokument.
+ordnet späte Züge besser als der heutige Bewerter (§4). Danach entstanden, jeweils auf eigenes Go, die Vorabfestlegung für einen Bewerter, der ab Zug 200 Punkte zählt,
+und der Umbau dazu: Schalter mit Standard aus, Messwerkzeug, Workflow und Tests (`docs/punkte-bewertung-vorabfestlegung.md` §11). Gemessen ist nichts.
 
 **Bei Hazeberry:**
 1. **`resignVorschau` auf Standard 1?** Es fehlen zwei Dinge, die nur aus Hazeberrys Partien kommen können: `nachMs` vom Handy aus einem Fehlerbericht mit zurückgehaltener Aufgabe und der Eindruck, ob die Verzögerung stört
@@ -29,8 +29,7 @@ ordnet späte Züge besser als der heutige Bewerter (§4). Danach entstand auf H
 2. **Länger abwarten vor der Aufgabe (`resignStreak`)?** Das ist eine Wertung. W(11) verhindert 88 von 251 Fehlaufgaben und kostet im Mittel rund 27 Halbzüge je berechtigter Aufgabe, `resignVorschau` (dort B(0)) verhindert 60 und kostet 1,5
    (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 4).
 3. **Rohfläche je Farbe bei gleichem Aufwand?** Hängt am vorigen Punkt: Die Frage, welche Regel einen hohen Aufwand besser nutzt, lohnt neue Partien nur, wenn dieser Aufwand überhaupt in Frage kommt (ebenda, Nachtrag 2, „Je Farbe“).
-4. **Punkte zählen in der Suche ab Zug 200:** Drei Entscheidungen stehen in §9 des Docs (Simulationen, Grenze, Umfang). Umbau mit Schalter (Standard aus) und Messlauf brauchen danach je ein eigenes Go
-   (`docs/punkte-bewertung-vorabfestlegung.md` §10).
+4. **Go für den Messlauf „Punkte zählen in der Suche ab Zug 200“?** Alles ist vorbereitet: 3 000 Partien, geschätzt 40 bis 50 Runner-Stunden, rund drei Stunden Laufzeit (`docs/punkte-bewertung-vorabfestlegung.md` §4 und §11).
 
 **Was man vor der Weiterarbeit wissen muss:**
 - **Eigene Freiheiten:** Einmal gemessen, ein Nachlegen ist nicht vorgesehen (§12 des Docs). Dass lose Steine zu viel bekommen, ist nur eine Vermutung aus diesen Daten. An ihnen lässt sie sich nicht bestätigen (§17).
@@ -104,7 +103,7 @@ Werkzeug, Workflow und Rohdaten nennt jedes Doc selbst; die Rohdaten liegen unte
 | Eigene Freiheiten: Benachteiligt ihre Zählung späte Verbindungszüge? | gültig (28.12.2026): Wirkung bei Zug 200, aber nicht über Verbindungszüge; keine Folge für das Spiel | `docs/eigene-freiheiten-vorabfestlegung.md` (§17 Ergebnis, §16 Werkzeug, §15 Vorzählung) |
 | Zugpaar-Diagnose: Warum ordnet der heutige Bewerter Zugpaare kaum besser als geraten? | gültig, explorativ, Hauptfrage 5a offen | `docs/zugpaare-diagnose-vorabfestlegung.md` (§13) |
 | Zählvorschau an späten Zügen, Archivrechnung | gültig, alle drei Fragen treffen zu, keine Folge für das Spiel | `docs/zaehlvorschau-spaet-vorabfestlegung.md` (§9) |
-| Punkte zählen in der Suche ab Zug 200, Spielvergleich | Vorabfestlegung, nichts umgesetzt, nichts gemessen | `docs/punkte-bewertung-vorabfestlegung.md` |
+| Punkte zählen in der Suche ab Zug 200 (`punkteBewertungAb`), Spielvergleich | eingebaut, Standard 0; Messlauf vorbereitet, nichts gemessen | `docs/punkte-bewertung-vorabfestlegung.md` (§11) |
 | Messlatte für die Stellungsbewertung | gültig, kein Kandidat erfüllte alle Anforderungen | `docs/bewertung-messlatte-vorabfestlegung.md` (Nachträge 4 und 5) |
 | Endspiel-Nachbewertung der 16 Wurzelkinder | abgeschlossen, keine Folge für das Spiel | `docs/endspiel-nachbewertung-vorabfestlegung.md` (§14) |
 | Netz-Spitze unter den Wurzelkindern (`netzTopSchutz`) | seit #535 Standard 1 | `docs/netz-top-schutz-vorabfestlegung.md` (Nachträge 1 bis 4) |
