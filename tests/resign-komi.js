@@ -126,6 +126,8 @@ test('Ausgeschaltet: auf den geprüften Stellungen identisch zum Stand vor der �
   pruefe(ohne.netzTopSchutz === 1, 'netzTopSchutz mit dem Default 1'); delete ohne.netzTopSchutz;
   /* Späterer Schalter resignVorschau (docs/resign-vorschau-vorabfestlegung.md): Default 0 */
   pruefe(ohne.resignVorschau === 0, 'resignVorschau mit dem Default 0'); delete ohne.resignVorschau;
+  /* Späterer Schalter punkteBewertungAb (docs/punkte-bewertung-vorabfestlegung.md): Default 0 */
+  pruefe(ohne.punkteBewertungAb === 0, 'punkteBewertungAb mit dem Default 0'); delete ohne.punkteBewertungAb;
   pruefeGleich(JSON.stringify(ohne), JSON.stringify(vorher.paramsDefault), 'PARAMS_DEFAULT sonst unverändert');
   pruefe(vorher.entscheidungen.every(e => e.typ === 'resign' || e.typ === 'pass'), 'die verglichenen Entscheidungen sind Aufgabe oder Pass');
 });

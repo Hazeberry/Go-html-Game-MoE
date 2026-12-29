@@ -59,7 +59,7 @@ function ladeKI({htmlPfad = STANDARD_HTML, mitNetz = true, speicher = null} = {}
                  'leseTransferWaechter', 'removeDeadGroups', 'bensonClassify',
                  '_bnDead', '_bnAlive', 'floodFill', 'computeZobrist', 'getCrisisWeight', 'evalOpening', 'evalMidgame', 'evalEndgame', 'evalTsumego', 'leseWurzelWaechter', 'quickEval',
                  '_mctsKidsOrakel', '_kandSoftmax', '_kandAnheben', '_kandMax', 'leseKandidatenOrakel',
-                 'musterWert', 'musterSchluessel', 'MUSTER_TABELLE', 'setzeLebensurteil', 'lsNach', 'lsOhneTote', 'countLiberties', 'toteSteineAmEnde', '_diagIsTrueEye', 'zaehlVorschau', 'passNachGegnerpassPruefung',
+                 'musterWert', 'musterSchluessel', 'MUSTER_TABELLE', 'setzeLebensurteil', 'lsNach', 'lsOhneTote', 'countLiberties', 'toteSteineAmEnde', '_diagIsTrueEye', 'zaehlVorschau', 'punkteStand', 'punkteBewertung', 'PUNKTE_TEILER', 'passNachGegnerpassPruefung',
                  'PARAMS', 'PARAMS_DEFAULT', 'BOARD_SIZE', 'NEIGHBORS', 'idx', 'xOf', 'yOf',
                  'Stellungsgeschichte', '_wiederholt', 'packeBretter', 'endspielNetzProtokoll', 'endspielNetzMerke', '_enNachruecken', 'endspielNetzWurzel',
                  'musterAnkerProtokoll', 'bretterAlsText', 'bretterAusText', 'gleichesBrett', '_enPuffer'];
@@ -75,7 +75,9 @@ function ladeKI({htmlPfad = STANDARD_HTML, mitNetz = true, speicher = null} = {}
       _allDeadStreak = 0;
       _lastMsPerSim = null;
       setzeKrisenDauer(null);
-    };`;
+    };
+    globalThis.__test.lesePunkteSims = () => _punkteSims;
+    globalThis.__test.leseSuchbaum = () => _mctsSavedRoot;`;
   (0, eval)(quelle);
 
   const api = globalThis.__test;

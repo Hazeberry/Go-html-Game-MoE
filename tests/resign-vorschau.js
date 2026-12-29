@@ -51,7 +51,8 @@ test('Nr. 1, aus gleich vorher: Entscheidungsfolgen über mehr als fünf Suchen 
   /* Dass die Partien den Schalter überhaupt spüren: Mit 1 halten beide Farben Aufgaben zurück */
   for (const [farbe, name] of FARBEN) pruefe(an.folgen.some(f => f.farbe === farbe && f.zuege.some(z => GEHALTEN.test(z.info || ''))), `Schalter 1: ${name} hält in diesen Partien Aufgaben zurück`);
   pruefe(JSON.stringify(an.folgen) !== JSON.stringify(vorher.folgen), 'Schalter 1 weicht ab');
-  const {resignVorschau, ...rest} = aus.paramsDefault;
+  /* punkteBewertungAb kam später dazu (docs/punkte-bewertung-vorabfestlegung.md), ebenfalls mit Standard 0 */
+  const {resignVorschau, punkteBewertungAb, ...rest} = aus.paramsDefault; pruefeGleich(punkteBewertungAb, 0, 'punkteBewertungAb mit dem Default 0');
   pruefeGleich(resignVorschau, 0, 'neuer Eintrag mit Wert 0');
   pruefeGleich(JSON.stringify(rest), JSON.stringify(vorher.paramsDefault), 'PARAMS_DEFAULT sonst unverändert, auch in der Reihenfolge');
 });
