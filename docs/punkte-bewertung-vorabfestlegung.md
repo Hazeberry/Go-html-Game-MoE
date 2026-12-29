@@ -146,7 +146,7 @@ in Actions gilt das nicht.
 | Zähler je Zug für §6 Nr. 4 und Zugzeit | `ab-harness.js`, nur wenn ein Arm den Schalter nennt |
 | Spielen und zählen, Prüfung und Bericht | `auswertung/punkte-bewertung/lauf.js` und `bericht.js` |
 | Messlauf, nur von Hand und nur auf `main` | `.github/workflows/punkte-bewertung.yml` |
-| Tests | `tests/punkte-bewertung.js`, mit echtem GNU Go `tests/punkte-bewertung-gnugo.js` |
+| Tests | Schalter: `tests/punkte-bewertung.js`. Messwerkzeug, an Engine und Harness des Messstands: `tests/punkte-bewertung-messung.js`, mit echtem GNU Go `tests/punkte-bewertung-gnugo.js` |
 
 Der Messstand ist `3e68728b` (Engine und Harness, mit Prüfsummen im Werkzeug). Mit eingeschaltetem Schalter steht hinter dem Q im Zugtext „(Punkte)“, weil die Zahl dann etwas anderes bedeutet.
 
@@ -154,8 +154,10 @@ Der Messstand ist `3e68728b` (Engine und Harness, mit Prüfsummen im Werkzeug). 
 - **Aus heißt unverändert:** 600 Züge aus zwei Partien mit 12 Simulationen, Zug und Text samt Q wie vorher. Der Test in CI wiederholt das an 100 Zügen von der Eröffnung bis ins Endspiel.
 - **Schlanke Zählung:** an 800 Brettern überall der Stand der Zählvorschau. Sie ist nur rund 15 % schneller (0,56 statt 0,66 ms). Die eigentliche Beschleunigung gehört in Stufe 2.
 - **Umschalten:** nach 199 Zügen der heutige Bewerter, nach 200 der neue, mit leerem Baum. Danach wird der Baum wieder weitergeführt.
+- **Keine Spuren:** Rechnet die Suche den jeweils anderen Bewerter zusätzlich aus und verwirft ihn, ändert sich kein Zug (je Richtung 48 Suchen mit 5 760 Bewertungen). Jeder Wert aus der Suche ist der Stand einer frischen Zählung derselben Stellung.
 - **Eingebaute Fehler:** Acht Fehler in der Engine machen jeweils mindestens einen Test rot, und 39 Verstöße gegen §6 führen im Bericht jeweils zu KEIN URTEIL.
 - **Ein ganzes Paar unter Messbedingungen**, mit fremdem Startwert und ohne GNU Go: keine Verstöße, 325 und 392 Züge, je rund 40 Sekunden. Ab Zug 201 brauchte ein Zug rund 200 ms mit Zählvorschau und 125 ms ohne. Die Schätzung aus §4 bleibt damit stehen.
+- **Ein Kontrollpaar in voller Länge**, beide Seiten mit Zählvorschau, fremder Startwert: 365 Züge, beide Partien vollständig gleich.
 
 **Festgelegt, wo §4 bis §6 es offenließen:**
 1. **Kontrollpaare (§6 Nr. 5):** Zehn spielen auf beiden Seiten mit dem heutigen Bewerter, zehn auf beiden Seiten mit der Zählvorschau. So ist auch der neue Weg auf Wiederholbarkeit geprüft. Ihr Endstand wird nicht gebraucht, GNU Go zählt sie nicht.
@@ -163,4 +165,6 @@ Der Messstand ist `3e68728b` (Engine und Harness, mit Prüfsummen im Werkzeug). 
 3. **Technik:** Scheitert eine Partie technisch, fehlt sie, und das ist ein Verstoß gegen Nr. 2. Der gescheiterte Job darf identisch wiederholt werden, die Startwerte sind fest.
 4. **Beschreibendes (§5):** Der Abstand bei Zug 200 kommt aus der Zählvorschau mit Komi, in den Klassen bis 10, über 10 bis 30 und über 30 Punkte. Der erste Pass zählt ab Zug 201, die Rechenzeit ebenso.
 
-**Offen vor dem Messlauf:** Hazeberrys Go. Den Weg mit echtem GNU Go prüft erst die CI, im Container ist GNU Go nicht installiert.
+**Mit echtem GNU Go** läuft in der CI ein ganzes Paar durch das Werkzeug, ohne Verstoß gegen §6. Im Container ist GNU Go nicht installiert.
+
+**Offen vor dem Messlauf:** Hazeberrys Go.

@@ -183,7 +183,8 @@ function schreibe(o, k = L.KONFIG) {
   fs.writeFileSync(f('ergebnis.json'), JSON.stringify({commit: o.commit, stand: L.STAND, sha: L.SHA, node: process.version, ...rest, koepfe: daten.koepfe}, null, 1) + '\n');
   if (liste.length) fs.writeFileSync(f('startwerte.csv'), ['seed,gruppe,stand_neu_schwarz,stand_neu_weiss,punkte,siege,abstand_200,zuege_neu_schwarz,zuege_neu_weiss', ...liste.map(x => [x.seed, x.gruppe, x.standS, x.standW, x.w.punkte, x.w.siege, x.merk.abstand, ...x.zuege].join(','))].join('\n') + '\n');
   fs.writeFileSync(f('partien.jsonl.gz'), zlib.gzipSync(daten.partien.map(z => JSON.stringify(z) + '\n').join('')));
-  console.log(text);
+  /* Das Protokoll nennt kein Ergebnis, der Bericht steht auf dem Ergebnisbranch und in der Zusammenfassung des Laufs */
+  console.log(e.gueltig ? 'Bericht gültig' : 'KEIN URTEIL, Gründe in bericht.md');
   return e.gueltig ? 0 : 1;
 }
 
