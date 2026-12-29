@@ -691,7 +691,14 @@ function bensonClassify(board) {
    diagAuge (Standard aus, PARAMS.diagonalAugeEnde, docs/diagonalpruefung-vorabfestlegung.md):
    Aus ist das Verhalten bit-gleich zu vorher. An zählt ein Ein-Punkt-Auge nur,
    wenn _diagIsTrueEye es bestätigt (falsche Augen zählen nicht). Regionen mit
-   zwei oder mehr Punkten bleiben unverändert. */
+   zwei oder mehr Punkten bleiben unverändert.
+   gleichstand (Standard aus, docs/zaehlung-gleichstand-vorabfestlegung.md):
+   Sind mehrere Verbände genau gleich schwach, stirbt bei aus der, den die
+   Schleife zuerst findet, also der weiter oben links. Drehen oder Spiegeln
+   kann den Stand ändern. Bei an stirbt ein Verband nur, wenn er auch dann
+   noch der schwächste ist, nachdem alle höchstens gleich starken anderen
+   entfernt sind. Hängt es allein davon ab, wer zuerst drankommt, bleibt er
+   stehen. Ist der schwächste Verband eindeutig, stirbt er wie bei aus. */
 const AUGE_GROSS = 6, OFFEN_GROSS = 40;
 /* Ein Auge mit 4 oder 5 Punkten teilt der Besitzer in zwei, auch wenn der
    Gegner zuerst hineinsetzt -- außer bei den Nakade-Formen: Quadrat und
@@ -714,83 +721,103 @@ function augeTeilbar(punkte) {
   }
   return true;
 }
-function toteSteineAmEnde(board, augeGross = AUGE_GROSS, offenGross = OFFEN_GROSS, diagAuge = false) {
+/* Verbände der Stellung ohne die Steine aus tot. ep ist die Benson-Epoche des vollen Bretts. */
+function _verbaendeAmEnde(board, tot, ep, augeGross, offenGross, diagAuge) {
+  const N = BOARD_SIZE, b = new Uint8Array(N), kette = new Int32Array(N).fill(-1), reg = new Int32Array(N).fill(-1);
+  for (let i = 0; i < N; i++) b[i] = tot[i] ? 0 : board[i];
+  /* Ketten */
+  const ketten = [];
+  for (let i = 0; i < N; i++) {
+    if (!b[i] || kette[i] >= 0) continue;
+    const ff = floodFill(b, i), id = ketten.length;
+    for (const q of ff.group) kette[q] = id;
+    ketten.push({steine: ff.group, freiheiten: ff.liberties, benson: _bnAlive[i] === ep});
+  }
+  /* Leere Regionen: Größe und angrenzende Farben */
+  const regionen = [];
+  for (let i = 0; i < N; i++) {
+    if (b[i] || reg[i] >= 0) continue;
+    const id = regionen.length, q = [i]; reg[i] = id;
+    let rand = 0, k1 = -1, eineKette = true;
+    for (let k = 0; k < q.length; k++) for (const n of NEIGHBORS[q[k]]) {
+      if (!b[n]) { if (reg[n] < 0) { reg[n] = id; q.push(n); } }
+      else {
+        rand |= b[n];
+        if (k1 < 0) k1 = kette[n]; else if (kette[n] !== k1) eineKette = false;
+      }
+    }
+    regionen.push({groesse: q.length, rand, kette: -1, punkte: q, eineKette, leer: q.every(p => !board[p])});
+  }
+  /* Verbände: Ketten gleicher Farbe mit gemeinsamer Freiheit oder am
+     selben Auge (Region, die nur an diese Farbe grenzt) */
+  const vater = ketten.map((_, k) => k);
+  const wurzel = k => { while (vater[k] !== k) k = vater[k] = vater[vater[k]]; return k; };
+  const eins = (x, y) => { x = wurzel(x); y = wurzel(y); if (x !== y) vater[y] = x; };
+  for (let i = 0; i < N; i++) {
+    if (b[i]) continue;
+    const erste = [-1, -1, -1], r = regionen[reg[i]];
+    for (const n of NEIGHBORS[i]) {
+      if (!b[n]) continue;
+      const k = kette[n], f = b[n];
+      if (erste[f] < 0) erste[f] = k; else eins(erste[f], k);
+      if (r.rand === f) { if (r.kette < 0) r.kette = k; else eins(r.kette, k); }
+    }
+  }
+  const verb = new Map();
+  for (let k = 0; k < ketten.length; k++) {
+    const v = wurzel(k);
+    if (!verb.has(v)) verb.set(v, {ketten: [], augen: 0, gross: false, offen: false, benson: false, frei: new Set(), steine: 0});
+    const V = verb.get(v), K = ketten[k];
+    V.ketten.push(k); V.steine += K.steine.length; if (K.benson) V.benson = true;
+    for (const l of K.freiheiten) V.frei.add(l);
+  }
+  /* Offen: grenzt an eine gemischte Region ab offenGross Punkten */
+  for (let i = 0; i < N; i++) {
+    if (!b[i]) continue;
+    for (const n of NEIGHBORS[i]) if (!b[n] && regionen[reg[n]].rand === 3 && regionen[reg[n]].groesse >= offenGross) {
+      verb.get(wurzel(kette[i])).offen = true; break;
+    }
+  }
+  for (const r of regionen) {
+    if ((r.rand !== 1 && r.rand !== 2) || r.kette < 0) continue;
+    const V = verb.get(wurzel(r.kette));
+    if (diagAuge && r.groesse === 1 && !_diagIsTrueEye(b, r.punkte[0], r.rand)) continue;
+    V.augen++; if (r.groesse >= augeGross || (r.eineKette && r.leer && augeTeilbar(r.punkte))) V.gross = true;
+  }
+  for (const V of verb.values()) V.lebt = V.benson || V.augen >= 2 || V.gross || V.offen;
+  return {ketten, wurzel, kette, verb};
+}
+/* Kleiner als 0: V ist schwächer als W. 0: genau gleich schwach. */
+const _schwaecher = (V, W) => V.augen - W.augen || V.frei.size - W.frei.size || V.steine - W.steine;
+function toteSteineAmEnde(board, augeGross = AUGE_GROSS, offenGross = OFFEN_GROSS, diagAuge = false, gleichstand = false) {
   const N = BOARD_SIZE, tot = new Uint8Array(N);
   const ep = bensonClassify(board);
   for (let i = 0; i < N; i++) if (board[i] && _bnDead[i] === ep) tot[i] = 1;
-  const b = new Uint8Array(N), kette = new Int32Array(N), reg = new Int32Array(N);
   for (let runde = 0; runde < 200; runde++) {
-    for (let i = 0; i < N; i++) b[i] = tot[i] ? 0 : board[i];
-    /* Ketten */
-    kette.fill(-1);
-    const ketten = [];
-    for (let i = 0; i < N; i++) {
-      if (!b[i] || kette[i] >= 0) continue;
-      const ff = floodFill(b, i), id = ketten.length;
-      for (const q of ff.group) kette[q] = id;
-      ketten.push({steine: ff.group, freiheiten: ff.liberties, benson: _bnAlive[i] === ep});
-    }
-    /* Leere Regionen: Größe und angrenzende Farben */
-    reg.fill(-1);
-    const regionen = [];
-    for (let i = 0; i < N; i++) {
-      if (b[i] || reg[i] >= 0) continue;
-      const id = regionen.length, q = [i]; reg[i] = id;
-      let rand = 0, k1 = -1, eineKette = true;
-      for (let k = 0; k < q.length; k++) for (const n of NEIGHBORS[q[k]]) {
-        if (!b[n]) { if (reg[n] < 0) { reg[n] = id; q.push(n); } }
-        else {
-          rand |= b[n];
-          if (k1 < 0) k1 = kette[n]; else if (kette[n] !== k1) eineKette = false;
-        }
-      }
-      regionen.push({groesse: q.length, rand, kette: -1, punkte: q, eineKette, leer: q.every(p => !board[p])});
-    }
-    /* Verbände: Ketten gleicher Farbe mit gemeinsamer Freiheit oder am
-       selben Auge (Region, die nur an diese Farbe grenzt) */
-    const vater = ketten.map((_, k) => k);
-    const wurzel = k => { while (vater[k] !== k) k = vater[k] = vater[vater[k]]; return k; };
-    const eins = (x, y) => { x = wurzel(x); y = wurzel(y); if (x !== y) vater[y] = x; };
-    for (let i = 0; i < N; i++) {
-      if (b[i]) continue;
-      const erste = [-1, -1, -1], r = regionen[reg[i]];
-      for (const n of NEIGHBORS[i]) {
-        if (!b[n]) continue;
-        const k = kette[n], f = b[n];
-        if (erste[f] < 0) erste[f] = k; else eins(erste[f], k);
-        if (r.rand === f) { if (r.kette < 0) r.kette = k; else eins(r.kette, k); }
+    const lage = _verbaendeAmEnde(board, tot, ep, augeGross, offenGross, diagAuge);
+    const entferne = (ziel, V) => { for (const k of V.ketten) for (const q of lage.ketten[k].steine) ziel[q] = 1; };
+    let stirbt = [];
+    if (!gleichstand) {
+      let schwach = null;
+      for (const V of lage.verb.values()) if (!V.lebt && (!schwach || _schwaecher(V, schwach) < 0)) schwach = V;
+      if (schwach) stirbt = [schwach];
+    } else {
+      const offen = [...lage.verb.values()].filter(V => !V.lebt).sort(_schwaecher);
+      for (let von = 0, bis; von < offen.length && !stirbt.length; von = bis) {
+        for (bis = von + 1; bis < offen.length && _schwaecher(offen[bis], offen[von]) === 0;) bis++;
+        if (bis === 1) { stirbt = [offen[0]]; break; }
+        /* Gegenprobe: Ist V auch dann noch ein schwächster nicht lebender Verband, wenn alle anderen weg sind, die höchstens so stark sind wie V? */
+        stirbt = offen.slice(von, bis).filter(V => {
+          const ohne = Uint8Array.from(tot);
+          for (let k = 0; k < bis; k++) if (offen[k] !== V) entferne(ohne, offen[k]);
+          const da = _verbaendeAmEnde(board, ohne, ep, augeGross, offenGross, diagAuge);
+          const jetzt = da.verb.get(da.wurzel(da.kette[lage.ketten[V.ketten[0]].steine[0]]));
+          return !jetzt.lebt && ![...da.verb.values()].some(X => !X.lebt && _schwaecher(X, jetzt) < 0);
+        });
       }
     }
-    const verb = new Map();
-    for (let k = 0; k < ketten.length; k++) {
-      const v = wurzel(k);
-      if (!verb.has(v)) verb.set(v, {ketten: [], augen: 0, gross: false, offen: false, benson: false, frei: new Set(), steine: 0});
-      const V = verb.get(v), K = ketten[k];
-      V.ketten.push(k); V.steine += K.steine.length; if (K.benson) V.benson = true;
-      for (const l of K.freiheiten) V.frei.add(l);
-    }
-    /* Offen: grenzt an eine gemischte Region ab offenGross Punkten */
-    for (let i = 0; i < N; i++) {
-      if (!b[i]) continue;
-      for (const n of NEIGHBORS[i]) if (!b[n] && regionen[reg[n]].rand === 3 && regionen[reg[n]].groesse >= offenGross) {
-        verb.get(wurzel(kette[i])).offen = true; break;
-      }
-    }
-    for (const r of regionen) {
-      if ((r.rand !== 1 && r.rand !== 2) || r.kette < 0) continue;
-      const V = verb.get(wurzel(r.kette));
-      if (diagAuge && r.groesse === 1 && !_diagIsTrueEye(b, r.punkte[0], r.rand)) continue;
-      V.augen++; if (r.groesse >= augeGross || (r.eineKette && r.leer && augeTeilbar(r.punkte))) V.gross = true;
-    }
-    let schwach = null;
-    for (const V of verb.values()) {
-      if (V.benson || V.augen >= 2 || V.gross || V.offen) continue;
-      if (!schwach || V.augen < schwach.augen
-          || (V.augen === schwach.augen && (V.frei.size < schwach.frei.size
-              || (V.frei.size === schwach.frei.size && V.steine < schwach.steine)))) schwach = V;
-    }
-    if (!schwach) break;
-    for (const k of schwach.ketten) for (const q of ketten[k].steine) tot[q] = 1;
+    if (!stirbt.length) break;
+    for (const V of stirbt) entferne(tot, V);
   }
   return tot;
 }
