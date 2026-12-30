@@ -1,31 +1,41 @@
 // Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 /* Umgebung außerhalb der Ubuntu-CI: GNU-Go-Pfad, CPU-Modell ohne /proc/cpuinfo,
-   Bash 4 für die Arm-Skripte, und browser.close() mit Frist.
+   und Bash 4 für die Arm-Skripte. browser.close() prüft browser-schliessen.js
+   am echten Chromium.
 
    Aufruf:  node tests/m5-umgebung.js */
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os');
 const {spawnSync} = require('child_process');
 const {test, pruefe, pruefeGleich, laufeTests} = require('./rahmen');
-const {STANDARD, gnugoPfad} = require('../auswertung/gnugo-pfad.js');
+const {STANDARD, gnugoPfad, aufPfad, ausfuehrbar} = require('../auswertung/gnugo-pfad.js');
 const {cpuModell, cpuinfoErsatz} = require('../auswertung/cpu-modell.js');
 const D = require('../auswertung/zaehlung-katago/diagnose.js');
-const {schliesseBrowser} = require('./browser-rahmen');
-const {bashFassung, mitBash4} = require('./run.js');
+const {bashFassung, mitBash4, brauchtBash4, waehle} = require('./run.js');
 
 const wurzel = path.join(__dirname, '..');
 
 test('GNU Go: GNUGO hat Vorrang, sonst der Ubuntu-Pfad, sonst gnugo im PATH', () => {
   pruefeGleich(gnugoPfad({GNUGO: '/eigen/gnugo', PATH: ''}), '/eigen/gnugo', 'GNUGO');
-  if (fs.existsSync(STANDARD)) pruefeGleich(gnugoPfad({PATH: ''}), STANDARD, 'Ubuntu-Pfad bleibt, wenn die Datei da ist');
+  if (ausfuehrbar(STANDARD)) pruefeGleich(gnugoPfad({PATH: ''}), STANDARD, 'Ubuntu-Pfad bleibt, wenn die Datei ausführbar ist');
   else {
     const gefunden = gnugoPfad({PATH: process.env.PATH || ''});
-    pruefe(gefunden === STANDARD || fs.existsSync(gefunden), 'ohne Ubuntu-Pfad ein vorhandenes gnugo oder wieder der Ubuntu-Pfad: ' + gefunden);
+    pruefe(gefunden === STANDARD || ausfuehrbar(gefunden), 'ohne Ubuntu-Pfad ein ausführbares gnugo oder wieder der Ubuntu-Pfad: ' + gefunden);
   }
   const leer = fs.mkdtempSync(path.join(os.tmpdir(), 'gnugo-pfad-'));
   try {
     pruefeGleich(gnugoPfad({PATH: leer}), STANDARD, 'weder Datei noch PATH: Ubuntu-Pfad als Fehlstelle');
+    const falsch = path.join(leer, 'gnugo');
+    fs.writeFileSync(falsch, '#!/bin/sh\n');
+    fs.chmodSync(falsch, 0o644);
+    pruefeGleich(aufPfad('gnugo', leer), null, 'nicht ausführbares gnugo im PATH zählt nicht');
+    fs.chmodSync(falsch, 0o755);
+    pruefeGleich(aufPfad('gnugo', leer), falsch, 'ausführbares gnugo im PATH');
+    const bashBin = ['/opt/homebrew/bin/bash', '/usr/local/bin/bash', '/bin/bash'].find(p => fs.existsSync(p));
+    const sh = spawnSync(bashBin, ['-c', 'source "$1"; printf %s "$GNUGO_PFAD"', 'bash', path.join(wurzel, 'auswertung/gnugo-pfad.sh')], {encoding: 'utf8', env: {...process.env, GNUGO: '', PATH: leer}});
+    pruefeGleich(sh.status, 0, 'Shell-Pfad lesbar: ' + sh.stderr);
+    pruefeGleich(sh.stdout, gnugoPfad({GNUGO: '', PATH: leer}), 'Shell und JavaScript nennen denselben Pfad');
   } finally { fs.rmSync(leer, {recursive: true, force: true}); }
 });
 
@@ -58,19 +68,9 @@ test('Arm-Skript unter Bash 3.2 bricht mit dem Grund ab, unter Bash 4 nicht', ()
     const hinter = mitBash4({...process.env, PATH: '/usr/bin:/bin:/opt/homebrew/bin'});
     pruefe(bashFassung('bash', hinter) >= 4, 'Homebrew-Bash kommt vor /bin/bash, auch wenn /bin zuerst im PATH steht');
   }
-});
-
-test('schliesseBrowser kehrt zurück, auch wenn close nicht zurückkehrt', async () => {
-  let kill = 0;
-  const browser = {
-    contexts: () => [],
-    close: () => new Promise(() => {}),
-    process: () => ({exitCode: null, kill: () => { kill++; }}),
-  };
-  const t = Date.now();
-  await schliesseBrowser(browser, 40);
-  pruefe(Date.now() - t < 3000, 'kehrt nach der Frist zurück');
-  pruefeGleich(kill, 1, 'der Browserprozess wird beendet');
+  pruefeGleich(brauchtBash4(waehle(['--nur-browser']).suiten), false, 'Browser-Suiten brauchen kein Bash 4');
+  pruefeGleich(brauchtBash4(waehle(['--nur-gnugo']).suiten), false, 'GNU-Go-Suiten brauchen kein Bash 4');
+  pruefeGleich(brauchtBash4(waehle(['--ohne-browser', '--ohne-gnugo']).suiten), true, 'Node-Suiten brauchen Bash 4');
 });
 
 laufeTests('Umgebung außerhalb der Ubuntu-CI').then(ok => process.exit(ok ? 0 : 1));

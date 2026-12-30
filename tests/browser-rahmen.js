@@ -11,6 +11,7 @@ const fs   = require('fs');
 const os   = require('os');
 const path = require('path');
 const http = require('http');
+const {spawnSync} = require('child_process');
 
 /* Erst lokal, dann global installiert. Das Repo hat keine package.json, also
    liegt Playwright bei den meisten eher global — ohne den zweiten Versuch
@@ -67,23 +68,56 @@ function starteServer(datei) {
   });
 }
 
+/* Das Browser-Objekt von chromium.launch() hat kein process(). Die PID steht
+   nur am Kindprozess dieses Node-Prozesses, erkennbar am Programmpfad. */
+function browserPids(browser) {
+  let exe = '';
+  try { exe = browser.browserType().executablePath(); } catch (e) { return []; }
+  if (!exe) return [];
+  const r = spawnSync('ps', ['-ax', '-o', 'pid=,ppid=,command='], {encoding: 'utf8'});
+  if (r.status !== 0 || !r.stdout) return [];
+  const kinder = new Map(), befehl = new Map();
+  for (const zeile of r.stdout.split('\n')) {
+    const m = /^\s*(\d+)\s+(\d+)\s+(.*)$/.exec(zeile);
+    if (!m) continue;
+    const pid = +m[1], ppid = +m[2];
+    if (!kinder.has(ppid)) kinder.set(ppid, []);
+    kinder.get(ppid).push(pid);
+    befehl.set(pid, m[3]);
+  }
+  const aus = [], stapel = [...(kinder.get(process.pid) || [])];
+  while (stapel.length) {
+    const pid = stapel.pop();
+    if ((befehl.get(pid) || '').includes(exe)) aus.push(pid);
+    for (const k of kinder.get(pid) || []) stapel.push(k);
+  }
+  return aus;
+}
+
+function beendePids(pids) {
+  for (const pid of pids) {
+    try { process.kill(pid, 'SIGKILL'); } catch (e) { /* schon beendet */ }
+  }
+}
+
 /* browser.close() kehrt unter macOS nach bestandenen Suiten nicht immer zurück:
    Chromium ist schon weg, Playwright wartet weiter. Nach der Frist wird der
-   Browserprozess beendet, damit die Suite mit ihrem Ergebnis endet. */
+   Browserprozess beendet, damit die Suite mit ihrem Ergebnis endet. Scheitert
+   close(), gilt der Browser nicht als zu: dann wird ebenfalls beendet. */
 async function schliesseBrowser(browser, fristMs = 8000) {
   if (!browser) return;
-  const proc = typeof browser.process === 'function' ? browser.process() : null;
+  const pids = browserPids(browser);
   for (const ctx of browser.contexts()) {
     try { await Promise.race([ctx.close(), new Promise(r => setTimeout(r, 2000))]); }
     catch (e) { /* der Kontext ist schon zu */ }
   }
   let zu = false;
-  const fertig = Promise.resolve().then(() => browser.close()).then(() => { zu = true; }, () => { zu = true; });
+  const fertig = Promise.resolve().then(() => browser.close()).then(() => { zu = true; }, () => {});
   await Promise.race([fertig, new Promise(r => setTimeout(r, fristMs))]);
-  if (!zu && proc && proc.exitCode === null) {
-    try { proc.kill('SIGKILL'); } catch (e) { /* schon beendet */ }
+  if (!zu) {
+    beendePids(pids);
     await Promise.race([fertig, new Promise(r => setTimeout(r, 2000))]);
   }
 }
 
-module.exports = {ladePlaywright, sucheChromium, starteServer, schliesseBrowser};
+module.exports = {ladePlaywright, sucheChromium, starteServer, schliesseBrowser, browserPids};
