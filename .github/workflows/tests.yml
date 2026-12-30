@@ -52,8 +52,11 @@ jobs:
     name: Node (ohne Browser und GNU Go)
     runs-on: ubuntu-24.04
     # Am 22.12.2026 brauchte der Job 6 bis 9:39 Minuten; auf einem um 27 % langsameren Runner brach das alte Limit von
-    # 10 Minuten ihn ab, obwohl alle Tests bestanden hatten (#566).
-    timeout-minutes: 20
+    # 10 Minuten ihn ab, obwohl alle Tests bestanden hatten (#566). Am 29.12.2026 riss das Limit von 20 Minuten
+    # (Lauf 52448279479). Am 30.12.2026 brauchte der Node-Job von #620 16 Minuten; derselbe Job auf diesem Zweig
+    # wurde nach 20 Minuten abgebrochen, während die Suiten noch liefen und keine rot war (Lauf 52852604651).
+    # 30 Minuten lassen einem langsamen Runner denselben Abstand. Dieselbe Frist steht in #619.
+    timeout-minutes: 30
     outputs:
       uebersprungen: ${{ steps.tests.outputs.uebersprungen }}
       liste: ${{ steps.tests.outputs.liste }}
