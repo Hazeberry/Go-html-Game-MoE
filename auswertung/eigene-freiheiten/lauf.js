@@ -57,7 +57,7 @@ function vorab(o) {
   console.log(`Prüfsummen stimmen, ${ausArchiv().size} verschiedene Stellungen aus B und C1`);
 }
 function maschine() {
-  const cpu = require('../cpu-modell.js').cpuModell();
+  const cpu = (() => { try { return /model name\s*:\s*(.+)/.exec(fs.readFileSync('/proc/cpuinfo', 'utf8'))[1].trim(); } catch (e) { if (process.platform !== 'darwin') return null; try { return require('child_process').execFileSync('sysctl', ['-n', 'machdep.cpu.brand_string'], {encoding: 'utf8'}).trim() || null; } catch (e2) { return null; } } })();
   return {cpu, kerne: os.cpus().length, node: process.version};
 }
 const ersteZeile = (programm, ...argumente) => { const r = spawnSync(programm, argumente, {encoding: 'utf8', timeout: 60000}); return r.stdout ? r.stdout.trim().split('\n')[0] : null; };

@@ -54,6 +54,10 @@ test('Arm-Skript unter Bash 3.2 bricht mit dem Grund ab, unter Bash 4 nicht', ()
   const r = spawnSync('bash', ['-c', 'source "$1"; echo ${#ARM_REIHE[@]}', 'bash', arme], {encoding: 'utf8', env});
   pruefeGleich(r.status, 0, 'Bash 4 liest die Arme: ' + r.stderr);
   pruefe(+r.stdout.trim() >= 1, 'ARM_REIHE ist gefüllt');
+  if (fs.existsSync('/opt/homebrew/bin/bash') && bashFassung('/bin/bash') > 0 && bashFassung('/bin/bash') < 4) {
+    const hinter = mitBash4({...process.env, PATH: '/usr/bin:/bin:/opt/homebrew/bin'});
+    pruefe(bashFassung('bash', hinter) >= 4, 'Homebrew-Bash kommt vor /bin/bash, auch wenn /bin zuerst im PATH steht');
+  }
 });
 
 test('schliesseBrowser kehrt zurück, auch wenn close nicht zurückkehrt', async () => {

@@ -134,14 +134,20 @@ function bashFassung(bin, env = process.env) {
   const r = require('child_process').spawnSync(bin, ['-c', 'printf %s "${BASH_VERSINFO[0]:-0}"'], {encoding: 'utf8', env});
   return r.status === 0 ? +r.stdout : 0;
 }
+/* Der Ort der gefundenen Bash, nicht der von `bash` im alten PATH. Sonst
+   bleibt unter macOS /bin/bash 3.2 vorn, obwohl Homebrew-Bash 4 da ist. */
+function bashOrt(bin, env = process.env) {
+  if (bin.startsWith('/')) return bin;
+  const r = require('child_process').spawnSync('/bin/sh', ['-c', 'command -v -- "$1"', 'sh', bin], {encoding: 'utf8', env});
+  const pfad = String(r.stdout || '').trim();
+  return pfad.startsWith('/') ? pfad : null;
+}
 function mitBash4(env = process.env) {
-  const {spawnSync} = require('child_process');
   const kandidaten = [env.BASH_MINDEST, 'bash', '/opt/homebrew/bin/bash', '/usr/local/bin/bash'].filter(Boolean);
   for (const bin of kandidaten) {
     if (bashFassung(bin, env) < 4) continue;
-    const wo = spawnSync(bin, ['-c', 'command -v bash'], {encoding: 'utf8', env});
-    const pfad = String(wo.stdout || '').trim();
-    if (!pfad.startsWith('/')) continue;
+    const pfad = bashOrt(bin, env);
+    if (!pfad) continue;
     const dir = path.dirname(pfad);
     const teile = String(env.PATH || '').split(path.delimiter).filter(t => t && t !== dir);
     return {...env, PATH: [dir, ...teile].join(path.delimiter)};
@@ -178,4 +184,4 @@ async function main() {
 }
 
 if (require.main === module) main();
-module.exports = {ALLE, GRUPPEN, GNUGO_SUITEN, Bedienfehler, waehle, fuehreAus, fasseZusammen, gruppiere, listenzeile, bashFassung, mitBash4};
+module.exports = {ALLE, GRUPPEN, GNUGO_SUITEN, Bedienfehler, waehle, fuehreAus, fasseZusammen, gruppiere, listenzeile, bashFassung, bashOrt, mitBash4};
