@@ -186,7 +186,7 @@ for (const ab of [302, 354]) {
 
 ## Ergänzender Befund vom 30.12.2026 – Flächenwertung über 422 Züge
 
-In einer zweiten Handpartie spielte die KI wieder Weiß auf **Schwer** mit 7,5 Komi auf 19 × 19, diesmal mit Flächenwertung. Ab Zug 387 passte Schwarz durchgehend. Weiß setzte noch **17 Steine**, bevor es in Zug 422 passte. Nach jedem der 18 schwarzen Pässe in diesem Abschnitt ergab die Schlusszählung der App denselben Stand wie am Ende. Schwarz erhielt 84 Punkte und Weiß 277 plus 7,5 Komi. **Der Vorsprung blieb bei Weiß +200,5.** In der ersten Partie kostete das Weiterspielen unter Gebietswertung dagegen 49 Punkte Vorsprung.
+Die Partie mit 422 Zügen lief laut Hazeberry auf einem **Samsung Galaxy A20s**. Die KI spielte wieder Weiß auf **Schwer** mit 7,5 Komi auf 19 × 19, diesmal mit Flächenwertung. Ab Zug 387 passte Schwarz durchgehend. Weiß setzte noch **17 Steine**, bevor es in Zug 422 passte. Nach jedem der 18 schwarzen Pässe in diesem Abschnitt ergab die Schlusszählung der App denselben Stand wie am Ende. Schwarz erhielt 84 Punkte und Weiß 277 plus 7,5 Komi. **Der Vorsprung blieb bei Weiß +200,5.** In der ersten Partie kostete das Weiterspielen unter Gebietswertung dagegen 49 Punkte Vorsprung.
 
 ### Gegenpass und tatsächlicher Verlauf
 
