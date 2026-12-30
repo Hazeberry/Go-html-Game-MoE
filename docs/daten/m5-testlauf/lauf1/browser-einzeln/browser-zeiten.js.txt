@@ -1,0 +1,8 @@
+
+Zeitmesspunkte im Browser
+─────────────────────────
+  ✓  Zeitmesspunkte: Teile gehen auf, Dauer im Hauptthread enthält Worker-Zeit und Nachrichtenweg (6 Prüfungen, 813 ms)
+  ✓  Endspiel-Netz erscheint erst ab Zug 80 in den Zeiten; mit endspielNetz 0 nie (3 Prüfungen, 765 ms)
+  ✓  Feste Simulationen: Zugwahl reproduzierbar (1 Prüfungen, 550 ms)
+
+  3 bestanden · 0 fehlgeschlagen

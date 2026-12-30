@@ -1,0 +1,85 @@
+
+K3-Diagnose mit echtem GNU Go
+─────────────────────────────
+  ✗  Echtes GNU Go: kurze Harness-Partie nachgespielt, Schätzung an jedem Messpunkt
+     REQUIRE_GNUGO=1, aber /usr/games/gnugo fehlt
+         at braucht (/Users/lume/agent/repos/Go-html-Game-MoE/tests/rahmen.js:130:53)
+
+  0 bestanden · 1 fehlgeschlagen
+
+K3 – Punktverlauf mit GNU Go
+────────────────────────────
+  ✗  Echtes GNU Go: Version wie festgelegt, eine Partie nachgespielt, Brett und Schätzung an jedem Messpunkt
+     REQUIRE_GNUGO=1, aber /usr/games/gnugo fehlt
+         at braucht (/Users/lume/agent/repos/Go-html-Game-MoE/tests/rahmen.js:130:53)
+
+  0 bestanden · 1 fehlgeschlagen
+
+GNU-Go-Brücke
+─────────────
+  ✗  GNU Go ist installiert (alle Prüfungen der Brücke brauchen es)
+     REQUIRE_GNUGO=1, aber /usr/games/gnugo fehlt
+         at braucht (/Users/lume/agent/repos/Go-html-Game-MoE/tests/rahmen.js:130:53)
+
+  0 bestanden · 1 fehlgeschlagen
+
+Zählung: Punktklassen mit GNU Go
+────────────────────────────────
+  ✗  Echtes GNU Go: Version wie festgelegt, eine Stellung über die Belegung, zwei identische Läufe, Auswertung lesbar
+     REQUIRE_GNUGO=1, aber /usr/games/gnugo fehlt
+         at braucht (/Users/lume/agent/repos/Go-html-Game-MoE/tests/rahmen.js:130:53)
+
+  0 bestanden · 1 fehlgeschlagen
+
+Aufgabe nach Q: Schiedsrichter mit GNU Go
+─────────────────────────────────────────
+  ✗  Schiedsrichter: Stand mit Komi 7,5 und 0, Brett geprüft; nicht legale Folge ergibt Fehler
+     REQUIRE_GNUGO=1, aber /usr/games/gnugo fehlt
+         at braucht (/Users/lume/agent/repos/Go-html-Game-MoE/tests/rahmen.js:130:53)
+
+  0 bestanden · 1 fehlgeschlagen
+
+Rohfläche als Aufgabebremse: ganzer Weg mit GNU Go
+──────────────────────────────────────────────────
+  ✗  Ganzer Weg: Partie bis zu zwei Pässen, Urteil von GNU Go, Wiederholung und Spiel ohne Eingriff ergeben einen gültigen Bericht
+     REQUIRE_GNUGO=1, aber /usr/games/gnugo fehlt
+         at braucht (/Users/lume/agent/repos/Go-html-Game-MoE/tests/rahmen.js:130:53)
+
+  0 bestanden · 1 fehlgeschlagen
+
+Messlatte für die Stellungsbewertung: Nachwertung mit GNU Go
+────────────────────────────────────────────────────────────
+  ✗  GNU Go wertet zwei Partien der Auswahl wie im Archiv, eine gescheiterte Sitzung läuft genau einmal neu
+     REQUIRE_GNUGO=1, aber /usr/games/gnugo fehlt
+         at braucht (/Users/lume/agent/repos/Go-html-Game-MoE/tests/rahmen.js:130:53)
+
+  0 bestanden · 1 fehlgeschlagen
+
+Eigene Freiheiten: ganze Partien gegen GNU Go
+─────────────────────────────────────────────
+  ✗  Zwei ganze Partien gegen echtes GNU Go erfüllen jede Bedingung der Messung
+     REQUIRE_GNUGO=1, aber /usr/games/gnugo fehlt
+         at braucht (/Users/lume/agent/repos/Go-html-Game-MoE/tests/rahmen.js:130:53)
+
+  0 bestanden · 1 fehlgeschlagen
+
+Punkte zählen in der Suche: ein ganzes Paar mit GNU Go
+──────────────────────────────────────────────────────
+  ✗  Ein ganzes Paar mit echtem GNU Go erfüllt jede Bedingung aus §6
+     REQUIRE_GNUGO=1, aber /usr/games/gnugo fehlt
+         at braucht (/Users/lume/agent/repos/Go-html-Game-MoE/tests/rahmen.js:130:53)
+
+  0 bestanden · 1 fehlgeschlagen
+
+Komi-Aufgabe: echter Harness und GNU Go
+───────────────────────────────────────
+  ✓  Echter Harness: eine Partie ohne Aufgabe (Zug-Limit) und ihre Wiederholung werden gelesen und bis zum Bericht verarbeitet (8 Prüfungen, 382 ms)
+  ✗  Echter Harness mit Aufgabe: Rekonstruktion der Aufgabestellung und beide Bewertungen am echten GNU Go
+     REQUIRE_GNUGO=1, aber /usr/games/gnugo fehlt
+         at braucht (/Users/lume/agent/repos/Go-html-Game-MoE/tests/rahmen.js:130:53)
+
+  1 bestanden · 1 fehlgeschlagen
+
+════════════════════════════════════════════════════
+10 von 10 Testdateien fehlgeschlagen: k3-diagnose-gnugo.js, k3-punktverlauf-gnugo.js, gnugo-bruecke.js, zaehlung-punkte-gnugo.js, aufgabe-q-gnugo.js, aufgabe-rohflaeche-gnugo.js, bewertung-messlatte-gnugo.js, eigene-freiheiten-gnugo.js, punkte-bewertung-gnugo.js, komi-aufgabe-harness.js.
+EXIT:1
