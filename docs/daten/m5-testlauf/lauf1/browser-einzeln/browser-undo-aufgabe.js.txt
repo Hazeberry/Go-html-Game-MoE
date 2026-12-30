@@ -1,0 +1,14 @@
+
+Rückgängig setzt die Aufgabeserien zurück (Browser)
+───────────────────────────────────────────────────
+  ✓  Q-Serie (_hopelessStreak), Worker: a) dreimal derselbe Zug mit Rückgängig, keine Aufgabe (8 Prüfungen, 916 ms)
+  ✓  Q-Serie (_hopelessStreak), Worker: b) ohne Rückgängig Aufgabe nach zwei Zügen; c) nach Aufgabe und Rückgängig erst nach zwei weiteren (6 Prüfungen, 483 ms)
+  ✓  Q-Serie (_hopelessStreak), Rückfall im Hauptthread: a) dreimal derselbe Zug mit Rückgängig, keine Aufgabe (8 Prüfungen, 365 ms)
+  ✓  Q-Serie (_hopelessStreak), Rückfall im Hauptthread: b) ohne Rückgängig Aufgabe nach zwei Zügen; c) nach Aufgabe und Rückgängig erst nach zwei weiteren (6 Prüfungen, 477 ms)
+  ✓  strukturelle Serie (_allDeadStreak), Worker: a) dreimal derselbe Zug mit Rückgängig, keine Aufgabe (8 Prüfungen, 339 ms)
+  ✓  strukturelle Serie (_allDeadStreak), Worker: b) ohne Rückgängig Aufgabe nach zwei Zügen; c) nach Aufgabe und Rückgängig erst nach zwei weiteren (6 Prüfungen, 456 ms)
+  ✓  strukturelle Serie (_allDeadStreak), Rückfall im Hauptthread: a) dreimal derselbe Zug mit Rückgängig, keine Aufgabe (8 Prüfungen, 342 ms)
+  ✓  strukturelle Serie (_allDeadStreak), Rückfall im Hauptthread: b) ohne Rückgängig Aufgabe nach zwei Zügen; c) nach Aufgabe und Rückgängig erst nach zwei weiteren (6 Prüfungen, 389 ms)
+  ✓  Suchbaum, an einer Stellung (D16, Zug 101): nach Rückgängig derselbe Zug wie in einer neuen Partie (2 Prüfungen, 164 ms)
+
+  9 bestanden · 0 fehlgeschlagen
