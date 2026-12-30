@@ -67,4 +67,23 @@ function starteServer(datei) {
   });
 }
 
-module.exports = {ladePlaywright, sucheChromium, starteServer};
+/* browser.close() kehrt unter macOS nach bestandenen Suiten nicht immer zurück:
+   Chromium ist schon weg, Playwright wartet weiter. Nach der Frist wird der
+   Browserprozess beendet, damit die Suite mit ihrem Ergebnis endet. */
+async function schliesseBrowser(browser, fristMs = 8000) {
+  if (!browser) return;
+  const proc = typeof browser.process === 'function' ? browser.process() : null;
+  for (const ctx of browser.contexts()) {
+    try { await Promise.race([ctx.close(), new Promise(r => setTimeout(r, 2000))]); }
+    catch (e) { /* der Kontext ist schon zu */ }
+  }
+  let zu = false;
+  const fertig = Promise.resolve().then(() => browser.close()).then(() => { zu = true; }, () => { zu = true; });
+  await Promise.race([fertig, new Promise(r => setTimeout(r, fristMs))]);
+  if (!zu && proc && proc.exitCode === null) {
+    try { proc.kill('SIGKILL'); } catch (e) { /* schon beendet */ }
+    await Promise.race([fertig, new Promise(r => setTimeout(r, 2000))]);
+  }
+}
+
+module.exports = {ladePlaywright, sucheChromium, starteServer, schliesseBrowser};

@@ -22,7 +22,7 @@ const {test, pruefe, pruefeGleich, laufeTests, STANDARD_HTML} = require('./rahme
 const HTML_PFAD = process.argv[2] || STANDARD_HTML;
 
 /* Playwright und Chromium finden, Datei-Server: tests/browser-rahmen.js */
-const {ladePlaywright, sucheChromium, starteServer} = require('./browser-rahmen');
+const {ladePlaywright, sucheChromium, starteServer, schliesseBrowser} = require('./browser-rahmen');
 
 /* Gewichte im Browser-Format (das, was save() nach localStorage legt). */
 function gewichte(wert, spiele) {
@@ -166,13 +166,13 @@ fall('vergiftete Gewichte (endlich, 1e20): forward() meldet ab', 1e20, 12, (st, 
     'das Netz sagt in der Konsole, warum es abschaltet');
 });
 
-laufeTests('NaN-Schutz im echten Browser (Worker + localStorage)').then(ok => {
+laufeTests('NaN-Schutz im echten Browser (Worker + localStorage)').then(async ok => {
   if (!playwright || !chromePfad)
     console.log(`\n  ${PFLICHT ? 'FEHLT' : 'Übersprungen'}: `
       + `${!playwright ? 'Playwright' : 'Chromium'} nicht gefunden.`
       + '\n  Installation:  npm i -D playwright && npx playwright install chromium'
       + (PFLICHT ? '' : '\n  In CI erzwingt REQUIRE_BROWSER=1 stattdessen einen Fehlschlag.'));
-  if (browser) browser.close();
+  if (browser) await schliesseBrowser(browser);
   if (server) server.close();
   process.exit(ok ? 0 : 1);
 });

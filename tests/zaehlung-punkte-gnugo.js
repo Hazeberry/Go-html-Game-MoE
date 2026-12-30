@@ -11,7 +11,7 @@ const fs = require('node:fs'), path = require('node:path'), os = require('node:o
 const {test, pruefe, pruefeGleich, laufeTests, braucht} = require('./rahmen');
 const P = require('../auswertung/zaehlung-punkte/lauf.js');
 
-const ECHT = '/usr/games/gnugo';
+const ECHT = require('../auswertung/gnugo-pfad.js').gnugoPfad();
 const ZIP = path.join(__dirname, '..', 'docs/daten/passregel-vergleich/stufe-c-42331033107/bericht.zip');
 
 test('Echtes GNU Go: Version wie festgelegt, eine Stellung über die Belegung, zwei identische Läufe, Auswertung lesbar', async () => {

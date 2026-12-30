@@ -50,7 +50,7 @@ function entscheidungsZeile(E, s, st, mitFarbtausch) {
   return zeile;
 }
 function umgebung(o) {
-  const cpu = (() => { try { return /model name\s*:\s*(.+)/.exec(fs.readFileSync('/proc/cpuinfo', 'utf8'))[1].trim(); } catch (e) { return null; } })();
+  const cpu = require('../cpu-modell.js').cpuModell();
   const r = spawnSync(o.katago, ['version'], {encoding: 'utf8', timeout: 60000});
   return {cpu, kerne: os.cpus().length, node: process.version, katago: r.stdout ? r.stdout.trim().split('\n')[0] : null};
 }

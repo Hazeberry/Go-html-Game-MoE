@@ -1,6 +1,8 @@
 #!/bin/bash
 # Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# Bash 4 oder neuer, sonst Abbruch mit Grund (auswertung/bash-fassung.sh).
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../bash-fassung.sh"
 # Die Arme der Parameter-Reihe (docs/parameter-reihe.md §2). Wird von
 # parameter-spielen.sh und parameter-ergebnis.sh eingelesen (source); die
 # Reihenfolge ist die der Tabelle im Dokument. ARM_KI[arm] sind die Parameter,

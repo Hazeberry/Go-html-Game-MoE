@@ -21,7 +21,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const {test, pruefe, pruefeGleich, laufeTests, STANDARD_HTML} = require('./rahmen');
-const {ladePlaywright, sucheChromium, starteServer} = require('./browser-rahmen');
+const {ladePlaywright, sucheChromium, starteServer, schliesseBrowser} = require('./browser-rahmen');
 
 const HTML_PFAD = process.argv[2] || STANDARD_HTML;
 const playwright = ladePlaywright();
@@ -221,7 +221,7 @@ test('Territory-Modus: Text, Stand der Partie vom 31.10. und Ausblenden beim Ums
 });
 
 laufeTests('Zählvorschau im Browser').then(async ok => {
-  if (browser) await browser.close();
+  if (browser) await schliesseBrowser(browser);
   if (server) server.close();
   process.exit(ok ? 0 : 1);
 });

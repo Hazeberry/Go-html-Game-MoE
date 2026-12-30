@@ -13,7 +13,7 @@
    Aufruf:  node tests/browser-korrektur-gruppe4.js [pfad/zur/index.html] */
 'use strict';
 const {test, pruefe, pruefeGleich, laufeTests, STANDARD_HTML} = require('./rahmen');
-const {ladePlaywright, sucheChromium, starteServer} = require('./browser-rahmen');
+const {ladePlaywright, sucheChromium, starteServer, schliesseBrowser} = require('./browser-rahmen');
 
 const HTML_PFAD = process.argv[2] || STANDARD_HTML;
 const playwright = ladePlaywright(), chromePfad = sucheChromium(playwright);
@@ -139,7 +139,7 @@ for (const [name, unterbrich] of [['Wechsel auf Leicht', async p => { await p.kl
 }
 
 laufeTests('Korrektur Gruppe 4 (Browser)').then(async ok => {
-  if (browser) await browser.close();
+  if (browser) await schliesseBrowser(browser);
   if (server) server.close();
   process.exit(ok ? 0 : 1);
 });

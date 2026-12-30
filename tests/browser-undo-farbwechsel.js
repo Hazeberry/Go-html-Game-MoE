@@ -17,7 +17,7 @@
    Aufruf:  node tests/browser-undo-farbwechsel.js [pfad/zur/index.html] */
 'use strict';
 const {test, pruefe, pruefeGleich, laufeTests, STANDARD_HTML} = require('./rahmen');
-const {ladePlaywright, sucheChromium, starteServer} = require('./browser-rahmen');
+const {ladePlaywright, sucheChromium, starteServer, schliesseBrowser} = require('./browser-rahmen');
 
 const HTML_PFAD = process.argv[2] || STANDARD_HTML;
 const playwright = ladePlaywright();
@@ -121,7 +121,7 @@ for (const stufe of ['easy', 'medium']) {
 }
 
 laufeTests('Rückgängig nach Farbwechsel im Browser').then(async ok => {
-  if (browser) await browser.close();
+  if (browser) await schliesseBrowser(browser);
   if (server) server.close();
   process.exit(ok ? 0 : 1);
 });

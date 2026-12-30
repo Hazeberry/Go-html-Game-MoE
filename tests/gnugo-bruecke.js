@@ -30,7 +30,7 @@ const fs = require('fs'), path = require('path'), os = require('os');
 const {execFileSync} = require('child_process');
 const {test: rahmenTest, pruefe, pruefeGleich, laufeTests, braucht} = require('./rahmen');
 
-const GNUGO = '/usr/games/gnugo';
+const GNUGO = require('../auswertung/gnugo-pfad.js').gnugoPfad();
 const WERKZEUG = path.join(__dirname, '..', 'gnugo-duell.js');
 
 function partie(extra, basis = ['--partien', '1', '--seed', '3', '--stufe', '1', '--maxzuege', '30', '--ki', 'mctsFixedSims=20']) {

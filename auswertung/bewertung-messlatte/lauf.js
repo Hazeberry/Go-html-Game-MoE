@@ -120,7 +120,7 @@ async function gnuZeile(m, name, gnugo, sitzung) {
   return {art: 'gnu', id: name, hash: M.brettHash(r.brett), ...g};
 }
 function umgebung(o) {
-  const cpu = (() => { try { return /model name\s*:\s*(.+)/.exec(fs.readFileSync('/proc/cpuinfo', 'utf8'))[1].trim(); } catch (e) { return null; } })();
+  const cpu = require('../cpu-modell.js').cpuModell();
   const version = (p, a) => { const r = p ? spawnSync(p, a, {encoding: 'utf8', timeout: 60000}) : null; return r && r.stdout ? r.stdout.trim().split('\n')[0] : null; };
   return {cpu, kerne: os.cpus().length, node: process.version, gnugo: version(o.gnugo, ['--version']), katago: version(o.katago, ['version'])};
 }

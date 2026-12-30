@@ -14,7 +14,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const {test, pruefe, pruefeGleich, laufeTests, ladeKI, STANDARD_HTML} = require('./rahmen');
-const {ladePlaywright, sucheChromium, starteServer} = require('./browser-rahmen');
+const {ladePlaywright, sucheChromium, starteServer, schliesseBrowser} = require('./browser-rahmen');
 const R = require('./resign-komi-stellungen');
 
 const HTML_PFAD = process.argv[2] || STANDARD_HTML;
@@ -187,7 +187,7 @@ test('Dashboard: eine gespeicherte 0 gilt nach dem Neuladen weiter, Weiß gibt d
 });
 
 laufeTests('Schalter resignKomi im Browser').then(async ok => {
-  if (browser) await browser.close();
+  if (browser) await schliesseBrowser(browser);
   if (server) server.close();
   process.exit(ok ? 0 : 1);
 });

@@ -19,7 +19,7 @@ const {test, pruefe, pruefeGleich, laufeTests, braucht, STANDARD_HTML} = require
 const D = require('../auswertung/k3-diagnose.js');
 
 const HARNESS = path.join(__dirname, '..', 'ab-harness.js');
-const ECHT = '/usr/games/gnugo';
+const ECHT = require('../auswertung/gnugo-pfad.js').gnugoPfad();
 
 test('Echtes GNU Go: kurze Harness-Partie nachgespielt, Schätzung an jedem Messpunkt', async () => {
   if (!braucht('GNUGO', fs.existsSync(ECHT), `${ECHT} fehlt`)) return {skip: `GNU Go nicht installiert (${ECHT})`};

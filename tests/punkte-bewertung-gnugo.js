@@ -9,7 +9,7 @@
 const fs = require('fs'), os = require('os'), path = require('path'), {execFile} = require('child_process');
 const {ladeKI, test, pruefe, pruefeGleich, laufeTests, braucht, engineOderSkip} = require('./rahmen');
 const L = require('../auswertung/punkte-bewertung/lauf.js'), B = require('../auswertung/punkte-bewertung/bericht.js');
-const ECHT = '/usr/games/gnugo', KONFIG = {...L.KONFIG, start: 920001, n: 1, teile: 1, kontrolle: 0};
+const ECHT = require('../auswertung/gnugo-pfad.js').gnugoPfad(), KONFIG = {...L.KONFIG, start: 920001, n: 1, teile: 1, kontrolle: 0};
 
 /* Je Partie ein eigener Prozess, damit beide gleichzeitig laufen */
 if (process.argv[2] === '--partie') {
