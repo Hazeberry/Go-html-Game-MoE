@@ -1,0 +1,14 @@
+
+Schalter resignKomi im Browser
+──────────────────────────────
+  ✓  Schalter an, Weiß 5 Punkte ohne Komi hinten, Komi 7,5 aus der Oberfläche: Weiß passt, das Protokoll nennt „Rückstand nur ohne Komi“ (5 Prüfungen, 3783 ms)
+  ✓  Schalter aus, dieselbe Stellung: Weiß gibt auf, wie bisher (3 Prüfungen, 829 ms)
+  ✓  Standard, Stufe easy: Weiß 5 ohne Komi hinten passt; nach dem Pass von Schwarz zählt der Schluss die toten Steine nicht, Schwarz gewinnt (5 Prüfungen, 248 ms)
+  ✓  Standard, Stufe medium: Weiß 5 ohne Komi hinten passt; nach dem Pass von Schwarz zählt der Schluss die toten Steine nicht, Schwarz gewinnt (5 Prüfungen, 251 ms)
+  ✓  Standard, Stufe hard: Weiß 5 ohne Komi hinten passt; nach dem Pass von Schwarz zählt der Schluss die toten Steine nicht, Schwarz gewinnt (5 Prüfungen, 233 ms)
+  ✓  Standard, Territory: Weiß gibt in derselben Stellung weiter auf (die Regel gilt nur für die Flächenwertung) (2 Prüfungen, 506 ms)
+  ✓  Standard, #489: Weiß (KI, Schwer) passt nach 2137, 2139 und 2141; Schwarz passt, Weiß gewinnt 185,5 zu 183 (8 Prüfungen, 10112 ms)
+  ✓  Dashboard: eine gespeicherte 0 gilt nach dem Neuladen weiter, Weiß gibt dann auf; ohne Gespeichertes gilt 1 (5 Prüfungen, 354 ms)
+
+  8 bestanden · 0 fehlgeschlagen
+EXIT:143

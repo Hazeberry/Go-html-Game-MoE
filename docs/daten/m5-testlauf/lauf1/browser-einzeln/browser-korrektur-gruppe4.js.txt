@@ -1,0 +1,17 @@
+
+Korrektur Gruppe 4 (Browser)
+────────────────────────────
+  ✓  Nr. 3a, Worker: Stufe gewechselt, die Serie beginnt neu (7 Prüfungen, 963 ms)
+  ✓  Nr. 3a, Worker: KI aus und an gewechselt, die Serie beginnt neu (7 Prüfungen, 502 ms)
+  ✓  Nr. 3a, Worker: KI-Farbe gewechselt, die neue Farbe erbt die Serie nicht (6 Prüfungen, 460 ms)
+  ✓  Nr. 3c, Worker: Klick auf die schon aktive Stufe und Farbe ändert nichts (5 Prüfungen, 409 ms)
+  ✓  Nr. 3a, Rückfall im Hauptthread: Stufe gewechselt, die Serie beginnt neu (7 Prüfungen, 449 ms)
+  ✓  Nr. 3a, Rückfall im Hauptthread: KI aus und an gewechselt, die Serie beginnt neu (7 Prüfungen, 506 ms)
+  ✓  Nr. 3a, Rückfall im Hauptthread: KI-Farbe gewechselt, die neue Farbe erbt die Serie nicht (6 Prüfungen, 503 ms)
+  ✓  Nr. 3c, Rückfall im Hauptthread: Klick auf die schon aktive Stufe und Farbe ändert nichts (5 Prüfungen, 437 ms)
+  ✓  Nr. 3b, Worker: eine verworfene Rechnung zählt nicht mit (3 Prüfungen, 333 ms)
+  ✓  Nr. 4: Der Vorschau-Stein verschwindet beim Passen (5 Prüfungen, 185 ms)
+  ✓  Nr. 8: nachrichtMs nach „Wechsel auf Leicht“ während der Rechnung (6 Prüfungen, 798 ms)
+  ✓  Nr. 8: nachrichtMs nach „Neues Spiel, dann Leicht“ während der Rechnung (7 Prüfungen, 734 ms)
+
+  12 bestanden · 0 fehlgeschlagen

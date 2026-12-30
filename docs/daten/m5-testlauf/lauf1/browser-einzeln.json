@@ -1,0 +1,98 @@
+[
+  {
+    "suite": "browser-resign-komi.js",
+    "exit": -9,
+    "elapsed_s": 23.0,
+    "hung_after_done": true,
+    "summary": "8 bestanden · 0 fehlgeschlagen",
+    "failed_marks": 0
+  },
+  {
+    "suite": "browser-resign-vorschau.js",
+    "exit": 0,
+    "elapsed_s": 4.1,
+    "hung_after_done": false,
+    "summary": "9 bestanden · 0 fehlgeschlagen",
+    "failed_marks": 0
+  },
+  {
+    "suite": "browser-undo-aufgabe.js",
+    "exit": 0,
+    "elapsed_s": 4.5,
+    "hung_after_done": false,
+    "summary": "9 bestanden · 0 fehlgeschlagen",
+    "failed_marks": 0
+  },
+  {
+    "suite": "browser-nan.js",
+    "exit": 0,
+    "elapsed_s": 3.7,
+    "hung_after_done": false,
+    "summary": "3 bestanden · 0 fehlgeschlagen",
+    "failed_marks": 0
+  },
+  {
+    "suite": "browser-ui.js",
+    "exit": 0,
+    "elapsed_s": 32.2,
+    "hung_after_done": false,
+    "summary": "67 bestanden · 0 fehlgeschlagen",
+    "failed_marks": 1
+  },
+  {
+    "suite": "browser-zaehlvorschau.js",
+    "exit": 0,
+    "elapsed_s": 3.2,
+    "hung_after_done": false,
+    "summary": "7 bestanden · 0 fehlgeschlagen",
+    "failed_marks": 0
+  },
+  {
+    "suite": "browser-passregel.js",
+    "exit": 0,
+    "elapsed_s": 10.6,
+    "hung_after_done": false,
+    "summary": "3 bestanden · 0 fehlgeschlagen",
+    "failed_marks": 0
+  },
+  {
+    "suite": "browser-diagonalauge.js",
+    "exit": 0,
+    "elapsed_s": 4.1,
+    "hung_after_done": false,
+    "summary": "7 bestanden · 0 fehlgeschlagen",
+    "failed_marks": 0
+  },
+  {
+    "suite": "browser-zeiten.js",
+    "exit": 0,
+    "elapsed_s": 2.5,
+    "hung_after_done": false,
+    "summary": "3 bestanden · 0 fehlgeschlagen",
+    "failed_marks": 0
+  },
+  {
+    "suite": "browser-undo-farbwechsel.js",
+    "exit": 0,
+    "elapsed_s": 2.4,
+    "hung_after_done": false,
+    "summary": "4 bestanden · 0 fehlgeschlagen",
+    "failed_marks": 0
+  },
+  {
+    "suite": "browser-korrektur-gruppe2.js",
+    "exit": 0,
+    "elapsed_s": 2.0,
+    "hung_after_done": false,
+    "summary": "4 bestanden · 0 fehlgeschlagen",
+    "failed_marks": 0
+  },
+  {
+    "suite": "browser-korrektur-gruppe4.js",
+    "exit": 0,
+    "elapsed_s": 6.9,
+    "hung_after_done": false,
+    "summary": "12 bestanden · 0 fehlgeschlagen",
+    "failed_marks": 0
+  }
+]

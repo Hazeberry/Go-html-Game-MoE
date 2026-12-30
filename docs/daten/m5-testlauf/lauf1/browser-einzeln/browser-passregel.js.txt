@@ -1,0 +1,8 @@
+
+Versuchsregel im Browser
+────────────────────────
+  ✓  Schalter an, Mensch passt, KI klar vorn: KI passt sofort, Spiel endet, Protokoll nennt die Versuchsregel (2 Prüfungen, 1040 ms)
+  ✓  Schalter aus: dieselbe Lage, die Versuchsregel greift nicht (1 Prüfungen, 4372 ms)
+  ✓  Schalter an, aber der Mensch hat nicht gepasst: die Regel greift nicht (1 Prüfungen, 4848 ms)
+
+  3 bestanden · 0 fehlgeschlagen

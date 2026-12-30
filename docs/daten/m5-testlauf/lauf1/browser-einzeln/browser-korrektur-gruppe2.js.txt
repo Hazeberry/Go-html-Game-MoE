@@ -1,0 +1,9 @@
+
+Korrektur Gruppe 2 im Browser
+─────────────────────────────
+  ✓  Befund 1 im Hauptthread: S7 von Weiß angenommen; Rückgängig hält Brett- und Hash-Liste gleich lang (9 Prüfungen, 739 ms)
+  ✓  Befund 1 im Worker: Bretter in der Anfrage, nicht übertragen, erneuter Versand beantwortet (9 Prüfungen, 249 ms)
+  ✓  Befund 3 (R5): nach Weiß-Pass trägt die Anfrage für Schwarz den Zugkontext, lastMove bleibt R5 (6 Prüfungen, 226 ms)
+  ✓  Fehlerbericht: aus dem Export dieselben legalen Züge wie aus der Worker-Anfrage, S7 eingeschlossen (8 Prüfungen, 223 ms)
+
+  4 bestanden · 0 fehlgeschlagen
