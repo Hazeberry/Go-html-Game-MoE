@@ -13,7 +13,7 @@ Momentaufnahme, auf GitHub geprüft. Wie man sie nachprüft, steht am Ende des A
 |---|---|
 | `main` | `a0807d1e`, nach #616 und #617 |
 | Messläufe | Keiner läuft. Zuletzt lief die Umgebungsprobe für Apple Silicon (`docs/apple-silicon-probe.md`); das Urteil steht im Entwurf #618 und ist offen. Davor Stufe 1 von `punkte-bewertung.yml`, gültig |
-| Offene PRs und Issues | Entwürfe #613, #614, #615 und #618, dazu der PR dieser Übergabe. Keine offenen Issues außer diesen PRs |
+| Offene PRs und Issues | Entwürfe #613, #614, #615 und #618, dazu #619 mit dieser Übergabe. Keine offenen Issues außer diesen PRs |
 | Spiel und Harness | Spielstandard unverändert seit dem 29.12.2026. Am 30.12.2026 kamen die Umgebungsprobe (#616) und der M5-Testbericht (#617) dazu, ohne Änderung am Spiel |
 | Schalter | Standard 1: `resignKomi`, `netzTopSchutz`, `netzZugKontext`. Standard 0: `resignVorschau`, `passNachGegnerpass`, `musterAnkerPass`, `diagonalAugeEnde`, `diagonalAugeSchluss`, `punkteBewertungAb` |
 | `Hazeberry/codex` | am 30.12.2026 geprüft: `main` weiter bei `d465996` (28.11.2026), daneben nur `claude/pwa-einzelpartie` (§1) |
