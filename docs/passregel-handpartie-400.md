@@ -183,3 +183,106 @@ for (const ab of [302, 354]) {
 ```
 
 </details>
+
+## Ergänzender Befund vom 30.12.2026 – Flächenwertung über 422 Züge
+
+In einer zweiten Handpartie spielte die KI wieder Weiß auf **Schwer** mit 7,5 Komi auf 19 × 19, diesmal mit Flächenwertung. Ab Zug 387 passte Schwarz durchgehend. Weiß setzte noch **17 Steine**, bevor es in Zug 422 passte. Nach jedem der 18 schwarzen Pässe in diesem Abschnitt ergab die Schlusszählung der App denselben Stand wie am Ende. Schwarz erhielt 84 Punkte und Weiß 277 plus 7,5 Komi. **Der Vorsprung blieb bei Weiß +200,5.** In der ersten Partie kostete das Weiterspielen unter Gebietswertung dagegen 49 Punkte Vorsprung.
+
+### Gegenpass und tatsächlicher Verlauf
+
+Für jeden der 30 schwarzen Pässe wurde die Stellung vor der weißen Antwort gezählt. Die Tabelle fasst gleiche Ergebnisse zusammen. Die letzte Spalte zeigt, wann die oben beschriebene Versuchsregel auf den aufgezeichneten Stellungen gegriffen hätte. In der Partie war `passNachGegnerpass = 0`.
+
+| Schwarze Pässe (jeweils jeder zweite Zug) | Vorsprung Weiß bei sofortigem Gegenpass | Versuchsregel |
+| --- | ---: | --- |
+| 309–323 | +200,5 | nein |
+| 375 und 377 | +174,5 | nein |
+| 379 und 381 | +200,5 | nein |
+| 387 | +200,5 | nein |
+| 389–403 | +200,5 | ja |
+| 405–421 | +200,5 | nein |
+
+Schon ein Gegenpass in Zug 310 hätte den späteren Endstand ergeben. Schwarz setzte aber ab Zug 325 und erneut in den Zügen 383 und 385 wieder Steine. Die Zwischenstände zeigen, warum sich die gesamte Fortsetzung ab dem ersten Pass nicht pauschal als wirkungslos einstufen lässt.
+
+**Die Versuchsregel hätte erstmals in Zug 390 zum Gegenpass geführt.** Nach Zug 387 lagen die Vorschauen mit geschätzten und mit ausschließlich bewiesenen Totsteinen bei +200,5 und +195,5. Die Differenz von 5 überschritt die Grenze von 2. Nachdem Weiß mit T12 einen Stein geschlagen und Schwarz erneut gepasst hatte, ergaben beide +200,5 bei 0 % gemischten Punkten. Nach H17 in Zug 404 stieg die Differenz auf 8 Punkte. Damit war die Bedingung für den Gegenpass wieder verfehlt. Bei der Schlusszählung entfernte die App H17, H16 und H15 (Züge 404, 406 und 408). Die Zahl der Gefangenen von Schwarz stieg dadurch von 20 auf 23.
+
+| Protokollierte weiße Steinzüge | Anzahl | MCTS-Simulationen | Suchzeit | Gesamtdauer der KI-Züge |
+| --- | ---: | ---: | ---: | ---: |
+| 388–420 | 17 | 9.365 | 58,402 s | 68,233 s |
+| davon 390–420 | 16 | 8.821 | 55,085 s | 64,341 s |
+
+Die Zeiten sind Summen aus `kiDiagnose` ohne den abschließenden Pass. Die Dauer eines früheren Gegenpasses ist unbekannt. Für alle 17 Steinzüge verzeichnet das Protokoll `Q 1.00`. Dieser [gerundete Wert des gewählten Zugs](https://github.com/Hazeberry/Go-html-Game-MoE/blob/261884be53f901dfe4de25016cf4b7a6e6b792a6/index.html#L5886) gibt weder die Punktedifferenz noch die Bewertungen der übrigen Kandidaten an. Der Befund belegt für diesen Abschnitt Zeitaufwand ohne zusätzlichen Flächengewinn. Er erklärt weder die Zugwahl der MCTS noch die Wirkung eines größeren Suchbudgets auf die Spielstärke.
+
+<details>
+<summary>Nachrechnung der zweiten Partie ab dem ersten schwarzen Pass</summary>
+
+Grundlage ist der Diagnoseexport vom 30.12.2026 um 12:36:49 UTC. Die Nachrechnung verwendet ebenfalls `261884be`. Der gespielte Build ist im Export nicht ausgewiesen. Diesen Block separat wie den ersten ausführen. Die Zugfolge beginnt mit der weißen Antwort in Zug 310. Ein Bindestrich bedeutet Pass. Die Nachrechnung übernimmt die gespielten Züge und prüft die Schlussstände und die Versuchsregel, ohne die KI einen Zug suchen zu lassen.
+
+```js
+const assert = require('node:assert/strict');
+const ki = require('./tests/rahmen').ladeKI({mitNetz: false});
+const brett = Uint8Array.from([
+  '..OOOXXXXOO..O.....', '.O.OXX..XO.OO.O....', '.O.OOX..XOO.XXO.O..',
+  'X.OOXX..XO..OOO....', 'OOO.OXX.XXOO..O....', 'XOO.OOXXXXO...O..O.',
+  'XO.OOOOXXXOO.O.....', 'XXOO.OOOXO.O.O...O.', 'XOO.O.OOO.O..OX....',
+  'XXOOXOOO.OO...O..O.', 'XXOXXXOOO..OO.OOO.O', '.XXXXXXO....OO.XXOO',
+  'XXXX.XXXO.O..OOOXO.', 'OXOX...XOO.OO.OXXXO', 'OXOX...XO.O..O.OXO.',
+  'OOOXXXXXO.O.O..OO.O', 'XOOOXOXXOO.O.OO.XO.', '..OOOOXXO.O.O.OXXO.',
+  '..OX.OXXXO.O..OXOOO'
+].join(''), c => '.XO'.indexOf(c));
+const folge = [
+  'A2 - E1 - Q11 - P12 - M17 - A17 - Q3 - T5 R18',
+  'S18 R19 S19 R16 S17 S16 T16 T15 S15 T17 R15 Q17 T14 T18 T16 T19',
+  'P8 T15 Q16 P19 Q19 N19 T16 Q18 P19 T15 A19 T13 T16 Q14 Q15 T15',
+  'S13 A1 T16 B1 S17 T15 R17 S18 T16 C18 T15 R11 S11 Q12 Q13 Q10',
+  'R10 - S17 - R17 - S19 - R12 S18 T18 R19 R18 - T12 -',
+  'J8 - B2 - A1 - R14 - B19 - M19 - L16 - H17 -',
+  'H16 - H15 - O18 - N15 - M14 - D15 - B16 - C17 -',
+  '-'
+].join(' ').split(' ');
+const extra = {gegnerPasste: true, wertung: 'area', komi: 7.5};
+assert.equal(brett.length, 361);
+assert.equal(folge.length, 113);
+assert.equal(ki.PARAMS.passNachGegnerpass, 0);
+ki.PARAMS.passNachGegnerpass = 1; // nur im lokalen Prüfprozess
+const index = p => 19 * (19 - Number(p.slice(1))) + 'ABCDEFGHJKLMNOPQRST'.indexOf(p[0]);
+let paesse = 0;
+for (let zug = 310; zug <= 422; zug++) {
+  if (zug === 310 || (zug % 2 === 0 && folge[zug - 311] === '-')) {
+    paesse++;
+    // Die Flächenwertung benötigt keine Gefangenenzahlen.
+    const v = ki.passNachGegnerpassPruefung(brett, 2, {}, extra);
+    assert.equal(v.mit, zug === 376 || zug === 378 ? 174.5 : 200.5);
+    assert.equal(v.pass, zug >= 390 && zug <= 404);
+    if (zug === 388) assert.equal(v.nur, 195.5);
+    if (zug === 390) assert.deepEqual([v.nur, v.gemischt], [200.5, 0]);
+    if (zug === 406) assert.equal(v.spanne, 8);
+  }
+  const p = folge[zug - 310];
+  if (p === '-') continue;
+  const i = index(p), farbe = zug % 2 === 0 ? 2 : 1;
+  assert.equal(brett[i], 0);
+  brett[i] = farbe;
+  ki.removeDeadGroups(brett, 3 - farbe, i);
+}
+assert.equal(paesse, 30);
+const t = ki.zaehlVorschau(brett, 7.5);
+const tot = Array.from(brett.keys()).filter(i => t.bewiesenTot[i] || t.geschaetztTot[i]);
+assert.deepEqual(tot, ['H17', 'H16', 'H15'].map(index));
+assert.ok(tot.every(i => brett[i] === 2));
+assert.deepEqual([t.mitSchaetzung.schwarz, t.mitSchaetzung.weiss], [84, 277]);
+
+// Weiße Steinzüge 388, 390, …, 420 in Reihenfolge, je Sims, zeiten.sucheMs, dauerMs
+const daten = [
+  [544, 3317, 3892], [560, 3334, 3920], [555, 3350, 3937], [566, 3330, 3915],
+  [571, 3368, 3947], [557, 3402, 3977], [545, 3424, 3999], [558, 3439, 4034],
+  [567, 3478, 4051], [533, 3462, 4039], [535, 3408, 3986], [554, 3492, 4072],
+  [548, 3475, 4052], [543, 3498, 4070], [544, 3511, 4083], [548, 3549, 4123],
+  [537, 3565, 4136]
+];
+assert.equal(daten.length, 17);
+const summen = ab => [0, 1, 2].map(i => daten.slice(ab).reduce((s, z) => s + z[i], 0));
+assert.deepEqual(summen(0), [9365, 58402, 68233]);
+assert.deepEqual(summen(1), [8821, 55085, 64341]);
+```
+
+</details>
