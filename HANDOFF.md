@@ -29,7 +29,7 @@ der Umbau dazu (Schalter mit Standard aus) und der Messlauf der Stufe 1. Er ist 
 2. **Länger abwarten vor der Aufgabe (`resignStreak`)?** Das ist eine Wertung. W(11) verhindert 88 von 251 Fehlaufgaben und kostet im Mittel rund 27 Halbzüge je berechtigter Aufgabe, `resignVorschau` (dort B(0)) verhindert 60 und kostet 1,5
    (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 4).
 3. **Rohfläche je Farbe bei gleichem Aufwand?** Hängt am vorigen Punkt: Die Frage, welche Regel einen hohen Aufwand besser nutzt, lohnt neue Partien nur, wenn dieser Aufwand überhaupt in Frage kommt (ebenda, Nachtrag 2, „Je Farbe“).
-4. **Stufe 2 von „Punkte zählen in der Suche ab Zug 200“** liegt als [Entwurf](docs/punkte-bewertung-stufe2-vorabfestlegung.md) vor. Zur Entscheidung stehen 2 232 ms je Suche ab Zug 201, die technische Vorprüfung, der Umfang samt Kosten und die strengere Regel für einen Vorschlag für Stufe 3 (§9). Umbau, Vorprüfung und Hauptlauf brauchen je ein eigenes Go.
+4. **Stufe 2 von „Punkte zählen in der Suche ab Zug 200“** liegt als [Entwurf](docs/punkte-bewertung-stufe2-vorabfestlegung.md) vor. Der Entwurf sieht ab Zug 201 ein auf Actions kalibriertes Zeitbudget vor. §9 fasst die Regeln für Vorprüfung, Wiederanlauf und den Vorschlag für Stufe 3 zusammen. Kosten und Laufzeit sind nach der Kalibrierung zu aktualisieren. Umbau, Vorprüfung und Hauptlauf brauchen je ein eigenes Go.
 
 **Was man vor der Weiterarbeit wissen muss:**
 - **Punkte zählen ab Zug 200:** Stufe 1 gilt nur für das Selbstspiel mit 120 Simulationen. Über gleiche Rechenzeit, das Handy und fremde Gegner sagt sie nichts (§8 und §12 des Docs).
