@@ -286,8 +286,8 @@ const BESTAND = {
   'auswertung/diagnose/prior-seeds.js':           'feste-literale',
   /* Neu am 30.12.2026 (docs/apple-silicon-probe.md): aus Argumenten kommt nur der Wert von aiTimeBudget */
   'auswertung/apple-silicon/probe.js':            'feste-literale',
-  /* Neu am 31.12.2026 (docs/mcts-skalierung-diagnose.md): PARAMS aus DEFAULT plus feste Literale */
-  'auswertung/mcts-skalierung/lauf.js':           'feste-literale'
+  /* Neu am 31.12.2026 (docs/mcts-skalierung-diagnose.md): gibt extra mit gegnerPasste weiter */
+  'auswertung/mcts-skalierung/lauf.js':           'versorgt'
 };
 
 /* Dateien, die den Schalter nennen, ohne die Engine selbst zu rufen. */
@@ -346,8 +346,8 @@ test('T-PR1: der Bestand der Engine-Aufrufer ist geschlossen, jede Klasse haelt 
              `${rel}: nennt den Schalter nicht (feste Literale, §1.4)`);
   }
   pruefeGleich(JSON.stringify(gezaehlt), JSON.stringify(
-    {versorgt: 4, 'versorgt-direkt': 2, waechter: 8, 'feste-literale': 15}),
-    'die vier Klassen sind 4 + 2 + 8 + 15');
+    {versorgt: 5, 'versorgt-direkt': 2, waechter: 8, 'feste-literale': 14}),
+    'die vier Klassen sind 5 + 2 + 8 + 14');
 });
 
 laufeTests('Versuchsregel Pass nach Gegnerpass').then(ok => process.exit(ok ? 0 : 1));

@@ -182,6 +182,24 @@ function kinderDump(wurzel) {
   }));
 }
 
+/* Dieselben vier Angaben wie passExtra() der Handyversion: Gegnerpass,
+   Wertung, Komi und der Zugkontext aus der Zugfolge. Ohne sie bleibt
+   netzZugKontext wirkungslos, und ab Zug 80 rechnet das Endspiel-Netz
+   mit lastMove und dem leeren Gedächtnis einer neuen Suchpartie. */
+function extraAus(st) {
+  const z = st.zuegeBisher || [];
+  const punkt = s => (s == null || String(s).toUpperCase() === 'PASS') ? -1 : vonGtp(s);
+  return {
+    gegnerPasste: z.length > 0 && String(z[z.length - 1]).toUpperCase() === 'PASS',
+    wertung: 'area',
+    komi: 7.5,
+    zugKontext: {
+      gegnerzug: z.length ? punkt(z[z.length - 1]) : -1,
+      eigenerVorzug: z.length > 1 ? punkt(z[z.length - 2]) : -1
+    }
+  };
+}
+
 function suche(E, st, budget, seed) {
   Object.assign(E.PARAMS, E.PARAMS_DEFAULT, {
     mctsFixedSims: budget,
@@ -191,8 +209,9 @@ function suche(E, st, budget, seed) {
   E.neueSuchpartie();
   Math.random = mulberry32(seed);
   globalThis.__MCTS = {};
+  const extra = extraAus(st);
   const t0 = process.hrtime.bigint();
-  const r = E.getAIMove(st.board, st.farbe, st.hist, {...st.caps}, st.mc, 'hard', 1, st.ko, st.last);
+  const r = E.getAIMove(st.board, st.farbe, st.hist, {...st.caps}, st.mc, 'hard', 1, st.ko, st.last, extra);
   const ms = Number(process.hrtime.bigint() - t0) / 1e6;
   const spur = globalThis.__MCTS || {};
   const zug = r && r.type === 'stone' ? zuGtp(r.y * 19 + r.x) : (r && r.type) || null;
@@ -201,7 +220,7 @@ function suche(E, st, budget, seed) {
   const kinder = spur.wurzel ? kinderDump(spur.wurzel) : [];
   const gewaehlt = kinder.find(k => k.zug === zug) || null;
   return {
-    stellung: st.id, budget, seed, zug, typ: r && r.type,
+    stellung: st.id, budget, seed, zug, typ: r && r.type, extra,
     simsGemeldet: sims, qGemeldet: qInfo,
     ms, msJeSim: sims ? ms / sims : null,
     wurzelN: spur.wurzel ? spur.wurzel.N : null,
@@ -368,7 +387,8 @@ async function lauf(opt) {
     art: 'explorative MCTS-Diagnose, kein formaler Messlauf',
     start, maschine: maschine(), htmlSha256: htmlHash, defaults,
     budgets, seeds, gnugo: gnugo, gnugoStufe: gnugo ? 10 : null,
-    hinweis: 'PARAMS nur zur Laufzeit. index.html unverändert. Keine GitHub Action.'
+    hinweis: 'PARAMS nur zur Laufzeit. index.html unverändert. Keine GitHub Action.',
+    extra: 'getAIMove mit gegnerPasste, wertung area, komi 7.5 und zugKontext aus der Archivzugfolge, wie passExtra() der Handyversion.'
   };
   fs.writeFileSync(path.join(opt.aus, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   const stellungsdaten = [];
@@ -476,7 +496,7 @@ function arg(name, fallback) {
 }
 
 module.exports = {
-  BUDGETS, SEEDS, STELLUNGEN, ANKER, ladeKI, stellung, suche, gnugoPfad,
+  BUDGETS, SEEDS, STELLUNGEN, ANKER, ladeKI, stellung, extraAus, suche, gnugoPfad,
   spearman, zuGtp, vonGtp, mitAnkern, sha256
 };
 

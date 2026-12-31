@@ -7,6 +7,8 @@ Am 31.12.2026 von 02:38 bis 02:43 MEZ auf Apple M5 Pro (Virtual). Kein formaler 
 
 Die Engine ist `index.html` von `main` (`a0807d1`), SHA-256 `8ea3486d00ca2fc7bb3f21603de534e5a12efb8429b50399ed1974d89f62eeee`. Feste Simulationszahlen galten nur zur Laufzeit.
 
+Dieser Lauf rief `getAIMove()` ohne `extra` auf. Der Zugkontext der Handyversion fehlte. Maßgeblich ist Lauf 2. Die Rohdatei `suchen.jsonl` dieses Ordners bleibt unverändert.
+
 | Datei | Inhalt |
 |---|---|
 | `manifest.json` | Maschine, Budgets, Seeds, Standardwerte, Prüfsumme der Engine |
@@ -16,4 +18,5 @@ Die Engine ist `index.html` von `main` (`a0807d1`), SHA-256 `8ea3486d00ca2fc7bb3
 | `SHA256SUMS` | Prüfsummen der Dateien in diesem Ordner |
 
 Auswertung: `docs/mcts-skalierung-diagnose.md`.
-Wiederholen: `node auswertung/mcts-skalierung/lauf.js --aus ORDNER`, danach `node auswertung/mcts-skalierung/bericht.js ORDNER`.
+
+Das heutige Skript übergibt den Zugkontext. Ein neuer Lauf entspricht deshalb Lauf 2, nicht diesem Ordner.

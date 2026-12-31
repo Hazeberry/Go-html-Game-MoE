@@ -52,6 +52,40 @@ test('Anker ändern Zug und Q einer kurzen Suche nicht', () => {
   pruefeGleich(mit.q, ohne.q, 'gleiches Q');
 });
 
+test('extra trägt den Zugkontext der Handyversion', () => {
+  const E = L.ladeKI(true);
+  const frueh = L.stellung(E, L.STELLUNGEN[0]);
+  const extraFrueh = L.extraAus(frueh);
+  pruefeGleich(extraFrueh.wertung, 'area', 'Wertung');
+  pruefeGleich(extraFrueh.komi, 7.5, 'Komi');
+  pruefeGleich(extraFrueh.gegnerPasste, false, 'kein Gegnerpass vor Zug 12');
+  pruefe(extraFrueh.zugKontext.gegnerzug >= 0 && extraFrueh.zugKontext.eigenerVorzug >= 0, 'Zugkontext vor Zug 12');
+  const spaet = L.stellung(E, L.STELLUNGEN[9]);
+  const extraSpaet = L.extraAus(spaet);
+  pruefeGleich(spaet.id, 's29900001-z361', 'Endspielstellung');
+  pruefeGleich(extraSpaet.gegnerPasste, true, 'Gegner hat vor Zug 361 gepasst');
+  pruefeGleich(extraSpaet.zugKontext.gegnerzug, -1, 'Pass ist im Zugkontext leer');
+  const st = L.stellung(E, L.STELLUNGEN[2]);
+  const ohne = (() => {
+    Object.assign(E.PARAMS, E.PARAMS_DEFAULT, {mctsFixedSims: 16, adaptiveBudgetEnabled: 0, resignEnabled: 0});
+    E.neueSuchpartie();
+    let s = 1;
+    Math.random = () => {
+      s |= 0; s = s + 0x6D2B79F5 | 0;
+      let t = Math.imul(s ^ s >>> 15, 1 | s);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+    globalThis.__MCTS = {};
+    E.getAIMove(st.board, st.farbe, st.hist, {...st.caps}, st.mc, 'hard', 1, st.ko, st.last);
+    return (globalThis.__MCTS.start || []).map(([idx]) => L.zuGtp(idx));
+  })();
+  const mit = L.suche(E, st, 16, 1);
+  pruefe(mit.extra && mit.extra.zugKontext, 'Suche gibt extra weiter');
+  pruefe(JSON.stringify(ohne) !== JSON.stringify(mit.kinderStart.map(k => k.zug)),
+    'ab Zug 80 ändert der Zugkontext die Wurzelkinder');
+});
+
 test('gleicher Seed ergibt denselben Zug', () => {
   const E = L.ladeKI(true);
   const st = L.stellung(E, L.STELLUNGEN[0]);
@@ -75,6 +109,7 @@ test('kurzer Lauf schreibt Rohdaten und lässt index.html unverändert', () => {
     .filter(z => z.art === 'suche');
   pruefeGleich(suchen.length, 2, 'zwei Budgets');
   pruefeGleich(suchen[0].simsGemeldet, 12, 'erstes Budget');
+  pruefe(suchen[0].extra && suchen[0].extra.zugKontext, 'Rohdaten nennen den Zugkontext');
   pruefeGleich(L.sha256(fs.readFileSync(path.join(wurzel, 'index.html'))), vorher, 'index.html unverändert');
   const bericht = spawnSync(process.execPath, [path.join(wurzel, 'auswertung/mcts-skalierung/bericht.js'), tmp], {encoding: 'utf8'});
   pruefeGleich(bericht.status, 0, 'Bericht: ' + bericht.stderr);

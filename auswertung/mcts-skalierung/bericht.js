@@ -40,19 +40,38 @@ function bericht(ordner) {
   zeilen.push('');
   zeilen.push('## Kandidaten und unabhängige Bewertung');
   zeilen.push('');
+  zeilen.push('Rang und Wurzelkinder: Seed ' + d.manifest.seeds.join(', ') + ', Budget ' + d.manifest.budgets[0] + '. Wo die Seeds denselben Rang haben, steht eine Zahl.');
+  zeilen.push('');
   zeilen.push('| Stellung | Phase | Farbe | GNU Go | Rang in der Kandidatenliste | in den 16 Wurzelkindern | Spearman Engine/GNU Go |');
-  zeilen.push('|---|---|---|---|---:|---|---:|');
+  zeilen.push('|---|---|---|---|---|---|---:|');
   for (const s of d.stellungen) {
     const g = s.gnugo || {};
     const best = g.besterLegal ? g.besterLegal.zug : 'kein Steinzug';
-    const suche = d.suchen.find(x => x.stellung === s.id && x.seed === d.manifest.seeds[0] && x.budget === d.manifest.budgets[0]);
-    const rang = best !== 'kein Steinzug' && suche ? suche.kandidaten.indexOf(best) + 1 : 0;
+    const raenge = d.manifest.seeds.map(seed => {
+      const suche = d.suchen.find(x => x.stellung === s.id && x.seed === seed && x.budget === d.manifest.budgets[0]);
+      if (!suche || best === 'kein Steinzug') return null;
+      return suche.kandidaten.indexOf(best) + 1;
+    });
+    const laenge = (() => {
+      const suche = d.suchen.find(x => x.stellung === s.id && x.seed === d.manifest.seeds[0] && x.budget === d.manifest.budgets[0]);
+      return suche ? suche.kandidaten.length : 0;
+    })();
+    const rangText = raenge[0] == null ? '—'
+      : (raenge.every(r => r === raenge[0]) ? raenge[0] + ' von ' + laenge : raenge.map((r, i) => 'Seed ' + d.manifest.seeds[i] + ': ' + r).join(', ') + ' von ' + laenge);
+    const in16 = d.manifest.seeds.map(seed => {
+      const suche = d.suchen.find(x => x.stellung === s.id && x.seed === seed && x.budget === d.manifest.budgets[0]);
+      if (!suche || best === 'kein Steinzug') return null;
+      return suche.kinderStart.some(k => k.zug === best);
+    });
+    const inText = in16[0] == null ? '—'
+      : (in16.every(v => v === in16[0]) ? (in16[0] ? 'ja' : 'nein') : in16.map((v, i) => 'Seed ' + d.manifest.seeds[i] + ': ' + (v ? 'ja' : 'nein')).join(', '));
     const rho = g.spearmanEngineGnugo;
     zeilen.push('| ' + s.id + ' | ' + s.phase + ' | ' + s.farbe + ' | ' + best + ' | ' +
-      (rang ? rang + ' von ' + suche.kandidaten.length : '—') + ' | ' +
-      (g.besterInKindern == null ? '—' : (g.besterInKindern ? 'ja' : 'nein')) + ' | ' +
+      rangText + ' | ' + inText + ' | ' +
       (rho == null ? '—' : rho.toFixed(2)) + ' |');
   }
+  zeilen.push('');
+  zeilen.push('Spearman und die 16 Wurzelkinder der GNU-Go-Kopfzeile stammen aus der ersten Suche, Seed ' + d.manifest.seeds[0] + ', Budget ' + d.manifest.budgets[0] + '.');
   zeilen.push('');
   zeilen.push('## Suche je Budget');
   zeilen.push('');
@@ -93,17 +112,36 @@ function bericht(ordner) {
     zeilen.push('| ' + a + ' | ' + b + ' | ' + anders + '/' + n + ' |');
   }
   zeilen.push('');
-  zeilen.push('## Je Stellung, Seed 1');
+  zeilen.push('## Q-Spanne der besuchten Wurzelkinder, Seed ' + d.manifest.seeds[0]);
+  zeilen.push('');
+  zeilen.push('Spanne aus ungerundetem Q = W/N. Gerundet auf drei Nachkommastellen kann dieselbe Spanne als 0 erscheinen.');
+  zeilen.push('');
+  zeilen.push('| Stellung | ' + budgets.join(' | ') + ' |');
+  zeilen.push('|---|' + budgets.map(() => '---:').join('|') + '|');
+  for (const st of d.stellungen) {
+    const zellen = budgets.map(b => {
+      const s = d.suchen.find(x => x.stellung === st.id && x.seed === d.manifest.seeds[0] && x.budget === b);
+      if (!s) return '—';
+      const qs = s.kinder.filter(k => k.N > 0 && k.Q != null).map(k => k.Q);
+      if (!qs.length) return '—';
+      return (Math.max(...qs) - Math.min(...qs)).toFixed(6);
+    });
+    zeilen.push('| ' + st.id + ' | ' + zellen.join(' | ') + ' |');
+  }
+  zeilen.push('');
+  zeilen.push('## Je Stellung, Seed ' + d.manifest.seeds[0]);
   zeilen.push('');
   zeilen.push('| Stellung | ' + budgets.join(' | ') + ' |');
   zeilen.push('|---|' + budgets.map(() => '---').join('|') + '|');
   for (const st of d.stellungen) {
     const zellen = budgets.map(b => {
-      const s = d.suchen.find(x => x.stellung === st.id && x.seed === 1 && x.budget === b);
+      const s = d.suchen.find(x => x.stellung === st.id && x.seed === d.manifest.seeds[0] && x.budget === b);
       return s ? s.zug + ' Q ' + fmt(s.gewaehltQ, 2) : '—';
     });
     zeilen.push('| ' + st.id + ' | ' + zellen.join(' | ') + ' |');
   }
+  zeilen.push('');
+  zeilen.push('Die Tabelle gilt für Seed ' + d.manifest.seeds[0] + '. Q ist auf zwei Nachkommastellen gerundet.');
   zeilen.push('');
   const text = zeilen.join('\n') + '\n';
   fs.writeFileSync(path.join(ordner, 'bericht.md'), text);
