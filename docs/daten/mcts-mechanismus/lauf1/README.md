@@ -11,8 +11,9 @@ Explorativer Lauf vom 31.12.2026 auf Apple M5 Pro (Virtual). Kein formaler Messl
 |---|---|
 | `manifest.json` | Maschine, Defaults, Budgets, Seeds, Arme, Prüfsumme der Engine |
 | `suchen.jsonl.gz` | je Suche Zug, Prior, Besuche, Q, Tiefe, Rohbewertung, Rollout und Auswahlschritte |
+| `roh.jsonl.gz` | die untransformierten Bewertungswerte jeder Suche |
 | `bericht.md` | Zählung aus den Rohdaten |
 | `SHA256SUMS` | Prüfsummen der Dateien in diesem Ordner |
 
 Auswertung: `docs/mcts-mechanismus-diagnose.md`.
-Wiederholen: `node auswertung/mcts-mechanismus/lauf.js --aus ORDNER --alle`, danach `node auswertung/mcts-mechanismus/bericht.js ORDNER`. Die Auswertung liest `suchen.jsonl` oder `suchen.jsonl.gz`. `roh.jsonl.gz` ist nicht abgelegt. Prüfsumme, Commit und Aufruf stehen in `docs/mcts-mechanismus-diagnose.md`.
+Wiederholen: `node auswertung/mcts-mechanismus/lauf.js --aus ORDNER --alle`, danach `node auswertung/mcts-mechanismus/bericht.js ORDNER`. Die Auswertung liest `suchen.jsonl` oder `suchen.jsonl.gz`.
