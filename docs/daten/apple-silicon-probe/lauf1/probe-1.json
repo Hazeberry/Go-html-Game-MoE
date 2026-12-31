@@ -1,0 +1,643 @@
+{
+ "rechner": {
+  "system": "darwin 24.6.0",
+  "architektur": "arm64",
+  "cpu": "Apple M1 (Virtual)",
+  "kerne": 3,
+  "speicherGB": 7,
+  "emuliert": false,
+  "node": "v22.24.0"
+ },
+ "budget": 2232,
+ "stellungen": 12,
+ "ziel": 2559,
+ "gnugo": {
+  "version": "GNU Go 3.8",
+  "gleich": 3,
+  "von": 3
+ },
+ "suche": [
+  {
+   "gleichzeitig": 1,
+   "suchpaare": 12,
+   "ohneSuche": 0,
+   "heute": {
+    "sims": 3487.5,
+    "ms": 2277,
+    "msMax": 2296
+   },
+   "punkte": {
+    "sims": 1611.5,
+    "ms": 2285.5,
+    "msMax": 2311
+   },
+   "verhaeltnis": 0.43447343914487,
+   "budgetFuerZiel": 1638,
+   "einzeln": [
+    [
+     {
+      "name": "32000001-S",
+      "zug": 211,
+      "heute": {
+       "sims": 4688,
+       "ms": 2277
+      },
+      "punkte": {
+       "sims": 2218,
+       "ms": 2272
+      }
+     },
+     {
+      "name": "32000101-S",
+      "zug": 261,
+      "punkte": {
+       "sims": 1629,
+       "ms": 2270
+      },
+      "heute": {
+       "sims": 3816,
+       "ms": 2277
+      }
+     },
+     {
+      "name": "32000201-S",
+      "zug": 311,
+      "heute": {
+       "sims": 3462,
+       "ms": 2269
+      },
+      "punkte": {
+       "sims": 2735,
+       "ms": 2269
+      }
+     },
+     {
+      "name": "32000301-S",
+      "zug": 211,
+      "punkte": {
+       "sims": 2089,
+       "ms": 2275
+      },
+      "heute": {
+       "sims": 4459,
+       "ms": 2277
+      }
+     },
+     {
+      "name": "32000401-S",
+      "zug": 261,
+      "heute": {
+       "sims": 3317,
+       "ms": 2275
+      },
+      "punkte": {
+       "sims": 1286,
+       "ms": 2300
+      }
+     },
+     {
+      "name": "32000501-S",
+      "zug": 311,
+      "punkte": {
+       "sims": 1363,
+       "ms": 2292
+      },
+      "heute": {
+       "sims": 3513,
+       "ms": 2283
+      }
+     },
+     {
+      "name": "32000601-S",
+      "zug": 211,
+      "heute": {
+       "sims": 3776,
+       "ms": 2284
+      },
+      "punkte": {
+       "sims": 1496,
+       "ms": 2311
+      }
+     },
+     {
+      "name": "32000701-S",
+      "zug": 261,
+      "punkte": {
+       "sims": 1318,
+       "ms": 2292
+      },
+      "heute": {
+       "sims": 3121,
+       "ms": 2276
+      }
+     },
+     {
+      "name": "32000801-S",
+      "zug": 311,
+      "heute": {
+       "sims": 2786,
+       "ms": 2296
+      },
+      "punkte": {
+       "sims": 1989,
+       "ms": 2271
+      }
+     },
+     {
+      "name": "32000901-S",
+      "zug": 211,
+      "punkte": {
+       "sims": 1594,
+       "ms": 2288
+      },
+      "heute": {
+       "sims": 4013,
+       "ms": 2288
+      }
+     },
+     {
+      "name": "32001001-S",
+      "zug": 261,
+      "heute": {
+       "sims": 2796,
+       "ms": 2275
+      },
+      "punkte": {
+       "sims": 1236,
+       "ms": 2283
+      }
+     },
+     {
+      "name": "32001101-S",
+      "zug": 311,
+      "punkte": {
+       "sims": 1795,
+       "ms": 2291
+      },
+      "heute": {
+       "sims": 3400,
+       "ms": 2292
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "gleichzeitig": 3,
+   "suchpaare": 36,
+   "ohneSuche": 0,
+   "heute": {
+    "sims": 3620.5,
+    "ms": 2280,
+    "msMax": 2318
+   },
+   "punkte": {
+    "sims": 1679,
+    "ms": 2286.5,
+    "msMax": 2342
+   },
+   "verhaeltnis": 0.47651904539767725,
+   "budgetFuerZiel": 1578,
+   "einzeln": [
+    [
+     {
+      "name": "32000001-S",
+      "zug": 211,
+      "heute": {
+       "sims": 3338,
+       "ms": 2312
+      },
+      "punkte": {
+       "sims": 1741,
+       "ms": 2300
+      }
+     },
+     {
+      "name": "32000101-S",
+      "zug": 261,
+      "punkte": {
+       "sims": 1555,
+       "ms": 2297
+      },
+      "heute": {
+       "sims": 3767,
+       "ms": 2286
+      }
+     },
+     {
+      "name": "32000201-S",
+      "zug": 311,
+      "heute": {
+       "sims": 3478,
+       "ms": 2277
+      },
+      "punkte": {
+       "sims": 2232,
+       "ms": 2286
+      }
+     },
+     {
+      "name": "32000301-S",
+      "zug": 211,
+      "punkte": {
+       "sims": 1586,
+       "ms": 2280
+      },
+      "heute": {
+       "sims": 4305,
+       "ms": 2274
+      }
+     },
+     {
+      "name": "32000401-S",
+      "zug": 261,
+      "heute": {
+       "sims": 3543,
+       "ms": 2274
+      },
+      "punkte": {
+       "sims": 1455,
+       "ms": 2307
+      }
+     },
+     {
+      "name": "32000501-S",
+      "zug": 311,
+      "punkte": {
+       "sims": 1626,
+       "ms": 2272
+      },
+      "heute": {
+       "sims": 3899,
+       "ms": 2280
+      }
+     },
+     {
+      "name": "32000601-S",
+      "zug": 211,
+      "heute": {
+       "sims": 4269,
+       "ms": 2281
+      },
+      "punkte": {
+       "sims": 2244,
+       "ms": 2270
+      }
+     },
+     {
+      "name": "32000701-S",
+      "zug": 261,
+      "punkte": {
+       "sims": 1875,
+       "ms": 2273
+      },
+      "heute": {
+       "sims": 3834,
+       "ms": 2270
+      }
+     },
+     {
+      "name": "32000801-S",
+      "zug": 311,
+      "heute": {
+       "sims": 3485,
+       "ms": 2274
+      },
+      "punkte": {
+       "sims": 2260,
+       "ms": 2277
+      }
+     },
+     {
+      "name": "32000901-S",
+      "zug": 211,
+      "punkte": {
+       "sims": 1509,
+       "ms": 2296
+      },
+      "heute": {
+       "sims": 3698,
+       "ms": 2318
+      }
+     },
+     {
+      "name": "32001001-S",
+      "zug": 261,
+      "heute": {
+       "sims": 3181,
+       "ms": 2290
+      },
+      "punkte": {
+       "sims": 1350,
+       "ms": 2291
+      }
+     },
+     {
+      "name": "32001101-S",
+      "zug": 311,
+      "punkte": {
+       "sims": 1965,
+       "ms": 2276
+      },
+      "heute": {
+       "sims": 3125,
+       "ms": 2278
+      }
+     }
+    ],
+    [
+     {
+      "name": "32000001-S",
+      "zug": 211,
+      "heute": {
+       "sims": 3246,
+       "ms": 2281
+      },
+      "punkte": {
+       "sims": 1730,
+       "ms": 2291
+      }
+     },
+     {
+      "name": "32000101-S",
+      "zug": 261,
+      "punkte": {
+       "sims": 1544,
+       "ms": 2291
+      },
+      "heute": {
+       "sims": 3780,
+       "ms": 2278
+      }
+     },
+     {
+      "name": "32000201-S",
+      "zug": 311,
+      "heute": {
+       "sims": 3446,
+       "ms": 2270
+      },
+      "punkte": {
+       "sims": 2171,
+       "ms": 2283
+      }
+     },
+     {
+      "name": "32000301-S",
+      "zug": 211,
+      "punkte": {
+       "sims": 1560,
+       "ms": 2288
+      },
+      "heute": {
+       "sims": 4277,
+       "ms": 2283
+      }
+     },
+     {
+      "name": "32000401-S",
+      "zug": 261,
+      "heute": {
+       "sims": 3291,
+       "ms": 2285
+      },
+      "punkte": {
+       "sims": 1527,
+       "ms": 2311
+      }
+     },
+     {
+      "name": "32000501-S",
+      "zug": 311,
+      "punkte": {
+       "sims": 1544,
+       "ms": 2276
+      },
+      "heute": {
+       "sims": 3968,
+       "ms": 2305
+      }
+     },
+     {
+      "name": "32000601-S",
+      "zug": 211,
+      "heute": {
+       "sims": 4196,
+       "ms": 2276
+      },
+      "punkte": {
+       "sims": 2122,
+       "ms": 2276
+      }
+     },
+     {
+      "name": "32000701-S",
+      "zug": 261,
+      "punkte": {
+       "sims": 1875,
+       "ms": 2271
+      },
+      "heute": {
+       "sims": 3742,
+       "ms": 2269
+      }
+     },
+     {
+      "name": "32000801-S",
+      "zug": 311,
+      "heute": {
+       "sims": 3474,
+       "ms": 2284
+      },
+      "punkte": {
+       "sims": 2220,
+       "ms": 2270
+      }
+     },
+     {
+      "name": "32000901-S",
+      "zug": 211,
+      "punkte": {
+       "sims": 1505,
+       "ms": 2342
+      },
+      "heute": {
+       "sims": 4029,
+       "ms": 2296
+      }
+     },
+     {
+      "name": "32001001-S",
+      "zug": 261,
+      "heute": {
+       "sims": 3175,
+       "ms": 2275
+      },
+      "punkte": {
+       "sims": 1377,
+       "ms": 2287
+      }
+     },
+     {
+      "name": "32001101-S",
+      "zug": 311,
+      "punkte": {
+       "sims": 2000,
+       "ms": 2281
+      },
+      "heute": {
+       "sims": 3034,
+       "ms": 2271
+      }
+     }
+    ],
+    [
+     {
+      "name": "32000001-S",
+      "zug": 211,
+      "heute": {
+       "sims": 3235,
+       "ms": 2287
+      },
+      "punkte": {
+       "sims": 1717,
+       "ms": 2309
+      }
+     },
+     {
+      "name": "32000101-S",
+      "zug": 261,
+      "punkte": {
+       "sims": 1544,
+       "ms": 2324
+      },
+      "heute": {
+       "sims": 3741,
+       "ms": 2282
+      }
+     },
+     {
+      "name": "32000201-S",
+      "zug": 311,
+      "heute": {
+       "sims": 3374,
+       "ms": 2280
+      },
+      "punkte": {
+       "sims": 2259,
+       "ms": 2287
+      }
+     },
+     {
+      "name": "32000301-S",
+      "zug": 211,
+      "punkte": {
+       "sims": 1569,
+       "ms": 2295
+      },
+      "heute": {
+       "sims": 4151,
+       "ms": 2289
+      }
+     },
+     {
+      "name": "32000401-S",
+      "zug": 261,
+      "heute": {
+       "sims": 3308,
+       "ms": 2275
+      },
+      "punkte": {
+       "sims": 1486,
+       "ms": 2302
+      }
+     },
+     {
+      "name": "32000501-S",
+      "zug": 311,
+      "punkte": {
+       "sims": 1641,
+       "ms": 2276
+      },
+      "heute": {
+       "sims": 3854,
+       "ms": 2307
+      }
+     },
+     {
+      "name": "32000601-S",
+      "zug": 211,
+      "heute": {
+       "sims": 4108,
+       "ms": 2281
+      },
+      "punkte": {
+       "sims": 2185,
+       "ms": 2273
+      }
+     },
+     {
+      "name": "32000701-S",
+      "zug": 261,
+      "punkte": {
+       "sims": 1929,
+       "ms": 2279
+      },
+      "heute": {
+       "sims": 3893,
+       "ms": 2271
+      }
+     },
+     {
+      "name": "32000801-S",
+      "zug": 311,
+      "heute": {
+       "sims": 3474,
+       "ms": 2279
+      },
+      "punkte": {
+       "sims": 2151,
+       "ms": 2284
+      }
+     },
+     {
+      "name": "32000901-S",
+      "zug": 211,
+      "punkte": {
+       "sims": 1486,
+       "ms": 2330
+      },
+      "heute": {
+       "sims": 3854,
+       "ms": 2293
+      }
+     },
+     {
+      "name": "32001001-S",
+      "zug": 261,
+      "heute": {
+       "sims": 3215,
+       "ms": 2269
+      },
+      "punkte": {
+       "sims": 1322,
+       "ms": 2291
+      }
+     },
+     {
+      "name": "32001101-S",
+      "zug": 311,
+      "punkte": {
+       "sims": 1942,
+       "ms": 2276
+      },
+      "heute": {
+       "sims": 3109,
+       "ms": 2275
+      }
+     }
+    ]
+   ]
+  }
+ ]
+}
