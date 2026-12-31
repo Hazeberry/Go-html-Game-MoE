@@ -7,9 +7,25 @@ const fs = require('fs');
 const path = require('path');
 const {test, pruefe, pruefeGleich, laufeTests} = require('./rahmen');
 const L = require('../auswertung/mcts-mechanismus/lauf.js');
+const B = require('../auswertung/mcts-mechanismus/bericht.js');
 const S = require('../auswertung/mcts-skalierung/lauf.js');
 
 const wurzel = path.join(__dirname, '..');
+
+test('Mehrheit verlangt zwei gleiche Seeds und keine drei verschiedenen Züge', () => {
+  pruefeGleich(B.mehrheit(['A', 'A', 'B']), 'A', 'zwei gleiche Seeds');
+  pruefeGleich(B.mehrheit(['A', 'B', 'C']), null, 'drei verschiedene Züge');
+  pruefeGleich(B.mehrheit(['A', 'B', 'A']), 'A', 'Mehrheit unabhängig von der Reihenfolge');
+  const suchen = [];
+  for (const seed of [1, 2, 3]) {
+    suchen.push({arm: 'referenz', stellung: 's', budget: 2500, seed, zug: 'R' + seed});
+    suchen.push({arm: 'variante', stellung: 's', budget: 2500, seed, zug: 'V' + seed});
+  }
+  const p = B.paar(suchen, 'variante');
+  pruefeGleich(p.zweiAnders, 1, 'mindestens zwei Seeds anders');
+  pruefeGleich(p.mehrheitVergleichbar, 0, 'ohne Mehrheit kein Vergleich');
+  pruefeGleich(p.mehrheitAnders, 0, 'ohne Mehrheit kein Mehrheitswechsel');
+});
 
 test('Messanker stehen genau einmal im Worker', () => {
   const html = fs.readFileSync(path.join(wurzel, 'index.html'), 'utf8');

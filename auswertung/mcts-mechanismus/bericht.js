@@ -76,7 +76,8 @@ function referenzKarte(suchen) {
 function paar(suchen, arm) {
   const ref = referenzKarte(suchen);
   const rows = suchen.filter(z => z.arm === arm);
-  let anders = 0, n = 0, stabil = 0, gruppen = 0, mehrheitAnders = 0;
+  let anders = 0, n = 0, stabil = 0, gruppen = 0, zweiAnders = 0;
+  let mehrheitAnders = 0, mehrheitVergleichbar = 0;
   const nachStellung = new Map();
   const refStellung = new Map();
   for (const s of rows) {
@@ -86,25 +87,89 @@ function paar(suchen, arm) {
     if (r.zug !== s.zug) anders++;
     const k = s.stellung + '|' + s.budget;
     if (!nachStellung.has(k)) nachStellung.set(k, []);
-    nachStellung.get(k).push(s.zug);
+    nachStellung.get(k).push(s);
     if (!refStellung.has(k)) refStellung.set(k, []);
-    refStellung.get(k).push(r.zug);
+    refStellung.get(k).push(r);
   }
-  for (const [k, zuege] of nachStellung) {
+  for (const [k, suchenDerGruppe] of nachStellung) {
     gruppen++;
+    const zuege = suchenDerGruppe.map(s => s.zug);
     if (new Set(zuege).size === 1) stabil++;
-    const rz = refStellung.get(k) || [];
-    if (mehrheit(zuege) !== mehrheit(rz)) mehrheitAnders++;
+    const refGruppe = refStellung.get(k) || [];
+    const rz = refGruppe.map(s => s.zug);
+    const refNachSeed = new Map(refGruppe.map(s => [s.seed, s.zug]));
+    let geaendert = 0;
+    for (const s of suchenDerGruppe) if (s.zug !== refNachSeed.get(s.seed)) geaendert++;
+    if (geaendert >= 2) zweiAnders++;
+    const ma = mehrheit(zuege), mr = mehrheit(rz);
+    if (ma != null && mr != null) {
+      mehrheitVergleichbar++;
+      if (ma !== mr) mehrheitAnders++;
+    }
   }
-  return {n, anders, stabil, gruppen, mehrheitAnders, rows};
+  return {n, anders, stabil, gruppen, zweiAnders, mehrheitAnders, mehrheitVergleichbar, rows};
 }
 
+/* Eine Mehrheit liegt nur vor, wenn ein Zug mindestens zwei der drei Seeds
+   gewinnt und allein die höchste Stimmenzahl hat. Drei verschiedene Züge
+   ergeben keine Mehrheit. */
 function mehrheit(zuege) {
   const c = new Map();
   for (const z of zuege) c.set(z, (c.get(z) || 0) + 1);
-  let best = null, n = -1;
-  for (const [z, k] of c) if (k > n) { best = z; n = k; }
+  let best = null, n = 0, gleich = 0;
+  for (const [z, k] of c) {
+    if (k > n) { best = z; n = k; gleich = 1; }
+    else if (k === n) gleich++;
+  }
+  if (n < 2 || gleich !== 1) return null;
   return best;
+}
+
+function anteilTanh(suche, schwelle) {
+  const t = suche && suche.roh && suche.roh.anteilTanh;
+  if (!t) return null;
+  const v = t[schwelle] != null ? t[schwelle] : t[String(schwelle)];
+  return Number.isFinite(v) ? v : null;
+}
+
+function budgetwechsel(suchen, arm, von, nach) {
+  const karte = new Map();
+  for (const s of suchen.filter(z => z.arm === arm))
+    karte.set(s.stellung + '|' + s.budget + '|' + s.seed, s);
+  let anders = 0, n = 0, mehrheitAnders = 0, mehrheitVergleichbar = 0, gruppen = 0;
+  const stellungen = [...new Set(suchen.filter(z => z.arm === arm && z.budget === von).map(z => z.stellung))];
+  for (const st of stellungen) {
+    const vorher = [], nachher = [];
+    for (const seed of [1, 2, 3]) {
+      const a = karte.get(st + '|' + von + '|' + seed);
+      const b = karte.get(st + '|' + nach + '|' + seed);
+      if (!a || !b) continue;
+      n++;
+      if (a.zug !== b.zug) anders++;
+      vorher.push(a.zug);
+      nachher.push(b.zug);
+    }
+    if (vorher.length !== 3 || nachher.length !== 3) continue;
+    gruppen++;
+    const ma = mehrheit(vorher), mr = mehrheit(nachher);
+    if (ma != null && mr != null) {
+      mehrheitVergleichbar++;
+      if (ma !== mr) mehrheitAnders++;
+    }
+  }
+  return {anders, n, mehrheitAnders, mehrheitVergleichbar, gruppen};
+}
+
+function saettigungWechsel(suchen, arm) {
+  const ref = referenzKarte(suchen);
+  let anders = 0, ohne = 0;
+  for (const s of suchen.filter(z => z.arm === arm)) {
+    const r = ref.get(schluessel(s));
+    if (!r || r.zug === s.zug) continue;
+    anders++;
+    if (anteilTanh(r, 0.99) === 0) ohne++;
+  }
+  return {anders, ohne};
 }
 
 function gruppen(rows) {
@@ -198,7 +263,7 @@ function bericht(ordner) {
   const zeilen = [];
   zeilen.push('# MCTS-Mechanismusdiagnose, Zählung aus den Rohdaten');
   zeilen.push('');
-  zeilen.push('Kein formaler Messlauf. Seeds zählen nicht als zusätzliche Stellungen. Ein Stellung-Budget-Paar zählt bei der Mehrheitszugwahl und bei Prior und Q, wenn mindestens zwei der drei Seeds dasselbe zeigen.');
+  zeilen.push('Kein formaler Messlauf. Seeds zählen nicht als zusätzliche Stellungen. Eine Mehrheit liegt nur vor, wenn ein Zug mindestens zwei der drei Seeds gewinnt. Drei verschiedene Züge ergeben keine Mehrheit. Ein Mehrheitswechsel zählt nur, wenn beide Vergleichsarme eine eindeutige Mehrheit haben. Bei Prior und Q zählt ein Stellung-Budget-Paar, wenn mindestens zwei der drei Seeds dasselbe zeigen.');
   zeilen.push('');
 
   const repro = reproduktion(suchen);
@@ -218,12 +283,13 @@ function bericht(ordner) {
 
   zeilen.push('## Arme');
   zeilen.push('');
-  zeilen.push('| Arm | gültige Suchen | anderer Zug als Referenz, Suchen | andere Mehrheitszugwahl | gleiche Zugwahl über die Seeds | Median Anteil | Median Tiefe | Median ms/Sim | Summe Sekunden | Median Q-Spanne |');
-  zeilen.push('|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|');
+  zeilen.push('| Arm | gültige Suchen | anderer Zug als Referenz, Suchen | mindestens zwei Seeds anders | andere Mehrheitszugwahl | gleiche Zugwahl über die Seeds | Median Anteil | Median Tiefe | Median ms/Sim | Summe Sekunden | Median Q-Spanne |');
+  zeilen.push('|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|');
   for (const arm of arme) {
     const p = paar(suchen, arm);
     const sek = p.rows.reduce((a, s) => a + (s.ms || 0), 0) / 1000;
-    zeilen.push('| ' + arm + ' | ' + p.rows.length + ' | ' + p.anders + '/' + p.n + ' | ' + p.mehrheitAnders + '/' + p.gruppen + ' | ' +
+    zeilen.push('| ' + arm + ' | ' + p.rows.length + ' | ' + p.anders + '/' + p.n + ' | ' + p.zweiAnders + '/' + p.gruppen + ' | ' +
+      p.mehrheitAnders + '/' + p.mehrheitVergleichbar + ' | ' +
       p.stabil + '/' + p.gruppen + ' | ' +
       fmt(median(p.rows.map(s => s.anteil)), 3) + ' | ' +
       fmt(median(p.rows.map(s => s.tiefe)), 1) + ' | ' +
@@ -232,6 +298,22 @@ function bericht(ordner) {
       fmt(median(p.rows.map(s => qspan(s.kinder))), 6) + ' |');
   }
   zeilen.push('');
+
+  const hatBudgetspanne = arme.some(arm => budgetwechsel(suchen, arm, 2500, 10000).n > 0);
+  if (hatBudgetspanne) {
+    zeilen.push('## Zugwechsel von 2 500 auf 10 000 Simulationen');
+    zeilen.push('');
+    zeilen.push('Verglichen wird derselbe Arm, dieselbe Stellung und derselbe Seed. Die Suchebene zählt jede Suche. Der Mehrheitswechsel zählt nur Stellung-Budget-Paare, in denen beide Budgets eine eindeutige Mehrheit haben.');
+    zeilen.push('');
+    zeilen.push('| Arm | anderer Zug, Suchen | andere Mehrheitszugwahl |');
+    zeilen.push('|---|---:|---:|');
+    for (const arm of arme) {
+      const w = budgetwechsel(suchen, arm, 2500, 10000);
+      if (!w.n) continue;
+      zeilen.push('| ' + arm + ' | ' + w.anders + '/' + w.n + ' | ' + w.mehrheitAnders + '/' + w.mehrheitVergleichbar + ' |');
+    }
+    zeilen.push('');
+  }
 
   zeilen.push('## Prior, höchster Prior, höchstes Q, fast unbesuchte Kinder');
   zeilen.push('');
@@ -367,6 +449,11 @@ function bericht(ordner) {
       fmt(median(p.rows.map(s => qspan(s.kinder))), 6) + ' | ' + p.anders + '/' + p.n + ' |');
   }
   zeilen.push('');
+  if (arme.includes('skala-1600')) {
+    const s = saettigungWechsel(suchen, 'skala-1600');
+    zeilen.push('Von den ' + s.anders + ' Suchen, in denen Skala 1600 einen anderen Zug als die Referenz spielte, hatte die Referenz in ' + s.ohne + ' Suchen keinen transformierten Bewertungswert mit Betrag über 0,99.');
+    zeilen.push('');
+  }
   zeilen.push('Referenz, getrennt nach Stellung, Budget 10 000, Median über die Seeds:');
   zeilen.push('');
   zeilen.push('| Stellung | Rohspanne p90−p10 | verschiedene Rohwerte | Anteil tanh über 0,99 | Q-Spanne |');
@@ -399,7 +486,7 @@ function bericht(ordner) {
   return text;
 }
 
-module.exports = {bericht, lies, paar, median, qspan, reproduktion, priorZeile};
+module.exports = {bericht, lies, paar, median, qspan, reproduktion, priorZeile, mehrheit, budgetwechsel, saettigungWechsel};
 
 if (require.main === module) {
   const ordner = process.argv[2];

@@ -1,6 +1,6 @@
 # MCTS-Mechanismusdiagnose, Zählung aus den Rohdaten
 
-Kein formaler Messlauf. Seeds zählen nicht als zusätzliche Stellungen. Ein Stellung-Budget-Paar zählt bei der Mehrheitszugwahl und bei Prior und Q, wenn mindestens zwei der drei Seeds dasselbe zeigen.
+Kein formaler Messlauf. Seeds zählen nicht als zusätzliche Stellungen. Eine Mehrheit liegt nur vor, wenn ein Zug mindestens zwei der drei Seeds gewinnt. Drei verschiedene Züge ergeben keine Mehrheit. Ein Mehrheitswechsel zählt nur, wenn beide Vergleichsarme eine eindeutige Mehrheit haben. Bei Prior und Q zählt ein Stellung-Budget-Paar, wenn mindestens zwei der drei Seeds dasselbe zeigen.
 
 ## Reproduzierbarkeit des Referenzarms
 
@@ -10,13 +10,13 @@ Keine der Suchen dieses Ordners hat eine Vergleichszeile in Lauf 2 oder Lauf 3.
 
 ## Arme
 
-| Arm | gültige Suchen | anderer Zug als Referenz, Suchen | andere Mehrheitszugwahl | gleiche Zugwahl über die Seeds | Median Anteil | Median Tiefe | Median ms/Sim | Summe Sekunden | Median Q-Spanne |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| referenz | 120 | 0/120 | 0/40 | 34/40 | 0.475 | 11.0 | 0.219 | 67.4 | 0.180728 |
-| prior-9 | 120 | 28/120 | 9/40 | 29/40 | 0.634 | 18.0 | 0.214 | 65.7 | 0.207163 |
-| wurzel-64 | 120 | 31/120 | 9/40 | 30/40 | 0.427 | 10.0 | 0.217 | 66.8 | 0.424974 |
-| skala-1600 | 120 | 36/120 | 12/40 | 36/40 | 0.370 | 10.0 | 0.209 | 63.8 | 0.041406 |
-| rollout-96 | 120 | 34/120 | 11/40 | 29/40 | 0.473 | 11.0 | 0.961 | 289.7 | 0.346941 |
+| Arm | gültige Suchen | anderer Zug als Referenz, Suchen | mindestens zwei Seeds anders | andere Mehrheitszugwahl | gleiche Zugwahl über die Seeds | Median Anteil | Median Tiefe | Median ms/Sim | Summe Sekunden | Median Q-Spanne |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| referenz | 120 | 0/120 | 0/40 | 0/38 | 34/40 | 0.475 | 11.0 | 0.219 | 67.4 | 0.180728 |
+| prior-9 | 120 | 28/120 | 8/40 | 6/37 | 29/40 | 0.634 | 18.0 | 0.214 | 65.7 | 0.207163 |
+| wurzel-64 | 120 | 31/120 | 10/40 | 5/36 | 30/40 | 0.427 | 10.0 | 0.217 | 66.8 | 0.424974 |
+| skala-1600 | 120 | 36/120 | 12/40 | 10/37 | 36/40 | 0.370 | 10.0 | 0.209 | 63.8 | 0.041406 |
+| rollout-96 | 120 | 34/120 | 13/40 | 5/33 | 29/40 | 0.473 | 11.0 | 0.961 | 289.7 | 0.346941 |
 
 ## Prior, höchster Prior, höchstes Q, fast unbesuchte Kinder
 
@@ -115,6 +115,8 @@ Rohwerte sind die Bewertungen vor `tanh`. Die Schwellen gelten für den Betrag n
 |---|---:|---:|---:|---:|---:|---:|---:|
 | referenz | 12.00 | 283.0 | 0.000 | 0.000 | 0.000 | 0.180728 | 0/120 |
 | skala-1600 | 14.50 | 348.5 | 0.000 | 0.000 | 0.000 | 0.041406 | 36/120 |
+
+Von den 36 Suchen, in denen Skala 1600 einen anderen Zug als die Referenz spielte, hatte die Referenz in 22 Suchen keinen transformierten Bewertungswert mit Betrag über 0,99.
 
 Referenz, getrennt nach Stellung, Budget 10 000, Median über die Seeds:
 

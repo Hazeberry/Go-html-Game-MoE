@@ -40,7 +40,22 @@ Der Referenzarm trifft Lauf 2, und für `s29900001-z361` Lauf 3, in 90 von 90 Su
 
 ### Die zehn Stellungen
 
-Im Referenzarm blieb die Zugwahl über die drei Seeds in allen 30 Stellung-Budget-Paaren gleich. Von 500 auf 2 500 Simulationen wechselte nur `s29900000-z160`, in allen drei Seeds von G10 nach E10. Von 2 500 auf 10 000 wechselte kein Zug.
+Im Referenzarm blieb die Zugwahl über die drei Seeds in allen 30 Stellung-Budget-Paaren gleich. Von 500 auf 2 500 Simulationen wechselte nur `s29900000-z160`, in allen drei Seeds von G10 nach E10. Von 2 500 auf 10 000 wechselte im Referenzarm kein Zug.
+
+Dieselbe Budgetstufe, gelesen innerhalb eines Arms, trennt die Parameter deutlicher als der Vergleich mit dem Standard. Gezählt sind die 30 Suchen je Arm.
+
+| Arm | Zugwechsel von 2 500 auf 10 000 |
+|---|---:|
+| Aktueller Standard | 0/30 |
+| Prior 9 | 0/30 |
+| Wurzel 64 | 1/30 |
+| Prior 0 | 4/30 |
+| Kinder 16 | 5/30 |
+| Rollout 96 | 6/30 |
+| Skala 800 | 6/30 |
+| Skala 1600 | 10/30 |
+
+Die volle Tabelle aller Arme steht in [`daten/mcts-mechanismus/lauf1/bericht.md`](daten/mcts-mechanismus/lauf1/bericht.md).
 
 Prior und Besuchsanteil hängen in dieser Stichprobe stark zusammen. Der Median der Pearson-Korrelation lag bei 10 000 Simulationen bei 0,988. Der Median der fast unbesuchten Wurzelkinder, höchstens 1 Prozent der Wurzelbesuche, lag bei 8 von 16. Der Zug mit dem höchsten Prior gewann 7 von 10 Stellungen, der Zug mit dem höchsten Q 4 von 10. In 2 von 10 Stellungen gewann ein Zug mit höherem Q und kleinerem Prior.
 
@@ -60,7 +75,7 @@ In derselben Stellung waren direktes Q und AMAF-Q von M17 und H11 in den festgeh
 
 ### Einzelne Parameter auf den zehn Stellungen
 
-Ein Stellung-Budget-Paar zählt als geänderte Mehrheitszugwahl, wenn mindestens zwei Seeds einen anderen Zug spielen als der Referenzarm.
+Eine Mehrheit liegt nur vor, wenn ein Zug mindestens zwei der drei Seeds gewinnt. Drei verschiedene Züge ergeben keine Mehrheit. Ein Mehrheitswechsel zählt nur, wenn beide Vergleichsarme eine eindeutige Mehrheit haben. Auf den zehn Stellungen blieb die Zugwahl über die Seeds so oft gleich, dass die korrigierte Mehrheitsregel dieselben Zähler liefert wie die frühere Spalte. Die Zeile „mindestens zwei Seeds anders“ fällt hier mit dem Mehrheitswechsel zusammen.
 
 | Arm | andere Suchen | andere Mehrheitszugwahl | Median Anteil | Median Tiefe | Median ms/Sim |
 |---|---:|---:|---:|---:|---:|
@@ -90,25 +105,25 @@ Wurzel 24 und 32 nahmen zusätzliche Kandidaten auf. Der Median der neu besuchte
 
 Die Rohdaten halten die unterhalb der Wurzel ausgeschlossenen Folgezüge nicht einzeln fest. Sichtbar ist: Kinder 4 machte die Suche tiefer, Median 16,5 statt 10,0, und änderte 1 von 90 Zügen. Kinder 16 änderte 7 von 90.
 
-Bei der Referenz und 10 000 Simulationen war die Rohspanne zwischen dem 10. und dem 90. Perzentil in `s29900001-z361` 220, die Zahl verschiedener Rohwerte 480, der Anteil der Beträge nach `tanh` über 0,99 aber 1,000 und die Q-Spanne 0,000070. In `s29900001-z201` lag der Anteil über 0,99 bei 0,996 und die Q-Spanne bei 0,001536. In `s29900000-z12` lag die Rohspanne bei 35, kein Wert über 0,99, die Q-Spanne bei 0,322. Skala 1600 senkte den Anteil über 0,99 auf 0 und änderte 23 von 90 Zügen. In `s29900000-z241` spielte dieser Arm bei 10 000 Simulationen und Seed 1 H11 statt M17.
+Bei der Referenz und 10 000 Simulationen war die Rohspanne zwischen dem 10. und dem 90. Perzentil in `s29900001-z361` 220, die Zahl verschiedener Rohwerte 480, der Anteil der Beträge nach `tanh` über 0,99 aber 1,000 und die Q-Spanne 0,000070. In `s29900001-z201` lag der Anteil über 0,99 bei 0,996 und die Q-Spanne bei 0,001536. In `s29900000-z12` lag die Rohspanne bei 35, kein Wert über 0,99, die Q-Spanne bei 0,322. Skala 1600 senkte den Anteil über 0,99 auf 0 und änderte 23 von 90 Zügen. In 18 dieser 23 Suchen hatte die Referenz keinen transformierten Bewertungswert mit Betrag über 0,99. In `s29900000-z241` spielte dieser Arm bei 10 000 Simulationen und Seed 1 H11 statt M17.
 
 Die erreichte Rolloutlänge folgte der eingestellten Tiefe. Der Mediananteil kurzer Rollouts war 0. Die Baumtiefe blieb davon getrennt: Median 10 bei Referenz, Rollout 0 und Rollout 96. Rollout 96 hob die Zeit je Simulation von 0,226 ms auf 0,870 ms. Rollout 0 senkte sie auf 0,034 ms.
 
 ### Passverhalten
 
-Die Passregel blieb unverändert. Pass ist kein Kind des MCTS-Baums. Die Suche wählt unter Steinzügen; die Passprüfung kommt danach und nur, wenn der beste Kandidatenwert eine der Schwellen unterschreitet. `passMinMc80` ist 20, `passMinMc120` 8, `passMinMc150` 10.
+Die Passregel blieb unverändert. Pass ist kein Kind des MCTS-Baums. Die Passprüfung läuft vor der MCTS-Suche. Zuerst wird der beste Kandidatenwert mit den Pass-Schwellen verglichen. `passMinMc80` ist 20, `passMinMc120` 8, `passMinMc150` 10. Nur wenn `wantsToPass` wahr ist, prüft die Engine eigenes Atari und den gegnerischen Punktgewinn. Nur wenn danach kein Pass zurückgegeben wird, startet die schwere Stufe das Endspiel-Netz und `mctsPUCT`. Mehr Simulationen können eine bereits übersprungene Passprüfung bei unveränderter Eingabe nicht nachträglich beeinflussen.
 
-| Stellung | bester Kandidatenwert | `wantsToPass` | Zug | evaluateBoard nach dem Zug | Area | Territory |
-|---|---:|---|---|---:|---:|---:|
-| `s29900000-z280` | 1 069 | nein | E17 | −1 | −0,5 | −1,5 |
-| `s29900001-z361` | 906 | nein | T18 | +14 | +41,5 | +12,5 |
-| `hand-392`, Halbzug 392 | 255 | nein | C1 | −1 | −106,5 | −108,5 |
-| `mensch-412zuege`, Halbzug 324 | 25 040 | nein | F17 | +17 | −173,5 | −173,5 |
-| `hand-364`, Halbzug 364 | −140 | ja | Pass | — | −98,5 | −102,5 |
+| Stellung | bester Kandidatenwert | `wantsToPass` | Zug | evaluateBoard vorher | evaluateBoard nach dem Zug | Differenz | Area | Territory |
+|---|---:|---|---|---:|---:|---:|---:|---:|
+| `s29900000-z280` | 1 069 | nein | E17 | −361 | −362 | −1 | −0,5 | −1,5 |
+| `s29900001-z361` | 906 | nein | T18 | 818 | 832 | +14 | +41,5 | +12,5 |
+| `hand-392`, Halbzug 392 | 255 | nein | C1 | 1 504 | 1 503 | −1 | −106,5 | −108,5 |
+| `mensch-412zuege`, Halbzug 324 | 25 040 | nein | F17 | 1 811 | 1 828 | +17 | −173,5 | −173,5 |
+| `hand-364`, Halbzug 364 | −140 | ja | Pass | 1 455 | — | — | −98,5 | −102,5 |
 
-In den ersten vier Zeilen lief die weitere Prüfung auf eigenes Atari und auf den gegnerischen Punktgewinn nicht, weil schon `wantsToPass` falsch war. In `hand-364` war der beste Wert negativ, alle vier Schwellen griffen, der Gegnerzug galt als nicht abwendbar, und die Engine passte. C1 in `hand-392` hatte vier eigene Nachbarn. Die anderen weitergespielten Züge waren keine Gefangennahmen. Area und Territory unterschieden sich in `s29900001-z361` um 29 Punkte. Die gemeldete Suche nannte dort Q 1,00.
+In den ersten vier Zeilen lief die weitere Prüfung auf eigenes Atari und auf den gegnerischen Punktgewinn nicht, weil schon `wantsToPass` falsch war. In `hand-364` war der beste Wert negativ, alle vier Schwellen griffen, der Gegnerzug galt als nicht abwendbar, und die Engine passte, bevor eine Suche lief. C1 ist ein Randpunkt und hat drei orthogonale Nachbarn: B1, D1 und C2. Alle drei trugen die eigene Farbe. Die Probe speichert dafür nur, dass jeder vorhandene Nachbar die eigene Farbe hatte. Die anderen weitergespielten Züge waren keine Gefangennahmen. Area und Territory unterschieden sich in `s29900001-z361` um 29 Punkte. Die gemeldete Suche nannte dort Q 1,00.
 
-Die Handpartien tragen in der Datei `PW[KI …]` und keine Geräteangabe. Eine Gerätezuordnung wird nicht ergänzt. Die Partien mit 398 und 422 Zügen liegen in diesem Bestand nicht als reproduzierbare Partiedatei vor. `hand-392` hat 392 Züge und ist nicht diese Partie. `hand-427`, `hand-455`, `hand-478` und `mensch-427zuege` hatten keinen rekonstruierbaren KI-Zug unmittelbar nach einem Pass.
+Die vorhandenen Handpartien tragen in der Datei `PW[KI …]` und keine Geräteangabe. Aus ihnen wird keine Gerätezuordnung ergänzt. Die beiden Samsung-A20S-Partien mit 398 und 422 Zügen liegen in diesem Bestand nicht als reproduzierbare Partiedatei vor und fehlen deshalb in dieser Untersuchung. `hand-392` hat 392 Züge und ist eine andere Partie. `hand-427`, `hand-455`, `hand-478` und `mensch-427zuege` hatten keinen rekonstruierbaren KI-Zug unmittelbar nach einem Pass.
 
 ### Erweiterte Stichprobe
 
@@ -116,27 +131,29 @@ Die Auswahlregel steht in [`mcts-mechanismus-auswahl.md`](mcts-mechanismus-auswa
 
 Nach dem Kernlauf und vor der erweiterten Suche wurden vier Arme gewählt, weil sie dort die Zugwahl am häufigsten geändert hatten oder, bei Wurzel 64, Züge außerhalb der bisherigen 16 gewählt wurden: Prior 9, Wurzel 64, Skala 1600 und Rollout 96. Diese Wahl ist explorativ. Budget 2 500, drei Seeds, 600 gültige Suchen, 04:56 bis 05:05 MEZ, Summe der Suchzeiten 554 Sekunden. Die erweiterte Stichprobe wird getrennt ausgewertet. Sie misst keine Budgetspanne.
 
-| Arm | andere Suchen | andere Mehrheitszugwahl | gleiche Zugwahl über die Seeds | Median Anteil | Median ms/Sim |
-|---|---:|---:|---:|---:|---:|
-| Referenz | 0/120 | 0/40 | 34/40 | 0,475 | 0,219 |
-| Prior 9 | 28/120 | 9/40 | 29/40 | 0,634 | 0,214 |
-| Wurzel 64 | 31/120 | 9/40 | 30/40 | 0,427 | 0,217 |
-| Skala 1600 | 36/120 | 12/40 | 36/40 | 0,370 | 0,209 |
-| Rollout 96 | 34/120 | 11/40 | 29/40 | 0,473 | 0,961 |
+| Arm | andere Suchen | mindestens zwei Seeds anders | andere Mehrheitszugwahl | gleiche Zugwahl über die Seeds | Median Anteil | Median ms/Sim |
+|---|---:|---:|---:|---:|---:|---:|
+| Referenz | 0/120 | 0/40 | 0/38 | 34/40 | 0,475 | 0,219 |
+| Prior 9 | 28/120 | 8/40 | 6/37 | 29/40 | 0,634 | 0,214 |
+| Wurzel 64 | 31/120 | 10/40 | 5/36 | 30/40 | 0,427 | 0,217 |
+| Skala 1600 | 36/120 | 12/40 | 10/37 | 36/40 | 0,370 | 0,209 |
+| Rollout 96 | 34/120 | 13/40 | 5/33 | 29/40 | 0,473 | 0,961 |
+
+Im Referenzarm hatten `s24400029-z282` und `s24400038-z241` keine eindeutige Mehrheit, weil die drei Seeds drei verschiedene Züge wählten. Deshalb ist der Nenner der Mehrheitszugwahl kleiner als 40. Von den 36 Suchen, in denen Skala 1600 einen anderen Zug als die Referenz spielte, hatte die Referenz in 22 Suchen keinen transformierten Bewertungswert mit Betrag über 0,99.
 
 Im Referenzarm gewann der höchste Prior 22 von 40 Stellungen, das höchste Q 21 von 40. In 15 von 40 gewann ein Zug mit höherem Q und kleinerem Prior. Der Median der Prior-Besuchs-Korrelation lag bei 0,820, die Median-Q-Spanne bei 0,181.
 
 ## Interpretation
 
-Auf den zehn Stellungen steht die Zugwahl bei 2 500 Simulationen bereits fest, außer dem schon bekannten späteren Wechsel in `s29900000-z241`. Weitere Simulationen bis 10 000 ändern dort vor allem die Besuchszahlen.
+Auf den zehn Stellungen steht die Zugwahl des heutigen Standards bei 2 500 Simulationen bereits fest, außer dem schon bekannten späteren Wechsel in `s29900000-z241`. Weitere Simulationen bis 10 000 ändern dort vor allem die Besuchszahlen. Innerhalb anderer Arme ist das nicht so. Von 2 500 auf 10 000 wechselte Skala 1600 10 von 30 Zügen, der heutige Standard und Prior 9 keinen.
 
 Das geschieht nicht in jeder Stellung aus demselben Grund. Wo die Rohbewertung streut, `tanh` die Werte aber nahe 1 oder −1 schiebt, bleibt die Q-Spanne der Wurzelkinder winzig. Die Besuche folgen dann fast vollständig dem Prior. Wo Q und Prior auseinanderliegen und die Q-Spanne größer ist, kann der Zug mit dem höheren Q schon bei 2 500 führen. In `s29900000-z241` führt H11 beim Q, M17 bleibt wegen des Priors und des Endspiel-Netzes bis 10 000 vorn. Der Abstand der PUCT-Werte ist dort am Ende der Suche kleiner als 0,00001.
 
 RAVE, `raveK`, eine Prior-Schärfe nahe am Default, die Wurzelbreite 24 und 32 und eine Rollouttiefe bis 48 haben die Zugwahl dieser zehn Stellungen kaum bewegt. Sie haben die Besuchsverteilung oder die Tiefe verschoben. Die Zugwahl bewegten vor allem die enge Wurzel 8, die weite Wurzel 48 und 64, die Wertskala, die Rollouttiefe 96 und die vom Default weit entfernte Prior-Schärfe.
 
-Die erweiterte Stichprobe zeigt bei 2 500 Simulationen dasselbe Muster der Zugwechsel, aber eine schwächere Bindung der Besuche an den Prior als der Median der zehn Stellungen. Der Median der zehn Stellungen ist deshalb keine Aussage über Archivstellungen allgemein.
+Die erweiterte Stichprobe zeigt bei 2 500 Simulationen weiterhin die meisten Zugwechsel auf der Suchebene bei Skala 1600 und Rollout 96. Nach der korrigierten Mehrheit bleibt Skala 1600 mit 10 von 37 vergleichbaren Stellungen vorn. Rollout 96 ändert 13 von 40 Stellungen in mindestens zwei Seeds, die Mehrheit aber nur in 5 von 33 vergleichbaren Stellungen. Die frühere Zählung 11 von 40 hatte Stellungen mitgezählt, in denen die drei Seeds drei verschiedene Züge wählten. Der Median der zehn Stellungen ist deshalb keine Aussage über Archivstellungen allgemein. Die Bindung der Besuche an den Prior ist in der erweiterten Stichprobe schwächer als der Median der zehn Stellungen.
 
-In den beiden Endspielstellungen der Skalierungsdiagnose verhindert nicht eine späte Passklausel den Pass. Der beste Kandidatenwert liegt weit über jeder Pass-Schwelle, deshalb beginnt die Passprüfung nicht. Gesättigte Q-Werte und die Differenz von Area und Territory beschreiben die Stellung, sie sind nicht die geprüfte Bedingung.
+In den beiden Endspielstellungen der Skalierungsdiagnose liegt der beste Kandidatenwert weit über jeder Pass-Schwelle. `wantsToPass` ist falsch, die weitere Passprüfung beginnt nicht, und erst danach läuft die MCTS-Suche. Gesättigte Q-Werte und die Differenz von Area und Territory beschreiben die Stellung. Die geprüfte Bedingung ist der Kandidatenwert vor der Suche.
 
 ## Was die Daten schwächen
 
@@ -145,27 +162,31 @@ In den beiden Endspielstellungen der Skalierungsdiagnose verhindert nicht eine s
 - Dass eine Rollouttiefe unter 24 die Zugwahl trägt: Rollout 0, 8 und 16 änderten zusammen wenige Züge, und die Baumtiefe blieb gleich.
 - Dass schon die Rohbewertung in `s29900001-z361` keine Unterschiede enthält: die Rohspanne ist dort groß, die Kompression entsteht nach `tanh`.
 - Dass eine breitere Wurzel bis 32 die Zugwahl der zehn Stellungen ändert: die zusätzlichen Kinder wurden besucht, gewählt wurde trotzdem ein bisheriges Kind.
+- Dass längere Rollouts die Mehrheitszugwahl der erweiterten Stichprobe ähnlich oft ändern wie Skala 1600: nach der korrigierten Mehrheit stehen 5 von 33 gegen 10 von 37.
+- Dass die extreme Sättigung allein die Zugwechsel von Skala 1600 erklärt: in der erweiterten Stichprobe hatte die Referenz bei 22 von 36 solchen Wechseln keinen transformierten Wert mit Betrag über 0,99. Im Kernlauf galt das für 18 von 23 Wechseln.
 
-Nicht geschwächt, und auch nicht als Stärke belegt, sind die Wertskala, die Wurzelbreite oberhalb von 32 und die Bindung der Besuche an den vom Endspiel-Netz gemischten Prior.
+Nicht geschwächt, und auch nicht als Stärke belegt, sind die Wertskala, die Wurzelbreite oberhalb von 32 und die Bindung der Besuche an den vom Endspiel-Netz gemischten Prior. Die Wertskala ist der Kandidat, bei dem zusätzliche Simulationen innerhalb desselben Arms die Zugwahl am häufigsten noch ändern.
 
 ## Vermutung
 
 Die folgenden Sätze sind keine Messung.
 
-Wenn weitere Simulationen die Zugwahl selten ändern, liegt das in den entschiedenen Stellungen dieser Stichprobe eher daran, dass `tanh` die Q-Werte zusammenschiebt und der Prior die Besuche ordnet, als daran, dass der Baum zu wenig rechnet. In `s29900000-z241` reicht der Q-Vorsprung von H11 bei 10 000 Simulationen noch nicht gegen diesen Prior. Ob eine andere Wertskala oder eine andere Wurzelbreite Partien stärker macht, sagen diese Stellungssuchen nicht.
+Wenn weitere Simulationen die Zugwahl des heutigen Standards selten ändern, liegt das in den entschiedenen Stellungen dieser Stichprobe eher daran, dass `tanh` die Q-Werte zusammenschiebt und der Prior die Besuche ordnet, als daran, dass der Baum zu wenig rechnet. In `s29900000-z241` reicht der Q-Vorsprung von H11 bei 10 000 Simulationen noch nicht gegen diesen Prior. Skala 1600 ändert die Zugwahl auch dort, wo die Referenz keinen transformierten Wert über 0,99 hatte. Die Sättigung allein erklärt diesen Arm deshalb nicht. Ob eine andere Wertskala zusammen mit der Exploration Partien stärker macht, sagen diese Stellungssuchen nicht.
 
 ## Rechenzeit
 
 Auf dieser Maschine kostete die Referenz im Median 0,226 ms je Simulation. Teurer waren vor allem längere Rollouts: 0,424 ms bei Tiefe 48 und 0,870 ms bei Tiefe 96. Rollout 0 war mit 0,034 ms deutlich billiger. Die Wurzelbreite änderte die Zeit je Simulation nur wenig. Kinder 4 lag bei 0,254 ms und suchte tiefer.
 
-## Was eine spätere Stärkemessung verdient
+## Was eine spätere Untersuchung verdient
 
-Keine dieser drei Richtungen ist hier eine Empfehlung, einen Default zu ändern. Jede bräuchte eine eigene formale Untersuchung, mit Rücksprache vor einer neuen Vorabfestlegung.
+Keine dieser Richtungen ist hier eine Empfehlung, einen Default zu ändern. Jede bräuchte eine eigene Untersuchung. Ob eine Änderung Spielstärke bringt, bleibt offen und braucht später einen kontrollierten Partievergleich. Eine neue Vorabfestlegung braucht Rücksprache.
 
-1. `mctsValueScale`, weil die schwache Trennung in den entschiedenen Stellungen erst nach `tanh` entsteht und die Skala 1600 die Zugwahl in beiden Stichproben am häufigsten änderte.
-2. `mctsRootChildren` oberhalb von 32, weil erst dort gewählte Züge außerhalb der bisherigen 16 vorkamen und der gekennzeichnete GNU-Go-Zug häufiger unter den Wurzelkindern lag. 24 und 32 allein änderten die Zugwahl der zehn Stellungen nicht.
-3. Die Mischung aus Endspiel-Netz und Prior nach Zug 80, weil in mehreren Stellungen der höchste Prior gewann, obwohl ein anderer besuchter Zug das höhere Q hatte, und weil das Netz den Prior dort mit Lambda 0,8 überschreibt. Schärfe 9 ist als Stärke auf dem heutigen Default bereits geprüft und verworfen; offen ist die Mischung, nicht eine Wiederholung dieser Prüfung.
+1. Bewertungsskala und PUCT gemeinsam, weil Skala 1600 von 2 500 auf 10 000 Simulationen 10 von 30 Zügen änderte und weil viele dieser Wechsel auch ohne extreme Sättigung der Referenz auftraten. Zu messen wäre, wie sich das Verhältnis von Bewertung und Exploration verschiebt.
+2. Netzprior und Suchergebnis trennen, weil in mehreren Stellungen der höchste Prior gewann, obwohl ein anderer besuchter Zug das höhere Q hatte, und weil das Endspiel-Netz den Prior nach Zug 80 mit Lambda 0,8 mischt. Offen ist, wie stark das Netz den späteren Gewinner schon vor der Suche festlegt.
+3. Die Passentscheidung getrennt von der MCTS-Suche, weil die Passprüfung vor der Suche läuft und zusätzliche Simulationen eine bereits übersprungene Prüfung bei unveränderter Eingabe nicht erreichen. Die beiden Samsung-A20S-Partien mit 398 und 422 Zügen fehlen in dieser Untersuchung.
+
+Die Wurzelbreite oberhalb von 32 bleibt ein Mechanismusbefund dieser Stichprobe. 24 und 32 allein änderten die Zugwahl der zehn Stellungen nicht.
 
 ## Grenzen
 
-Zehn Stellungen aus zwei Archivpartien und 40 weitere Stellungen aus demselben Archiv. Die erweiterten Stellungen sind fast nur Schwarz am Zug. Seeds sind Wiederholungen, keine zusätzlichen Stellungen. GNU Go Stufe 10 kennzeichnet Züge und beweist sie nicht. Die Passprobe spielt 500 Simulationen und ersetzt keine Partie. Ausgeschlossene Folgezüge unterhalb der Wurzel wurden nicht einzeln gespeichert. Es gibt keine Elo-Aussage, keine Selbstspielserie und keine externe Messaktion.
+Zehn Stellungen aus zwei Archivpartien und 40 weitere Stellungen aus demselben Archiv. Die erweiterten Stellungen sind fast nur Schwarz am Zug. Seeds sind Wiederholungen, keine zusätzlichen Stellungen. Eine Mehrheit braucht mindestens zwei gleiche Seeds. GNU Go Stufe 10 kennzeichnet Züge und beweist sie nicht. Die Passprobe spielt 500 Simulationen und ersetzt keine Partie. Die beiden Samsung-A20S-Partien mit 398 und 422 Zügen fehlen. Ausgeschlossene Folgezüge unterhalb der Wurzel wurden nicht einzeln gespeichert. Es gibt keine Elo-Aussage, keine Selbstspielserie und keine externe Messaktion. Die Auswertung vom 31.12.2026 wurde aus den unveränderten Rohdaten neu gerechnet.
