@@ -1,0 +1,9 @@
+
+Rückgängig nach Farbwechsel im Browser
+──────────────────────────────────────
+  ✓  Farbwechsel während der KI-Rechnung: „Rückgängig“ wird nach der Antwort wieder frei (Befund 5) (9 Prüfungen, 740 ms)
+  ✓  Kontrolle: eine passende Antwort setzt den Stein und gibt „Rückgängig“ frei (4 Prüfungen, 206 ms)
+  ✓  Farbwechsel während der KI-Rechnung auf Leicht: echter Timer-Weg, „Rückgängig“ wird frei (Gruppe 3) (9 Prüfungen, 478 ms)
+  ✓  Farbwechsel während der KI-Rechnung auf Mittel: echter Timer-Weg, „Rückgängig“ wird frei (Gruppe 3) (9 Prüfungen, 470 ms)
+
+  4 bestanden · 0 fehlgeschlagen

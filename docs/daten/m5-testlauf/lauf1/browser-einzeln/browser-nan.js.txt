@@ -1,0 +1,8 @@
+
+NaN-Schutz im echten Browser (Worker + localStorage)
+────────────────────────────────────────────────────
+  ✓  gesunder Start: die Hard-KI spielt (5 Prüfungen, 1249 ms)
+  ✓  vergiftete Gewichte (NaN): load() heilt selbst (7 Prüfungen, 947 ms)
+  ✓  vergiftete Gewichte (endlich, 1e20): forward() meldet ab (9 Prüfungen, 918 ms)
+
+  3 bestanden · 0 fehlgeschlagen

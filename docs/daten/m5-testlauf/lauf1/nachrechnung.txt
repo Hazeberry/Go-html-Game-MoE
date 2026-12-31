@@ -1,0 +1,21 @@
+=== Umgebung ===
+Darwin Grok-Build.local 25.6.0 Darwin Kernel Version 25.6.0: Fri Jul 31 19:16:43 PDT 2026; root:xnu-12377.161.14~5/RELEASE_ARM64_VMAPPLE arm64
+Apple M5 Pro (Virtual)
+arch arm64
+node v24.22.1
+bash_system GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+bash_homebrew GNU bash, version 5.3.20(1)-release (aarch64-apple-darwin25.6.0)
+gnugo GNU Go 3.8
+playwright 1.56.1
+chromium /Users/lume/Library/Caches/ms-playwright/chromium-1194/chrome-mac/Chromium.app/Contents/MacOS/Chromium
+HEAD_lauf b9e24117849e23c1600597302a097cbbd837e8f8
+main 261884be53f901dfe4de25016cf4b7a6e6b792a6
+
+=== Partie 1 ===
+301 152.5 89.5 false
+353 126.5 126.5 true
+389 108.5 108.5 true
+399 103.5 117.5 false
+EXIT1:0
+=== Partie 2 ===
+EXIT2:0

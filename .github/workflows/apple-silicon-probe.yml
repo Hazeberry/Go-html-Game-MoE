@@ -1,0 +1,58 @@
+# Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+name: Umgebungsprobe Apple Silicon
+
+# Manueller Lauf aus docs/apple-silicon-probe.md: Welcher Chip kommt, läuft GNU Go 3.8 und wie schnell ist die Suche? Drei Jobs, um zu sehen, ob alle gleich
+# sind. Keine Partie, kein Ergebnis zur Spielstärke, kein Schreibzugriff aufs Repo. Start nur nach Hazeberrys Go und nur von main.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: apple-silicon-probe
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: Probe ${{ matrix.nr }}
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        nr: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      # Scheitert die Installation, soll die Probe trotzdem Chip und Tempo melden; sie wird dann rot.
+      - name: GNU Go installieren
+        continue-on-error: true
+        run: brew install gnu-go
+
+      - name: Probe
+        env:
+          NR: ${{ matrix.nr }}
+        run: |
+          status=0
+          node auswertung/apple-silicon/probe.js --aus "probe-$NR.json" > "probe-$NR.md" || status=$?
+          cat "probe-$NR.md"
+          cat "probe-$NR.md" >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
+      - name: Bericht sichern
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: probe-${{ matrix.nr }}
+          path: probe-*.*
+          if-no-files-found: warn
+          overwrite: true
+          retention-days: 30

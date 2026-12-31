@@ -151,6 +151,37 @@ amStand('Bericht aus Dateien: gültig Exit 0, mit Fehler Exit 1 und ohne Startwe
 });
 
 /* ── Lauf 1 im Repo ─────────────────────────────────────────────────────── */
+/* §12 bezieht sich auf diesen Lauf. Jede Zahl gehört zu einer bestimmten Frage, Farbe oder Klasse.
+   Die zweite Rechnung am Ende von §12 hat eigene Intervalle. */
+function fehlerInNachtrag(doc, e, einheiten) {
+  const fehler = [], zeilen = doc.split('\n');
+  function zeile(anfang, wert) {
+    const treffer = zeilen.filter(z => z.startsWith(anfang));
+    if (treffer.length !== 1 || !treffer[0].startsWith(anfang + wert)) fehler.push(anfang + wert);
+  }
+  const pkt = x => (x > 0 ? '+' : '') + x.toFixed(2).replace('-', '−').replace('.', ',');
+  const proz = x => (100 * x).toFixed(1).replace('.', ',');
+  const intervall = (m, f = pkt) => `${f(m.wert)} [${m.ci.map(f).join('; ')}]`;
+  const r = Math.round, anzahl = n => n.toLocaleString('de-DE').replaceAll('.', ' ');
+  const haeufigkeit = new Map();
+  for (const x of einheiten) haeufigkeit.set(x.gruppe, (haeufigkeit.get(x.gruppe) || 0) + 1);
+  const laenge = r((e.zuege.neuSchwarz + e.zuege.neuWeiss) / 2), max = Math.max(...einheiten.flatMap(x => x.zuege));
+  const elo = p => r(400 * Math.log10(p / (1 - p)));
+
+  zeile('| 1: Punkte je Partie | ', `${intervall(e.punkte)} | **${e.urteil.frage1}** |`);
+  zeile('| 2: Siegquote in Prozent (Sicherheit) | ', `${intervall(e.siege, proz)} | **${e.urteil.sicherheit}** |`);
+  zeile('**Folge nach §5:** ', e.urteil.folge.replace('gleiche Zeit', 'gleiche Rechenzeit'));
+  zeile('- **Rechenzeit:** ', `Ab Zug 201 brauchte ein Zug ${r(e.msJeZug.neu)} statt ${r(e.msJeZug.heute)} ms,`);
+  zeile('- **Abstand nach Zug 200:** ', e.abstaende.map(a => `${a.name} ${intervall(a.punkte)}`).join(', ') + '.');
+  zeile('- **Farben:** ', 'Zählvorschau ' + e.farben.map(a => `auf ${a.name} ${intervall(a.punkte)}`).join(', ') + '.');
+  zeile('- **Schlusszählung des Spiels** ', `statt GNU Go: ${intervall(e.eigen.punkte)}, etwas mehr als bei GNU Go. In ${e.eigen.andererSieger} Startwerten `);
+  zeile('- **Länge:** ', `im Mittel ${laenge} Züge, höchstens ${max}. Zum ersten Mal passt die Seite mit Zählvorschau im Mittel bei Zug ${r(e.ersterPass.neu)}, die andere bei Zug ${r(e.ersterPass.heute)}.`);
+  zeile('- **In Elo umgerechnet** ', `sind ${proz(e.siege.wert)} % Siege rund ${elo(e.siege.wert)} Elo (${e.siege.ci.map(elo).join(' bis ')}).`);
+  zeile('- **Gleiche Eröffnungen:** ', `Die ${anzahl(e.startwerte)} Startwerte führen nach 80 Zügen zu ${anzahl(e.gruppen)} verschiedenen Stellungen, die häufigste kommt ${Math.max(...haeufigkeit.values())}-mal vor.`);
+  if ([...doc.matchAll(/[+−]?\d+,\d+ \[[^\]]+\]/g)].length !== 8) fehler.push('acht Werte mit Intervall');
+  return fehler;
+}
+
 amStand('Lauf 1 im Repo: Aus den Rohdaten entsteht Zeichen für Zeichen derselbe Bericht, §12 nennt dieselben Zahlen', () => {
   const lies = d => fs.readFileSync(path.join(WURZEL, 'docs/daten/punkte-bewertung/lauf1', d)), alt = JSON.parse(lies('ergebnis.json')), partien = zlib.gunzipSync(lies('partien.jsonl.gz')).toString('utf8').split('\n').filter(Boolean).map(z => JSON.parse(z));
   const {einheiten, ...e} = B.werteAus({partien, koepfe: alt.koepfe, dateien: []}, {commit: '18d1c642ac21e8ebe37fb87f030b61182b5902b9', standard: E.PARAMS_DEFAULT}, zaehle), text = lies('bericht.md').toString('utf8');
@@ -158,10 +189,20 @@ amStand('Lauf 1 im Repo: Aus den Rohdaten entsteht Zeichen für Zeichen derselbe
   pruefe(JSON.stringify({commit: alt.commit, stand: L.STAND, sha: L.SHA, node: alt.node, ...e, koepfe: alt.koepfe}) === JSON.stringify(alt), 'ergebnis.json weicht ab');
   const tabelle = lies('startwerte.csv').toString('utf8').trim().split('\n').slice(1), anders = einheiten.filter((x, i) => [x.seed, x.gruppe, x.standS, x.standW, x.w.punkte, x.w.siege, x.merk.abstand, ...x.zuege].join() !== tabelle[i]);
   pruefe(tabelle.length === einheiten.length && !anders.length, `Tabelle je Startwert: ${tabelle.length} Zeilen, ${anders.length} anders, zuerst ${anders.length ? anders[0].seed : '–'}`);
-  /* Jeder Wert mit Intervall in §12 steht genauso im Bericht, und dazu die Lesarten */
-  const doc = fs.readFileSync(path.join(WURZEL, 'docs/punkte-bewertung-vorabfestlegung.md'), 'utf8').split('\n## 12. ')[1].split('\n## ')[0], werte = [...doc.matchAll(/[+−]?\d+,\d+ \[[^\]]+\]/g)].map(m => m[0]);
-  pruefeGleich(werte.length, 8, 'Werte mit Intervall in §12'); for (const w of werte) pruefe(text.includes(`${w} `), `${w} steht nicht im Bericht`);
-  pruefe(doc.includes(`| 1: Punkte je Partie | ${werte[0]} | **${e.urteil.frage1}** |`) && doc.includes(`| 2: Siegquote in Prozent (Sicherheit) | ${werte[1]} | **${e.urteil.sicherheit}** |`), 'Lesarten in §12');
+  const doc = fs.readFileSync(path.join(WURZEL, 'docs/punkte-bewertung-vorabfestlegung.md'), 'utf8').split('\n## 12. ')[1].split('\n## ')[0];
+  const fehler = d => fehlerInNachtrag(d, e, einheiten);
+  pruefeGleich(fehler(doc).join('\n'), '', '§12 weicht ab, erwartet');
+
+  /* Gegenproben: Dieselben Zahlen an der falschen Stelle müssen auffallen. */
+  for (const [feld, muster, ersatz] of [
+    ['Farben', /auf Schwarz (.+?), auf Weiß (.+?)\. /, 'auf Schwarz $2, auf Weiß $1. '],
+    ['Abstand', /bis 10 Punkte (.+?), über 10 bis 30 Punkte (.+?), über 30 Punkte /, 'bis 10 Punkte $2, über 10 bis 30 Punkte $1, über 30 Punkte '],
+    ['Rechenzeit', /(\d+) statt (\d+) ms/, '$2 statt $1 ms'],
+    ['Länge', /bei Zug (\d+), die andere bei Zug (\d+)/, 'bei Zug $2, die andere bei Zug $1']
+  ]) {
+    const falsch = doc.replace(muster, ersatz);
+    pruefe(falsch !== doc && fehler(falsch).some(z => z.startsWith('- **' + feld)), '§12: Vertauschung übersehen bei ' + feld);
+  }
 });
 
 /* ── Sperre, Messstand, Workflow ────────────────────────────────────────── */

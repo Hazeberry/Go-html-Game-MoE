@@ -1,0 +1,12 @@
+
+Diagonalprüfung im Browser
+──────────────────────────
+  ✓  Standard 0; Dashboard-Zeile mit Wert 0 und Bereich 0 bis 1 (7 Prüfungen, 756 ms)
+  ✓  Schlusszählung: aus entfernt die eingefrorene Tot-Menge, an die der Test-Kopie (8 Prüfungen, 599 ms)
+  ✓  Zählvorschau (Anzeige): als tot geführte Steine gleich der Schlusszählung, aus und an (8 Prüfungen, 592 ms)
+  ✓  Geöffnete Vorschau folgt dem Schalter: Dashboard-Feld, Reset und Preset „Std“ (15 Prüfungen, 610 ms)
+  ✓  Nur Schlusszählung: Standard 0 mit Dashboard-Zeile; Schlusszählung an, Vorschau aus (23 Prüfungen, 738 ms)
+  ✓  Nur Schlusszählung: eine geöffnete Vorschau bleibt beim Ändern des Felds unverändert (6 Prüfungen, 142 ms)
+  ✓  Geschlossene Vorschau bleibt bei Änderung des Schalters geschlossen (4 Prüfungen, 141 ms)
+
+  7 bestanden · 0 fehlgeschlagen

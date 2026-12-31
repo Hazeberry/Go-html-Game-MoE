@@ -1,0 +1,2090 @@
+{
+  "hinweis": "Passregel unverändert. Lokale Suche mit 500 festen Simulationen, Seed 1. Die 422-Züge-Partie liegt diesem Auftrag nicht als Zugfolge bei. hand-392 ist ein eigener Fall.",
+  "htmlSha256": "8ea3486d00ca2fc7bb3f21603de534e5a12efb8429b50399ed1974d89f62eeee",
+  "kontrolleVor398": {
+    "mc": 397,
+    "lastMove": 113,
+    "lastGtp": "T14",
+    "gegnerPasste": true,
+    "ko": null,
+    "caps": {
+      "1": 8,
+      "2": 96
+    },
+    "erwartet": {
+      "mc": 397,
+      "lastMove": 113,
+      "lastGtp": "T14",
+      "gegnerPasste": true,
+      "ko": null,
+      "caps": {
+        "1": 8,
+        "2": 96
+      }
+    },
+    "stimmt": true
+  },
+  "fuenfFaelle": [
+    {
+      "name": "s29900000-z280",
+      "farbe": 2,
+      "mc": 279,
+      "lastMove": 255,
+      "ko": null,
+      "caps": {
+        "1": 27,
+        "2": 15
+      },
+      "originalwertung": "area",
+      "beobachtet": "E17",
+      "entscheidung": {
+        "wertung": "area",
+        "beobachtet": "E17",
+        "typ": "stone",
+        "zug": "E17",
+        "info": "MCTS 500 Sims · 66% E17 · Q -0.93",
+        "handyzugGleich": true,
+        "besterKandidat": {
+          "zug": "E2",
+          "ranglistenScore": 1069.0258192283022,
+          "komponenten": {
+            "leer": 108,
+            "gewichte": {
+              "wOpen": 0,
+              "wMid": 0,
+              "wEnd": 1
+            },
+            "opening": 41.63371612760238,
+            "midgame": 118.47823477908969,
+            "endgame": 527.684478645275,
+            "evaluateMove": 1487.7329080318489,
+            "musterGewicht": 200,
+            "musterWert": -2.0930000000000004,
+            "musterBeitrag": -418.6000000000001
+          },
+          "differenzZurRangliste": -0.10708880354650319
+        },
+        "klauseln": {
+          "mc40": false,
+          "mc80": false,
+          "mc120": false,
+          "mc150": false
+        },
+        "wantsToPass": false,
+        "weiterePruefung": "nicht ausgeführt",
+        "passGrund": null,
+        "mctsGestartet": true,
+        "evaluateBoardVorher": -361,
+        "evaluateBoardNachZug": -362,
+        "differenz": -1,
+        "geschlagen": 0
+      },
+      "wertungen": {
+        "area": {
+          "wertung": "area",
+          "beobachtet": "E17",
+          "typ": "stone",
+          "zug": "E17",
+          "info": "MCTS 500 Sims · 66% E17 · Q -0.93",
+          "handyzugGleich": true,
+          "besterKandidat": {
+            "zug": "E2",
+            "ranglistenScore": 1069.0258192283022,
+            "komponenten": {
+              "leer": 108,
+              "gewichte": {
+                "wOpen": 0,
+                "wMid": 0,
+                "wEnd": 1
+              },
+              "opening": 41.63371612760238,
+              "midgame": 118.47823477908969,
+              "endgame": 527.684478645275,
+              "evaluateMove": 1487.7329080318489,
+              "musterGewicht": 200,
+              "musterWert": -2.0930000000000004,
+              "musterBeitrag": -418.6000000000001
+            },
+            "differenzZurRangliste": -0.10708880354650319
+          },
+          "klauseln": {
+            "mc40": false,
+            "mc80": false,
+            "mc120": false,
+            "mc150": false
+          },
+          "wantsToPass": false,
+          "weiterePruefung": "nicht ausgeführt",
+          "passGrund": null,
+          "mctsGestartet": true,
+          "evaluateBoardVorher": -361,
+          "evaluateBoardNachZug": -362,
+          "differenz": -1,
+          "geschlagen": 0
+        },
+        "territory": {
+          "wertung": "territory",
+          "beobachtet": "E17",
+          "typ": "stone",
+          "zug": "E17",
+          "info": "MCTS 500 Sims · 66% E17 · Q -0.93",
+          "handyzugGleich": true,
+          "besterKandidat": {
+            "zug": "E2",
+            "ranglistenScore": 1069.0258192283022,
+            "komponenten": {
+              "leer": 108,
+              "gewichte": {
+                "wOpen": 0,
+                "wMid": 0,
+                "wEnd": 1
+              },
+              "opening": 41.63371612760238,
+              "midgame": 118.47823477908969,
+              "endgame": 527.684478645275,
+              "evaluateMove": 1487.7329080318489,
+              "musterGewicht": 200,
+              "musterWert": -2.0930000000000004,
+              "musterBeitrag": -418.6000000000001
+            },
+            "differenzZurRangliste": -0.10708880354650319
+          },
+          "klauseln": {
+            "mc40": false,
+            "mc80": false,
+            "mc120": false,
+            "mc150": false
+          },
+          "wantsToPass": false,
+          "weiterePruefung": "nicht ausgeführt",
+          "passGrund": null,
+          "mctsGestartet": true,
+          "evaluateBoardVorher": -361,
+          "evaluateBoardNachZug": -362,
+          "differenz": -1,
+          "geschlagen": 0
+        }
+      }
+    },
+    {
+      "name": "s29900001-z361",
+      "farbe": 1,
+      "mc": 360,
+      "lastMove": 214,
+      "ko": null,
+      "caps": {
+        "1": 50,
+        "2": 22
+      },
+      "originalwertung": "area",
+      "beobachtet": "T18",
+      "entscheidung": {
+        "wertung": "area",
+        "beobachtet": "T18",
+        "typ": "stone",
+        "zug": "T18",
+        "info": "MCTS 500 Sims · 13% T18 · Q 1.00",
+        "handyzugGleich": true,
+        "besterKandidat": {
+          "zug": "P17",
+          "ranglistenScore": 906.3270382372352,
+          "komponenten": {
+            "leer": 97,
+            "gewichte": {
+              "wOpen": 0,
+              "wMid": 0,
+              "wEnd": 1
+            },
+            "opening": 57.9999306530226,
+            "midgame": 132.5236944425851,
+            "endgame": 437.20669764086296,
+            "evaluateMove": 1237.2326976812135,
+            "musterGewicht": 200,
+            "musterWert": -1.6560000000000001,
+            "musterBeitrag": -331.20000000000005
+          },
+          "differenzZurRangliste": 0.2943405560217798
+        },
+        "klauseln": {
+          "mc40": false,
+          "mc80": false,
+          "mc120": false,
+          "mc150": false
+        },
+        "wantsToPass": false,
+        "weiterePruefung": "nicht ausgeführt",
+        "passGrund": null,
+        "mctsGestartet": true,
+        "evaluateBoardVorher": 818,
+        "evaluateBoardNachZug": 832,
+        "differenz": 14,
+        "geschlagen": 0
+      },
+      "wertungen": {
+        "area": {
+          "wertung": "area",
+          "beobachtet": "T18",
+          "typ": "stone",
+          "zug": "T18",
+          "info": "MCTS 500 Sims · 13% T18 · Q 1.00",
+          "handyzugGleich": true,
+          "besterKandidat": {
+            "zug": "P17",
+            "ranglistenScore": 906.3270382372352,
+            "komponenten": {
+              "leer": 97,
+              "gewichte": {
+                "wOpen": 0,
+                "wMid": 0,
+                "wEnd": 1
+              },
+              "opening": 57.9999306530226,
+              "midgame": 132.5236944425851,
+              "endgame": 437.20669764086296,
+              "evaluateMove": 1237.2326976812135,
+              "musterGewicht": 200,
+              "musterWert": -1.6560000000000001,
+              "musterBeitrag": -331.20000000000005
+            },
+            "differenzZurRangliste": 0.2943405560217798
+          },
+          "klauseln": {
+            "mc40": false,
+            "mc80": false,
+            "mc120": false,
+            "mc150": false
+          },
+          "wantsToPass": false,
+          "weiterePruefung": "nicht ausgeführt",
+          "passGrund": null,
+          "mctsGestartet": true,
+          "evaluateBoardVorher": 818,
+          "evaluateBoardNachZug": 832,
+          "differenz": 14,
+          "geschlagen": 0
+        },
+        "territory": {
+          "wertung": "territory",
+          "beobachtet": "T18",
+          "typ": "stone",
+          "zug": "T18",
+          "info": "MCTS 500 Sims · 13% T18 · Q 1.00",
+          "handyzugGleich": true,
+          "besterKandidat": {
+            "zug": "P17",
+            "ranglistenScore": 906.3270382372352,
+            "komponenten": {
+              "leer": 97,
+              "gewichte": {
+                "wOpen": 0,
+                "wMid": 0,
+                "wEnd": 1
+              },
+              "opening": 57.9999306530226,
+              "midgame": 132.5236944425851,
+              "endgame": 437.20669764086296,
+              "evaluateMove": 1237.2326976812135,
+              "musterGewicht": 200,
+              "musterWert": -1.6560000000000001,
+              "musterBeitrag": -331.20000000000005
+            },
+            "differenzZurRangliste": 0.2943405560217798
+          },
+          "klauseln": {
+            "mc40": false,
+            "mc80": false,
+            "mc120": false,
+            "mc150": false
+          },
+          "wantsToPass": false,
+          "weiterePruefung": "nicht ausgeführt",
+          "passGrund": null,
+          "mctsGestartet": true,
+          "evaluateBoardVorher": 818,
+          "evaluateBoardNachZug": 832,
+          "differenz": 14,
+          "geschlagen": 0
+        }
+      }
+    },
+    {
+      "name": "tests/stellungen/hand-364.sgf#364",
+      "farbe": 2,
+      "mc": 363,
+      "lastMove": 153,
+      "ko": null,
+      "caps": {
+        "1": 23,
+        "2": 74
+      },
+      "originalwertung": "area",
+      "beobachtet": "PASS",
+      "entscheidung": {
+        "wertung": "area",
+        "beobachtet": "PASS",
+        "typ": "pass",
+        "zug": "pass",
+        "info": "Pass — der Gegnerzug ist nicht abwendbar",
+        "handyzugGleich": true,
+        "besterKandidat": {
+          "zug": "E13",
+          "ranglistenScore": -139.8864630297059,
+          "komponenten": {
+            "leer": 87,
+            "gewichte": {
+              "wOpen": 0,
+              "wMid": 0,
+              "wEnd": 1
+            },
+            "opening": 70.79482013173401,
+            "midgame": 493.7238890482113,
+            "endgame": 0.4831237258622423,
+            "evaluateMove": 0.07992941455449909,
+            "musterGewicht": 200,
+            "musterWert": -0.701,
+            "musterBeitrag": -140.2
+          },
+          "differenzZurRangliste": 0.23360755573958158
+        },
+        "klauseln": {
+          "mc40": true,
+          "mc80": true,
+          "mc120": true,
+          "mc150": true
+        },
+        "wantsToPass": true,
+        "weiterePruefung": {
+          "ownInAtari": false,
+          "oppBest": 927.3939549504003,
+          "opponentGainsAlot": true,
+          "unabwendbar": true,
+          "passErlaubt": true
+        },
+        "passGrund": "Pass — der Gegnerzug ist nicht abwendbar",
+        "mctsGestartet": false,
+        "evaluateBoardVorher": 1455,
+        "evaluateBoardNachZug": null,
+        "differenz": null,
+        "geschlagen": null
+      },
+      "wertungen": {
+        "area": {
+          "wertung": "area",
+          "beobachtet": "PASS",
+          "typ": "pass",
+          "zug": "pass",
+          "info": "Pass — der Gegnerzug ist nicht abwendbar",
+          "handyzugGleich": true,
+          "besterKandidat": {
+            "zug": "E13",
+            "ranglistenScore": -139.8864630297059,
+            "komponenten": {
+              "leer": 87,
+              "gewichte": {
+                "wOpen": 0,
+                "wMid": 0,
+                "wEnd": 1
+              },
+              "opening": 70.79482013173401,
+              "midgame": 493.7238890482113,
+              "endgame": 0.4831237258622423,
+              "evaluateMove": 0.07992941455449909,
+              "musterGewicht": 200,
+              "musterWert": -0.701,
+              "musterBeitrag": -140.2
+            },
+            "differenzZurRangliste": 0.23360755573958158
+          },
+          "klauseln": {
+            "mc40": true,
+            "mc80": true,
+            "mc120": true,
+            "mc150": true
+          },
+          "wantsToPass": true,
+          "weiterePruefung": {
+            "ownInAtari": false,
+            "oppBest": 927.3939549504003,
+            "opponentGainsAlot": true,
+            "unabwendbar": true,
+            "passErlaubt": true
+          },
+          "passGrund": "Pass — der Gegnerzug ist nicht abwendbar",
+          "mctsGestartet": false,
+          "evaluateBoardVorher": 1455,
+          "evaluateBoardNachZug": null,
+          "differenz": null,
+          "geschlagen": null
+        },
+        "territory": {
+          "wertung": "territory",
+          "beobachtet": "PASS",
+          "typ": "pass",
+          "zug": "pass",
+          "info": "Pass — der Gegnerzug ist nicht abwendbar",
+          "handyzugGleich": true,
+          "besterKandidat": {
+            "zug": "E13",
+            "ranglistenScore": -139.8864630297059,
+            "komponenten": {
+              "leer": 87,
+              "gewichte": {
+                "wOpen": 0,
+                "wMid": 0,
+                "wEnd": 1
+              },
+              "opening": 70.79482013173401,
+              "midgame": 493.7238890482113,
+              "endgame": 0.4831237258622423,
+              "evaluateMove": 0.07992941455449909,
+              "musterGewicht": 200,
+              "musterWert": -0.701,
+              "musterBeitrag": -140.2
+            },
+            "differenzZurRangliste": 0.23360755573958158
+          },
+          "klauseln": {
+            "mc40": true,
+            "mc80": true,
+            "mc120": true,
+            "mc150": true
+          },
+          "wantsToPass": true,
+          "weiterePruefung": {
+            "ownInAtari": false,
+            "oppBest": 927.3939549504003,
+            "opponentGainsAlot": true,
+            "unabwendbar": true,
+            "passErlaubt": true
+          },
+          "passGrund": "Pass — der Gegnerzug ist nicht abwendbar",
+          "mctsGestartet": false,
+          "evaluateBoardVorher": 1455,
+          "evaluateBoardNachZug": null,
+          "differenz": null,
+          "geschlagen": null
+        }
+      }
+    },
+    {
+      "name": "tests/stellungen/hand-392.sgf#392",
+      "farbe": 2,
+      "mc": 391,
+      "lastMove": 133,
+      "ko": null,
+      "caps": {
+        "1": 32,
+        "2": 82
+      },
+      "originalwertung": "area",
+      "beobachtet": "PASS",
+      "entscheidung": {
+        "wertung": "area",
+        "beobachtet": "PASS",
+        "typ": "stone",
+        "zug": "C1",
+        "info": "MCTS 500 Sims · 66% C1 · Q 1.00",
+        "handyzugGleich": false,
+        "besterKandidat": {
+          "zug": "A11",
+          "ranglistenScore": 254.58520691229498,
+          "komponenten": {
+            "leer": 81,
+            "gewichte": {
+              "wOpen": 0,
+              "wMid": 0,
+              "wEnd": 1
+            },
+            "opening": 61.95524511463009,
+            "midgame": 1116.6328290561214,
+            "endgame": 0.17741171293891966,
+            "evaluateMove": 0.005972919287160039,
+            "musterGewicht": 200,
+            "musterWert": 1.2710000000000001,
+            "musterBeitrag": 254.20000000000002
+          },
+          "differenzZurRangliste": 0.3792339930078015
+        },
+        "klauseln": {
+          "mc40": false,
+          "mc80": false,
+          "mc120": false,
+          "mc150": false
+        },
+        "wantsToPass": false,
+        "weiterePruefung": "nicht ausgeführt",
+        "passGrund": null,
+        "mctsGestartet": true,
+        "evaluateBoardVorher": 1504,
+        "evaluateBoardNachZug": 1503,
+        "differenz": -1,
+        "geschlagen": 0
+      },
+      "wertungen": {
+        "area": {
+          "wertung": "area",
+          "beobachtet": "PASS",
+          "typ": "stone",
+          "zug": "C1",
+          "info": "MCTS 500 Sims · 66% C1 · Q 1.00",
+          "handyzugGleich": false,
+          "besterKandidat": {
+            "zug": "A11",
+            "ranglistenScore": 254.58520691229498,
+            "komponenten": {
+              "leer": 81,
+              "gewichte": {
+                "wOpen": 0,
+                "wMid": 0,
+                "wEnd": 1
+              },
+              "opening": 61.95524511463009,
+              "midgame": 1116.6328290561214,
+              "endgame": 0.17741171293891966,
+              "evaluateMove": 0.005972919287160039,
+              "musterGewicht": 200,
+              "musterWert": 1.2710000000000001,
+              "musterBeitrag": 254.20000000000002
+            },
+            "differenzZurRangliste": 0.3792339930078015
+          },
+          "klauseln": {
+            "mc40": false,
+            "mc80": false,
+            "mc120": false,
+            "mc150": false
+          },
+          "wantsToPass": false,
+          "weiterePruefung": "nicht ausgeführt",
+          "passGrund": null,
+          "mctsGestartet": true,
+          "evaluateBoardVorher": 1504,
+          "evaluateBoardNachZug": 1503,
+          "differenz": -1,
+          "geschlagen": 0
+        },
+        "territory": {
+          "wertung": "territory",
+          "beobachtet": "PASS",
+          "typ": "stone",
+          "zug": "C1",
+          "info": "MCTS 500 Sims · 66% C1 · Q 1.00",
+          "handyzugGleich": false,
+          "besterKandidat": {
+            "zug": "A11",
+            "ranglistenScore": 254.58520691229498,
+            "komponenten": {
+              "leer": 81,
+              "gewichte": {
+                "wOpen": 0,
+                "wMid": 0,
+                "wEnd": 1
+              },
+              "opening": 61.95524511463009,
+              "midgame": 1116.6328290561214,
+              "endgame": 0.17741171293891966,
+              "evaluateMove": 0.005972919287160039,
+              "musterGewicht": 200,
+              "musterWert": 1.2710000000000001,
+              "musterBeitrag": 254.20000000000002
+            },
+            "differenzZurRangliste": 0.3792339930078015
+          },
+          "klauseln": {
+            "mc40": false,
+            "mc80": false,
+            "mc120": false,
+            "mc150": false
+          },
+          "wantsToPass": false,
+          "weiterePruefung": "nicht ausgeführt",
+          "passGrund": null,
+          "mctsGestartet": true,
+          "evaluateBoardVorher": 1504,
+          "evaluateBoardNachZug": 1503,
+          "differenz": -1,
+          "geschlagen": 0
+        }
+      }
+    },
+    {
+      "name": "docs/daten/endspiel-abraeumen/mensch-412zuege.sgf#324",
+      "farbe": 2,
+      "mc": 323,
+      "lastMove": 277,
+      "ko": null,
+      "caps": {
+        "1": 9,
+        "2": 53
+      },
+      "originalwertung": "area",
+      "beobachtet": "F17",
+      "entscheidung": {
+        "wertung": "area",
+        "beobachtet": "F17",
+        "typ": "stone",
+        "zug": "F17",
+        "info": "MCTS 500 Sims · 30% F17 · Q 1.00",
+        "handyzugGleich": true,
+        "besterKandidat": {
+          "zug": "F1",
+          "ranglistenScore": 25039.84664364555,
+          "komponenten": {
+            "leer": 100,
+            "gewichte": {
+              "wOpen": 0,
+              "wMid": 0,
+              "wEnd": 1
+            },
+            "opening": 8062.176616640296,
+            "midgame": 16714.917723664083,
+            "endgame": 1671.335033282172,
+            "evaluateMove": 25301.770350451814,
+            "musterGewicht": 200,
+            "musterWert": -1.315,
+            "musterBeitrag": -263
+          },
+          "differenzZurRangliste": 1.0762931937351823
+        },
+        "klauseln": {
+          "mc40": false,
+          "mc80": false,
+          "mc120": false,
+          "mc150": false
+        },
+        "wantsToPass": false,
+        "weiterePruefung": "nicht ausgeführt",
+        "passGrund": null,
+        "mctsGestartet": true,
+        "evaluateBoardVorher": 1811,
+        "evaluateBoardNachZug": 1828,
+        "differenz": 17,
+        "geschlagen": 0
+      },
+      "wertungen": {
+        "area": {
+          "wertung": "area",
+          "beobachtet": "F17",
+          "typ": "stone",
+          "zug": "F17",
+          "info": "MCTS 500 Sims · 30% F17 · Q 1.00",
+          "handyzugGleich": true,
+          "besterKandidat": {
+            "zug": "F1",
+            "ranglistenScore": 25039.84664364555,
+            "komponenten": {
+              "leer": 100,
+              "gewichte": {
+                "wOpen": 0,
+                "wMid": 0,
+                "wEnd": 1
+              },
+              "opening": 8062.176616640296,
+              "midgame": 16714.917723664083,
+              "endgame": 1671.335033282172,
+              "evaluateMove": 25301.770350451814,
+              "musterGewicht": 200,
+              "musterWert": -1.315,
+              "musterBeitrag": -263
+            },
+            "differenzZurRangliste": 1.0762931937351823
+          },
+          "klauseln": {
+            "mc40": false,
+            "mc80": false,
+            "mc120": false,
+            "mc150": false
+          },
+          "wantsToPass": false,
+          "weiterePruefung": "nicht ausgeführt",
+          "passGrund": null,
+          "mctsGestartet": true,
+          "evaluateBoardVorher": 1811,
+          "evaluateBoardNachZug": 1828,
+          "differenz": 17,
+          "geschlagen": 0
+        },
+        "territory": {
+          "wertung": "territory",
+          "beobachtet": "F17",
+          "typ": "stone",
+          "zug": "F17",
+          "info": "MCTS 500 Sims · 30% F17 · Q 1.00",
+          "handyzugGleich": true,
+          "besterKandidat": {
+            "zug": "F1",
+            "ranglistenScore": 25039.84664364555,
+            "komponenten": {
+              "leer": 100,
+              "gewichte": {
+                "wOpen": 0,
+                "wMid": 0,
+                "wEnd": 1
+              },
+              "opening": 8062.176616640296,
+              "midgame": 16714.917723664083,
+              "endgame": 1671.335033282172,
+              "evaluateMove": 25301.770350451814,
+              "musterGewicht": 200,
+              "musterWert": -1.315,
+              "musterBeitrag": -263
+            },
+            "differenzZurRangliste": 1.0762931937351823
+          },
+          "klauseln": {
+            "mc40": false,
+            "mc80": false,
+            "mc120": false,
+            "mc150": false
+          },
+          "wantsToPass": false,
+          "weiterePruefung": "nicht ausgeführt",
+          "passGrund": null,
+          "mctsGestartet": true,
+          "evaluateBoardVorher": 1811,
+          "evaluateBoardNachZug": 1828,
+          "differenz": 17,
+          "geschlagen": 0
+        }
+      }
+    }
+  ],
+  "a20s": [
+    {
+      "name": "a20s-398#308",
+      "farbe": 2,
+      "mc": 307,
+      "lastMove": 210,
+      "ko": null,
+      "caps": {
+        "1": 7,
+        "2": 40
+      },
+      "originalwertung": "area",
+      "beobachtet": "G9",
+      "entscheidung": {
+        "wertung": "area",
+        "beobachtet": "G9",
+        "typ": "stone",
+        "zug": "G9",
+        "info": "MCTS 500 Sims · 24% G9 · Q 1.00",
+        "handyzugGleich": true,
+        "besterKandidat": {
+          "zug": "L6",
+          "ranglistenScore": 9013.703265593434,
+          "komponenten": {
+            "leer": 101,
+            "gewichte": {
+              "wOpen": 0,
+              "wMid": 0,
+              "wEnd": 1
+            },
+            "opening": 2428.7309927709866,
+            "midgame": 5945.444374768995,
+            "endgame": 658.8796547110891,
+            "evaluateMove": 9101.725049367873,
+            "musterGewicht": 200,
+            "musterWert": -0.444,
+            "musterBeitrag": -88.8
+          },
+          "differenzZurRangliste": 0.7782162255607545
+        },
+        "klauseln": {
+          "mc40": false,
+          "mc80": false,
+          "mc120": false,
+          "mc150": false
+        },
+        "wantsToPass": false,
+        "weiterePruefung": "nicht ausgeführt",
+        "passGrund": null,
+        "mctsGestartet": true,
+        "evaluateBoardVorher": 1041,
+        "evaluateBoardNachZug": 1213,
+        "differenz": 172,
+        "geschlagen": 5
+      },
+      "wertungen": null,
+      "folge": "frueh",
+      "halbzug": 308
+    },
+    {
+      "name": "a20s-398#310",
+      "farbe": 2,
+      "mc": 309,
+      "lastMove": 196,
+      "ko": null,
+      "caps": {
+        "1": 7,
+        "2": 45
+      },
+      "originalwertung": "area",
+      "beobachtet": "P4",
+      "entscheidung": {
+        "wertung": "area",
+        "beobachtet": "P4",
+        "typ": "stone",
+        "zug": "P4",
+        "info": "MCTS 500 Sims · 21% P4 · Q 1.00",
+        "handyzugGleich": true,
+        "besterKandidat": {
+          "zug": "L6",
+          "ranglistenScore": 9045.606058436213,
+          "komponenten": {
+            "leer": 105,
+            "gewichte": {
+              "wOpen": 0,
+              "wMid": 0,
+              "wEnd": 1
+            },
+            "opening": 2429.5374295359943,
+            "midgame": 5945.96189613454,
+            "endgame": 659.1020953119499,
+            "evaluateMove": 9102.210945451166,
+            "musterGewicht": 200,
+            "musterWert": -0.28500000000000003,
+            "musterBeitrag": -57.00000000000001
+          },
+          "differenzZurRangliste": 0.39511298504658043
+        },
+        "klauseln": {
+          "mc40": false,
+          "mc80": false,
+          "mc120": false,
+          "mc150": false
+        },
+        "wantsToPass": false,
+        "weiterePruefung": "nicht ausgeführt",
+        "passGrund": null,
+        "mctsGestartet": true,
+        "evaluateBoardVorher": 1213,
+        "evaluateBoardNachZug": 1218,
+        "differenz": 5,
+        "geschlagen": 0
+      },
+      "wertungen": null,
+      "folge": "frueh",
+      "halbzug": 310
+    },
+    {
+      "name": "a20s-398#312",
+      "farbe": 2,
+      "mc": 311,
+      "lastMove": 299,
+      "ko": null,
+      "caps": {
+        "1": 7,
+        "2": 45
+      },
+      "originalwertung": "area",
+      "beobachtet": "O2",
+      "entscheidung": {
+        "wertung": "area",
+        "beobachtet": "O2",
+        "typ": "stone",
+        "zug": "O2",
+        "info": "MCTS 500 Sims · 35% O2 · Q 1.00",
+        "handyzugGleich": true,
+        "besterKandidat": {
+          "zug": "L6",
+          "ranglistenScore": 9045.606058436213,
+          "komponenten": {
+            "leer": 104,
+            "gewichte": {
+              "wOpen": 0,
+              "wMid": 0,
+              "wEnd": 1
+            },
+            "opening": 2429.5574998480733,
+            "midgame": 5943.162391090766,
+            "endgame": 659.1365138508612,
+            "evaluateMove": 9100.176829572534,
+            "musterGewicht": 200,
+            "musterWert": -0.28500000000000003,
+            "musterBeitrag": -57.00000000000001
+          },
+          "differenzZurRangliste": 2.4292288636788726
+        },
+        "klauseln": {
+          "mc40": false,
+          "mc80": false,
+          "mc120": false,
+          "mc150": false
+        },
+        "wantsToPass": false,
+        "weiterePruefung": "nicht ausgeführt",
+        "passGrund": null,
+        "mctsGestartet": true,
+        "evaluateBoardVorher": 1218,
+        "evaluateBoardNachZug": 1158,
+        "differenz": -60,
+        "geschlagen": 0
+      },
+      "wertungen": null,
+      "folge": "frueh",
+      "halbzug": 312
+    },
+    {
+      "name": "a20s-398#362",
+      "farbe": 2,
+      "mc": 361,
+      "lastMove": 100,
+      "ko": null,
+      "caps": {
+        "1": 8,
+        "2": 68
+      },
+      "originalwertung": "area",
+      "beobachtet": "E7",
+      "entscheidung": {
+        "wertung": "area",
+        "beobachtet": "E7",
+        "typ": "stone",
+        "zug": "E7",
+        "info": "MCTS 500 Sims · 34% E7 · Q 1.00",
+        "handyzugGleich": true,
+        "besterKandidat": {
+          "zug": "D15",
+          "ranglistenScore": 9807.565813381505,
+          "komponenten": {
+            "leer": 79,
+            "gewichte": {
+              "wOpen": 0,
+              "wMid": 0,
+              "wEnd": 1
+            },
+            "opening": 2477.392476857174,
+            "midgame": 6242.895981085487,
+            "endgame": 658.8791090553626,
+            "evaluateMove": 9500.922863844084,
+            "musterGewicht": 200,
+            "musterWert": 1.5310000000000001,
+            "musterBeitrag": 306.20000000000005
+          },
+          "differenzZurRangliste": 0.44294953742064536
+        },
+        "klauseln": {
+          "mc40": false,
+          "mc80": false,
+          "mc120": false,
+          "mc150": false
+        },
+        "wantsToPass": false,
+        "weiterePruefung": "nicht ausgeführt",
+        "passGrund": null,
+        "mctsGestartet": true,
+        "evaluateBoardVorher": 1944,
+        "evaluateBoardNachZug": 2079,
+        "differenz": 135,
+        "geschlagen": 4
+      },
+      "wertungen": null,
+      "folge": "schluss",
+      "halbzug": 362
+    },
+    {
+      "name": "a20s-398#364",
+      "farbe": 2,
+      "mc": 363,
+      "lastMove": 232,
+      "ko": null,
+      "caps": {
+        "1": 8,
+        "2": 72
+      },
+      "originalwertung": "area",
+      "beobachtet": "B1",
+      "entscheidung": {
+        "wertung": "area",
+        "beobachtet": "B1",
+        "typ": "stone",
+        "zug": "B1",
+        "info": "MCTS 500 Sims · 35% B1 · Q 1.00",
+        "handyzugGleich": true,
+        "besterKandidat": {
+          "zug": "D15",
+          "ranglistenScore": 9491.565813381505,
+          "komponenten": {
+            "leer": 82,
+            "gewichte": {
+              "wOpen": 0,
+              "wMid": 0,
+              "wEnd": 1
+            },
+            "opening": 2475.2238104150165,
+            "midgame": 6273.762287534773,
+            "endgame": 658.9001232023351,
+            "evaluateMove": 9541.704655327136,
+            "musterGewicht": 200,
+            "musterWert": -0.24899999999999997,
+            "musterBeitrag": -49.8
+          },
+          "differenzZurRangliste": -0.33884194563142955
+        },
+        "klauseln": {
+          "mc40": false,
+          "mc80": false,
+          "mc120": false,
+          "mc150": false
+        },
+        "wantsToPass": false,
+        "weiterePruefung": "nicht ausgeführt",
+        "passGrund": null,
+        "mctsGestartet": true,
+        "evaluateBoardVorher": 2079,
+        "evaluateBoardNachZug": 2104,
+        "differenz": 25,
+        "geschlagen": 1
+      },
+      "wertungen": null,
+      "folge": "schluss",
+      "halbzug": 364
+    },
+    {
+      "name": "a20s-398#366",
+      "farbe": 2,
+      "mc": 365,
+      "lastMove": 343,
+      "ko": null,
+      "caps": {
+        "1": 8,
+        "2": 73
+      },
+      "originalwertung": "area",
+      "beobachtet": "A17",
+      "entscheidung": {
+        "wertung": "area",
+        "beobachtet": "A17",
+        "typ": "stone",
+        "zug": "A17",
+        "info": "MCTS 500 Sims · 16% A17 · Q 1.00",
+        "handyzugGleich": true,
+        "besterKandidat": {
+          "zug": "D15",
+          "ranglistenScore": 9491.565813381505,
+          "komponenten": {
+            "leer": 82,
+            "gewichte": {
+              "wOpen": 0,
+              "wMid": 0,
+              "wEnd": 1
+            },
+            "opening": 2475.89332512673,
+            "midgame": 6273.205500922166,
+            "endgame": 658.8465145204449,
+            "evaluateMove": 9540.82634461904,
+            "musterGewicht": 200,
+            "musterWert": -0.24899999999999997,
+            "musterBeitrag": -49.8
+          },
+          "differenzZurRangliste": 0.5394687624648213
+        },
+        "klauseln": {
+          "mc40": false,
+          "mc80": false,
+          "mc120": false,
+          "mc150": false
+        },
+        "wantsToPass": false,
+        "weiterePruefung": "nicht ausgeführt",
+        "passGrund": null,
+        "mctsGestartet": true,
+        "evaluateBoardVorher": 2104,
+        "evaluateBoardNachZug": 2103,
+        "differenz": -1,
+        "geschlagen": 0
+      },
+      "wertungen": null,
+      "folge": "schluss",
+      "halbzug": 366
+    },
+    {
+      "name": "a20s-398#368",
+      "farbe": 2,
+      "mc": 367,
+      "lastMove": 38,
+      "ko": null,
+      "caps": {
+        "1": 8,
+        "2": 73
+      },
+      "originalwertung": "area",
+      "beobachtet": "F17",
+      "entscheidung": {
+        "wertung": "area",
+        "beobachtet": "F17",
+        "typ": "stone",
+        "zug": "F17",
+        "info": "MCTS 500 Sims · 19% F17 · Q 1.00",
+        "handyzugGleich": true,
+        "besterKandidat": {
+          "zug": "D15",
+          "ranglistenScore": 9667.584468837036,
+          "komponenten": {
+            "leer": 81,
+            "gewichte": {
+              "wOpen": 0,
+              "wMid": 0,
+              "wEnd": 1
+            },
+            "opening": 2475.82346188277,
+            "midgame": 6272.688886881806,
+            "endgame": 658.7158180597238,
+            "evaluateMove": 9542.134645185666,
+            "musterGewicht": 200,
+            "musterWert": 0.623,
+            "musterBeitrag": 124.6
+          },
+          "differenzZurRangliste": 0.8498236513696611
+        },
+        "klauseln": {
+          "mc40": false,
+          "mc80": false,
+          "mc120": false,
+          "mc150": false
+        },
+        "wantsToPass": false,
+        "weiterePruefung": "nicht ausgeführt",
+        "passGrund": null,
+        "mctsGestartet": true,
+        "evaluateBoardVorher": 2103,
+        "evaluateBoardNachZug": 2093,
+        "differenz": -10,
+        "geschlagen": 0
+      },
+      "wertungen": null,
+      "folge": "schluss",
+      "halbzug": 368
+    },
+    {
+      "name": "a20s-398#370",
+      "farbe": 2,
+      "mc": 369,
+      "lastMove": 43,
+      "ko": null,
+      "caps": {
+        "1": 8,
+        "2": 73
+      },
+      "originalwertung": "area",
+      "beobachtet": "K15",
+      "entscheidung": {
+        "wertung": "area",
+        "beobachtet": "K15",
+        "typ": "stone",
+        "zug": "K15",
+        "info": "MCTS 500 Sims · 16% K15 · Q 1.00",
+        "handyzugGleich": true,
+        "besterKandidat": {
+          "zug": "D15",
+          "ranglistenScore": 9888.362229423412,
+          "komponenten": {
+            "leer": 80,
+            "gewichte": {
+              "wOpen": 0,
+              "wMid": 0,
+              "wEnd": 1
+            },
+            "opening": 2476.540021348279,
+            "midgame": 6302.094005773775,
+            "endgame": 658.8778680687304,
+            "evaluateMove": 9581.278034852585,
+            "musterGewicht": 200,
+            "musterWert": 1.5310000000000001,
+            "musterBeitrag": 306.20000000000005
+          },
+          "differenzZurRangliste": 0.8841945708263665
+        },
+        "klauseln": {
+          "mc40": false,
+          "mc80": false,
+          "mc120": false,
+          "mc150": false
+        },
+        "wantsToPass": false,
+        "weiterePruefung": "nicht ausgeführt",
+        "passGrund": null,
+        "mctsGestartet": true,
+        "evaluateBoardVorher": 2093,
+        "evaluateBoardNachZug": 2222,
+        "differenz": 129,
+        "geschlagen": 5
+      },
+      "wertungen": null,
+      "folge": "schluss",
+      "halbzug": 370
+    },
+    {
+      "name": "a20s-398#372",
+      "farbe": 2,
+      "mc": 371,
+      "lastMove": 85,
+      "ko": null,
+      "caps": {
+        "1": 8,
+        "2": 78
+      },
+      "originalwertung": "area",
+      "beobachtet": "A7",
+      "entscheidung": {
+        "wertung": "area",
+        "beobachtet": "A7",
+        "typ": "stone",
+        "zug": "A7",
+        "info": "MCTS 500 Sims · 17% A7 · Q 1.00",
+        "handyzugGleich": true,
+        "besterKandidat": {
+          "zug": "D15",
+          "ranglistenScore": 9564.162229423411,
+          "komponenten": {
+            "leer": 84,
+            "gewichte": {
+              "wOpen": 0,
+              "wMid": 0,
+              "wEnd": 1
+            },
+            "opening": 2476.934564774623,
+            "midgame": 6304.800831748173,
+            "endgame": 658.6947696299525,
+            "evaluateMove": 9580.598317328608,
+            "musterGewicht": 200,
+            "musterWert": -0.09,
+            "musterBeitrag": -18
+          },
+          "differenzZurRangliste": 1.563912094803527
+        },
+        "klauseln": {
+          "mc40": false,
+          "mc80": false,
+          "mc120": false,
+          "mc150": false
+        },
+        "wantsToPass": false,
+        "weiterePruefung": "nicht ausgeführt",
+        "passGrund": null,
+        "mctsGestartet": true,
+        "evaluateBoardVorher": 2222,
+        "evaluateBoardNachZug": 2215,
+        "differenz": -7,
+        "geschlagen": 0
+      },
+      "wertungen": null,
+      "folge": "schluss",
+      "halbzug": 372
+    },
+    {
+      "name": "a20s-398#374",
+      "farbe": 2,
+      "mc": 373,
+      "lastMove": 228,
+      "ko": null,
+      "caps": {
+        "1": 8,
+        "2": 78
+      },
+      "originalwertung": "area",
+      "beobachtet": "T18",
+      "entscheidung": {
+        "wertung": "area",
+        "beobachtet": "T18",
+        "typ": "stone",
+        "zug": "T18",
+        "info": "MCTS 500 Sims · 20% T18 · Q 1.00",
+        "handyzugGleich": true,
+        "besterKandidat": {
+          "zug": "D15",
+          "ranglistenScore": 9532.362229423412,
+          "komponenten": {
+            "leer": 83,
+            "gewichte": {
+              "wOpen": 0,
+              "wMid": 0,
+              "wEnd": 1
+            },
+            "opening": 2475.482546713203,
+            "midgame": 6302.481576110236,
+            "endgame": 658.7488710513338,
+            "evaluateMove": 9582.198653694708,
+            "musterGewicht": 200,
+            "musterWert": -0.24899999999999997,
+            "musterBeitrag": -49.8
+          },
+          "differenzZurRangliste": -0.036424271296709776
+        },
+        "klauseln": {
+          "mc40": false,
+          "mc80": false,
+          "mc120": false,
+          "mc150": false
+        },
+        "wantsToPass": false,
+        "weiterePruefung": "nicht ausgeführt",
+        "passGrund": null,
+        "mctsGestartet": true,
+        "evaluateBoardVorher": 2215,
+        "evaluateBoardNachZug": 2211,
+        "differenz": -4,
+        "geschlagen": 0
+      },
+      "wertungen": null,
+      "folge": "schluss",
+      "halbzug": 374
+    },
+    {
+      "name": "a20s-398#376",
+      "farbe": 2,
+      "mc": 375,
+      "lastMove": 37,
+      "ko": null,
+      "caps": {
+        "1": 8,
+        "2": 78
+      },
+      "originalwertung": "area",
+      "beobachtet": "A3",
+      "entscheidung": {
+        "wertung": "area",
+        "beobachtet": "A3",
+        "typ": "stone",
+        "zug": "A3",
+        "info": "MCTS 500 Sims · 20% A3 · Q 1.00",
+        "handyzugGleich": true,
+        "besterKandidat": {
+          "zug": "D15",
+          "ranglistenScore": 9532.038516581804,
+          "komponenten": {
+            "leer": 82,
+            "gewichte": {
+              "wOpen": 0,
+              "wMid": 0,
+              "wEnd": 1
+            },
+            "opening": 2475.59079112974,
+            "midgame": 6302.7924678763375,
+            "endgame": 658.6696964805946,
+            "evaluateMove": 9582.908057426102,
+            "musterGewicht": 200,
+            "musterWert": -0.24899999999999997,
+            "musterBeitrag": -49.8
+          },
+          "differenzZurRangliste": -1.0695408442988992
+        },
+        "klauseln": {
+          "mc40": false,
+          "mc80": false,
+          "mc120": false,
+          "mc150": false
+        },
+        "wantsToPass": false,
+        "weiterePruefung": "nicht ausgeführt",
+        "passGrund": null,
+        "mctsGestartet": true,
+        "evaluateBoardVorher": 2211,
+        "evaluateBoardNachZug": 2213,
+        "differenz": 2,
+        "geschlagen": 0
+      },
+      "wertungen": null,
+      "folge": "schluss",
+      "halbzug": 376
+    },
+    {
+      "name": "a20s-398#378",
+      "farbe": 2,
+      "mc": 377,
+      "lastMove": 304,
+      "ko": null,
+      "caps": {
+        "1": 8,
+        "2": 78
+      },
+      "originalwertung": "area",
+      "beobachtet": "D3",
+      "entscheidung": {
+        "wertung": "area",
+        "beobachtet": "D3",
+        "typ": "stone",
+        "zug": "D3",
+        "info": "MCTS 500 Sims · 24% D3 · Q 1.00",
+        "handyzugGleich": true,
+        "besterKandidat": {
+          "zug": "D15",
+          "ranglistenScore": 9532.038516581804,
+          "komponenten": {
+            "leer": 81,
+            "gewichte": {
+              "wOpen": 0,
+              "wMid": 0,
+              "wEnd": 1
+            },
+            "opening": 2476.0122675779276,
+            "midgame": 6302.370882870629,
+            "endgame": 659.1428201413713,
+            "evaluateMove": 9580.12592659588,
+            "musterGewicht": 200,
+            "musterWert": -0.24899999999999997,
+            "musterBeitrag": -49.8
+          },
+          "differenzZurRangliste": 1.7125899859238416
+        },
+        "klauseln": {
+          "mc40": false,
+          "mc80": false,
+          "mc120": false,
+          "mc150": false
+        },
+        "wantsToPass": false,
+        "weiterePruefung": "nicht ausgeführt",
+        "passGrund": null,
+        "mctsGestartet": true,
+        "evaluateBoardVorher": 2213,
+        "evaluateBoardNachZug": 2212,
+        "differenz": -1,
+        "geschlagen": 0
+      },
+      "wertungen": null,
+      "folge": "schluss",
+      "halbzug": 378
+    },
+    {
+      "name": "a20s-398#380",
+      "farbe": 2,
+      "mc": 379,
+      "lastMove": 307,
+      "ko": null,
+      "caps": {
+        "1": 8,
+        "2": 78
+      },
+      "originalwertung": "area",
+      "beobachtet": "S12",
+      "entscheidung": {
+        "wertung": "area",
+        "beobachtet": "S12",
+        "typ": "stone",
+        "zug": "S12",
+        "info": "MCTS 500 Sims · 14% S12 · Q 1.00",
+        "handyzugGleich": true,
+        "besterKandidat": {
+          "zug": "D15",
+          "ranglistenScore": 9532.038516581804,
+          "komponenten": {
+            "leer": 80,
+            "gewichte": {
+              "wOpen": 0,
+              "wMid": 0,
+              "wEnd": 1
+            },
+            "opening": 2477.862320823362,
+            "midgame": 6303.896610897034,
+            "endgame": 658.8757531662471,
+            "evaluateMove": 9582.632928544888,
+            "musterGewicht": 200,
+            "musterWert": -0.24899999999999997,
+            "musterBeitrag": -49.8
+          },
+          "differenzZurRangliste": -0.7944119630847126
+        },
+        "klauseln": {
+          "mc40": false,
+          "mc80": false,
+          "mc120": false,
+          "mc150": false
+        },
+        "wantsToPass": false,
+        "weiterePruefung": "nicht ausgeführt",
+        "passGrund": null,
+        "mctsGestartet": true,
+        "evaluateBoardVorher": 2212,
+        "evaluateBoardNachZug": 2349,
+        "differenz": 137,
+        "geschlagen": 6
+      },
+      "wertungen": null,
+      "folge": "schluss",
+      "halbzug": 380
+    },
+    {
+      "name": "a20s-398#382",
+      "farbe": 2,
+      "mc": 381,
+      "lastMove": 150,
+      "ko": null,
+      "caps": {
+        "1": 8,
+        "2": 84
+      },
+      "originalwertung": "area",
+      "beobachtet": "T13",
+      "entscheidung": {
+        "wertung": "area",
+        "beobachtet": "T13",
+        "typ": "stone",
+        "zug": "T13",
+        "info": "MCTS 500 Sims · 24% T13 · Q 1.00",
+        "handyzugGleich": true,
+        "besterKandidat": {
+          "zug": "D15",
+          "ranglistenScore": 9532.038516581804,
+          "komponenten": {
+            "leer": 85,
+            "gewichte": {
+              "wOpen": 0,
+              "wMid": 0,
+              "wEnd": 1
+            },
+            "opening": 2476.666179724736,
+            "midgame": 6305.168545980938,
+            "endgame": 659.1352927663596,
+            "evaluateMove": 9582.644801456947,
+            "musterGewicht": 200,
+            "musterWert": -0.24899999999999997,
+            "musterBeitrag": -49.8
+          },
+          "differenzZurRangliste": -0.8062848751433194
+        },
+        "klauseln": {
+          "mc40": false,
+          "mc80": false,
+          "mc120": false,
+          "mc150": false
+        },
+        "wantsToPass": false,
+        "weiterePruefung": "nicht ausgeführt",
+        "passGrund": null,
+        "mctsGestartet": true,
+        "evaluateBoardVorher": 2349,
+        "evaluateBoardNachZug": 2354,
+        "differenz": 5,
+        "geschlagen": 0
+      },
+      "wertungen": null,
+      "folge": "schluss",
+      "halbzug": 382
+    },
+    {
+      "name": "a20s-398#384",
+      "farbe": 2,
+      "mc": 383,
+      "lastMove": 132,
+      "ko": null,
+      "caps": {
+        "1": 8,
+        "2": 84
+      },
+      "originalwertung": "area",
+      "beobachtet": "T15",
+      "entscheidung": {
+        "wertung": "area",
+        "beobachtet": "T15",
+        "typ": "stone",
+        "zug": "T15",
+        "info": "MCTS 500 Sims · 19% T15 · Q 1.00",
+        "handyzugGleich": true,
+        "besterKandidat": {
+          "zug": "D15",
+          "ranglistenScore": 9532.038516581804,
+          "komponenten": {
+            "leer": 84,
+            "gewichte": {
+              "wOpen": 0,
+              "wMid": 0,
+              "wEnd": 1
+            },
+            "opening": 2476.7414136836305,
+            "midgame": 6302.7116112764925,
+            "endgame": 658.9305190591607,
+            "evaluateMove": 9580.83279244136,
+            "musterGewicht": 200,
+            "musterWert": -0.24899999999999997,
+            "musterBeitrag": -49.8
+          },
+          "differenzZurRangliste": 1.0057241404429078
+        },
+        "klauseln": {
+          "mc40": false,
+          "mc80": false,
+          "mc120": false,
+          "mc150": false
+        },
+        "wantsToPass": false,
+        "weiterePruefung": "nicht ausgeführt",
+        "passGrund": null,
+        "mctsGestartet": true,
+        "evaluateBoardVorher": 2354,
+        "evaluateBoardNachZug": 2356,
+        "differenz": 2,
+        "geschlagen": 0
+      },
+      "wertungen": null,
+      "folge": "schluss",
+      "halbzug": 384
+    },
+    {
+      "name": "a20s-398#386",
+      "farbe": 2,
+      "mc": 385,
+      "lastMove": 94,
+      "ko": null,
+      "caps": {
+        "1": 8,
+        "2": 84
+      },
+      "originalwertung": "area",
+      "beobachtet": "T11",
+      "entscheidung": {
+        "wertung": "area",
+        "beobachtet": "T11",
+        "typ": "stone",
+        "zug": "T11",
+        "info": "MCTS 500 Sims · 17% T11 · Q 1.00",
+        "handyzugGleich": true,
+        "besterKandidat": {
+          "zug": "D15",
+          "ranglistenScore": 9532.038516581804,
+          "komponenten": {
+            "leer": 83,
+            "gewichte": {
+              "wOpen": 0,
+              "wMid": 0,
+              "wEnd": 1
+            },
+            "opening": 2477.0149186137132,
+            "midgame": 6305.356735534966,
+            "endgame": 658.8755762495333,
+            "evaluateMove": 9581.628780628322,
+            "musterGewicht": 200,
+            "musterWert": -0.24899999999999997,
+            "musterBeitrag": -49.8
+          },
+          "differenzZurRangliste": 0.2097359534818679
+        },
+        "klauseln": {
+          "mc40": false,
+          "mc80": false,
+          "mc120": false,
+          "mc150": false
+        },
+        "wantsToPass": false,
+        "weiterePruefung": "nicht ausgeführt",
+        "passGrund": null,
+        "mctsGestartet": true,
+        "evaluateBoardVorher": 2356,
+        "evaluateBoardNachZug": 2358,
+        "differenz": 2,
+        "geschlagen": 0
+      },
+      "wertungen": null,
+      "folge": "schluss",
+      "halbzug": 386
+    },
+    {
+      "name": "a20s-398#388",
+      "farbe": 2,
+      "mc": 387,
+      "lastMove": 170,
+      "ko": null,
+      "caps": {
+        "1": 8,
+        "2": 84
+      },
+      "originalwertung": "area",
+      "beobachtet": "D15",
+      "entscheidung": {
+        "wertung": "area",
+        "beobachtet": "D15",
+        "typ": "stone",
+        "zug": "D15",
+        "info": "MCTS 500 Sims · 15% D15 · Q 1.00",
+        "handyzugGleich": true,
+        "besterKandidat": {
+          "zug": "D15",
+          "ranglistenScore": 9532.038516581804,
+          "komponenten": {
+            "leer": 82,
+            "gewichte": {
+              "wOpen": 0,
+              "wMid": 0,
+              "wEnd": 1
+            },
+            "opening": 2477.705391997006,
+            "midgame": 6305.388812575489,
+            "endgame": 658.6690666568232,
+            "evaluateMove": 9580.109383466886,
+            "musterGewicht": 200,
+            "musterWert": -0.24899999999999997,
+            "musterBeitrag": -49.8
+          },
+          "differenzZurRangliste": 1.7291331149172038
+        },
+        "klauseln": {
+          "mc40": false,
+          "mc80": false,
+          "mc120": false,
+          "mc150": false
+        },
+        "wantsToPass": false,
+        "weiterePruefung": "nicht ausgeführt",
+        "passGrund": null,
+        "mctsGestartet": true,
+        "evaluateBoardVorher": 2358,
+        "evaluateBoardNachZug": 2498,
+        "differenz": 140,
+        "geschlagen": 6
+      },
+      "wertungen": null,
+      "folge": "schluss",
+      "halbzug": 388
+    },
+    {
+      "name": "a20s-398#390",
+      "farbe": 2,
+      "mc": 389,
+      "lastMove": 79,
+      "ko": null,
+      "caps": {
+        "1": 8,
+        "2": 90
+      },
+      "originalwertung": "area",
+      "beobachtet": "S6",
+      "entscheidung": {
+        "wertung": "area",
+        "beobachtet": "S6",
+        "typ": "stone",
+        "zug": "S6",
+        "info": "MCTS 500 Sims · 16% S6 · Q 1.00",
+        "handyzugGleich": true,
+        "besterKandidat": {
+          "zug": "S6",
+          "ranglistenScore": 5997.369994858838,
+          "komponenten": {
+            "leer": 87,
+            "gewichte": {
+              "wOpen": 0,
+              "wMid": 0,
+              "wEnd": 1
+            },
+            "opening": 1672.1907984321006,
+            "midgame": 4029.031257051043,
+            "endgame": 422.63203093507326,
+            "evaluateMove": 6101.886785734678,
+            "musterGewicht": 200,
+            "musterWert": -0.518,
+            "musterBeitrag": -103.60000000000001
+          },
+          "differenzZurRangliste": -0.9167908758390695
+        },
+        "klauseln": {
+          "mc40": false,
+          "mc80": false,
+          "mc120": false,
+          "mc150": false
+        },
+        "wantsToPass": false,
+        "weiterePruefung": "nicht ausgeführt",
+        "passGrund": null,
+        "mctsGestartet": true,
+        "evaluateBoardVorher": 2498,
+        "evaluateBoardNachZug": 2592,
+        "differenz": 94,
+        "geschlagen": 4
+      },
+      "wertungen": null,
+      "folge": "schluss",
+      "halbzug": 390
+    },
+    {
+      "name": "a20s-398#392",
+      "farbe": 2,
+      "mc": 391,
+      "lastMove": 264,
+      "ko": null,
+      "caps": {
+        "1": 8,
+        "2": 94
+      },
+      "originalwertung": "area",
+      "beobachtet": "B15",
+      "entscheidung": {
+        "wertung": "area",
+        "beobachtet": "B15",
+        "typ": "stone",
+        "zug": "B15",
+        "info": "MCTS 500 Sims · 15% B15 · Q 1.00",
+        "handyzugGleich": true,
+        "besterKandidat": {
+          "zug": "B15",
+          "ranglistenScore": 2827.143152902415,
+          "komponenten": {
+            "leer": 90,
+            "gewichte": {
+              "wOpen": 0,
+              "wMid": 0,
+              "wEnd": 1
+            },
+            "opening": 472.61910074879415,
+            "midgame": 2138.0260244542733,
+            "endgame": 188.3471876131138,
+            "evaluateMove": 3180.4257187403273,
+            "musterGewicht": 200,
+            "musterWert": -1.779,
+            "musterBeitrag": -355.79999999999995
+          },
+          "differenzZurRangliste": 2.5174341620877385
+        },
+        "klauseln": {
+          "mc40": false,
+          "mc80": false,
+          "mc120": false,
+          "mc150": false
+        },
+        "wantsToPass": false,
+        "weiterePruefung": "nicht ausgeführt",
+        "passGrund": null,
+        "mctsGestartet": true,
+        "evaluateBoardVorher": 2592,
+        "evaluateBoardNachZug": 2605,
+        "differenz": 13,
+        "geschlagen": 1
+      },
+      "wertungen": null,
+      "folge": "schluss",
+      "halbzug": 392
+    },
+    {
+      "name": "a20s-398#394",
+      "farbe": 2,
+      "mc": 393,
+      "lastMove": 77,
+      "ko": null,
+      "caps": {
+        "1": 8,
+        "2": 95
+      },
+      "originalwertung": "area",
+      "beobachtet": "S16",
+      "entscheidung": {
+        "wertung": "area",
+        "beobachtet": "S16",
+        "typ": "stone",
+        "zug": "S16",
+        "info": "MCTS 500 Sims · 16% S16 · Q 1.00",
+        "handyzugGleich": true,
+        "besterKandidat": {
+          "zug": "S16",
+          "ranglistenScore": 2396.4082071635407,
+          "komponenten": {
+            "leer": 90,
+            "gewichte": {
+              "wOpen": 0,
+              "wMid": 0,
+              "wEnd": 1
+            },
+            "opening": 472.99272667756304,
+            "midgame": 1629.5476366728544,
+            "endgame": 188.39741677881685,
+            "evaluateMove": 2500.1211635682266,
+            "musterGewicht": 200,
+            "musterWert": -0.518,
+            "musterBeitrag": -103.60000000000001
+          },
+          "differenzZurRangliste": -0.11295640468597412
+        },
+        "klauseln": {
+          "mc40": false,
+          "mc80": false,
+          "mc120": false,
+          "mc150": false
+        },
+        "wantsToPass": false,
+        "weiterePruefung": "nicht ausgeführt",
+        "passGrund": null,
+        "mctsGestartet": true,
+        "evaluateBoardVorher": 2605,
+        "evaluateBoardNachZug": 2630,
+        "differenz": 25,
+        "geschlagen": 1
+      },
+      "wertungen": null,
+      "folge": "schluss",
+      "halbzug": 394
+    },
+    {
+      "name": "a20s-398#396",
+      "farbe": 2,
+      "mc": 395,
+      "lastMove": 74,
+      "ko": null,
+      "caps": {
+        "1": 8,
+        "2": 96
+      },
+      "originalwertung": "area",
+      "beobachtet": "T14",
+      "entscheidung": {
+        "wertung": "area",
+        "beobachtet": "T14",
+        "typ": "stone",
+        "zug": "T14",
+        "info": "MCTS 500 Sims · 31% T14 · Q 1.00",
+        "handyzugGleich": true,
+        "besterKandidat": {
+          "zug": "S14",
+          "ranglistenScore": 150.76037157056857,
+          "komponenten": {
+            "leer": 90,
+            "gewichte": {
+              "wOpen": 0,
+              "wMid": 0,
+              "wEnd": 1
+            },
+            "opening": 71.2874713416677,
+            "midgame": 482.9519440410659,
+            "endgame": 0.19057401758618653,
+            "evaluateMove": 0.29392724856734276,
+            "musterGewicht": 200,
+            "musterWert": 0.7520000000000001,
+            "musterBeitrag": 150.40000000000003
+          },
+          "differenzZurRangliste": 0.066444322001189
+        },
+        "klauseln": {
+          "mc40": false,
+          "mc80": false,
+          "mc120": false,
+          "mc150": false
+        },
+        "wantsToPass": false,
+        "weiterePruefung": "nicht ausgeführt",
+        "passGrund": null,
+        "mctsGestartet": true,
+        "evaluateBoardVorher": 2630,
+        "evaluateBoardNachZug": 2632,
+        "differenz": 2,
+        "geschlagen": 0
+      },
+      "wertungen": null,
+      "folge": "schluss",
+      "halbzug": 396
+    },
+    {
+      "name": "a20s-398#398",
+      "farbe": 2,
+      "mc": 397,
+      "lastMove": 113,
+      "ko": null,
+      "caps": {
+        "1": 8,
+        "2": 96
+      },
+      "originalwertung": "area",
+      "beobachtet": "PASS",
+      "entscheidung": {
+        "wertung": "area",
+        "beobachtet": "PASS",
+        "typ": "pass",
+        "zug": "pass",
+        "info": "Pass — der Gegnerzug ist nicht abwendbar",
+        "handyzugGleich": true,
+        "besterKandidat": {
+          "zug": "S8",
+          "ranglistenScore": -95.6006578921806,
+          "komponenten": {
+            "leer": 89,
+            "gewichte": {
+              "wOpen": 0,
+              "wMid": 0,
+              "wEnd": 1
+            },
+            "opening": 62.727317180950195,
+            "midgame": 411.44702585041523,
+            "endgame": 0.31648607761599123,
+            "evaluateMove": 0.33453163760714233,
+            "musterGewicht": 200,
+            "musterWert": -0.48,
+            "musterBeitrag": -96
+          },
+          "differenzZurRangliste": 0.06481047021225095
+        },
+        "klauseln": {
+          "mc40": true,
+          "mc80": true,
+          "mc120": true,
+          "mc150": true
+        },
+        "wantsToPass": true,
+        "weiterePruefung": {
+          "ownInAtari": false,
+          "oppBest": 670.5745304448762,
+          "opponentGainsAlot": true,
+          "unabwendbar": true,
+          "passErlaubt": true
+        },
+        "passGrund": "Pass — der Gegnerzug ist nicht abwendbar",
+        "mctsGestartet": false,
+        "evaluateBoardVorher": 2632,
+        "evaluateBoardNachZug": null,
+        "differenz": null,
+        "geschlagen": null
+      },
+      "wertungen": null,
+      "folge": "schluss",
+      "halbzug": 398
+    }
+  ],
+  "vergleich396und398": {
+    "beobachtet396": "T14",
+    "lokal396": "T14",
+    "beobachtet398": "PASS",
+    "lokal398": "pass",
+    "wantsToPass396": false,
+    "wantsToPass398": true,
+    "besterWert396": {
+      "zug": "S14",
+      "ranglistenScore": 150.76037157056857,
+      "komponenten": {
+        "leer": 90,
+        "gewichte": {
+          "wOpen": 0,
+          "wMid": 0,
+          "wEnd": 1
+        },
+        "opening": 71.2874713416677,
+        "midgame": 482.9519440410659,
+        "endgame": 0.19057401758618653,
+        "evaluateMove": 0.29392724856734276,
+        "musterGewicht": 200,
+        "musterWert": 0.7520000000000001,
+        "musterBeitrag": 150.40000000000003
+      },
+      "differenzZurRangliste": 0.066444322001189
+    },
+    "besterWert398": {
+      "zug": "S8",
+      "ranglistenScore": -95.6006578921806,
+      "komponenten": {
+        "leer": 89,
+        "gewichte": {
+          "wOpen": 0,
+          "wMid": 0,
+          "wEnd": 1
+        },
+        "opening": 62.727317180950195,
+        "midgame": 411.44702585041523,
+        "endgame": 0.31648607761599123,
+        "evaluateMove": 0.33453163760714233,
+        "musterGewicht": 200,
+        "musterWert": -0.48,
+        "musterBeitrag": -96
+      },
+      "differenzZurRangliste": 0.06481047021225095
+    }
+  },
+  "fehlend": [
+    {
+      "partie": "422 Züge",
+      "grund": "diesem Auftrag liegt keine Zugfolge bei"
+    }
+  ]
+}

@@ -1,38 +1,70 @@
 # Übergabe: Stand, offene Punkte und Querverweise
 
-**Zweck:** zeigen, was läuft, was offen ist und was wo steht, damit nichts doppelt geschrieben oder gepflegt wird. Diese Datei enthält **keine Regeln** (die stehen in `CLAUDE.md`) und
-**keine Ergebnisse** (die stehen in den jeweils genannten Docs). Sie erteilt kein Go.
+Diese Übergabe nennt offene Entscheidungen und verweist auf die zugehörigen Untersuchungen. Die Projektregeln stehen in `CLAUDE.md`.
+Die Übergabe erteilt keine Freigabe. Hazeberrys Go vom 29.12.2026 galt nur für die damalige Liste.
 
-Am 28.12.2026 aufgeräumt. Die ausführliche Fassung davor zeigt `git show 60678b15:HANDOFF.md`.
+## Stand am 31.12.2026, 23:15 MEZ
 
-## Stand am 29.12.2026, 14:26 MEZ
+Geprüft auf [`main` bei `112d709`](https://github.com/Hazeberry/Go-html-Game-MoE/commit/112d709f6cfe35ae3cba015b90523e8cc8a9df8f) vor dieser Übergabe. Es läuft keine Messung, und es gibt keine offenen Issues.
 
-Momentaufnahme, auf GitHub geprüft. Wie man sie nachprüft, steht am Ende des Abschnitts.
-
-| Punkt | Stand |
+| Thema | Stand |
 |---|---|
-| `main` | nach #611 und dem PR mit dieser Übergabe |
-| Messläufe | Keiner läuft, keiner ist freigegeben. Zuletzt lief `punkte-bewertung.yml` (Stufe 1, gültig) |
-| Offene PRs und Issues | nach dem Merge dieser Übergabe keine |
-| Spiel und Harness | am 29.12.2026 geändert (Nr. 3, 4 und 8 im Spiel, Nr. 6, 7 und 9 in den Werkzeugen, danach der Schalter `punkteBewertungAb`). Engine-Blöcke bei ausgeschaltetem Parameter mit gleichem Verhalten, aber nicht byteidentisch mit dem Messstand `67744ad1` |
-| Schalter | Standard 1: `resignKomi`, `netzTopSchutz`, `netzZugKontext`. Standard 0: `resignVorschau`, `passNachGegnerpass`, `musterAnkerPass`, `diagonalAugeEnde`, `diagonalAugeSchluss`, `punkteBewertungAb` |
-| `Hazeberry/codex` | seit dem 11.12.2026 nicht geprüft (§1) |
+| Tests | [Lauf 53006278452](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/53006278452) auf `112d709` grün: 121 Node-, 12 Browser- und 10 GNU-Go-Testdateien. |
+| MCTS | [#627](https://github.com/Hazeberry/Go-html-Game-MoE/pull/627) bündelt die Untersuchungen aus #622, #623, #625 und #626. Die vier Einzel-PRs wurden ohne eigenen Merge geschlossen. Die Rohdaten der Mechanismusdiagnose sind mit #628 vollständig in `main`. |
+| Apple Silicon | Rohdaten (#620) und Ergebnis (#618) der [Umgebungsprobe](docs/apple-silicon-probe.md) liegen in `main`. Ob `macos-15` für Stufe 2 taugt, bleibt offen. |
+| Spiel | `index.html` blieb bei allen Merges vom 30. und 31.12.2026 unverändert. |
+| Stufe 1 der Punktebewertung | Seit #613 prüft der Test, ob die Zahlen in §12 bei der richtigen Farbe, Seite und Abstandsklasse stehen. |
+| Schalter | Standard 1 für `resignKomi`, `netzTopSchutz`, `netzZugKontext`. Standard 0 für `resignVorschau`, `passNachGegnerpass`, `musterAnkerPass`, `diagonalAugeEnde`, `diagonalAugeSchluss`, `punkteBewertungAb`. |
 
-**Wo die Arbeit steht:** Am 29.12.2026 hat Hazeberry ein Go für die Liste der offenen Punkte aus dieser Datei gegeben, ohne Vorlage und nur für diese Liste. Erledigt sind die Befunde Nr. 3, 4 und 6 bis 10
-(`docs/korrektur-gruppe4-vorabfestlegung.md`, `docs/korrektur-werkzeuge.md`) und die kleineren Reste. Beide Archivrechnungen sind gültig gelaufen: Nr. 2 wird nicht umgestellt, und die Zählvorschau
-ordnet späte Züge besser als der heutige Bewerter (§4). Danach entstanden, jeweils auf eigenes Go, die Vorabfestlegung für einen Bewerter, der ab Zug 200 Punkte zählt,
-der Umbau dazu (Schalter mit Standard aus) und der Messlauf der Stufe 1. Er ist gültig: Bei gleich vielen Simulationen hilft die Zählvorschau (`docs/punkte-bewertung-vorabfestlegung.md` §12).
+### Offene PRs vor dieser Übergabe
 
-**Bei Hazeberry:**
+| PR | Stand und nächster Prüfschritt |
+|---|---|
+| [#621](https://github.com/Hazeberry/Go-html-Game-MoE/pull/621) | Testsuite auf macOS, Kopf `b5e130e`, CI grün. **Vor dem Merge ist ein Fehler zu beheben**, siehe unten. |
+| [#614](https://github.com/Hazeberry/Go-html-Game-MoE/pull/614) | Entwurf für Stufe 2 bei gleicher Suchzeit. Konflikt mit `main` in `HANDOFF.md`: die Fassung aus `main` behalten und nur den Teil zu Stufe 2 ergänzen. Danach die Frage der Kalibrierung klären, siehe unten. |
+| [#615](https://github.com/Hazeberry/Go-html-Game-MoE/pull/615) | Entwurf zu den Handpartien nach schwarzem Pass. Auf dem Kopf `b9e2411` lief keine CI, weil der Commit `[skip ci]` trägt. `main` nachziehen, dann läuft sie. Die [Nachrechnung auf dem M5](docs/daten/m5-testlauf/lauf1/bericht.md) ist bereits in `main`. |
+
+### Offener Fehler in #621
+
+`gnugo-duell.js` lädt dort `auswertung/gnugo-pfad.js`. `auswertung/sonde-lauf.js` kopiert `gnugo-duell.js` in einen eigenen Ordner, die neue Datei aber nicht. Nachgestellt: Auf `main` startet die Kopie,
+mit #621 bricht sie mit „Cannot find module“ ab. Betroffen sind `pass-sonde.js` und `treppe-sonde.js`, das Spiel nicht. Die CI bleibt grün, weil kein Test diese Stelle aufruft. Zu tun:
+
+1. `gnugo-pfad.js` in `sonde-lauf.js` mitkopieren.
+2. Einen kurzen Test ergänzen, der die Kopie startet.
+3. In `auswertung/kandidaten-orakel/paket.js` die Dateien `auswertung/gnugo-pfad.js` und `auswertung/gnugo-pfad.sh` in `QUELLEN` aufnehmen, sonst fehlen sie im Herkunftsnachweis.
+
+Der Branch gehört einem anderen Agenten. Claude hat angeboten, die drei Punkte dort zu ergänzen, eine Antwort steht aus.
+
+### Offene Frage in #614: ein Zeitbudget für alle oder je Job
+
+Der Entwurf legt in §2 ein gemeinsames Budget T fest, ausdrücklich ohne eigenes Budget je Runner. Actions vergibt aber verschiedene CPU-Typen. In den Rohdaten der Stufe 1
+(`docs/daten/punkte-bewertung/lauf1/partien.jsonl.gz`, `ergebnis.json`; 120 Simulationen, Züge ab 201) sieht das so aus:
+
+| CPU | Teile | ms je Zug, heutiger Bewerter | ms je Zug, Punkte zählen | Verhältnis |
+|---|---:|---:|---:|---:|
+| AMD EPYC 9V45 | 2 | 68,9 | 104,4 | 1,52 |
+| Intel Xeon 6973P-C | 1 | 92,2 | 141,5 | 1,53 |
+| AMD EPYC 9V74 | 5 | 97,7 | 149,2 | 1,53 |
+| Intel Xeon 6975P-C | 5 | 99,6 | 153,4 | 1,54 |
+| AMD EPYC 7763 | 7 | 115,1 | 172,3 | 1,50 |
+
+- **Beobachtet:** Das Tempo je Zug unterscheidet sich um den Faktor 1,67, das Verhältnis der beiden Bewerter kaum. Mit einem gemeinsamen T wäre die Zahl der Simulationen also je nach Rechner sehr verschieden.
+- **Vorschlag von Claude, nicht entschieden:** auf `ubuntu-24.04` bleiben und die Suchzeit in jedem Job einzeln auf 2 559 Simulationen kalibrieren. Beide Seiten einer Partie laufen auf demselben Rechner, der Vergleich bleibt fair.
+  Dafür ist festzulegen, was mit einem Job geschieht, der das Ziel verfehlt.
+- **Offen:** ob das Verhältnis auch bei rund 2 500 Simulationen je Zug gleich bleibt. Das müsste die Vorprüfung zeigen.
+
+### Entscheidungen bei Hazeberry
+
 1. **`resignVorschau` auf Standard 1?** Es fehlen zwei Dinge, die nur aus Hazeberrys Partien kommen können: `nachMs` vom Handy aus einem Fehlerbericht mit zurückgehaltener Aufgabe und der Eindruck, ob die Verzögerung stört
    (`docs/resign-vorschau-vorabfestlegung.md`, Nachtrag 2). Alles andere ist erledigt.
 2. **Länger abwarten vor der Aufgabe (`resignStreak`)?** Das ist eine Wertung. W(11) verhindert 88 von 251 Fehlaufgaben und kostet im Mittel rund 27 Halbzüge je berechtigter Aufgabe, `resignVorschau` (dort B(0)) verhindert 60 und kostet 1,5
    (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 4).
 3. **Rohfläche je Farbe bei gleichem Aufwand?** Hängt am vorigen Punkt: Die Frage, welche Regel einen hohen Aufwand besser nutzt, lohnt neue Partien nur, wenn dieser Aufwand überhaupt in Frage kommt (ebenda, Nachtrag 2, „Je Farbe“).
-4. **Vorabfestlegung für Stufe 2 von „Punkte zählen in der Suche ab Zug 200“?** Das ist die Folge, die für dieses Ergebnis festgelegt war: gleiche Rechenzeit, schnellere Zählung, nahe am Handy. Dagegen spricht: Der Schätzwert liegt
-   unter 2 Punkten, das Intervall reicht darüber. Unter rund 2 Punkten lohnt der Mehraufwand laut §5 kaum (`docs/punkte-bewertung-vorabfestlegung.md` §5 und §12).
+4. **Stufe 2 von „Punkte zählen in der Suche ab Zug 200“?** Die Vorabfestlegung liegt als Entwurf in #614, noch nicht in `main`. Für Umbau, Vorprüfung und Hauptlauf gibt es kein Go. Die Umgebungsprobe auf `macos-15` ist gelaufen; ob diese Runnerklasse taugt, ist nach der vorab festgelegten Schwelle offen (#618, `docs/apple-silicon-probe.md`).
+   Der Schätzwert der Stufe 1 liegt unter 2 Punkten, das Intervall reicht darüber (`docs/punkte-bewertung-vorabfestlegung.md` §5 und §12). Umbau und Lauf sind nicht begonnen.
 
-**Was man vor der Weiterarbeit wissen muss:**
+### Hinweise zur Weiterarbeit
+
 - **Punkte zählen ab Zug 200:** Stufe 1 gilt nur für das Selbstspiel mit 120 Simulationen. Über gleiche Rechenzeit, das Handy und fremde Gegner sagt sie nichts (§8 und §12 des Docs).
 - **Eigene Freiheiten:** Einmal gemessen, ein Nachlegen ist nicht vorgesehen (§12 des Docs). Dass lose Steine zu viel bekommen, ist nur eine Vermutung aus diesen Daten. An ihnen lässt sie sich nicht bestätigen (§17).
 - **Rohfläche:** Der Hauptlauf ist gültig und wird nicht wiederholt. An seinen 3 500 Partien werden keine weiteren Aufgabegrenzen gerechnet (§3 und §8 des Docs). Die Messlatte darf dieselben Partien für ihre andere Frage
@@ -43,25 +75,22 @@ der Umbau dazu (Schalter mit Standard aus) und der Messlauf der Stufe 1. Er ist 
 - **Q in den Rohdaten der Rohflächen-Messung** ist in der Zugfolge auf zwei Stellen gerundet. Die Aufgabeserie gehört deshalb aus dem Protokoll gelesen (Nachtrag 2, „Nachgerechnet“).
 - **`ab-harness.js`** setzt `resignKomi` auf 0 und übergibt der Engine kein Komi, bei `resignVorschau=1` bricht es deshalb ab. Wer die Aufgabe wie im heutigen Spiel messen will, braucht die Harness-Kopie aus
   `auswertung/aufgabe-rohflaeche/lauf.js` (§4 des Docs).
-- **CI-Zeit:** Der Node-Job braucht je nach Runner 12 bis über 20 Minuten bei einem Limit von 20. Am 29.12.2026 riss er es einmal (#608, Runner 2,2-mal so langsam, kein Test rot). Ein Drittel der Zeit braucht allein
-  `eigene-freiheiten-messung.js`. Das Limit anzuheben oder die Suiten zu verteilen wäre ein eigener kleiner PR.
+- **Merges:** Der Branchschutz verlangt den Branch auf dem neuesten `main` und die Prüfung „Zusammenfassung“ grün. Nach jedem Merge also in den nächsten PR `main` nachziehen und die CI abwarten, rund 13 bis 20 Minuten.
+- **MCTS-Diagnosen:** explorativ. Sie zeigen, wann die Suche anders zieht als die reine Vorauswahl, nicht ob diese Züge besser sind. Dafür fehlt eine Bewertung durch einen stärkeren Bewerter wie KataGo, geplant ist sie nicht.
+- Mit #619 stieg das [Node-Limit](.github/workflows/tests.yml) von 20 auf 30 Minuten. Die Node-Suiten laufen weiterhin in einem Job.
+  Die Aufteilung bleibt eine offene Infrastrukturfrage.
 
-**Branches** (löscht Hazeberry; mit voller Historie gegen `60678b15` verglichen, die Branches vom 28.12.2026 gegen `4d7e69b5`):
-- **Löschbar, alle Commits in `main`:**
-  - Aufgabe: `claude/aufgabe-rohflaeche-paare`, `claude/aufgabe-rohflaeche-paare-ergebnis`, `claude/resign-vorschau-vorab`, `claude/resign-vorschau-umsetzung`
-  - Messlatte: `claude/bewertung-messlatte-vorab`, `claude/messlatte-nachtrag-1`, `claude/messlatte-werkzeug`, `claude/messlatte-auswahl`, `claude/messlatte-pruefung1`, `claude/messlatte-pruefung2`
-  - Zugpaare: `claude/zugpaare-vorab`, `claude/zugpaare-werkzeug`, `claude/zugpaare-ergebnis`
-  - Eigene Freiheiten und Tests: `claude/eigene-freiheiten-vorab`, `claude/eigene-freiheiten-vorzaehlung`, `claude/vorzaehlung-ergebnis`, `claude/eigene-freiheiten-messung`, `claude/testlauf-blinde-suiten`
-  - Übergaben: `claude/handoff-20261224`, `claude/handoff-20261224-morgen`, `claude/handoff-20261224-messlatte`, `claude/handoff-20261224-abend`, `claude/handoff-20261225`, `claude/handoff-20261228`,
-    `codex/pebble-kick-sessions`
-  - Übriges: `diagnose/katago-ply-11-runner`, nach Abschluss der laufenden Arbeit `claude/brave-dijkstra-qkdzgd`
-- **Löschbar, jede Datei liegt mit gleichem Inhalt in `main`:** `ergebnisse/aufgabe-rohflaeche-paare-lauf1`, `ergebnisse/bewertung-messlatte-auswahl-lauf1`, `ergebnisse/bewertung-messlatte-pruefung1-lauf2`,
-  `ergebnisse/bewertung-messlatte-pruefung2-lauf3`, `ergebnisse/eigene-freiheiten-vorzaehlung-lauf1`, `ergebnisse/zugpaare-lauf1`, `ergebnisse/fuego-gerade-lauf2`, `ergebnisse/prior-neun-lauf1`,
-  `ergebnisse/zaehlung-katago-vorbereitung-lauf1`, `ergebnisse/zaehlung-katago-vorbereitung-lauf2`, `ergebnisse/eigene-freiheiten-messung-lauf1`,
-  `ergebnisse/zaehlung-gleichstand-lauf1`, `ergebnisse/zaehlvorschau-spaet-lauf1`, `ergebnisse/punkte-bewertung-lauf1`
+### Branches und Sicherungen
+
+Hazeberry entscheidet über Löschungen. Die [frühere Liste der Löschkandidaten](https://github.com/Hazeberry/Go-html-Game-MoE/blob/c70a7a14723d5be0c5bf66989b6e2f743dd242cd/HANDOFF.md)
+beruht auf älteren Vergleichen. Vor einer Löschung den aktuellen Inhalt mit voller Historie prüfen. Die Rohdateien der vier
+MCTS-Einzelbranches (#622, #623, #625, #626), die #627 zunächst weggelassen hatte, liegen seit #628 alle in `main`. Die Branches sind gelöscht.
+
+- **Löschbar, alle Commits in `main`:** `codex/handoff-stand-20261231`, `codex/punkte-bewertung-nachtrag-pruefen`
+
 - **Soll bleiben:** `claude/skalierung-stand`
 - **Messbranches, Commits in `main`, in den Docs mit Namen genannt:** `claude/k3-a-gegen-b-messung`, `claude/k3-wurzeldiagnose-messung`, `claude/k3-wiederholung-messung`
-- **Nicht löschen, ohne vorher zu entscheiden: der Inhalt liegt nur dort.**
+- **Gesondert prüfen.** Beim früheren Abgleich lagen die folgenden Inhalte nur auf diesen Branches.
 
   | Branch | Inhalt |
   |---|---|
@@ -74,9 +103,9 @@ der Umbau dazu (Schalter mit Standard aus) und der Messlauf der Stufe 1. Er ist 
   | `ccr-00c70722-9f7z7m` | ältere, eigene `HANDOFF.md` vom 06.11.2026 |
   | `Hazeberry-patch-2` | `PEBBLE_KICK.md` mit einem Byte, vermutlich der leere erste Versuch |
 
-**Nachprüfen:**
+### Stand nachprüfen
 
-```
+```sh
 git fetch origin && git log -1 --oneline origin/main
 gh api 'repos/Hazeberry/Go-html-Game-MoE/pulls?state=open' --jq '.[]|[.number,.head.ref,.head.sha]|@tsv'
 gh api 'repos/Hazeberry/Go-html-Game-MoE/actions/runs?per_page=5' --jq '.workflow_runs[]|[.name,.status,.conclusion,.head_sha]|@tsv'
@@ -89,23 +118,25 @@ Branches nur mit voller Historie vergleichen (`git fetch --unshallow`). In einem
 - `Hazeberry/codex` ist laut der dortigen `HANDOFF.md` ein Import dieses Repos mit Historie (aus Commit `818ba2a54763a9977b802f48b74b9f41aaee868b`, dort PR #1).
 - Beide haben sich seitdem unterschieden: `gtp-ki.js` war byteidentisch, `index.html` wich in 150 Zeilen ab, nur im Engine-Bereich (codex `17117ae` gegen `f360445` hier, `docs/bughunt-wiederholung.md` §2). Was dort an Code
   oder Messungen entstanden ist, gilt hier **nicht automatisch**.
-- **Letzter Abgleich am 11.12.2026:** codex-`main` bei `d465996` (28.11.2026, Merge von codex #23), daneben nur der Branch `claude/pwa-einzelpartie`. Die Arbeit seit dem 28.11.2026 lief hier. Die dortige Aussage „Ziel der
+- **Letzter Abgleich am 30.12.2026:** codex-`main` weiter bei `d465996` (28.11.2026, Merge von codex #23), daneben nur der Branch `claude/pwa-einzelpartie`. Seit dem 11.12.2026 ist dort nichts dazugekommen. Die Arbeit seit dem 28.11.2026 lief hier. Die dortige Aussage „Ziel der
   weiteren Arbeit: `Hazeberry/codex`“ ist älter (07.11.2026).
 - **Maßgeblich ist jeweils die Datei im Repo, in dem das Thema liegt** (§2).
 
 ## 2. Wo was steht (Verweise, keine Kopien)
 
-Werkzeug, Workflow und Rohdaten nennt jedes Doc selbst; die Rohdaten liegen unter `docs/daten/`. Ältere Themen (Endspiel, Muster, Gebiet, Laufkampf, Parameter, Zeitbudget und weitere) erschließt die `DOKU.md`.
+Die einzelnen Dokumente nennen Werkzeug, Workflow und Rohdaten. Die Rohdaten liegen unter `docs/daten/`. Ältere Themen (Endspiel, Muster, Gebiet, Laufkampf, Parameter, Zeitbudget und weitere) erschließt die `DOKU.md`.
 
 ### In diesem Repo
 
 | Thema | Stand | Doc |
 |---|---|---|
 | **Bewertung und Zugwahl** | | |
+| MCTS auf dem M5, Skala und Suchverlauf | explorativ, zusammengeführt in #627 | [Skalierung](docs/mcts-skalierung-diagnose.md), [Mechanismus](docs/mcts-mechanismus-diagnose.md) |
+| MCTS nach #623 und Vergleich mit P0 | Zugwahl untersucht, Spielstärke offen. | [Netz, Skala und Pass](docs/mcts-nach-623-diagnose.md), [Prior gegen Suche](docs/mcts-vertiefung-4-diagnose.md) |
 | Eigene Freiheiten: Benachteiligt ihre Zählung späte Verbindungszüge? | gültig (28.12.2026): Wirkung bei Zug 200, aber nicht über Verbindungszüge; keine Folge für das Spiel | `docs/eigene-freiheiten-vorabfestlegung.md` (§17 Ergebnis, §16 Werkzeug, §15 Vorzählung) |
 | Zugpaar-Diagnose: Warum ordnet der heutige Bewerter Zugpaare kaum besser als geraten? | gültig, explorativ, Hauptfrage 5a offen | `docs/zugpaare-diagnose-vorabfestlegung.md` (§13) |
 | Zählvorschau an späten Zügen, Archivrechnung | gültig, alle drei Fragen treffen zu, keine Folge für das Spiel | `docs/zaehlvorschau-spaet-vorabfestlegung.md` (§9) |
-| Punkte zählen in der Suche ab Zug 200 (`punkteBewertungAb`), Spielvergleich | Stufe 1 gültig (29.12.2026): hilft bei 120 Simulationen. Standard bleibt 0, Stufe 2 noch nicht festgelegt | `docs/punkte-bewertung-vorabfestlegung.md` (§12 Ergebnis, §11 Umbau) |
+| Punkte zählen in der Suche ab Zug 200 (`punkteBewertungAb`), Spielvergleich | Stufe 1 gültig (29.12.2026): hilft bei 120 Simulationen. Standard bleibt 0. Stufe 2 liegt als Entwurf in #614, die Umgebungsprobe liegt in `main` | `docs/punkte-bewertung-vorabfestlegung.md` (§12 Ergebnis, §11 Umbau), `docs/apple-silicon-probe.md` |
 | Messlatte für die Stellungsbewertung | gültig, kein Kandidat erfüllte alle Anforderungen | `docs/bewertung-messlatte-vorabfestlegung.md` (Nachträge 4 und 5) |
 | Endspiel-Nachbewertung der 16 Wurzelkinder | abgeschlossen, keine Folge für das Spiel | `docs/endspiel-nachbewertung-vorabfestlegung.md` (§14) |
 | Netz-Spitze unter den Wurzelkindern (`netzTopSchutz`) | seit #535 Standard 1 | `docs/netz-top-schutz-vorabfestlegung.md` (Nachträge 1 bis 4) |
@@ -146,10 +177,12 @@ Werkzeug, Workflow und Rohdaten nennt jedes Doc selbst; die Rohdaten liegen unte
 | Bug Hunt 16.11.2026 | behoben; D-1, W-1, K-1, K-2, L-1 und R-1 später im Code als behoben gesehen | `docs/bughunt-20261116.md` (§3), `docs/bughunt-20261219.md` (§3) |
 | Wiederholung der Bughunt-Prüfung aus codex | gelaufen | `docs/bughunt-wiederholung.md` |
 | GTP-Adapter `gtp-ki.js` | GTP-1 bis GTP-3, Schreibfehler, Komi und Ko nach fehlendem Pass behoben; eigene Züge geprüft | `docs/korrektur-gtp-vorabfestlegung.md` (§11, §12), `docs/gnugo-superko-vorabfestlegung.md` (§8), `docs/korrektur-werkzeuge.md` (§3, §5) |
-| Fehlerdokumentation | Nr. 1 bis 58, Nr. 53 offen; gepflegt von Hazeberry | `PEBBLE_KICK.md` |
-| CI, Testlauf und Lizenztest | in Betrieb | `tests/README.md` |
+| Fehlerdokumentation | Nr. 1 bis 58; das Werkzeug zu Nr. 53 ist berichtigt, den Eintrag selbst pflegt Hazeberry | `PEBBLE_KICK.md` |
+| CI, Testlauf und Lizenztest | Node-Job seit #619 mit 30 Minuten Frist | `tests/README.md` |
+| Testlauf auf Apple M5 und Nachrechnung zu #615 | gelaufen (30.12.2026), Bericht in `main` | `docs/daten/m5-testlauf/lauf1/bericht.md` |
+| Umgebungsprobe Apple Silicon | vorbereitet und gelaufen, Urteil offen | `docs/apple-silicon-probe.md` |
 
-### In `Hazeberry/codex` (Stand vom 11.12.2026)
+### In `Hazeberry/codex` (am 30.12.2026 geprüft, Inhalt unverändert seit dem 11.12.2026)
 
 | Thema | Fundstelle dort |
 |---|---|
@@ -181,7 +214,7 @@ Die Regel `passNachGegnerpass` bleibt **ausgeschaltet** (Standard 0). Aus keinem
   Zugpaare kaum besser als geraten ordnet, ist offen. Auch nach dem rechnerischen Ersetzen des eigenen Freiheitsteils bleibt er bei Zug 200 nahe am Zufallsniveau (`docs/eigene-freiheiten-vorabfestlegung.md` §17). Ein Teil der
   Antwort liegt seit dem 29.12.2026 vor: Die Zählvorschau ordnet bei Zug 200 55,9 % richtig statt 50,2 % (`docs/zaehlvorschau-spaet-vorabfestlegung.md` §9). Gut ist auch das nicht, und bei Zug 80 und 120 ist sie schlechter. Offen ist auch, ob ein Zug besser wird, wenn die Suche vom Favoriten abweicht (`docs/zugpaare-diagnose-vorabfestlegung.md` §13).
 - **`netzTopSchutz`:** Der beschreibende Punktverlust gegen GNU Go bleibt ein offener Befund (`docs/netz-top-schutz-vorabfestlegung.md`, Nachträge 3 und 4).
-- **Werkzeug der Rohflächen-Messung:** Meldet GNU Go bei Komi 7,5 den Stand 0, entfällt die vorgesehene Wiederholung (`PEBBLE_KICK.md` Nr. 53). Nur künstlich nachgestellt, im Hauptlauf fehlte kein Urteil.
+- **Werkzeug der Rohflächen-Messung:** Stand 0 bei Komi 7,5 löst die Wiederholung jetzt aus (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 5). `PEBBLE_KICK.md` Nr. 53 bleibt bei Hazeberry. Im Hauptlauf fehlte kein Urteil.
 
 ### Befund Nr. 2 vom 25.12.2026
 
