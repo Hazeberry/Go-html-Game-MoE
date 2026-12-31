@@ -1,0 +1,1440 @@
+{
+  "zeilen": [
+    {
+      "art": "budget",
+      "runde": 0,
+      "id": "s29900000-z12",
+      "variante": "P0",
+      "ms": 8.1205
+    },
+    {
+      "art": "budget",
+      "runde": 0,
+      "id": "s29900000-z12",
+      "variante": "P100",
+      "ms": 24.860709
+    },
+    {
+      "art": "budget",
+      "runde": 0,
+      "id": "s29900000-z12",
+      "variante": "P500",
+      "ms": 81.757083
+    },
+    {
+      "art": "budget",
+      "runde": 0,
+      "id": "s29900000-z12",
+      "variante": "P2500",
+      "ms": 365.319125
+    },
+    {
+      "art": "budget",
+      "runde": 0,
+      "id": "s29900000-z12",
+      "variante": "P10000",
+      "ms": 1372.344292
+    },
+    {
+      "art": "budget",
+      "runde": 0,
+      "id": "s29900000-z81",
+      "variante": "P0",
+      "ms": 42.568125
+    },
+    {
+      "art": "budget",
+      "runde": 0,
+      "id": "s29900000-z81",
+      "variante": "P100",
+      "ms": 45.957959
+    },
+    {
+      "art": "budget",
+      "runde": 0,
+      "id": "s29900000-z81",
+      "variante": "P500",
+      "ms": 105.05925
+    },
+    {
+      "art": "budget",
+      "runde": 0,
+      "id": "s29900000-z81",
+      "variante": "P2500",
+      "ms": 415.618584
+    },
+    {
+      "art": "budget",
+      "runde": 0,
+      "id": "s29900000-z81",
+      "variante": "P10000",
+      "ms": 1577.83675
+    },
+    {
+      "art": "budget",
+      "runde": 0,
+      "id": "s24400004-z281",
+      "variante": "P0",
+      "ms": 20.328916
+    },
+    {
+      "art": "budget",
+      "runde": 0,
+      "id": "s24400004-z281",
+      "variante": "P100",
+      "ms": 54.05825
+    },
+    {
+      "art": "budget",
+      "runde": 0,
+      "id": "s24400004-z281",
+      "variante": "P500",
+      "ms": 148.410667
+    },
+    {
+      "art": "budget",
+      "runde": 0,
+      "id": "s24400004-z281",
+      "variante": "P2500",
+      "ms": 647.571375
+    },
+    {
+      "art": "budget",
+      "runde": 0,
+      "id": "s24400004-z281",
+      "variante": "P10000",
+      "ms": 2527.680291
+    },
+    {
+      "art": "budget",
+      "runde": 0,
+      "id": "a20s-376",
+      "variante": "P0",
+      "ms": 20.609167
+    },
+    {
+      "art": "budget",
+      "runde": 0,
+      "id": "a20s-376",
+      "variante": "P100",
+      "ms": 48.857083
+    },
+    {
+      "art": "budget",
+      "runde": 0,
+      "id": "a20s-376",
+      "variante": "P500",
+      "ms": 166.442875
+    },
+    {
+      "art": "budget",
+      "runde": 0,
+      "id": "a20s-376",
+      "variante": "P2500",
+      "ms": 751.206875
+    },
+    {
+      "art": "budget",
+      "runde": 0,
+      "id": "a20s-376",
+      "variante": "P10000",
+      "ms": 2975.654042
+    },
+    {
+      "art": "budget",
+      "runde": 0,
+      "id": "a20s-404",
+      "variante": "P0",
+      "ms": 18.76325
+    },
+    {
+      "art": "budget",
+      "runde": 0,
+      "id": "a20s-404",
+      "variante": "P100",
+      "ms": 50.842875
+    },
+    {
+      "art": "budget",
+      "runde": 0,
+      "id": "a20s-404",
+      "variante": "P500",
+      "ms": 169.985916
+    },
+    {
+      "art": "budget",
+      "runde": 0,
+      "id": "a20s-404",
+      "variante": "P2500",
+      "ms": 783.9465
+    },
+    {
+      "art": "budget",
+      "runde": 0,
+      "id": "a20s-404",
+      "variante": "P10000",
+      "ms": 3100.085583
+    },
+    {
+      "art": "budget",
+      "runde": 1,
+      "id": "s29900000-z12",
+      "variante": "P10000",
+      "ms": 1357.623333
+    },
+    {
+      "art": "budget",
+      "runde": 1,
+      "id": "s29900000-z12",
+      "variante": "P2500",
+      "ms": 347.473917
+    },
+    {
+      "art": "budget",
+      "runde": 1,
+      "id": "s29900000-z12",
+      "variante": "P500",
+      "ms": 73.95525
+    },
+    {
+      "art": "budget",
+      "runde": 1,
+      "id": "s29900000-z12",
+      "variante": "P100",
+      "ms": 20.222958
+    },
+    {
+      "art": "budget",
+      "runde": 1,
+      "id": "s29900000-z12",
+      "variante": "P0",
+      "ms": 7.148625
+    },
+    {
+      "art": "budget",
+      "runde": 1,
+      "id": "s29900000-z81",
+      "variante": "P10000",
+      "ms": 1560.327875
+    },
+    {
+      "art": "budget",
+      "runde": 1,
+      "id": "s29900000-z81",
+      "variante": "P2500",
+      "ms": 409.44975
+    },
+    {
+      "art": "budget",
+      "runde": 1,
+      "id": "s29900000-z81",
+      "variante": "P500",
+      "ms": 105.344875
+    },
+    {
+      "art": "budget",
+      "runde": 1,
+      "id": "s29900000-z81",
+      "variante": "P100",
+      "ms": 43.229458
+    },
+    {
+      "art": "budget",
+      "runde": 1,
+      "id": "s29900000-z81",
+      "variante": "P0",
+      "ms": 27.752958
+    },
+    {
+      "art": "budget",
+      "runde": 1,
+      "id": "s24400004-z281",
+      "variante": "P10000",
+      "ms": 2505.992625
+    },
+    {
+      "art": "budget",
+      "runde": 1,
+      "id": "s24400004-z281",
+      "variante": "P2500",
+      "ms": 638.333042
+    },
+    {
+      "art": "budget",
+      "runde": 1,
+      "id": "s24400004-z281",
+      "variante": "P500",
+      "ms": 145.843833
+    },
+    {
+      "art": "budget",
+      "runde": 1,
+      "id": "s24400004-z281",
+      "variante": "P100",
+      "ms": 44.755
+    },
+    {
+      "art": "budget",
+      "runde": 1,
+      "id": "s24400004-z281",
+      "variante": "P0",
+      "ms": 20.134167
+    },
+    {
+      "art": "budget",
+      "runde": 1,
+      "id": "a20s-376",
+      "variante": "P10000",
+      "ms": 3145.679167
+    },
+    {
+      "art": "budget",
+      "runde": 1,
+      "id": "a20s-376",
+      "variante": "P2500",
+      "ms": 817.750708
+    },
+    {
+      "art": "budget",
+      "runde": 1,
+      "id": "a20s-376",
+      "variante": "P500",
+      "ms": 181.016291
+    },
+    {
+      "art": "budget",
+      "runde": 1,
+      "id": "a20s-376",
+      "variante": "P100",
+      "ms": 53.045375
+    },
+    {
+      "art": "budget",
+      "runde": 1,
+      "id": "a20s-376",
+      "variante": "P0",
+      "ms": 19.814542
+    },
+    {
+      "art": "budget",
+      "runde": 1,
+      "id": "a20s-404",
+      "variante": "P10000",
+      "ms": 3331.667625
+    },
+    {
+      "art": "budget",
+      "runde": 1,
+      "id": "a20s-404",
+      "variante": "P2500",
+      "ms": 844.97525
+    },
+    {
+      "art": "budget",
+      "runde": 1,
+      "id": "a20s-404",
+      "variante": "P500",
+      "ms": 181.826417
+    },
+    {
+      "art": "budget",
+      "runde": 1,
+      "id": "a20s-404",
+      "variante": "P100",
+      "ms": 52.471417
+    },
+    {
+      "art": "budget",
+      "runde": 1,
+      "id": "a20s-404",
+      "variante": "P0",
+      "ms": 19.982625
+    },
+    {
+      "art": "budget",
+      "runde": 2,
+      "id": "s29900000-z12",
+      "variante": "P0",
+      "ms": 7.231209
+    },
+    {
+      "art": "budget",
+      "runde": 2,
+      "id": "s29900000-z12",
+      "variante": "P100",
+      "ms": 22.134125
+    },
+    {
+      "art": "budget",
+      "runde": 2,
+      "id": "s29900000-z12",
+      "variante": "P500",
+      "ms": 78.581292
+    },
+    {
+      "art": "budget",
+      "runde": 2,
+      "id": "s29900000-z12",
+      "variante": "P2500",
+      "ms": 364.854084
+    },
+    {
+      "art": "budget",
+      "runde": 2,
+      "id": "s29900000-z12",
+      "variante": "P10000",
+      "ms": 1447.017042
+    },
+    {
+      "art": "budget",
+      "runde": 2,
+      "id": "s29900000-z81",
+      "variante": "P0",
+      "ms": 29.536083
+    },
+    {
+      "art": "budget",
+      "runde": 2,
+      "id": "s29900000-z81",
+      "variante": "P100",
+      "ms": 45.895084
+    },
+    {
+      "art": "budget",
+      "runde": 2,
+      "id": "s29900000-z81",
+      "variante": "P500",
+      "ms": 109.642083
+    },
+    {
+      "art": "budget",
+      "runde": 2,
+      "id": "s29900000-z81",
+      "variante": "P2500",
+      "ms": 435.084542
+    },
+    {
+      "art": "budget",
+      "runde": 2,
+      "id": "s29900000-z81",
+      "variante": "P10000",
+      "ms": 1688.142709
+    },
+    {
+      "art": "budget",
+      "runde": 2,
+      "id": "s24400004-z281",
+      "variante": "P0",
+      "ms": 24.895458
+    },
+    {
+      "art": "budget",
+      "runde": 2,
+      "id": "s24400004-z281",
+      "variante": "P100",
+      "ms": 52.057875
+    },
+    {
+      "art": "budget",
+      "runde": 2,
+      "id": "s24400004-z281",
+      "variante": "P500",
+      "ms": 157.778791
+    },
+    {
+      "art": "budget",
+      "runde": 2,
+      "id": "s24400004-z281",
+      "variante": "P2500",
+      "ms": 692.852083
+    },
+    {
+      "art": "budget",
+      "runde": 2,
+      "id": "s24400004-z281",
+      "variante": "P10000",
+      "ms": 2773.622333
+    },
+    {
+      "art": "budget",
+      "runde": 2,
+      "id": "a20s-376",
+      "variante": "P0",
+      "ms": 23.953208
+    },
+    {
+      "art": "budget",
+      "runde": 2,
+      "id": "a20s-376",
+      "variante": "P100",
+      "ms": 55.789708
+    },
+    {
+      "art": "budget",
+      "runde": 2,
+      "id": "a20s-376",
+      "variante": "P500",
+      "ms": 182.445125
+    },
+    {
+      "art": "budget",
+      "runde": 2,
+      "id": "a20s-376",
+      "variante": "P2500",
+      "ms": 824.21475
+    },
+    {
+      "art": "budget",
+      "runde": 2,
+      "id": "a20s-376",
+      "variante": "P10000",
+      "ms": 3218.992417
+    },
+    {
+      "art": "budget",
+      "runde": 2,
+      "id": "a20s-404",
+      "variante": "P0",
+      "ms": 23.618667
+    },
+    {
+      "art": "budget",
+      "runde": 2,
+      "id": "a20s-404",
+      "variante": "P100",
+      "ms": 55.999292
+    },
+    {
+      "art": "budget",
+      "runde": 2,
+      "id": "a20s-404",
+      "variante": "P500",
+      "ms": 187.530792
+    },
+    {
+      "art": "budget",
+      "runde": 2,
+      "id": "a20s-404",
+      "variante": "P2500",
+      "ms": 847.530083
+    },
+    {
+      "art": "budget",
+      "runde": 2,
+      "id": "a20s-404",
+      "variante": "P10000",
+      "ms": 3407.838458
+    }
+  ],
+  "rave": [
+    {
+      "runde": 0,
+      "id": "s29900000-z12",
+      "budget": 500,
+      "rave": 1,
+      "ms": 79.939292,
+      "sims": 500,
+      "zug": "P4"
+    },
+    {
+      "runde": 0,
+      "id": "s29900000-z12",
+      "budget": 500,
+      "rave": 0,
+      "ms": 83.868542,
+      "sims": 500,
+      "zug": "P4"
+    },
+    {
+      "runde": 0,
+      "id": "s29900000-z12",
+      "budget": 2500,
+      "rave": 1,
+      "ms": 374.791292,
+      "sims": 2500,
+      "zug": "P4"
+    },
+    {
+      "runde": 0,
+      "id": "s29900000-z12",
+      "budget": 2500,
+      "rave": 0,
+      "ms": 368.89975,
+      "sims": 2500,
+      "zug": "P4"
+    },
+    {
+      "runde": 0,
+      "id": "s24400005-z21",
+      "budget": 500,
+      "rave": 1,
+      "ms": 81.0015,
+      "sims": 500,
+      "zug": "E18"
+    },
+    {
+      "runde": 0,
+      "id": "s24400005-z21",
+      "budget": 500,
+      "rave": 0,
+      "ms": 83.15075,
+      "sims": 500,
+      "zug": "E18"
+    },
+    {
+      "runde": 0,
+      "id": "s24400005-z21",
+      "budget": 2500,
+      "rave": 1,
+      "ms": 377.062792,
+      "sims": 2500,
+      "zug": "E18"
+    },
+    {
+      "runde": 0,
+      "id": "s24400005-z21",
+      "budget": 2500,
+      "rave": 0,
+      "ms": 371.223833,
+      "sims": 2500,
+      "zug": "E18"
+    },
+    {
+      "runde": 0,
+      "id": "s29900000-z81",
+      "budget": 500,
+      "rave": 1,
+      "ms": 113.818333,
+      "sims": 500,
+      "zug": "F6"
+    },
+    {
+      "runde": 0,
+      "id": "s29900000-z81",
+      "budget": 500,
+      "rave": 0,
+      "ms": 115.398125,
+      "sims": 500,
+      "zug": "H2"
+    },
+    {
+      "runde": 0,
+      "id": "s29900000-z81",
+      "budget": 2500,
+      "rave": 1,
+      "ms": 437.946833,
+      "sims": 2500,
+      "zug": "F6"
+    },
+    {
+      "runde": 0,
+      "id": "s29900000-z81",
+      "budget": 2500,
+      "rave": 0,
+      "ms": 433.223417,
+      "sims": 2500,
+      "zug": "F6"
+    },
+    {
+      "runde": 0,
+      "id": "s24400017-z161",
+      "budget": 500,
+      "rave": 1,
+      "ms": 131.061042,
+      "sims": 500,
+      "zug": "F5"
+    },
+    {
+      "runde": 0,
+      "id": "s24400017-z161",
+      "budget": 500,
+      "rave": 0,
+      "ms": 131.500083,
+      "sims": 500,
+      "zug": "F5"
+    },
+    {
+      "runde": 0,
+      "id": "s24400017-z161",
+      "budget": 2500,
+      "rave": 1,
+      "ms": 525.768291,
+      "sims": 2500,
+      "zug": "G13"
+    },
+    {
+      "runde": 0,
+      "id": "s24400017-z161",
+      "budget": 2500,
+      "rave": 0,
+      "ms": 550.831667,
+      "sims": 2500,
+      "zug": "G13"
+    },
+    {
+      "runde": 0,
+      "id": "s24400004-z281",
+      "budget": 500,
+      "rave": 1,
+      "ms": 161.517375,
+      "sims": 500,
+      "zug": "T13"
+    },
+    {
+      "runde": 0,
+      "id": "s24400004-z281",
+      "budget": 500,
+      "rave": 0,
+      "ms": 164.829125,
+      "sims": 500,
+      "zug": "T13"
+    },
+    {
+      "runde": 0,
+      "id": "s24400004-z281",
+      "budget": 2500,
+      "rave": 1,
+      "ms": 720.266041,
+      "sims": 2500,
+      "zug": "T13"
+    },
+    {
+      "runde": 0,
+      "id": "s24400004-z281",
+      "budget": 2500,
+      "rave": 0,
+      "ms": 709.965125,
+      "sims": 2500,
+      "zug": "T13"
+    },
+    {
+      "runde": 0,
+      "id": "a20s-404",
+      "budget": 500,
+      "rave": 1,
+      "ms": 194.805041,
+      "sims": 500,
+      "zug": "H17"
+    },
+    {
+      "runde": 0,
+      "id": "a20s-404",
+      "budget": 500,
+      "rave": 0,
+      "ms": 189.726667,
+      "sims": 500,
+      "zug": "H17"
+    },
+    {
+      "runde": 0,
+      "id": "a20s-404",
+      "budget": 2500,
+      "rave": 1,
+      "ms": 873.453833,
+      "sims": 2500,
+      "zug": "H17"
+    },
+    {
+      "runde": 0,
+      "id": "a20s-404",
+      "budget": 2500,
+      "rave": 0,
+      "ms": 874.866834,
+      "sims": 2500,
+      "zug": "H17"
+    },
+    {
+      "runde": 1,
+      "id": "s29900000-z12",
+      "budget": 500,
+      "rave": 0,
+      "ms": 83.758584,
+      "sims": 500,
+      "zug": "P4"
+    },
+    {
+      "runde": 1,
+      "id": "s29900000-z12",
+      "budget": 500,
+      "rave": 1,
+      "ms": 82.963542,
+      "sims": 500,
+      "zug": "P4"
+    },
+    {
+      "runde": 1,
+      "id": "s29900000-z12",
+      "budget": 2500,
+      "rave": 0,
+      "ms": 385.562667,
+      "sims": 2500,
+      "zug": "P4"
+    },
+    {
+      "runde": 1,
+      "id": "s29900000-z12",
+      "budget": 2500,
+      "rave": 1,
+      "ms": 392.822917,
+      "sims": 2500,
+      "zug": "P4"
+    },
+    {
+      "runde": 1,
+      "id": "s24400005-z21",
+      "budget": 500,
+      "rave": 0,
+      "ms": 84.641375,
+      "sims": 500,
+      "zug": "E18"
+    },
+    {
+      "runde": 1,
+      "id": "s24400005-z21",
+      "budget": 500,
+      "rave": 1,
+      "ms": 85.661541,
+      "sims": 500,
+      "zug": "E18"
+    },
+    {
+      "runde": 1,
+      "id": "s24400005-z21",
+      "budget": 2500,
+      "rave": 0,
+      "ms": 377.963375,
+      "sims": 2500,
+      "zug": "E18"
+    },
+    {
+      "runde": 1,
+      "id": "s24400005-z21",
+      "budget": 2500,
+      "rave": 1,
+      "ms": 385.710625,
+      "sims": 2500,
+      "zug": "E18"
+    },
+    {
+      "runde": 1,
+      "id": "s29900000-z81",
+      "budget": 500,
+      "rave": 0,
+      "ms": 117.37675,
+      "sims": 500,
+      "zug": "H2"
+    },
+    {
+      "runde": 1,
+      "id": "s29900000-z81",
+      "budget": 500,
+      "rave": 1,
+      "ms": 116.040459,
+      "sims": 500,
+      "zug": "F6"
+    },
+    {
+      "runde": 1,
+      "id": "s29900000-z81",
+      "budget": 2500,
+      "rave": 0,
+      "ms": 445.66225,
+      "sims": 2500,
+      "zug": "F6"
+    },
+    {
+      "runde": 1,
+      "id": "s29900000-z81",
+      "budget": 2500,
+      "rave": 1,
+      "ms": 452.816625,
+      "sims": 2500,
+      "zug": "F6"
+    },
+    {
+      "runde": 1,
+      "id": "s24400017-z161",
+      "budget": 500,
+      "rave": 0,
+      "ms": 128.682333,
+      "sims": 500,
+      "zug": "F5"
+    },
+    {
+      "runde": 1,
+      "id": "s24400017-z161",
+      "budget": 500,
+      "rave": 1,
+      "ms": 128.9045,
+      "sims": 500,
+      "zug": "F5"
+    },
+    {
+      "runde": 1,
+      "id": "s24400017-z161",
+      "budget": 2500,
+      "rave": 0,
+      "ms": 520.135333,
+      "sims": 2500,
+      "zug": "G13"
+    },
+    {
+      "runde": 1,
+      "id": "s24400017-z161",
+      "budget": 2500,
+      "rave": 1,
+      "ms": 524.003959,
+      "sims": 2500,
+      "zug": "G13"
+    },
+    {
+      "runde": 1,
+      "id": "s24400004-z281",
+      "budget": 500,
+      "rave": 0,
+      "ms": 162.406584,
+      "sims": 500,
+      "zug": "T13"
+    },
+    {
+      "runde": 1,
+      "id": "s24400004-z281",
+      "budget": 500,
+      "rave": 1,
+      "ms": 167.009125,
+      "sims": 500,
+      "zug": "T13"
+    },
+    {
+      "runde": 1,
+      "id": "s24400004-z281",
+      "budget": 2500,
+      "rave": 0,
+      "ms": 692.705792,
+      "sims": 2500,
+      "zug": "T13"
+    },
+    {
+      "runde": 1,
+      "id": "s24400004-z281",
+      "budget": 2500,
+      "rave": 1,
+      "ms": 701.524542,
+      "sims": 2500,
+      "zug": "T13"
+    },
+    {
+      "runde": 1,
+      "id": "a20s-404",
+      "budget": 500,
+      "rave": 0,
+      "ms": 184.85,
+      "sims": 500,
+      "zug": "H17"
+    },
+    {
+      "runde": 1,
+      "id": "a20s-404",
+      "budget": 500,
+      "rave": 1,
+      "ms": 190.169708,
+      "sims": 500,
+      "zug": "H17"
+    },
+    {
+      "runde": 1,
+      "id": "a20s-404",
+      "budget": 2500,
+      "rave": 0,
+      "ms": 920.075833,
+      "sims": 2500,
+      "zug": "H17"
+    },
+    {
+      "runde": 1,
+      "id": "a20s-404",
+      "budget": 2500,
+      "rave": 1,
+      "ms": 862.829,
+      "sims": 2500,
+      "zug": "H17"
+    },
+    {
+      "runde": 2,
+      "id": "s29900000-z12",
+      "budget": 500,
+      "rave": 1,
+      "ms": 85.3635,
+      "sims": 500,
+      "zug": "P4"
+    },
+    {
+      "runde": 2,
+      "id": "s29900000-z12",
+      "budget": 500,
+      "rave": 0,
+      "ms": 82.971625,
+      "sims": 500,
+      "zug": "P4"
+    },
+    {
+      "runde": 2,
+      "id": "s29900000-z12",
+      "budget": 2500,
+      "rave": 1,
+      "ms": 380.717333,
+      "sims": 2500,
+      "zug": "P4"
+    },
+    {
+      "runde": 2,
+      "id": "s29900000-z12",
+      "budget": 2500,
+      "rave": 0,
+      "ms": 374.266125,
+      "sims": 2500,
+      "zug": "P4"
+    },
+    {
+      "runde": 2,
+      "id": "s24400005-z21",
+      "budget": 500,
+      "rave": 1,
+      "ms": 85.52125,
+      "sims": 500,
+      "zug": "E18"
+    },
+    {
+      "runde": 2,
+      "id": "s24400005-z21",
+      "budget": 500,
+      "rave": 0,
+      "ms": 84.319458,
+      "sims": 500,
+      "zug": "E18"
+    },
+    {
+      "runde": 2,
+      "id": "s24400005-z21",
+      "budget": 2500,
+      "rave": 1,
+      "ms": 377.037292,
+      "sims": 2500,
+      "zug": "E18"
+    },
+    {
+      "runde": 2,
+      "id": "s24400005-z21",
+      "budget": 2500,
+      "rave": 0,
+      "ms": 370.518333,
+      "sims": 2500,
+      "zug": "E18"
+    },
+    {
+      "runde": 2,
+      "id": "s29900000-z81",
+      "budget": 500,
+      "rave": 1,
+      "ms": 113.594459,
+      "sims": 500,
+      "zug": "F6"
+    },
+    {
+      "runde": 2,
+      "id": "s29900000-z81",
+      "budget": 500,
+      "rave": 0,
+      "ms": 113.152,
+      "sims": 500,
+      "zug": "H2"
+    },
+    {
+      "runde": 2,
+      "id": "s29900000-z81",
+      "budget": 2500,
+      "rave": 1,
+      "ms": 438.096917,
+      "sims": 2500,
+      "zug": "F6"
+    },
+    {
+      "runde": 2,
+      "id": "s29900000-z81",
+      "budget": 2500,
+      "rave": 0,
+      "ms": 438.759375,
+      "sims": 2500,
+      "zug": "F6"
+    },
+    {
+      "runde": 2,
+      "id": "s24400017-z161",
+      "budget": 500,
+      "rave": 1,
+      "ms": 128.678459,
+      "sims": 500,
+      "zug": "F5"
+    },
+    {
+      "runde": 2,
+      "id": "s24400017-z161",
+      "budget": 500,
+      "rave": 0,
+      "ms": 126.336709,
+      "sims": 500,
+      "zug": "F5"
+    },
+    {
+      "runde": 2,
+      "id": "s24400017-z161",
+      "budget": 2500,
+      "rave": 1,
+      "ms": 509.116917,
+      "sims": 2500,
+      "zug": "G13"
+    },
+    {
+      "runde": 2,
+      "id": "s24400017-z161",
+      "budget": 2500,
+      "rave": 0,
+      "ms": 487.665208,
+      "sims": 2500,
+      "zug": "G13"
+    },
+    {
+      "runde": 2,
+      "id": "s24400004-z281",
+      "budget": 500,
+      "rave": 1,
+      "ms": 147.189709,
+      "sims": 500,
+      "zug": "T13"
+    },
+    {
+      "runde": 2,
+      "id": "s24400004-z281",
+      "budget": 500,
+      "rave": 0,
+      "ms": 145.68725,
+      "sims": 500,
+      "zug": "T13"
+    },
+    {
+      "runde": 2,
+      "id": "s24400004-z281",
+      "budget": 2500,
+      "rave": 1,
+      "ms": 643.944042,
+      "sims": 2500,
+      "zug": "T13"
+    },
+    {
+      "runde": 2,
+      "id": "s24400004-z281",
+      "budget": 2500,
+      "rave": 0,
+      "ms": 651.633416,
+      "sims": 2500,
+      "zug": "T13"
+    },
+    {
+      "runde": 2,
+      "id": "a20s-404",
+      "budget": 500,
+      "rave": 1,
+      "ms": 173.094959,
+      "sims": 500,
+      "zug": "H17"
+    },
+    {
+      "runde": 2,
+      "id": "a20s-404",
+      "budget": 500,
+      "rave": 0,
+      "ms": 171.200291,
+      "sims": 500,
+      "zug": "H17"
+    },
+    {
+      "runde": 2,
+      "id": "a20s-404",
+      "budget": 2500,
+      "rave": 1,
+      "ms": 782.400708,
+      "sims": 2500,
+      "zug": "H17"
+    },
+    {
+      "runde": 2,
+      "id": "a20s-404",
+      "budget": 2500,
+      "rave": 0,
+      "ms": 780.621209,
+      "sims": 2500,
+      "zug": "H17"
+    },
+    {
+      "runde": 3,
+      "id": "s29900000-z12",
+      "budget": 500,
+      "rave": 0,
+      "ms": 73.788166,
+      "sims": 500,
+      "zug": "P4"
+    },
+    {
+      "runde": 3,
+      "id": "s29900000-z12",
+      "budget": 500,
+      "rave": 1,
+      "ms": 75.358167,
+      "sims": 500,
+      "zug": "P4"
+    },
+    {
+      "runde": 3,
+      "id": "s29900000-z12",
+      "budget": 2500,
+      "rave": 0,
+      "ms": 341.803417,
+      "sims": 2500,
+      "zug": "P4"
+    },
+    {
+      "runde": 3,
+      "id": "s29900000-z12",
+      "budget": 2500,
+      "rave": 1,
+      "ms": 374.025709,
+      "sims": 2500,
+      "zug": "P4"
+    },
+    {
+      "runde": 3,
+      "id": "s24400005-z21",
+      "budget": 500,
+      "rave": 0,
+      "ms": 77.923167,
+      "sims": 500,
+      "zug": "E18"
+    },
+    {
+      "runde": 3,
+      "id": "s24400005-z21",
+      "budget": 500,
+      "rave": 1,
+      "ms": 76.435333,
+      "sims": 500,
+      "zug": "E18"
+    },
+    {
+      "runde": 3,
+      "id": "s24400005-z21",
+      "budget": 2500,
+      "rave": 0,
+      "ms": 350.571958,
+      "sims": 2500,
+      "zug": "E18"
+    },
+    {
+      "runde": 3,
+      "id": "s24400005-z21",
+      "budget": 2500,
+      "rave": 1,
+      "ms": 353.775083,
+      "sims": 2500,
+      "zug": "E18"
+    },
+    {
+      "runde": 3,
+      "id": "s29900000-z81",
+      "budget": 500,
+      "rave": 0,
+      "ms": 105.613333,
+      "sims": 500,
+      "zug": "H2"
+    },
+    {
+      "runde": 3,
+      "id": "s29900000-z81",
+      "budget": 500,
+      "rave": 1,
+      "ms": 106.839542,
+      "sims": 500,
+      "zug": "F6"
+    },
+    {
+      "runde": 3,
+      "id": "s29900000-z81",
+      "budget": 2500,
+      "rave": 0,
+      "ms": 409.518,
+      "sims": 2500,
+      "zug": "F6"
+    },
+    {
+      "runde": 3,
+      "id": "s29900000-z81",
+      "budget": 2500,
+      "rave": 1,
+      "ms": 411.604459,
+      "sims": 2500,
+      "zug": "F6"
+    },
+    {
+      "runde": 3,
+      "id": "s24400017-z161",
+      "budget": 500,
+      "rave": 0,
+      "ms": 118.68325,
+      "sims": 500,
+      "zug": "F5"
+    },
+    {
+      "runde": 3,
+      "id": "s24400017-z161",
+      "budget": 500,
+      "rave": 1,
+      "ms": 116.922,
+      "sims": 500,
+      "zug": "F5"
+    },
+    {
+      "runde": 3,
+      "id": "s24400017-z161",
+      "budget": 2500,
+      "rave": 0,
+      "ms": 480.350709,
+      "sims": 2500,
+      "zug": "G13"
+    },
+    {
+      "runde": 3,
+      "id": "s24400017-z161",
+      "budget": 2500,
+      "rave": 1,
+      "ms": 484.821833,
+      "sims": 2500,
+      "zug": "G13"
+    },
+    {
+      "runde": 3,
+      "id": "s24400004-z281",
+      "budget": 500,
+      "rave": 0,
+      "ms": 147.214291,
+      "sims": 500,
+      "zug": "T13"
+    },
+    {
+      "runde": 3,
+      "id": "s24400004-z281",
+      "budget": 500,
+      "rave": 1,
+      "ms": 148.393167,
+      "sims": 500,
+      "zug": "T13"
+    },
+    {
+      "runde": 3,
+      "id": "s24400004-z281",
+      "budget": 2500,
+      "rave": 0,
+      "ms": 641.077084,
+      "sims": 2500,
+      "zug": "T13"
+    },
+    {
+      "runde": 3,
+      "id": "s24400004-z281",
+      "budget": 2500,
+      "rave": 1,
+      "ms": 640.15275,
+      "sims": 2500,
+      "zug": "T13"
+    },
+    {
+      "runde": 3,
+      "id": "a20s-404",
+      "budget": 500,
+      "rave": 0,
+      "ms": 172.594458,
+      "sims": 500,
+      "zug": "H17"
+    },
+    {
+      "runde": 3,
+      "id": "a20s-404",
+      "budget": 500,
+      "rave": 1,
+      "ms": 172.695041,
+      "sims": 500,
+      "zug": "H17"
+    },
+    {
+      "runde": 3,
+      "id": "a20s-404",
+      "budget": 2500,
+      "rave": 0,
+      "ms": 779.618458,
+      "sims": 2500,
+      "zug": "H17"
+    },
+    {
+      "runde": 3,
+      "id": "a20s-404",
+      "budget": 2500,
+      "rave": 1,
+      "ms": 785.906333,
+      "sims": 2500,
+      "zug": "H17"
+    }
+  ],
+  "zusammen": {
+    "budget": {
+      "P0": {
+        "n": 15,
+        "median": 20.328916,
+        "mittel": 20.963833333333337
+      },
+      "P100": {
+        "n": 15,
+        "median": 48.857083,
+        "mittel": 44.67847786666666
+      },
+      "P500": {
+        "n": 15,
+        "median": 148.410667,
+        "mittel": 138.37470266666665
+      },
+      "P2500": {
+        "n": 15,
+        "median": 647.571375,
+        "mittel": 612.4120445333332
+      },
+      "P10000": {
+        "n": 15,
+        "median": 2527.680291,
+        "mittel": 2399.3669694666664
+      }
+    },
+    "rave": {
+      "500": {
+        "medianAn": 116.4812295,
+        "medianAus": 118.03,
+        "mittelAn": 123.45737683333334,
+        "mittelAus": 122.90303816666666,
+        "n": 24
+      },
+      "2500": {
+        "medianAn": 468.819229,
+        "medianAus": 463.00647949999995,
+        "mittelAn": 533.7748385833332,
+        "mittelAus": 531.5632986666668,
+        "n": 24
+      }
+    }
+  }
+}
