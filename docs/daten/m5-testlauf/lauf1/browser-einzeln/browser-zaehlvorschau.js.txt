@@ -1,0 +1,12 @@
+
+Zählvorschau im Browser
+───────────────────────
+  ✓  Knopf steht zwischen „Rückgängig“ und „Neues Spiel“ (3 Prüfungen, 901 ms)
+  ✓  Klick zeigt zwei Zahlen und den Hinweis; nichts im Spiel ändert sich (7 Prüfungen, 307 ms)
+  ✓  Zug, Pass, Rückgängig, Neues Spiel und „Weiterspielen“ blenden die Vorschau aus; der Knopf schaltet um (12 Prüfungen, 571 ms)
+  ✓  Partie vom 12.10.: acht geschätzt tote Steine, oranges Kreuz im Bild, Text nennt sie (9 Prüfungen, 315 ms)
+  ✓  Offene Stellung: Hinweis „noch nicht ausgespielt“ (3 Prüfungen, 173 ms)
+  ✓  Nach dem Spielende tut der Knopf nichts (4 Prüfungen, 180 ms)
+  ✓  Territory-Modus: Text, Stand der Partie vom 31.10. und Ausblenden beim Umschalten der Wertung (7 Prüfungen, 187 ms)
+
+  7 bestanden · 0 fehlgeschlagen

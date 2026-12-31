@@ -1,0 +1,2125 @@
+{
+  "passFaelle": [
+    {
+      "zug": 310,
+      "handy": "A2",
+      "lokal": "A2",
+      "gleich": true,
+      "bester": "P8",
+      "rang": 9776.133647730621,
+      "crisis": 1,
+      "evaluateMove": 9942.93364773062,
+      "muster": -166.8,
+      "zufall": 2.933647730620578,
+      "schlag": 8400,
+      "nakade": 600,
+      "augen": 300,
+      "flaeche": 450,
+      "gebiet": 1200,
+      "gespieltRang": 4,
+      "gespieltScore": 1727.2471826692577,
+      "wantsToPass": false,
+      "mcts": true,
+      "passwirkung": {
+        "verhindert": true,
+        "grund": "evaluateMove liegt über 20 und bleibt auch nach dem Musterbeitrag bei mindestens 20",
+        "tragend": "Tsumego-Bewertung"
+      },
+      "weitere": "nicht ausgeführt"
+    },
+    {
+      "zug": 312,
+      "handy": "E1",
+      "lokal": "E1",
+      "gleich": true,
+      "bester": "P8",
+      "rang": 9744.33364773062,
+      "crisis": 1,
+      "evaluateMove": 9942.93364773062,
+      "muster": -198.60000000000002,
+      "zufall": 2.933647730620578,
+      "schlag": 8400,
+      "nakade": 600,
+      "augen": 300,
+      "flaeche": 450,
+      "gebiet": 1200,
+      "gespieltRang": 3,
+      "gespieltScore": 2008.7024807682726,
+      "wantsToPass": false,
+      "mcts": true,
+      "passwirkung": {
+        "verhindert": true,
+        "grund": "evaluateMove liegt über 20 und bleibt auch nach dem Musterbeitrag bei mindestens 20",
+        "tragend": "Tsumego-Bewertung"
+      },
+      "weitere": "nicht ausgeführt"
+    },
+    {
+      "zug": 314,
+      "handy": "Q11",
+      "lokal": "Q11",
+      "gleich": true,
+      "bester": "P8",
+      "rang": 9744.33364773062,
+      "crisis": 1,
+      "evaluateMove": 9942.93364773062,
+      "muster": -198.60000000000002,
+      "zufall": 2.933647730620578,
+      "schlag": 8400,
+      "nakade": 600,
+      "augen": 300,
+      "flaeche": 450,
+      "gebiet": 1200,
+      "gespieltRang": 3,
+      "gespieltScore": 974.8929823863243,
+      "wantsToPass": false,
+      "mcts": true,
+      "passwirkung": {
+        "verhindert": true,
+        "grund": "evaluateMove liegt über 20 und bleibt auch nach dem Musterbeitrag bei mindestens 20",
+        "tragend": "Tsumego-Bewertung"
+      },
+      "weitere": "nicht ausgeführt"
+    },
+    {
+      "zug": 316,
+      "handy": "P12",
+      "lokal": "P12",
+      "gleich": true,
+      "bester": "P8",
+      "rang": 9918.73364773062,
+      "crisis": 1,
+      "evaluateMove": 9942.93364773062,
+      "muster": -24.200000000000006,
+      "zufall": 2.933647730620578,
+      "schlag": 8400,
+      "nakade": 600,
+      "augen": 300,
+      "flaeche": 450,
+      "gebiet": 1200,
+      "gespieltRang": 3,
+      "gespieltScore": 2685.3681324637496,
+      "wantsToPass": false,
+      "mcts": true,
+      "passwirkung": {
+        "verhindert": true,
+        "grund": "evaluateMove liegt über 20 und bleibt auch nach dem Musterbeitrag bei mindestens 20",
+        "tragend": "Tsumego-Bewertung"
+      },
+      "weitere": "nicht ausgeführt"
+    },
+    {
+      "zug": 318,
+      "handy": "M17",
+      "lokal": "M17",
+      "gleich": true,
+      "bester": "P8",
+      "rang": 9816.04664364555,
+      "crisis": 1,
+      "evaluateMove": 9982.84664364555,
+      "muster": -166.8,
+      "zufall": 2.846643645549193,
+      "schlag": 8400,
+      "nakade": 600,
+      "augen": 300,
+      "flaeche": 450,
+      "gebiet": 1200,
+      "gespieltRang": 4,
+      "gespieltScore": 259.89730965804773,
+      "wantsToPass": false,
+      "mcts": true,
+      "passwirkung": {
+        "verhindert": true,
+        "grund": "evaluateMove liegt über 20 und bleibt auch nach dem Musterbeitrag bei mindestens 20",
+        "tragend": "Tsumego-Bewertung"
+      },
+      "weitere": "nicht ausgeführt"
+    },
+    {
+      "zug": 320,
+      "handy": "A17",
+      "lokal": "A17",
+      "gleich": true,
+      "bester": "P8",
+      "rang": 9784.246643645549,
+      "crisis": 1,
+      "evaluateMove": 9982.84664364555,
+      "muster": -198.60000000000002,
+      "zufall": 2.846643645549193,
+      "schlag": 8400,
+      "nakade": 600,
+      "augen": 300,
+      "flaeche": 450,
+      "gebiet": 1200,
+      "gespieltRang": 6,
+      "gespieltScore": 48.39457194772547,
+      "wantsToPass": false,
+      "mcts": true,
+      "passwirkung": {
+        "verhindert": true,
+        "grund": "evaluateMove liegt über 20 und bleibt auch nach dem Musterbeitrag bei mindestens 20",
+        "tragend": "Tsumego-Bewertung"
+      },
+      "weitere": "nicht ausgeführt"
+    },
+    {
+      "zug": 322,
+      "handy": "Q3",
+      "lokal": "Q3",
+      "gleich": true,
+      "bester": "P8",
+      "rang": 9784.246643645549,
+      "crisis": 1,
+      "evaluateMove": 9982.84664364555,
+      "muster": -198.60000000000002,
+      "zufall": 2.846643645549193,
+      "schlag": 8400,
+      "nakade": 600,
+      "augen": 300,
+      "flaeche": 450,
+      "gebiet": 1200,
+      "gespieltRang": 2,
+      "gespieltScore": 6101.509769517603,
+      "wantsToPass": false,
+      "mcts": true,
+      "passwirkung": {
+        "verhindert": true,
+        "grund": "evaluateMove liegt über 20 und bleibt auch nach dem Musterbeitrag bei mindestens 20",
+        "tragend": "Tsumego-Bewertung"
+      },
+      "weitere": "nicht ausgeführt"
+    },
+    {
+      "zug": 324,
+      "handy": "T5",
+      "lokal": "T5",
+      "gleich": true,
+      "bester": "P8",
+      "rang": 9816.04664364555,
+      "crisis": 1,
+      "evaluateMove": 9982.84664364555,
+      "muster": -166.8,
+      "zufall": 2.846643645549193,
+      "schlag": 8400,
+      "nakade": 600,
+      "augen": 300,
+      "flaeche": 450,
+      "gebiet": 1200,
+      "gespieltRang": 8,
+      "gespieltScore": 191.52119891898863,
+      "wantsToPass": false,
+      "mcts": true,
+      "passwirkung": {
+        "verhindert": true,
+        "grund": "evaluateMove liegt über 20 und bleibt auch nach dem Musterbeitrag bei mindestens 20",
+        "tragend": "Tsumego-Bewertung"
+      },
+      "weitere": "nicht ausgeführt"
+    },
+    {
+      "zug": 376,
+      "handy": "S17",
+      "lokal": "S17",
+      "gleich": true,
+      "bester": "R12",
+      "rang": 5444.675328521616,
+      "crisis": 1,
+      "evaluateMove": 5062.275328521617,
+      "muster": 382.4,
+      "zufall": 2.275328521616757,
+      "schlag": 2400,
+      "nakade": 1200,
+      "augen": 300,
+      "flaeche": 150,
+      "gebiet": 400,
+      "gespieltRang": 18,
+      "gespieltScore": -165.977999742073,
+      "wantsToPass": false,
+      "mcts": true,
+      "passwirkung": {
+        "verhindert": true,
+        "grund": "evaluateMove liegt bei mindestens 20",
+        "tragend": "Tsumego-Bewertung"
+      },
+      "weitere": "nicht ausgeführt"
+    },
+    {
+      "zug": 378,
+      "handy": "R17",
+      "lokal": "R17",
+      "gleich": true,
+      "bester": "R17",
+      "rang": 5654.184468837036,
+      "crisis": 1,
+      "evaluateMove": 5032.984468837036,
+      "muster": 621.1999999999999,
+      "zufall": 2.98446883703582,
+      "schlag": 2400,
+      "nakade": 950,
+      "augen": 200,
+      "flaeche": 150,
+      "gebiet": 400,
+      "gespieltRang": 1,
+      "gespieltScore": 5654.184468837036,
+      "wantsToPass": false,
+      "mcts": true,
+      "passwirkung": {
+        "verhindert": true,
+        "grund": "evaluateMove liegt bei mindestens 20",
+        "tragend": "Tsumego-Bewertung"
+      },
+      "weitere": "nicht ausgeführt"
+    },
+    {
+      "zug": 380,
+      "handy": "S19",
+      "lokal": "S19",
+      "gleich": true,
+      "bester": "S19",
+      "rang": 10586.505133694644,
+      "crisis": 1,
+      "evaluateMove": 10522.905133694643,
+      "muster": 63.60000000000001,
+      "zufall": 2.9051336946431547,
+      "schlag": 9600,
+      "nakade": 600,
+      "augen": 200,
+      "flaeche": 540,
+      "gebiet": 1440,
+      "gespieltRang": 1,
+      "gespieltScore": 10586.505133694644,
+      "wantsToPass": false,
+      "mcts": true,
+      "passwirkung": {
+        "verhindert": true,
+        "grund": "evaluateMove liegt bei mindestens 20",
+        "tragend": "Tsumego-Bewertung"
+      },
+      "weitere": "nicht ausgeführt"
+    },
+    {
+      "zug": 382,
+      "handy": "R12",
+      "lokal": "R12",
+      "gleich": true,
+      "bester": "R12",
+      "rang": 5327.117999969609,
+      "crisis": 1,
+      "evaluateMove": 5300.717999969609,
+      "muster": 26.400000000000002,
+      "zufall": 0.7179999696090817,
+      "schlag": 2400,
+      "nakade": 1200,
+      "augen": 300,
+      "flaeche": 150,
+      "gebiet": 400,
+      "gespieltRang": 1,
+      "gespieltScore": 5327.117999969609,
+      "wantsToPass": false,
+      "mcts": true,
+      "passwirkung": {
+        "verhindert": true,
+        "grund": "evaluateMove liegt bei mindestens 20",
+        "tragend": "Tsumego-Bewertung"
+      },
+      "weitere": "nicht ausgeführt"
+    },
+    {
+      "zug": 388,
+      "handy": "T12",
+      "lokal": "T12",
+      "gleich": true,
+      "bester": "O18",
+      "rang": 4944.5051336946435,
+      "crisis": 1,
+      "evaluateMove": 4862.905133694643,
+      "muster": 81.60000000000001,
+      "zufall": 2.9051336946431547,
+      "schlag": 2400,
+      "nakade": 600,
+      "augen": 300,
+      "flaeche": 150,
+      "gebiet": 400,
+      "gespieltRang": 4,
+      "gespieltScore": 3332.038247084804,
+      "wantsToPass": false,
+      "mcts": true,
+      "passwirkung": {
+        "verhindert": true,
+        "grund": "evaluateMove liegt bei mindestens 20",
+        "tragend": "Tsumego-Bewertung"
+      },
+      "weitere": "nicht ausgeführt"
+    },
+    {
+      "zug": 390,
+      "handy": "J8",
+      "lokal": "J8",
+      "gleich": true,
+      "bester": "O18",
+      "rang": 4801.905133694643,
+      "crisis": 1,
+      "evaluateMove": 4862.905133694643,
+      "muster": -61,
+      "zufall": 2.9051336946431547,
+      "schlag": 2400,
+      "nakade": 600,
+      "augen": 300,
+      "flaeche": 150,
+      "gebiet": 400,
+      "gespieltRang": 41,
+      "gespieltScore": -450.52336452903694,
+      "wantsToPass": false,
+      "mcts": true,
+      "passwirkung": {
+        "verhindert": true,
+        "grund": "evaluateMove liegt über 20 und bleibt auch nach dem Musterbeitrag bei mindestens 20",
+        "tragend": "Tsumego-Bewertung"
+      },
+      "weitere": "nicht ausgeführt"
+    },
+    {
+      "zug": 392,
+      "handy": "B2",
+      "lokal": "B2",
+      "gleich": true,
+      "bester": "O18",
+      "rang": 4770.105133694643,
+      "crisis": 1,
+      "evaluateMove": 4862.905133694643,
+      "muster": -92.8,
+      "zufall": 2.9051336946431547,
+      "schlag": 2400,
+      "nakade": 600,
+      "augen": 300,
+      "flaeche": 150,
+      "gebiet": 400,
+      "gespieltRang": 3,
+      "gespieltScore": 3493.344416977139,
+      "wantsToPass": false,
+      "mcts": true,
+      "passwirkung": {
+        "verhindert": true,
+        "grund": "evaluateMove liegt über 20 und bleibt auch nach dem Musterbeitrag bei mindestens 20",
+        "tragend": "Tsumego-Bewertung"
+      },
+      "weitere": "nicht ausgeführt"
+    },
+    {
+      "zug": 394,
+      "handy": "A1",
+      "lokal": "A1",
+      "gleich": true,
+      "bester": "O18",
+      "rang": 4770.105133694643,
+      "crisis": 1,
+      "evaluateMove": 4862.905133694643,
+      "muster": -92.8,
+      "zufall": 2.9051336946431547,
+      "schlag": 2400,
+      "nakade": 600,
+      "augen": 300,
+      "flaeche": 150,
+      "gebiet": 400,
+      "gespieltRang": 10,
+      "gespieltScore": -199.2527620382374,
+      "wantsToPass": false,
+      "mcts": true,
+      "passwirkung": {
+        "verhindert": true,
+        "grund": "evaluateMove liegt über 20 und bleibt auch nach dem Musterbeitrag bei mindestens 20",
+        "tragend": "Tsumego-Bewertung"
+      },
+      "weitere": "nicht ausgeführt"
+    },
+    {
+      "zug": 396,
+      "handy": "R14",
+      "lokal": "R14",
+      "gleich": true,
+      "bester": "O18",
+      "rang": 4770.105133694643,
+      "crisis": 1,
+      "evaluateMove": 4862.905133694643,
+      "muster": -92.8,
+      "zufall": 2.9051336946431547,
+      "schlag": 2400,
+      "nakade": 600,
+      "augen": 300,
+      "flaeche": 150,
+      "gebiet": 400,
+      "gespieltRang": 2,
+      "gespieltScore": 3654.1711474800018,
+      "wantsToPass": false,
+      "mcts": true,
+      "passwirkung": {
+        "verhindert": true,
+        "grund": "evaluateMove liegt über 20 und bleibt auch nach dem Musterbeitrag bei mindestens 20",
+        "tragend": "Tsumego-Bewertung"
+      },
+      "weitere": "nicht ausgeführt"
+    },
+    {
+      "zug": 398,
+      "handy": "B19",
+      "lokal": "B19",
+      "gleich": true,
+      "bester": "O18",
+      "rang": 4801.905133694643,
+      "crisis": 1,
+      "evaluateMove": 4862.905133694643,
+      "muster": -61,
+      "zufall": 2.9051336946431547,
+      "schlag": 2400,
+      "nakade": 600,
+      "augen": 300,
+      "flaeche": 150,
+      "gebiet": 400,
+      "gespieltRang": 18,
+      "gespieltScore": -292.0864630297059,
+      "wantsToPass": false,
+      "mcts": true,
+      "passwirkung": {
+        "verhindert": true,
+        "grund": "evaluateMove liegt über 20 und bleibt auch nach dem Musterbeitrag bei mindestens 20",
+        "tragend": "Tsumego-Bewertung"
+      },
+      "weitere": "nicht ausgeführt"
+    },
+    {
+      "zug": 400,
+      "handy": "M19",
+      "lokal": "M19",
+      "gleich": true,
+      "bester": "O18",
+      "rang": 4770.143152902415,
+      "crisis": 1,
+      "evaluateMove": 4862.943152902415,
+      "muster": -92.8,
+      "zufall": 2.9431529024150223,
+      "schlag": 2400,
+      "nakade": 600,
+      "augen": 300,
+      "flaeche": 150,
+      "gebiet": 400,
+      "gespieltRang": 4,
+      "gespieltScore": 1834.4082071635405,
+      "wantsToPass": false,
+      "mcts": true,
+      "passwirkung": {
+        "verhindert": true,
+        "grund": "evaluateMove liegt über 20 und bleibt auch nach dem Musterbeitrag bei mindestens 20",
+        "tragend": "Tsumego-Bewertung"
+      },
+      "weitere": "nicht ausgeführt"
+    },
+    {
+      "zug": 402,
+      "handy": "L16",
+      "lokal": "L16",
+      "gleich": true,
+      "bester": "O18",
+      "rang": 5085.008207163541,
+      "crisis": 1,
+      "evaluateMove": 4860.008207163541,
+      "muster": 225,
+      "zufall": 0.008207163540646434,
+      "schlag": 2400,
+      "nakade": 600,
+      "augen": 300,
+      "flaeche": 150,
+      "gebiet": 400,
+      "gespieltRang": 10,
+      "gespieltScore": -254.50258852716067,
+      "wantsToPass": false,
+      "mcts": true,
+      "passwirkung": {
+        "verhindert": true,
+        "grund": "evaluateMove liegt bei mindestens 20",
+        "tragend": "Tsumego-Bewertung"
+      },
+      "weitere": "nicht ausgeführt"
+    },
+    {
+      "zug": 404,
+      "handy": "H17",
+      "lokal": "H17",
+      "gleich": true,
+      "bester": "O18",
+      "rang": 5063.40820716354,
+      "crisis": 1,
+      "evaluateMove": 5020.008207163541,
+      "muster": 43.4,
+      "zufall": 0.008207163540646434,
+      "schlag": 2400,
+      "nakade": 600,
+      "augen": 300,
+      "flaeche": 150,
+      "gebiet": 400,
+      "gespieltRang": 4,
+      "gespieltScore": 178.2072184181461,
+      "wantsToPass": false,
+      "mcts": true,
+      "passwirkung": {
+        "verhindert": true,
+        "grund": "evaluateMove liegt bei mindestens 20",
+        "tragend": "Tsumego-Bewertung"
+      },
+      "weitere": "nicht ausgeführt"
+    },
+    {
+      "zug": 406,
+      "handy": "H16",
+      "lokal": "H16",
+      "gleich": true,
+      "bester": "O18",
+      "rang": 4920.808207163541,
+      "crisis": 1,
+      "evaluateMove": 5020.008207163541,
+      "muster": -99.2,
+      "zufall": 0.008207163540646434,
+      "schlag": 2400,
+      "nakade": 600,
+      "augen": 300,
+      "flaeche": 150,
+      "gebiet": 400,
+      "gespieltRang": 4,
+      "gespieltScore": 802.1474114728393,
+      "wantsToPass": false,
+      "mcts": true,
+      "passwirkung": {
+        "verhindert": true,
+        "grund": "evaluateMove liegt über 20 und bleibt auch nach dem Musterbeitrag bei mindestens 20",
+        "tragend": "Tsumego-Bewertung"
+      },
+      "weitere": "nicht ausgeführt"
+    },
+    {
+      "zug": 408,
+      "handy": "H15",
+      "lokal": "H15",
+      "gleich": true,
+      "bester": "O18",
+      "rang": 4923.743152902415,
+      "crisis": 1,
+      "evaluateMove": 5022.943152902415,
+      "muster": -99.2,
+      "zufall": 2.9431529024150223,
+      "schlag": 2400,
+      "nakade": 600,
+      "augen": 300,
+      "flaeche": 150,
+      "gebiet": 400,
+      "gespieltRang": 5,
+      "gespieltScore": 558.7272465674671,
+      "wantsToPass": false,
+      "mcts": true,
+      "passwirkung": {
+        "verhindert": true,
+        "grund": "evaluateMove liegt über 20 und bleibt auch nach dem Musterbeitrag bei mindestens 20",
+        "tragend": "Tsumego-Bewertung"
+      },
+      "weitere": "nicht ausgeführt"
+    },
+    {
+      "zug": 410,
+      "handy": "O18",
+      "lokal": "O18",
+      "gleich": true,
+      "bester": "O18",
+      "rang": 4920.808207163541,
+      "crisis": 1,
+      "evaluateMove": 5020.008207163541,
+      "muster": -99.2,
+      "zufall": 0.008207163540646434,
+      "schlag": 2400,
+      "nakade": 600,
+      "augen": 300,
+      "flaeche": 150,
+      "gebiet": 400,
+      "gespieltRang": 1,
+      "gespieltScore": 4920.808207163541,
+      "wantsToPass": false,
+      "mcts": true,
+      "passwirkung": {
+        "verhindert": true,
+        "grund": "evaluateMove liegt über 20 und bleibt auch nach dem Musterbeitrag bei mindestens 20",
+        "tragend": "Tsumego-Bewertung"
+      },
+      "weitere": "nicht ausgeführt"
+    },
+    {
+      "zug": 412,
+      "handy": "N15",
+      "lokal": "N15",
+      "gleich": true,
+      "bester": "C17",
+      "rang": 2258.1823411198798,
+      "crisis": 1,
+      "evaluateMove": 2341.58234111988,
+      "muster": -83.40000000000003,
+      "zufall": 1.5823411198798567,
+      "schlag": 1200,
+      "nakade": 600,
+      "augen": 300,
+      "flaeche": 90,
+      "gebiet": 240,
+      "gespieltRang": 53,
+      "gespieltScore": -704.1556058412884,
+      "wantsToPass": false,
+      "mcts": true,
+      "passwirkung": {
+        "verhindert": true,
+        "grund": "evaluateMove liegt über 20 und bleibt auch nach dem Musterbeitrag bei mindestens 20",
+        "tragend": "Tsumego-Bewertung"
+      },
+      "weitere": "nicht ausgeführt"
+    },
+    {
+      "zug": 414,
+      "handy": "M14",
+      "lokal": "M14",
+      "gleich": true,
+      "bester": "C17",
+      "rang": 2258.1823411198798,
+      "crisis": 1,
+      "evaluateMove": 2341.58234111988,
+      "muster": -83.40000000000003,
+      "zufall": 1.5823411198798567,
+      "schlag": 1200,
+      "nakade": 600,
+      "augen": 300,
+      "flaeche": 90,
+      "gebiet": 240,
+      "gespieltRang": 4,
+      "gespieltScore": 280.40187238254583,
+      "wantsToPass": false,
+      "mcts": true,
+      "passwirkung": {
+        "verhindert": true,
+        "grund": "evaluateMove liegt über 20 und bleibt auch nach dem Musterbeitrag bei mindestens 20",
+        "tragend": "Tsumego-Bewertung"
+      },
+      "weitere": "nicht ausgeführt"
+    },
+    {
+      "zug": 416,
+      "handy": "D15",
+      "lokal": "D15",
+      "gleich": true,
+      "bester": "C17",
+      "rang": 2258.1823411198798,
+      "crisis": 1,
+      "evaluateMove": 2341.58234111988,
+      "muster": -83.40000000000003,
+      "zufall": 1.5823411198798567,
+      "schlag": 1200,
+      "nakade": 600,
+      "augen": 300,
+      "flaeche": 90,
+      "gebiet": 240,
+      "gespieltRang": 30,
+      "gespieltScore": -429.17236443641593,
+      "wantsToPass": false,
+      "mcts": true,
+      "passwirkung": {
+        "verhindert": true,
+        "grund": "evaluateMove liegt über 20 und bleibt auch nach dem Musterbeitrag bei mindestens 20",
+        "tragend": "Tsumego-Bewertung"
+      },
+      "weitere": "nicht ausgeführt"
+    },
+    {
+      "zug": 418,
+      "handy": "B16",
+      "lokal": "B16",
+      "gleich": true,
+      "bester": "C17",
+      "rang": 3094.1823411198798,
+      "crisis": 1,
+      "evaluateMove": 2821.58234111988,
+      "muster": 272.6,
+      "zufall": 1.5823411198798567,
+      "schlag": 1200,
+      "nakade": 600,
+      "augen": 300,
+      "flaeche": 90,
+      "gebiet": 240,
+      "gespieltRang": 2,
+      "gespieltScore": 2975.5622294234113,
+      "wantsToPass": false,
+      "mcts": true,
+      "passwirkung": {
+        "verhindert": true,
+        "grund": "evaluateMove liegt bei mindestens 20",
+        "tragend": "Tsumego-Bewertung"
+      },
+      "weitere": "nicht ausgeführt"
+    },
+    {
+      "zug": 420,
+      "handy": "C17",
+      "lokal": "C17",
+      "gleich": true,
+      "bester": "C17",
+      "rang": 3431.98234111988,
+      "crisis": 1,
+      "evaluateMove": 2821.58234111988,
+      "muster": 610.4,
+      "zufall": 1.5823411198798567,
+      "schlag": 1200,
+      "nakade": 600,
+      "augen": 300,
+      "flaeche": 90,
+      "gebiet": 240,
+      "gespieltRang": 1,
+      "gespieltScore": 3431.98234111988,
+      "wantsToPass": false,
+      "mcts": true,
+      "passwirkung": {
+        "verhindert": true,
+        "grund": "evaluateMove liegt bei mindestens 20",
+        "tragend": "Tsumego-Bewertung"
+      },
+      "weitere": "nicht ausgeführt"
+    },
+    {
+      "zug": 422,
+      "handy": "PASS",
+      "lokal": "pass",
+      "gleich": true,
+      "bester": "R6",
+      "rang": -70.5035929844249,
+      "crisis": 0,
+      "evaluateMove": 0.09640701557509601,
+      "muster": -70.6,
+      "zufall": 0.09640701557509601,
+      "schlag": 0,
+      "nakade": null,
+      "augen": null,
+      "flaeche": 0,
+      "gebiet": 0,
+      "gespieltRang": null,
+      "gespieltScore": null,
+      "wantsToPass": true,
+      "mcts": false,
+      "passwirkung": {
+        "verhindert": false,
+        "grund": "bester Ranglistenwert unter 20, die Passprüfung startet",
+        "tragend": "Musterbeitrag"
+      },
+      "weitere": {
+        "ownInAtari": false,
+        "oppBest": 987.3216959821448,
+        "opponentGainsAlot": true,
+        "unabwendbar": true,
+        "passErlaubt": true
+      }
+    }
+  ],
+  "skala": {
+    "zeilen": [
+      {
+        "arm": "skala-1600-puct-0.7",
+        "budget": 2500,
+        "n": 30,
+        "refUngesaettigt": 20,
+        "refGesaettigt": 10,
+        "varUngesaettigt": 30,
+        "varGesaettigt": 0,
+        "wechselRefUngesaettigt": 3,
+        "wechselRefGesaettigt": 4,
+        "wechselVarUngesaettigt": 7,
+        "wechselVarGesaettigt": 0,
+        "beideUngesaettigt": 20,
+        "wechselBeideUngesaettigt": 3
+      },
+      {
+        "arm": "skala-1600-puct-0.7",
+        "budget": 10000,
+        "n": 30,
+        "refUngesaettigt": 18,
+        "refGesaettigt": 12,
+        "varUngesaettigt": 30,
+        "varGesaettigt": 0,
+        "wechselRefUngesaettigt": 0,
+        "wechselRefGesaettigt": 6,
+        "wechselVarUngesaettigt": 6,
+        "wechselVarGesaettigt": 0,
+        "beideUngesaettigt": 18,
+        "wechselBeideUngesaettigt": 0
+      },
+      {
+        "arm": "skala-1600-puct-1.4",
+        "budget": 2500,
+        "n": 30,
+        "refUngesaettigt": 20,
+        "refGesaettigt": 10,
+        "varUngesaettigt": 30,
+        "varGesaettigt": 0,
+        "wechselRefUngesaettigt": 9,
+        "wechselRefGesaettigt": 0,
+        "wechselVarUngesaettigt": 9,
+        "wechselVarGesaettigt": 0,
+        "beideUngesaettigt": 20,
+        "wechselBeideUngesaettigt": 9
+      },
+      {
+        "arm": "skala-1600-puct-1.4",
+        "budget": 10000,
+        "n": 30,
+        "refUngesaettigt": 18,
+        "refGesaettigt": 12,
+        "varUngesaettigt": 30,
+        "varGesaettigt": 0,
+        "wechselRefUngesaettigt": 3,
+        "wechselRefGesaettigt": 4,
+        "wechselVarUngesaettigt": 7,
+        "wechselVarGesaettigt": 0,
+        "beideUngesaettigt": 18,
+        "wechselBeideUngesaettigt": 3
+      },
+      {
+        "arm": "skala-1600-puct-2.8",
+        "budget": 2500,
+        "n": 30,
+        "refUngesaettigt": 20,
+        "refGesaettigt": 10,
+        "varUngesaettigt": 30,
+        "varGesaettigt": 0,
+        "wechselRefUngesaettigt": 9,
+        "wechselRefGesaettigt": 0,
+        "wechselVarUngesaettigt": 9,
+        "wechselVarGesaettigt": 0,
+        "beideUngesaettigt": 20,
+        "wechselBeideUngesaettigt": 9
+      },
+      {
+        "arm": "skala-1600-puct-2.8",
+        "budget": 10000,
+        "n": 30,
+        "refUngesaettigt": 18,
+        "refGesaettigt": 12,
+        "varUngesaettigt": 30,
+        "varGesaettigt": 0,
+        "wechselRefUngesaettigt": 9,
+        "wechselRefGesaettigt": 0,
+        "wechselVarUngesaettigt": 9,
+        "wechselVarGesaettigt": 0,
+        "beideUngesaettigt": 18,
+        "wechselBeideUngesaettigt": 9
+      },
+      {
+        "arm": "skala-200-puct-0.7",
+        "budget": 2500,
+        "n": 30,
+        "refUngesaettigt": 20,
+        "refGesaettigt": 10,
+        "varUngesaettigt": 21,
+        "varGesaettigt": 9,
+        "wechselRefUngesaettigt": 0,
+        "wechselRefGesaettigt": 1,
+        "wechselVarUngesaettigt": 0,
+        "wechselVarGesaettigt": 1,
+        "beideUngesaettigt": 20,
+        "wechselBeideUngesaettigt": 0
+      },
+      {
+        "arm": "skala-200-puct-0.7",
+        "budget": 10000,
+        "n": 30,
+        "refUngesaettigt": 18,
+        "refGesaettigt": 12,
+        "varUngesaettigt": 19,
+        "varGesaettigt": 11,
+        "wechselRefUngesaettigt": 1,
+        "wechselRefGesaettigt": 3,
+        "wechselVarUngesaettigt": 1,
+        "wechselVarGesaettigt": 3,
+        "beideUngesaettigt": 18,
+        "wechselBeideUngesaettigt": 1
+      },
+      {
+        "arm": "skala-200-puct-2.8",
+        "budget": 2500,
+        "n": 30,
+        "refUngesaettigt": 20,
+        "refGesaettigt": 10,
+        "varUngesaettigt": 19,
+        "varGesaettigt": 11,
+        "wechselRefUngesaettigt": 3,
+        "wechselRefGesaettigt": 0,
+        "wechselVarUngesaettigt": 3,
+        "wechselVarGesaettigt": 0,
+        "beideUngesaettigt": 18,
+        "wechselBeideUngesaettigt": 3
+      },
+      {
+        "arm": "skala-200-puct-2.8",
+        "budget": 10000,
+        "n": 30,
+        "refUngesaettigt": 18,
+        "refGesaettigt": 12,
+        "varUngesaettigt": 18,
+        "varGesaettigt": 12,
+        "wechselRefUngesaettigt": 0,
+        "wechselRefGesaettigt": 0,
+        "wechselVarUngesaettigt": 0,
+        "wechselVarGesaettigt": 0,
+        "beideUngesaettigt": 18,
+        "wechselBeideUngesaettigt": 0
+      },
+      {
+        "arm": "skala-800-puct-0.7",
+        "budget": 2500,
+        "n": 30,
+        "refUngesaettigt": 20,
+        "refGesaettigt": 10,
+        "varUngesaettigt": 30,
+        "varGesaettigt": 0,
+        "wechselRefUngesaettigt": 0,
+        "wechselRefGesaettigt": 6,
+        "wechselVarUngesaettigt": 6,
+        "wechselVarGesaettigt": 0,
+        "beideUngesaettigt": 20,
+        "wechselBeideUngesaettigt": 0
+      },
+      {
+        "arm": "skala-800-puct-0.7",
+        "budget": 10000,
+        "n": 30,
+        "refUngesaettigt": 18,
+        "refGesaettigt": 12,
+        "varUngesaettigt": 30,
+        "varGesaettigt": 0,
+        "wechselRefUngesaettigt": 0,
+        "wechselRefGesaettigt": 6,
+        "wechselVarUngesaettigt": 6,
+        "wechselVarGesaettigt": 0,
+        "beideUngesaettigt": 18,
+        "wechselBeideUngesaettigt": 0
+      },
+      {
+        "arm": "skala-800-puct-1.4",
+        "budget": 2500,
+        "n": 30,
+        "refUngesaettigt": 20,
+        "refGesaettigt": 10,
+        "varUngesaettigt": 30,
+        "varGesaettigt": 0,
+        "wechselRefUngesaettigt": 3,
+        "wechselRefGesaettigt": 3,
+        "wechselVarUngesaettigt": 6,
+        "wechselVarGesaettigt": 0,
+        "beideUngesaettigt": 20,
+        "wechselBeideUngesaettigt": 3
+      },
+      {
+        "arm": "skala-800-puct-1.4",
+        "budget": 10000,
+        "n": 30,
+        "refUngesaettigt": 18,
+        "refGesaettigt": 12,
+        "varUngesaettigt": 30,
+        "varGesaettigt": 0,
+        "wechselRefUngesaettigt": 0,
+        "wechselRefGesaettigt": 6,
+        "wechselVarUngesaettigt": 6,
+        "wechselVarGesaettigt": 0,
+        "beideUngesaettigt": 18,
+        "wechselBeideUngesaettigt": 0
+      },
+      {
+        "arm": "skala-800-puct-2.8",
+        "budget": 2500,
+        "n": 30,
+        "refUngesaettigt": 20,
+        "refGesaettigt": 10,
+        "varUngesaettigt": 30,
+        "varGesaettigt": 0,
+        "wechselRefUngesaettigt": 9,
+        "wechselRefGesaettigt": 0,
+        "wechselVarUngesaettigt": 9,
+        "wechselVarGesaettigt": 0,
+        "beideUngesaettigt": 20,
+        "wechselBeideUngesaettigt": 9
+      },
+      {
+        "arm": "skala-800-puct-2.8",
+        "budget": 10000,
+        "n": 30,
+        "refUngesaettigt": 18,
+        "refGesaettigt": 12,
+        "varUngesaettigt": 30,
+        "varGesaettigt": 0,
+        "wechselRefUngesaettigt": 3,
+        "wechselRefGesaettigt": 3,
+        "wechselVarUngesaettigt": 6,
+        "wechselVarGesaettigt": 0,
+        "beideUngesaettigt": 18,
+        "wechselBeideUngesaettigt": 3
+      }
+    ],
+    "gesaettigteReferenz2500": [
+      {
+        "stellung": "s29900000-z241",
+        "seed": 1,
+        "zug": "M17",
+        "anteil": 0.0256
+      },
+      {
+        "stellung": "s29900000-z241",
+        "seed": 2,
+        "zug": "M17",
+        "anteil": 0.0312
+      },
+      {
+        "stellung": "s29900000-z241",
+        "seed": 3,
+        "zug": "M17",
+        "anteil": 0.0296
+      },
+      {
+        "stellung": "s29900000-z280",
+        "seed": 2,
+        "zug": "E17",
+        "anteil": 0.0004
+      },
+      {
+        "stellung": "s29900001-z201",
+        "seed": 1,
+        "zug": "F16",
+        "anteil": 0.996
+      },
+      {
+        "stellung": "s29900001-z201",
+        "seed": 2,
+        "zug": "F16",
+        "anteil": 0.9952
+      },
+      {
+        "stellung": "s29900001-z201",
+        "seed": 3,
+        "zug": "F16",
+        "anteil": 0.9956
+      },
+      {
+        "stellung": "s29900001-z361",
+        "seed": 1,
+        "zug": "T18",
+        "anteil": 1
+      },
+      {
+        "stellung": "s29900001-z361",
+        "seed": 2,
+        "zug": "T18",
+        "anteil": 1
+      },
+      {
+        "stellung": "s29900001-z361",
+        "seed": 3,
+        "zug": "T18",
+        "anteil": 1
+      }
+    ],
+    "referenz2500": 30
+  },
+  "netz": {
+    "nachBudget": [
+      {
+        "stellung": "s29900000-z81",
+        "budget": 2500,
+        "n": 3,
+        "halbAnders": 0,
+        "ohneAnders": 0,
+        "nachrueckenAnders": 0,
+        "listeAnders": 0,
+        "zuege": [
+          {
+            "seed": 1,
+            "aus": "F6",
+            "halb": "F6",
+            "ohne": "F6",
+            "standard": "F6",
+            "rein": [],
+            "raus": []
+          },
+          {
+            "seed": 2,
+            "aus": "F6",
+            "halb": "F6",
+            "ohne": "F6",
+            "standard": "F6",
+            "rein": [],
+            "raus": []
+          },
+          {
+            "seed": 3,
+            "aus": "F6",
+            "halb": "F6",
+            "ohne": "F6",
+            "standard": "F6",
+            "rein": [],
+            "raus": []
+          }
+        ]
+      },
+      {
+        "stellung": "s29900000-z160",
+        "budget": 2500,
+        "n": 3,
+        "halbAnders": 0,
+        "ohneAnders": 0,
+        "nachrueckenAnders": 0,
+        "listeAnders": 3,
+        "zuege": [
+          {
+            "seed": 1,
+            "aus": "E10",
+            "halb": "E10",
+            "ohne": "E10",
+            "standard": "E10",
+            "rein": [
+              "S4"
+            ],
+            "raus": [
+              "N2"
+            ]
+          },
+          {
+            "seed": 2,
+            "aus": "E10",
+            "halb": "E10",
+            "ohne": "E10",
+            "standard": "E10",
+            "rein": [
+              "S4"
+            ],
+            "raus": [
+              "N2"
+            ]
+          },
+          {
+            "seed": 3,
+            "aus": "E10",
+            "halb": "E10",
+            "ohne": "E10",
+            "standard": "E10",
+            "rein": [
+              "S4"
+            ],
+            "raus": [
+              "N2"
+            ]
+          }
+        ]
+      },
+      {
+        "stellung": "s29900000-z241",
+        "budget": 2500,
+        "n": 3,
+        "halbAnders": 0,
+        "ohneAnders": 0,
+        "nachrueckenAnders": 3,
+        "listeAnders": 3,
+        "zuege": [
+          {
+            "seed": 1,
+            "aus": "K15",
+            "halb": "K15",
+            "ohne": "K15",
+            "standard": "M17",
+            "rein": [
+              "M17",
+              "N19",
+              "H11",
+              "N16"
+            ],
+            "raus": [
+              "S6",
+              "T15",
+              "T16",
+              "S17"
+            ]
+          },
+          {
+            "seed": 2,
+            "aus": "K15",
+            "halb": "K15",
+            "ohne": "K15",
+            "standard": "M17",
+            "rein": [
+              "M17",
+              "N19",
+              "H11",
+              "N16"
+            ],
+            "raus": [
+              "S6",
+              "T15",
+              "T16",
+              "S17"
+            ]
+          },
+          {
+            "seed": 3,
+            "aus": "K15",
+            "halb": "K15",
+            "ohne": "K15",
+            "standard": "M17",
+            "rein": [
+              "M17",
+              "N19",
+              "H11",
+              "N16"
+            ],
+            "raus": [
+              "S6",
+              "T15",
+              "T16",
+              "S17"
+            ]
+          }
+        ]
+      },
+      {
+        "stellung": "s29900000-z280",
+        "budget": 2500,
+        "n": 3,
+        "halbAnders": 3,
+        "ohneAnders": 3,
+        "nachrueckenAnders": 0,
+        "listeAnders": 3,
+        "zuege": [
+          {
+            "seed": 1,
+            "aus": "E2",
+            "halb": "E17",
+            "ohne": "E17",
+            "standard": "E17",
+            "rein": [
+              "F19",
+              "E9"
+            ],
+            "raus": [
+              "R14",
+              "T5"
+            ]
+          },
+          {
+            "seed": 2,
+            "aus": "E2",
+            "halb": "E17",
+            "ohne": "E17",
+            "standard": "E17",
+            "rein": [
+              "F19",
+              "E9"
+            ],
+            "raus": [
+              "R14",
+              "T5"
+            ]
+          },
+          {
+            "seed": 3,
+            "aus": "E2",
+            "halb": "E17",
+            "ohne": "E17",
+            "standard": "E17",
+            "rein": [
+              "F19",
+              "E9"
+            ],
+            "raus": [
+              "R14",
+              "T5"
+            ]
+          }
+        ]
+      },
+      {
+        "stellung": "s29900001-z120",
+        "budget": 2500,
+        "n": 3,
+        "halbAnders": 3,
+        "ohneAnders": 3,
+        "nachrueckenAnders": 3,
+        "listeAnders": 3,
+        "zuege": [
+          {
+            "seed": 1,
+            "aus": "B18",
+            "halb": "C14",
+            "ohne": "C14",
+            "standard": "E14",
+            "rein": [
+              "E14",
+              "D2",
+              "J15"
+            ],
+            "raus": [
+              "D16",
+              "B15",
+              "B12"
+            ]
+          },
+          {
+            "seed": 2,
+            "aus": "D18",
+            "halb": "C14",
+            "ohne": "C14",
+            "standard": "E14",
+            "rein": [
+              "E14",
+              "D2",
+              "J15"
+            ],
+            "raus": [
+              "D16",
+              "B15",
+              "B12"
+            ]
+          },
+          {
+            "seed": 3,
+            "aus": "B18",
+            "halb": "C14",
+            "ohne": "C14",
+            "standard": "E14",
+            "rein": [
+              "E14",
+              "D2",
+              "J15"
+            ],
+            "raus": [
+              "D16",
+              "B15",
+              "B12"
+            ]
+          }
+        ]
+      },
+      {
+        "stellung": "s29900001-z201",
+        "budget": 2500,
+        "n": 3,
+        "halbAnders": 0,
+        "ohneAnders": 3,
+        "nachrueckenAnders": 0,
+        "listeAnders": 3,
+        "zuege": [
+          {
+            "seed": 1,
+            "aus": "L5",
+            "halb": "L5",
+            "ohne": "F16",
+            "standard": "F16",
+            "rein": [
+              "E11",
+              "O17"
+            ],
+            "raus": [
+              "P9",
+              "N15"
+            ]
+          },
+          {
+            "seed": 2,
+            "aus": "L5",
+            "halb": "L5",
+            "ohne": "F16",
+            "standard": "F16",
+            "rein": [
+              "E11",
+              "O17"
+            ],
+            "raus": [
+              "P9",
+              "N15"
+            ]
+          },
+          {
+            "seed": 3,
+            "aus": "L5",
+            "halb": "L5",
+            "ohne": "F16",
+            "standard": "F16",
+            "rein": [
+              "E11",
+              "O17"
+            ],
+            "raus": [
+              "P9",
+              "N15"
+            ]
+          }
+        ]
+      },
+      {
+        "stellung": "s29900001-z361",
+        "budget": 2500,
+        "n": 3,
+        "halbAnders": 0,
+        "ohneAnders": 3,
+        "nachrueckenAnders": 0,
+        "listeAnders": 3,
+        "zuege": [
+          {
+            "seed": 1,
+            "aus": "P17",
+            "halb": "P17",
+            "ohne": "T18",
+            "standard": "T18",
+            "rein": [
+              "F13",
+              "B9"
+            ],
+            "raus": [
+              "C9",
+              "F12"
+            ]
+          },
+          {
+            "seed": 2,
+            "aus": "P17",
+            "halb": "P17",
+            "ohne": "T18",
+            "standard": "T18",
+            "rein": [
+              "H14",
+              "F13",
+              "B9"
+            ],
+            "raus": [
+              "C9",
+              "H12",
+              "F12"
+            ]
+          },
+          {
+            "seed": 3,
+            "aus": "P17",
+            "halb": "P17",
+            "ohne": "T18",
+            "standard": "T18",
+            "rein": [
+              "F13",
+              "B9"
+            ],
+            "raus": [
+              "C9",
+              "F12"
+            ]
+          }
+        ]
+      },
+      {
+        "stellung": "s29900000-z81",
+        "budget": 10000,
+        "n": 3,
+        "halbAnders": 0,
+        "ohneAnders": 0,
+        "nachrueckenAnders": 0,
+        "listeAnders": 0,
+        "zuege": [
+          {
+            "seed": 1,
+            "aus": "F6",
+            "halb": "F6",
+            "ohne": "F6",
+            "standard": "F6",
+            "rein": [],
+            "raus": []
+          },
+          {
+            "seed": 2,
+            "aus": "F6",
+            "halb": "F6",
+            "ohne": "F6",
+            "standard": "F6",
+            "rein": [],
+            "raus": []
+          },
+          {
+            "seed": 3,
+            "aus": "F6",
+            "halb": "F6",
+            "ohne": "F6",
+            "standard": "F6",
+            "rein": [],
+            "raus": []
+          }
+        ]
+      },
+      {
+        "stellung": "s29900000-z160",
+        "budget": 10000,
+        "n": 3,
+        "halbAnders": 0,
+        "ohneAnders": 0,
+        "nachrueckenAnders": 0,
+        "listeAnders": 3,
+        "zuege": [
+          {
+            "seed": 1,
+            "aus": "E10",
+            "halb": "E10",
+            "ohne": "E10",
+            "standard": "E10",
+            "rein": [
+              "S4"
+            ],
+            "raus": [
+              "N2"
+            ]
+          },
+          {
+            "seed": 2,
+            "aus": "E10",
+            "halb": "E10",
+            "ohne": "E10",
+            "standard": "E10",
+            "rein": [
+              "S4"
+            ],
+            "raus": [
+              "N2"
+            ]
+          },
+          {
+            "seed": 3,
+            "aus": "E10",
+            "halb": "E10",
+            "ohne": "E10",
+            "standard": "E10",
+            "rein": [
+              "S4"
+            ],
+            "raus": [
+              "N2"
+            ]
+          }
+        ]
+      },
+      {
+        "stellung": "s29900000-z241",
+        "budget": 10000,
+        "n": 3,
+        "halbAnders": 0,
+        "ohneAnders": 0,
+        "nachrueckenAnders": 3,
+        "listeAnders": 3,
+        "zuege": [
+          {
+            "seed": 1,
+            "aus": "K15",
+            "halb": "K15",
+            "ohne": "K15",
+            "standard": "M17",
+            "rein": [
+              "M17",
+              "N19",
+              "H11",
+              "N16"
+            ],
+            "raus": [
+              "S6",
+              "T15",
+              "T16",
+              "S17"
+            ]
+          },
+          {
+            "seed": 2,
+            "aus": "K15",
+            "halb": "K15",
+            "ohne": "K15",
+            "standard": "M17",
+            "rein": [
+              "M17",
+              "N19",
+              "H11",
+              "N16"
+            ],
+            "raus": [
+              "S6",
+              "T15",
+              "T16",
+              "S17"
+            ]
+          },
+          {
+            "seed": 3,
+            "aus": "K15",
+            "halb": "K15",
+            "ohne": "K15",
+            "standard": "M17",
+            "rein": [
+              "M17",
+              "N19",
+              "H11",
+              "N16"
+            ],
+            "raus": [
+              "S6",
+              "T15",
+              "T16",
+              "S17"
+            ]
+          }
+        ]
+      },
+      {
+        "stellung": "s29900000-z280",
+        "budget": 10000,
+        "n": 3,
+        "halbAnders": 3,
+        "ohneAnders": 3,
+        "nachrueckenAnders": 0,
+        "listeAnders": 3,
+        "zuege": [
+          {
+            "seed": 1,
+            "aus": "E2",
+            "halb": "E17",
+            "ohne": "E17",
+            "standard": "E17",
+            "rein": [
+              "F19",
+              "E9"
+            ],
+            "raus": [
+              "R14",
+              "T5"
+            ]
+          },
+          {
+            "seed": 2,
+            "aus": "E2",
+            "halb": "E17",
+            "ohne": "E17",
+            "standard": "E17",
+            "rein": [
+              "F19",
+              "E9"
+            ],
+            "raus": [
+              "R14",
+              "T5"
+            ]
+          },
+          {
+            "seed": 3,
+            "aus": "E2",
+            "halb": "E17",
+            "ohne": "E17",
+            "standard": "E17",
+            "rein": [
+              "F19",
+              "E9"
+            ],
+            "raus": [
+              "R14",
+              "T5"
+            ]
+          }
+        ]
+      },
+      {
+        "stellung": "s29900001-z120",
+        "budget": 10000,
+        "n": 3,
+        "halbAnders": 3,
+        "ohneAnders": 3,
+        "nachrueckenAnders": 3,
+        "listeAnders": 3,
+        "zuege": [
+          {
+            "seed": 1,
+            "aus": "B18",
+            "halb": "C14",
+            "ohne": "C14",
+            "standard": "E14",
+            "rein": [
+              "E14",
+              "D2",
+              "J15"
+            ],
+            "raus": [
+              "D16",
+              "B15",
+              "B12"
+            ]
+          },
+          {
+            "seed": 2,
+            "aus": "D18",
+            "halb": "C14",
+            "ohne": "C14",
+            "standard": "E14",
+            "rein": [
+              "E14",
+              "D2",
+              "J15"
+            ],
+            "raus": [
+              "D16",
+              "B15",
+              "B12"
+            ]
+          },
+          {
+            "seed": 3,
+            "aus": "B18",
+            "halb": "C14",
+            "ohne": "C14",
+            "standard": "E14",
+            "rein": [
+              "E14",
+              "D2",
+              "J15"
+            ],
+            "raus": [
+              "D16",
+              "B15",
+              "B12"
+            ]
+          }
+        ]
+      },
+      {
+        "stellung": "s29900001-z201",
+        "budget": 10000,
+        "n": 3,
+        "halbAnders": 0,
+        "ohneAnders": 3,
+        "nachrueckenAnders": 0,
+        "listeAnders": 3,
+        "zuege": [
+          {
+            "seed": 1,
+            "aus": "L5",
+            "halb": "L5",
+            "ohne": "F16",
+            "standard": "F16",
+            "rein": [
+              "E11",
+              "O17"
+            ],
+            "raus": [
+              "P9",
+              "N15"
+            ]
+          },
+          {
+            "seed": 2,
+            "aus": "L5",
+            "halb": "L5",
+            "ohne": "F16",
+            "standard": "F16",
+            "rein": [
+              "E11",
+              "O17"
+            ],
+            "raus": [
+              "P9",
+              "N15"
+            ]
+          },
+          {
+            "seed": 3,
+            "aus": "L5",
+            "halb": "L5",
+            "ohne": "F16",
+            "standard": "F16",
+            "rein": [
+              "E11",
+              "O17"
+            ],
+            "raus": [
+              "P9",
+              "N15"
+            ]
+          }
+        ]
+      },
+      {
+        "stellung": "s29900001-z361",
+        "budget": 10000,
+        "n": 3,
+        "halbAnders": 0,
+        "ohneAnders": 3,
+        "nachrueckenAnders": 0,
+        "listeAnders": 3,
+        "zuege": [
+          {
+            "seed": 1,
+            "aus": "P17",
+            "halb": "P17",
+            "ohne": "T18",
+            "standard": "T18",
+            "rein": [
+              "F13",
+              "B9"
+            ],
+            "raus": [
+              "C9",
+              "F12"
+            ]
+          },
+          {
+            "seed": 2,
+            "aus": "P17",
+            "halb": "P17",
+            "ohne": "T18",
+            "standard": "T18",
+            "rein": [
+              "H14",
+              "F13",
+              "B9"
+            ],
+            "raus": [
+              "C9",
+              "H12",
+              "F12"
+            ]
+          },
+          {
+            "seed": 3,
+            "aus": "P17",
+            "halb": "P17",
+            "ohne": "T18",
+            "standard": "T18",
+            "rein": [
+              "F13",
+              "B9"
+            ],
+            "raus": [
+              "C9",
+              "F12"
+            ]
+          }
+        ]
+      }
+    ],
+    "zwoelf": [
+      {
+        "stellung": "s29900000-z241",
+        "budget": 2500,
+        "seed": 1,
+        "ohneNachruecken": "K15",
+        "gewonnen": "M17",
+        "nachgerueckt": [
+          "M17",
+          "N19",
+          "H11",
+          "N16"
+        ],
+        "verdraengt": [
+          "S6",
+          "T15",
+          "T16",
+          "S17"
+        ]
+      },
+      {
+        "stellung": "s29900000-z241",
+        "budget": 2500,
+        "seed": 2,
+        "ohneNachruecken": "K15",
+        "gewonnen": "M17",
+        "nachgerueckt": [
+          "M17",
+          "N19",
+          "H11",
+          "N16"
+        ],
+        "verdraengt": [
+          "S6",
+          "T15",
+          "T16",
+          "S17"
+        ]
+      },
+      {
+        "stellung": "s29900000-z241",
+        "budget": 2500,
+        "seed": 3,
+        "ohneNachruecken": "K15",
+        "gewonnen": "M17",
+        "nachgerueckt": [
+          "M17",
+          "N19",
+          "H11",
+          "N16"
+        ],
+        "verdraengt": [
+          "S6",
+          "T15",
+          "T16",
+          "S17"
+        ]
+      },
+      {
+        "stellung": "s29900000-z241",
+        "budget": 10000,
+        "seed": 1,
+        "ohneNachruecken": "K15",
+        "gewonnen": "M17",
+        "nachgerueckt": [
+          "M17",
+          "N19",
+          "H11",
+          "N16"
+        ],
+        "verdraengt": [
+          "S6",
+          "T15",
+          "T16",
+          "S17"
+        ]
+      },
+      {
+        "stellung": "s29900000-z241",
+        "budget": 10000,
+        "seed": 2,
+        "ohneNachruecken": "K15",
+        "gewonnen": "M17",
+        "nachgerueckt": [
+          "M17",
+          "N19",
+          "H11",
+          "N16"
+        ],
+        "verdraengt": [
+          "S6",
+          "T15",
+          "T16",
+          "S17"
+        ]
+      },
+      {
+        "stellung": "s29900000-z241",
+        "budget": 10000,
+        "seed": 3,
+        "ohneNachruecken": "K15",
+        "gewonnen": "M17",
+        "nachgerueckt": [
+          "M17",
+          "N19",
+          "H11",
+          "N16"
+        ],
+        "verdraengt": [
+          "S6",
+          "T15",
+          "T16",
+          "S17"
+        ]
+      },
+      {
+        "stellung": "s29900001-z120",
+        "budget": 2500,
+        "seed": 1,
+        "ohneNachruecken": "C14",
+        "gewonnen": "E14",
+        "nachgerueckt": [
+          "E14",
+          "D2",
+          "J15"
+        ],
+        "verdraengt": [
+          "D16",
+          "B15",
+          "B12"
+        ]
+      },
+      {
+        "stellung": "s29900001-z120",
+        "budget": 2500,
+        "seed": 2,
+        "ohneNachruecken": "C14",
+        "gewonnen": "E14",
+        "nachgerueckt": [
+          "E14",
+          "D2",
+          "J15"
+        ],
+        "verdraengt": [
+          "D16",
+          "B15",
+          "B12"
+        ]
+      },
+      {
+        "stellung": "s29900001-z120",
+        "budget": 2500,
+        "seed": 3,
+        "ohneNachruecken": "C14",
+        "gewonnen": "E14",
+        "nachgerueckt": [
+          "E14",
+          "D2",
+          "J15"
+        ],
+        "verdraengt": [
+          "D16",
+          "B15",
+          "B12"
+        ]
+      },
+      {
+        "stellung": "s29900001-z120",
+        "budget": 10000,
+        "seed": 1,
+        "ohneNachruecken": "C14",
+        "gewonnen": "E14",
+        "nachgerueckt": [
+          "E14",
+          "D2",
+          "J15"
+        ],
+        "verdraengt": [
+          "D16",
+          "B15",
+          "B12"
+        ]
+      },
+      {
+        "stellung": "s29900001-z120",
+        "budget": 10000,
+        "seed": 2,
+        "ohneNachruecken": "C14",
+        "gewonnen": "E14",
+        "nachgerueckt": [
+          "E14",
+          "D2",
+          "J15"
+        ],
+        "verdraengt": [
+          "D16",
+          "B15",
+          "B12"
+        ]
+      },
+      {
+        "stellung": "s29900001-z120",
+        "budget": 10000,
+        "seed": 3,
+        "ohneNachruecken": "C14",
+        "gewonnen": "E14",
+        "nachgerueckt": [
+          "E14",
+          "D2",
+          "J15"
+        ],
+        "verdraengt": [
+          "D16",
+          "B15",
+          "B12"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "hinweis": "Nachtrag zum selben Lauf. top_moves lieferte in diesen beiden Stellungen eine leere Liste. Die Gegenfrage lief danach mit GNU Go 3.8, Stufe 10, chinesische Regeln, Komi 7,5.",
+  "stellungen": [
+    {
+      "id": "s29900000-z280",
+      "top_moves": "",
+      "reg_genmove": "PASS",
+      "estimate_score": "W+0.5 (upper bound: 0.5, lower: 0.5)"
+    },
+    {
+      "id": "s29900001-z361",
+      "top_moves": "",
+      "reg_genmove": "PASS",
+      "estimate_score": "B+41.5 (upper bound: -41.5, lower: -41.5)"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "quelle": "docs/daten/mcts-mechanismus/lauf1/suchen.jsonl.gz, Budget 2500, zehn Stellungen, drei Seeds",
+  "regel": "Budget = gerundet(2500 * Medianzeit Tiefe 24 / Medianzeit der Tiefe)",
+  "festgelegtVorAuswertung": true,
+  "tiefe24": {
+    "arm": "referenz",
+    "budget": 2500,
+    "medianMs": 550.131813
+  },
+  "tiefe48": {
+    "arm": "rollout-48",
+    "medianMs": 1033.5410215000002,
+    "budget": 1331
+  },
+  "tiefe96": {
+    "arm": "rollout-96",
+    "medianMs": 2134.668334,
+    "budget": 644
+  }
+}
