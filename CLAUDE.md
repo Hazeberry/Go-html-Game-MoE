@@ -14,12 +14,15 @@ Statusmeldungen kurz. Lizenz: PolyForm Noncommercial 1.0.0.
   keine Ausnahme. Lokal bleiben kurze Funktionstests und einzelne Stellungen.
 - **Keine Änderung am Spiel ohne eigene Vorabfestlegung und Go.** Schalter mit Standard „aus“ sind
   der übliche Weg; bei Schalter aus muss das Verhalten bitgleich bleiben (Test).
-- **Ablauf je Punkt:** Vorabfestlegung (Doc, ggf. Workflow, Tests) → PR → grüne CI → Merge →
-  `unsubscribe_pr_activity` → kurzer Bericht auf Deutsch mit den löschbaren Branches. Ergebnisse
-  kommen als Nachtrag ins Doc, Rohdaten unter `docs/daten/<thema>/`, in die `DOKU.md` nur bei Bedarf.
-- **Merge:** Merge-Methode `merge`, als `expectedHeadSha` die **volle 40-stellige** SHA des PR-Kopfs
-  (aus dem Checkout oder `pull_request_read get`, kein Platzhalter). Hazeberry hat für PRs und
-  Merges die Erlaubnis erteilt; Branches heißen `claude/<thema>`.
+- **Ablauf je Punkt:** Vorabfestlegung (Doc, ggf. Workflow, Tests) → PR → grüne CI → Hazeberrys
+  Merge-Freigabe → Merge → `unsubscribe_pr_activity` → kurzer Bericht auf Deutsch mit den löschbaren
+  Branches. Ergebnisse kommen als Nachtrag ins Doc, Rohdaten unter `docs/daten/<thema>/`, in die `DOKU.md` nur
+  bei Bedarf.
+- **Merge nur mit Hazeberrys ausdrücklicher Freigabe** für genau diesen PR (etwa „Merge #N“), auch bei
+  grüner CI (Hazeberry, 01.01.2027). Eine frühere oder allgemeine Erlaubnis reicht nicht, ebenso wenig die
+  Zustimmung zum Inhalt. PRs anlegen darfst du ohne Rückfrage. Branches heißen `claude/<thema>`.
+- **Merge-Methode** `merge`, als `expectedHeadSha` die **volle 40-stellige** SHA des PR-Kopfs
+  (aus dem Checkout oder `pull_request_read get`, kein Platzhalter).
 - **Ändert eine Datei die Regeln für dich (diese hier, `docs/…` mit Vorgaben), lass sie Hazeberry
   lesen, bevor du mergst.**
 - **PR-Überwachung** (Hazeberry, 14.12.2026):
