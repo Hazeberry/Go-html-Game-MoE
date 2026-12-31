@@ -1,0 +1,51 @@
+{
+  "art": "explorative MCTS-Diagnose, kein formaler Messlauf",
+  "start": "2026-12-31T02:21:36.216Z",
+  "maschine": {
+    "cpu": "Apple M5 Pro (Virtual)",
+    "arch": "arm64",
+    "node": "v24.22.1",
+    "ncpu": 6
+  },
+  "htmlSha256": "8ea3486d00ca2fc7bb3f21603de534e5a12efb8429b50399ed1974d89f62eeee",
+  "defaults": {
+    "mctsRootChildren": 16,
+    "mctsChildren": 8,
+    "mctsRolloutDepth": 24,
+    "mctsMaxDepth": 60,
+    "mctsPriorSharp": 3,
+    "netMaxBlend": 0,
+    "mctsFixedSims": 0
+  },
+  "budgets": [
+    100,
+    500,
+    1000,
+    2500,
+    5000,
+    10000,
+    25000
+  ],
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "gnugo": "/opt/homebrew/bin/gnugo",
+  "gnugoStufe": 10,
+  "hinweis": "PARAMS nur zur Laufzeit. index.html unverändert. Keine GitHub Action.",
+  "extra": "getAIMove mit gegnerPasste, wertung area, komi 7.5 und zugKontext aus der Archivzugfolge, wie passExtra() der Handyversion.",
+  "ende": "2026-12-31T02:26:52.759Z",
+  "stellungen": [
+    "s29900000-z12",
+    "s29900000-z40",
+    "s29900000-z81",
+    "s29900000-z160",
+    "s29900000-z241",
+    "s29900000-z280",
+    "s29900001-z41",
+    "s29900001-z120",
+    "s29900001-z201",
+    "s29900001-z361"
+  ]
+}

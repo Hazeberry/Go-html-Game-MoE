@@ -41,6 +41,8 @@ const ALLE = ['regeln.js', 'nan-guards.js', 'resign-criterion.js', 'transfer-tel
 const BROWSER = f => f.startsWith('browser-');
 const GNUGO_SUITEN = new Set(['gnugo-bruecke.js', 'k3-diagnose-gnugo.js', 'k3-punktverlauf-gnugo.js', 'zaehlung-punkte-gnugo.js', 'komi-aufgabe-harness.js', 'aufgabe-q-gnugo.js', 'aufgabe-rohflaeche-gnugo.js', 'bewertung-messlatte-gnugo.js', 'eigene-freiheiten-gnugo.js', 'punkte-bewertung-gnugo.js']);
 const GRUPPEN = {browser: BROWSER, gnugo: f => GNUGO_SUITEN.has(f)};
+/* Hinter der Liste, damit ein Eintrag am Ende von ALLE nicht dieselbe Zeile ändert. */
+ALLE.push('mcts-skalierung.js', 'mcts-mechanismus.js', 'mcts-nach-623.js', 'mcts-vertiefung-4.js');
 
 class Bedienfehler extends Error {}
 

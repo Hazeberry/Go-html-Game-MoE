@@ -1,0 +1,218 @@
+{
+  "hinweis": "Passregel unverändert. Die Partien mit 398 und 422 Zügen liegen in diesem Bestand nicht als reproduzierbare Partiedatei vor. Eine Gerätezuordnung wird nicht ergänzt.",
+  "fehlend": [
+    {
+      "datei": "tests/stellungen/hand-427.sgf",
+      "grund": "kein rekonstruierbarer KI-Zug unmittelbar nach einem Pass"
+    },
+    {
+      "datei": "tests/stellungen/hand-455.sgf",
+      "grund": "kein rekonstruierbarer KI-Zug unmittelbar nach einem Pass"
+    },
+    {
+      "datei": "tests/stellungen/hand-478.sgf",
+      "grund": "kein rekonstruierbarer KI-Zug unmittelbar nach einem Pass"
+    },
+    {
+      "datei": "docs/daten/endspiel-abraeumen/mensch-427zuege.sgf",
+      "grund": "kein rekonstruierbarer KI-Zug unmittelbar nach einem Pass"
+    }
+  ],
+  "faelle": [
+    {
+      "name": "s29900000-z280",
+      "farbe": 2,
+      "mc": 279,
+      "lastMove": 255,
+      "extra": {
+        "gegnerPasste": false,
+        "wertung": "area",
+        "komi": 7.5,
+        "zugKontext": {
+          "gegnerzug": 255,
+          "eigenerVorzug": 3
+        }
+      },
+      "typ": "stone",
+      "zug": "E17",
+      "info": "MCTS 500 Sims · 66% E17 · Q -0.93",
+      "pass": {
+        "besterWert": 1069.0258192283022,
+        "wantsToPass": false,
+        "klauseln": {
+          "mc40": false,
+          "mc80": false,
+          "mc120": false,
+          "mc150": false
+        }
+      },
+      "passAlsWurzelkind": false,
+      "wurzelKinder": 16,
+      "evaluateBoardVorher": -361,
+      "evaluateBoardNachZug": -362,
+      "punktgewinn": -1,
+      "geschlagen": 0,
+      "eigeneNachbarn": false,
+      "areaStand": -0.5,
+      "territoryStand": -1.5,
+      "areaTerritoryDifferenz": 1
+    },
+    {
+      "name": "s29900001-z361",
+      "farbe": 1,
+      "mc": 360,
+      "lastMove": 214,
+      "extra": {
+        "gegnerPasste": true,
+        "wertung": "area",
+        "komi": 7.5,
+        "zugKontext": {
+          "gegnerzug": -1,
+          "eigenerVorzug": 214
+        }
+      },
+      "typ": "stone",
+      "zug": "T18",
+      "info": "MCTS 500 Sims · 13% T18 · Q 1.00",
+      "pass": {
+        "besterWert": 906.3270382372352,
+        "wantsToPass": false,
+        "klauseln": {
+          "mc40": false,
+          "mc80": false,
+          "mc120": false,
+          "mc150": false
+        }
+      },
+      "passAlsWurzelkind": false,
+      "wurzelKinder": 16,
+      "evaluateBoardVorher": 818,
+      "evaluateBoardNachZug": 832,
+      "punktgewinn": 14,
+      "geschlagen": 0,
+      "eigeneNachbarn": false,
+      "areaStand": 41.5,
+      "territoryStand": 12.5,
+      "areaTerritoryDifferenz": 29
+    },
+    {
+      "name": "tests/stellungen/hand-364.sgf#364",
+      "farbe": 2,
+      "mc": 363,
+      "lastMove": 153,
+      "extra": {
+        "gegnerPasste": true,
+        "wertung": "area",
+        "komi": 7.5,
+        "zugKontext": {
+          "gegnerzug": -1,
+          "eigenerVorzug": 153
+        }
+      },
+      "typ": "pass",
+      "zug": "pass",
+      "info": "Pass — der Gegnerzug ist nicht abwendbar",
+      "pass": {
+        "besterWert": -139.8864630297059,
+        "wantsToPass": true,
+        "klauseln": {
+          "mc40": true,
+          "mc80": true,
+          "mc120": true,
+          "mc150": true
+        },
+        "ownInAtari": false,
+        "oppBest": 927.3939549504003,
+        "opponentGainsAlot": true,
+        "unabwendbar": true,
+        "passErlaubt": true
+      },
+      "passAlsWurzelkind": false,
+      "wurzelKinder": 0,
+      "evaluateBoardVorher": 1455,
+      "evaluateBoardNachZug": null,
+      "punktgewinn": null,
+      "geschlagen": null,
+      "eigeneNachbarn": null,
+      "areaStand": -98.5,
+      "territoryStand": -102.5,
+      "areaTerritoryDifferenz": 4
+    },
+    {
+      "name": "tests/stellungen/hand-392.sgf#392",
+      "farbe": 2,
+      "mc": 391,
+      "lastMove": 133,
+      "extra": {
+        "gegnerPasste": true,
+        "wertung": "area",
+        "komi": 7.5,
+        "zugKontext": {
+          "gegnerzug": -1,
+          "eigenerVorzug": 133
+        }
+      },
+      "typ": "stone",
+      "zug": "C1",
+      "info": "MCTS 500 Sims · 66% C1 · Q 1.00",
+      "pass": {
+        "besterWert": 254.58520691229498,
+        "wantsToPass": false,
+        "klauseln": {
+          "mc40": false,
+          "mc80": false,
+          "mc120": false,
+          "mc150": false
+        }
+      },
+      "passAlsWurzelkind": false,
+      "wurzelKinder": 16,
+      "evaluateBoardVorher": 1504,
+      "evaluateBoardNachZug": 1503,
+      "punktgewinn": -1,
+      "geschlagen": 0,
+      "eigeneNachbarn": true,
+      "areaStand": -106.5,
+      "territoryStand": -108.5,
+      "areaTerritoryDifferenz": 2
+    },
+    {
+      "name": "docs/daten/endspiel-abraeumen/mensch-412zuege.sgf#324",
+      "farbe": 2,
+      "mc": 323,
+      "lastMove": 277,
+      "extra": {
+        "gegnerPasste": true,
+        "wertung": "area",
+        "komi": 7.5,
+        "zugKontext": {
+          "gegnerzug": -1,
+          "eigenerVorzug": 277
+        }
+      },
+      "typ": "stone",
+      "zug": "F17",
+      "info": "MCTS 500 Sims · 30% F17 · Q 1.00",
+      "pass": {
+        "besterWert": 25039.84664364555,
+        "wantsToPass": false,
+        "klauseln": {
+          "mc40": false,
+          "mc80": false,
+          "mc120": false,
+          "mc150": false
+        }
+      },
+      "passAlsWurzelkind": false,
+      "wurzelKinder": 16,
+      "evaluateBoardVorher": 1811,
+      "evaluateBoardNachZug": 1828,
+      "punktgewinn": 17,
+      "geschlagen": 0,
+      "eigeneNachbarn": false,
+      "areaStand": -173.5,
+      "territoryStand": -173.5,
+      "areaTerritoryDifferenz": 0
+    }
+  ]
+}
