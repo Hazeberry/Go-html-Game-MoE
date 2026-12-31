@@ -16,9 +16,10 @@ Lauf 1 und Lauf 2 bleiben unverändert.
 | Datei | Inhalt |
 |---|---|
 | `manifest.json` | Maschine, Budgets, Seeds, Standardwerte, Prüfsumme der Engine, Hinweis auf `lastMove` |
+| `suchen.jsonl` | GNU-Go-Kopfzeile, Kandidatenbewertung und die 21 Suchen mit Zug, Besuchen, Q, Tiefe, Kontext und `lastMove` |
 | `bericht.md` | Zählung aus den Rohdaten dieses Nachlaufs |
 | `vergleich.md` | Vergleich mit Lauf 2: Kandidaten, Wurzelkinder, Prior, Besuche, ungerundetes Q und Zugwahl |
 | `SHA256SUMS` | Prüfsummen der Dateien in diesem Ordner |
 
 Auswertung: `docs/mcts-skalierung-diagnose.md`.
-`suchen.jsonl` ist nicht abgelegt. Prüfsumme, Commit und Aufruf stehen in `docs/mcts-skalierung-diagnose.md`. Wiederholen: `node auswertung/mcts-skalierung/lauf.js --aus ORDNER --stellung s29900001-z361`, danach `node auswertung/mcts-skalierung/bericht.js ORDNER`. `vergleich-lauf3.js` braucht danach die neu erzeugten `suchen.jsonl` von Lauf 2 und Lauf 3.
+Wiederholen: `node auswertung/mcts-skalierung/lauf.js --aus ORDNER --stellung s29900001-z361`, danach `node auswertung/mcts-skalierung/bericht.js ORDNER` und `node auswertung/mcts-skalierung/vergleich-lauf3.js`.

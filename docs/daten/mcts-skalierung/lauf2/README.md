@@ -12,9 +12,10 @@ Lauf 1 unter [`../lauf1/`](../lauf1/) rief `getAIMove()` ohne diesen Kontext auf
 | Datei | Inhalt |
 |---|---|
 | `manifest.json` | Maschine, Budgets, Seeds, Standardwerte, Prüfsumme der Engine, Hinweis auf `extra` |
+| `suchen.jsonl` | je Stellung die GNU-Go-Liste und die Kandidatenbewertung, je Suche Zug, Besuche, Q, Tiefe, Zeit und der übergebene Kontext |
 | `bericht.md` | Zählung aus den Rohdaten, Q-Spannen ungerundet, Ränge je Seed |
 | `gnugo-endspiel.json` | Gegenfrage, weil `top_moves` in zwei Endspielstellungen leer blieb |
 | `SHA256SUMS` | Prüfsummen der Dateien in diesem Ordner |
 
 Auswertung: `docs/mcts-skalierung-diagnose.md`.
-`suchen.jsonl` ist nicht abgelegt. Prüfsumme, Commit und Aufruf stehen in `docs/mcts-skalierung-diagnose.md`. Wiederholen: `node auswertung/mcts-skalierung/lauf.js --aus ORDNER`, danach `node auswertung/mcts-skalierung/bericht.js ORDNER`.
+Wiederholen: `node auswertung/mcts-skalierung/lauf.js --aus ORDNER`, danach `node auswertung/mcts-skalierung/bericht.js ORDNER`.

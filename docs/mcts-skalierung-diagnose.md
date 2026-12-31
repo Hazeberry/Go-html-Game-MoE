@@ -9,22 +9,6 @@ Für die neun Stellungen ohne unmittelbar vorherigen Pass bleibt Lauf 2 maßgebl
 
 Für `s29900001-z361` ist der korrigierte Nachlauf Lauf 3 maßgeblich: [`daten/mcts-skalierung/lauf3/`](daten/mcts-skalierung/lauf3/). Lauf 2 setzte nach dem Pass `lastMove` auf −1. Die Handyversion behält `state.lastMove` als letzten gesetzten Stein. Lauf 3 übergibt deshalb `lastMove` 214. Lauf 1 und Lauf 2 bleiben unverändert.
 
-Die Rohdateien `suchen.jsonl` von Lauf 2 und Lauf 3 liegen nicht in diesem Stand. Kein Test liest sie. Die Zählung bleibt in `bericht.md` und in `lauf3/vergleich.md`. Lauf 1 bleibt, weil das heutige Skript den Zugkontext übergibt und diesen ersten Lauf nicht wiederholt.
-
-| Datei | SHA-256 | Commit |
-|---|---|---|
-| `docs/daten/mcts-skalierung/lauf2/suchen.jsonl` | `99978cc0983eed4b9174126b923781641720ba358e0fe2c2551dfe5860f695c8` | `9d4e6867faee63e5ae9fe92b33eeb97ce09c67fb` |
-| `docs/daten/mcts-skalierung/lauf3/suchen.jsonl` | `efe6ed367895e9a51a645bb2214a0ede17238aaf907c6dfeda5b2156536846a2` | `6d3c2e693a51c3b3333d7d37f150973a78bdbdd8` |
-
-Neu erzeugen, Engine `index.html` von `a0807d1edcff9345ee79ce1575914d3aa36d8d77`, SHA-256 `8ea3486d00ca2fc7bb3f21603de534e5a12efb8429b50399ed1974d89f62eeee`, Seeds 1, 2 und 3:
-
-```
-node auswertung/mcts-skalierung/lauf.js --aus ORDNER
-node auswertung/mcts-skalierung/lauf.js --aus ORDNER --stellung s29900001-z361
-```
-
-Ein neuer Lauf kann andere Zeiten schreiben. Zug, Besuche und Q sind die wiederholbaren Größen. Die Prüfsumme oben gilt für die weggelassene Datei.
-
 ## Frage
 
 Dieselben Stellungen wurden mit 100, 500, 1 000, 2 500, 5 000, 10 000 und 25 000 Simulationen durchsucht. Gemessen wurden Zugwahl, Besuche an der Wurzel, erreichte Tiefe, Stabilität über drei Zufallsstarts, Q-Werte, die Zeit je Simulation und ob GNU Gos Zug unter den zugelassenen Wurzelkindern lag.
