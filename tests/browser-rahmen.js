@@ -68,14 +68,14 @@ function starteServer(datei) {
   });
 }
 
-/* Das Browser-Objekt von chromium.launch() hat kein process(). Die PID steht
-   nur am Kindprozess dieses Node-Prozesses, erkennbar am Programmpfad. */
-function browserPids(browser) {
-  let exe = '';
-  try { exe = browser.browserType().executablePath(); } catch (e) { return []; }
-  if (!exe) return [];
+/* Die beim Start gemerkten PIDs dieser Browserinstanz. Nicht jeder Kindprozess
+   mit demselben Programmpfad: zwei Browser dürfen sich nicht gegenseitig treffen. */
+const gestartet = new WeakMap();
+
+function kindProzesse() {
   const r = spawnSync('ps', ['-ax', '-o', 'pid=,ppid=,command='], {encoding: 'utf8'});
-  if (r.status !== 0 || !r.stdout) return [];
+  if (r.error || r.status !== 0 || r.stdout == null)
+    throw new Error('Prozessliste nicht lesbar: ' + (r.error ? r.error.message : 'ps Exit ' + r.status));
   const kinder = new Map(), befehl = new Map();
   for (const zeile of r.stdout.split('\n')) {
     const m = /^\s*(\d+)\s+(\d+)\s+(.*)$/.exec(zeile);
@@ -88,10 +88,18 @@ function browserPids(browser) {
   const aus = [], stapel = [...(kinder.get(process.pid) || [])];
   while (stapel.length) {
     const pid = stapel.pop();
-    if ((befehl.get(pid) || '').includes(exe)) aus.push(pid);
+    aus.push({pid, command: befehl.get(pid) || ''});
     for (const k of kinder.get(pid) || []) stapel.push(k);
   }
   return aus;
+}
+
+function lebt(pid) {
+  try { process.kill(pid, 0); return true; } catch (e) { return false; }
+}
+
+function browserPids(browser) {
+  return (gestartet.get(browser) || []).filter(lebt);
 }
 
 function beendePids(pids) {
@@ -100,13 +108,32 @@ function beendePids(pids) {
   }
 }
 
+/* Startet Chromium und merkt nur die Prozesse, die dieser Start neu erzeugt hat. */
+async function starteBrowser(playwright, executablePath) {
+  const vorher = new Set(kindProzesse().map(p => p.pid));
+  const browser = await playwright.chromium.launch({executablePath});
+  let neu = [];
+  const bis = Date.now() + 2000;
+  while (Date.now() < bis) {
+    neu = kindProzesse().filter(p => !vorher.has(p.pid)).map(p => p.pid);
+    if (neu.length) break;
+    await new Promise(r => setTimeout(r, 25));
+  }
+  if (!neu.length) {
+    try { await browser.close(); } catch (e) { /* der Start bleibt der Fehler */ }
+    throw new Error('Chromium-Prozess nach dem Start nicht gefunden');
+  }
+  gestartet.set(browser, neu);
+  return browser;
+}
+
 /* browser.close() kehrt unter macOS nach bestandenen Suiten nicht immer zurück:
    Chromium ist schon weg, Playwright wartet weiter. Nach der Frist wird der
-   Browserprozess beendet, damit die Suite mit ihrem Ergebnis endet. Scheitert
-   close(), gilt der Browser nicht als zu: dann wird ebenfalls beendet. */
+   gemerkte Browserprozess beendet, damit die Suite mit ihrem Ergebnis endet.
+   Scheitert close(), gilt der Browser nicht als zu: dann wird ebenfalls beendet. */
 async function schliesseBrowser(browser, fristMs = 8000) {
   if (!browser) return;
-  const pids = browserPids(browser);
+  const pids = gestartet.get(browser) || [];
   for (const ctx of browser.contexts()) {
     try { await Promise.race([ctx.close(), new Promise(r => setTimeout(r, 2000))]); }
     catch (e) { /* der Kontext ist schon zu */ }
@@ -116,8 +143,9 @@ async function schliesseBrowser(browser, fristMs = 8000) {
   await Promise.race([fertig, new Promise(r => setTimeout(r, fristMs))]);
   if (!zu) {
     beendePids(pids);
-    await Promise.race([fertig, new Promise(r => setTimeout(r, 2000))]);
+    const bis = Date.now() + 2000;
+    while (Date.now() < bis && pids.some(lebt)) await new Promise(r => setTimeout(r, 25));
   }
 }
 
-module.exports = {ladePlaywright, sucheChromium, starteServer, schliesseBrowser, browserPids};
+module.exports = {ladePlaywright, sucheChromium, starteServer, starteBrowser, schliesseBrowser, browserPids};

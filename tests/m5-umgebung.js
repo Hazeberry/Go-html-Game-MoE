@@ -30,12 +30,18 @@ test('GNU Go: GNUGO hat Vorrang, sonst der Ubuntu-Pfad, sonst gnugo im PATH', ()
     fs.writeFileSync(falsch, '#!/bin/sh\n');
     fs.chmodSync(falsch, 0o644);
     pruefeGleich(aufPfad('gnugo', leer), null, 'nicht ausführbares gnugo im PATH zählt nicht');
+    const bashBin = ['/opt/homebrew/bin/bash', '/usr/local/bin/bash', '/bin/bash'].find(p => fs.existsSync(p));
+    const skript = path.join(wurzel, 'auswertung/gnugo-pfad.sh');
+    const shFalsch = spawnSync(bashBin, ['-c', 'source "$1"; PATH="$2" gnugo_im_pfad || true', 'bash', skript, leer], {encoding: 'utf8', env: {...process.env, GNUGO: ''}});
+    pruefeGleich(shFalsch.status, 0, 'Shell-Suche bei 0644 lesbar: ' + shFalsch.stderr);
+    pruefeGleich(shFalsch.stdout, '', 'Shell verwirft nicht ausführbares gnugo im PATH');
     fs.chmodSync(falsch, 0o755);
     pruefeGleich(aufPfad('gnugo', leer), falsch, 'ausführbares gnugo im PATH');
-    const bashBin = ['/opt/homebrew/bin/bash', '/usr/local/bin/bash', '/bin/bash'].find(p => fs.existsSync(p));
-    const sh = spawnSync(bashBin, ['-c', 'source "$1"; printf %s "$GNUGO_PFAD"', 'bash', path.join(wurzel, 'auswertung/gnugo-pfad.sh')], {encoding: 'utf8', env: {...process.env, GNUGO: '', PATH: leer}});
+    const sh = spawnSync(bashBin, ['-c', 'source "$1"; printf %s "$GNUGO_PFAD"', 'bash', skript], {encoding: 'utf8', env: {...process.env, GNUGO: '', PATH: leer}});
     pruefeGleich(sh.status, 0, 'Shell-Pfad lesbar: ' + sh.stderr);
     pruefeGleich(sh.stdout, gnugoPfad({GNUGO: '', PATH: leer}), 'Shell und JavaScript nennen denselben Pfad');
+    const shGut = spawnSync(bashBin, ['-c', 'source "$1"; PATH="$2" gnugo_im_pfad', 'bash', skript, leer], {encoding: 'utf8', env: {...process.env, GNUGO: ''}});
+    pruefeGleich(shGut.stdout, falsch, 'Shell findet ausführbares gnugo im PATH');
   } finally { fs.rmSync(leer, {recursive: true, force: true}); }
 });
 

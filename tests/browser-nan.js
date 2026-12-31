@@ -22,7 +22,7 @@ const {test, pruefe, pruefeGleich, laufeTests, STANDARD_HTML} = require('./rahme
 const HTML_PFAD = process.argv[2] || STANDARD_HTML;
 
 /* Playwright und Chromium finden, Datei-Server: tests/browser-rahmen.js */
-const {ladePlaywright, sucheChromium, starteServer, schliesseBrowser} = require('./browser-rahmen');
+const {ladePlaywright, sucheChromium, starteServer, starteBrowser, schliesseBrowser} = require('./browser-rahmen');
 
 /* Gewichte im Browser-Format (das, was save() nach localStorage legt). */
 function gewichte(wert, spiele) {
@@ -127,7 +127,7 @@ async function vorbereiten() {
         + 'ist nicht auffindbar — der Test darf sich hier nicht überspringen.');
     return false;
   }
-  browser = await playwright.chromium.launch({executablePath: chromePfad});
+  browser = await starteBrowser(playwright, chromePfad);
   ({server, port} = await starteServer(HTML_PFAD));
   return true;
 }

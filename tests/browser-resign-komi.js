@@ -14,7 +14,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const {test, pruefe, pruefeGleich, laufeTests, ladeKI, STANDARD_HTML} = require('./rahmen');
-const {ladePlaywright, sucheChromium, starteServer, schliesseBrowser} = require('./browser-rahmen');
+const {ladePlaywright, sucheChromium, starteServer, starteBrowser, schliesseBrowser} = require('./browser-rahmen');
 const R = require('./resign-komi-stellungen');
 
 const HTML_PFAD = process.argv[2] || STANDARD_HTML;
@@ -29,7 +29,7 @@ async function vorbereiten() {
     if (PFLICHT) throw new Error(`REQUIRE_BROWSER=1, aber ${!playwright ? 'Playwright' : 'Chromium'} ist nicht auffindbar.`);
     return false;
   }
-  browser = await playwright.chromium.launch({executablePath: chromePfad});
+  browser = await starteBrowser(playwright, chromePfad);
   ({server, port} = await starteServer(HTML_PFAD));
   return true;
 }
