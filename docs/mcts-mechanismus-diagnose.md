@@ -5,28 +5,7 @@
 
 Explorative Mechanismusdiagnose vom 31.12.2026 auf dem Apple M5 Pro. Kein formaler Messlauf, keine Vorabfestlegung, keine Änderung der Spielstandardwerte und kein Vorschlag, einen Default zu ändern. Die formale Stufe 2 aus [PR #614](https://github.com/Hazeberry/Go-html-Game-MoE/pull/614) bleibt unberührt. Dieser Befund steht getrennt von der Skalierungsdiagnose in [PR #622](https://github.com/Hazeberry/Go-html-Game-MoE/pull/622).
 
-Rohdaten und die daraus erzeugte Zählung: [`daten/mcts-mechanismus/`](daten/mcts-mechanismus/). `lauf1/suchen.jsonl.gz` bleibt, weil die spätere Prüfung diese Datei liest.
-
-Nicht abgelegt, weil kein Test sie liest und das Skript sie mit denselben Seeds neu schreibt. Die Zählung bleibt in den Berichten.
-
-| Datei | SHA-256 | Commit |
-|---|---|---|
-| `docs/daten/mcts-mechanismus/lauf1/roh.jsonl.gz` | `f48fbe93ba42c4fdb16f441b3ac36d90d38bd8e703d541e24cd06e477b659a7c` | `8e31f9f26c541d39cf946a973848475e40bcf9cf` |
-| `docs/daten/mcts-mechanismus/erweiterung/suchen.jsonl.gz` | `fe8c25711136d230173e64f3ecc0dc48ff8099649b894864129995a34dbe5c4d` | `8e31f9f26c541d39cf946a973848475e40bcf9cf` |
-| `docs/daten/mcts-mechanismus/erweiterung/roh.jsonl.gz` | `b43187047cc47f7052804700eb99a9100c9b523df1f9ffb44f529eea32faa708` | `8e31f9f26c541d39cf946a973848475e40bcf9cf` |
-
-Engine `index.html` von `a0807d1edcff9345ee79ce1575914d3aa36d8d77`, SHA-256 `8ea3486d00ca2fc7bb3f21603de534e5a12efb8429b50399ed1974d89f62eeee`. Seeds 1, 2 und 3. Das Skript schreibt `suchen.jsonl` und `roh.jsonl`; die abgelegten Dateien waren gzip.
-
-```
-node auswertung/mcts-mechanismus/lauf.js --aus ORDNER --alle
-node auswertung/mcts-mechanismus/lauf.js --aus ORDNER --arm referenz --stellungen docs/daten/mcts-mechanismus/auswahl.json --budgets 2500
-node auswertung/mcts-mechanismus/lauf.js --aus ORDNER --arm prior-9 --stellungen docs/daten/mcts-mechanismus/auswahl.json --budgets 2500
-node auswertung/mcts-mechanismus/lauf.js --aus ORDNER --arm wurzel-64 --stellungen docs/daten/mcts-mechanismus/auswahl.json --budgets 2500
-node auswertung/mcts-mechanismus/lauf.js --aus ORDNER --arm skala-1600 --stellungen docs/daten/mcts-mechanismus/auswahl.json --budgets 2500
-node auswertung/mcts-mechanismus/lauf.js --aus ORDNER --arm rollout-96 --stellungen docs/daten/mcts-mechanismus/auswahl.json --budgets 2500
-```
-
-Die fünf Arm-Aufrufe gehören in denselben Ordner; das Skript setzt einen vorhandenen Lauf fort. Ein neuer Lauf kann andere Zeiten schreiben. Die Prüfsummen oben gelten für die weggelassenen Dateien.
+Rohdaten und die daraus erzeugte Zählung: [`daten/mcts-mechanismus/`](daten/mcts-mechanismus/).
 
 ## Was schon beantwortet war
 

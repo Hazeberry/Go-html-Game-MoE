@@ -10,7 +10,9 @@ Explorativer Nachlauf vom 31.12.2026, 04:56 bis 05:05 MEZ, auf Apple M5 Pro (Vir
 | Datei | Inhalt |
 |---|---|
 | `manifest.json` | Maschine, Defaults, Budget, Seeds, Prüfsumme der Engine |
+| `suchen.jsonl.gz` | je Suche Zug, Prior, Besuche, Q, Tiefe und Auswahlschritte |
+| `roh.jsonl.gz` | die untransformierten Bewertungswerte jeder Suche |
 | `bericht.md` | Zählung aus den Rohdaten dieses Ordners |
 | `SHA256SUMS` | Prüfsummen der Dateien in diesem Ordner |
 
-Die Stellungen stehen in `docs/daten/mcts-mechanismus/auswahl.json`. `suchen.jsonl.gz` und `roh.jsonl.gz` sind nicht abgelegt. Prüfsumme, Commit und Aufruf stehen in `docs/mcts-mechanismus-diagnose.md`.
+Die Stellungen stehen in `docs/daten/mcts-mechanismus/auswahl.json`.
