@@ -12,7 +12,7 @@
    6. Die Regeln wirklich eingebaut enden genau dort, wo das Werkzeug es vorhersagt.
    7. Ein Lauf im Kleinen über `teil`: gültig, die Konsole nennt kein Ergebnis; jede Gültigkeitsregel aus §8 mit einer verfälschten Eingabe;
       ein ungültiger Bericht enthält keine Zahl zu den Regeln.
-   8. Schiedsrichter: Nur eine gescheiterte Sitzung läuft erneut, höchstens einmal; hängende Sitzung endet. Workflow.
+   8. Schiedsrichter: Nur eine gescheiterte Sitzung läuft erneut, höchstens einmal; Stand 0 bei Komi 7,5 gilt als gescheitert, bei Komi 0 nicht; hängende Sitzung endet. Workflow.
 
    Aufruf:  node tests/aufgabe-rohflaeche.js */
 'use strict';
@@ -453,7 +453,7 @@ test('Stelle S nachgerechnet: fällig nur bei Rückstand ohne und mit Komi, nur 
 });
 
 /* ── Schiedsrichter und Workflow ── */
-test('Schiedsrichter: nur die gescheiterte Sitzung läuft ein zweites Mal, ein gültiger Stand bleibt; der erste Versuch bleibt vermerkt; hängende Sitzung endet', async () => {
+test('Schiedsrichter: nur die gescheiterte Sitzung läuft ein zweites Mal, ein gültiger Stand bleibt; Stand 0 bei Komi 7,5 läuft erneut; der erste Versuch bleibt vermerkt; hängende Sitzung endet', async () => {
   if (!vorbereitet()) return SKIP;
   const k = await klein(), dir = path.join(ordner, 'richter'); fs.mkdirSync(dir, {recursive: true});
   const l = k.daten.haupt[44]; fs.writeFileSync(L.datei(dir, 'roh', 'haupt', 44), JSON.stringify(l.roh)); fs.writeFileSync(L.datei(dir, 'prot', 'haupt', 44), JSON.stringify(l.prot));
@@ -467,6 +467,10 @@ test('Schiedsrichter: nur die gescheiterte Sitzung läuft ein zweites Mal, ein g
   r = await lauf([sitz(2.5, {brettOk: false}), sitz(2.5)], [sitz(10)]); gleich([r.rufe, L.vollesUrteil(r.g)], [[7.5, 7.5, 0], true], 'falsches Brett ist kein gültiger Stand');
   r = await lauf([KAPUTT, KAPUTT, sitz(3.5)], [sitz(11)]); gleich([r.rufe, L.gueltigesUrteil(r.g)], [[7.5, 7.5, 0], false], 'zweimal gescheitert: kein Urteil, kein dritter Versuch');
   r = await lauf([sitz(2.5)], [new Error('abgestürzt'), new Error('abgestürzt')]); gleich([r.rufe, r.g.mit, L.gueltigesUrteil(r.g), L.vollesUrteil(r.g)], [[7.5, 0, 0], sitz(2.5), true, false], 'eine Ausnahme verwirft das vorhandene Urteil nicht');
+  /* PEBBLE_KICK Nr. 53: Stand 0 bei Komi 7,5 ist technisch heil, aber kein Urteil. Die Wiederholung muss laufen. */
+  r = await lauf([sitz(0), sitz(3.5)], [sitz(11)]); gleich([r.rufe, r.g.mit.stand, r.g.mit.ersterVersuch, L.gueltigesUrteil(r.g)], [[7.5, 7.5, 0], 3.5, sitz(0), true], 'Stand 0 bei Komi 7,5 läuft einmal erneut');
+  r = await lauf([sitz(0), sitz(0), sitz(3.5)], [sitz(11)]); gleich([r.rufe, L.gueltigesUrteil(r.g)], [[7.5, 7.5, 0], false], 'zweimal Stand 0: kein Urteil, kein dritter Versuch');
+  r = await lauf([sitz(2.5)], [sitz(0), sitz(4)]); gleich([r.rufe, r.g.ohne, L.vollesUrteil(r.g)], [[7.5, 0], sitz(0), true], 'Stand 0 bei Komi 0 bleibt ein gültiger Stand');
   const haengt = path.join(ordner, 'haengt.sh'); fs.writeFileSync(haengt, '#!/bin/sh\nexec sleep 60\n', {mode: 0o755});
   const t = Date.now(), h = await A.gnuSitzung(haengt, [], 7.5, '', 300); pruefe(h.stand === null && h.fehler.length > 0 && Date.now() - t < 20000, `hängende Sitzung nach ${Date.now() - t} ms beendet: ${h.fehler[0]}`);
 });

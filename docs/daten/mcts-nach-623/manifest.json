@@ -1,0 +1,371 @@
+{
+  "art": "lokale explorative MCTS-Untersuchung nach PR #623, kein formaler Messlauf",
+  "start": "2026-12-31T04:59:38.533Z",
+  "maschine": {
+    "cpu": "Apple M5 Pro (Virtual)",
+    "arch": "arm64",
+    "node": "v24.22.1",
+    "ncpu": 6
+  },
+  "commit": "4f52ea00836fbaefc0e81907088a9118307d6343",
+  "htmlSha256": "8ea3486d00ca2fc7bb3f21603de534e5a12efb8429b50399ed1974d89f62eeee",
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "budgets": [
+    2500,
+    10000
+  ],
+  "defaults": {
+    "mctsValueScale": 200,
+    "puctC": 1.4,
+    "endspielNetz": 0.8,
+    "endspielNetzTop": 4,
+    "endspielNetzAb": 80,
+    "mctsRolloutDepth": 24,
+    "mctsFixedSims": 0,
+    "adaptiveBudgetEnabled": 1,
+    "resignEnabled": 1
+  },
+  "wiederverwendet": {
+    "skala-200-puct-1.4": "referenz",
+    "skala-800-puct-1.4": "skala-800",
+    "skala-1600-puct-1.4": "skala-1600",
+    "skala-200-puct-0.7": "puct-0.7"
+  },
+  "budgetsGleicheZeit": {
+    "quelle": "docs/daten/mcts-mechanismus/lauf1/suchen.jsonl.gz, Budget 2500, zehn Stellungen, drei Seeds",
+    "regel": "Budget = gerundet(2500 * Medianzeit Tiefe 24 / Medianzeit der Tiefe)",
+    "festgelegtVorAuswertung": true,
+    "tiefe24": {
+      "arm": "referenz",
+      "budget": 2500,
+      "medianMs": 550.131813
+    },
+    "tiefe48": {
+      "arm": "rollout-48",
+      "medianMs": 1033.5410215000002,
+      "budget": 1331
+    },
+    "tiefe96": {
+      "arm": "rollout-96",
+      "medianMs": 2134.668334,
+      "budget": 644
+    }
+  },
+  "hinweis": "PARAMS nur zur Laufzeit. index.html und #623 unver\u00e4ndert. Keine GitHub Action.",
+  "referenzvergleich": [
+    {
+      "stellung": "s29900000-z241",
+      "zugAlt": "M17",
+      "zugNeu": "M17",
+      "gleicherZug": true,
+      "gleicheBesuche": true,
+      "lastMove": 11,
+      "extra": {
+        "gegnerPasste": false,
+        "wertung": "area",
+        "komi": 7.5,
+        "zugKontext": {
+          "gegnerzug": 11,
+          "eigenerVorzug": 31
+        }
+      },
+      "kinderAlt": [
+        [
+          "K15",
+          264
+        ],
+        [
+          "B18",
+          29
+        ],
+        [
+          "B17",
+          30
+        ],
+        [
+          "C18",
+          28
+        ],
+        [
+          "D18",
+          25
+        ],
+        [
+          "B16",
+          28
+        ],
+        [
+          "S14",
+          23
+        ],
+        [
+          "C17",
+          22
+        ],
+        [
+          "S15",
+          24
+        ],
+        [
+          "E18",
+          23
+        ],
+        [
+          "S16",
+          20
+        ],
+        [
+          "S13",
+          0
+        ],
+        [
+          "M17",
+          812
+        ],
+        [
+          "N19",
+          734
+        ],
+        [
+          "H11",
+          276
+        ],
+        [
+          "N16",
+          162
+        ]
+      ],
+      "kinderNeu": [
+        [
+          "K15",
+          264
+        ],
+        [
+          "B18",
+          29
+        ],
+        [
+          "B17",
+          30
+        ],
+        [
+          "C18",
+          28
+        ],
+        [
+          "D18",
+          25
+        ],
+        [
+          "B16",
+          28
+        ],
+        [
+          "S14",
+          23
+        ],
+        [
+          "C17",
+          22
+        ],
+        [
+          "S15",
+          24
+        ],
+        [
+          "E18",
+          23
+        ],
+        [
+          "S16",
+          20
+        ],
+        [
+          "S13",
+          0
+        ],
+        [
+          "M17",
+          812
+        ],
+        [
+          "N19",
+          734
+        ],
+        [
+          "H11",
+          276
+        ],
+        [
+          "N16",
+          162
+        ]
+      ]
+    },
+    {
+      "stellung": "s29900001-z361",
+      "zugAlt": "T18",
+      "zugNeu": "T18",
+      "gleicherZug": true,
+      "gleicheBesuche": true,
+      "lastMove": 214,
+      "extra": {
+        "gegnerPasste": true,
+        "wertung": "area",
+        "komi": 7.5,
+        "zugKontext": {
+          "gegnerzug": -1,
+          "eigenerVorzug": 214
+        }
+      },
+      "kinderAlt": [
+        [
+          "P17",
+          124
+        ],
+        [
+          "Q17",
+          184
+        ],
+        [
+          "S17",
+          91
+        ],
+        [
+          "S18",
+          70
+        ],
+        [
+          "Q16",
+          89
+        ],
+        [
+          "T17",
+          132
+        ],
+        [
+          "P16",
+          89
+        ],
+        [
+          "T18",
+          330
+        ],
+        [
+          "H11",
+          156
+        ],
+        [
+          "E18",
+          165
+        ],
+        [
+          "D18",
+          96
+        ],
+        [
+          "C18",
+          77
+        ],
+        [
+          "E16",
+          92
+        ],
+        [
+          "H14",
+          310
+        ],
+        [
+          "F13",
+          283
+        ],
+        [
+          "B9",
+          212
+        ]
+      ],
+      "kinderNeu": [
+        [
+          "P17",
+          124
+        ],
+        [
+          "Q17",
+          184
+        ],
+        [
+          "S17",
+          91
+        ],
+        [
+          "S18",
+          70
+        ],
+        [
+          "Q16",
+          89
+        ],
+        [
+          "T17",
+          132
+        ],
+        [
+          "P16",
+          89
+        ],
+        [
+          "T18",
+          330
+        ],
+        [
+          "H11",
+          156
+        ],
+        [
+          "E18",
+          165
+        ],
+        [
+          "D18",
+          96
+        ],
+        [
+          "C18",
+          77
+        ],
+        [
+          "E16",
+          92
+        ],
+        [
+          "H14",
+          310
+        ],
+        [
+          "F13",
+          283
+        ],
+        [
+          "B9",
+          212
+        ]
+      ]
+    }
+  ],
+  "ende": "2026-12-31T05:16:34.251Z",
+  "zaehlung": {
+    "neu": 600,
+    "davonKreuz": 300,
+    "davonNetz": 240,
+    "davonGleicheZeit": 60,
+    "wiederverwendetAus623": 240,
+    "fehlendeGemeldeteSims": 0,
+    "doppelt": 0,
+    "fehlend": 0
+  },
+  "passEndeHinweis": "Passprobe nach den Suchen, 500 Simulationen, Seed 1"
+}

@@ -1,0 +1,14 @@
+
+Schalter resignVorschau im Browser
+──────────────────────────────────
+  ✓  Die Teststellung: nach der Zählvorschau ohne Komi 0, mit dem Komi der Oberfläche liegt Weiß 7,5 vorn (4 Prüfungen, 830 ms)
+  ✓  Schalter 1, KI Weiß, Worker: die fällige Aufgabe wird zurückgehalten und steht im Protokoll (6 Prüfungen, 292 ms)
+  ✓  Schalter 0, dieselbe Stellung, Worker: Weiß gibt auf, ohne Zählvorschau im Text (4 Prüfungen, 366 ms)
+  ✓  Schalter 1, KI Weiß, Rückfall im Hauptthread: die fällige Aufgabe wird zurückgehalten und steht im Protokoll (6 Prüfungen, 346 ms)
+  ✓  Schalter 0, dieselbe Stellung, Rückfall im Hauptthread: Weiß gibt auf, ohne Zählvorschau im Text (4 Prüfungen, 335 ms)
+  ✓  Schalter 1, KI Schwarz (mit Komi hinten): Aufgabe, das Protokoll nennt die Zählvorschau (3 Prüfungen, 378 ms)
+  ✓  Schalter 1, Territory: Weiß gibt auf wie bei 0 (2 Prüfungen, 366 ms)
+  ✓  „Rückgängig“ nach einer zurückgehaltenen Aufgabe beginnt die Serie neu (5 Prüfungen, 423 ms)
+  ✓  Dashboard: Die Zeile zeigt 0; eine dort gesetzte und gespeicherte 1 gilt nach dem Neuladen bis in die Entscheidung (5 Prüfungen, 330 ms)
+
+  9 bestanden · 0 fehlgeschlagen

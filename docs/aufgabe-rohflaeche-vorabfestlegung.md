@@ -758,3 +758,9 @@ Unverändert vom Ergebnisbranch `ergebnisse/aufgabe-rohflaeche-paare-lauf1` (`84
 | `bericht.md` | `d9c1cef4cb99d8897d656dd82135ee84a503f8e95b2d5dcebe313df078aa1b3d` |
 | `ergebnis.json` | `14f4cb71d71082f7f11b17fe6bba46b43ef855caeb2ee3d162f69babf7601a5d` |
 | `zeiten.txt` | `298a8e1e3ce58916163a31b4b0492c57fe9f081d71257733d2b44947aa0e2567` |
+
+## Nachtrag 5: Stand 0 bei Komi 7,5 löst die Wiederholung aus (30.12.2026)
+
+`PEBBLE_KICK.md` Nr. 53 und `HANDOFF.md` §4: Meldete GNU Go bei Komi 7,5 den Stand 0, galt die Sitzung als technisch heil. Die Wiederholung blieb aus, und die spätere Siegerprüfung verwarf den Stand. Bei ganzzahliger Fläche und Komi 7,5 ist Gleichstand unmöglich.
+
+Jetzt gilt Stand 0 bei Komi 7,5 wie eine gescheiterte Sitzung: einmal derselbe Aufruf, der erste Versuch bleibt vermerkt, ein gültiger Stand wird nicht ersetzt. Bei Komi 0 bleibt Stand 0 ein gültiger Gleichstand. Der Hauptlauf ist davon nicht betroffen, dort fehlte kein Urteil (Nachtrag 2). Am Spiel ändert sich nichts, kein neuer Lauf. `PEBBLE_KICK.md` pflegt Hazeberry.
