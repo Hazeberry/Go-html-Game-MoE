@@ -32,7 +32,7 @@ Von 500 auf 2500 entstehen 13 neue Abweichungen vom Prior, 2 Suchen kehren zum P
 
 Die Engine behandelt 50 der 59 Stellungen als Endspiel, weil `endgameMoves` bei 80 liegt. Nach Halbzügen stimmen ab Halbzug 320 bei 2500 Simulationen 30 von 30 Suchen mit P0. Die mittlere Totalvariation liegt dort bei 0,010. Bei Halbzug 80 bis 159 stimmen 15 von 33 Suchen.
 
-Nach der transformierten Bewertung stimmen Werte bis 0,50 in 74 von 150 Suchen, Werte über 0,999 in 30 von 30. Die neun Samsung-Stellungen stimmen bei 2500 und 10000 in allen 27 Suchen mit P0 überein. Die frühere Priorbindung von etwa 99 Prozent gilt für diese gesättigte Endspielgruppe, nicht für die breitere Stichprobe.
+Nach der transformierten Bewertung stimmen Werte bis 0,50 in 37 von 75 Suchen, Werte über 0,999 in 30 von 30. (Berichtigt am 31.12.2026: Hier stand „74 von 150“, Zähler und Nenner waren verdoppelt. Der Anteil bleibt gleich.) Die neun Samsung-Stellungen stimmen bei 2500 und 10000 in allen 27 Suchen mit P0 überein. Die frühere Priorbindung von etwa 99 Prozent gilt für diese gesättigte Endspielgruppe, nicht für die breitere Stichprobe.
 
 ## Grenzfälle, PUCT und RAVE
 

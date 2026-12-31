@@ -1,30 +1,31 @@
 # Übergabe: Stand, offene Punkte und Querverweise
 
-**Zweck:** zeigen, was läuft, was offen ist und was wo steht, damit nichts doppelt geschrieben oder gepflegt wird. Diese Datei enthält **keine Regeln** (die stehen in `CLAUDE.md`) und
-**keine Ergebnisse** (die stehen in den jeweils genannten Docs). Sie erteilt kein Go.
+Diese Übergabe nennt offene Entscheidungen und verweist auf die zugehörigen Untersuchungen. Die Projektregeln stehen in `CLAUDE.md`.
+Die Übergabe erteilt keine Freigabe. Hazeberrys Go vom 29.12.2026 galt nur für die damalige Liste.
 
-Am 28.12.2026 aufgeräumt. Die ausführliche Fassung davor zeigt `git show 60678b15:HANDOFF.md`.
+## Stand am 31.12.2026
 
-## Stand am 30.12.2026, 20:31 MEZ
+Geprüft auf [`main` bei `46c7213`](https://github.com/Hazeberry/Go-html-Game-MoE/commit/46c7213df98769c3be8702459cff812e4e476440) vor dieser Übergabe.
 
-Momentaufnahme, auf GitHub geprüft. Wie man sie nachprüft, steht am Ende des Abschnitts.
-
-| Punkt | Stand |
+| Thema | Stand |
 |---|---|
-| `main` | `a0807d1e`, nach #616 und #617 |
-| Messläufe | Keiner läuft. Zuletzt lief die Umgebungsprobe für Apple Silicon (`docs/apple-silicon-probe.md`); das Urteil steht im Entwurf #618 und ist offen. Davor Stufe 1 von `punkte-bewertung.yml`, gültig |
-| Offene PRs und Issues | Entwürfe #613, #614, #615 und #618, dazu #619 mit dieser Übergabe. Keine offenen Issues außer diesen PRs |
-| Spiel und Harness | Spielstandard unverändert seit dem 29.12.2026. Am 30.12.2026 kamen die Umgebungsprobe (#616) und der M5-Testbericht (#617) dazu, ohne Änderung am Spiel |
-| Schalter | Standard 1: `resignKomi`, `netzTopSchutz`, `netzZugKontext`. Standard 0: `resignVorschau`, `passNachGegnerpass`, `musterAnkerPass`, `diagonalAugeEnde`, `diagonalAugeSchluss`, `punkteBewertungAb` |
-| `Hazeberry/codex` | am 30.12.2026 geprüft: `main` weiter bei `d465996` (28.11.2026), daneben nur `claude/pwa-einzelpartie` (§1) |
+| Tests | [Lauf 52970576486](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/52970576486) auf `c70a7a1` grün. Alle 121 Node-Testdateien, Browser, GNU Go und Zusammenfassung bestanden. |
+| MCTS | [#627](https://github.com/Hazeberry/Go-html-Game-MoE/pull/627) bündelt die Untersuchungen aus #622, #623, #625 und #626. Die vier Einzel-PRs wurden ohne eigenen Merge geschlossen. Die Rohdaten der Mechanismusdiagnose sind mit #628 vollständig in `main`. |
+| Apple Silicon | Die Rohdaten (#620) und das Ergebnis (#618) der [Umgebungsprobe](docs/apple-silicon-probe.md) liegen in `main`. Die Eignung für Stufe 2 bleibt offen. |
+| Spiel | `index.html` blieb bei den Merges von #619, #627, #620, #618 und #628 unverändert. |
+| Schalter | Standard 1 für `resignKomi`, `netzTopSchutz`, `netzZugKontext`. Standard 0 für `resignVorschau`, `passNachGegnerpass`, `musterAnkerPass`, `diagonalAugeEnde`, `diagonalAugeSchluss`, `punkteBewertungAb`. |
 
-**Wo die Arbeit steht:** Am 29.12.2026 hat Hazeberry ein Go für die Liste der offenen Punkte aus dieser Datei gegeben, ohne Vorlage und nur für diese Liste. Erledigt sind die Befunde Nr. 3, 4 und 6 bis 10
-(`docs/korrektur-gruppe4-vorabfestlegung.md`, `docs/korrektur-werkzeuge.md`) und die kleineren Reste. Beide Archivrechnungen sind gültig gelaufen: Nr. 2 wird nicht umgestellt, und die Zählvorschau
-ordnet späte Züge besser als der heutige Bewerter (§4). Danach entstanden, jeweils auf eigenes Go, die Vorabfestlegung für einen Bewerter, der ab Zug 200 Punkte zählt,
-der Umbau dazu (Schalter mit Standard aus) und der Messlauf der Stufe 1. Er ist gültig: Bei gleich vielen Simulationen hilft die Zählvorschau (`docs/punkte-bewertung-vorabfestlegung.md` §12).
-Am 30.12.2026 sind die Umgebungsprobe vorbereitet und gelaufen (#616, Ergebnis in #618) und der Testlauf auf dem M5 dokumentiert (#617).
+### Offene PRs vor dieser Übergabe
 
-**Bei Hazeberry:**
+| PR | Stand und nächster Prüfschritt |
+|---|---|
+| [#621](https://github.com/Hazeberry/Go-html-Game-MoE/pull/621) | Testsuite auf macOS. Der [Node-Job auf `9b92094`](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/52868249795) wurde abgebrochen. Ein vollständiger grüner Lauf steht aus. |
+| [#613](https://github.com/Hazeberry/Go-html-Game-MoE/pull/613) | Entwurf zur Zuordnung der Zahlen in §12 von Stufe 1 und zum GNU-Go-Hinweis. |
+| [#614](https://github.com/Hazeberry/Go-html-Game-MoE/pull/614) | Entwurf für Stufe 2 bei gleicher Suchzeit. Ändert ebenfalls `HANDOFF.md`. Beim Abgleich die aktuelle Übergabe erhalten. |
+| [#615](https://github.com/Hazeberry/Go-html-Game-MoE/pull/615) | Entwurf zu den Handpartien nach schwarzem Pass. Die [Nachrechnung auf dem M5](docs/daten/m5-testlauf/lauf1/bericht.md) ist bereits in `main`. |
+
+### Entscheidungen bei Hazeberry
+
 1. **`resignVorschau` auf Standard 1?** Es fehlen zwei Dinge, die nur aus Hazeberrys Partien kommen können: `nachMs` vom Handy aus einem Fehlerbericht mit zurückgehaltener Aufgabe und der Eindruck, ob die Verzögerung stört
    (`docs/resign-vorschau-vorabfestlegung.md`, Nachtrag 2). Alles andere ist erledigt.
 2. **Länger abwarten vor der Aufgabe (`resignStreak`)?** Das ist eine Wertung. W(11) verhindert 88 von 251 Fehlaufgaben und kostet im Mittel rund 27 Halbzüge je berechtigter Aufgabe, `resignVorschau` (dort B(0)) verhindert 60 und kostet 1,5
@@ -33,7 +34,8 @@ Am 30.12.2026 sind die Umgebungsprobe vorbereitet und gelaufen (#616, Ergebnis i
 4. **Stufe 2 von „Punkte zählen in der Suche ab Zug 200“?** Die Vorabfestlegung liegt als Entwurf in #614, noch nicht in `main`. Die Umgebungsprobe auf `macos-15` ist gelaufen; ob diese Runnerklasse taugt, ist nach der vorab festgelegten Schwelle offen (#618, `docs/apple-silicon-probe.md`).
    Der Schätzwert der Stufe 1 liegt unter 2 Punkten, das Intervall reicht darüber (`docs/punkte-bewertung-vorabfestlegung.md` §5 und §12). Umbau und Lauf sind nicht begonnen.
 
-**Was man vor der Weiterarbeit wissen muss:**
+### Hinweise zur Weiterarbeit
+
 - **Punkte zählen ab Zug 200:** Stufe 1 gilt nur für das Selbstspiel mit 120 Simulationen. Über gleiche Rechenzeit, das Handy und fremde Gegner sagt sie nichts (§8 und §12 des Docs).
 - **Eigene Freiheiten:** Einmal gemessen, ein Nachlegen ist nicht vorgesehen (§12 des Docs). Dass lose Steine zu viel bekommen, ist nur eine Vermutung aus diesen Daten. An ihnen lässt sie sich nicht bestätigen (§17).
 - **Rohfläche:** Der Hauptlauf ist gültig und wird nicht wiederholt. An seinen 3 500 Partien werden keine weiteren Aufgabegrenzen gerechnet (§3 und §8 des Docs). Die Messlatte darf dieselben Partien für ihre andere Frage
@@ -44,25 +46,18 @@ Am 30.12.2026 sind die Umgebungsprobe vorbereitet und gelaufen (#616, Ergebnis i
 - **Q in den Rohdaten der Rohflächen-Messung** ist in der Zugfolge auf zwei Stellen gerundet. Die Aufgabeserie gehört deshalb aus dem Protokoll gelesen (Nachtrag 2, „Nachgerechnet“).
 - **`ab-harness.js`** setzt `resignKomi` auf 0 und übergibt der Engine kein Komi, bei `resignVorschau=1` bricht es deshalb ab. Wer die Aufgabe wie im heutigen Spiel messen will, braucht die Harness-Kopie aus
   `auswertung/aufgabe-rohflaeche/lauf.js` (§4 des Docs).
-- **CI-Zeit:** Am 29.12.2026 riss der Node-Job das Limit von 20 Minuten einmal (#608, Lauf 52448279479, nach 20:15 Minuten abgebrochen, kein Test rot). Am 29. und 30.12.2026 lagen erfolgreiche Node-Jobs zwischen 11 und 19 Minuten.
-  Ein Drittel der Zeit braucht allein `eigene-freiheiten-messung.js`. Das Limit steht in diesem Stand auf 30 Minuten. Die Suiten sind nicht verteilt.
+- Mit #619 stieg das [Node-Limit](.github/workflows/tests.yml) von 20 auf 30 Minuten. Die Node-Suiten laufen weiterhin in einem Job.
+  Die Aufteilung bleibt eine offene Infrastrukturfrage.
 
-**Branches** (löscht Hazeberry; mit voller Historie gegen `60678b15` verglichen, die Branches vom 28.12.2026 gegen `4d7e69b5`):
-- **Löschbar, alle Commits in `main`:**
-  - Aufgabe: `claude/aufgabe-rohflaeche-paare`, `claude/aufgabe-rohflaeche-paare-ergebnis`, `claude/resign-vorschau-vorab`, `claude/resign-vorschau-umsetzung`
-  - Messlatte: `claude/bewertung-messlatte-vorab`, `claude/messlatte-nachtrag-1`, `claude/messlatte-werkzeug`, `claude/messlatte-auswahl`, `claude/messlatte-pruefung1`, `claude/messlatte-pruefung2`
-  - Zugpaare: `claude/zugpaare-vorab`, `claude/zugpaare-werkzeug`, `claude/zugpaare-ergebnis`
-  - Eigene Freiheiten und Tests: `claude/eigene-freiheiten-vorab`, `claude/eigene-freiheiten-vorzaehlung`, `claude/vorzaehlung-ergebnis`, `claude/eigene-freiheiten-messung`, `claude/testlauf-blinde-suiten`
-  - Übergaben: `claude/handoff-20261224`, `claude/handoff-20261224-morgen`, `claude/handoff-20261224-messlatte`, `claude/handoff-20261224-abend`, `claude/handoff-20261225`, `claude/handoff-20261228`,
-    `codex/pebble-kick-sessions`
-  - Übriges: `diagnose/katago-ply-11-runner`, nach dem Merge von #617 auch `cursor/m5-testlauf-f7b0`. `claude/brave-dijkstra-qkdzgd` trägt den offenen Entwurf #618 und bleibt, bis der Entwurf gemergt oder geschlossen ist
-- **Löschbar, jede Datei liegt mit gleichem Inhalt in `main`:** `ergebnisse/aufgabe-rohflaeche-paare-lauf1`, `ergebnisse/bewertung-messlatte-auswahl-lauf1`, `ergebnisse/bewertung-messlatte-pruefung1-lauf2`,
-  `ergebnisse/bewertung-messlatte-pruefung2-lauf3`, `ergebnisse/eigene-freiheiten-vorzaehlung-lauf1`, `ergebnisse/zugpaare-lauf1`, `ergebnisse/fuego-gerade-lauf2`, `ergebnisse/prior-neun-lauf1`,
-  `ergebnisse/zaehlung-katago-vorbereitung-lauf1`, `ergebnisse/zaehlung-katago-vorbereitung-lauf2`, `ergebnisse/eigene-freiheiten-messung-lauf1`,
-  `ergebnisse/zaehlung-gleichstand-lauf1`, `ergebnisse/zaehlvorschau-spaet-lauf1`, `ergebnisse/punkte-bewertung-lauf1`
+### Branches und Sicherungen
+
+Hazeberry entscheidet über Löschungen. Die [frühere Liste der Löschkandidaten](https://github.com/Hazeberry/Go-html-Game-MoE/blob/c70a7a14723d5be0c5bf66989b6e2f743dd242cd/HANDOFF.md)
+beruht auf älteren Vergleichen. Vor einer Löschung den aktuellen Inhalt mit voller Historie prüfen. Die Rohdateien der vier
+MCTS-Einzelbranches (#622, #623, #625, #626), die #627 zunächst weggelassen hatte, liegen seit #628 alle in `main`.
+
 - **Soll bleiben:** `claude/skalierung-stand`
 - **Messbranches, Commits in `main`, in den Docs mit Namen genannt:** `claude/k3-a-gegen-b-messung`, `claude/k3-wurzeldiagnose-messung`, `claude/k3-wiederholung-messung`
-- **Nicht löschen, ohne vorher zu entscheiden: der Inhalt liegt nur dort.**
+- **Gesondert prüfen.** Beim früheren Abgleich lagen die folgenden Inhalte nur auf diesen Branches.
 
   | Branch | Inhalt |
   |---|---|
@@ -75,9 +70,9 @@ Am 30.12.2026 sind die Umgebungsprobe vorbereitet und gelaufen (#616, Ergebnis i
   | `ccr-00c70722-9f7z7m` | ältere, eigene `HANDOFF.md` vom 06.11.2026 |
   | `Hazeberry-patch-2` | `PEBBLE_KICK.md` mit einem Byte, vermutlich der leere erste Versuch |
 
-**Nachprüfen:**
+### Stand nachprüfen
 
-```
+```sh
 git fetch origin && git log -1 --oneline origin/main
 gh api 'repos/Hazeberry/Go-html-Game-MoE/pulls?state=open' --jq '.[]|[.number,.head.ref,.head.sha]|@tsv'
 gh api 'repos/Hazeberry/Go-html-Game-MoE/actions/runs?per_page=5' --jq '.workflow_runs[]|[.name,.status,.conclusion,.head_sha]|@tsv'
@@ -96,17 +91,19 @@ Branches nur mit voller Historie vergleichen (`git fetch --unshallow`). In einem
 
 ## 2. Wo was steht (Verweise, keine Kopien)
 
-Werkzeug, Workflow und Rohdaten nennt jedes Doc selbst; die Rohdaten liegen unter `docs/daten/`. Ältere Themen (Endspiel, Muster, Gebiet, Laufkampf, Parameter, Zeitbudget und weitere) erschließt die `DOKU.md`.
+Die einzelnen Dokumente nennen Werkzeug, Workflow und Rohdaten. Die Rohdaten liegen unter `docs/daten/`. Ältere Themen (Endspiel, Muster, Gebiet, Laufkampf, Parameter, Zeitbudget und weitere) erschließt die `DOKU.md`.
 
 ### In diesem Repo
 
 | Thema | Stand | Doc |
 |---|---|---|
 | **Bewertung und Zugwahl** | | |
+| MCTS auf dem M5, Skala und Suchverlauf | explorativ, zusammengeführt in #627 | [Skalierung](docs/mcts-skalierung-diagnose.md), [Mechanismus](docs/mcts-mechanismus-diagnose.md) |
+| MCTS nach #623 und Vergleich mit P0 | Zugwahl untersucht, Spielstärke offen. | [Netz, Skala und Pass](docs/mcts-nach-623-diagnose.md), [Prior gegen Suche](docs/mcts-vertiefung-4-diagnose.md) |
 | Eigene Freiheiten: Benachteiligt ihre Zählung späte Verbindungszüge? | gültig (28.12.2026): Wirkung bei Zug 200, aber nicht über Verbindungszüge; keine Folge für das Spiel | `docs/eigene-freiheiten-vorabfestlegung.md` (§17 Ergebnis, §16 Werkzeug, §15 Vorzählung) |
 | Zugpaar-Diagnose: Warum ordnet der heutige Bewerter Zugpaare kaum besser als geraten? | gültig, explorativ, Hauptfrage 5a offen | `docs/zugpaare-diagnose-vorabfestlegung.md` (§13) |
 | Zählvorschau an späten Zügen, Archivrechnung | gültig, alle drei Fragen treffen zu, keine Folge für das Spiel | `docs/zaehlvorschau-spaet-vorabfestlegung.md` (§9) |
-| Punkte zählen in der Suche ab Zug 200 (`punkteBewertungAb`), Spielvergleich | Stufe 1 gültig (29.12.2026): hilft bei 120 Simulationen. Standard bleibt 0. Stufe 2 liegt als Entwurf in #614, die Umgebungsprobe dazu in #618 | `docs/punkte-bewertung-vorabfestlegung.md` (§12 Ergebnis, §11 Umbau), `docs/apple-silicon-probe.md` |
+| Punkte zählen in der Suche ab Zug 200 (`punkteBewertungAb`), Spielvergleich | Stufe 1 gültig (29.12.2026): hilft bei 120 Simulationen. Standard bleibt 0. Stufe 2 liegt als Entwurf in #614, die Umgebungsprobe liegt in `main` | `docs/punkte-bewertung-vorabfestlegung.md` (§12 Ergebnis, §11 Umbau), `docs/apple-silicon-probe.md` |
 | Messlatte für die Stellungsbewertung | gültig, kein Kandidat erfüllte alle Anforderungen | `docs/bewertung-messlatte-vorabfestlegung.md` (Nachträge 4 und 5) |
 | Endspiel-Nachbewertung der 16 Wurzelkinder | abgeschlossen, keine Folge für das Spiel | `docs/endspiel-nachbewertung-vorabfestlegung.md` (§14) |
 | Netz-Spitze unter den Wurzelkindern (`netzTopSchutz`) | seit #535 Standard 1 | `docs/netz-top-schutz-vorabfestlegung.md` (Nachträge 1 bis 4) |
@@ -147,8 +144,8 @@ Werkzeug, Workflow und Rohdaten nennt jedes Doc selbst; die Rohdaten liegen unte
 | Bug Hunt 16.11.2026 | behoben; D-1, W-1, K-1, K-2, L-1 und R-1 später im Code als behoben gesehen | `docs/bughunt-20261116.md` (§3), `docs/bughunt-20261219.md` (§3) |
 | Wiederholung der Bughunt-Prüfung aus codex | gelaufen | `docs/bughunt-wiederholung.md` |
 | GTP-Adapter `gtp-ki.js` | GTP-1 bis GTP-3, Schreibfehler, Komi und Ko nach fehlendem Pass behoben; eigene Züge geprüft | `docs/korrektur-gtp-vorabfestlegung.md` (§11, §12), `docs/gnugo-superko-vorabfestlegung.md` (§8), `docs/korrektur-werkzeuge.md` (§3, §5) |
-| Fehlerdokumentation | Nr. 1 bis 58; das Werkzeug zu Nr. 53 ist berichtigt, der Eintrag selbst pflegt Hazeberry | `PEBBLE_KICK.md` |
-| CI, Testlauf und Lizenztest | in Betrieb. Node-Job seit dem 30.12.2026 mit 30 Minuten Frist | `tests/README.md` |
+| Fehlerdokumentation | Nr. 1 bis 58; das Werkzeug zu Nr. 53 ist berichtigt, den Eintrag selbst pflegt Hazeberry | `PEBBLE_KICK.md` |
+| CI, Testlauf und Lizenztest | Node-Job seit #619 mit 30 Minuten Frist | `tests/README.md` |
 | Testlauf auf Apple M5 und Nachrechnung zu #615 | gelaufen (30.12.2026), Bericht in `main` | `docs/daten/m5-testlauf/lauf1/bericht.md` |
 | Umgebungsprobe Apple Silicon | vorbereitet und gelaufen, Urteil offen | `docs/apple-silicon-probe.md` |
 
