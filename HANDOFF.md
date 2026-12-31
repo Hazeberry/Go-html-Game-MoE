@@ -11,18 +11,18 @@ Geprüft auf [`main` bei `112d709`](https://github.com/Hazeberry/Go-html-Game-Mo
 |---|---|
 | Tests | [Lauf 53006278452](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/53006278452) auf `112d709` grün: 121 Node-, 12 Browser- und 10 GNU-Go-Testdateien. |
 | MCTS | [#627](https://github.com/Hazeberry/Go-html-Game-MoE/pull/627) bündelt die Untersuchungen aus #622, #623, #625 und #626. Die vier Einzel-PRs wurden ohne eigenen Merge geschlossen. Die Rohdaten der Mechanismusdiagnose sind mit #628 vollständig in `main`. |
-| Apple Silicon | Rohdaten (#620) und Ergebnis (#618) der [Umgebungsprobe](docs/apple-silicon-probe.md) liegen in `main`. Ob `macos-15` für Stufe 2 taugt, bleibt offen. |
+| Apple Silicon | Rohdaten (#620) und Ergebnis (#618) der [Umgebungsprobe](docs/apple-silicon-probe.md) liegen in `main`. Das Urteil zu `macos-15` ist offen. Für Stufe 2 ist `ubuntu-24.04` bestätigt. |
 | Spiel | `index.html` blieb bei allen Merges vom 30. und 31.12.2026 unverändert. |
 | Stufe 1 der Punktebewertung | Seit #613 prüft der Test, ob die Zahlen in §12 bei der richtigen Farbe, Seite und Abstandsklasse stehen. |
 | Schalter | Standard 1 für `resignKomi`, `netzTopSchutz`, `netzZugKontext`. Standard 0 für `resignVorschau`, `passNachGegnerpass`, `musterAnkerPass`, `diagonalAugeEnde`, `diagonalAugeSchluss`, `punkteBewertungAb`. |
 
-### Offene PRs vor dieser Übergabe
+### Offene PRs, aktualisiert am 01.01.2027 (MEZ)
 
 | PR | Stand und nächster Prüfschritt |
 |---|---|
-| [#621](https://github.com/Hazeberry/Go-html-Game-MoE/pull/621) | Testsuite auf macOS, Kopf `ab25e87`. Der Fehler in `sonde-lauf.js` ist auf dem Branch behoben, siehe unten. Vor dem Merge: CI abwarten und klären, ob das „Nicht mergen.“ im PR-Text noch gilt. |
-| [#614](https://github.com/Hazeberry/Go-html-Game-MoE/pull/614) | Entwurf für Stufe 2 bei gleicher Suchzeit. `main` ist nachgezogen, der Konflikt gelöst, die Kalibrierung je Job eingearbeitet (siehe unten). Vor dem Merge von Hazeberry zu lesen. |
-| [#615](https://github.com/Hazeberry/Go-html-Game-MoE/pull/615) | Entwurf zu den Handpartien nach schwarzem Pass. `main` ist nachgezogen (Kopf `5e0234d`), seitdem läuft die CI auch hier. Die [Nachrechnung auf dem M5](docs/daten/m5-testlauf/lauf1/bericht.md) ist bereits in `main`. |
+| [#621](https://github.com/Hazeberry/Go-html-Game-MoE/pull/621) | Testsuite auf macOS, Kopf `ab25e87`. Der Fehler in `sonde-lauf.js` ist auf dem Branch behoben, siehe unten. CI auf diesem Kopf grün. Im PR-Text steht „Nicht mergen.“, darüber entscheidet Hazeberry getrennt. |
+| [#614](https://github.com/Hazeberry/Go-html-Game-MoE/pull/614) | Entwurf für Stufe 2 bei gleicher Suchzeit. `main` ist nachgezogen, der Konflikt gelöst, die Kalibrierung je Job eingearbeitet und bestätigt (siehe unten). Ein Go für den Merge gibt es nicht. |
+| [#615](https://github.com/Hazeberry/Go-html-Game-MoE/pull/615) | Entwurf zu den Handpartien nach schwarzem Pass. `main` ist nachgezogen (Kopf `5e0234d`), CI auf diesem Kopf grün. Die [Nachrechnung auf dem M5](docs/daten/m5-testlauf/lauf1/bericht.md) ist bereits in `main`. |
 
 ### Fehler in #621: auf dem Branch behoben, noch nicht in `main`
 
@@ -36,8 +36,10 @@ Hazeberry hat am 31.12.2026 entschieden: Jeder Job bestimmt sein Zeitbudget selb
 
 - **Bestätigt an den Rohdaten der Stufe 1:** Das Tempo je Stein unterschied sich zwischen den Teilen bis zum 1,72-Fachen, auch bei gleichem CPU-Typ (EPYC 9V74: 91,0 bis 116,3 ms).
 - **Explorativ:** Das Zeitverhältnis der Bewerter von rund 1,5 gilt für die ganze Zugzeit bei 120 Simulationen. In der Apple-Probe mit 2 232 ms Suchzeit kam das Punktezählen nur auf das 0,43- bis 0,50-Fache der Simulationen. Für Stufe 2 taugt die 1,5 also nicht als Planwert.
-- **Vorschläge, nicht entschieden:** Zielgrenze 10 % und Obergrenze 20 %, zehn Runner in der Vorprüfung mit höchstens einer Verfehlung, höchstens fünf Versuche je Teil, Runnerklasse `ubuntu-24.04` (§9).
-- **Offen:** Wie stark zwei Durchgänge auf demselben Runner schwanken. Davon hängt ab, ob die Grenzen passen. Das müsste die Vorprüfung zeigen, für die es kein Go gibt.
+- **Von Hazeberry am 01.01.2027 bestätigt:** Zielgrenze 10 % und Obergrenze 20 %, zehn Runner in der Vorprüfung mit höchstens einer Zielverfehlung und keiner über 20 %, höchstens fünf Kalibrierungsversuche je Teil, Runnerklasse `ubuntu-24.04` (§9).
+  Das gilt nur für die Vorabfestlegung. Umbau, Vorprüfung, Hauptlauf und Merge sind nicht freigegeben.
+- **Zählweise:** Nur eine abgelehnte Kalibrierung erhöht die Versuchsnummer, ein Infrastrukturabbruch nie. Paarversuche zählen getrennt (§§2 und 6).
+- **Offen:** Wie stark zwei Durchgänge auf demselben Runner schwanken. Davon hängt ab, wie oft die Grenzen greifen. Das müsste die Vorprüfung zeigen, für die es kein Go gibt.
 
 ### Entscheidungen bei Hazeberry
 
@@ -46,7 +48,7 @@ Hazeberry hat am 31.12.2026 entschieden: Jeder Job bestimmt sein Zeitbudget selb
 2. **Länger abwarten vor der Aufgabe (`resignStreak`)?** Das ist eine Wertung. W(11) verhindert 88 von 251 Fehlaufgaben und kostet im Mittel rund 27 Halbzüge je berechtigter Aufgabe, `resignVorschau` (dort B(0)) verhindert 60 und kostet 1,5
    (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 4).
 3. **Rohfläche je Farbe bei gleichem Aufwand?** Hängt am vorigen Punkt: Die Frage, welche Regel einen hohen Aufwand besser nutzt, lohnt neue Partien nur, wenn dieser Aufwand überhaupt in Frage kommt (ebenda, Nachtrag 2, „Je Farbe“).
-4. **Stufe 2 von „Punkte zählen in der Suche ab Zug 200“?** Die Vorabfestlegung liegt als [Entwurf](docs/punkte-bewertung-stufe2-vorabfestlegung.md) vor, §9 fasst die Regeln zusammen. Kalibriert wird je Job (siehe oben). Umbau, Vorprüfung und Hauptlauf brauchen je ein eigenes Go, keines ist erteilt. Die Umgebungsprobe auf `macos-15` ist gelaufen; ob diese Runnerklasse taugt, ist nach der vorab festgelegten Schwelle offen (#618, `docs/apple-silicon-probe.md`).
+4. **Stufe 2 von „Punkte zählen in der Suche ab Zug 200“?** Die Vorabfestlegung liegt als [Entwurf](docs/punkte-bewertung-stufe2-vorabfestlegung.md) vor, §9 fasst die Regeln zusammen. Die Kalibrierregeln sind bestätigt (siehe oben). Umbau, Vorprüfung und Hauptlauf brauchen je ein eigenes Go, keines ist erteilt. Runnerklasse ist `ubuntu-24.04`. Das Urteil der Umgebungsprobe auf `macos-15` bleibt offen (#618, `docs/apple-silicon-probe.md`).
    Der Schätzwert der Stufe 1 liegt unter 2 Punkten, das Intervall reicht darüber (`docs/punkte-bewertung-vorabfestlegung.md` §5 und §12). Umbau und Lauf sind nicht begonnen.
 
 ### Hinweise zur Weiterarbeit

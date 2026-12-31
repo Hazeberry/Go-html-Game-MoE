@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # Punkte zählen in der Suche ab Zug 200 – Stufe 2 bei gleicher Suchzeit
 
-**Entwurf vom 30.12.2026, am 31.12.2026 auf eine Kalibrierung je Job umgestellt (Entscheidung von Hazeberry).** §9 fasst die Festlegungen und die noch ausstehenden Freigaben zusammen.
+**Entwurf vom 30.12.2026, am 31.12.2026 auf eine Kalibrierung je Job umgestellt. Kalibrierregeln am 01.01.2027 von Hazeberry bestätigt.** §9 fasst die Festlegungen und die noch ausstehenden Freigaben zusammen.
 `punkteBewertungAb` bleibt standardmäßig 0.
 
 ## 1. Frage und bisheriger Befund
@@ -97,25 +97,58 @@ Dabei läuft auf dem Runner nichts anderes. Der Zielwert von 2 559 Simulationen 
    | über 10 % bis einschließlich 20 % | Ziel verfehlt |
    | über 20 % | Ziel verfehlt und Obergrenze überschritten, mit diesem T wird nie gespielt |
 
-4. **Sichern.** Alle Einzelmessungen beider Durchgänge, M, T, M₂, Abweichung, CPU und Node-Version vor der ersten Partie dauerhaft außerhalb des Runners ablegen.
-   Fehlende oder fehlerhafte Messungen nach §3 sowie null Simulationen sind technische Fehler und keine Zielverfehlung.
+   Im Folgenden zählt auch die dritte Stufe als Zielverfehlung.
 
-Beide Grenzen sind Entwurfswerte. Wie stark zwei Durchgänge auf demselben Runner schwanken, ist nicht gemessen. Für die 20 % gibt es einen Anhaltspunkt: Bei einem gemeinsamen T, gewählt nach dem geometrischen Mittel aus schnellstem und langsamstem Teil, lägen die Teile der Stufe 1
+4. **Sichern.** Alle Einzelmessungen beider Durchgänge, M, T, M₂, Abweichung, CPU und Node-Version vor der ersten Partie dauerhaft außerhalb des Runners ablegen.
+   Fehlende oder fehlerhafte Messungen nach §3 sowie null Simulationen sind technische Fehler und keine Zielverfehlung. Sie werden nicht wiederholt.
+
+Zielgrenze (10 %) und Obergrenze (20 %) hat Hazeberry am 01.01.2027 bestätigt. Sie gelten in Vorprüfung und Hauptlauf. Wie stark zwei Durchgänge auf demselben Runner schwanken, ist nicht gemessen. Für die 20 % gibt es einen Anhaltspunkt: Bei einem gemeinsamen T, gewählt nach dem geometrischen Mittel aus schnellstem und langsamstem Teil, lägen die Teile der Stufe 1
 rechnerisch 24 % unter bis 31 % über dem Zielwert, wenn die Simulationszahl dem Tempo je Stein folgt. Ein Job soll nicht so weit abliegen, wie es ohne Kalibrierung möglich wäre.
-Nach der Vorprüfung und vor dem ersten Hauptstartwert dürfen die Grenzen mit Begründung enger werden, aber nicht weiter. Weitere Grenzen erfordern eine neue Vorabfestlegung und Vorprüfung.
+Nach der Vorprüfung und vor dem ersten Hauptstartwert dürfen die Grenzen mit Begründung und Hazeberrys Bestätigung enger werden, aber nicht weiter. Weitere Grenzen erfordern eine neue Vorabfestlegung und Vorprüfung.
+
+**Kalibrierungsversuche im Hauptlauf.** Sie werden je Teil gezählt, getrennt von den Paarversuchen in §6. Ein Kalibrierungsversuch umfasst die Schritte 1 bis 4.
+Er beginnt mit seiner Registrierung vor der ersten Suche, auch vor dem Aufwärmen (§6). Er ist **abgeschlossen**, sobald alle Einzelmessungen beider Durchgänge mit Prüfsumme und Abschlussmarke dauerhaft außerhalb des Runners gesichert sind.
+M, T, M₂ und die Entscheidung folgen daraus eindeutig.
+Jeder Teil beginnt mit Versuch 1. Die Nummer und die Abweichung entscheiden:
+
+| Versuch | bis einschließlich 10 % | über 10 % bis einschließlich 20 % | über 20 % |
+|---|---|---|---|
+| 1 und 2 | freigegeben | abgelehnt | abgelehnt |
+| 3 und 4 | freigegeben | freigegeben, Abweichung im Bericht | abgelehnt |
+| 5 | freigegeben | freigegeben, Abweichung im Bericht | „KEIN URTEIL“ für den Lauf |
+
+Bei „freigegeben“ spielt der Job mit seinem T. Bei „abgelehnt“ endet er vor seiner ersten Partie, und der noch offene Rest des Teils startet auf einem neuen Runner. Eine Freigabe über 10 % macht den Lauf nicht ungültig, denn beide Seiten haben dasselbe Budget.
+Über Freigabe und Ablehnung entscheiden allein die Messwerte der Kalibrierung. Zu diesem Zeitpunkt gibt es von diesem Job noch keine Partie.
+Ist in einem Teil nur noch das Kontrollpaar zu spielen, entfällt die Kalibrierung, weil es kein T verwendet (§4).
+
+**Zählweise bei Infrastrukturabbrüchen.** Nur ein abgelehnter Versuch erhöht die Nummer. Ein Infrastrukturabbruch (§6) erhöht sie nie.
+Ein Ausfall sagt nichts über die Kalibrierung. Würde er mitzählen, könnten zwei Ausfälle die weitere Grenze von 20 % schon für die erste vollständige Messung öffnen.
+
+| Ereignis | Status des Versuchs | Nummer danach | Folge |
+|---|---|---|---|
+| Infrastrukturfehler vor der Registrierung, etwa kein Runner zugeteilt | kein Versuch | unverändert | Job neu starten |
+| Infrastrukturabbruch nach der Registrierung, Einzelmessungen nicht vollständig gesichert | abgebrochen | unverändert | auf einem neuen Runner von vorn kalibrieren |
+| Einzelmessungen vollständig gesichert, Entscheidung „abgelehnt“ | abgelehnt | + 1 | auf einem neuen Runner kalibrieren |
+| Einzelmessungen vollständig gesichert, Entscheidung „freigegeben“, danach Infrastrukturabbruch, noch Hauptpaare zu spielen | freigegeben | unverändert | auf einem neuen Runner kalibrieren, das neue Ergebnis entscheidet für die noch zu spielenden Hauptpaare |
+| technischer Fehler, Zeitüberschreitung oder manueller Abbruch während der Kalibrierung | ungültig | keine | „KEIN URTEIL“ |
+
+- **Abgeschlossen bleibt abgeschlossen.** Geht der Runner erst nach der vollständigen Sicherung verloren, gilt das Ergebnis, auch eine Ablehnung. Es wird nicht durch eine neue Messung ersetzt.
+  Lässt sich nicht klären, ob ein Versuch abgeschlossen war, gilt „KEIN URTEIL“.
+- **Keine Teilübernahme.** Messungen eines abgebrochenen Versuchs bleiben im Protokoll, gehen aber in keine Rechnung ein.
+- **Begrenzung.** Unter derselben Nummer sind höchstens zwei Infrastrukturabbrüche zwischen der Registrierung und dem ersten Zug des Jobs erlaubt, der dritte ergibt „KEIN URTEIL“. Ein Abbruch nach einer Freigabe, aber vor dem ersten Zug, zählt hier mit.
+  Ein Abbruch nach einer gesicherten Ablehnung zählt nicht mit, denn der Job war ohnehin zu Ende. Ab dem ersten Zug gilt die Grenze je Paar aus §6. Fehlstarts vor der Registrierung werden nur protokolliert.
+- **Höchstens fünf.** Kein Teil kommt über Versuch 5 hinaus. Durch Infrastrukturabbrüche kann ein Teil trotzdem öfter als fünfmal kalibrieren, dann tragen mehrere Kalibrierungen dieselbe Nummer. Jede hat eine eigene ID und bleibt im Protokoll und in der Kostenrechnung.
+
+Beispiel: Versuch 1 bricht mit dem Runner ab. Die Wiederholung ist wieder Versuch 1 und weicht um 14 % ab, also abgelehnt. Versuch 2 weicht um 8 % ab und spielt fünf Paare, dann geht der Runner verloren.
+Der neue Job kalibriert wieder als Versuch 2 und weicht um 12 % ab, also abgelehnt. Versuch 3 weicht ebenfalls um 12 % ab und ist freigegeben.
 
 **Zielverfehlung in der Vorprüfung.** Von zehn Runnern darf höchstens einer das Ziel verfehlen, und keiner darf über der Obergrenze liegen. Sonst gibt es keinen Hauptlauf in dieser Fassung.
-Kein Runner wird wiederholt oder ersetzt, kein günstigerer Durchgang ausgewählt. Eine geänderte Kalibrierung erfordert eine neue Vorabfestlegung und Vorprüfung.
-Ohne den einen erlaubten Fehlschlag fiele die Vorprüfung zu leicht durch: Verfehlt ein Job das Ziel mit 5 % Wahrscheinlichkeit, bestünden alle zehn nur in 60 % der Fälle, mit einem erlaubten Fehlschlag in 91 %.
-Auch zehn Runner geben nur eine grobe Auskunft. Bei null Verfehlungen reicht das zweiseitige 95-%-Intervall nach Clopper-Pearson für ihren Anteil bis 31 %, bei einer bis 45 %.
-
-**Zielverfehlung im Hauptlauf.** Der Job endet vor seiner ersten Partie. Der Teil oder sein noch offener Rest startet auf einem neuen Runner mit neuer Kalibrierung. Verfehlungen in Jobs, die nach einem Runnerverlust (§6) weiterspielen, zählen für den Teil mit.
-
-- **Erste und zweite Verfehlung eines Teils:** neuer Runner.
-- **Dritte und vierte:** Bis einschließlich 20 % spielt der Job mit seinem T, und der Bericht nennt die Abweichung. Der Lauf wird dadurch nicht ungültig, denn beide Seiten haben dasselbe Budget. Über 20 % folgt wieder ein neuer Runner.
-- **Fünfte:** Bis einschließlich 20 % wie zuvor. Über 20 % endet der Lauf mit „KEIN URTEIL“, weil die Kalibrierung für diesen Teil nicht gelingt.
-
-Über den Neustart entscheiden allein die Messwerte der Kalibrierung. Zu diesem Zeitpunkt gibt es von diesem Job noch keine Partie. Jeder Versuch bleibt im Protokoll und in der Kostenrechnung.
+Jeder der zehn Jobs hat nur Versuch 1. Eine Zielverfehlung wird nicht wiederholt, kein günstigerer Durchgang ausgewählt.
+Nur nach einem belegten Infrastrukturabbruch startet ein Job auf einem neuen Runner neu, mit neuer Kalibrierung und auf den Jobs 1 bis 3 auch mit dem ganzen Vergleich A/B/C. Ist seine Arbeit schon vollständig gesichert, entfällt der Neustart.
+Je Job sind höchstens zwei solche Neustarts erlaubt. Beim dritten Abbruch ist die Vorprüfung ungültig, und es gibt keinen Hauptlauf in dieser Fassung. War die Kalibrierung vor dem Abbruch schon abgeschlossen, zählt sie weiter mit.
+Die beiden Bedingungen gelten dann für alle abgeschlossenen Kalibrierungen zusammen: höchstens eine Zielverfehlung, keine über 20 %.
+Ohne die eine erlaubte Zielverfehlung fiele die Vorprüfung zu leicht durch: Verfehlt ein Job das Ziel mit 5 % Wahrscheinlichkeit, bestünden alle zehn nur in 60 % der Fälle, mit einer erlaubten Zielverfehlung in 91 %.
+Auch zehn Runner geben nur eine grobe Auskunft. Bei null Zielverfehlungen reicht das zweiseitige 95-%-Intervall nach Clopper-Pearson für ihren Anteil bis 31 %, bei einer bis 45 %.
 
 **Vergleich A/B/C.** Er beginnt auf den Jobs 1 bis 3 erst, wenn Kalibrierung und Bestätigung abgeschlossen und gesichert sind. A, B und C laufen mit dem T des Runners, je Stellung nacheinander in getrennten Prozessen.
 Jede der sechs Reihenfolgen kommt pro Runner 20-mal vor. Der Vergleich läuft auch dann, wenn der Job das Ziel verfehlt hat, sofern er nicht über der Obergrenze liegt.
@@ -130,7 +163,7 @@ Simulationen, **C/A** den Unterschied zur Vergleichsseite. Für C/B und C/A gilt
 **Vor dem ersten Hauptstartwert** den Anteil im Zeitfenster und den Fairnessquotienten für C und A nach §3 prüfen. Die 99-%-Marke bleibt beschreibend.
 Die vorgeschlagene Toleranz für das Zeitverhältnis ist vorläufig. Liegt der Quotient über die drei Vergleichsrunner außerhalb dieser Toleranz oder tritt ein technischer Fehler aus §3 auf, entfällt der Hauptlauf in dieser Fassung.
 Eine Änderung braucht eine begründete neue Festlegung und vor dem Hauptlauf eine erneute technische Prüfung mit anderen Test-Startwerten.
-Vor dem Hauptlauf halten wir Prüfprotokoll, M, T und M₂ je Runner, das Kalibrierverfahren mit seinen endgültigen Grenzen, Runnerklasse, endgültige Fairnessgrenze und aktualisierte Kosten (§7) in einem datierten Nachtrag fest.
+Vor dem Hauptlauf halten wir Prüfprotokoll, M, T und M₂ je Runner, alle Kalibrierungen der Vorprüfung mit ihrem Status, die endgültigen Grenzen der Kalibrierung, Runnerklasse, endgültige Fairnessgrenze und aktualisierte Kosten (§7) in einem datierten Nachtrag fest.
 Danach bleiben diese Vorgaben auch bei Wiederanläufen unverändert. Die Werte von T aus der Vorprüfung werden im Hauptlauf nicht verwendet.
 
 ## 3. Spielplan und Zeitmessung
@@ -243,40 +276,45 @@ Auch ein Vorschlag für Stufe 3 erteilt keine Freigabe. Der Schalter bleibt in j
 Berichtet werden Punkte und Siege je Farbe und je Abstand nach Zug 200 (wie Stufe 1 nach Zählvorschau mit Komi, bis 10, über 10 bis 30, über 30 Punkte),
 Schlusszählung des Spiels, abweichende Sieger, Länge und erster Pass je Seite ab Zug 201. Je Bewerter ab Zug 201 für gesuchte Steine Mittel, Median, P10 und P90
 von Suchzeit, gesamter Zugzeit und Simulationen, dazu die Zeitdiagnosen und der Fairnessquotient aus §3.
-Je Job kommen CPU, M, T, M₂, die Abweichung und der Median der Simulationen des heutigen Bewerters in den Partien hinzu, außerdem alle Zielverfehlungen. In den Partien wird der Baum übernommen, in der Kalibrierung nicht. Die Mediane können deshalb voneinander abweichen.
+Je Job kommen CPU, M, T, M₂, die Abweichung und der Median der Simulationen des heutigen Bewerters in den Partien hinzu, außerdem alle Kalibrierungen mit Nummer, ID und Status. In den Partien wird der Baum übernommen, in der Kalibrierung nicht. Die Mediane können deshalb voneinander abweichen.
 Für diese Zeitangaben dieselbe Grundgesamtheit wie bei der Zeitkontrolle verwenden, für die Spielwerte nur gültige Paare. Die tatsächlichen Simulationszahlen neben den historischen Handywert stellen. Keine Untergruppe kann das Gesamturteil ändern.
 
 ## 6. Gültigkeit vor jeder Ergebniszahl
 
 ### Infrastrukturabbruch vor der Auswertung
 
-Die Sicherungseinheit ist ein vollständiges Haupt- oder Kontrollpaar. Protokolle trennen den technischen Status von den Spielergebnissen.
+Die Sicherungseinheit ist ein vollständiges Haupt- oder Kontrollpaar, bei der Kalibrierung der vollständige Satz der Einzelmessungen beider Durchgänge (§2). Protokolle trennen den technischen Status von den Spielergebnissen.
 Bis alle Wiederanläufe abgeschlossen sind, zeigen Logs und Statusberichte nur technische Angaben. Die Entscheidung über einen Neustart erfolgt ausschließlich anhand der technischen Nachweise, bevor jemand Spielergebnisse einsehen darf.
 
-1. Vor dem ersten Zug Teil, Paar-ID (Art und Startwert), Versuch, Lauf- und Job-ID, Runner, T und Planprüfsumme dauerhaft außerhalb des Runners registrieren.
+1. Vor der ersten Suche einer Kalibrierung Teil, Nummer des Kalibrierungsversuchs, eigene Kalibrierungs-ID, Lauf- und Job-ID, Runner mit CPU und Node-Version sowie Planprüfsumme dauerhaft außerhalb des Runners registrieren.
+   Vor dem ersten Zug eines Paars ebenso Teil, Paar-ID (Art und Startwert), Paarversuch, Lauf- und Job-ID, Runner und Planprüfsumme, bei Hauptpaaren auch Kalibrierungs-ID und T.
    Nach jedem Paar beide Partien gemeinsam mit Prüfsumme und Abschlussmarke dauerhaft sichern, bevor das nächste Paar beginnt.
-   Die Zuordnung von Paar und Versuch muss auch nach Verlust des Runners prüfbar sein.
+   Die Zuordnung von Paar, Paarversuch und Kalibrierung muss auch nach Verlust des Runners prüfbar sein.
 2. Nur ein durch Actions belegter Infrastrukturfehler (etwa Verlust des Runners oder Ausfall des Dienstes) erlaubt einen Wiederanlauf vor Ergebniseinsicht.
-   Zeitpunkt, Grund, Beleg und Status jedes betroffenen Paars festhalten. Ein fehlender Datensatz allein genügt nicht.
+   Das gilt für Kalibrierungen ebenso wie für Paare. Zeitpunkt, Grund, Beleg und Status jedes betroffenen Paars und jeder betroffenen Kalibrierung festhalten. Ein fehlender Datensatz allein genügt nicht.
    Zielverfehlung der Kalibrierung (dafür gilt §2), Zeitüberschreitung des Jobs, manueller Abbruch, Programmfehler, falsche Parameter, Zeitverstöße und fachliche Ausfälle sind keine Infrastrukturgründe.
 3. Vollständig gesicherte Paare bleiben unverändert. Ist nur die Schlusszählung offen, gilt §4 ohne erneute Partie. Fehlt nur die Bestätigung, zuerst anhand des gespeicherten Paars und seiner Prüfsumme klären, ob es vollständig ist.
-   Bei unklarem Status kein erneutes Spiel. Noch nicht begonnene Paare laufen regulär nach Plan. Nach einem Runnerverlust kalibriert der neue Job neu (§2). Ein Teil kann deshalb mehrere Budgets enthalten, ein Paar nie.
-4. Bei einem nachweislich angebrochenen, unvollständigen Paar den gesamten Versuch als verworfen protokollieren, auch wenn bereits eine Partie beendet war.
+   Bei unklarem Status kein erneutes Spiel. Noch nicht begonnene Paare laufen regulär nach Plan. Nach einem Runnerverlust kalibriert der neue Job neu, die Nummer des Kalibrierungsversuchs folgt aus §2. Ein Teil kann deshalb mehrere Budgets enthalten, ein Paar nie.
+4. Bei einem nachweislich angebrochenen, unvollständigen Paar den gesamten Paarversuch als verworfen protokollieren, auch wenn bereits eine Partie beendet war.
    Beide Partien auf **einem neuen gemeinsamen Runner** von vorn spielen, mit identischem Startwert, Ausgangsbrett, Farben, Reihenfolge, Stand und Runnerklasse.
-   Das Budget wird nicht übernommen, es kommt aus der Kalibrierung des neuen Jobs. Das alte T passt nur zum alten Rechner.
-   Jeder neue Versuch verweist auf den verworfenen Vorgänger und erhält eine eigene ID. Keine Übernahme einer einzelnen Partie. Verworfene Versuche bleiben im technischen Protokoll und in der Kostenrechnung, außerhalb aller Zeit- und Spielstärkestatistiken.
-5. Höchstens **zwei Wiederholungen je Paar** nach dem ersten Versuch. Das lässt einen zweiten Runnerverlust zu und begrenzt den Zusatzaufwand.
-   Bei erneuter Unterbrechung des dritten Versuchs, Ergebniseinsicht vor einem Neustart, ungeklärter Vollständigkeit oder konkurrierenden Abschlüssen gilt „KEIN URTEIL“.
-   Eine Zielverfehlung nach §2 ist kein Versuch eines Paars und hat ihre eigene Höchstzahl. Es gibt keine Auswahl zwischen vollständigen Versuchen. Die separate Wiederholung der Schlusszählung in §4 bleibt unberührt.
+   Das Budget eines Hauptpaars wird nicht übernommen, es kommt aus der Kalibrierung des neuen Jobs. Das alte T passt nur zum alten Rechner.
+   Jeder neue Paarversuch verweist auf den verworfenen Vorgänger und erhält eine eigene ID. Keine Übernahme einer einzelnen Partie. Verworfene Paarversuche bleiben im technischen Protokoll und in der Kostenrechnung, außerhalb aller Zeit- und Spielstärkestatistiken.
+5. Höchstens **zwei Wiederholungen je Paar** nach dem ersten Paarversuch. Das lässt einen zweiten Runnerverlust zu und begrenzt den Zusatzaufwand.
+   Bei erneuter Unterbrechung des dritten Paarversuchs, Ergebniseinsicht vor einem Neustart, ungeklärter Vollständigkeit oder konkurrierenden Abschlüssen gilt „KEIN URTEIL“.
+   Es gibt keine Auswahl zwischen vollständigen Paarversuchen. Die separate Wiederholung der Schlusszählung in §4 bleibt unberührt.
+6. **Paarversuche und Kalibrierungsversuche werden getrennt gezählt.** Ein Runnerverlust während eines Paars verbraucht einen Paarversuch dieses Paars und keinen Kalibrierungsversuch.
+   Ein Runnerverlust während der Kalibrierung verbraucht keinen Paarversuch, weil noch kein Paar begonnen hat, und erhöht nach §2 auch die Nummer des Kalibrierungsversuchs nicht. Eine Ablehnung nach §2 verbraucht nie einen Paarversuch.
 
 ### Prüfung des vollständigen Laufs
 
 Das Werkzeug prüft in dieser Reihenfolge und meldet Verstöße mit Teil, Startwert und gegebenenfalls Zug.
 
-1. Wertgleichheit der Zählung, Laufzeitbericht, Kalibrierung, Prüfung der vollständigen Suche und datierte Festlegung von Kalibrierverfahren und Fairnessgrenze aus §2 sind dokumentiert.
-   Für jeden Job lassen sich M, T und M₂ aus den gesicherten Einzelmessungen nachrechnen. Jede Zielverfehlung ist nach §2 behandelt, keine Partie lief mit einem T über der Obergrenze der Abweichung. Beide Partien eines Paars stammen aus demselben Job und tragen dessen T.
+1. Wertgleichheit der Zählung, Laufzeitbericht, Kalibrierung, Prüfung der vollständigen Suche und datierte Festlegung von Kalibriergrenzen und Fairnessgrenze aus §2 sind dokumentiert.
+   Für jede abgeschlossene Kalibrierung lassen sich M, T, M₂ und die Entscheidung aus den gesicherten Einzelmessungen nachrechnen. Jede registrierte Kalibrierung hat genau einen Status aus §2, jeder Abbruch einen Beleg.
+   Je Teil beginnen die Nummern bei 1, steigen nur nach einer Ablehnung um 1 und bleiben bei höchstens 5. Unter keiner Nummer gibt es mehr als zwei Abbrüche vor dem ersten Zug.
+   Jede Hauptpartie gehört zu einer freigegebenen Kalibrierung. Beide Partien eines Hauptpaars stammen aus demselben Job und tragen dessen T.
    Versionen, Prüfsummen, Parameter, Teile, Startwerte und Reihenfolge entsprechen dem festgeschriebenen Plan.
-   Das Versuchsprotokoll ist lückenlos. Für jede Paar-ID liegt genau ein vollständiger Abschluss vor, insgesamt 3 000 Hauptpartien und 40 Kontrollpartien.
+   Das Protokoll der Paarversuche und Kalibrierungen ist lückenlos. Für jede Paar-ID liegt genau ein vollständiger Abschluss vor, insgesamt 3 000 Hauptpartien und 40 Kontrollpartien.
    Fehlende oder doppelte Abschlüsse sind Fehler.
 2. Alle Partien lassen sich legal nachspielen. Farben, Ende, Gefangene, Endbrett und Zugprotokolle stimmen. Bis einschließlich Zug 200 stimmen je Paar Zugfolge,
    Q, Simulationen und Punktebewertungen überein. Bei einem früheren Ende müssen beide Partien vollständig übereinstimmen. Die Kontrollen erfüllen §4.
@@ -319,7 +357,7 @@ Wenn alle Plätze belegt sind, kann die übrige CI warten. Vor dem Start verfüg
 - Vorprüfung: Vergleich A/B/C auf drei Runnern mit 3 × 120 × 3 Suchen, also 1 080 × T / 60 000 Runner-Minuten (40,18 bzw. 25,20). Zusammen sind das 2,16 bzw. 1,63 Runner-Stunden reine Suchzeit.
   Dazu Test der Zählfunktion, Aufwärmen und Einrichtung der Vorprüfung.
 - Hauptlauf: Kalibrierung und Bestätigung je Job mit 120 × (2 232 + T) / 60 000 Minuten, also 8,93 bzw. 7,26. Für 150 Jobs sind das 22,32 bzw. 18,16 Runner-Stunden
-  oder 8,2 bzw. 10,6 % von H. Jede Zielverfehlung kostet denselben Betrag je Job noch einmal, dazu die Einrichtung.
+  oder 8,2 bzw. 10,6 % von H. Jede weitere Kalibrierung nach Ablehnung, Abbruch oder Runnerverlust kostet bis zu denselben Betrag je Job noch einmal, dazu die Einrichtung.
 - Einrichtung und Sicherung je Job, Eröffnungen, Vor- und Nacharbeit am Zug, Überziehungen, 40 Kontrollpartien, GNU Go und Auswertung.
 - Infrastrukturabbrüche mit verbrauchter Zeit und Wiederanläufen. Ein zusätzliches vollständiges Paar kostet im Mittel allein für späte Suchen
   60 × H / 1 500 Minuten (10,92 bzw. 6,85). Im Abschlussbericht die tatsächlichen Zeiten aller Versuche genau einmal zählen.
@@ -333,15 +371,20 @@ Falls Umfang, Kosten oder Zeitlimit nicht tragbar sind, vor dem ersten Hauptstar
 
 - Eigener Umbau-PR mit Schalter aus. Tests an künstlichen Brettern und fremden Startwerten für beide Bewertungspfade, beide Farben, Baumwechsel, Ko, Schlagzüge,
   Pässe und das Umschalten nach genau 200 Zügen. Tests mit kontrollierter Uhr für Budgetgrenzen, Abbruch und Überziehung. Ein ganzes Testpaar mit echtem GNU Go in der CI.
-- Die Berechnung von M, T und M₂, Rundung, genau 10 % und genau 20 % Abweichung nach oben und unten sowie Werte knapp außerhalb prüfen. Dazu null, eine und zwei Verfehlungen in der Vorprüfung, dort ein Runner über 20 %,
-  im Hauptlauf die erste bis fünfte Verfehlung je unter und über 20 %,
-  Neukalibrierung nach Runnerverlust, ein aus den Einzelmessungen nicht nachrechenbares T und zwei Partien eines Paars mit verschiedenem T.
-  Für den Fairnessquotienten zwei Jobs mit verschiedenem T und ungleich vielen Suchen je Seite: Bei gleichem Anteil am Budget muss 1 herauskommen.
+- Die Berechnung von M, T und M₂, Rundung, genau 10 % und genau 20 % Abweichung nach oben und unten sowie Werte knapp außerhalb prüfen.
+  Jede Zelle der Entscheidungstabelle aus §2 prüfen, also Versuch 1 bis 5 in allen drei Stufen.
+- Jede Zeile der Zählweise aus §2 prüfen: kein Runner, Abbruch vor der vollständigen Sicherung, Runnerverlust direkt nach gesicherter Ablehnung, Runnerverlust nach Freigabe vor dem ersten Zug und nach fertigen Paaren, technischer Fehler.
+  Dazu zwei und drei Abbrüche unter derselben Nummer, auch gemischt vor und nach der Freigabe, unklarer Abschluss, ein allein offenes Kontrollpaar, das Beispiel aus §2 und ein Runnerverlust während eines Paars, der nur den Paarversuch erhöht.
+  Als Verstoß müssen auffallen: eine übersprungene oder nach einem Abbruch erhöhte Nummer, Versuch 6, eine Partie ohne freigegebene Kalibrierung, ein Abbruch ohne Beleg,
+  eine durch neue Messung ersetzte Ablehnung, ein aus den Einzelmessungen nicht nachrechenbares T und zwei Partien eines Hauptpaars mit verschiedenem T.
+- Für die Vorprüfung null, eine und zwei Zielverfehlungen, ein Runner über 20 % sowie zwei und drei Infrastrukturabbrüche desselben Jobs prüfen.
+  Bricht ein Job nach abgeschlossener Kalibrierung ab, müssen beide Kalibrierungen in die Bedingungen eingehen.
+- Für den Fairnessquotienten zwei Jobs mit verschiedenem T und ungleich vielen Suchen je Seite: Bei gleichem Anteil am Budget muss 1 herauskommen.
   Zwei Jobs mit gegenläufigen Quotienten und einem Gesamtwert von 1 müssen im Bericht als Jobs außerhalb von 0,99 bis 1,01 erscheinen.
 - Beide Grenzen des Fairnessquotienten und Werte knapp außerhalb prüfen. Auch ohne Zeitgewinn muss die wertgleiche Zählung die Funktionsprüfung bestehen.
   Mit künstlicher Uhr T − 1, T, T + 90 und T + 91 ms sowie einen früheren Stopp am Simulationslimit unterscheiden.
 - Runnerverlust vor, zwischen und nach den Partien sowie nach dauerhafter Sicherung simulieren. Vollständigen Neustart des angebrochenen Paars, unveränderte fertige Paare,
-  gesperrte Einsicht, dritte Unterbrechung, Doppelabschluss und unzulässigen Neustart prüfen. Verworfene Versuche dürfen weder Mittelwerte noch Intervalle ändern.
+  gesperrte Einsicht, dritte Unterbrechung desselben Paars, Doppelabschluss und unzulässigen Neustart prüfen. Verworfene Paarversuche und Kalibrierungen dürfen weder Mittelwerte noch Intervalle ändern.
 - Für jede Gültigkeitsregel einen künstlichen Fehler einbauen. Unter anderem vertauschte Farben, ungleiche Budgets, Zählen auf der falschen Seite, fehlende Zeitmarken,
   falsche Gruppen sowie 15 und 16 Ausfälle prüfen. Die Zeitdiagnose muss bei weniger als 99 % im Fenster und sonst gültigen Daten ein Urteil zulassen.
   Umgekehrt muss ein unzulässiger Fairnessquotient auch bei 100 % im Fenster zum Abbruch führen. Beide Randwerte der bestätigten Toleranz sind zulässig.
@@ -357,14 +400,20 @@ Falls Umfang, Kosten oder Zeitlimit nicht tragbar sind, vor dem ersten Hauptstar
 | Bereich | Festlegung für den Entwurf |
 |---|---|
 | Vergleich | 120 Simulationen je Stein bis einschließlich Zug 200, danach dasselbe T auf beiden Seiten (§§1–3) |
-| Kalibrierung | In jedem Job neu, mit A auf 2 559 Simulationen im Median, danach Bestätigung. Über 10 % Abweichung neuer Runner vor der ersten Partie. Ab der dritten Verfehlung eines Teils bis 20 % spielen und berichten. Über 20 % nie spielen, bei der fünften Verfehlung „KEIN URTEIL“ (§2) |
-| Vorprüfung | Exakte Wertgleichheit. Zeitersparnis nur berichten. 120 Stellungen (`ubuntu-24.04`). Kalibrierung und Bestätigung wie im Hauptlauf auf zehn Runnern, höchstens eine Verfehlung, keine über 20 %. Danach getrennt der Vergleich A/B/C auf den Jobs 1 bis 3 (§2) |
+| Kalibrierung | In jedem Job neu, mit A auf 2 559 Simulationen im Median, danach Bestätigung. Zielgrenze 10 %, Obergrenze 20 %, jeweils einschließlich (§2) |
+| Kalibrierungsversuche | Höchstens fünf je Teil. Versuch 1 und 2 nur bis 10 % freigegeben, ab Versuch 3 bis 20 %. Versuch 5 über 20 % ergibt „KEIN URTEIL“ (§2) |
+| Zählweise | Nur eine Ablehnung erhöht die Nummer, ein Infrastrukturabbruch nie. Höchstens zwei Abbrüche je Nummer vor dem ersten Zug. Paarversuche werden getrennt gezählt (§§2 und 6) |
+| Vorprüfung | Exakte Wertgleichheit. Zeitersparnis nur berichten. 120 Stellungen. Kalibrierung und Bestätigung wie im Hauptlauf auf zehn Runnern, höchstens eine Zielverfehlung, keine über 20 %. Danach getrennt der Vergleich A/B/C auf den Jobs 1 bis 3 (§2) |
+| Runnerklasse | `ubuntu-24.04` in Vorprüfung und Hauptlauf (§2) |
 | Zeitkontrolle | Fenster von T bis T + 90 ms und 99 % als Diagnose. Fairnessquotient aus Suchzeit geteilt durch T des Jobs, 0,99 bis 1,01 einschließlich, vorab prüfen und Grenze festschreiben. Verteilung über die Jobs berichten (§§2–3) |
 | Vorschlag für Stufe 3 | Bei gültigem Lauf Punkteuntergrenze > 0 und Siegquotenuntergrenze > 48 %. +2 Punkte nur zur Einordnung (§5) |
 | Wiederanlauf | Unvollständige Paare nur bei belegtem Infrastrukturabbruch vor Ergebniseinsicht ganz wiederholen, höchstens zweimal, mit neuer Kalibrierung auf dem neuen Runner (§6) |
 | Umfang | 1 500 Farbpaare, 20 Kontrollpaare, 150 Teile. Kosten, Laufzeit und CI-Belegung nach der Kalibrierung aktualisieren (§7) |
 
-Entschieden ist die Kalibrierung je Job. Zehn Runner in der Vorprüfung, die getrennte Bestätigung, eine Obergrenze und die Verteilung des Fairnessquotienten kamen am 31.12.2026 aus einem Review dazu.
-Vorschläge und noch nicht bestätigt sind die Grenzen von 10 und 20 %, die eine erlaubte Verfehlung in der Vorprüfung, die Neustartregel mit höchstens fünf Versuchen und `ubuntu-24.04`.
+**Bestätigt.** Hazeberry hat am 31.12.2026 die Kalibrierung je Job entschieden und am 01.01.2027 die Zielgrenze von 10 %, die Obergrenze von 20 %, zehn Runner in der Vorprüfung mit höchstens einer Zielverfehlung und keiner über 20 %,
+höchstens fünf Kalibrierungsversuche je Teil und die Runnerklasse `ubuntu-24.04` bestätigt. Die Zählweise bei Infrastrukturabbrüchen wurde in seinem Auftrag am selben Tag ergänzt.
+**Noch vorläufig** ist die Toleranz des Fairnessquotienten. Sie wird nach der Vorprüfung festgeschrieben (§§2–3).
+
+**Die Bestätigung gilt ausschließlich für diese Vorabfestlegung.** Sie ist keine Freigabe für Umbau, technische Vorprüfung, Hauptlauf oder Merge.
 Umbau, technische Vorprüfung und Hauptlauf brauchen jeweils eine eigene Freigabe. Der Hauptlauf setzt den vollständigen Nachtrag aus §§2, 7 und 8 voraus.
 Spätere Änderungen und Gründe gehören in datierte Nachträge.
