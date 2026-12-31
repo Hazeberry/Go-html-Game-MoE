@@ -23,6 +23,7 @@ Geprüft auf [`main` bei `112d709`](https://github.com/Hazeberry/Go-html-Game-Mo
 | [#621](https://github.com/Hazeberry/Go-html-Game-MoE/pull/621) | Testsuite auf macOS, Kopf `ab25e87`. Der Fehler in `sonde-lauf.js` ist auf dem Branch behoben, siehe unten. CI auf diesem Kopf grün. Im PR-Text steht „Nicht mergen.“, darüber entscheidet Hazeberry getrennt. |
 | [#614](https://github.com/Hazeberry/Go-html-Game-MoE/pull/614) | Entwurf für Stufe 2 bei gleicher Suchzeit. `main` ist nachgezogen, der Konflikt gelöst, die Kalibrierung je Job eingearbeitet und bestätigt (siehe unten). Ein Go für den Merge gibt es nicht. |
 | [#615](https://github.com/Hazeberry/Go-html-Game-MoE/pull/615) | Entwurf zu den Handpartien nach schwarzem Pass. `main` ist nachgezogen (Kopf `5e0234d`), CI auf diesem Kopf grün. Die [Nachrechnung auf dem M5](docs/daten/m5-testlauf/lauf1/bericht.md) ist bereits in `main`. |
+| [#631](https://github.com/Hazeberry/Go-html-Game-MoE/pull/631) | Entwurf, nur `CLAUDE.md`: Merge ausschließlich mit Hazeberrys ausdrücklicher Freigabe. Von Hazeberry zu lesen. |
 
 ### Fehler in #621: auf dem Branch behoben, noch nicht in `main`
 
@@ -38,7 +39,8 @@ Hazeberry hat am 31.12.2026 entschieden: Jeder Job bestimmt sein Zeitbudget selb
 - **Explorativ:** Das Zeitverhältnis der Bewerter von rund 1,5 gilt für die ganze Zugzeit bei 120 Simulationen. In der Apple-Probe mit 2 232 ms Suchzeit kam das Punktezählen nur auf das 0,43- bis 0,50-Fache der Simulationen. Für Stufe 2 taugt die 1,5 also nicht als Planwert.
 - **Von Hazeberry am 01.01.2027 bestätigt:** Zielgrenze 10 % und Obergrenze 20 %, zehn Runner in der Vorprüfung mit höchstens einer Zielverfehlung und keiner über 20 %, höchstens fünf Kalibrierungsversuche je Teil, Runnerklasse `ubuntu-24.04` (§9).
   Das gilt nur für die Vorabfestlegung. Umbau, Vorprüfung, Hauptlauf und Merge sind nicht freigegeben.
-- **Zählweise:** Nur eine abgelehnte Kalibrierung erhöht die Versuchsnummer, ein Infrastrukturabbruch nie. Paarversuche zählen getrennt (§§2 und 6).
+- **Zählweise:** Nur eine abgelehnte Kalibrierung erhöht die Versuchsnummer, ein Infrastrukturabbruch nie. Paarversuche zählen getrennt (§§2 und 6). Nach drei Fehlstarts desselben Jobs in Folge wird angehalten und Rücksprache gehalten. Ebenfalls am 01.01.2027 bestätigt.
+- **Vorläufig:** Die Fairnessgrenze von 0,99 bis 1,01 wird erst nach der Vorprüfung festgeschrieben.
 - **Offen:** Wie stark zwei Durchgänge auf demselben Runner schwanken. Davon hängt ab, wie oft die Grenzen greifen. Das müsste die Vorprüfung zeigen, für die es kein Go gibt.
 
 ### Entscheidungen bei Hazeberry
