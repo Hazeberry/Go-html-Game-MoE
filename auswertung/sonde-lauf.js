@@ -12,6 +12,7 @@
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path');
 const {spawn} = require('child_process');
+const {gnugoPfad} = require('./gnugo-pfad.js');
 
 const wurzel = path.join(__dirname, '..');
 /* Was die Kopie neben index.html braucht: gnugo-duell.js und alles, was es selbst lädt */
@@ -48,9 +49,11 @@ async function sondeSpielen(opt) {
   }
 }
 
-/* Gemeinsame Aufrufoptionen der Sonden: --partien, --von, --seed, --gnugo, --ki */
-function optionen(argv) {
-  const opt = {partien: 4, von: 1, seed: 206, gnugo: '/usr/games/gnugo', ki: ''};
+/* Gemeinsame Aufrufoptionen der Sonden: --partien, --von, --seed, --gnugo, --ki.
+   Ohne --gnugo gilt die gemeinsame Regel aus gnugo-pfad.js: GNUGO, sonst der
+   ausführbare Ubuntu-Pfad, sonst gnugo im PATH. */
+function optionen(argv, umg = process.env) {
+  const opt = {partien: 4, von: 1, seed: 206, gnugo: gnugoPfad(umg), ki: ''};
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--partien') opt.partien = +argv[++i];
     else if (argv[i] === '--von') opt.von = +argv[++i];

@@ -11,6 +11,7 @@ const fs   = require('fs');
 const os   = require('os');
 const path = require('path');
 const http = require('http');
+const crypto = require('crypto');
 const {spawnSync} = require('child_process');
 
 /* Erst lokal, dann global installiert. Das Repo hat keine package.json, also
@@ -68,84 +69,121 @@ function starteServer(datei) {
   });
 }
 
-/* Die beim Start gemerkten PIDs dieser Browserinstanz. Nicht jeder Kindprozess
-   mit demselben Programmpfad: zwei Browser dürfen sich nicht gegenseitig treffen. */
-const gestartet = new WeakMap();
+/* Welche Prozesse zu welcher Browserinstanz gehören. chromium.launch() verrät es
+   nicht. Ein Vergleich der Prozessliste vor und nach dem Start reicht nicht: Bei
+   parallelen Starts sieht jeder auch den anderen Browser, dazu unabhängige
+   Kindprozesse und das eigene ps.
 
-function kindProzesse() {
-  const r = spawnSync('ps', ['-ax', '-o', 'pid=,ppid=,command='], {encoding: 'utf8'});
+   Deshalb bekommt jeder Start eine zufällige Kennung als Schalter. Chromium
+   ignoriert ihn, er steht aber in der Befehlszeile des Browserprozesses. Zur
+   Instanz gehören dieser Prozess und seine Nachkommen. Gemerkt wird zu jeder PID
+   die Startzeit: Eine PID allein kann inzwischen einem fremden Prozess gehören. */
+const SCHALTER = '--go-test-instanz=';
+const instanzen = new WeakMap();
+
+/* Startzeit in Ticks seit dem Rechnerstart. lstart aus ps ist unter Linux aus der
+   Uhrzeit zurückgerechnet und kann um eine Sekunde springen. macOS hat kein /proc
+   und speichert die Startzeit fest, dort gilt lstart. */
+function startzeit(pid, lstart) {
+  try {
+    const t = fs.readFileSync(`/proc/${pid}/stat`, 'utf8');
+    return t.slice(t.lastIndexOf(')') + 2).split(' ')[19];
+  } catch (e) { return lstart; }
+}
+
+/* Alle laufenden Prozesse, ohne schon beendete, die nur noch auf ihren Elternprozess
+   warten (Z). -ww: sonst kürzt ps unter macOS die Befehlszeile, und die Kennung fehlt. */
+function prozessListe() {
+  const r = spawnSync('ps', ['-ax', '-ww', '-o', 'pid=', '-o', 'ppid=', '-o', 'stat=', '-o', 'lstart=', '-o', 'command='],
+    {encoding: 'utf8', env: {...process.env, LC_ALL: 'C'}, maxBuffer: 64 * 1024 * 1024});
   if (r.error || r.status !== 0 || r.stdout == null)
     throw new Error('Prozessliste nicht lesbar: ' + (r.error ? r.error.message : 'ps Exit ' + r.status));
-  const kinder = new Map(), befehl = new Map();
+  const aus = [];
   for (const zeile of r.stdout.split('\n')) {
-    const m = /^\s*(\d+)\s+(\d+)\s+(.*)$/.exec(zeile);
-    if (!m) continue;
-    const pid = +m[1], ppid = +m[2];
-    if (!kinder.has(ppid)) kinder.set(ppid, []);
-    kinder.get(ppid).push(pid);
-    befehl.set(pid, m[3]);
-  }
-  const aus = [], stapel = [...(kinder.get(process.pid) || [])];
-  while (stapel.length) {
-    const pid = stapel.pop();
-    aus.push({pid, command: befehl.get(pid) || ''});
-    for (const k of kinder.get(pid) || []) stapel.push(k);
+    const m = /^\s*(\d+)\s+(\d+)\s+(\S+)\s+(\S+\s+\S+\s+\S+\s+\S+\s+\S+)\s+(.*)$/.exec(zeile);
+    if (m && m[3][0] !== 'Z') aus.push({pid: +m[1], ppid: +m[2], lstart: m[4], command: m[5]});
   }
   return aus;
 }
 
-function lebt(pid) {
-  try { process.kill(pid, 0); return true; } catch (e) { return false; }
+/* Die PIDs, die jetzt nachweislich zur Instanz gehören: Nachkommen dieses Testprozesses
+   mit ihrer Kennung, gemerkte Prozesse mit unveränderter Startzeit und die Nachkommen von
+   beiden. Außerhalb des eigenen Baums zählt die Kennung nicht: Sie könnte dort zufällig in
+   einer Befehlszeile stehen, etwa in der Shell, die den Test gestartet hat. Gemerkte bleiben
+   dabei, auch wenn der Browserprozess selbst schon weg ist. */
+function instanzPids(instanz) {
+  const liste = prozessListe(), kinder = new Map();
+  for (const p of liste) {
+    if (!kinder.has(p.ppid)) kinder.set(p.ppid, []);
+    kinder.get(p.ppid).push(p);
+  }
+  const mitNachkommen = start => {
+    const drin = new Map(), offen = [...start];
+    while (offen.length) {
+      const p = offen.pop();
+      if (drin.has(p.pid)) continue;
+      drin.set(p.pid, p);
+      offen.push(...(kinder.get(p.pid) || []));
+    }
+    return [...drin.values()];
+  };
+  const gekennzeichnet = mitNachkommen(kinder.get(process.pid) || []).filter(p => p.command.includes(instanz.kennung));
+  const gemerkt = liste.filter(p => instanz.prozesse.has(p.pid) && instanz.prozesse.get(p.pid) === startzeit(p.pid, p.lstart));
+  const eigene = mitNachkommen([...gekennzeichnet, ...gemerkt]);
+  for (const p of eigene) instanz.prozesse.set(p.pid, startzeit(p.pid, p.lstart));
+  return eigene.map(p => p.pid);
 }
 
 function browserPids(browser) {
-  return (gestartet.get(browser) || []).filter(lebt);
+  const instanz = instanzen.get(browser);
+  return instanz ? instanzPids(instanz) : [];
 }
 
-function beendePids(pids) {
-  for (const pid of pids) {
-    try { process.kill(pid, 'SIGKILL'); } catch (e) { /* schon beendet */ }
+const warte = ms => new Promise(r => setTimeout(r, ms));
+
+/* Beendet nur, was instanzPids unmittelbar vorher bestätigt. Jede Runde prüft neu,
+   auch wegen Prozessen, die der Browser gerade noch gestartet hat. */
+async function beendeInstanz(instanz, fristMs = 2000) {
+  const bis = Date.now() + fristMs;
+  for (let pids = instanzPids(instanz); pids.length && Date.now() < bis; pids = instanzPids(instanz)) {
+    for (const pid of pids) {
+      try { process.kill(pid, 'SIGKILL'); } catch (e) { /* schon beendet */ }
+    }
+    await warte(25);
   }
 }
 
-/* Startet Chromium und merkt nur die Prozesse, die dieser Start neu erzeugt hat. */
-async function starteBrowser(playwright, executablePath) {
-  const vorher = new Set(kindProzesse().map(p => p.pid));
-  const browser = await playwright.chromium.launch({executablePath});
-  let neu = [];
-  const bis = Date.now() + 2000;
-  while (Date.now() < bis) {
-    neu = kindProzesse().filter(p => !vorher.has(p.pid)).map(p => p.pid);
-    if (neu.length) break;
-    await new Promise(r => setTimeout(r, 25));
+/* true, wenn close() innerhalb der Frist gelingt */
+async function schliesst(ding, fristMs) {
+  return Promise.race([Promise.resolve().then(() => ding.close()).then(() => true, () => false), warte(fristMs).then(() => false)]);
+}
+
+/* Startet Chromium mit einer eigenen Kennung und merkt die Prozesse dieser Instanz. */
+async function starteBrowser(playwright, executablePath, fristMs = 2000) {
+  const instanz = {kennung: SCHALTER + crypto.randomUUID(), prozesse: new Map()};
+  const browser = await playwright.chromium.launch({executablePath, args: [instanz.kennung]});
+  const bis = Date.now() + fristMs;
+  while (!instanzPids(instanz).length) {
+    if (Date.now() >= bis) {
+      await schliesst(browser, fristMs);   /* ohne Prozess gibt es nichts zu beenden */
+      throw new Error('Chromium-Prozess nach dem Start nicht gefunden');
+    }
+    await warte(25);
   }
-  if (!neu.length) {
-    try { await browser.close(); } catch (e) { /* der Start bleibt der Fehler */ }
-    throw new Error('Chromium-Prozess nach dem Start nicht gefunden');
-  }
-  gestartet.set(browser, neu);
+  instanzen.set(browser, instanz);
   return browser;
 }
 
 /* browser.close() kehrt unter macOS nach bestandenen Suiten nicht immer zurück:
-   Chromium ist schon weg, Playwright wartet weiter. Nach der Frist wird der
-   gemerkte Browserprozess beendet, damit die Suite mit ihrem Ergebnis endet.
+   Chromium ist schon weg, Playwright wartet weiter. Nach der Frist werden die
+   Prozesse dieser Instanz beendet, damit die Suite mit ihrem Ergebnis endet.
    Scheitert close(), gilt der Browser nicht als zu: dann wird ebenfalls beendet. */
 async function schliesseBrowser(browser, fristMs = 8000) {
   if (!browser) return;
-  const pids = gestartet.get(browser) || [];
-  for (const ctx of browser.contexts()) {
-    try { await Promise.race([ctx.close(), new Promise(r => setTimeout(r, 2000))]); }
-    catch (e) { /* der Kontext ist schon zu */ }
-  }
-  let zu = false;
-  const fertig = Promise.resolve().then(() => browser.close()).then(() => { zu = true; }, () => {});
-  await Promise.race([fertig, new Promise(r => setTimeout(r, fristMs))]);
-  if (!zu) {
-    beendePids(pids);
-    const bis = Date.now() + 2000;
-    while (Date.now() < bis && pids.some(lebt)) await new Promise(r => setTimeout(r, 25));
-  }
+  const instanz = instanzen.get(browser);
+  if (instanz) instanzPids(instanz);   /* Seitenprozesse kamen erst nach dem Start dazu */
+  for (const ctx of browser.contexts()) await schliesst(ctx, 2000);
+  if (!await schliesst(browser, fristMs) && instanz) await beendeInstanz(instanz);
 }
 
-module.exports = {ladePlaywright, sucheChromium, starteServer, starteBrowser, schliesseBrowser, browserPids};
+module.exports = {ladePlaywright, sucheChromium, starteServer, starteBrowser, schliesseBrowser, browserPids, beendeInstanz};
