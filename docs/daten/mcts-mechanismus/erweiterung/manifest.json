@@ -1,0 +1,72 @@
+{
+  "art": "explorative MCTS-Mechanismusdiagnose, kein formaler Messlauf",
+  "start": "2026-12-31T03:56:33.103Z",
+  "maschine": {
+    "cpu": "Apple M5 Pro (Virtual)",
+    "arch": "arm64",
+    "node": "v24.22.1",
+    "ncpu": 6
+  },
+  "htmlSha256": "8ea3486d00ca2fc7bb3f21603de534e5a12efb8429b50399ed1974d89f62eeee",
+  "defaults": {
+    "mctsPriorSharp": 3,
+    "mctsRootChildren": 16,
+    "mctsChildren": 8,
+    "mctsRolloutDepth": 24,
+    "mctsValueScale": 200,
+    "raveEnabled": 1,
+    "raveK": 300,
+    "puctC": 1.4,
+    "endspielNetz": 0.8,
+    "endspielNetzAb": 80,
+    "mctsFixedSims": 0,
+    "adaptiveBudgetEnabled": 1,
+    "resignEnabled": 1
+  },
+  "budgets": [
+    2500
+  ],
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "arme": [
+    "referenz",
+    "prior-0",
+    "prior-1",
+    "prior-2",
+    "prior-4",
+    "prior-6",
+    "prior-9",
+    "wurzel-8",
+    "wurzel-24",
+    "wurzel-32",
+    "wurzel-48",
+    "wurzel-64",
+    "kinder-4",
+    "kinder-12",
+    "kinder-16",
+    "kinder-24",
+    "rave-0",
+    "ravek-50",
+    "ravek-150",
+    "ravek-600",
+    "puct-0.7",
+    "puct-1",
+    "puct-2",
+    "puct-3",
+    "skala-100",
+    "skala-400",
+    "skala-800",
+    "skala-1600",
+    "rollout-0",
+    "rollout-8",
+    "rollout-16",
+    "rollout-48",
+    "rollout-96"
+  ],
+  "hinweis": "PARAMS nur zur Laufzeit. index.html unverändert. Keine GitHub Action. Je Arm genau ein Parameter.",
+  "ende": "2026-12-31T04:05:50.768Z",
+  "neueSuchen": 120
+}

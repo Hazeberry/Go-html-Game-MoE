@@ -104,12 +104,14 @@ function endeArt(ereignisse, maxZuege) {
   if (n >= 2 && ereignisse[n - 1].idx === -1 && ereignisse[n - 2].idx === -1) return 'regulaer';
   return n >= maxZuege ? 'zuglimit' : 'abgeschnitten';
 }
-/* Ein Urteil hat zwei Sitzungen von GNU Go: mit = Komi 7,5 (bestimmt den Sieger), ohne = Komi 0 (nur für „nur durch Komi“), je {stand, brettOk, fehler}. */
+/* Ein Urteil hat zwei Sitzungen von GNU Go: mit = Komi 7,5 (bestimmt den Sieger), ohne = Komi 0 (nur für „nur durch Komi“), je {stand, brettOk, fehler}.
+   Bei Komi 7,5 ist Stand 0 kein Urteil: Die Fläche ist ganzzahlig, Gleichstand mit diesem Komi unmöglich (PEBBLE_KICK Nr. 53). Bei Komi 0 bleibt 0 gültig. */
 const sitzungOk = s => !!s && Array.isArray(s.fehler) && !s.fehler.length && s.brettOk === true && Number.isFinite(s.stand);
-const gueltigesUrteil = g => !!g && sitzungOk(g.mit) && g.mit.stand !== 0;
+const sitzungFuerUrteil = (s, komi) => sitzungOk(s) && !(komi === KOMI && s.stand === 0);
+const gueltigesUrteil = g => !!g && sitzungFuerUrteil(g.mit, KOMI);
 const vollesUrteil = g => gueltigesUrteil(g) && sitzungOk(g.ohne);
-/* Bewertet nur regulär beendete Q-Fälle. Nur eine gescheiterte Sitzung läuft einmal mit identischem Aufruf erneut; ein gültiger Stand wird nie
-   ersetzt (§8, Review zu #575). */
+/* Bewertet nur regulär beendete Q-Fälle. Nur eine Sitzung ohne brauchbaren Stand läuft einmal mit identischem Aufruf erneut; ein gültiger Stand
+   wird nie ersetzt (§8, Review zu #575). Stand 0 bei Komi 7,5 zählt dabei als gescheitert. */
 async function schiedsrichter(E, seed, aus, art, gnugo, konfig = KONFIG, sitzung = A.gnuSitzung) {
   const ziel = datei(aus, 'gnu', art, seed);
   let erg;
@@ -122,7 +124,7 @@ async function schiedsrichter(E, seed, aus, art, gnugo, konfig = KONFIG, sitzung
       if (sp.fehler) throw new Error(sp.fehler);
       const text = A.brettText(sp.board);
       const einmal = async komi => { try { return await sitzung(gnugo, folge, komi, text, GNU_GRENZE); } catch (e) { return {stand: null, brettOk: false, fehler: [String(e.message || e)]}; } };
-      const bewerte = async komi => { const erste = await einmal(komi); return sitzungOk(erste) ? erste : {...await einmal(komi), ersterVersuch: erste}; };
+      const bewerte = async komi => { const erste = await einmal(komi); return sitzungFuerUrteil(erste, komi) ? erste : {...await einmal(komi), ersterVersuch: erste}; };
       erg = {seed, hash: A.brettHash(sp.board), mit: await bewerte(KOMI), ohne: await bewerte(0)};
     }
   } catch (e) { erg = {seed, fehler: [String(e.message || e)]}; }

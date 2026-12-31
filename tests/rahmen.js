@@ -224,7 +224,8 @@ const MESSSTAND = {
   evalStreuung: 'c75676396bc1841ad452cdf3840e71b2a057afd0',   /* Rauschterm S1/S2 (eval-streuung-vorabfestlegung.md) */
   vielfalt:     '6b1332d8954735a4ec5db925abe8f3b378e5c25d',   /* Vielfalt (eval-streuung-vielfalt-vorabfestlegung.md) */
   endspielNachbewertung: '8555d646bfd98243e03d07f4ba0692199dbce328',  /* main nach #494, resignKomi 0 (endspiel-nachbewertung-vorabfestlegung.md §2) */
-  netzSymmetrie: '8555d646bfd98243e03d07f4ba0692199dbce328'           /* derselbe Stand (netz-symmetrie-vorabfestlegung.md §2) */
+  netzSymmetrie: '8555d646bfd98243e03d07f4ba0692199dbce328',          /* derselbe Stand (netz-symmetrie-vorabfestlegung.md §2) */
+  mctsDiagnose: 'a0807d1edcff9345ee79ce1575914d3aa36d8d77'            /* main, Engine der MCTS-Diagnosen vom 31.12.2026, SHA-256 8ea3486d */
 };
 const _engineDateien = new Map();
 function engineDatei(commit) {
