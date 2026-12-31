@@ -3,26 +3,55 @@
 Diese Übergabe nennt offene Entscheidungen und verweist auf die zugehörigen Untersuchungen. Die Projektregeln stehen in `CLAUDE.md`.
 Die Übergabe erteilt keine Freigabe. Hazeberrys Go vom 29.12.2026 galt nur für die damalige Liste.
 
-## Stand am 31.12.2026
+## Stand am 31.12.2026, 23:15 MEZ
 
-Geprüft auf [`main` bei `46c7213`](https://github.com/Hazeberry/Go-html-Game-MoE/commit/46c7213df98769c3be8702459cff812e4e476440) vor dieser Übergabe.
+Geprüft auf [`main` bei `112d709`](https://github.com/Hazeberry/Go-html-Game-MoE/commit/112d709f6cfe35ae3cba015b90523e8cc8a9df8f) vor dieser Übergabe. Es läuft keine Messung, und es gibt keine offenen Issues.
 
 | Thema | Stand |
 |---|---|
-| Tests | [Lauf 52970576486](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/52970576486) auf `c70a7a1` grün. Alle 121 Node-Testdateien, Browser, GNU Go und Zusammenfassung bestanden. |
+| Tests | [Lauf 53006278452](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/53006278452) auf `112d709` grün: 121 Node-, 12 Browser- und 10 GNU-Go-Testdateien. |
 | MCTS | [#627](https://github.com/Hazeberry/Go-html-Game-MoE/pull/627) bündelt die Untersuchungen aus #622, #623, #625 und #626. Die vier Einzel-PRs wurden ohne eigenen Merge geschlossen. Die Rohdaten der Mechanismusdiagnose sind mit #628 vollständig in `main`. |
-| Apple Silicon | Die Rohdaten (#620) und das Ergebnis (#618) der [Umgebungsprobe](docs/apple-silicon-probe.md) liegen in `main`. Die Eignung für Stufe 2 bleibt offen. |
-| Spiel | `index.html` blieb bei den Merges von #619, #627, #620, #618 und #628 unverändert. |
+| Apple Silicon | Rohdaten (#620) und Ergebnis (#618) der [Umgebungsprobe](docs/apple-silicon-probe.md) liegen in `main`. Ob `macos-15` für Stufe 2 taugt, bleibt offen. |
+| Spiel | `index.html` blieb bei allen Merges vom 30. und 31.12.2026 unverändert. |
+| Stufe 1 der Punktebewertung | Seit #613 prüft der Test, ob die Zahlen in §12 bei der richtigen Farbe, Seite und Abstandsklasse stehen. |
 | Schalter | Standard 1 für `resignKomi`, `netzTopSchutz`, `netzZugKontext`. Standard 0 für `resignVorschau`, `passNachGegnerpass`, `musterAnkerPass`, `diagonalAugeEnde`, `diagonalAugeSchluss`, `punkteBewertungAb`. |
 
 ### Offene PRs vor dieser Übergabe
 
 | PR | Stand und nächster Prüfschritt |
 |---|---|
-| [#621](https://github.com/Hazeberry/Go-html-Game-MoE/pull/621) | Testsuite auf macOS. Der [Node-Job auf `9b92094`](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/52868249795) wurde abgebrochen. Ein vollständiger grüner Lauf steht aus. |
-| [#613](https://github.com/Hazeberry/Go-html-Game-MoE/pull/613) | Entwurf zur Zuordnung der Zahlen in §12 von Stufe 1 und zum GNU-Go-Hinweis. |
-| [#614](https://github.com/Hazeberry/Go-html-Game-MoE/pull/614) | Entwurf für Stufe 2 bei gleicher Suchzeit. Ändert ebenfalls `HANDOFF.md`. Beim Abgleich die aktuelle Übergabe erhalten. |
-| [#615](https://github.com/Hazeberry/Go-html-Game-MoE/pull/615) | Entwurf zu den Handpartien nach schwarzem Pass. Die [Nachrechnung auf dem M5](docs/daten/m5-testlauf/lauf1/bericht.md) ist bereits in `main`. |
+| [#621](https://github.com/Hazeberry/Go-html-Game-MoE/pull/621) | Testsuite auf macOS, Kopf `b5e130e`, CI grün. **Vor dem Merge ist ein Fehler zu beheben**, siehe unten. |
+| [#614](https://github.com/Hazeberry/Go-html-Game-MoE/pull/614) | Entwurf für Stufe 2 bei gleicher Suchzeit. Konflikt mit `main` in `HANDOFF.md`: die Fassung aus `main` behalten und nur den Teil zu Stufe 2 ergänzen. Danach die Frage der Kalibrierung klären, siehe unten. |
+| [#615](https://github.com/Hazeberry/Go-html-Game-MoE/pull/615) | Entwurf zu den Handpartien nach schwarzem Pass. Auf dem Kopf `b9e2411` lief keine CI, weil der Commit `[skip ci]` trägt. `main` nachziehen, dann läuft sie. Die [Nachrechnung auf dem M5](docs/daten/m5-testlauf/lauf1/bericht.md) ist bereits in `main`. |
+
+### Offener Fehler in #621
+
+`gnugo-duell.js` lädt dort `auswertung/gnugo-pfad.js`. `auswertung/sonde-lauf.js` kopiert `gnugo-duell.js` in einen eigenen Ordner, die neue Datei aber nicht. Nachgestellt: Auf `main` startet die Kopie,
+mit #621 bricht sie mit „Cannot find module“ ab. Betroffen sind `pass-sonde.js` und `treppe-sonde.js`, das Spiel nicht. Die CI bleibt grün, weil kein Test diese Stelle aufruft. Zu tun:
+
+1. `gnugo-pfad.js` in `sonde-lauf.js` mitkopieren.
+2. Einen kurzen Test ergänzen, der die Kopie startet.
+3. In `auswertung/kandidaten-orakel/paket.js` die Dateien `auswertung/gnugo-pfad.js` und `auswertung/gnugo-pfad.sh` in `QUELLEN` aufnehmen, sonst fehlen sie im Herkunftsnachweis.
+
+Der Branch gehört einem anderen Agenten. Claude hat angeboten, die drei Punkte dort zu ergänzen, eine Antwort steht aus.
+
+### Offene Frage in #614: ein Zeitbudget für alle oder je Job
+
+Der Entwurf legt in §2 ein gemeinsames Budget T fest, ausdrücklich ohne eigenes Budget je Runner. Actions vergibt aber verschiedene CPU-Typen. In den Rohdaten der Stufe 1
+(`docs/daten/punkte-bewertung/lauf1/partien.jsonl.gz`, `ergebnis.json`; 120 Simulationen, Züge ab 201) sieht das so aus:
+
+| CPU | Teile | ms je Zug, heutiger Bewerter | ms je Zug, Punkte zählen | Verhältnis |
+|---|---:|---:|---:|---:|
+| AMD EPYC 9V45 | 2 | 68,9 | 104,4 | 1,52 |
+| Intel Xeon 6973P-C | 1 | 92,2 | 141,5 | 1,53 |
+| AMD EPYC 9V74 | 5 | 97,7 | 149,2 | 1,53 |
+| Intel Xeon 6975P-C | 5 | 99,6 | 153,4 | 1,54 |
+| AMD EPYC 7763 | 7 | 115,1 | 172,3 | 1,50 |
+
+- **Beobachtet:** Das Tempo je Zug unterscheidet sich um den Faktor 1,67, das Verhältnis der beiden Bewerter kaum. Mit einem gemeinsamen T wäre die Zahl der Simulationen also je nach Rechner sehr verschieden.
+- **Vorschlag von Claude, nicht entschieden:** auf `ubuntu-24.04` bleiben und die Suchzeit in jedem Job einzeln auf 2 559 Simulationen kalibrieren. Beide Seiten einer Partie laufen auf demselben Rechner, der Vergleich bleibt fair.
+  Dafür ist festzulegen, was mit einem Job geschieht, der das Ziel verfehlt.
+- **Offen:** ob das Verhältnis auch bei rund 2 500 Simulationen je Zug gleich bleibt. Das müsste die Vorprüfung zeigen.
 
 ### Entscheidungen bei Hazeberry
 
@@ -31,7 +60,7 @@ Geprüft auf [`main` bei `46c7213`](https://github.com/Hazeberry/Go-html-Game-Mo
 2. **Länger abwarten vor der Aufgabe (`resignStreak`)?** Das ist eine Wertung. W(11) verhindert 88 von 251 Fehlaufgaben und kostet im Mittel rund 27 Halbzüge je berechtigter Aufgabe, `resignVorschau` (dort B(0)) verhindert 60 und kostet 1,5
    (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 4).
 3. **Rohfläche je Farbe bei gleichem Aufwand?** Hängt am vorigen Punkt: Die Frage, welche Regel einen hohen Aufwand besser nutzt, lohnt neue Partien nur, wenn dieser Aufwand überhaupt in Frage kommt (ebenda, Nachtrag 2, „Je Farbe“).
-4. **Stufe 2 von „Punkte zählen in der Suche ab Zug 200“?** Die Vorabfestlegung liegt als Entwurf in #614, noch nicht in `main`. Die Umgebungsprobe auf `macos-15` ist gelaufen; ob diese Runnerklasse taugt, ist nach der vorab festgelegten Schwelle offen (#618, `docs/apple-silicon-probe.md`).
+4. **Stufe 2 von „Punkte zählen in der Suche ab Zug 200“?** Die Vorabfestlegung liegt als Entwurf in #614, noch nicht in `main`. Für Umbau, Vorprüfung und Hauptlauf gibt es kein Go. Die Umgebungsprobe auf `macos-15` ist gelaufen; ob diese Runnerklasse taugt, ist nach der vorab festgelegten Schwelle offen (#618, `docs/apple-silicon-probe.md`).
    Der Schätzwert der Stufe 1 liegt unter 2 Punkten, das Intervall reicht darüber (`docs/punkte-bewertung-vorabfestlegung.md` §5 und §12). Umbau und Lauf sind nicht begonnen.
 
 ### Hinweise zur Weiterarbeit
@@ -46,6 +75,8 @@ Geprüft auf [`main` bei `46c7213`](https://github.com/Hazeberry/Go-html-Game-Mo
 - **Q in den Rohdaten der Rohflächen-Messung** ist in der Zugfolge auf zwei Stellen gerundet. Die Aufgabeserie gehört deshalb aus dem Protokoll gelesen (Nachtrag 2, „Nachgerechnet“).
 - **`ab-harness.js`** setzt `resignKomi` auf 0 und übergibt der Engine kein Komi, bei `resignVorschau=1` bricht es deshalb ab. Wer die Aufgabe wie im heutigen Spiel messen will, braucht die Harness-Kopie aus
   `auswertung/aufgabe-rohflaeche/lauf.js` (§4 des Docs).
+- **Merges:** Der Branchschutz verlangt den Branch auf dem neuesten `main` und die Prüfung „Zusammenfassung“ grün. Nach jedem Merge also in den nächsten PR `main` nachziehen und die CI abwarten, rund 13 bis 20 Minuten.
+- **MCTS-Diagnosen:** explorativ. Sie zeigen, wann die Suche anders zieht als die reine Vorauswahl, nicht ob diese Züge besser sind. Dafür fehlt eine Bewertung durch einen stärkeren Bewerter wie KataGo, geplant ist sie nicht.
 - Mit #619 stieg das [Node-Limit](.github/workflows/tests.yml) von 20 auf 30 Minuten. Die Node-Suiten laufen weiterhin in einem Job.
   Die Aufteilung bleibt eine offene Infrastrukturfrage.
 
@@ -53,7 +84,9 @@ Geprüft auf [`main` bei `46c7213`](https://github.com/Hazeberry/Go-html-Game-Mo
 
 Hazeberry entscheidet über Löschungen. Die [frühere Liste der Löschkandidaten](https://github.com/Hazeberry/Go-html-Game-MoE/blob/c70a7a14723d5be0c5bf66989b6e2f743dd242cd/HANDOFF.md)
 beruht auf älteren Vergleichen. Vor einer Löschung den aktuellen Inhalt mit voller Historie prüfen. Die Rohdateien der vier
-MCTS-Einzelbranches (#622, #623, #625, #626), die #627 zunächst weggelassen hatte, liegen seit #628 alle in `main`.
+MCTS-Einzelbranches (#622, #623, #625, #626), die #627 zunächst weggelassen hatte, liegen seit #628 alle in `main`. Die Branches sind gelöscht.
+
+- **Löschbar, alle Commits in `main`:** `codex/handoff-stand-20261231`, `codex/punkte-bewertung-nachtrag-pruefen`
 
 - **Soll bleiben:** `claude/skalierung-stand`
 - **Messbranches, Commits in `main`, in den Docs mit Namen genannt:** `claude/k3-a-gegen-b-messung`, `claude/k3-wurzeldiagnose-messung`, `claude/k3-wiederholung-messung`
