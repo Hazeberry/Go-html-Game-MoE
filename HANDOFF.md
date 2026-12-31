@@ -20,20 +20,15 @@ Geprüft auf [`main` bei `112d709`](https://github.com/Hazeberry/Go-html-Game-Mo
 
 | PR | Stand und nächster Prüfschritt |
 |---|---|
-| [#621](https://github.com/Hazeberry/Go-html-Game-MoE/pull/621) | Testsuite auf macOS, Kopf `b5e130e`, CI grün. **Vor dem Merge ist ein Fehler zu beheben**, siehe unten. |
+| [#621](https://github.com/Hazeberry/Go-html-Game-MoE/pull/621) | Testsuite auf macOS, Kopf `ab25e87`. Der Fehler in `sonde-lauf.js` ist auf dem Branch behoben, siehe unten. Vor dem Merge: CI abwarten und klären, ob das „Nicht mergen.“ im PR-Text noch gilt. |
 | [#614](https://github.com/Hazeberry/Go-html-Game-MoE/pull/614) | Entwurf für Stufe 2 bei gleicher Suchzeit. `main` ist nachgezogen, der Konflikt gelöst, die Kalibrierung je Job eingearbeitet (siehe unten). Vor dem Merge von Hazeberry zu lesen. |
-| [#615](https://github.com/Hazeberry/Go-html-Game-MoE/pull/615) | Entwurf zu den Handpartien nach schwarzem Pass. Auf dem Kopf `b9e2411` lief keine CI, weil der Commit `[skip ci]` trägt. `main` nachziehen, dann läuft sie. Die [Nachrechnung auf dem M5](docs/daten/m5-testlauf/lauf1/bericht.md) ist bereits in `main`. |
+| [#615](https://github.com/Hazeberry/Go-html-Game-MoE/pull/615) | Entwurf zu den Handpartien nach schwarzem Pass. `main` ist nachgezogen (Kopf `5e0234d`), seitdem läuft die CI auch hier. Die [Nachrechnung auf dem M5](docs/daten/m5-testlauf/lauf1/bericht.md) ist bereits in `main`. |
 
-### Offener Fehler in #621
+### Fehler in #621: auf dem Branch behoben, noch nicht in `main`
 
-`gnugo-duell.js` lädt dort `auswertung/gnugo-pfad.js`. `auswertung/sonde-lauf.js` kopiert `gnugo-duell.js` in einen eigenen Ordner, die neue Datei aber nicht. Nachgestellt: Auf `main` startet die Kopie,
-mit #621 bricht sie mit „Cannot find module“ ab. Betroffen sind `pass-sonde.js` und `treppe-sonde.js`, das Spiel nicht. Die CI bleibt grün, weil kein Test diese Stelle aufruft. Zu tun:
-
-1. `gnugo-pfad.js` in `sonde-lauf.js` mitkopieren.
-2. Einen kurzen Test ergänzen, der die Kopie startet.
-3. In `auswertung/kandidaten-orakel/paket.js` die Dateien `auswertung/gnugo-pfad.js` und `auswertung/gnugo-pfad.sh` in `QUELLEN` aufnehmen, sonst fehlen sie im Herkunftsnachweis.
-
-Der Branch gehört einem anderen Agenten. Claude hat angeboten, die drei Punkte dort zu ergänzen, eine Antwort steht aus.
+`gnugo-duell.js` lädt dort `auswertung/gnugo-pfad.js`, die Kopie aus `auswertung/sonde-lauf.js` enthielt die Datei nicht. `pass-sonde.js` und `treppe-sonde.js` brachen deshalb mit „Cannot find module“ ab. Das Spiel war nicht betroffen.
+Commit [`ab25e87`](https://github.com/Hazeberry/Go-html-Game-MoE/commit/ab25e8761a02691e20f59b898e5f6599d3c7196f) kopiert die Datei mit, startet die Kopie in einem Test und nimmt `gnugo-pfad.js` und `gnugo-pfad.sh` in den Herkunftsnachweis von `paket.js` auf.
+In `main` gibt es den Fehler nicht, weil `gnugo-pfad.js` erst mit #621 kommt.
 
 ### Kalibrierung in #614: je Job
 
@@ -41,8 +36,8 @@ Hazeberry hat am 31.12.2026 entschieden: Jeder Job bestimmt sein Zeitbudget selb
 
 - **Bestätigt an den Rohdaten der Stufe 1:** Das Tempo je Stein unterschied sich zwischen den Teilen bis zum 1,72-Fachen, auch bei gleichem CPU-Typ (EPYC 9V74: 91,0 bis 116,3 ms).
 - **Explorativ:** Das Zeitverhältnis der Bewerter von rund 1,5 gilt für die ganze Zugzeit bei 120 Simulationen. In der Apple-Probe mit 2 232 ms Suchzeit kam das Punktezählen nur auf das 0,43- bis 0,50-Fache der Simulationen. Für Stufe 2 taugt die 1,5 also nicht als Planwert.
-- **Vorschläge von Claude, nicht entschieden:** Grenze von 10 % Abweichung, höchstens zwei Neustarts je Teil und danach weiterspielen, Runnerklasse `ubuntu-24.04`.
-- **Offen:** Wie stark zwei Durchgänge auf demselben Runner schwanken. Davon hängt ab, ob die Grenze von 10 % passt. Das müsste die Vorprüfung zeigen, für die es kein Go gibt.
+- **Vorschläge, nicht entschieden:** Zielgrenze 10 % und Obergrenze 20 %, zehn Runner in der Vorprüfung mit höchstens einer Verfehlung, höchstens fünf Versuche je Teil, Runnerklasse `ubuntu-24.04` (§9).
+- **Offen:** Wie stark zwei Durchgänge auf demselben Runner schwanken. Davon hängt ab, ob die Grenzen passen. Das müsste die Vorprüfung zeigen, für die es kein Go gibt.
 
 ### Entscheidungen bei Hazeberry
 
