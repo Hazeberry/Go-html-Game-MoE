@@ -5,7 +5,9 @@
 
 Explorative Diagnose vom 31.12.2026. Kein formaler Messlauf, keine Vorabfestlegung und kein Vorschlag, Spielstandardwerte zu ändern. Die formale Stufe 2 aus [PR #614](https://github.com/Hazeberry/Go-html-Game-MoE/pull/614) bleibt unberührt.
 
-Maßgeblich ist Lauf 2: [`daten/mcts-skalierung/lauf2/`](daten/mcts-skalierung/lauf2/). Er übergibt `getAIMove()` denselben `extra`-Kontext wie `passExtra()` der Handyversion. Lauf 1 [`daten/mcts-skalierung/lauf1/`](daten/mcts-skalierung/lauf1/) bleibt als erster Lauf ohne diesen Kontext erhalten.
+Für die neun Stellungen ohne unmittelbar vorherigen Pass bleibt Lauf 2 maßgeblich: [`daten/mcts-skalierung/lauf2/`](daten/mcts-skalierung/lauf2/). Er übergibt `getAIMove()` denselben `extra`-Kontext wie `passExtra()` der Handyversion. Lauf 1 [`daten/mcts-skalierung/lauf1/`](daten/mcts-skalierung/lauf1/) bleibt als erster Lauf ohne diesen Kontext erhalten.
+
+Für `s29900001-z361` ist der korrigierte Nachlauf Lauf 3 maßgeblich: [`daten/mcts-skalierung/lauf3/`](daten/mcts-skalierung/lauf3/). Lauf 2 setzte nach dem Pass `lastMove` auf −1. Die Handyversion behält `state.lastMove` als letzten gesetzten Stein. Lauf 3 übergibt deshalb `lastMove` 214. Lauf 1 und Lauf 2 bleiben unverändert.
 
 ## Frage
 
@@ -31,7 +33,7 @@ Die Handyzeiten und die Handpartien erklären, warum 2 500 Simulationen in der S
 - Maschine: Apple M5 Pro (Virtual), `arm64`, Node `v24.22.1`, GNU Go 3.8 unter `/opt/homebrew/bin/gnugo`, Stufe 10. KataGo war nicht installiert.
 - Engine: unverändertes `index.html` von `a0807d1`. Messanker haben nur mitgeschrieben. Ein Kurztest vergleicht Zug und Q mit und ohne Anker.
 - Laufzeit, nicht als neuer Standard: `mctsFixedSims` je Budget, `adaptiveBudgetEnabled` 0, `resignEnabled` 0. Die Defaults blieben `mctsRootChildren` 16, `mctsChildren` 8, `mctsRolloutDepth` 24, `mctsMaxDepth` 60, `mctsPriorSharp` 3, `netMaxBlend` 0, `netzZugKontext` 1, `endspielNetzAb` 80.
-- `getAIMove()` erhält `gegnerPasste`, `wertung` `area`, `komi` 7,5 und `zugKontext` aus der Archivzugfolge. Ein Pass ist im Zugkontext leer. Vor Zug 361 hat der Gegner gepasst.
+- `getAIMove()` erhält `gegnerPasste`, `wertung` `area`, `komi` 7,5 und `zugKontext` aus der Archivzugfolge. Ein Pass ist im Zugkontext leer. Vor Zug 361 hat der Gegner gepasst. Nach diesem Pass bleibt `lastMove` in Lauf 3 der letzte Stein F8, Index 214. `musterGewicht` ist 200, `musterAnkerPass` ist 0. Bei `musterAnkerPass` 0 schaltet ein Gegnerpass den Musteranker nicht ab. `musterWert` misst dann die Distanz zum letzten Stein. Mit `lastMove` −1 setzt dieselbe Funktion die Distanz auf 99 und den Lokalitätsschlüssel auf `keiner`.
 - Zehn Stellungen aus zwei Archivpartien der Messung zu den eigenen Freiheiten, Seeds 29900000 und 29900001. Die Bretter stammen von einer älteren Engine, durchsucht hat sie die heutige. Halbzüge 12, 40, 41, 81, 120, 160, 201, 241, 280 und 361.
 - Je Stellung und Budget drei Seeds. Lauf 2: 210 Suchen, zusammen 317 Sekunden, 03:21 bis 03:26 MEZ.
 - Unabhängige Prüfung: GNU Go `top_moves` vor dem Zug. Für die 16 Wurzelkinder zusätzlich `evaluateBoard` und GNU Gos `estimate_score` nach dem Zug. `estimate_score` schwankt um einige Punkte. Die Bewertung der 16 Kinder und Spearman stammen aus Seed 1 bei 100 Simulationen.
@@ -42,7 +44,15 @@ Lauf 1 rief `getAIMove()` ohne `extra` auf. Damit fehlte der Zugkontext der Hand
 
 Der Vergleich beider Läufe an denselben 210 Suchen: 209 Züge stimmen. Abweichend ist nur `s29900000-z81`, Seed 3, 500 Simulationen: Lauf 1 H2, Lauf 2 F6. In derselben Stellung lagen die Wurzelkinder anders, und GNU Gos T3 stand in Lauf 1 auf Rang 221, in Lauf 2 je Seed auf Rang 257, 263 und 269. Die Q-Spanne von `s29900001-z361` bei Seed 1 und 100 Simulationen ist in beiden Läufen 0,000187. Bei 25 000 Simulationen war sie in Lauf 1 0,000051 und in Lauf 2 0,000070.
 
-Die Zahlen unten gelten für Lauf 2.
+### Lauf 3 nach dem Pass
+
+Lauf 3 lief am 31.12.2026 von 03:52 bis 03:53 MEZ und umfasst 21 Suchen von `s29900001-z361`, sieben Budgets und drei Seeds. Die Summe der Suchzeiten ist 41 Sekunden. Jede Suche meldet `lastMove` 214.
+
+Die ersten acht Kandidaten bleiben gegenüber Lauf 2 gleich, ab Rang 9 weicht die Reihenfolge ab. Bei Seed 1 stand in Lauf 2 C16 unter den 16 Wurzelkindern, in Lauf 3 steht dort H11. C16 fällt auf einen späteren Rang. Der Prior von T18 sinkt bei Seed 1 von 0,136195 auf 0,131647. Die übrigen Priorwerte der bisherigen Kinder verschieben sich mit der Neunormierung.
+
+Die Zugwahl bleibt in allen 21 Suchen T18. Bei 25 000 Simulationen hatte T18 in Lauf 3 3 301, 3 298 und 3 300 Besuche, in Lauf 2 waren es 3 413, 3 416 und 3 415. Das ungerundete Q von T18 lag bei Seed 1 und 100 Simulationen bei 0,9998129399244258, in Lauf 2 bei 0,9997826230014181. Die ungerundete Q-Spanne der besuchten Wurzelkinder lag bei Seed 1 bei 0,000199027 bei 100 Simulationen und bei 0,000058191 bei 25 000. Bei Seed 2 waren es 0,000127428 und 0,000069146, bei Seed 3 0,000149099 und 0,000065790.
+
+Der Vergleich steht in [`daten/mcts-skalierung/lauf3/vergleich.md`](daten/mcts-skalierung/lauf3/vergleich.md). Die Zahlen der übrigen Stellungen unten gelten für Lauf 2. Die Q-Spanne von `s29900001-z361` unten ist die von Lauf 3.
 
 ## Befund
 
@@ -73,9 +83,9 @@ Der Median der erreichten Tiefe stieg von 6 bei 100 Simulationen auf 13 bei 25 0
 
 Die Spannen hier sind ungerundet und gelten für Seed 1. Auf drei Nachkommastellen gerundet erscheint Q in `s29900001-z361` als 1,000.
 
-In `s29900001-z361` lag die Spanne der besuchten Wurzelkinder bei 100 Simulationen bei 0,000187 und bei 25 000 bei 0,000070. Bei Seed 2 waren es 0,000176 und 0,000069, bei Seed 3 0,000141 und 0,000073. Die Bewertung ist dort extrem komprimiert. Eine Spanne von null entsteht durch die Rundung.
+In `s29900001-z361` lag die Spanne der besuchten Wurzelkinder in Lauf 3 bei Seed 1 bei 0,000199027 bei 100 Simulationen und bei 0,000058191 bei 25 000. Bei Seed 2 waren es 0,000127428 und 0,000069146, bei Seed 3 0,000149099 und 0,000065790. Die Bewertung ist dort extrem komprimiert. Eine Spanne von null entsteht durch die Rundung. Die engeren Zahlen von Lauf 2, 0,000187 und 0,000070 bei Seed 1, gehören zu `lastMove` −1.
 
-In `s29900001-z201` lag die Spanne bei Seed 1 zwischen 0,000988 und 0,001722. In `s29900001-z120` sank sie bei Seed 1 von 0,032065 auf 0,003847. Wo die Kinder fast denselben Q-Wert tragen, trennt weitere Suche sie über Q kaum. In `s29900001-z361` folgten die Besuche dann dem Prior: T18 hatte bei Seed 1 3 413 von 25 000 Besuchen, bei Seed 2 3 416 und bei Seed 3 3 415. Der Prior von T18 lag bei 0,1362.
+In `s29900001-z201` lag die Spanne bei Seed 1 zwischen 0,000988 und 0,001722. In `s29900001-z120` sank sie bei Seed 1 von 0,032065 auf 0,003847. Wo die Kinder fast denselben Q-Wert tragen, trennt weitere Suche sie über Q kaum. In `s29900001-z361` folgten die Besuche in Lauf 3 dem Prior: T18 hatte bei Seed 1 3 301 von 25 000 Besuchen, bei Seed 2 3 298 und bei Seed 3 3 300. Der Prior von T18 lag bei Seed 1 bei 0,131647.
 
 In ausgeglichenen Stellungen blieb die Q-Spanne größer. `s29900000-z12` lag bei Seed 1 bei etwa 0,32, `s29900000-z40` sank bei Seed 1 von 0,804 bei 100 auf 0,400 bei 25 000.
 
@@ -110,7 +120,7 @@ Der Median von GNU Gos Stand nach dem gewählten Zug stieg von 1,6 bei 100 Simul
 
 Die Hypothese trifft einen Teil des Befunds.
 
-Weitere Simulationen ändern die Zugwahl in dieser Stichprobe kaum, sobald 2 500 Simulationen gelaufen sind. Die Suche bleibt dabei flach, und in der Endspielstellung `s29900001-z361` ist Q schon früh auf eine Spanne unter 0,0002 komprimiert.
+Weitere Simulationen ändern die Zugwahl in dieser Stichprobe kaum, sobald 2 500 Simulationen gelaufen sind. Die Suche bleibt dabei flach, und in der Endspielstellung `s29900001-z361` ist Q in Lauf 3 schon früh auf eine Spanne unter 0,0002 komprimiert. Der behaltene letzte Stein ändert dort die Kandidaten und die Besuche, nicht den gewählten Zug.
 
 In fünf von acht Stellungen mit einem GNU-Go-Steinzug kann die Suche diesen Zug nicht wählen, weil er nicht unter den 16 Wurzelkindern liegt. 25 000 Simulationen im selben Baumschnitt holen ihn nicht herein. In drei dieser fünf Fälle steht der Zug in der Kandidatenliste weit hinten, die Vorauswahl schneidet also eine schon ungünstige Reihenfolge ab.
 

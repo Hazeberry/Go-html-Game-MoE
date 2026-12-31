@@ -65,6 +65,28 @@ test('extra trägt den Zugkontext der Handyversion', () => {
   pruefeGleich(spaet.id, 's29900001-z361', 'Endspielstellung');
   pruefeGleich(extraSpaet.gegnerPasste, true, 'Gegner hat vor Zug 361 gepasst');
   pruefeGleich(extraSpaet.zugKontext.gegnerzug, -1, 'Pass ist im Zugkontext leer');
+  pruefeGleich(extraSpaet.zugKontext.eigenerVorzug, 214, 'eigener Vorzug vor dem Pass ist F8');
+  pruefeGleich(spaet.last, 214, 'lastMove bleibt der letzte Stein F8');
+  pruefeGleich(E.PARAMS_DEFAULT.musterGewicht, 200, 'musterGewicht');
+  pruefeGleich(E.PARAMS_DEFAULT.musterAnkerPass, 0, 'musterAnkerPass');
+  const ohneLast = (() => {
+    Object.assign(E.PARAMS, E.PARAMS_DEFAULT, {mctsFixedSims: 16, adaptiveBudgetEnabled: 0, resignEnabled: 0});
+    E.neueSuchpartie();
+    let s = 1;
+    Math.random = () => {
+      s |= 0; s = s + 0x6D2B79F5 | 0;
+      let t = Math.imul(s ^ s >>> 15, 1 | s);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+    globalThis.__MCTS = {};
+    E.getAIMove(spaet.board, spaet.farbe, spaet.hist, {...spaet.caps}, spaet.mc, 'hard', 1, spaet.ko, -1, extraSpaet);
+    return (globalThis.__MCTS.kandidaten || []).map(L.zuGtp);
+  })();
+  const mitLast = L.suche(E, spaet, 16, 1);
+  pruefeGleich(mitLast.lastMove, 214, 'Suche übergibt lastMove 214');
+  pruefe(JSON.stringify(ohneLast) !== JSON.stringify(mitLast.kandidaten),
+    'nach dem Pass ändert der behaltene letzte Stein die Kandidatenreihenfolge');
   const st = L.stellung(E, L.STELLUNGEN[2]);
   const ohne = (() => {
     Object.assign(E.PARAMS, E.PARAMS_DEFAULT, {mctsFixedSims: 16, adaptiveBudgetEnabled: 0, resignEnabled: 0});
@@ -110,6 +132,7 @@ test('kurzer Lauf schreibt Rohdaten und lässt index.html unverändert', () => {
   pruefeGleich(suchen.length, 2, 'zwei Budgets');
   pruefeGleich(suchen[0].simsGemeldet, 12, 'erstes Budget');
   pruefe(suchen[0].extra && suchen[0].extra.zugKontext, 'Rohdaten nennen den Zugkontext');
+  pruefe(Number.isInteger(suchen[0].lastMove), 'Rohdaten nennen lastMove');
   pruefeGleich(L.sha256(fs.readFileSync(path.join(wurzel, 'index.html'))), vorher, 'index.html unverändert');
   const bericht = spawnSync(process.execPath, [path.join(wurzel, 'auswertung/mcts-skalierung/bericht.js'), tmp], {encoding: 'utf8'});
   pruefeGleich(bericht.status, 0, 'Bericht: ' + bericht.stderr);

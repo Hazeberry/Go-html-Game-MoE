@@ -10,6 +10,7 @@
    Aufruf:
      node auswertung/mcts-skalierung/lauf.js --aus ORDNER
      node auswertung/mcts-skalierung/lauf.js --aus ORDNER --kurz
+     node auswertung/mcts-skalierung/lauf.js --aus ORDNER --stellung ID
      node auswertung/mcts-skalierung/lauf.js --probe
 */
 'use strict';
@@ -152,7 +153,9 @@ function stellung(E, plan) {
   for (let i = 0; i < plan.halbzug - 1; i++) {
     const farbe = 1 + (i % 2);
     const idx = vonGtp(p.zuege[i]);
-    if (idx < 0) { ko = null; last = -1; continue; }
+    /* Pass bricht nur das Ko. last bleibt der letzte gesetzte Stein, wie
+       state.lastMove in der Handyversion: pass() setzt lastMove nicht zurück. */
+    if (idx < 0) { ko = null; continue; }
     const legal = E.getLegalMoves(board, farbe, hist, ko);
     if (!legal.some(m => m.idx === idx))
       throw new Error('Archivzug illegal auf heutiger Engine: Halbzug ' + (i + 1) + ' ' + p.zuege[i]);
@@ -220,7 +223,7 @@ function suche(E, st, budget, seed) {
   const kinder = spur.wurzel ? kinderDump(spur.wurzel) : [];
   const gewaehlt = kinder.find(k => k.zug === zug) || null;
   return {
-    stellung: st.id, budget, seed, zug, typ: r && r.type, extra,
+    stellung: st.id, budget, seed, zug, typ: r && r.type, extra, lastMove: st.last,
     simsGemeldet: sims, qGemeldet: qInfo,
     ms, msJeSim: sims ? ms / sims : null,
     wurzelN: spur.wurzel ? spur.wurzel.N : null,
@@ -375,7 +378,10 @@ async function lauf(opt) {
     mctsFixedSims: E.PARAMS_DEFAULT.mctsFixedSims
   };
   const htmlHash = sha256(fs.readFileSync(HTML));
-  const plaene = opt.kurz ? STELLUNGEN.slice(0, 1) : STELLUNGEN;
+  const plaene = opt.stellung
+    ? STELLUNGEN.filter(p => ('s' + p.seed + '-z' + p.halbzug) === opt.stellung)
+    : (opt.kurz ? STELLUNGEN.slice(0, 1) : STELLUNGEN);
+  if (!plaene.length) throw new Error('Stellung fehlt: ' + opt.stellung);
   const budgets = opt.kurz ? [12, 24] : BUDGETS;
   const seeds = opt.kurz ? [1] : SEEDS;
   const gnugo = opt.ohneGnugo ? null : gnugoPfad();
@@ -388,7 +394,8 @@ async function lauf(opt) {
     start, maschine: maschine(), htmlSha256: htmlHash, defaults,
     budgets, seeds, gnugo: gnugo, gnugoStufe: gnugo ? 10 : null,
     hinweis: 'PARAMS nur zur Laufzeit. index.html unverändert. Keine GitHub Action.',
-    extra: 'getAIMove mit gegnerPasste, wertung area, komi 7.5 und zugKontext aus der Archivzugfolge, wie passExtra() der Handyversion.'
+    extra: 'getAIMove mit gegnerPasste, wertung area, komi 7.5 und zugKontext aus der Archivzugfolge, wie passExtra() der Handyversion.',
+    lastMove: 'Nach einem Pass bleibt lastMove der letzte gesetzte Stein, wie state.lastMove. Ein Pass setzt nur koPoint zurück.'
   };
   fs.writeFileSync(path.join(opt.aus, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   const stellungsdaten = [];
@@ -504,8 +511,8 @@ if (require.main === module) {
   if (process.argv.includes('--probe')) probe().catch(e => { console.error(e); process.exit(1); });
   else {
     const aus = arg('--aus');
-    if (!aus) { console.error('Aufruf: node auswertung/mcts-skalierung/lauf.js --aus ORDNER [--kurz] [--ohne-gnugo]'); process.exit(2); }
-    lauf({aus, kurz: process.argv.includes('--kurz'), ohneGnugo: process.argv.includes('--ohne-gnugo')})
+    if (!aus) { console.error('Aufruf: node auswertung/mcts-skalierung/lauf.js --aus ORDNER [--kurz] [--ohne-gnugo] [--stellung ID]'); process.exit(2); }
+    lauf({aus, kurz: process.argv.includes('--kurz'), ohneGnugo: process.argv.includes('--ohne-gnugo'), stellung: arg('--stellung')})
       .catch(e => { console.error(e); process.exit(1); });
   }
 }
