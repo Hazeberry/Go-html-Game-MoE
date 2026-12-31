@@ -2,17 +2,19 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # Punkte zählen in der Suche ab Zug 200 – Stufe 2 bei gleicher Suchzeit
 
-**Entwurf vom 30.12.2026.** §9 fasst die Festlegungen und die noch ausstehenden Freigaben zusammen.
+**Entwurf vom 30.12.2026, am 31.12.2026 auf eine Kalibrierung je Job umgestellt (Entscheidung von Hazeberry).** §9 fasst die Festlegungen und die noch ausstehenden Freigaben zusammen.
 `punkteBewertungAb` bleibt standardmäßig 0.
 
 ## 1. Frage und bisheriger Befund
 
 Holt die KI mit der beschleunigten Zählvorschau im Selbstspiel mehr Punkte, wenn **beide Seiten ab Zug 201 dasselbe Zeitbudget T pro Suche** erhalten?
-Die Zahl der Simulationen darf sich unterscheiden. Für die Entscheidung zählen Punktegewinn und Siegquote (§5).
+T wird in jedem Job neu bestimmt (§2) und gilt dort für beide Seiten jeder Partie. Die Zahl der Simulationen darf sich unterscheiden. Für die Entscheidung zählen Punktegewinn und Siegquote (§5).
 
 In [Stufe 1, §12](punkte-bewertung-vorabfestlegung.md) kamen bei 120 Simulationen je Stein
 +1,62 Punkte je Partie heraus (95-%-Intervall von +0,80 bis +2,41). Ein Stein ab Zug 201 kostete im Mittel 153 statt 101 ms.
 Die Zeit je Stein enthält Arbeit außerhalb der Suche. Aus ihrem Verhältnis lässt sich die Zahl der Simulationen bei gleichem Suchbudget nicht zuverlässig ableiten.
+In der [Probe auf Apple Silicon](apple-silicon-probe.md) schaffte das bisherige `punkteStand` bei gleicher Suchzeit nur das 0,43- bis 0,50-Fache der Simulationen (zwölf Stellungen, drei Jobs, anderer Rechnertyp).
+Das ist eine Beobachtung und kein Planwert für `ubuntu-24.04`.
 Deshalb läuft die Uhr für beide Seiten. Die schnellere Zählung gehört zum geprüften Verfahren. Welchen Anteil sie allein am Ergebnis hat, bleibt offen.
 
 **Bezug zum Handy.** Die [frühere Messung, §16.2](skalierung-heute-vorabfestlegung.md) nennt folgende Mediane für KI-Steinzüge.
@@ -61,7 +63,7 @@ Die Vorprüfung umfasst die Zählfunktion, die Kalibrierung und den Vergleich vo
   und die Zeitersparnis in Prozent als 100 × (1 − Median) berichten. Keine Auswahl des günstigsten Durchgangs.
   Eine abweichende Punktzahl oder veränderte Eingabe verhindert den Hauptlauf. Für die Geschwindigkeit gibt es keine Mindestanforderung.
 
-**Vollständige Suchen.** Wir kalibrieren ausschließlich mit A. Anschließend vergleichen wir alle drei Varianten mit demselben T.
+**Vollständige Suchen.** Wir kalibrieren ausschließlich mit A. Anschließend vergleichen wir auf jedem Runner alle drei Varianten mit dem T dieses Runners.
 
 | Variante | Bewerter ab Zug 201 | Zweck |
 |---|---|---|
@@ -71,44 +73,61 @@ Die Vorprüfung umfasst die Zählfunktion, die Kalibrierung und den Vergleich vo
 
 **Stichprobe.** Vorab 120 Suchstellungen festlegen, je 40 aus Zug 201–250, Zug 251–300 und ab Zug 301, pro Abschnitt 20 je Farbe am Zug.
 Pässe ohne Suche bleiben außen vor. Keine Auswahl nach Laufzeit, gewähltem Zug oder Q. Auf drei getrennten Actions-Runnern derselben Klasse wie im
-Hauptlauf läuft jeweils der ganze Satz. Runnerklasse, CPU, Node-Version, Stand, Eingaben und Reihenfolge protokollieren.
+Hauptlauf (`ubuntu-24.04` wie in Stufe 1) läuft jeweils der ganze Satz. Runnerklasse, CPU, Node-Version, Stand, Eingaben und Reihenfolge protokollieren.
 Für jede Stellung sind Brett, Zugrecht, Zuggeschichte, Ko, Gefangene, Zufallszustände und übrige Parameter für alle Durchgänge identisch.
 Jede Suche beginnt mit leerem Baum. Je Durchgang und Variante zählen nach dem Aufwärmen drei Messungen pro Stellung, eine je Runner.
 
-**Kalibrierung und Bestätigung.** Die Toleranz von ±5 % ist eine Planungsvorgabe für die Annäherung an das Handy. Sie gilt nur für die Referenz in der Vorprüfung.
+**Warum je Job.** Actions vergibt verschiedene Rechner. In den [Rohdaten der Stufe 1](daten/punkte-bewertung/lauf1/partien.jsonl.gz) brauchte der heutige Bewerter ab Zug 201 je Teil im Mittel
+67,5 bis 116,3 ms je Stein, also bis zum 1,72-Fachen. Auch derselbe CPU-Typ ist nicht einheitlich, beim AMD EPYC 9V74 waren es in fünf Teilen 91,0 bis 116,3 ms. Ein Budget je CPU-Typ genügt deshalb nicht.
+Mit einem gemeinsamen T hinge der Suchumfang vom zugeteilten Rechner ab. Der Vergleich innerhalb eines Paars wäre auch dann fair, die Partien lägen aber verschieden weit vom Zielwert entfernt.
 
-1. Auf jedem Runner A mit 2 232 ms über den Satz laufen lassen. M ist der Median aller 360 Simulationszahlen (Mittel der sortierten Werte 180 und 181).
-   Alle Einzelmessungen und die Mediane je Runner aufheben. Fehlende oder fehlerhafte Messungen nach §3 sowie null Simulationen stoppen die Vorprüfung.
-2. Ein gemeinsames Budget in Millisekunden berechnen, **T = 2 232 × 2 559 / M**, auf die nächste ganze Millisekunde runden, bei Gleichstand aufrunden.
-   Das ist eine erste lineare Schätzung. Kein eigenes Budget je Runner, Farbe oder Variante.
-3. In einem neuen Durchgang A, B und C mit T auf drei Runnern derselben Klasse messen. Die Varianten laufen je Runner nacheinander in getrennten Prozessen.
-   Jede der sechs Reihenfolgen kommt pro Runner 20-mal vor. Die Messungen aus Schritt 1 gehen weder in diesen Vergleich noch in die Fairnessprüfung ein.
-4. Der neue Median aller 360 A-Messungen muss vor Rundung höchstens 5 % von 2 559 abweichen. Bei Verfehlung keine Auswahl eines günstigeren Durchgangs
-   und kein Hauptlauf. Eine geänderte Kalibrierung erfordert eine neue Vorabfestlegung und Vorprüfung. Die Werte von B und C beeinflussen T nicht.
+**Kalibrierung und Bestätigung je Job.** Jeder Job der Vorprüfung und des Hauptlaufs kalibriert nach dem Aufwärmen und vor seiner ersten Partie, immer mit denselben 120 Stellungen in derselben Reihenfolge.
+Im Hauptlauf laufen nur die Durchgänge mit A. In der Vorprüfung laufen bei der Bestätigung B und C mit (siehe unten).
+Dabei läuft auf dem Runner nichts anderes. Der Zielwert von 2 559 Simulationen nähert den Suchumfang des Handys an. Über die Fairness entscheidet er nicht.
+
+1. **Kalibrieren.** A mit 2 232 ms über den Satz laufen lassen. M ist der Median der 120 Simulationszahlen (Mittel der sortierten Werte 60 und 61).
+2. **Budget berechnen.** **T = 2 232 × 2 559 / M**, auf die nächste ganze Millisekunde gerundet, bei Gleichstand aufgerundet. Das ist eine lineare Schätzung.
+   T gilt für diesen Job, für beide Farben und alle Varianten. Danach ändert es sich im Job nicht mehr.
+3. **Bestätigen.** A in einem neuen Durchgang mit T über denselben Satz laufen lassen. Dessen Median ist M₂. Die Abweichung ist |M₂ / 2 559 − 1| vor Rundung.
+   Bis einschließlich **10 %** gilt der Job als bestätigt, die Abweichung wird nur berichtet. Darüber hat er das Ziel verfehlt. T wird nicht aus M₂ nachgebessert.
+4. **Sichern.** Alle Einzelmessungen beider Durchgänge, M, T, M₂, Abweichung, CPU und Node-Version vor der ersten Partie dauerhaft außerhalb des Runners ablegen.
+   Fehlende oder fehlerhafte Messungen nach §3 sowie null Simulationen sind technische Fehler und keine Zielverfehlung.
+
+Die 10 % sind ein Entwurfswert und nicht aus Daten hergeleitet. Wie stark zwei Durchgänge auf demselben Runner schwanken, ist nicht gemessen. In der Vorprüfung gelten sie so. Für den Hauptlauf wird die Grenze danach mit den übrigen Vorgaben festgeschrieben, vor dem ersten Hauptstartwert.
+
+**Zielverfehlung in der Vorprüfung.** Alle drei Runner müssen bestätigt sein. Verfehlt einer das Ziel, gibt es keine Wiederholung, keine Auswahl eines günstigeren Durchgangs und keinen Hauptlauf in dieser Fassung.
+Eine geänderte Kalibrierung erfordert eine neue Vorabfestlegung und Vorprüfung. Drei Runner zeigen nicht verlässlich, wie oft das im Hauptlauf vorkommt.
+
+**Zielverfehlung im Hauptlauf.** Der Job endet vor seiner ersten Partie. Der Teil oder sein noch offener Rest startet auf einem neuen Runner mit neuer Kalibrierung. Das geschieht höchstens zweimal je Teil. Verfehlungen in Jobs, die nach einem Runnerverlust (§6) weiterspielen, zählen mit.
+Ab der dritten Verfehlung desselben Teils spielt der Job mit seinem T, und der Bericht nennt die Abweichung. Der Lauf wird dadurch nicht ungültig, denn beide Seiten haben weiter dasselbe Budget.
+Über den Neustart entscheiden allein die Messwerte der Kalibrierung. Zu diesem Zeitpunkt gibt es von diesem Job noch keine Partie. Jeder Versuch bleibt im Protokoll und in der Kostenrechnung.
+
+**Vergleich A/B/C.** In der Vorprüfung ist die Bestätigung aus Schritt 3 Teil dieses Vergleichs. Auf jedem Runner laufen A, B und C mit dessen T, nacheinander in getrennten Prozessen.
+Jede der sechs Reihenfolgen kommt pro Runner 20-mal vor. M₂ kommt aus den A-Suchen dieses Durchgangs. Die Messungen aus Schritt 1 gehen weder in den Vergleich noch in die Fairnessprüfung ein. B und C beeinflussen T nicht.
 
 **Auswertung des Vergleichs.** Je Stellung und Variante die tatsächliche Suchzeit, die Zahl der Simulationen, den Punktezähler und den Abbruchgrund speichern. Fehlende Suchen oder null Simulationen
 machen die Vorprüfung ungültig. Je Runner und insgesamt die Zeitdiagnosen aus §3 sowie Median, P10 und P90 der Simulationszahlen und ihrer Quotienten ausweisen.
 Dazu je Stellung auf demselben Runner die Simulationszahl von C durch die von B und durch die von A teilen. **C/B** zeigt die Wirkung der Optimierung auf die Zahl der
 Simulationen, **C/A** den Unterschied zur Vergleichsseite. Für C/B und C/A gilt keine Mindestquote.
 
-**Vor dem ersten Hauptstartwert** den Anteil im Zeitfenster und das Verhältnis der mittleren Suchzeiten für C und A nach §3 prüfen. Die 99-%-Marke bleibt beschreibend.
+**Vor dem ersten Hauptstartwert** den Anteil im Zeitfenster und den Fairnessquotienten für C und A nach §3 prüfen. Die 99-%-Marke bleibt beschreibend.
 Die vorgeschlagene Toleranz für das Zeitverhältnis ist vorläufig. Liegt der Quotient über alle drei Runner außerhalb dieser Toleranz oder tritt ein technischer Fehler aus §3 auf, entfällt der Hauptlauf in dieser Fassung.
 Eine Änderung braucht eine begründete neue Festlegung und vor dem Hauptlauf eine erneute technische Prüfung mit anderen Test-Startwerten.
-Vor dem Hauptlauf halten wir Prüfprotokoll, M, bestätigten Median, T, Runnerklasse, endgültige Fairnessgrenze und aktualisierte Kosten (§7) in einem datierten Nachtrag fest.
-Danach bleiben diese Vorgaben auch bei Wiederanläufen unverändert.
+Vor dem Hauptlauf halten wir Prüfprotokoll, M, T und M₂ je Runner, das Kalibrierverfahren mit seiner endgültigen Grenze, Runnerklasse, endgültige Fairnessgrenze und aktualisierte Kosten (§7) in einem datierten Nachtrag fest.
+Danach bleiben diese Vorgaben auch bei Wiederanläufen unverändert. Die Werte von T aus der Vorprüfung werden im Hauptlauf nicht verwendet.
 
 ## 3. Spielplan und Zeitmessung
 
 - 1 500 neue Startwerte von **33 000 001 bis 33 001 500**. Je Startwert zwei vollständige Partien vom leeren 19×19-Brett, einmal Zählvorschau auf Schwarz (S), einmal auf Weiß (W).
   Keine Vorgabe, Komi 7,5, Aufgabe aus, Ende nach zwei aufeinanderfolgenden Pässen, höchstens 600 Züge einschließlich Pässen. Ein Doppelpass auf Zug 600 zählt als reguläres Ende.
-- 150 Teile zu je zehn aufeinanderfolgenden Startwerten. Je Paar derselbe Runner, nacheinander, je Partie ein frischer Prozess und derselbe Startwert für beide Partien.
+- 150 Teile zu je zehn aufeinanderfolgenden Startwerten. Je Paar derselbe Runner und dasselbe T, nacheinander, je Partie ein frischer Prozess und derselbe Startwert für beide Partien.
   Bei ungeradem Startwert beginnt S, bei geradem W. Auf dem Runner läuft keine weitere eigene Partie gleichzeitig.
 - Bis Zug 200 einschließlich erhält jeder gesetzte Stein genau 120 Simulationen wie in Stufe 1. Beide Partien müssen bis dahin übereinstimmen.
   Das hält die Ausgangsstellung fest. Die Eröffnung mit einem Zeitbudget ist keine Frage dieser Stufe.
 - Sobald 200 Züge gespielt sind, wechseln **beide** Seiten von `mctsFixedSims=120` auf `mctsFixedSims=0` (`@200` im Harness).
   Je Farbe wird beim Wechsel der gespeicherte Baum verworfen. Brett, Ko, Gefangene, Zuggeschichte, Passfolge und Zufallsströme laufen weiter.
   Danach gilt die übliche Baumübernahme. Keine alten Bewertungen in einem neuen Baum.
-- Durchgehend `aiTimeBudget=T` (T in ms aus §2), `adaptiveBudgetEnabled=0`, `resignEnabled=0`. Ab Zug 201 gilt die wirkliche Uhr der Suche, einschließlich der Zählung.
+- Durchgehend `aiTimeBudget=T` (T des Jobs in ms aus §2), `adaptiveBudgetEnabled=0`, `resignEnabled=0`. Ab Zug 201 gilt die wirkliche Uhr der Suche, einschließlich der Zählung.
   Vor- und Nacharbeit am Zug werden getrennt erfasst. Kein nachträglicher Ausgleich und keine Umrechnung von Zeit in eine feste Simulationszahl.
 - Für jeden Zug werden Farbe, Entscheidung, Koordinate, aktive Parameter, tatsächliches Budget, Simulationen, Zahl der Punktebewertungen, Q, Suchzeit und gesamte Zugzeit gespeichert.
   Bei Pässen ohne Suche sind Suchzeit, Simulationen und Q leer, die Zahl der Punktebewertungen ist 0. Das bisherige Feld `ms` im [Harness](../ab-harness.js) misst die Zugdauer.
@@ -124,13 +143,15 @@ Die [Suche](../index.html) prüft die Uhr zwischen Simulationen. Eine letzte Sim
 Für jeden Bewerter zählen alle Suchen ab Zug 201 aus den vollständig gesicherten Hauptpaaren, auch bei späterem fachlichem Ausschluss nach §6.
 Pässe ohne Suche, Kontrollpartien und verworfene Infrastrukturversuche (§6) zählen nicht.
 Keine langsame Suche entfernen. In der Vorprüfung gelten die technischen Prüfungen mit dem jeweiligen Durchgangsbudget.
-Zeitdiagnose und Fairnessquotient werden für den Vergleich mit T getrennt vom Hauptlauf berechnet.
+Zeitdiagnose und Fairnessquotient werden für den Vergleich A/B/C getrennt vom Hauptlauf berechnet. T ist im Folgenden immer das Budget des Jobs, in dem die Suche lief. Die Suchen der Kalibrierung zählen nicht mit.
 
-1. **Diagnose.** Je Bewerter den Anteil der Suchen von T bis einschließlich T + 90 ms ausweisen (Budget plus höchstens 90 ms), dazu P99 und Maximum der Suchzeit.
+1. **Diagnose.** Je Bewerter den Anteil der Suchen von T bis einschließlich T + 90 ms ausweisen (Budget plus höchstens 90 ms), dazu P99 und Maximum der Überziehung (Suchzeit − T) in ms.
    Das Erreichen des Simulationslimits gesondert markieren und im Anteil als außerhalb des Fensters zählen. Liegt der Anteil unter 99 %, wird das im Bericht vermerkt.
    **Das allein macht den Lauf nicht ungültig.**
-2. **Fairness.** Je Bewerter die Summe der Suchzeiten durch die Zahl seiner Suchen teilen. Den Mittelwert der optimierten Zählvorschau durch den des heutigen Bewerters teilen.
-   Vorgeschlagen ist **0,99 ≤ Quotient ≤ 1,01** vor Rundung. Der Quotient wird aus allen Suchen gemeinsam berechnet, auch bei mehreren Runnern. Für den Hauptlauf gilt die in §2 vorab bestätigte Grenze.
+2. **Fairness.** Jede Suchzeit durch das T ihres Jobs teilen. Je Bewerter diese Anteile über alle seine Suchen mitteln. Den Mittelwert der optimierten Zählvorschau durch den des heutigen Bewerters teilen.
+   Vorgeschlagen ist **0,99 ≤ Quotient ≤ 1,01** vor Rundung. Der Quotient wird aus allen Suchen gemeinsam berechnet, auch bei mehreren Runnern.
+   Rohe Millisekunden wären hier falsch: Die Zahl der Suchen je Seite ist von Job zu Job verschieden, unterschiedliche Budgets würden den Quotienten auch bei gleich langer Suche verschieben.
+   Je Job wird der Quotient zusätzlich berichtet, ohne eigene Grenze. Für den Hauptlauf gilt die in §2 vorab bestätigte Grenze.
    Ein Verstoß ergibt „KEIN URTEIL“, auch wenn beide Seiten die 99-%-Marke erreichen.
 3. **Technische Fehler.** Leere Nenner, fehlende oder unplausible Messwerte, falsche Budgets und ein Zeitabbruch vor Ablauf des jeweiligen Budgets sind Verstöße.
    Nur das nachgewiesene Erreichen des Limits von 20 000 Simulationen erlaubt einen früheren Stopp. Auch solche Suchen gehen mit ihrer tatsächlichen Zeit in die Mittelwerte ein.
@@ -204,6 +225,7 @@ Auch ein Vorschlag für Stufe 3 erteilt keine Freigabe. Der Schalter bleibt in j
 Berichtet werden Punkte und Siege je Farbe und je Abstand nach Zug 200 (wie Stufe 1 nach Zählvorschau mit Komi, bis 10, über 10 bis 30, über 30 Punkte),
 Schlusszählung des Spiels, abweichende Sieger, Länge und erster Pass je Seite ab Zug 201. Je Bewerter ab Zug 201 für gesuchte Steine Mittel, Median, P10 und P90
 von Suchzeit, gesamter Zugzeit und Simulationen, dazu die Zeitdiagnosen und der Fairnessquotient aus §3.
+Je Job kommen CPU, M, T, M₂, die Abweichung und der Median der Simulationen des heutigen Bewerters in den Partien hinzu, außerdem alle Zielverfehlungen. In den Partien wird der Baum übernommen, in der Kalibrierung nicht. Die Mediane können deshalb voneinander abweichen.
 Für diese Zeitangaben dieselbe Grundgesamtheit wie bei der Zeitkontrolle verwenden, für die Spielwerte nur gültige Paare. Die tatsächlichen Simulationszahlen neben den historischen Handywert stellen. Keine Untergruppe kann das Gesamturteil ändern.
 
 ## 6. Gültigkeit vor jeder Ergebniszahl
@@ -213,26 +235,28 @@ Für diese Zeitangaben dieselbe Grundgesamtheit wie bei der Zeitkontrolle verwen
 Die Sicherungseinheit ist ein vollständiges Haupt- oder Kontrollpaar. Protokolle trennen den technischen Status von den Spielergebnissen.
 Bis alle Wiederanläufe abgeschlossen sind, zeigen Logs und Statusberichte nur technische Angaben. Die Entscheidung über einen Neustart erfolgt ausschließlich anhand der technischen Nachweise, bevor jemand Spielergebnisse einsehen darf.
 
-1. Vor dem ersten Zug Teil, Paar-ID (Art und Startwert), Versuch, Lauf- und Job-ID, Runner und Planprüfsumme dauerhaft außerhalb des Runners registrieren.
+1. Vor dem ersten Zug Teil, Paar-ID (Art und Startwert), Versuch, Lauf- und Job-ID, Runner, T und Planprüfsumme dauerhaft außerhalb des Runners registrieren.
    Nach jedem Paar beide Partien gemeinsam mit Prüfsumme und Abschlussmarke dauerhaft sichern, bevor das nächste Paar beginnt.
    Die Zuordnung von Paar und Versuch muss auch nach Verlust des Runners prüfbar sein.
 2. Nur ein durch Actions belegter Infrastrukturfehler (etwa Verlust des Runners oder Ausfall des Dienstes) erlaubt einen Wiederanlauf vor Ergebniseinsicht.
    Zeitpunkt, Grund, Beleg und Status jedes betroffenen Paars festhalten. Ein fehlender Datensatz allein genügt nicht.
-   Zeitüberschreitung des Jobs, manueller Abbruch, Programmfehler, falsche Parameter, Zeitverstöße und fachliche Ausfälle sind keine Infrastrukturgründe.
+   Zielverfehlung der Kalibrierung (dafür gilt §2), Zeitüberschreitung des Jobs, manueller Abbruch, Programmfehler, falsche Parameter, Zeitverstöße und fachliche Ausfälle sind keine Infrastrukturgründe.
 3. Vollständig gesicherte Paare bleiben unverändert. Ist nur die Schlusszählung offen, gilt §4 ohne erneute Partie. Fehlt nur die Bestätigung, zuerst anhand des gespeicherten Paars und seiner Prüfsumme klären, ob es vollständig ist.
-   Bei unklarem Status kein erneutes Spiel. Noch nicht begonnene Paare laufen regulär nach Plan.
+   Bei unklarem Status kein erneutes Spiel. Noch nicht begonnene Paare laufen regulär nach Plan. Nach einem Runnerverlust kalibriert der neue Job neu (§2). Ein Teil kann deshalb mehrere Budgets enthalten, ein Paar nie.
 4. Bei einem nachweislich angebrochenen, unvollständigen Paar den gesamten Versuch als verworfen protokollieren, auch wenn bereits eine Partie beendet war.
-   Beide Partien auf **einem neuen gemeinsamen Runner** von vorn spielen, mit identischem Startwert, Ausgangsbrett, Farben, Reihenfolge, Stand, Runnerklasse und Budget.
+   Beide Partien auf **einem neuen gemeinsamen Runner** von vorn spielen, mit identischem Startwert, Ausgangsbrett, Farben, Reihenfolge, Stand und Runnerklasse.
+   Das Budget wird nicht übernommen, es kommt aus der Kalibrierung des neuen Jobs. Das alte T passt nur zum alten Rechner.
    Jeder neue Versuch verweist auf den verworfenen Vorgänger und erhält eine eigene ID. Keine Übernahme einer einzelnen Partie. Verworfene Versuche bleiben im technischen Protokoll und in der Kostenrechnung, außerhalb aller Zeit- und Spielstärkestatistiken.
 5. Höchstens **zwei Wiederholungen je Paar** nach dem ersten Versuch. Das lässt einen zweiten Runnerverlust zu und begrenzt den Zusatzaufwand.
    Bei erneuter Unterbrechung des dritten Versuchs, Ergebniseinsicht vor einem Neustart, ungeklärter Vollständigkeit oder konkurrierenden Abschlüssen gilt „KEIN URTEIL“.
-   Es gibt keine Auswahl zwischen vollständigen Versuchen. Die separate Wiederholung der Schlusszählung in §4 bleibt unberührt.
+   Eine Zielverfehlung nach §2 ist kein Versuch eines Paars. Es gibt keine Auswahl zwischen vollständigen Versuchen. Die separate Wiederholung der Schlusszählung in §4 bleibt unberührt.
 
 ### Prüfung des vollständigen Laufs
 
 Das Werkzeug prüft in dieser Reihenfolge und meldet Verstöße mit Teil, Startwert und gegebenenfalls Zug.
 
-1. Wertgleichheit der Zählung, Laufzeitbericht, Kalibrierung, Prüfung der vollständigen Suche und datierte Festlegung von T und Fairnessgrenze aus §2 sind dokumentiert.
+1. Wertgleichheit der Zählung, Laufzeitbericht, Kalibrierung, Prüfung der vollständigen Suche und datierte Festlegung von Kalibrierverfahren und Fairnessgrenze aus §2 sind dokumentiert.
+   Für jeden Job lassen sich M, T und M₂ aus den gesicherten Einzelmessungen nachrechnen. Jede Zielverfehlung ist nach §2 behandelt. Beide Partien eines Paars stammen aus demselben Job und tragen dessen T.
    Versionen, Prüfsummen, Parameter, Teile, Startwerte und Reihenfolge entsprechen dem festgeschriebenen Plan.
    Das Versuchsprotokoll ist lückenlos. Für jede Paar-ID liegt genau ein vollständiger Abschluss vor, insgesamt 3 000 Hauptpartien und 40 Kontrollpartien.
    Fehlende oder doppelte Abschlüsse sind Fehler.
@@ -256,9 +280,9 @@ Der Umfang übernimmt die 1 500 Paare aus Stufe 1. Bei deren Streuung von 15,9 P
 Ab Zug 201 enthalten die Felder `sims` insgesamt 516 244 Einträge, davon 75 897 Pässe mit `null` und **440 347 Suchen** mit je 120 Simulationen.
 Das sind 146,78 Suchen je Partie. Wir verwenden die ungerundete Gesamtsumme zur Planung. Die Partielängen und die Zahl der Pässe können sich in Stufe 2 ändern.
 
-**Späte Suchen der Hauptpartien.** Für T in Millisekunden gilt H = 440 347 × T / 3 600 000 Runner-Stunden.
+**Späte Suchen der Hauptpartien.** Mit T als Mittel der Budgets über alle späten Suchen gilt in Millisekunden H = 440 347 × T / 3 600 000 Runner-Stunden.
 Die erste Spalte mit Zeiten zeigt den historischen Handywert, die zweite eine Schätzung aus einer kleinen Containerprobe.
-Beides sind Rechenbeispiele. Nach §2 mit dem bestätigten T neu rechnen.
+Beides sind Rechenbeispiele. Nach der Vorprüfung mit deren Werten von T neu rechnen und die Spanne angeben.
 
 | Größe | 2 232 ms | 1 400 ms |
 |---|---:|---:|
@@ -273,21 +297,28 @@ Wenn alle Plätze belegt sind, kann die übrige CI warten. Vor dem Start verfüg
 
 **Zusätzlicher Aufwand.** Im Nachtrag folgende Posten getrennt ausweisen und zur Gesamtplanung ergänzen.
 
-- Kalibrierung mit A bei 2 232 ms für 3 × 120 Suchen, rund 13,39 Runner-Minuten.
-- Vergleich A/B/C mit 3 × 120 × 3 Suchen, also 1 080 × T / 60 000 Runner-Minuten (40,18 bzw. 25,20).
+- Vorprüfung: Kalibrierung mit A bei 2 232 ms für 3 × 120 Suchen, rund 13,39 Runner-Minuten.
+- Vorprüfung: Vergleich A/B/C mit 3 × 120 × 3 Suchen, also 1 080 × T / 60 000 Runner-Minuten (40,18 bzw. 25,20).
   Dazu Test der Zählfunktion, Aufwärmen und Einrichtung der Vorprüfung.
+- Hauptlauf: Kalibrierung und Bestätigung je Job mit 120 × (2 232 + T) / 60 000 Minuten, also 8,93 bzw. 7,26. Für 150 Jobs sind das 22,32 bzw. 18,16 Runner-Stunden
+  oder 8,2 bzw. 10,6 % von H. Jede Zielverfehlung kostet denselben Betrag je Job noch einmal, dazu die Einrichtung.
 - Einrichtung und Sicherung je Job, Eröffnungen, Vor- und Nacharbeit am Zug, Überziehungen, 40 Kontrollpartien, GNU Go und Auswertung.
 - Infrastrukturabbrüche mit verbrauchter Zeit und Wiederanläufen. Ein zusätzliches vollständiges Paar kostet im Mittel allein für späte Suchen
   60 × H / 1 500 Minuten (10,92 bzw. 6,85). Im Abschlussbericht die tatsächlichen Zeiten aller Versuche genau einmal zählen.
 
 Vor dem Hauptlauf die Reserve je Job einschließlich Zusatzaufwand prüfen. Als Vergleich dient das [Zeitlimit von 350 Minuten aus Stufe 1](../.github/workflows/punkte-bewertung.yml).
+Auf langsamen Runnern ist T größer. Für die Reserve zählt deshalb das größte zu erwartende T. Mit 400 späten Suchen in jeder der 20 Partien wären 350 Minuten schon bei T = 2 625 ms allein durch diese Suchen verbraucht.
+Reicht die Reserve nicht, die Teile vor dem ersten Hauptstartwert kleiner schneiden.
 Falls Umfang, Kosten oder Zeitlimit nicht tragbar sind, vor dem ersten Hauptstartwert neu entscheiden. Keine Zwischenanalyse und kein vorzeitiger Stopp nach Spielstand.
 
 ## 8. Umsetzung und Tests nach eigener Freigabe
 
 - Eigener Umbau-PR mit Schalter aus. Tests an künstlichen Brettern und fremden Startwerten für beide Bewertungspfade, beide Farben, Baumwechsel, Ko, Schlagzüge,
   Pässe und das Umschalten nach genau 200 Zügen. Tests mit kontrollierter Uhr für Budgetgrenzen, Abbruch und Überziehung. Ein ganzes Testpaar mit echtem GNU Go in der CI.
-- Die Berechnung von T, Rundung, beide Toleranzgrenzen sowie Werte knapp außerhalb prüfen. Auch ohne Zeitgewinn muss die wertgleiche Zählung die Funktionsprüfung bestehen.
+- Die Berechnung von M, T und M₂, Rundung, genau 10 % Abweichung nach oben und unten sowie Werte knapp außerhalb prüfen. Dazu Zielverfehlung in der Vorprüfung, erste bis dritte Verfehlung im Hauptlauf,
+  Neukalibrierung nach Runnerverlust, ein aus den Einzelmessungen nicht nachrechenbares T und zwei Partien eines Paars mit verschiedenem T.
+  Für den Fairnessquotienten zwei Jobs mit verschiedenem T und ungleich vielen Suchen je Seite: Bei gleichem Anteil am Budget muss 1 herauskommen.
+- Beide Grenzen des Fairnessquotienten und Werte knapp außerhalb prüfen. Auch ohne Zeitgewinn muss die wertgleiche Zählung die Funktionsprüfung bestehen.
   Mit künstlicher Uhr T − 1, T, T + 90 und T + 91 ms sowie einen früheren Stopp am Simulationslimit unterscheiden.
 - Runnerverlust vor, zwischen und nach den Partien sowie nach dauerhafter Sicherung simulieren. Vollständigen Neustart des angebrochenen Paars, unveränderte fertige Paare,
   gesperrte Einsicht, dritte Unterbrechung, Doppelabschluss und unzulässigen Neustart prüfen. Verworfene Versuche dürfen weder Mittelwerte noch Intervalle ändern.
@@ -305,12 +336,14 @@ Falls Umfang, Kosten oder Zeitlimit nicht tragbar sind, vor dem ersten Hauptstar
 
 | Bereich | Festlegung für den Entwurf |
 |---|---|
-| Vergleich | 120 Simulationen je Stein bis einschließlich Zug 200, danach dasselbe T auf beiden Seiten. Kalibrierung mit A auf 2 559 Simulationen im Median (§§1–3) |
-| Vorprüfung | Exakte Wertgleichheit. Zeitersparnis nur berichten. 120 Stellungen auf drei Runnern, Kalibrierung mit A und Bestätigung im Vergleich A/B/C (§2) |
-| Zeitkontrolle | Fenster von T bis T + 90 ms und 99 % als Diagnose. Fairnessquotient von 0,99 bis 1,01 einschließlich vorab prüfen und Grenze festschreiben (§§2–3) |
+| Vergleich | 120 Simulationen je Stein bis einschließlich Zug 200, danach dasselbe T auf beiden Seiten (§§1–3) |
+| Kalibrierung | In jedem Job neu, mit A auf 2 559 Simulationen im Median, danach Bestätigung. Über 10 % Abweichung neuer Runner vor der ersten Partie, höchstens zweimal je Teil, danach spielen und berichten (§2) |
+| Vorprüfung | Exakte Wertgleichheit. Zeitersparnis nur berichten. 120 Stellungen auf drei Runnern (`ubuntu-24.04`), je Runner Kalibrierung mit A und Bestätigung im Vergleich A/B/C. Alle drei müssen bestätigt sein (§2) |
+| Zeitkontrolle | Fenster von T bis T + 90 ms und 99 % als Diagnose. Fairnessquotient aus Suchzeit geteilt durch T des Jobs, 0,99 bis 1,01 einschließlich, vorab prüfen und Grenze festschreiben (§§2–3) |
 | Vorschlag für Stufe 3 | Bei gültigem Lauf Punkteuntergrenze > 0 und Siegquotenuntergrenze > 48 %. +2 Punkte nur zur Einordnung (§5) |
-| Wiederanlauf | Unvollständige Paare nur bei belegtem Infrastrukturabbruch vor Ergebniseinsicht ganz wiederholen, höchstens zweimal (§6) |
+| Wiederanlauf | Unvollständige Paare nur bei belegtem Infrastrukturabbruch vor Ergebniseinsicht ganz wiederholen, höchstens zweimal, mit neuer Kalibrierung auf dem neuen Runner (§6) |
 | Umfang | 1 500 Farbpaare, 20 Kontrollpaare, 150 Teile. Kosten, Laufzeit und CI-Belegung nach der Kalibrierung aktualisieren (§7) |
 
+Entschieden ist die Kalibrierung je Job. Die Grenze von 10 %, die zwei Neustarts mit anschließendem Weiterspielen und `ubuntu-24.04` sind Vorschläge und noch nicht bestätigt.
 Umbau, technische Vorprüfung und Hauptlauf brauchen jeweils eine eigene Freigabe. Der Hauptlauf setzt den vollständigen Nachtrag aus §§2, 7 und 8 voraus.
 Spätere Änderungen und Gründe gehören in datierte Nachträge.

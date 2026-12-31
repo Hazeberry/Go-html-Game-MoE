@@ -21,7 +21,7 @@ Geprüft auf [`main` bei `112d709`](https://github.com/Hazeberry/Go-html-Game-Mo
 | PR | Stand und nächster Prüfschritt |
 |---|---|
 | [#621](https://github.com/Hazeberry/Go-html-Game-MoE/pull/621) | Testsuite auf macOS, Kopf `b5e130e`, CI grün. **Vor dem Merge ist ein Fehler zu beheben**, siehe unten. |
-| [#614](https://github.com/Hazeberry/Go-html-Game-MoE/pull/614) | Entwurf für Stufe 2 bei gleicher Suchzeit. Konflikt mit `main` in `HANDOFF.md`: die Fassung aus `main` behalten und nur den Teil zu Stufe 2 ergänzen. Danach die Frage der Kalibrierung klären, siehe unten. |
+| [#614](https://github.com/Hazeberry/Go-html-Game-MoE/pull/614) | Entwurf für Stufe 2 bei gleicher Suchzeit. `main` ist nachgezogen, der Konflikt gelöst, die Kalibrierung je Job eingearbeitet (siehe unten). Vor dem Merge von Hazeberry zu lesen. |
 | [#615](https://github.com/Hazeberry/Go-html-Game-MoE/pull/615) | Entwurf zu den Handpartien nach schwarzem Pass. Auf dem Kopf `b9e2411` lief keine CI, weil der Commit `[skip ci]` trägt. `main` nachziehen, dann läuft sie. Die [Nachrechnung auf dem M5](docs/daten/m5-testlauf/lauf1/bericht.md) ist bereits in `main`. |
 
 ### Offener Fehler in #621
@@ -35,23 +35,14 @@ mit #621 bricht sie mit „Cannot find module“ ab. Betroffen sind `pass-sonde.
 
 Der Branch gehört einem anderen Agenten. Claude hat angeboten, die drei Punkte dort zu ergänzen, eine Antwort steht aus.
 
-### Offene Frage in #614: ein Zeitbudget für alle oder je Job
+### Kalibrierung in #614: je Job
 
-Der Entwurf legt in §2 ein gemeinsames Budget T fest, ausdrücklich ohne eigenes Budget je Runner. Actions vergibt aber verschiedene CPU-Typen. In den Rohdaten der Stufe 1
-(`docs/daten/punkte-bewertung/lauf1/partien.jsonl.gz`, `ergebnis.json`; 120 Simulationen, Züge ab 201) sieht das so aus:
+Hazeberry hat am 31.12.2026 entschieden: Jeder Job bestimmt sein Zeitbudget selbst, statt eines gemeinsamen Budgets für alle. Regeln und Begründung stehen im [Entwurf](docs/punkte-bewertung-stufe2-vorabfestlegung.md) (§§2, 3, 6 und 7).
 
-| CPU | Teile | ms je Zug, heutiger Bewerter | ms je Zug, Punkte zählen | Verhältnis |
-|---|---:|---:|---:|---:|
-| AMD EPYC 9V45 | 2 | 68,9 | 104,4 | 1,52 |
-| Intel Xeon 6973P-C | 1 | 92,2 | 141,5 | 1,53 |
-| AMD EPYC 9V74 | 5 | 97,7 | 149,2 | 1,53 |
-| Intel Xeon 6975P-C | 5 | 99,6 | 153,4 | 1,54 |
-| AMD EPYC 7763 | 7 | 115,1 | 172,3 | 1,50 |
-
-- **Beobachtet:** Das Tempo je Zug unterscheidet sich um den Faktor 1,67, das Verhältnis der beiden Bewerter kaum. Mit einem gemeinsamen T wäre die Zahl der Simulationen also je nach Rechner sehr verschieden.
-- **Vorschlag von Claude, nicht entschieden:** auf `ubuntu-24.04` bleiben und die Suchzeit in jedem Job einzeln auf 2 559 Simulationen kalibrieren. Beide Seiten einer Partie laufen auf demselben Rechner, der Vergleich bleibt fair.
-  Dafür ist festzulegen, was mit einem Job geschieht, der das Ziel verfehlt.
-- **Offen:** ob das Verhältnis auch bei rund 2 500 Simulationen je Zug gleich bleibt. Das müsste die Vorprüfung zeigen.
+- **Bestätigt an den Rohdaten der Stufe 1:** Das Tempo je Stein unterschied sich zwischen den Teilen bis zum 1,72-Fachen, auch bei gleichem CPU-Typ (EPYC 9V74: 91,0 bis 116,3 ms).
+- **Explorativ:** Das Zeitverhältnis der Bewerter von rund 1,5 gilt für die ganze Zugzeit bei 120 Simulationen. In der Apple-Probe mit 2 232 ms Suchzeit kam das Punktezählen nur auf das 0,43- bis 0,50-Fache der Simulationen. Für Stufe 2 taugt die 1,5 also nicht als Planwert.
+- **Vorschläge von Claude, nicht entschieden:** Grenze von 10 % Abweichung, höchstens zwei Neustarts je Teil und danach weiterspielen, Runnerklasse `ubuntu-24.04`.
+- **Offen:** Wie stark zwei Durchgänge auf demselben Runner schwanken. Davon hängt ab, ob die Grenze von 10 % passt. Das müsste die Vorprüfung zeigen, für die es kein Go gibt.
 
 ### Entscheidungen bei Hazeberry
 
@@ -60,7 +51,7 @@ Der Entwurf legt in §2 ein gemeinsames Budget T fest, ausdrücklich ohne eigene
 2. **Länger abwarten vor der Aufgabe (`resignStreak`)?** Das ist eine Wertung. W(11) verhindert 88 von 251 Fehlaufgaben und kostet im Mittel rund 27 Halbzüge je berechtigter Aufgabe, `resignVorschau` (dort B(0)) verhindert 60 und kostet 1,5
    (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 4).
 3. **Rohfläche je Farbe bei gleichem Aufwand?** Hängt am vorigen Punkt: Die Frage, welche Regel einen hohen Aufwand besser nutzt, lohnt neue Partien nur, wenn dieser Aufwand überhaupt in Frage kommt (ebenda, Nachtrag 2, „Je Farbe“).
-4. **Stufe 2 von „Punkte zählen in der Suche ab Zug 200“?** Die Vorabfestlegung liegt als [Entwurf](docs/punkte-bewertung-stufe2-vorabfestlegung.md) vor, §9 fasst die Regeln zusammen. Offen ist darin die Kalibrierung (ein Zeitbudget für alle oder je Job, siehe oben). Umbau, Vorprüfung und Hauptlauf brauchen je ein eigenes Go, keines ist erteilt. Die Umgebungsprobe auf `macos-15` ist gelaufen; ob diese Runnerklasse taugt, ist nach der vorab festgelegten Schwelle offen (#618, `docs/apple-silicon-probe.md`).
+4. **Stufe 2 von „Punkte zählen in der Suche ab Zug 200“?** Die Vorabfestlegung liegt als [Entwurf](docs/punkte-bewertung-stufe2-vorabfestlegung.md) vor, §9 fasst die Regeln zusammen. Kalibriert wird je Job (siehe oben). Umbau, Vorprüfung und Hauptlauf brauchen je ein eigenes Go, keines ist erteilt. Die Umgebungsprobe auf `macos-15` ist gelaufen; ob diese Runnerklasse taugt, ist nach der vorab festgelegten Schwelle offen (#618, `docs/apple-silicon-probe.md`).
    Der Schätzwert der Stufe 1 liegt unter 2 Punkten, das Intervall reicht darüber (`docs/punkte-bewertung-vorabfestlegung.md` §5 und §12). Umbau und Lauf sind nicht begonnen.
 
 ### Hinweise zur Weiterarbeit
@@ -136,7 +127,7 @@ Die einzelnen Dokumente nennen Werkzeug, Workflow und Rohdaten. Die Rohdaten lie
 | Eigene Freiheiten: Benachteiligt ihre Zählung späte Verbindungszüge? | gültig (28.12.2026): Wirkung bei Zug 200, aber nicht über Verbindungszüge; keine Folge für das Spiel | `docs/eigene-freiheiten-vorabfestlegung.md` (§17 Ergebnis, §16 Werkzeug, §15 Vorzählung) |
 | Zugpaar-Diagnose: Warum ordnet der heutige Bewerter Zugpaare kaum besser als geraten? | gültig, explorativ, Hauptfrage 5a offen | `docs/zugpaare-diagnose-vorabfestlegung.md` (§13) |
 | Zählvorschau an späten Zügen, Archivrechnung | gültig, alle drei Fragen treffen zu, keine Folge für das Spiel | `docs/zaehlvorschau-spaet-vorabfestlegung.md` (§9) |
-| Punkte zählen in der Suche ab Zug 200 (`punkteBewertungAb`), Spielvergleich | Stufe 1 gültig (29.12.2026): hilft bei 120 Simulationen. Standard bleibt 0. Stufe 2 im Entwurf, Kalibrierung offen | `docs/punkte-bewertung-vorabfestlegung.md` (§12 Ergebnis, §11 Umbau), `docs/punkte-bewertung-stufe2-vorabfestlegung.md` (§9), `docs/apple-silicon-probe.md` |
+| Punkte zählen in der Suche ab Zug 200 (`punkteBewertungAb`), Spielvergleich | Stufe 1 gültig (29.12.2026): hilft bei 120 Simulationen. Standard bleibt 0. Stufe 2 im Entwurf | `docs/punkte-bewertung-vorabfestlegung.md` (§12 Ergebnis, §11 Umbau), `docs/punkte-bewertung-stufe2-vorabfestlegung.md` (§9), `docs/apple-silicon-probe.md` |
 | Messlatte für die Stellungsbewertung | gültig, kein Kandidat erfüllte alle Anforderungen | `docs/bewertung-messlatte-vorabfestlegung.md` (Nachträge 4 und 5) |
 | Endspiel-Nachbewertung der 16 Wurzelkinder | abgeschlossen, keine Folge für das Spiel | `docs/endspiel-nachbewertung-vorabfestlegung.md` (§14) |
 | Netz-Spitze unter den Wurzelkindern (`netzTopSchutz`) | seit #535 Standard 1 | `docs/netz-top-schutz-vorabfestlegung.md` (Nachträge 1 bis 4) |
