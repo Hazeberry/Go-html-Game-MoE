@@ -31,6 +31,7 @@
         festgelegten Regel und prüft die Negativkontrolle; 16 Teile je Arm
         (N: 2) werden zu einem Bericht, unvollständige Teile abgelehnt. Die
         Pass-Sonde (pass-sonde.js) findet ihre Stelle in index.html.
+        Die Kopie, die sonde-lauf.js für beide Sonden anlegt, startet.
      9. Die Messung zu bensonAliveExempt (docs/benson-lebend-treppe.md):
         Workflow, Arme in Skript, Workflow und Dokument stimmen überein,
         der Schalter steht in index.html mit Default 0; der Bericht urteilt
@@ -61,6 +62,7 @@ const N = require('../auswertung/orakel-nachspiel.js');
 const P = require('../auswertung/parameter-bericht.js');
 const PS = require('../auswertung/pass-sonde.js');
 const TS = require('../auswertung/treppe-sonde.js');
+const {sondeSpielen} = require('../auswertung/sonde-lauf.js');
 const SB = require('../auswertung/selbstspiel-bericht.js');
 const LB = require('../auswertung/lerner-bericht.js');
 const LM = require('../auswertung/lerner-merkmale.js');
@@ -602,6 +604,19 @@ test('Bericht der Parameter-Reihe: 16 Teile je Arm zu einem Bericht, Kontrolle, 
   const y = spawnSync('bash', [path.join(wurzel, 'auswertung', 'dagger', 'parameter-ergebnis.sh'), '206'], {cwd: f, encoding: 'utf8'});
   pruefeGleich(y.status, 0, 'Bericht läuft auch bei abweichender Negativkontrolle');
   pruefe(/Negativkontrolle N: 29 von 30 Partien/.test(fs.readFileSync(path.join(f, 'ergebnisse', 'parameter.md'), 'utf8')), 'abweichende Partie in N wird gezählt');
+});
+
+/* Startet die Kopie wirklich: Fehlt ihr eine Datei, die gnugo-duell.js lädt, scheitert schon das Laden. */
+test('Sonden: die Kopie in einem eigenen Ordner startet und spielt (Attrappe statt GNU Go)', async () => {
+  const d = temp(), gnugo = path.join(d, 'gtp');
+  try {
+    fs.writeFileSync(gnugo, `#!/bin/sh\nexec "${process.execPath}" "${path.join(__dirname, 'gtp-attrappe.js')}" "$@"\n`, {mode: 0o755});
+    const spiele = patch => sondeSpielen({partien: 1, von: 1, seed: 3, gnugo, ki: 'mctsFixedSims=2', maxZuege: 44, patch});
+    const pass = await spiele(PS.gepatcht);
+    pruefe(PS.lies(pass.fehler[0]).length > 0, 'Pass-Sonde: die Kopie meldet Werte nach Zug 40');
+    const treppe = await spiele(TS.gepatcht);
+    pruefe(TS.zaehler(treppe.fehler[0]).calls > 0, 'Treppen-Sonde: die Kopie meldet ihren Zähler');
+  } finally { fs.rmSync(d, {recursive: true, force: true}); }
 });
 
 test('Pass-Sonde: Protokollzeile an der Pass-Prüfung, Zählung der Werte', () => {
