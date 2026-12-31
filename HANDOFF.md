@@ -5,40 +5,24 @@ Die Übergabe erteilt keine Freigabe. Hazeberrys Go vom 29.12.2026 galt nur für
 
 ## Stand am 31.12.2026
 
-Geprüft auf [`main` bei `c70a7a1`](https://github.com/Hazeberry/Go-html-Game-MoE/commit/c70a7a14723d5be0c5bf66989b6e2f743dd242cd) vor dieser Übergabe.
+Geprüft auf [`main` bei `46c7213`](https://github.com/Hazeberry/Go-html-Game-MoE/commit/46c7213df98769c3be8702459cff812e4e476440) vor dieser Übergabe.
 
 | Thema | Stand |
 |---|---|
-| Tests | [Lauf 52970576486](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/52970576486) grün. Alle 121 Node-Testdateien, Browser, GNU Go und Zusammenfassung bestanden. |
-| MCTS | [#627](https://github.com/Hazeberry/Go-html-Game-MoE/pull/627) bündelt die Untersuchungen aus #622, #623, #625 und #626. Die vier Einzel-PRs wurden ohne eigenen Merge geschlossen. [Zählfehler in Teil 4](#offener-zählfehler-in-mcts-vertiefung-teil-4). |
+| Tests | [Lauf 52970576486](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/52970576486) auf `c70a7a1` grün. Alle 121 Node-Testdateien, Browser, GNU Go und Zusammenfassung bestanden. |
+| MCTS | [#627](https://github.com/Hazeberry/Go-html-Game-MoE/pull/627) bündelt die Untersuchungen aus #622, #623, #625 und #626. Die vier Einzel-PRs wurden ohne eigenen Merge geschlossen. Die Rohdaten der Mechanismusdiagnose sind mit #628 vollständig in `main`. |
 | Apple Silicon | Die Rohdaten (#620) und das Ergebnis (#618) der [Umgebungsprobe](docs/apple-silicon-probe.md) liegen in `main`. Die Eignung für Stufe 2 bleibt offen. |
-| Spiel | `index.html` blieb bei den Merges von #619, #627, #620 und #618 unverändert. |
+| Spiel | `index.html` blieb bei den Merges von #619, #627, #620, #618 und #628 unverändert. |
 | Schalter | Standard 1 für `resignKomi`, `netzTopSchutz`, `netzZugKontext`. Standard 0 für `resignVorschau`, `passNachGegnerpass`, `musterAnkerPass`, `diagonalAugeEnde`, `diagonalAugeSchluss`, `punkteBewertungAb`. |
 
 ### Offene PRs vor dieser Übergabe
 
 | PR | Stand und nächster Prüfschritt |
 |---|---|
-| [#628](https://github.com/Hazeberry/Go-html-Game-MoE/pull/628) | Drei Rohdateien der **Mechanismusdiagnose** wiederhergestellt. Die Git-Blob-IDs stimmen mit `8e31f9f` überein. Dateien noch außerhalb von `main`. [CI prüfen](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/52997194090). |
 | [#621](https://github.com/Hazeberry/Go-html-Game-MoE/pull/621) | Testsuite auf macOS. Der [Node-Job auf `9b92094`](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/52868249795) wurde abgebrochen. Ein vollständiger grüner Lauf steht aus. |
 | [#613](https://github.com/Hazeberry/Go-html-Game-MoE/pull/613) | Entwurf zur Zuordnung der Zahlen in §12 von Stufe 1 und zum GNU-Go-Hinweis. |
 | [#614](https://github.com/Hazeberry/Go-html-Game-MoE/pull/614) | Entwurf für Stufe 2 bei gleicher Suchzeit. Ändert ebenfalls `HANDOFF.md`. Beim Abgleich die aktuelle Übergabe erhalten. |
 | [#615](https://github.com/Hazeberry/Go-html-Game-MoE/pull/615) | Entwurf zu den Handpartien nach schwarzem Pass. Die [Nachrechnung auf dem M5](docs/daten/m5-testlauf/lauf1/bericht.md) ist bereits in `main`. |
-
-### Offener Zählfehler in MCTS-Vertiefung Teil 4
-
-In der Gruppe bis 0,50 wählt MCTS mit 2 500 Simulationen in **37 von 75 Suchen** denselben Zug wie die reine Prior-Zugwahl (P0).
-Die [Diagnose](docs/mcts-vertiefung-4-diagnose.md) und der [Datenbericht](docs/daten/mcts-vertiefung-4/bericht.md) nennen beide „74 von 150“.
-Damit sind Zähler und Nenner verdoppelt. Der Anteil von 49,33 % und das Gesamtergebnis von 114 Übereinstimmungen bei 177 Suchen bleiben richtig.
-
-**Nachrechnung aus [prior-gegen-mcts.csv](docs/daten/mcts-vertiefung-4/prior-gegen-mcts.csv)**
-
-1. Auf `budget = 2500` und `saettigung = bis-0.50` filtern. Maßgeblich ist der Betrag der transformierten Bewertung der Ausgangsstellung. Die Spalte `saettAnteil` bleibt ungefiltert.
-2. Jedes Paar aus `id` und `seed` einmal zählen. 25 Stellungen mit je drei Seeds ergeben 75 eindeutige Paare.
-3. `p0` mit `mcts` vergleichen. 37 Züge stimmen überein, 38 weichen ab. Ohne Gruppenfilter ergeben sich 114 gleiche und 63 abweichende Züge.
-
-**Noch zu korrigieren** sind die beiden Textstellen. Bei einer Änderung des Datenberichts auch dessen Eintrag in
-[SHA256SUMS](docs/daten/mcts-vertiefung-4/SHA256SUMS) aktualisieren. Die Einzelwerte können unverändert bleiben. Dafür ist kein neuer Suchlauf nötig.
 
 ### Entscheidungen bei Hazeberry
 
@@ -68,8 +52,8 @@ Damit sind Zähler und Nenner verdoppelt. Der Anteil von 49,33 % und das Gesamte
 ### Branches und Sicherungen
 
 Hazeberry entscheidet über Löschungen. Die [frühere Liste der Löschkandidaten](https://github.com/Hazeberry/Go-html-Game-MoE/blob/c70a7a14723d5be0c5bf66989b6e2f743dd242cd/HANDOFF.md)
-beruht auf älteren Vergleichen. Vor einer Löschung den aktuellen Inhalt mit voller Historie prüfen. Bei den vier MCTS-Einzelbranches besonders die
-Rohdateien aus #628 beachten, solange sie in `main` fehlen.
+beruht auf älteren Vergleichen. Vor einer Löschung den aktuellen Inhalt mit voller Historie prüfen. Die Rohdateien der vier
+MCTS-Einzelbranches (#622, #623, #625, #626), die #627 zunächst weggelassen hatte, liegen seit #628 alle in `main`.
 
 - **Soll bleiben:** `claude/skalierung-stand`
 - **Messbranches, Commits in `main`, in den Docs mit Namen genannt:** `claude/k3-a-gegen-b-messung`, `claude/k3-wurzeldiagnose-messung`, `claude/k3-wiederholung-messung`
@@ -115,7 +99,7 @@ Die einzelnen Dokumente nennen Werkzeug, Workflow und Rohdaten. Die Rohdaten lie
 |---|---|---|
 | **Bewertung und Zugwahl** | | |
 | MCTS auf dem M5, Skala und Suchverlauf | explorativ, zusammengeführt in #627 | [Skalierung](docs/mcts-skalierung-diagnose.md), [Mechanismus](docs/mcts-mechanismus-diagnose.md) |
-| MCTS nach #623 und Vergleich mit P0 | Zugwahl untersucht, Spielstärke offen. Zählfehler in Teil 4 siehe oben | [Netz, Skala und Pass](docs/mcts-nach-623-diagnose.md), [Prior gegen Suche](docs/mcts-vertiefung-4-diagnose.md) |
+| MCTS nach #623 und Vergleich mit P0 | Zugwahl untersucht, Spielstärke offen. | [Netz, Skala und Pass](docs/mcts-nach-623-diagnose.md), [Prior gegen Suche](docs/mcts-vertiefung-4-diagnose.md) |
 | Eigene Freiheiten: Benachteiligt ihre Zählung späte Verbindungszüge? | gültig (28.12.2026): Wirkung bei Zug 200, aber nicht über Verbindungszüge; keine Folge für das Spiel | `docs/eigene-freiheiten-vorabfestlegung.md` (§17 Ergebnis, §16 Werkzeug, §15 Vorzählung) |
 | Zugpaar-Diagnose: Warum ordnet der heutige Bewerter Zugpaare kaum besser als geraten? | gültig, explorativ, Hauptfrage 5a offen | `docs/zugpaare-diagnose-vorabfestlegung.md` (§13) |
 | Zählvorschau an späten Zügen, Archivrechnung | gültig, alle drei Fragen treffen zu, keine Folge für das Spiel | `docs/zaehlvorschau-spaet-vorabfestlegung.md` (§9) |

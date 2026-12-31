@@ -35,7 +35,7 @@ Die Priorabhängigkeit ist in den stark gesättigten Spätstellungen am größte
 
 Am seltensten stimmt P0 bei Halbzug 80 bis 159: 15 von 33 bei P2500. Danach folgt 160 bis 239 mit 16 von 33. Die Eröffnung nach Engine-Phase stimmt in 15 von 21 Suchen und ändert diese Quote bis P10000 nicht.
 
-Nach der statischen Lage stimmen ausgeglichene Stellungen bei P2500 in 24 von 48 Suchen. Mäßiger Nachteil stimmt nur in 7 von 30. Extremer Vorteil stimmt in 30 von 30. Nach der transformierten Bewertung stimmen Werte bis 0,50 in 74 von 150 Suchen, Werte über 0,999 in 30 von 30.
+Nach der statischen Lage stimmen ausgeglichene Stellungen bei P2500 in 24 von 48 Suchen. Mäßiger Nachteil stimmt nur in 7 von 30. Extremer Vorteil stimmt in 30 von 30. Nach der transformierten Bewertung stimmen Werte bis 0,50 in 37 von 75 Suchen, Werte über 0,999 in 30 von 30.
 
 Taktisch markierte Stellungen stimmen bei P2500 in 87 von 138 Suchen, die übrigen in 27 von 39. Der Unterschied ist klein. Die Sättigung trennt die Gruppen stärker als die Engine-Phase. Eine Ursache folgt daraus nicht, weil Sättigung, Halbzug und die Samsung-Partie zusammenfallen.
 
