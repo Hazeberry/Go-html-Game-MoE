@@ -1,0 +1,407 @@
+{
+  "regel": "docs/mcts-mechanismus-auswahl.md",
+  "zahl": 40,
+  "stellungen": [
+    {
+      "seed": 24400001,
+      "nr": 1,
+      "halbzug": 81,
+      "phase": "Mittelspiel",
+      "id": "s24400001-z81",
+      "farbe": "S",
+      "evaluateBoard": -73,
+      "lage": "entschieden"
+    },
+    {
+      "seed": 24400002,
+      "nr": 2,
+      "halbzug": 161,
+      "phase": "Mittelspiel",
+      "id": "s24400002-z161",
+      "farbe": "S",
+      "evaluateBoard": 331,
+      "lage": "entschieden"
+    },
+    {
+      "seed": 24400004,
+      "nr": 4,
+      "halbzug": 281,
+      "phase": "Endspiel",
+      "id": "s24400004-z281",
+      "farbe": "S",
+      "evaluateBoard": 19,
+      "lage": "ausgeglichen"
+    },
+    {
+      "seed": 24400005,
+      "nr": 5,
+      "halbzug": 21,
+      "phase": "Eröffnung",
+      "id": "s24400005-z21",
+      "farbe": "S",
+      "evaluateBoard": 6,
+      "lage": "ausgeglichen"
+    },
+    {
+      "seed": 24400007,
+      "nr": 7,
+      "halbzug": 161,
+      "phase": "Mittelspiel",
+      "id": "s24400007-z161",
+      "farbe": "S",
+      "evaluateBoard": -144,
+      "lage": "entschieden"
+    },
+    {
+      "seed": 24400008,
+      "nr": 8,
+      "halbzug": 241,
+      "phase": "Übergang",
+      "id": "s24400008-z241",
+      "farbe": "S",
+      "evaluateBoard": 90,
+      "lage": "entschieden"
+    },
+    {
+      "seed": 24400009,
+      "nr": 9,
+      "halbzug": 281,
+      "phase": "Endspiel",
+      "id": "s24400009-z281",
+      "farbe": "S",
+      "evaluateBoard": 459,
+      "lage": "entschieden"
+    },
+    {
+      "seed": 24400010,
+      "nr": 10,
+      "halbzug": 21,
+      "phase": "Eröffnung",
+      "id": "s24400010-z21",
+      "farbe": "S",
+      "evaluateBoard": 12,
+      "lage": "ausgeglichen"
+    },
+    {
+      "seed": 24400011,
+      "nr": 11,
+      "halbzug": 81,
+      "phase": "Mittelspiel",
+      "id": "s24400011-z81",
+      "farbe": "S",
+      "evaluateBoard": 167,
+      "lage": "entschieden"
+    },
+    {
+      "seed": 24400012,
+      "nr": 12,
+      "halbzug": 161,
+      "phase": "Mittelspiel",
+      "id": "s24400012-z161",
+      "farbe": "S",
+      "evaluateBoard": 94,
+      "lage": "entschieden"
+    },
+    {
+      "seed": 24400013,
+      "nr": 13,
+      "halbzug": 241,
+      "phase": "Übergang",
+      "id": "s24400013-z241",
+      "farbe": "S",
+      "evaluateBoard": 121,
+      "lage": "entschieden"
+    },
+    {
+      "seed": 24400014,
+      "nr": 14,
+      "halbzug": 281,
+      "phase": "Endspiel",
+      "id": "s24400014-z281",
+      "farbe": "S",
+      "evaluateBoard": -494,
+      "lage": "entschieden"
+    },
+    {
+      "seed": 24400015,
+      "nr": 15,
+      "halbzug": 21,
+      "phase": "Eröffnung",
+      "id": "s24400015-z21",
+      "farbe": "S",
+      "evaluateBoard": 12,
+      "lage": "ausgeglichen"
+    },
+    {
+      "seed": 24400016,
+      "nr": 16,
+      "halbzug": 81,
+      "phase": "Mittelspiel",
+      "id": "s24400016-z81",
+      "farbe": "S",
+      "evaluateBoard": 64,
+      "lage": "entschieden"
+    },
+    {
+      "seed": 24400017,
+      "nr": 17,
+      "halbzug": 161,
+      "phase": "Mittelspiel",
+      "id": "s24400017-z161",
+      "farbe": "S",
+      "evaluateBoard": 13,
+      "lage": "ausgeglichen"
+    },
+    {
+      "seed": 24400018,
+      "nr": 18,
+      "halbzug": 241,
+      "phase": "Übergang",
+      "id": "s24400018-z241",
+      "farbe": "S",
+      "evaluateBoard": 81,
+      "lage": "entschieden"
+    },
+    {
+      "seed": 24400019,
+      "nr": 19,
+      "halbzug": 281,
+      "phase": "Endspiel",
+      "id": "s24400019-z281",
+      "farbe": "S",
+      "evaluateBoard": 54,
+      "lage": "entschieden"
+    },
+    {
+      "seed": 24400021,
+      "nr": 21,
+      "halbzug": 81,
+      "phase": "Mittelspiel",
+      "id": "s24400021-z81",
+      "farbe": "S",
+      "evaluateBoard": -222,
+      "lage": "entschieden"
+    },
+    {
+      "seed": 24400022,
+      "nr": 22,
+      "halbzug": 161,
+      "phase": "Mittelspiel",
+      "id": "s24400022-z161",
+      "farbe": "S",
+      "evaluateBoard": 464,
+      "lage": "entschieden"
+    },
+    {
+      "seed": 24400023,
+      "nr": 23,
+      "halbzug": 241,
+      "phase": "Übergang",
+      "id": "s24400023-z241",
+      "farbe": "S",
+      "evaluateBoard": -144,
+      "lage": "entschieden"
+    },
+    {
+      "seed": 24400024,
+      "nr": 24,
+      "halbzug": 281,
+      "phase": "Endspiel",
+      "id": "s24400024-z281",
+      "farbe": "S",
+      "evaluateBoard": -323,
+      "lage": "entschieden"
+    },
+    {
+      "seed": 24400026,
+      "nr": 26,
+      "halbzug": 81,
+      "phase": "Mittelspiel",
+      "id": "s24400026-z81",
+      "farbe": "S",
+      "evaluateBoard": -1,
+      "lage": "ausgeglichen"
+    },
+    {
+      "seed": 24400027,
+      "nr": 27,
+      "halbzug": 161,
+      "phase": "Mittelspiel",
+      "id": "s24400027-z161",
+      "farbe": "S",
+      "evaluateBoard": -119,
+      "lage": "entschieden"
+    },
+    {
+      "seed": 24400028,
+      "nr": 28,
+      "halbzug": 241,
+      "phase": "Übergang",
+      "id": "s24400028-z241",
+      "farbe": "S",
+      "evaluateBoard": -232,
+      "lage": "entschieden"
+    },
+    {
+      "seed": 24400029,
+      "nr": 29,
+      "halbzug": 282,
+      "phase": "Endspiel",
+      "id": "s24400029-z282",
+      "farbe": "W",
+      "evaluateBoard": 253,
+      "lage": "entschieden"
+    },
+    {
+      "seed": 24400030,
+      "nr": 30,
+      "halbzug": 21,
+      "phase": "Eröffnung",
+      "id": "s24400030-z21",
+      "farbe": "S",
+      "evaluateBoard": -37,
+      "lage": "ausgeglichen"
+    },
+    {
+      "seed": 24400032,
+      "nr": 32,
+      "halbzug": 161,
+      "phase": "Mittelspiel",
+      "id": "s24400032-z161",
+      "farbe": "S",
+      "evaluateBoard": -107,
+      "lage": "entschieden"
+    },
+    {
+      "seed": 24400036,
+      "nr": 36,
+      "halbzug": 81,
+      "phase": "Mittelspiel",
+      "id": "s24400036-z81",
+      "farbe": "S",
+      "evaluateBoard": 130,
+      "lage": "entschieden"
+    },
+    {
+      "seed": 24400037,
+      "nr": 37,
+      "halbzug": 161,
+      "phase": "Mittelspiel",
+      "id": "s24400037-z161",
+      "farbe": "S",
+      "evaluateBoard": -162,
+      "lage": "entschieden"
+    },
+    {
+      "seed": 24400038,
+      "nr": 38,
+      "halbzug": 241,
+      "phase": "Übergang",
+      "id": "s24400038-z241",
+      "farbe": "S",
+      "evaluateBoard": 329,
+      "lage": "entschieden"
+    },
+    {
+      "seed": 24400041,
+      "nr": 41,
+      "halbzug": 81,
+      "phase": "Mittelspiel",
+      "id": "s24400041-z81",
+      "farbe": "S",
+      "evaluateBoard": 30,
+      "lage": "ausgeglichen"
+    },
+    {
+      "seed": 24400043,
+      "nr": 43,
+      "halbzug": 241,
+      "phase": "Übergang",
+      "id": "s24400043-z241",
+      "farbe": "S",
+      "evaluateBoard": -14,
+      "lage": "ausgeglichen"
+    },
+    {
+      "seed": 24400044,
+      "nr": 44,
+      "halbzug": 281,
+      "phase": "Endspiel",
+      "id": "s24400044-z281",
+      "farbe": "S",
+      "evaluateBoard": -258,
+      "lage": "entschieden"
+    },
+    {
+      "seed": 24400045,
+      "nr": 45,
+      "halbzug": 21,
+      "phase": "Eröffnung",
+      "id": "s24400045-z21",
+      "farbe": "S",
+      "evaluateBoard": 12,
+      "lage": "ausgeglichen"
+    },
+    {
+      "seed": 24400047,
+      "nr": 47,
+      "halbzug": 161,
+      "phase": "Mittelspiel",
+      "id": "s24400047-z161",
+      "farbe": "S",
+      "evaluateBoard": -93,
+      "lage": "entschieden"
+    },
+    {
+      "seed": 24400048,
+      "nr": 48,
+      "halbzug": 241,
+      "phase": "Übergang",
+      "id": "s24400048-z241",
+      "farbe": "S",
+      "evaluateBoard": 341,
+      "lage": "entschieden"
+    },
+    {
+      "seed": 24400049,
+      "nr": 49,
+      "halbzug": 281,
+      "phase": "Endspiel",
+      "id": "s24400049-z281",
+      "farbe": "S",
+      "evaluateBoard": 40,
+      "lage": "entschieden"
+    },
+    {
+      "seed": 24400050,
+      "nr": 50,
+      "halbzug": 21,
+      "phase": "Eröffnung",
+      "id": "s24400050-z21",
+      "farbe": "S",
+      "evaluateBoard": 12,
+      "lage": "ausgeglichen"
+    },
+    {
+      "seed": 24400051,
+      "nr": 51,
+      "halbzug": 81,
+      "phase": "Mittelspiel",
+      "id": "s24400051-z81",
+      "farbe": "S",
+      "evaluateBoard": 26,
+      "lage": "ausgeglichen"
+    },
+    {
+      "seed": 24400052,
+      "nr": 52,
+      "halbzug": 161,
+      "phase": "Mittelspiel",
+      "id": "s24400052-z161",
+      "farbe": "S",
+      "evaluateBoard": -90,
+      "lage": "entschieden"
+    }
+  ],
+  "ausfall": []
+}
