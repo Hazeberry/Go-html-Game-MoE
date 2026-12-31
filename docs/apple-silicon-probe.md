@@ -51,4 +51,4 @@ Alle drei Jobs: Apple M1 (virtuell), 3 Kerne, 7 GB, arm64, Node 22.24.0. GNU Go 
 
 **Neben der Festlegung beobachtet:** Die Runner sind knapp. Job 3 wartete auch im Neustart rund fünf Minuten.
 
-Die Zahlen stammen aus den Job-Protokollen. Die Einzelwerte je Stellung liegen nur in den Artefakten des Laufs, 30 Tage lang.
+Die Zahlen stammen aus den Job-Protokollen. Die Einzelwerte je Stellung liegen unter `docs/daten/apple-silicon-probe/lauf1/`.
