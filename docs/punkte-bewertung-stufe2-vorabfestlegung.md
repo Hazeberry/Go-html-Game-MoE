@@ -3,7 +3,7 @@
 # Punkte zählen in der Suche ab Zug 200 – Stufe 2 bei gleicher Suchzeit
 
 **Entwurf vom 30.12.2026, am 31.12.2026 auf eine Kalibrierung je Job umgestellt. Kalibrierregeln, Zählweise und Fehlstartregel am 01.01.2027 von Hazeberry bestätigt.** §9 fasst die Festlegungen und die noch ausstehenden Freigaben zusammen.
-**Die technische Vorprüfung ist am 01.01.2027 gelaufen und bestanden** (letzter Nachtrag). Das Go für den Hauptlauf hat Hazeberry am selben Tag gegeben.
+**Die technische Vorprüfung ist am 01.01.2027 gelaufen und bestanden** (letzter Nachtrag). Die Grenzen für den Hauptlauf hat Hazeberry am selben Tag bestätigt. Der Hauptlauf selbst braucht eine gesonderte Freigabe.
 `punkteBewertungAb` bleibt standardmäßig 0.
 
 ## 1. Frage und bisheriger Befund
@@ -594,5 +594,5 @@ Die Teile müssen nicht kleiner geschnitten werden. Ein deutlich langsamerer Rec
 | Fairnessquotient | 0,99 bis 1,01 | Gemessen ist 1,00000. Die Grenze fängt Überziehungen durch eine gestörte Seite ab und lässt Luft für einzelne Ausreißer. |
 | Runnerklasse | `ubuntu-24.04` | schon bestätigt (§9) |
 
-**Freigabe.** Hazeberry hat am 01.01.2027 das Go für den Hauptlauf gegeben. Die Grenzen stehen in `auswertung/punkte-bewertung-stufe2/festlegung.json`. Mit dem Merge dieses Nachtrags sind sie festgeschrieben und der Hauptlauf ist entsperrt.
-Er startet danach einmal auf dem dann aktuellen `main`. Am Werkzeug ändert sich gegenüber der Vorprüfung nur dieser Eintrag, Messstand, Plan und Planprüfsumme (`bfddbb59…`) bleiben gleich. Bis zum Bericht sieht niemand in den Protokollbranch des Laufs (§6).
+**Bestätigung und Freigabe.** Hazeberry hat diese Grenzen am 01.01.2027 bestätigt. Sie stehen in `auswertung/punkte-bewertung-stufe2/festlegung.json`. Die Toleranz der Vorprüfung, höchstens eine von zehn Kalibrierungen über 10 %, bleibt bestehen. Im Hauptlauf gilt je Teil die Tabelle der Kalibrierungsversuche aus §2.
+**Merge und Hauptlauf bleiben getrennt freigabepflichtig.** Der Merge hebt nur die technische Sperre auf. Der Hauptlauf startet erst auf Hazeberrys gesonderte Freigabe, einmal, auf dem dann aktuellen `main`. Am Werkzeug ändert sich gegenüber der Vorprüfung nur dieser Eintrag, Messstand, Plan und Planprüfsumme (`bfddbb59…`) bleiben gleich. Bis zum Bericht sieht niemand in den Protokollbranch des Laufs (§6).
