@@ -489,7 +489,7 @@ Auf diesem Branch liegen die Partien. Das Werkzeug zeigt vor dem Abschluss kein 
 **Neustart.** Eine abgelehnte Kalibrierung oder ein Ausfall lässt den Job rot enden. Weiter geht es mit „Re-run failed jobs“, also erst, wenn die übrigen Jobs des Laufs fertig sind. Automatisch startet nichts neu.
 Der neue Start klärt zuerst das Ende des vorigen und arbeitet nur weiter, wenn der Ausfall belegt ist.
 
-**Auslegungen, die der Text oben offen ließ.** Bitte vor der Vorprüfung bestätigen oder ändern.
+**Auslegungen, die der Text oben offen ließ.** Hazeberry hat alle sechs am 01.01.2027 bestätigt.
 1. **Beleg.** Das Ende eines Starts hat eine von drei Lagen. Maßgeblich sind der Abschlussstatus und die Meldungen von Actions.
 
    | Lage | Wann | Folge |
@@ -510,6 +510,7 @@ Der neue Start klärt zuerst das Ende des vorigen und arbeitet nur weiter, wenn 
 
 **Korrektur nach dem Review vom 01.01.2027.** In der ersten Fassung (`72e520c`) ließen sich Zeitüberschreitung und Abbruch von Hand nachträglich belegen (R635-01), ein vierter Fehlstart machte den Lauf ungültig (R635-02), und die Messung der Zählfunktion konnte ohne Klärung des vorigen Starts neu beginnen (R635-03).
 Die Auslegungen 1, 3, 4 und 6 stehen seitdem in der obigen Form. Gemessen war bis dahin nichts.
+Das zweite Review gab `28ffcc8` frei. #635 ist am 01.01.2027 auf Hazeberrys Go mit Merge-Commit `366ace6` gemergt. Der lesbare Bericht der Vorprüfung nannte weitere Fehlstarts noch nicht, das ist danach ergänzt worden: Er führt jetzt je Job Abbrüche, Fehlstarts und abgebrochene Starts auf.
 
 **Geprüft.** `tests/punkte-bewertung-stufe2.js` und `tests/punkte-bewertung-stufe2-auswertung.js` decken die Fälle aus §8 ab, `tests/punkte-bewertung-stufe2-gnugo.js` spielt ein ganzes Testpaar mit echtem GNU Go.
 Gegenprobe mit 30 eingebauten Fehlern: 29 finden die Tests, einen davon erst nach einer ergänzten Prüfung. Der letzte ist wirkungslos, weil Kontrollpaare ohnehin kein T bekommen.
