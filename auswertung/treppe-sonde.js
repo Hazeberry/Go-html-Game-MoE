@@ -17,8 +17,8 @@
    das ist die Probe, dass die Ausnahme greift.
 
    Aufruf:
-     node auswertung/treppe-sonde.js [--partien 4] [--von 1] [--seed 206] [--ki bensonAliveExempt=1] [--gnugo /usr/games/gnugo]
-   Braucht GNU Go; vier Partien parallel dauern rund eine Minute. */
+     node auswertung/treppe-sonde.js [--partien 4] [--von 1] [--seed 206] [--ki bensonAliveExempt=1] [--gnugo pfad]
+   Braucht GNU Go (ohne --gnugo: GNUGO, sonst /usr/games/gnugo, sonst gnugo im PATH); vier Partien parallel dauern rund eine Minute. */
 'use strict';
 const {ersetzeEinmal, sondeSpielen, optionen} = require('./sonde-lauf.js');
 

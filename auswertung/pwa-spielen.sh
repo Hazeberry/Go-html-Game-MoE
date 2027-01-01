@@ -12,12 +12,14 @@
 #
 # Alle: ohne Vorgabe (Farben wechseln je Partie, Komi 7,5), Aufgabe beider
 # KIs aus, bis 600 Züge, GNU Go Stufe 1 zählt und schätzt nach Zug 40, 80,
-# 120 und 200. GNUGO nennt GNU Go (Standard /usr/games/gnugo), SEED ändert
+# 120 und 200. GNUGO nennt GNU Go (sonst /usr/games/gnugo, sonst gnugo im PATH), SEED ändert
 # den Seed (für die Kontrolle nicht nötig: sie spielt M1 mit Seed 223 nach).
 #
 # Aufruf: bash auswertung/pwa-spielen.sh <M1|M2|K1> <von> <anzahl> <roh.jsonl>
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
+# shellcheck source=gnugo-pfad.sh
+source "$here/gnugo-pfad.sh"
 wurzel=$(cd "$here/.." && pwd)
 teil=${1:?Teil fehlt}; von=${2:?Beginn fehlt}; anzahl=${3:?Anzahl fehlt}; roh=${4:?Ausgabedatei fehlt}
 for v in "$von" "$anzahl"; do case "$v" in ''|*[!0-9]*) echo "keine Zahl: '$v'" >&2; exit 2;; esac; done
@@ -32,5 +34,5 @@ case "$seed" in ''|*[!0-9]*) echo "SEED keine Zahl: '$seed'" >&2; exit 2;; esac
 mkdir -p "$(dirname "$roh")"
 rm -f "$roh"
 node "$wurzel/gnugo-duell.js" --gegner ki --gegner-html "$gegner" --gegner-ki "$ki" \
-  --gnugo "${GNUGO:-/usr/games/gnugo}" --partien "$anzahl" --von "$von" --seed "$seed" --stufe 1 --vorgabe 0 \
+  --gnugo "$GNUGO_PFAD" --partien "$anzahl" --von "$von" --seed "$seed" --stufe 1 --vorgabe 0 \
   --maxzuege 600 --schaetzung 40,80,120,200 --gnugo-aufgabe 0 --ki "$ki" --roh "$roh"

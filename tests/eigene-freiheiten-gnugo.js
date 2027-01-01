@@ -9,7 +9,7 @@
 const fs = require('fs'), os = require('os'), path = require('path'), {execFile} = require('child_process');
 const {test, pruefe, pruefeGleich, laufeTests, braucht} = require('./rahmen');
 const {KLEIN} = require('./eigene-freiheiten-attrappe.js'), P = require('../auswertung/eigene-freiheiten/plan.js');
-const ECHT = '/usr/games/gnugo';
+const ECHT = require('../auswertung/gnugo-pfad.js').gnugoPfad();
 
 test('Zwei ganze Partien gegen echtes GNU Go erfüllen jede Bedingung der Messung', async () => {
   if (!braucht('GNUGO', fs.existsSync(ECHT), `${ECHT} fehlt`)) return {skip: `GNU Go nicht installiert (${ECHT})`};
