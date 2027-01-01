@@ -3,6 +3,7 @@
 # Punkte zählen in der Suche ab Zug 200 – Stufe 2 bei gleicher Suchzeit
 
 **Entwurf vom 30.12.2026, am 31.12.2026 auf eine Kalibrierung je Job umgestellt. Kalibrierregeln, Zählweise und Fehlstartregel am 01.01.2027 von Hazeberry bestätigt.** §9 fasst die Festlegungen und die noch ausstehenden Freigaben zusammen.
+**Die technische Vorprüfung ist am 01.01.2027 gelaufen und bestanden** (letzter Nachtrag). Die Grenzen für den Hauptlauf hat Hazeberry am selben Tag bestätigt. Der Hauptlauf selbst braucht eine gesonderte Freigabe.
 `punkteBewertungAb` bleibt standardmäßig 0.
 
 ## 1. Frage und bisheriger Befund
@@ -517,3 +518,81 @@ Gegenprobe mit 30 eingebauten Fehlern: 29 finden die Tests, einen davon erst nac
 Zu den Korrekturen nach dem Review kamen 14 weitere Fehler. Die Tests finden alle, einen davon erst nach einer ergänzten Prüfung. Gegen die erste Fassung schlagen die neuen Tests fehl.
 
 **Nicht geprüft.** Die Workflows sind noch nie in Actions gelaufen. Runnerverluste sind nur nachgestellt, und ob Actions bei einem echten Ausfall genau die Meldungen der Liste zeigt, ist offen. Im Zweifel hält der Job an, statt neu zu spielen.
+
+## Nachtrag 01.01.2027: Ergebnis der technischen Vorprüfung
+
+Hazeberry hat am 01.01.2027 das Go für die technische Vorprüfung gegeben. [Lauf 1](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/53174174405), Lauf-ID 53174174405, lief auf `main` bei `bf3d0576cda943988ca67849d23519d42a6a8d93`, 18:35 bis 18:56 Uhr MEZ, erster Versuch.
+Messstand `640d80f4edefe5974ae33dfdc227f6ccafc0e947`, Referenz `261884be53f901dfe4de25016cf4b7a6e6b792a6`, Runnerklasse `ubuntu-24.04`. Prüfprotokoll, Einzelwerte und Bericht liegen unter [`docs/daten/punkte-bewertung-stufe2/vorpruefung-lauf1/`](daten/punkte-bewertung-stufe2/vorpruefung-lauf1/bericht.md).
+
+**Urteil nach §2: bestanden.** Zehn Kalibrierungen abgeschlossen, keine Zielverfehlung, keine über 20 %, Fairnessquotient innerhalb von 0,99 bis 1,01, gleiche Punktzahlen auf allen Brettern. Es gab keinen Abbruch, keinen Fehlstart und keinen Neustart.
+Über die Spielstärke sagt das nichts, es wurde keine Partie gespielt.
+
+**Zählfunktion.** 2 200 Bretter (1 000 künstliche, 1 200 Rollout-Enden). Der Median der zehn Quotienten neu durch bisher ist 0,2475, die Zeitersparnis 75,3 %. Je Brett 122,9 statt 497,1 µs.
+
+**Kalibrierung.** Alle zehn haben die Nummer 1 und den Status „bestätigt“.
+
+| Job | CPU | M | T ms | M₂ | Abweichung % |
+|---:|---|---:|---:|---:|---:|
+| 1 | AMD EPYC 7763 | 3 760,0 | 1 519 | 2 558,5 | 0,0 |
+| 2 | AMD EPYC 9V45 | 5 922,0 | 964 | 2 637,5 | 3,1 |
+| 3 | Intel Xeon Platinum 8573C | 3 560,0 | 1 604 | 2 554,5 | 0,2 |
+| 4 | Intel Xeon Platinum 8573C | 3 067,0 | 1 862 | 2 526,5 | 1,3 |
+| 5 | AMD EPYC 7763 | 3 772,5 | 1 514 | 2 556,0 | 0,1 |
+| 6 | AMD EPYC 9V45 | 6 335,5 | 902 | 2 609,5 | 2,0 |
+| 7 | AMD EPYC 9V74 | 4 773,0 | 1 197 | 2 562,0 | 0,1 |
+| 8 | Intel Xeon Platinum 8573C | 3 215,0 | 1 777 | 2 557,5 | 0,1 |
+| 9 | Intel Xeon Platinum 8573C | 3 102,5 | 1 841 | 2 586,5 | 1,1 |
+| 10 | Intel Xeon 6975P-C | 4 328,5 | 1 320 | 2 576,0 | 0,7 |
+
+- T reicht von 902 bis 1 862 ms, also bis zum 2,06-Fachen. Auf den vier Rechnern mit Xeon 8573C liegt es zwischen 1 604 und 1 862 ms, also bis zu 16 % auseinander. Ein gemeinsames T nach dem geometrischen Mittel hätte den Zielwert rechnerisch um bis zu 30 % unterschritten und um bis zu 44 % überschritten.
+- Die größte Abweichung ist 3,1 %. Im anschließenden Vergleich lag der Median der A-Suchen bei 2 572,5, 2 552,5 und 2 557,5 (Jobs 1 bis 3), also 0,5 % über, 3,2 % unter und 0,1 % über M₂.
+- Null Zielverfehlungen bei zehn Runnern schließen einen Anteil bis 31 % nicht aus (95-%-Intervall nach Clopper-Pearson).
+
+**Vergleich A/B/C.** Je Variante 360 Suchen auf drei Runnern, alle im Fenster von T bis T + 90 ms, keine am Simulationslimit. Der Fairnessquotient C durch A ist 1,00000, auch auf jedem der drei Jobs.
+Das folgt weitgehend aus der Bauart: Die Suche endet nach der Uhr, gemessen wird in ganzen Millisekunden, und alle 720 Suchen von A und C dauerten genau T. Nur 28 Suchen von B lagen 1 ms darüber. Die Prüfung schließt damit Zeitüberziehungen aus. Ein gleicher Suchumfang folgt daraus nicht.
+
+| Quotient der Simulationen je Stellung | Median | P10 | P90 |
+|---|---:|---:|---:|
+| C/B, Wirkung der schnelleren Zählung | 1,721 | 1,106 | 1,966 |
+| C/A, Zählvorschau gegen heute | 0,888 | 0,821 | 0,992 |
+
+Bei gleicher Suchzeit schafft die Zählvorschau im Median also rund 11 % weniger Simulationen als der heutige Bewerter. Ohne die schnellere Zählung wäre der Abstand deutlich größer.
+Nachträglich nach Abschnitten getrennt und damit nur beschreibend: C/A hat den Median 0,842 in Zug 201–250, 0,884 in Zug 251–300 und 0,978 ab Zug 301. Ob der Gewinn aus der Zählung den Verlust an Simulationen ausgleicht, ist die Frage des Hauptlaufs.
+
+**Kosten nach §7, neu gerechnet.** Die Suchzahl ist weiter die der Stufe 1. Die Spalten sind das kleinste, das mittlere und das größte gemessene T. Plausibel für den ganzen Lauf ist die mittlere, weil die Rechner gemischt zugeteilt werden.
+
+| Größe | 902 ms | 1 450 ms | 1 862 ms |
+|---|---:|---:|---:|
+| Späte Suchen, Summe H | 110,3 h | 177,4 h | 227,8 h |
+| Kalibrierung und Bestätigung, 150 Jobs | 15,7 h | 18,4 h | 20,5 h |
+| Mittlerer Teil, nur späte Suchen | 44,1 min | 70,9 min | 91,1 min |
+| Untergrenze bei 20 freien Runnern, nur späte Suchen (H / 20) | 5,5 h | 8,9 h | 11,4 h |
+| Gleich lange Teile in acht Wellen, nur späte Suchen | 5,9 h | 9,5 h | 12,1 h |
+| Teil mit 400 späten Suchen in jeder seiner 20 Partien | 120,3 min | 193,3 min | 248,3 min |
+| Ein zusätzliches Paar, nur späte Suchen | 4,4 min | 7,1 min | 9,1 min |
+
+Dazu kommen diese Posten. Die Zeiten der Stufe 1 stammen aus deren [Rohdaten](daten/punkte-bewertung/lauf1/partien.jsonl.gz).
+
+- Eröffnungen bis Zug 200: 12,4 h. Die 40 Kontrollpartien: 0,4 h.
+- Vor- und Nacharbeit an den späten Zügen: überschlägig höchstens 15,6 h. So lange dauerten diese Züge in Stufe 1 insgesamt, einschließlich ihrer 120 Simulationen.
+- Einrichtung, Aufwärmen und Sicherung: In der Vorprüfung blieben je Job ohne Vergleich 45 bis 70 s neben der Kalibrierung, für 150 Jobs also rund 1,9 bis 2,9 h. GNU Go, das im Hauptlauf dazukommt, ist darin nicht enthalten.
+- Wiederanläufe und abgelehnte Kalibrierungen: nicht vorhersehbar.
+
+Mit dem mittleren T sind das zusammen rund 210 bis 230 Runner-Stunden, bei 20 freien Runnern also mindestens 10,5 bis 11,5 Stunden. In dieser Zeit kann die übrige CI warten.
+
+**Reserve je Job.** In Stufe 1 hatten zehn aufeinanderfolgende Startwerte zusammen höchstens 3 294 späte Suchen. Mit dem größten T wären das 102 Minuten. Auch der ungünstige Fall mit 400 späten Suchen je Partie bliebe mit Kalibrierung, Eröffnungen und Nebenarbeit bei rund 280 von 350 Minuten.
+Die Teile müssen nicht kleiner geschnitten werden. Ein deutlich langsamerer Rechner als die zehn gemessenen ist möglich, die Reserve reicht dafür im gewöhnlichen Fall weit.
+
+**Kosten der Vorprüfung.** 1,9 Runner-Stunden über alle Jobs, davon 73,6 Minuten Suchzeit für Kalibrierung und Bestätigung und 24,5 Minuten für den Vergleich.
+
+**Endgültige Grenzen für den Hauptlauf.** Sie bleiben so, wie sie vor der Vorprüfung standen.
+
+| Grenze | Wert | Grund |
+|---|---|---|
+| Zielgrenze der Kalibrierung | 10 % | Die Abweichungen liegen klar darunter. Enger bringt keine Fairness, weil beide Seiten dasselbe T haben, und könnte bei einem unruhigen Runner unnötige Neustarts auslösen. |
+| Obergrenze der Kalibrierung | 20 % | Aus demselben Grund. Kein Wert kam in ihre Nähe. |
+| Fairnessquotient | 0,99 bis 1,01 | Gemessen ist 1,00000. Die Grenze fängt Überziehungen durch eine gestörte Seite ab und lässt Luft für einzelne Ausreißer. |
+| Runnerklasse | `ubuntu-24.04` | schon bestätigt (§9) |
+
+**Bestätigung und Freigabe.** Hazeberry hat diese Grenzen am 01.01.2027 bestätigt. Sie stehen in `auswertung/punkte-bewertung-stufe2/festlegung.json`. Die Toleranz der Vorprüfung, höchstens eine von zehn Kalibrierungen über 10 %, bleibt bestehen. Im Hauptlauf gilt je Teil die Tabelle der Kalibrierungsversuche aus §2.
+**Merge und Hauptlauf bleiben getrennt freigabepflichtig.** Der Merge hebt nur die technische Sperre auf. Der Hauptlauf startet erst auf Hazeberrys gesonderte Freigabe, einmal, auf dem dann aktuellen `main`. Am Werkzeug ändert sich gegenüber der Vorprüfung nur dieser Eintrag, Messstand, Plan und Planprüfsumme (`bfddbb59…`) bleiben gleich. Bis zum Bericht sieht niemand in den Protokollbranch des Laufs (§6).
