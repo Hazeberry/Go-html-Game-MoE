@@ -51,7 +51,8 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: write   # nur für den Protokollbranch
-      actions: read
+      actions: read     # frühere Starts dieses Jobs
+      checks: read      # Meldungen von Actions als Beleg eines Ausfalls
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -65,6 +66,8 @@ jobs:
       - name: Messstand
         run: node auswertung/punkte-bewertung-stufe2/lauf.js vorbereiten --aus alt
       - name: Bisherige und neue Zählung messen
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: node auswertung/punkte-bewertung-stufe2/lauf.js vorpruefung-zaehlung --alt alt
 
   jobs:

@@ -66,9 +66,10 @@ function simsUebersicht(suchen) {
 }
 /* jobs: [{job, zustand, pruefung: Gründe aus dem Nachrechnen, vergleich: Liste | null}]. Rückgabe {stand: 'bestanden' | 'nicht bestanden' | 'ungültig' | 'offen', gruende, …}.
    'nicht bestanden' und 'ungültig' heißen beide: kein Hauptlauf in dieser Fassung. */
-function werteAus(jobs, zaehlung, k = P.KONFIG) {
+function werteAus(jobs, zaehlung, k = P.KONFIG, zaehlungFehler = []) {
   const ungueltig = [], durchgefallen = [], offen = [], kal = [], suchen = [], z = werteZaehlungAus(zaehlung);
-  if (zaehlung) ungueltig.push(...z.gruende); else offen.push('Messung der Zählfunktion');
+  ungueltig.push(...zaehlungFehler.map(v => `Zählfunktion: ${v}`));
+  if (zaehlung) ungueltig.push(...z.gruende); else if (!zaehlungFehler.length) offen.push('Messung der Zählfunktion');
   for (let j = 1; j <= P.VOR.jobs; j++) {
     const x = jobs.find(y => y.job === j);
     if (!x) { ungueltig.push(`${jobName(j)}: Protokoll fehlt oder ist nicht lesbar`); continue; }
@@ -119,19 +120,19 @@ async function lade(speicher, k = P.KONFIG) {
     let vergleich = null; try { if (zustand.vergleich) vergleich = p.datensatz(zustand.vergleich); } catch (e) { pruefung.push(e.message); }
     jobs.push({job, zustand, pruefung, vergleich, ereignisse: p.ereignisse});
   }
-  const p = new Protokoll(speicher, 'zaehlung'), {bruch} = await p.lade(), x = p.ereignisse.find(y => y.art === 'zaehlung-gesichert');
-  if (x && !bruch && x.plan === summe) zaehlung = p.datensatz(x);
-  return {jobs, zaehlung};
+  const p = new Protokoll(speicher, 'zaehlung'), {bruch} = await p.lade(), z = Z.spieleNach(p.ereignisse, {k, job: 'zaehlung', planSumme: summe}), zaehlungFehler = [...(bruch ? [bruch] : []), ...z.verstoesse];
+  try { if (z.zaehlung) zaehlung = p.datensatz(z.zaehlung); } catch (e) { zaehlungFehler.push(e.message); }
+  return {jobs, zaehlung, zaehlungFehler, zaehlungEreignisse: p.ereignisse};
 }
 async function schreibe(o, k = P.KONFIG) {
-  const {jobs, zaehlung} = await lade(o.speicher, k), e = werteAus(jobs, zaehlung, k), f = n => path.join(o.aus, n);
+  const {jobs, zaehlung, zaehlungFehler, zaehlungEreignisse} = await lade(o.speicher, k), e = werteAus(jobs, zaehlung, k, zaehlungFehler), f = n => path.join(o.aus, n);
   fs.mkdirSync(o.aus, {recursive: true});
   fs.writeFileSync(f('bericht.md'), bericht(e, `Lauf ${o.lauf}, Werkzeug bei \`${o.commit}\`, Engine bei \`${P.STAND}\`, Referenz \`${P.REFERENZ}\`, Runner \`ubuntu-24.04\`.`));
   if (e.stand !== 'offen') {
     const {suchen, ...rest} = e;
     fs.writeFileSync(f('ergebnis.json'), JSON.stringify({lauf: o.lauf, commit: o.commit, standEngine: P.STAND, referenz: P.REFERENZ, sha: P.SHA, plan: P.planSumme(k), ...rest}, null, 1) + '\n');
     fs.writeFileSync(f('suchen.jsonl.gz'), zlib.gzipSync(suchen.map(s => JSON.stringify(s) + '\n').join('')));
-    fs.writeFileSync(f('protokoll.jsonl.gz'), zlib.gzipSync(jobs.map(j => JSON.stringify({job: j.job, ereignisse: j.ereignisse}) + '\n').join('')));
+    fs.writeFileSync(f('protokoll.jsonl.gz'), zlib.gzipSync([...jobs, {job: 'zaehlung', ereignisse: zaehlungEreignisse}].map(j => JSON.stringify({job: j.job, ereignisse: j.ereignisse}) + '\n').join('')));
   }
   console.log(`Vorprüfung: ${e.stand}`);
   return e.stand === 'bestanden' ? 0 : e.stand === 'offen' ? 4 : 1;

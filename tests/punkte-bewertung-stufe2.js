@@ -88,7 +88,7 @@ const INFRA = ['The hosted runner lost communication with the server.'];
 /* KL: ein Teil mit zwei Hauptpaaren und einem Kontrollpaar. Ziel 1 000, damit Abweichungen lesbar sind. */
 const KL = {...P.KONFIG, n: 2, teile: 1, kontrolle: 1, ziel: 1000, stellungen: 2};
 class Welt {
-  constructor({k = KL, teil = 0, job = null, speicher = new Speicher(), plan = job ? null : P.spielplan(k).filter(p => p.teil === teil)} = {}) { Object.assign(this, {k, job, plan, speicher, ordnung: job ? `job-${job}` : `teil-${teil}`, versuch: 0, jobs: [], rufe: [], text: [], summe: 'plan'}); }
+  constructor({k = KL, teil = 0, job = null, speicher = new Speicher(), plan = job ? null : P.spielplan(k).filter(p => p.teil === teil)} = {}) { Object.assign(this, {k, job, plan, speicher, ordnung: job === 'zaehlung' ? job : job ? `job-${job}` : `teil-${teil}`, versuch: 0, jobs: [], rufe: [], text: [], summe: 'plan'}); }
   protokoll() { return new G.Protokoll(this.speicher, this.ordnung, () => new Date(Date.UTC(2027, 0, 2) + 60000 * this.versuch).toISOString()); }
   async zustand() { const p = this.protokoll(); await p.lade(); this.ereignisse = p.ereignisse; return Z.spieleNach(p.ereignisse, {plan: this.plan, k: this.k, job: this.job, planSumme: this.summe}); }
   ende(meldungen, conclusion = 'failure', steps = []) { this.jobs.push({versuch: this.versuch, meldungen, job: {id: this.versuch, conclusion, steps, completed_at: new Date(Date.UTC(2027, 0, 2, 1) + 60000 * this.versuch).toISOString(), html_url: 'https://x'}}); }
@@ -101,7 +101,7 @@ class Welt {
     try {
       const code = await J.arbeite({protokoll: this.protokoll(), versuch: this.versuch, name: this.ordnung, ordnung: this.ordnung, plan: this.plan, job: this.job, k: this.k, planSumme: this.summe, rechner: {lauf: '1', jobId: this.versuch, runner: 'r', cpu: 'c', node: 'v22'},
         starts: async () => this.jobs, pruefe: async (job, fs_) => Bl.pruefe(job, this.jobs.find(j => j.job === job).meldungen, fs_), sag: t => this.text.push(t),
-        tu: {kalibriere: arbeit('kal', () => { const roh = rohKal(1000, m2, this.k.stellungen, this.k); return {roh, ...K.rechne(roh, this.k.stellungen, this.k)}; }), vergleiche: arbeit('vergleich', []), paar: arbeit('paar', p => [{geheim: 'Sieger', seed: p.seed}]), zaehle: arbeit('gnu', [{stand: 12.5}])}});
+        tu: {kalibriere: arbeit('kal', () => { const roh = rohKal(1000, m2, this.k.stellungen, this.k); return {roh, ...K.rechne(roh, this.k.stellungen, this.k)}; }), vergleiche: arbeit('vergleich', []), zaehlfunktion: arbeit('zaehlfunktion', {}), paar: arbeit('paar', p => [{geheim: 'Sieger', seed: p.seed}]), zaehle: arbeit('gnu', [{stand: 12.5}])}});
       if (code) this.ende([], conclusion);
       return code;
     } catch (e) { if (!e.runnerverlust) throw e; this.ende(meldungen, conclusion); return 'tot'; } finally { s.vor = s.nach = () => {}; }
@@ -139,10 +139,56 @@ test('Zählweise: Runnerverlust nach gesicherter Ablehnung, nach Freigabe, nach 
 });
 test('Technischer Fehler, Zeitüberschreitung, manueller Abbruch: kein neuer Versuch', async () => {
   for (const fehler of ['kal', 'paar', 'gnu']) { const w = new Welt(); pruefeGleich([await w.starte({fehler}), await w.starte()].join(), '3,3', fehler); pruefe(w.rufe.every(r => r.startsWith('1:')), `${fehler}: danach keine Arbeit`); }
-  for (const t of ['The job running on runner X has exceeded the maximum execution time of 350 minutes.', 'The run was canceled by @x.', 'The operation was canceled.', 'Process completed with exit code 1.']) {
-    const w = new Welt(); await w.starte({stirbt: ['paar-registriert', 'nach'], meldungen: [t, ...(/exceeded/.test(t) ? INFRA : [])]}); pruefeGleich(await w.starte(), 1, t); const z = await w.zustand();
+  for (const t of ['The operation was canceled.', 'Process completed with exit code 1.']) {
+    const w = new Welt(); await w.starte({stirbt: ['paar-registriert', 'nach'], meldungen: [t]}); pruefeGleich(await w.starte(), 1, t); const z = await w.zustand();
     pruefe(w.ereignisse.at(-1).art === 'angehalten' && z.offen && w.rufe.every(r => r.startsWith('1:')), `${t}: hält an, kein erneutes Spiel`);
   }
+});
+/* Jedes Ende, das §2 und §6 ausschließen: [Meldungen, Abschluss in Actions] */
+const AUS = {'Zeitüberschreitung, Text': [['The job running on runner X has exceeded the maximum execution time of 350 minutes.']], 'Zeitüberschreitung, Text neben Infrastruktur': [['The job has exceeded the maximum execution time of 6h0m0s', ...INFRA]], 'Zeitüberschreitung, nur Abschluss': [[], 'timed_out'], 'Zeitüberschreitung, Abschluss neben Infrastruktur': [INFRA, 'timed_out'],
+  'Abbruch von Hand, Text': [['The run was canceled by @x.']], 'Abbruch von Hand, Text neben Infrastruktur': [['The run was canceled by @x.', ...INFRA]], 'Abbruch von Hand, nur Abschluss': [['The operation was canceled.'], 'cancelled']};
+const technik = async (w, o) => { const text = [], p = w.protokoll(); let code; try { code = await L.technik({phase: w.plan ? 'hauptlauf' : 'vorpruefung', nr: w.job || 0, lauf: '1', ...o}, {protokoll: p, k: w.k, person: 'Hazeberry', sag: t => text.push(t), api: {api: async () => ({status: w.laeuft ? 'in_progress' : 'completed', run_attempt: w.versuch}), starts: async () => w.jobs, meldungen: async j => w.jobs.find(x => x.job === j).meldungen}}); } catch (e) { code = e.message; } return {code, text: text.join('\n')}; };
+const mitSumme = o => { const w = new Welt(o); w.summe = P.planSumme(w.k); return w; }, HANDBELEG = {aktion: 'beleg', versuch: '1', grund: 'Ausfall', quelle: 'https://www.githubstatus.com/x'};
+/* R635-01: Arbeit, die begonnen hat und so endet, ist endgültig verloren, in Hauptlauf und Vorprüfung */
+test('Zeitüberschreitung und Abbruch begonnener Arbeit: KEIN URTEIL, auch ein Beleg von Hand hilft nicht', async () => {
+  for (const [wo, o, art] of [['Kalibrierung', {}, 'kal-registriert'], ['Paar', {}, 'paar-registriert'], ['zwischen zwei Paaren', {}, 'paar-gezaehlt'], ['Kalibrierung der Vorprüfung', {job: 5}, 'kal-registriert'], ['Vergleich', {job: 1}, 'vergleich-registriert'], ['Zählfunktion', {job: 'zaehlung'}, 'zaehlung-registriert']]) for (const [name, [meldungen, conclusion]] of Object.entries(AUS)) {
+    const w = mitSumme(o), t = `${wo}, ${name}`; await w.starte({stirbt: [art, 'nach'], meldungen, conclusion});
+    const vorher = JSON.stringify(w.speicher.da), b = await technik(w, HANDBELEG), f = await technik(w, {aktion: 'freigabe'}), s = await technik(w, {aktion: 'status'});
+    pruefe(/lässt keinen Wiederanlauf zu/.test(b.code) && /lässt keinen Wiederanlauf zu/.test(f.code) && /KEIN URTEIL/.test(s.text) && JSON.stringify(w.speicher.da) === vorher, `${t}: Technik lehnt ab und schreibt nichts: ${b.code} | ${f.code}`);
+    pruefeGleich([await w.starte(), await w.starte()].join(), '3,3', t); pruefe(w.rufe.every(r => r.startsWith('1:')) && (await w.zustand()).verstoesse.length === 1, `${t}: keine Arbeit, im Protokoll festgehalten`);
+  }
+  /* ein schon eingetragener Beleg hebt nicht auf, was Actions ausschließt */
+  const w = mitSumme(); await w.starte({stirbt: ['paar-registriert', 'nach'], meldungen: ['etwas Neues']}); pruefeGleich((await technik(w, HANDBELEG)).code, 0, 'Beleg für ein ungeklärtes Ende'); w.jobs[0].meldungen = ['The run was canceled by @x.']; pruefeGleich(await w.starte(), 3, 'Actions geht vor');
+  /* widersprüchlich: Abbruch und Infrastruktur zugleich */
+  const u = mitSumme(); await u.starte({stirbt: ['paar-registriert', 'nach'], conclusion: 'cancelled'}); pruefeGleich(await u.starte(), 1, 'ungeklärt, hält an'); pruefeGleich([(await technik(u, HANDBELEG)).code, await u.starte()].join(), '0,0', 'mit Beleg weiter');
+  /* nach gesicherter Ablehnung oder vollständiger Arbeit ist nichts mehr zu verlieren */
+  const a = new Welt(); await a.starte({m2: 1150, stirbt: ['kal-gesichert', 'nach'], conclusion: 'cancelled', meldungen: []}); pruefeGleich(await a.starte(), 0, 'nach gesicherter Ablehnung'); const c = new Welt({job: 5}); await c.starte({stirbt: ['kal-gesichert', 'nach'], conclusion: 'timed_out'}); pruefeGleich([await c.starte(), c.rufe.join()].join(), '0,1:kal', 'alles gesichert');
+});
+test('Zeitüberschreitung oder Abbruch vor jeder Registrierung: kein Verstoß, der Job hält bis zur Freigabe an', async () => {
+  for (const o of [{}, {job: 5}, {job: 'zaehlung'}]) for (const [name, [meldungen, conclusion]] of Object.entries(AUS)) {
+    const w = mitSumme(o); w.versuch++; w.ende(meldungen, conclusion); pruefeGleich([await w.starte(), await w.starte(), w.rufe.length].join(), '1,1,0', `${name}: hält an`); let z = await w.zustand(); pruefeGleich([z.verstoesse.length, z.fehlstarts, Z.naechstes(z, 9).tun].join(), '0,0,angehalten', name);
+    pruefe(typeof (await technik(w, HANDBELEG)).code === 'string', `${name}: kein Beleg von Hand`); pruefeGleich([(await technik(w, {aktion: 'freigabe'})).code, await w.starte()].join(), '0,0', `${name}: nach der Freigabe`); z = await w.zustand(); pruefeGleich([z.verstoesse.join(), z.startAbgebrochenGesamt].join(), ',1', name);
+  }
+  const d = mitSumme(); d.versuch++; d.ende([], 'cancelled'); pruefeGleich([(await technik(d, {aktion: 'freigabe'})).code, await d.starte()].join(), '0,0', 'Freigabe ohne Zwischenstart');
+});
+/* R635-02 */
+test('Weitere Fehlstarts nach dem dritten: der Job bleibt angehalten, kein Verstoß, erst die Freigabe lässt wieder messen', async () => {
+  for (const o of [{}, {job: 5}, {job: 'zaehlung'}]) {
+    const w = mitSumme(o), t = w.ordnung; for (let i = 0; i < 4; i++) w.fehlstart(); pruefeGleich([await w.starte(), w.rufe.length].join(), '1,0', `${t}: hält an statt KEIN URTEIL`); w.fehlstart(); pruefeGleich([await w.starte(), w.rufe.length].join(), '1,0', `${t}: auch nach dem fünften`);
+    let z = await w.zustand(); pruefeGleich([z.verstoesse.length, z.fehlstarts, z.fehlstartsImHalt, z.fehlstartsGesamt, Z.naechstes(z, 9).tun].join(), '0,3,2,5,angehalten', `${t}: getrennt gezählt`);
+    w.fehlstart(); pruefeGleich((await technik(w, {aktion: 'freigabe'})).code, 0, `${t}: Freigabe trägt den letzten nach`); w.fehlstart().fehlstart(); pruefeGleich(await w.starte(), 0, `${t}: danach zählen Fehlstarts wieder ab eins`);
+    z = await w.zustand(); pruefeGleich([z.verstoesse.join(), z.fehlstartsImHalt, z.fehlstartsGesamt].join(), ',3,8', `${t}: Stand`);
+  }
+  const g = mitSumme(); for (let i = 0; i < 5; i++) g.fehlstart(); pruefeGleich([(await technik(g, {aktion: 'freigabe'})).code, await g.starte()].join(), '0,0', 'Freigabe ohne Zwischenstart trägt alle fünf nach');
+});
+/* R635-03 */
+test('Zählfunktion: dieselben Regeln wie die Kalibrierjobs, eine gesicherte Messung wird nie ersetzt', async () => {
+  const a = new Welt({job: 'zaehlung'}); pruefeGleich([await a.starte({stirbt: ['zaehlung-registriert', 'nach']}), await a.starte({stirbt: ['zaehlung-gesichert', 'vor']}), await a.starte(), await a.starte()].join(), 'tot,tot,0,0', 'zwei Neustarts'); let z = await a.zustand(); pruefeGleich([z.abbruecheGesamt, z.verstoesse.join(), a.rufe.join()].join('|'), '2||2:zaehlfunktion,3:zaehlfunktion', 'Stand');
+  const b = new Welt({job: 'zaehlung'}); for (let i = 0; i < 3; i++) await b.starte({stirbt: ['zaehlung-registriert', 'nach']}); pruefeGleich(await b.starte(), 3, 'dritter Abbruch');
+  const c = new Welt({job: 'zaehlung'}); pruefeGleich([await c.starte({stirbt: ['zaehlung-gesichert', 'nach'], conclusion: 'cancelled'}), await c.starte(), c.rufe.join()].join(), 'tot,0,1:zaehlfunktion', 'gesichert bleibt');
+  const d = new Welt({job: 'zaehlung'}); pruefeGleich([await d.starte({fehler: 'zaehlfunktion'}), await d.starte(), d.rufe.length].join(), '3,3,1', 'technischer Fehler'); const e = new Welt({job: 'zaehlung'}); await e.starte({stirbt: ['zaehlung-registriert', 'nach'], meldungen: []}); pruefeGleich([await e.starte(), e.rufe.length].join(), '1,0', 'ungeklärt hält an');
+  await a.zustand(); const lauf = (e, job) => Z.spieleNach(e.map((x, i) => ({...x, nr: i + 1})), {job, planSumme: 'plan'}).verstoesse.join('\n'), gut = a.ereignisse; pruefeGleich(lauf(gut, 'zaehlung'), '', 'unverändert'); pruefe(/nur im eigenen Job/.test(lauf(gut, 5)) && /schon gemessen/.test(lauf([...gut, gut.at(-2), gut.at(-1)], 'zaehlung')) && /war nicht offen/.test(lauf([...gut, gut.at(-1)], 'zaehlung')), 'fremder Job, zweite Messung, doppelter Abschluss');
+  const k = new Welt({job: 5}); await k.starte(); await k.zustand(); pruefe(/im Job der Zählfunktion/.test(lauf(k.ereignisse, 'zaehlung')), 'Kalibrierung im falschen Job'); pruefeGleich([L.NAMEN.vorpruefung('zaehlung'), L.ORDNER.vorpruefung('zaehlung'), L.ORDNER.vorpruefung(3)].join(), 'Zählfunktion,zaehlung,job-03', 'Namen');
 });
 test('Paare: Runnerverlust vor, zwischen und nach der Sicherung, drei Unterbrechungen, nur der Paarversuch steigt', async () => {
   const a = new Welt(); await a.starte({stirbt: ['paar-gesichert', 'vor']}); pruefeGleich(await a.starte(), 0, 'angebrochenes Paar neu');
@@ -173,7 +219,7 @@ test('Vorprüfung: zwei Neustarts erlaubt, der dritte ungültig; Fehlstarts getr
 test('Ein verändertes Protokoll fällt auf: jede Regel der Zählweise mit eingebautem Fehler', async () => {
   const w = new Welt(); await w.starte({m2: 1150}); await w.starte({stirbt: ['paar-registriert', 'nach']}); pruefeGleich(await w.starte(), 0, 'Ausgangslage'); await w.zustand(); const gut = w.ereignisse, lauf = e => Z.spieleNach(e.map((x, i) => ({...x, nr: i + 1})), {plan: w.plan, k: w.k, planSumme: w.summe}).verstoesse.join('\n');
   pruefeGleich(lauf(gut), '', 'unverändert');
-  const mit = f => { const e = JSON.parse(JSON.stringify(gut)); return f(e) || e; }, von = (e, art, n = 1) => e.filter(x => x.art === art)[n - 1], ohne = (e, x) => e.filter(y => y !== x), fs1 = v => ({art: 'fehlstart', versuch: 9, fuer: v, beleg: {infra: true, grund: 'x', zeit: 'z'}});
+  const mit = f => { const e = JSON.parse(JSON.stringify(gut)); return f(e) || e; }, von = (e, art, n = 1) => e.filter(x => x.art === art)[n - 1], ohne = (e, x) => e.filter(y => y !== x), fs1 = v => ({art: 'fehlstart', versuch: 9, fuer: v, beleg: {lage: 'belegt', grund: 'x', zeit: 'z'}}), sa = v => ({...fs1(v), art: 'start-abgebrochen', beleg: {lage: 'ausgeschlossen', grund: 'x', zeit: 'z'}});
   for (const [name, muster, f] of [
     ['übersprungene Nummer', /Nummer 3 statt 2/, e => { von(e, 'kal-registriert', 2).nummer = 3; }],
     ['nach einem Abbruch erhöhte Nummer', /Nummer 3 statt 2/, e => { von(e, 'kal-registriert', 3).nummer = 3; }],
@@ -196,8 +242,12 @@ test('Ein verändertes Protokoll fällt auf: jede Regel der Zählweise mit einge
     ['andere Planprüfsumme', /Planprüfsumme/, e => { von(e, 'kal-registriert').plan = 'x'; }],
     ['Runner fehlt', /runner fehlt/, e => { delete von(e, 'paar-registriert').runner; }],
     ['vierter Start ohne Freigabe', /ohne Freigabe/, e => [fs1(11), fs1(12), fs1(13), ...e]],
-    ['vierter Fehlstart ohne Freigabe', /ohne Freigabe/, e => [fs1(11), fs1(12), fs1(13), fs1(14), {art: 'freigabe', person: 'H'}, ...e]],
-    ['Fehlstart ohne Beleg', /Fehlstart ohne Beleg/, e => [{...fs1(11), beleg: {infra: false, grund: 'x', zeit: 'z'}}, ...e]],
+    ['Arbeit nach viertem Fehlstart ohne Freigabe', /ohne Freigabe/, e => [fs1(11), fs1(12), fs1(13), fs1(14), ...e]],
+    ['Arbeit nach abgebrochenem Start ohne Freigabe', /abgebrochenen Start ohne Freigabe/, e => [sa(11), ...e]],
+    ['abgebrochener Start ohne Nachweis', /ohne Nachweis/, e => [{...sa(11), beleg: fs1(11).beleg}, {art: 'freigabe', person: 'H'}, ...e]],
+    ['begonnene Arbeit als abgebrochener Start', /hatte schon begonnen/, e => [...e, sa(1)]],
+    ['ausgeschlossener Grund als Abbruch', /Abbruch ohne Beleg/, e => { von(e, 'abbruch').beleg.lage = 'ausgeschlossen'; }],
+    ['Fehlstart ohne Beleg', /Fehlstart ohne Beleg/, e => [{...fs1(11), beleg: {lage: 'ungeklärt', grund: 'x', zeit: 'z'}}, ...e]],
     ['Freigabe ohne Anlass', /ohne Anlass/, e => [{art: 'freigabe', person: 'H'}, ...e]],
     ['Abbruch als Fehlstart verbucht', /kein Fehlstart/, e => [...e, fs1(1)]],
     ['unbekannte Art', /unbekannte Art/, e => [...e, {art: 'x', versuch: 1}]]
@@ -234,10 +284,11 @@ test('Sicherung: ein angekommener Push wird nicht doppelt geschrieben, ein Konfl
 
 /* ── Belege aus Actions ─────────────────────────────────────────────────── */
 test('Belege: nur die feste Liste zählt; Zeitüberschreitung und Abbruch von Hand nie; Einrichtung nur als Fehlstart', () => {
-  const job = (name, c = 'failure') => ({conclusion: c, completed_at: 'z', html_url: 'u', steps: name ? [{name: 'Set up job', conclusion: 'success'}, {name, conclusion: 'failure'}] : []}), i = (m, f = false, j = job()) => Bl.pruefe(j, m, f).infra;
+  const job = (name, c = 'failure') => ({conclusion: c, completed_at: 'z', html_url: 'u', steps: name ? [{name: 'Set up job', conclusion: 'success'}, {name, conclusion: 'failure'}] : []}), lage = (m, f = false, j = job()) => Bl.pruefe(j, m, f).lage, i = (...a) => lage(...a) === 'belegt';
   for (const t of ['The self-hosted runner: X lost communication with the server.', 'The job was not acquired by Runner of type hosted even after multiple attempts', 'GitHub Actions has encountered an internal error when running your job.', 'The hosted runner encountered an error while running your job. (Error Type: Disconnect).']) pruefe(i([t]) && i([t], true), t);
-  for (const t of ['The run was canceled by @x.', 'Canceling since a higher priority waiting request exists', 'has exceeded the maximum execution time of 350 minutes']) pruefe(!i([t]) && !i([t, INFRA[0]]), t);
-  pruefe(!i([]) && !i(['Process completed with exit code 2.']) && !i([], true), 'ohne Meldung kein Beleg');
+  for (const t of ['The run was canceled by @x.', 'Canceling since a higher priority waiting request exists', 'has exceeded the maximum execution time of 350 minutes']) pruefeGleich([lage([t]), lage([t, INFRA[0]]), lage([t], true)].join(), 'ausgeschlossen,ausgeschlossen,ausgeschlossen', t);
+  pruefeGleich([lage([], false, job(null, 'timed_out')), lage(INFRA, false, job(null, 'timed_out')), lage([], false, job(null, 'cancelled')), lage(INFRA, false, job(null, 'cancelled')), lage([], true, job('Checkout', 'cancelled'))].join(), 'ausgeschlossen,ausgeschlossen,ausgeschlossen,ungeklärt,ausgeschlossen', 'Abschluss von Actions');
+  pruefeGleich([lage([]), lage(['Process completed with exit code 2.']), lage([], true)].join(), 'ungeklärt,ungeklärt,ungeklärt', 'ohne Meldung kein Beleg');
   for (const s of Bl.EINRICHTUNG) pruefe(i([], true, job(s)) && !i([], false, job(s)), s); pruefe(!i([], true, job('Messstand')), 'eigenes Programm ist keine Einrichtung');
 });
 test('Actions-API: übernommene Jobs früherer Versuche zählen einmal, laufende nicht, Seiten werden geholt', async () => {
@@ -245,12 +296,13 @@ test('Actions-API: übernommene Jobs früherer Versuche zählen einmal, laufende
   const antwort = {1: [...fuell, j(1, 'Teil 0', A_, B_), j(2, 'Teil 1', A_, B_)], 2: [j(3, 'Teil 0', B_, C_), j(4, 'Teil 1', A_, B_)], 3: [j(5, 'Teil 0', C_, null, 'in_progress'), j(6, 'Teil 1', A_, B_)]}, pfade = [];
   const api = new Bl.Actions({repo: 'o/r', lauf: '7', token: 't', basis: 'https://api', pausen: [1], hole: async u => { pfade.push(u); if (pfade.length === 1) return {ok: false, status: 502}; const [, v, s] = /attempts\/(\d+)\/jobs\?per_page=100&page=(\d+)/.exec(u); return {ok: true, json: async () => ({jobs: antwort[v].slice(100 * (s - 1), 100 * s)})}; }});
   pruefeGleich((await api.starts('Teil 0', 3)).map(x => `${x.versuch}:${x.job.id}`).join(), '1:1,2:3', 'Starts'); pruefeGleich((await api.starts('Teil 1', 3)).map(x => `${x.versuch}:${x.job.id}`).join(), '1:2', 'übernommen'); pruefeGleich((await api.eigener('Teil 0', 3)).id, 5, 'laufender Job'); pruefeGleich(await api.stunden(3), 3, 'Stunden');
+  const weg = new Bl.Actions({repo: 'o/r', lauf: '7', token: 't', hole: async () => ({ok: true, json: async () => ({jobs: [{...j(1, 'Zählfunktion', A_, A_), conclusion: 'skipped'}]})})}); pruefeGleich((await weg.starts('Zählfunktion', 1)).length, 0, 'ein übersprungener Job ist kein Start');
 });
 
 /* ── Technik, Sperre, Workflows ─────────────────────────────────────────── */
 test('Technik: Freigabe nur nach drei belegten Fehlstarts, Beleg von Hand nur für ein ungeklärtes Ende; zeigt kein Ergebnis', async () => {
-  const tech = async (w, o) => { const text = [], p = w.protokoll(); let code; try { code = await L.technik({phase: 'hauptlauf', nr: 0, lauf: '1', ...o}, {protokoll: p, k: w.k, person: 'Hazeberry', sag: t => text.push(t), api: {api: async () => ({status: w.laeuft ? 'in_progress' : 'completed', run_attempt: w.versuch}), starts: async () => w.jobs, meldungen: async j => w.jobs.find(x => x.job === j).meldungen}}); } catch (e) { code = e.message; } return {code, text: text.join('\n')}; };
-  const welt = () => { const w = new Welt(); w.summe = P.planSumme(w.k); return w; };
+  const tech = technik;
+  const welt = mitSumme;
   const a = welt(); a.fehlstart().fehlstart(); pruefe(/keine 3 Fehlstarts/.test((await tech(a, {aktion: 'freigabe'})).code), 'zu früh'); a.fehlstart(); a.laeuft = true; pruefe(/noch nicht beendet/.test((await tech(a, {aktion: 'freigabe'})).code), 'laufender Lauf'); a.laeuft = false;
   pruefeGleich((await tech(a, {aktion: 'freigabe'})).code, 0, 'Freigabe'); pruefeGleich(await a.starte(), 0, 'vierter Start läuft'); pruefeGleich((await a.zustand()).verstoesse.join(), '', 'ohne Verstoß');
   const b = welt(); await b.starte({stirbt: ['paar-registriert', 'nach', 2], meldungen: ['etwas Neues']}); pruefeGleich(await b.starte(), 1, 'ungeklärt'); const s = await tech(b, {aktion: 'status'}); pruefe(s.code === 0 && /nicht belegt/.test(s.text) && !/Sieger|12[.,]5/.test(s.text), s.text);
@@ -266,6 +318,7 @@ test('Sperre: ohne den eigenen Workflow geht nichts, der Hauptlauf ist ohne Nach
   for (const [m, a] of [['vorpruefung', alle[4]], ['hauptlauf', alle[3]], ['vorpruefung', alle[5]], ['technik', alle[4]], ['hauptlauf', alle[6]], ['ja', alle[0]]]) pruefe(/^2 Bedienfehler: das läuft nur/.test(ruf(act(m), ...a)), `${m}: ${a[0]}`);
   for (const a of [alle[4], alle[5], ['einmalig', '--phase', 'hauptlauf']]) pruefe(/^2 Bedienfehler: Hauptlauf gesperrt: der Nachtrag/.test(ruf(act('hauptlauf'), ...a)), a.join(' '));
   pruefe(/verlangt eine Zahl/.test(ruf(act('hauptlauf'), 'teil', '--teil', '150', '--alt', 'x')), 'Teil 150');
+  const te = (phase, o) => ruf(act('technik'), 'technik', '--aktion', 'status', '--phase', phase, '--lauf', '1', '--ordner', o); pruefe(!/verlangt eine Zahl/.test(te('vorpruefung', 'zaehlung')) && /verlangt eine Zahl/.test(te('hauptlauf', 'zaehlung')) && /verlangt eine Zahl/.test(te('vorpruefung', '11')), 'Technik für die Zählfunktion nur in der Vorprüfung');
   const d = path.join(neuerOrdner(), 'f.json'), gut = {datum: '2027-01-05', vorpruefungLauf: 1, vorpruefungCommit: 'a'.repeat(40), nachtrag: 'x', stand: P.STAND, index: P.SHA.index, harness: P.SHA.harness, zielProzent: 10, oberProzent: 15, fair: [0.99, 1.01]}, lies = h => { fs.writeFileSync(d, JSON.stringify({hauptlauf: h})); return P.hauptfestlegung(d); };
   pruefeGleich([lies(gut).oberProzent, lies(gut).zielProzent].join(), '15,10', 'engere Grenze gilt');
   for (const [n, f] of Object.entries({'weitere Zielgrenze': {zielProzent: 11}, 'weitere Obergrenze': {oberProzent: 21}, 'anderer Stand': {stand: 'b'.repeat(40)}, 'ohne Datum': {datum: 'x'}, 'ohne Fairness': {fair: null}, 'ohne Nachtrag': {nachtrag: ''}})) wirft(() => lies({...gut, ...f}), /gesperrt/, n);
@@ -280,6 +333,7 @@ test('Workflows: nur von Hand, nur von main, Sperrvariable, Jobnamen und Schritt
     const name = phase === 'hauptlauf' ? 'Teil ${{ matrix.teil }}' : 'Vorprüfung, Job ${{ matrix.job }}'; pruefe(y.includes(`name: ${name}\n`) && L.NAMEN[phase](7) === name.replace(/\$\{\{.*\}\}/, '7'), `${phase}: Jobname`);
     const job = y.split(`name: ${name}\n`)[1].split(/^ {2}\w/m)[0], schritte = job.match(/^ {6}- name: .*$/gm).map(s => s.slice(14)); pruefe(Bl.EINRICHTUNG.slice(1, phase === 'hauptlauf' ? 4 : 3).every((s, i) => schritte[i] === s) && /actions: read/.test(job) && /checks: read/.test(job) && /fetch-depth: 0/.test(job), `${phase}: Einrichtungsschritte ${schritte}`);
   }
+  const v = fs.readFileSync(path.join(WURZEL, '.github/workflows', P.WORKFLOWS.vorpruefung), 'utf8'), zf = v.split(`name: ${L.NAMEN.vorpruefung('zaehlung')}\n`)[1].split(/^ {2}\w/m)[0]; pruefe(/actions: read/.test(zf) && /checks: read/.test(zf) && /GITHUB_TOKEN: \$\{\{ github\.token \}\}/.test(zf) && Bl.EINRICHTUNG.slice(1, 3).every((s, i) => zf.match(/^ {6}- name: .*$/gm)[i].slice(14) === s), 'Zählfunktion: Jobname, Rechte, Token, Einrichtungsschritte');
   const andere = fs.readdirSync(path.join(WURZEL, '.github/workflows')).filter(f => !Object.values(P.WORKFLOWS).includes(f) && fs.readFileSync(path.join(WURZEL, '.github/workflows', f), 'utf8').includes('MESSUNG_PUNKTE_STUFE2')); pruefeGleich(andere.join(), '', 'kein anderer Workflow setzt die Variable');
 });
 laufeTests('Punkte zählen in der Suche, Stufe 2: Plan, Kalibrierung, Zählweise, Sicherung').then(ok => process.exit(ok ? 0 : 1));

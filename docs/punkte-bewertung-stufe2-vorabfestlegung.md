@@ -479,7 +479,7 @@ den Phasenwechsel, die Baumübernahme und den Abbruchgrund in den Rohdump. Ohne 
 **Drei Workflows, alle nur von Hand und nur von `main`.**
 - `punkte-bewertung-stufe2-vorpruefung.yml`: Zählfunktion, zehn Kalibrierjobs, Vergleich auf den Jobs 1 bis 3, Bericht.
 - `punkte-bewertung-stufe2-hauptlauf.yml`: 150 Teile, höchstens 20 gleichzeitig, Bericht. Gesperrt, solange in `festlegung.json` der Eintrag aus dem Nachtrag nach der Vorprüfung fehlt. Weitere Grenzen als in §2 lehnt das Werkzeug ab.
-- `punkte-bewertung-stufe2-technik.yml`: technischer Stand eines Jobs, Hazeberrys Freigabe nach drei Fehlstarts, Beleg von Hand. Nur der Eigentümer des Repos kann ihn ausführen.
+- `punkte-bewertung-stufe2-technik.yml`: technischer Stand eines Jobs, Hazeberrys Freigabe für einen angehaltenen Job, Beleg von Hand. Nur der Eigentümer des Repos kann ihn ausführen.
 
 Beide Messworkflows verweigern einen zweiten Lauf mit denselben Startwerten.
 
@@ -490,12 +490,29 @@ Auf diesem Branch liegen die Partien. Das Werkzeug zeigt vor dem Abschluss kein 
 Der neue Start klärt zuerst das Ende des vorigen und arbeitet nur weiter, wenn der Ausfall belegt ist.
 
 **Auslegungen, die der Text oben offen ließ.** Bitte vor der Vorprüfung bestätigen oder ändern.
-1. **Beleg.** Als belegt gilt ein Ausfall nur, wenn Actions eine Meldung von einer festen Liste zeigt (`beleg.js`), etwa den Verlust des Runners. Zeitüberschreitung und Abbruch von Hand schließen das aus. Alles andere hält den Job an, bis Hazeberry im Technik-Workflow einen Beleg mit Link einträgt.
+1. **Beleg.** Das Ende eines Starts hat eine von drei Lagen. Maßgeblich sind der Abschlussstatus und die Meldungen von Actions.
+
+   | Lage | Wann | Folge |
+   |---|---|---|
+   | belegt | Meldung von einer festen Liste (`beleg.js`), etwa Verlust des Runners | Wiederanlauf nach §2 und §6 |
+   | ungeklärt | weder belegt noch ausgeschlossen, auch ein Abbruch mit gleichzeitiger Infrastrukturmeldung | der Job hält an, bis Hazeberry im Technik-Workflow einen Beleg mit Link einträgt |
+   | ausgeschlossen | Zeitüberschreitung oder Abbruch, nach Meldung oder Abschlussstatus (`timed_out`, `cancelled`) | nach der Registrierung „KEIN URTEIL“, ein Beleg von Hand wird abgelehnt und hebt auch nachträglich nichts auf |
+
+   Nach einer gesicherten Ablehnung oder wenn alles gesichert ist, spielt das Ende keine Rolle mehr (§2, „Abgeschlossen bleibt abgeschlossen“).
 2. **Einrichtung.** Scheitert vor jeder Registrierung das Auschecken, die Installation von Node oder die von GNU Go, zählt das als belegter Fehlstart.
-3. **Vierter Start.** Nach drei Fehlstarts kann Actions den Job technisch noch einmal starten. Er liest dann das Protokoll, hält an und rechnet nichts. Erst nach der Freigabe arbeitet er weiter.
-4. **Erster Zug.** Als erster Zug eines Jobs gilt die Registrierung seines ersten Paars. Ein Ausfall danach zählt als Paarversuch.
+3. **Angehalten.** Nach drei Fehlstarts in Folge ist der Job angehalten, bis Hazeberry ihn im Technik-Workflow freigibt. Actions kann ihn vorher technisch noch einmal starten. Erreicht dieser Start das Werkzeug, liest er nur das Protokoll und rechnet nichts.
+   Scheitert er schon davor, ist das kein Regelverstoß. Solche Fehlstarts werden getrennt gezählt und im Bericht genannt. Verboten bleibt jede Arbeit ohne Freigabe. Das gilt für Vorprüfung und Hauptlauf.
+4. **Abbruch vor der Registrierung.** Endet ein Start durch Zeitüberschreitung oder Abbruch, bevor etwas registriert war, gibt es keinen Versuch, der ungültig werden könnte. Der Job hält wie nach drei Fehlstarts an und braucht die Freigabe.
+5. **Erster Zug.** Als erster Zug eines Jobs gilt die Registrierung seines ersten Paars. Ein Ausfall danach zählt als Paarversuch, auch wenn noch kein Stein gesetzt war. Das zählt eher zu viel als zu wenig.
+6. **Zählfunktion.** Ihre Messung ist ein eigener Job der Vorprüfung mit denselben Regeln wie die zehn Kalibrierjobs: Registrierung vor Beginn, höchstens zwei Neustarts nach belegtem Ausfall, Fehlstartregel, technischer Fehler ohne Wiederholung. Eine gesicherte Messung wird nie ersetzt.
+
+**Merge.** `640d80f` muss in der Historie von `main` bleiben, das Werkzeug holt Spiel und Harness von dort. Der PR darf deshalb nur mit einem Merge-Commit übernommen werden, nicht mit Squash oder Rebase.
+
+**Korrektur nach dem Review vom 01.01.2027.** In der ersten Fassung (`72e520c`) ließen sich Zeitüberschreitung und Abbruch von Hand nachträglich belegen (R635-01), ein vierter Fehlstart machte den Lauf ungültig (R635-02), und die Messung der Zählfunktion konnte ohne Klärung des vorigen Starts neu beginnen (R635-03).
+Die Auslegungen 1, 3, 4 und 6 stehen seitdem in der obigen Form. Gemessen war bis dahin nichts.
 
 **Geprüft.** `tests/punkte-bewertung-stufe2.js` und `tests/punkte-bewertung-stufe2-auswertung.js` decken die Fälle aus §8 ab, `tests/punkte-bewertung-stufe2-gnugo.js` spielt ein ganzes Testpaar mit echtem GNU Go.
 Gegenprobe mit 30 eingebauten Fehlern: 29 finden die Tests, einen davon erst nach einer ergänzten Prüfung. Der letzte ist wirkungslos, weil Kontrollpaare ohnehin kein T bekommen.
+Zu den Korrekturen nach dem Review kamen 14 weitere Fehler. Die Tests finden alle, einen davon erst nach einer ergänzten Prüfung. Gegen die erste Fassung schlagen die neuen Tests fehl.
 
 **Nicht geprüft.** Die Workflows sind noch nie in Actions gelaufen. Runnerverluste sind nur nachgestellt, und ob Actions bei einem echten Ausfall genau die Meldungen der Liste zeigt, ist offen. Im Zweifel hält der Job an, statt neu zu spielen.

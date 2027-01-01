@@ -50,12 +50,12 @@ function werteAus(daten, standard, zaehle, k) {
 }
 /* Verbrauchte Zeit aus dem Protokoll, jede Arbeit genau einmal: Kalibrierungen, fertige und verworfene Paare, in Stunden */
 function aufwand(teile) {
-  const st = {kalibrierungen: 0, paare: 0, verworfen: 0, kalibriert: 0, abbrueche: 0, fehlstarts: 0, verworfenePaare: 0}, h = (a, b) => Math.max(0, (Date.parse(b) - Date.parse(a)) / 3600000);
+  const st = {kalibrierungen: 0, paare: 0, verworfen: 0, kalibriert: 0, abbrueche: 0, fehlstarts: 0, imHalt: 0, abgebrocheneStarts: 0, verworfenePaare: 0}, h = (a, b) => Math.max(0, (Date.parse(b) - Date.parse(a)) / 3600000);
   for (const {zustand: z, ereignisse} of teile) {
     const ausfall = v => { const x = ereignisse.find(e => e.art === 'abbruch' && e.fuer === v); return x ? x.beleg.zeit : null; };
     for (const y of z.kalibrierungen) { st.kalibriert++; const e = y.ende || ausfall(y.versuch); if (e) st[y.ende ? 'kalibrierungen' : 'verworfen'] += h(y.beginn, e); }
     for (const p of z.paare.values()) for (const v of p.versuche) { const weg = v.status === 'verworfen', e = weg ? ausfall(v.versuch) : v.ende; if (weg) st.verworfenePaare++; if (e) st[weg ? 'verworfen' : 'paare'] += h(v.beginn, e); }
-    st.abbrueche += z.abbruecheGesamt; st.fehlstarts += z.fehlstartsGesamt;
+    st.abbrueche += z.abbruecheGesamt; st.fehlstarts += z.fehlstartsGesamt; st.imHalt += z.fehlstartsImHalt; st.abgebrocheneStarts += z.startAbgebrochenGesamt;
   }
   return st;
 }
@@ -85,7 +85,7 @@ function bericht(e, kopf, st = null) {
     'Bei den Farben sind Komi und Farbvorteil enthalten, erst das Mittel beider Partien hebt sie auf.', '',
     '## Kalibrierungen', '', `${e.jobs.length} Kalibrierungen, davon ${e.jobs.filter(j => j.status === 'abgelehnt').length} abgelehnt, ${e.jobs.filter(j => j.status === 'abgebrochen').length} abgebrochen, ${e.jobs.filter(j => j.status === 'freigegeben' && 100 * j.abweichung > P.KONFIG.zielProzent).length} mit mehr als 10 % Abweichung freigegeben. T von ${zahl(Math.min(...mitBudget.map(j => j.T)))} bis ${zahl(Math.max(...mitBudget.map(j => j.T)))} ms.`, '',
     ...tabelle(['Teil', 'ID', 'Nr.', 'Status', 'CPU', 'M', 'T ms', 'M₂', 'Abweichung %', 'Paare', 'Median Sims heute, Partien', 'Fairness'], e.jobs.map(j => [j.teil, j.id, j.nummer, j.status, j.cpu, zahl(j.M, 1), zahl(j.T), zahl(j.M2, 1), j.abweichung === null ? '–' : zahl(100 * j.abweichung, 1), j.paare, zahl(j.simsHeute, 1), zahl(j.fairness, 4)])), '', 'In den Partien wird der Baum übernommen, in der Kalibrierung nicht. Die Mediane können deshalb voneinander abweichen.', '');
-  if (st) t.push('## Aufwand', '', `Kalibrierungen ${zahl(st.kalibrierungen, 2)} h, fertige Paare ${zahl(st.paare, 2)} h, verworfene Arbeit ${zahl(st.verworfen, 2)} h. Abbrüche ${st.abbrueche}, Fehlstarts ${st.fehlstarts}, verworfene Paarversuche ${st.verworfenePaare}.${Number.isFinite(st.jobs) ? ` Alle Jobs zusammen laut Actions ${zahl(st.jobs, 2)} h.` : ''}`, '');
+  if (st) t.push('## Aufwand', '', `Kalibrierungen ${zahl(st.kalibrierungen, 2)} h, fertige Paare ${zahl(st.paare, 2)} h, verworfene Arbeit ${zahl(st.verworfen, 2)} h. Abbrüche ${st.abbrueche}, Fehlstarts ${st.fehlstarts} (davon nach dem Anhalten ${st.imHalt}), vor der Registrierung abgebrochene Starts ${st.abgebrocheneStarts}, verworfene Paarversuche ${st.verworfenePaare}.${Number.isFinite(st.jobs) ? ` Alle Jobs zusammen laut Actions ${zahl(st.jobs, 2)} h.` : ''}`, '');
   return t.join('\n');
 }
 

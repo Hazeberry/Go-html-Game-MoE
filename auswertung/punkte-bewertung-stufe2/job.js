@@ -8,7 +8,7 @@
 const P = require('./plan.js'), K = require('./kalibrierung.js'), Z = require('./zustand.js');
 
 const prozent = x => `${(100 * x).toFixed(1).replace('.', ',')} %`;
-/* o: {protokoll, versuch, name, plan | null, job | null, k, planSumme, rechner: {jobId, runner, cpu, node}, starts(), pruefe(job, fehlstart), tu: {kalibriere, paar, zaehle, vergleiche}, sag} */
+/* o: {protokoll, versuch, name, plan | null, job | null, k, planSumme, rechner: {jobId, runner, cpu, node}, starts(), pruefe(job, fehlstart), tu: {kalibriere, paar, zaehle, vergleiche, zaehlfunktion}, sag} */
 async function arbeite(o) {
   const {protokoll: p, versuch, k} = o, kopf = {versuch, ...o.rechner, plan: o.planSumme}, lies = () => Z.spieleNach(p.ereignisse, {plan: o.plan, k, job: o.job, planSumme: o.planSumme});
   const aus = z => { for (const v of z.verstoesse) o.sag(`::error::${o.name}: ${v}`); o.sag(`${o.name}: KEIN URTEIL`); return 3; };
@@ -17,8 +17,12 @@ async function arbeite(o) {
   let z = lies();
   if (z.verstoesse.length) return aus(z);
   if (Z.naechstes(z, versuch).tun === 'fertig') { o.sag(`${o.name}: alles schon gesichert`); return 0; }
-  const {nachtragen, unklar} = await Z.gleicheAb(z, await o.starts(), o.pruefe);
+  const {nachtragen, unklar, aus: ende} = await Z.gleicheAb(z, await o.starts(), o.pruefe);
   for (const e of nachtragen) { await p.schreibe(e.art, {versuch, fuer: e.fuer, beleg: e.beleg}); o.sag(`${o.name}: Versuch ${e.fuer} als ${e.art} eingetragen: ${e.beleg.grund}`); }
+  if (ende.length) {
+    for (const e of ende) await p.schreibe(e.art, {versuch, fuer: e.fuer, beleg: e.beleg});
+    return aus(lies());
+  }
   if (unklar.length) {
     await p.schreibe('angehalten', {versuch, grund: 'nicht belegt', unklar});
     for (const u of unklar) o.sag(`::error::${o.name}: Ende von Versuch ${u.versuch} nicht als Infrastrukturfehler belegt (${u.grund}). Der Teil hält an.`);
@@ -29,7 +33,7 @@ async function arbeite(o) {
     const n = Z.naechstes(z, versuch);
     if (n.tun === 'kein-urteil') return aus(z);
     if (n.tun === 'fertig') { o.sag(`${o.name}: fertig`); return 0; }
-    if (n.tun === 'angehalten') { await p.schreibe('angehalten', {versuch, grund: `${z.fehlstarts} Fehlstarts in Folge`}); o.sag(`::error::${o.name}: ${z.fehlstarts} Fehlstarts in Folge, weiter nur mit Hazeberrys Freigabe`); return 1; }
+    if (n.tun === 'angehalten') { const grund = z.startAbgebrochen ? 'ein Start wurde vor jeder Registrierung abgebrochen' : `${z.fehlstarts} Fehlstarts in Folge`; await p.schreibe('angehalten', {versuch, grund}); o.sag(`::error::${o.name}: angehalten, ${grund}, weiter nur mit Hazeberrys Freigabe`); return 1; }
     if (n.tun === 'abgelehnt') { o.sag(`::error::${o.name}: Kalibrierung abgelehnt, auf einem neuen Runner neu starten`); return 1; }
     try {
       if (n.tun === 'kalibrieren') {
@@ -38,6 +42,10 @@ async function arbeite(o) {
         const r = await o.tu.kalibriere(), entscheidung = o.plan ? K.entscheide(n.nummer, r.stufe, k) : r.stufe;
         await sichere(() => p.schreibe('kal-gesichert', {versuch, kalId, M: r.M, T: r.T, M2: r.M2, entscheidung}, {name: `${kalId}.json.gz`, wert: r.roh}));
         o.sag(`${kalId}: M ${r.M}, T ${r.T} ms, M2 ${r.M2}, Abweichung ${prozent(r.abweichung)}, ${entscheidung}`);
+      } else if (n.tun === 'zaehlfunktion') {
+        await sichere(() => p.schreibe('zaehlung-registriert', kopf));
+        const wert = await o.tu.zaehlfunktion();
+        await sichere(() => p.schreibe('zaehlung-gesichert', {versuch}, {name: 'zaehlung.json.gz', wert}));
       } else if (n.tun === 'vergleich') {
         await sichere(() => p.schreibe('vergleich-registriert', {...kopf, T: n.T}));
         const wert = await o.tu.vergleiche(n.T);

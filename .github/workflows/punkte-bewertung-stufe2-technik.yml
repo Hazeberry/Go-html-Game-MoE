@@ -4,8 +4,9 @@ name: Punkte zählen in der Suche, Stufe 2, Technik
 
 # Hilfe für einen angehaltenen Job der Stufe 2 (docs/punkte-bewertung-stufe2-vorabfestlegung.md §2 und §6). Misst nichts und zeigt nur technische Angaben, keine Ergebnisse.
 #   status     was der Job zuletzt getan hat und was noch ungeklärt ist
-#   freigabe   Hazeberrys Freigabe nach drei Fehlstarts in Folge, danach im Messlauf „Re-run failed jobs“
-#   beleg      Hazeberry bestätigt einen Infrastrukturausfall, den das Werkzeug nicht erkannt hat, mit Grund und Link
+#   freigabe   Hazeberrys Freigabe für einen angehaltenen Job (drei Fehlstarts in Folge oder ein vor der Registrierung abgebrochener Start), danach im Messlauf „Re-run failed jobs“
+#   beleg      Hazeberry bestätigt einen Infrastrukturausfall, den das Werkzeug nicht erkannt hat, mit Grund und Link.
+#              Nach Zeitüberschreitung oder Abbruch begonnener Arbeit abgelehnt
 # Nur der Eigentümer des Repos, nur von main, nur für einen beendeten Lauf.
 on:
   workflow_dispatch:
@@ -23,7 +24,7 @@ on:
         description: Lauf-ID (Zahl hinter /actions/runs/)
         required: true
       ordner:
-        description: Nummer des Jobs (Vorprüfung 1 bis 10) oder Teils (Hauptlauf 0 bis 149)
+        description: Nummer des Jobs (Vorprüfung 1 bis 10, Zählfunktion zaehlung) oder Teils (Hauptlauf 0 bis 149)
         required: true
       versuch:
         description: Nur bei beleg, welcher Versuch des Laufs?

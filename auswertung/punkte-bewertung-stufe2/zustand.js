@@ -5,16 +5,19 @@
    spieleNach liest das Protokoll eines Teils und prüft dabei jede Regel, naechstes nennt daraus den nächsten Schritt. Der laufende Job und der Bericht benutzen
    dieselbe Rechnung: Was ein Job nicht hätte tun dürfen, fällt im Bericht als Verstoß auf.
 
-   Ereignisse: fehlstart, freigabe, angehalten, beleg, kal-registriert, kal-gesichert, paar-registriert, paar-gesichert, paar-gezaehlt, vergleich-registriert,
+   Ereignisse: fehlstart, start-abgebrochen, ausgeschlossen, freigabe, angehalten, beleg, zaehlung-registriert, zaehlung-gesichert, kal-registriert, kal-gesichert, paar-registriert, paar-gesichert, paar-gezaehlt, vergleich-registriert,
    vergleich-gesichert, abbruch, technisch. versuch ist der Versuch des Workflow-Laufs (run_attempt): Jeder Neustart eines Jobs hat einen neuen. */
 'use strict';
 const P = require('./plan.js'), K = require('./kalibrierung.js');
 
-const belegt = b => !!b && b.infra === true && typeof b.grund === 'string' && !!b.grund && !!b.zeit;
-/* plan: die Paare des Teils in fester Reihenfolge; null in der Vorprüfung. job: Nummer des Vorprüfungsjobs. */
+const belegt = b => !!b && b.lage === 'belegt' && typeof b.grund === 'string' && !!b.grund && !!b.zeit;
+const ausgeschlossen = b => !!b && b.lage === 'ausgeschlossen' && typeof b.grund === 'string' && !!b.grund && !!b.zeit;
+/* Der Job ist angehalten: drei Fehlstarts in Folge oder ein Start, der vor jeder Registrierung abgebrochen wurde. Weiter nur mit Freigabe. */
+const gehalten = z => z.fehlstarts >= z.k.fehlstarts || z.startAbgebrochen > 0;
+/* plan: die Paare des Teils in fester Reihenfolge; null in der Vorprüfung. job: Nummer des Vorprüfungsjobs oder 'zaehlung' für die Messung der Zählfunktion. */
 function neu(plan, k, job) {
-  return {plan, k, job, verstoesse: [], fehlstarts: 0, fehlstartsGesamt: 0, nummer: 1, abbrueche: {}, abbruecheGesamt: 0, kalibrierungen: [], kal: null, offen: null, paare: new Map((plan || []).map(p => [p.id, {plan: p, versuche: [], fertig: null, gezaehlt: null}])),
-    vergleich: null, belege: new Map(), erledigt: new Set(), arbeit: new Map(), letzte: new Map()};
+  return {plan, k, job, verstoesse: [], fehlstarts: 0, fehlstartsGesamt: 0, fehlstartsImHalt: 0, startAbgebrochen: 0, startAbgebrochenGesamt: 0, nummer: 1, abbrueche: {}, abbruecheGesamt: 0, kalibrierungen: [], kal: null, offen: null, paare: new Map((plan || []).map(p => [p.id, {plan: p, versuche: [], fertig: null, gezaehlt: null}])),
+    vergleich: null, zaehlung: null, belege: new Map(), erledigt: new Set(), arbeit: new Map(), letzte: new Map()};
 }
 function spieleNach(ereignisse, {plan = null, k = P.KONFIG, job = null, planSumme = null} = {}) {
   const z = neu(plan, k, job), g = (x, t) => z.verstoesse.push(`Ereignis ${x.nr} (${x.art}): ${t}`);
@@ -31,24 +34,44 @@ function spieleNach(ereignisse, {plan = null, k = P.KONFIG, job = null, planSumm
 /* Jede Arbeit braucht einen freien Job: kein offener Vorgang und kein stiller Wechsel des Jobs */
 function beginne(z, x, g, planSumme) {
   if (z.offen) g(`beginnt, obwohl ${z.offen.id} noch offen ist`);
-  if (z.fehlstarts >= z.k.fehlstarts) g(`Start nach ${z.fehlstarts} Fehlstarts in Folge ohne Freigabe`);
+  if (gehalten(z)) g(z.startAbgebrochen ? 'Arbeit nach einem abgebrochenen Start ohne Freigabe' : `Arbeit nach ${z.fehlstarts} Fehlstarts in Folge ohne Freigabe`);
   for (const f of ['jobId', 'runner', 'cpu', 'node']) if (!x[f]) g(`${f} fehlt`);
   if (planSumme && x.plan !== planSumme) g('andere Planprüfsumme');
-  z.fehlstarts = 0;
+  z.fehlstarts = z.startAbgebrochen = 0;
 }
 const REGELN = {
   beleg: (z, x, g) => { if (!belegt(x.beleg) || !x.person) g('Beleg von Hand unvollständig'); z.belege.set(x.fuer, x.beleg); },
   angehalten: () => {},
   technisch: (z, x, g) => { g(`technischer Fehler: ${x.grund}`); z.offen = null; z.kal = null; },
-  freigabe: (z, x, g) => { if (!x.person) g('Freigabe ohne Namen'); if (z.fehlstarts < z.k.fehlstarts) g('Freigabe ohne Anlass'); z.fehlstarts = 0; },
+  freigabe: (z, x, g) => { if (!x.person) g('Freigabe ohne Namen'); if (!gehalten(z)) g('Freigabe ohne Anlass'); z.fehlstarts = z.startAbgebrochen = 0; },
   fehlstart: (z, x, g) => {
     if (!belegt(x.beleg)) g('Fehlstart ohne Beleg');
     if (z.erledigt.has(x.fuer) || z.arbeit.has(x.fuer)) g(`Versuch ${x.fuer} ist kein Fehlstart`);
-    if (z.fehlstarts >= z.k.fehlstarts) g(`Start nach ${z.fehlstarts} Fehlstarts in Folge ohne Freigabe`);
-    z.erledigt.add(x.fuer); z.fehlstarts++; z.fehlstartsGesamt++;
+    /* Ist der Job schon angehalten, bleibt er es. Ein weiterer Fehlstart hat nichts gemessen und ist kein Verstoß, er wird getrennt gezählt. */
+    z.erledigt.add(x.fuer); z.fehlstartsGesamt++; if (gehalten(z)) z.fehlstartsImHalt++; else z.fehlstarts++;
+  },
+  /* Zeitüberschreitung oder Abbruch, bevor etwas registriert war: Es gibt keinen Versuch, der ungültig werden könnte. Der Job hält an. */
+  'start-abgebrochen': (z, x, g) => {
+    if (!ausgeschlossen(x.beleg)) g('abgebrochener Start ohne Nachweis');
+    if (z.erledigt.has(x.fuer) || z.arbeit.has(x.fuer)) g(`Versuch ${x.fuer} hatte schon begonnen`);
+    z.erledigt.add(x.fuer); z.startAbgebrochen++; z.startAbgebrochenGesamt++;
+  },
+  /* Dasselbe nach der Registrierung: endgültig KEIN URTEIL */
+  ausgeschlossen: (z, x, g) => { g(`Versuch ${x.fuer}: kein Wiederanlauf erlaubt (${(x.beleg || {}).grund})`); z.erledigt.add(x.fuer); },
+  'zaehlung-registriert': (z, x, g, planSumme) => {
+    beginne(z, x, g, planSumme);
+    if (z.job !== 'zaehlung') g('Zählfunktion nur im eigenen Job');
+    if (z.zaehlung) g('Zählfunktion ist schon gemessen');
+    z.offen = {art: 'zaehlung', id: 'die Messung der Zählfunktion', versuch: x.versuch};
+  },
+  'zaehlung-gesichert': (z, x, g) => {
+    if (!z.offen || z.offen.art !== 'zaehlung' || z.offen.versuch !== x.versuch) return g('Messung der Zählfunktion war nicht offen');
+    if (!x.daten) g('Messungen fehlen');
+    z.offen = null; z.zaehlung = {daten: x.daten};
   },
   'kal-registriert': (z, x, g, planSumme) => {
     beginne(z, x, g, planSumme);
+    if (z.job === 'zaehlung') g('Kalibrierung im Job der Zählfunktion');
     if (z.kal) g(`neue Kalibrierung, obwohl ${z.kal.id} freigegeben ist`);
     if (z.plan && !hauptOffen(z)) g('Kalibrierung ohne offenes Hauptpaar');
     if (x.nummer !== z.nummer) g(`Nummer ${x.nummer} statt ${z.nummer}`);
@@ -132,20 +155,21 @@ const REGELN = {
 const hauptOffen = z => [...z.paare.values()].some(p => p.plan.art === 'haupt' && !p.fertig);
 const naechstesPaar = z => [...z.paare.values()].find(p => !p.fertig) || null;
 
-/* Was der Job mit diesem versuch als Nächstes tut: {tun: kein-urteil | angehalten | zaehlen | kalibrieren | paar | vergleich | abgelehnt | fertig, …} */
+/* Was der Job mit diesem versuch als Nächstes tut: {tun: kein-urteil | angehalten | zaehlfunktion | zaehlen | kalibrieren | paar | vergleich | abgelehnt | fertig, …} */
 function naechstes(z, versuch) {
   if (z.verstoesse.length) return {tun: 'kein-urteil'};
   const meine = z.kal && z.kal.versuch === versuch ? z.kal : null;
+  if (z.job === 'zaehlung') return {tun: z.zaehlung ? 'fertig' : gehalten(z) ? 'angehalten' : 'zaehlfunktion'};
   if (!z.plan) {
     const da = z.kalibrierungen.filter(y => y.status === 'bestätigt' || y.status === 'verfehlt');
     const genug = da.length && (z.job > P.VOR.vergleich || z.vergleich || da.some(y => y.stufe === 'ueber'));
     if (genug && !z.offen) return {tun: 'fertig'};
-    if (z.fehlstarts >= z.k.fehlstarts) return {tun: 'angehalten'};
+    if (gehalten(z)) return {tun: 'angehalten'};
     return meine ? {tun: 'vergleich', T: meine.T} : {tun: 'kalibrieren', nummer: 1};
   }
   const zaehlen = [...z.paare.values()].find(p => p.plan.art === 'haupt' && p.fertig && !p.gezaehlt), paar = naechstesPaar(z);
   if (!zaehlen && !paar) return {tun: 'fertig'};
-  if (z.fehlstarts >= z.k.fehlstarts) return {tun: 'angehalten'};
+  if (gehalten(z)) return {tun: 'angehalten'};
   if (zaehlen) return {tun: 'zaehlen', paarId: zaehlen.plan.id};
   if (hauptOffen(z) && !meine) return z.letzte.get(versuch) && z.letzte.get(versuch).art === 'kal-gesichert' ? {tun: 'abgelehnt'} : {tun: 'kalibrieren', nummer: z.nummer};
   const vorher = paar.versuche.at(-1);
@@ -153,17 +177,19 @@ function naechstes(z, versuch) {
 }
 
 /* Vor jeder Arbeit: Was ist mit den früheren Starts dieses Jobs? starts: [{versuch, job}] aus der Actions-API, pruefe(job, fehlstart) liefert den Beleg.
-   Rückgabe {nachtragen: [Ereignis], unklar: [{versuch, grund}]}. Ein sauber beendeter Start (Ablehnung, angehalten) braucht keinen Beleg. */
+   Rückgabe {nachtragen: [Ereignis], unklar: [{versuch, grund}], aus: [Ereignis]}. aus: begonnene Arbeit, deren Ende einen Wiederanlauf ausschließt. Was Actions
+   ausschließt, hebt kein Beleg von Hand auf, auch kein schon eingetragener. Ein sauber beendeter Start (Ablehnung, angehalten) braucht keinen Beleg. */
 async function gleicheAb(z, starts, pruefe) {
-  const nachtragen = [], unklar = [];
+  const nachtragen = [], unklar = [], aus = [];
   for (const {versuch, job} of starts) {
     const l = z.letzte.get(versuch);
     if (z.erledigt.has(versuch)) continue;
     if (l && (l.art === 'angehalten' || l.art === 'technisch' || (l.art === 'kal-gesichert' && z.kalibrierungen.some(y => y.versuch === versuch && y.status === 'abgelehnt')))) continue;
-    const fehlstart = !z.arbeit.has(versuch), beleg = z.belege.get(versuch) || await pruefe(job, fehlstart);
-    if (belegt(beleg)) nachtragen.push({art: fehlstart ? 'fehlstart' : 'abbruch', fuer: versuch, beleg}); else unklar.push({versuch, grund: beleg.grund});
+    const fehlstart = !z.arbeit.has(versuch), actions = await pruefe(job, fehlstart), beleg = actions.lage === 'ungeklärt' ? z.belege.get(versuch) || actions : actions;
+    if (ausgeschlossen(beleg)) (fehlstart ? nachtragen : aus).push({art: fehlstart ? 'start-abgebrochen' : 'ausgeschlossen', fuer: versuch, beleg});
+    else if (belegt(beleg)) nachtragen.push({art: fehlstart ? 'fehlstart' : 'abbruch', fuer: versuch, beleg}); else unklar.push({versuch, grund: beleg.grund});
   }
-  return {nachtragen, unklar};
+  return {nachtragen, unklar, aus};
 }
 
-module.exports = {belegt, spieleNach, naechstes, gleicheAb, hauptOffen};
+module.exports = {belegt, gehalten, spieleNach, naechstes, gleicheAb, hauptOffen};
