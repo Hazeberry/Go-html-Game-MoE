@@ -439,7 +439,10 @@ Die Totsteinregel steht jetzt an zwei Stellen. Wer sie ändert, muss beide ände
 
 **Gleichheit (geprüft, `tests/punkte-bewertung.js`).** Die Referenz `261884be` läuft in einem eigenen Prozess.
 - 2 282 Bretter ergeben dieselbe Punktzahl: künstliche Bretter von dünn bis dicht, tote Gruppen, Gleichstände und 240 Partiestellungen, jedes dazu gedreht oder gespiegelt. Das Brett bleibt unverändert.
-- 56 Züge aus vier Strecken mit eingeschaltetem Schalter und fester Simulationszahl sind gleich in Zug, Text samt Q, Besuchen und Summen an der Wurzel.
+- 47 Suchen mit Punktebewertung, je 30 Simulationen, zusammen 1 410, sind gleich in Zug und Text samt Q. Gleich sind auch Zugindex, Besuche und Summe aller 752 Wurzelkandidaten unmittelbar vor der Zugwahl, der Baum darunter und der Folgebaum für die nächste Suche.
+  Die vier Strecken enthalten außerdem vier Suchen vor der Umschaltung und fünf Passentscheidungen ohne Suche („der Gegnerzug ist nicht abwendbar“). Auch sie sind gleich, belegen aber nichts über die Punktebewertung. Der Test prüft diese Aufteilung genau.
+  Korrektur nach einem Review: Die erste Fassung nannte alle 56 Entscheidungen Suchen mit Punktebewertung und verglich nur den Folgebaum, also das gewählte Kind, nicht die Wurzel.
+  Ein Fehler allein an einem nicht gewählten Kandidaten blieb in der alten Fassung grün und wird jetzt rot.
 - Einmalig lokal: 92 404 weitere Zufallsbretter gegen die Zählvorschau desselben Stands, keine Abweichung.
 - Gegenprobe mit 13 eingebauten Fehlern: Elf findet der Test. Zwei ändern auch an rund 40 000 zusätzlichen Brettern je Fehler nichts: Benson-tote Ketten nicht vorab entfernen und Benson-lebendige nicht eigens als lebend zählen.
   Vermutlich deckt der Rest der Regel beide Fälle mit ab. Bewiesen ist das nicht. Die zwei Schritte bleiben, weil sie zur Regel gehören.

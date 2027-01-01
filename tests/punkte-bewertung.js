@@ -74,21 +74,35 @@ function vergleichsbretter(E) {
     return [b, g];
   });
 }
-/* Suchen mit eingeschaltetem Schalter. Ausgabe: Zug, Text samt Q und der ganze Wurzelbaum mit Besuchen und Summen. */
+/* Die Wurzel der Suche unmittelbar vor der Zugwahl. leseSuchbaum() reicht dafür nicht: Es liefert das gewählte Kind, und nach einer
+   Entscheidung ohne Suche noch das der vorigen. Deshalb liest eine Kopie des Stands mit, bei beiden Ständen an derselben Stelle. */
+const ZUGWAHL = '  let bm = root.kids[0], bn = -1;';
+function ladeMitWurzel(datei) {
+  const html = fs.readFileSync(datei, 'utf8');
+  if (html.split(ZUGWAHL).length !== 2) throw new Error('die Stelle vor der Zugwahl kommt nicht genau einmal vor');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'punkte-bewertung-wurzel-')), kopie = path.join(dir, 'index.html');
+  try { fs.writeFileSync(kopie, html.replace(ZUGWAHL, () => `  globalThis.__pbWurzel = globalThis.__pbBaum(root);\n${ZUGWAHL}`)); return ladeKI({htmlPfad: kopie, mitNetz: false}); }
+  finally { fs.rmSync(dir, {recursive: true, force: true}); }
+}
+/* Knoten mit allen Nachkommen: Zug, Besuche, Summe, Kinder */
+const baum = k => [k.idx ?? -1, k.N, k.W, (k.kids || []).map(baum)];
+/* Entscheidungen mit eingeschaltetem Schalter. art: 'punkte' Suche mit Punktebewertung, 'vorher' Suche vor der Umschaltung, 'ohne' keine Suche.
+   wurzel: der ganze Baum vor der Zugwahl. folge: der für die nächste Suche gespeicherte Teilbaum. Ohne Suche sind beide null. */
 function mitPunkten(E) {
-  const aus = [];
+  const aus = []; globalThis.__pbBaum = baum;
   for (const [nr, ab] of [[6, 196], [7, 230], [8, 260], [9, 300]]) {
     const z = zuegeVon(ARCHIV[nr]), s = M.nachspielen(z.slice(0, ab)), sp = sitz(E, s.brett, s.gefangen, {mctsFixedSims: 30, punkteBewertungAb: 200});
     Math.random = mulberry32(200 + nr);
     for (let mc = ab; mc < ab + 14; mc++) {
-      const r = sp.suche(1 + mc % 2, mc), w = E.leseSuchbaum(); sp.setze(r.i, 1 + mc % 2);
-      aus.push([r.i, r.info, E.lesePunkteSims(), w && w.node ? [w.node.N, w.node.W, (w.node.kids || []).map(k => [k.idx, k.N, k.W])] : null]);
+      globalThis.__pbWurzel = null;
+      const r = sp.suche(1 + mc % 2, mc), wurzel = globalThis.__pbWurzel, sims = wurzel ? E.lesePunkteSims() : 0; sp.setze(r.i, 1 + mc % 2);
+      aus.push({mc, zug: r.i, text: r.info, art: !wurzel ? 'ohne' : sims ? 'punkte' : 'vorher', sims, wurzel, folge: wurzel ? baum(E.leseSuchbaum().node) : null});
     }
   }
   return aus;
 }
 const TEILE = {'--strecken': strecken, '--punkte': mitPunkten, '--staende': E => vergleichsbretter(E).map(b => E.punkteStand(b))};
-if (TEILE[process.argv[2]]) { console.log(JSON.stringify(TEILE[process.argv[2]](ladeKI({htmlPfad: process.argv[3], mitNetz: false})))); process.exit(0); }
+if (TEILE[process.argv[2]]) { console.log(JSON.stringify(TEILE[process.argv[2]](process.argv[2] === '--punkte' ? ladeMitWurzel(process.argv[3]) : ladeKI({htmlPfad: process.argv[3], mitNetz: false})))); process.exit(0); }
 /* Dasselbe an mehreren Ständen, je Stand ein eigener Prozess */
 const jeStand = (teil, dateien) => Promise.all(dateien.map(html => new Promise((ok, fehler) => {
   const k = spawn(process.execPath, [__filename, teil, html]); let aus = '', err = '';
@@ -153,13 +167,25 @@ test('Schnellere Zählung: an künstlichen Brettern und Partiestellungen genau p
   pruefe(tote > 1000 && gleichstand > 100, `${tote} Bretter mit toten Steinen, ${gleichstand} mit entscheidendem Gleichstand`);
 });
 
-test('Schnellere Zählung: Suchen mit eingeschaltetem Schalter bitgleich mit 261884be, Zug, Q, Besuche und Summen', async () => {
+test('Schnellere Zählung: 47 Suchen mit Punktebewertung bitgleich mit 261884be, alle Kandidaten der Wurzel und der Folgebaum', async () => {
   const e = engineOderSkip(REFERENZ);
   if (e.skip) return {skip: e.skip};
-  const [alt, neu] = await jeStand('--punkte', [e.datei, HTML]);
-  pruefeGleich(alt.length, 4 * 14, 'verglichene Züge');
-  pruefe(alt.filter(z => z[2] === 30).length > 30 && alt.filter(z => z[3]).length > 30, 'die meisten Suchen zählen Punkte und haben einen Baum');
-  pruefeGleich(JSON.stringify(neu), JSON.stringify(alt), 'Züge, Texte und Bäume');
+  const [alt, neu] = await jeStand('--punkte', [e.datei, HTML]), ab = (x, art) => x.filter(z => z.art === art);
+  /* Was wirklich verglichen wird, an beiden Ständen genau gezählt */
+  for (const [name, x] of [['Referenz', alt], ['neu', neu]])
+    pruefeGleich(['punkte', 'vorher', 'ohne'].map(a => ab(x, a).length).join(), '47,4,5', `${name}: Suchen mit Punktebewertung, Suchen vor der Umschaltung, Entscheidungen ohne Suche`);
+  const P = ab(alt, 'punkte');
+  pruefeGleich(P.filter(z => z.sims === 30 && z.mc >= 200 && z.text.includes('(Punkte)')).length, 47, 'jede mit 30 Punktebewertungen und ab Zug 200');
+  pruefeGleich(ab(alt, 'vorher').map(z => z.mc).join(), '196,197,198,199', 'Suchen vor der Umschaltung');
+  pruefeGleich(ab(alt, 'ohne').filter(z => z.zug === -1 && z.text.includes('nicht abwendbar')).length, 5, 'ohne Suche: Pass auf einen nicht abwendbaren Zug');
+  /* Die Wurzel muss die ganze Suche zeigen: mehrere besuchte Kandidaten, und der Folgebaum ist einer davon */
+  pruefeGleich(P.filter(z => z.wurzel[1] >= 30 && z.wurzel[3].some(k => JSON.stringify(k) === JSON.stringify(z.folge))).length, 47, 'Wurzel mit mindestens 30 Besuchen, Folgebaum darin');
+  pruefe(P.filter(z => z.wurzel[3].filter(k => k[1]).length > 1).length > 30, 'meist mehrere besuchte Kandidaten');
+  const anders = f => alt.filter((z, k) => JSON.stringify(f(z)) !== JSON.stringify(f(neu[k]))).length;
+  pruefeGleich(anders(z => [z.mc, z.art, z.zug, z.text, z.sims]), 0, 'abweichende Züge und Texte samt Q');
+  pruefeGleich(anders(z => z.wurzel && z.wurzel[3].map(k => k.slice(0, 3))), 0, 'abweichende Wurzeln: Zug, Besuche und Summe je Kandidat');
+  pruefeGleich(anders(z => z.wurzel), 0, 'abweichende Bäume unter der Wurzel');
+  pruefeGleich(anders(z => z.folge), 0, 'abweichende Folgebäume');
 });
 
 test('Umschalten: nach 199 gespielten Zügen gilt der heutige Bewerter, nach 200 zählt jede Simulation Punkte, mit leerem Baum', () => {
