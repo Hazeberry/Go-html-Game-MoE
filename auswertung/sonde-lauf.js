@@ -7,12 +7,16 @@
    index.html im Repo bleibt unberührt.
 
    Bedingungen wie in den Messungen: Stufe 1, neun Vorgabesteine, 120
-   Simulationen, GNU Go gibt nicht auf, bis 600 Züge. */
+   Simulationen, GNU Go gibt nicht auf, bis 600 Züge. Nur der Test kürzt die
+   Partie (maxZuege). */
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path');
 const {spawn} = require('child_process');
+const {gnugoPfad} = require('./gnugo-pfad.js');
 
 const wurzel = path.join(__dirname, '..');
+/* Was die Kopie neben index.html braucht: gnugo-duell.js und alles, was es selbst lädt */
+const DATEIEN = ['gnugo-duell.js', 'auswertung/gnugo-pfad.js', 'auswertung/lebensurteil.js'];
 
 /* Text an genau einer Stelle ersetzen; bricht ab, wenn die Stelle fehlt oder mehrfach vorkommt */
 function ersetzeEinmal(text, anker, neu, was) {
@@ -23,7 +27,7 @@ function ersetzeEinmal(text, anker, neu, was) {
 function spiele(nr, dir, opt) {
   return new Promise((ok, fehler) => {
     const p = spawn(process.execPath, [path.join(dir, 'gnugo-duell.js'), '--partien', '1', '--von', String(nr), '--seed', String(opt.seed),
-      '--stufe', '1', '--vorgabe', '9', '--maxzuege', '600', '--gnugo-aufgabe', '0', '--gnugo', opt.gnugo,
+      '--stufe', '1', '--vorgabe', '9', '--maxzuege', String(opt.maxZuege || 600), '--gnugo-aufgabe', '0', '--gnugo', opt.gnugo,
       '--ki', 'mctsFixedSims=120,resignEnabled=0' + (opt.ki ? ',' + opt.ki : ''), '--roh', path.join(dir, `sonde-${nr}.jsonl`)], {stdio: ['ignore', 'ignore', 'pipe']});
     let err = '';
     p.stderr.on('data', d => { err += d; });
@@ -31,13 +35,12 @@ function spiele(nr, dir, opt) {
   });
 }
 
-/* opt: {partien, von, seed, gnugo, ki, patch: html => html} → Fehlerausgabe je Partie */
+/* opt: {partien, von, seed, gnugo, ki, maxZuege, patch: html => html} → Fehlerausgabe je Partie */
 async function sondeSpielen(opt) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sonde-'));
   try {
     fs.mkdirSync(path.join(dir, 'auswertung'));
-    fs.copyFileSync(path.join(wurzel, 'gnugo-duell.js'), path.join(dir, 'gnugo-duell.js'));
-    fs.copyFileSync(path.join(wurzel, 'auswertung', 'lebensurteil.js'), path.join(dir, 'auswertung', 'lebensurteil.js'));
+    for (const d of DATEIEN) fs.copyFileSync(path.join(wurzel, d), path.join(dir, d));
     fs.writeFileSync(path.join(dir, 'index.html'), opt.patch(fs.readFileSync(path.join(wurzel, 'index.html'), 'utf8')));
     const nummern = Array.from({length: opt.partien}, (_, i) => opt.von + i);
     return { nummern, fehler: await Promise.all(nummern.map(nr => spiele(nr, dir, opt))) };
@@ -46,9 +49,11 @@ async function sondeSpielen(opt) {
   }
 }
 
-/* Gemeinsame Aufrufoptionen der Sonden: --partien, --von, --seed, --gnugo, --ki */
-function optionen(argv) {
-  const opt = {partien: 4, von: 1, seed: 206, gnugo: '/usr/games/gnugo', ki: ''};
+/* Gemeinsame Aufrufoptionen der Sonden: --partien, --von, --seed, --gnugo, --ki.
+   Ohne --gnugo gilt die gemeinsame Regel aus gnugo-pfad.js: GNUGO, sonst der
+   ausführbare Ubuntu-Pfad, sonst gnugo im PATH. */
+function optionen(argv, umg = process.env) {
+  const opt = {partien: 4, von: 1, seed: 206, gnugo: gnugoPfad(umg), ki: ''};
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--partien') opt.partien = +argv[++i];
     else if (argv[i] === '--von') opt.von = +argv[++i];

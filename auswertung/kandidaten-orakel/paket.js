@@ -27,7 +27,8 @@ const WURZEL = path.join(__dirname, '..', '..');
 /* KANDIDATEN_SPIELEN ersetzt spielen.sh, nur für die Tests (Attrappe, die sofort einen Datensatz schreibt) */
 const SPIELEN = process.env.KANDIDATEN_SPIELEN || path.join(WURZEL, 'auswertung/komponenten/spielen.sh');
 /* Quellen, die den Verlauf einer Partie bestimmen (ohne dieses Skript: es spielt nur ab) */
-const QUELLEN = ['index.html', 'gnugo-duell.js', 'auswertung/komponenten/spielen.sh', 'auswertung/lebensurteil.js'];
+const QUELLEN = ['index.html', 'gnugo-duell.js', 'auswertung/komponenten/spielen.sh', 'auswertung/lebensurteil.js',
+                 'auswertung/gnugo-pfad.js', 'auswertung/gnugo-pfad.sh'];
 
 function optionen(argv) {
   const o = {nurPruefen: false};

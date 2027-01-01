@@ -22,8 +22,8 @@
    Reproduzierbar mit mctsFixedSims: Unser Zufall ist je Partie geseedet,
    GNU Go bekommt --seed. Mit Zeitbudget nicht.
 
-   Voraussetzung: GNU Go, z. B. `apt-get install gnugo` (liegt dann unter
-   /usr/games/gnugo).
+   Voraussetzung: GNU Go. Ohne --gnugo gilt GNUGO, sonst /usr/games/gnugo,
+   sonst gnugo im PATH (etwa Homebrew).
 
    Aufruf:
      node gnugo-duell.js --partien N --seed S [--stufe 1-10] [--ki k=v,...]
@@ -114,10 +114,11 @@
 const fs = require('fs');
 const path = require('path');
 const {spawn} = require('child_process');
+const {gnugoPfad} = require('./auswertung/gnugo-pfad.js');
 
 /* ── Optionen ─────────────────────────────────────────────────────── */
 const a = process.argv.slice(2);
-const opt = {partien: 10, seed: 1, stufe: 10, ki: {}, kiStufen: {}, roh: null, gnugo: '/usr/games/gnugo',
+const opt = {partien: 10, seed: 1, stufe: 10, ki: {}, kiStufen: {}, roh: null, gnugo: gnugoPfad(),
              maxZuege: 400, von: 1, vorgabe: 0, schaetzung: [], gnugoAufgabe: 1, orakel: 0,
              orakelZug: null, orakelZugStufe: 10, kandidatenOrakel: null, kandidatenAb: 80,
              gegner: 'gnugo', fuego: path.join(__dirname, 'fuego-bin', 'fuego'), fuegoSpiele: 1000,
