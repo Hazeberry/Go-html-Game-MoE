@@ -1,4 +1,18 @@
 {
- "hinweis": "Bleibt null, bis die technische Vorprüfung ausgewertet ist und der datierte Nachtrag in docs/punkte-bewertung-stufe2-vorabfestlegung.md steht. Ohne diesen Eintrag verweigert das Werkzeug den Hauptlauf.",
- "hauptlauf": null
+ "hinweis": "Endgültige Grenzen des Hauptlaufs nach der technischen Vorprüfung (datierter Nachtrag in docs/punkte-bewertung-stufe2-vorabfestlegung.md). Ohne diesen Eintrag verweigert das Werkzeug den Hauptlauf. Nach dem ersten Hauptstartwert nicht mehr ändern.",
+ "hauptlauf": {
+  "datum": "2027-01-01",
+  "vorpruefungLauf": 53174174405,
+  "vorpruefungCommit": "bf3d0576cda943988ca67849d23519d42a6a8d93",
+  "nachtrag": "docs/punkte-bewertung-stufe2-vorabfestlegung.md, Nachtrag 01.01.2027: Ergebnis der technischen Vorprüfung",
+  "stand": "640d80f4edefe5974ae33dfdc227f6ccafc0e947",
+  "index": "490729d13428a7ca38205ee7fe8402f1d60be5df8bb23e79d2760f5c997bd7dc",
+  "harness": "1d71e8a7a2783b73d533d842d0c157e2c76038ac6c9a252d1ab807b658dea51f",
+  "zielProzent": 10,
+  "oberProzent": 20,
+  "fair": [
+   0.99,
+   1.01
+  ]
+ }
 }

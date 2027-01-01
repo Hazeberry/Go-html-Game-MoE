@@ -311,18 +311,25 @@ test('Technik: Freigabe nur nach drei belegten Fehlstarts, Beleg von Hand nur f�
 });
 test('Sperre: ohne den eigenen Workflow geht nichts, der Hauptlauf ist ohne Nachtrag zu', async () => {
   const sauber = {...process.env}; for (const n of ['GITHUB_ACTIONS', 'MESSUNG_PUNKTE_STUFE2']) delete sauber[n];
-  const ruf = (env, ...a) => { const r = spawnSync(process.execPath, [path.join(WURZEL, 'auswertung/punkte-bewertung-stufe2/lauf.js'), ...a], {encoding: 'utf8', cwd: neuerOrdner(), env: {...sauber, ...env}}); return `${r.status} ${r.stderr}`; }, act = m => ({GITHUB_ACTIONS: 'true', MESSUNG_PUNKTE_STUFE2: m});
+  /* Aufrufe des Hauptlaufs gehen an eine Kopie ohne Eintrag in festlegung.json: Im Repo steht er, dort käme ein Aufruf weiter */
+  const kopie = neuerOrdner(), rufe = (wurzel, env, a) => { const r = spawnSync(process.execPath, [path.join(wurzel, 'auswertung/punkte-bewertung-stufe2/lauf.js'), ...a], {encoding: 'utf8', cwd: neuerOrdner(), env: {...sauber, ...env}}); return `${r.status} ${r.stderr}`; };
+  fs.cpSync(path.join(WURZEL, 'auswertung'), path.join(kopie, 'auswertung'), {recursive: true}); fs.writeFileSync(path.join(kopie, 'auswertung/punkte-bewertung-stufe2/festlegung.json'), '{"hauptlauf": null}');
+  const ruf = (env, ...a) => rufe(WURZEL, env, a), act = m => ({GITHUB_ACTIONS: 'true', MESSUNG_PUNKTE_STUFE2: m});
   const alle = [['vorbereiten', '--aus', 'x'], ['einmalig', '--phase', 'vorpruefung'], ['vorpruefung-zaehlung', '--alt', 'x'], ['vorpruefung', '--job', '1', '--alt', 'x'], ['teil', '--teil', '0', '--alt', 'x'], ['bericht', '--phase', 'hauptlauf', '--alt', 'x', '--aus', 'y'], ['technik', '--aktion', 'status', '--phase', 'vorpruefung', '--lauf', '1', '--ordner', '1']];
   pruefeGleich(alle.map(a => a[0]).sort().join(), Object.keys(L.BEFEHLE).sort().join(), 'alle Befehle geprüft');
   for (const a of alle) pruefe(/^2 Bedienfehler: das läuft nur in GitHub Actions/.test(ruf({}, ...a)), a.join(' '));
   for (const [m, a] of [['vorpruefung', alle[4]], ['hauptlauf', alle[3]], ['vorpruefung', alle[5]], ['technik', alle[4]], ['hauptlauf', alle[6]], ['ja', alle[0]]]) pruefe(/^2 Bedienfehler: das läuft nur/.test(ruf(act(m), ...a)), `${m}: ${a[0]}`);
-  for (const a of [alle[4], alle[5], ['einmalig', '--phase', 'hauptlauf']]) pruefe(/^2 Bedienfehler: Hauptlauf gesperrt: der Nachtrag/.test(ruf(act('hauptlauf'), ...a)), a.join(' '));
+  for (const a of [alle[4], alle[5], ['einmalig', '--phase', 'hauptlauf']]) pruefe(/^2 Bedienfehler: Hauptlauf gesperrt: der Nachtrag/.test(rufe(kopie, act('hauptlauf'), a)), a.join(' '));
   pruefe(/verlangt eine Zahl/.test(ruf(act('hauptlauf'), 'teil', '--teil', '150', '--alt', 'x')), 'Teil 150');
   const te = (phase, o) => ruf(act('technik'), 'technik', '--aktion', 'status', '--phase', phase, '--lauf', '1', '--ordner', o); pruefe(!/verlangt eine Zahl/.test(te('vorpruefung', 'zaehlung')) && /verlangt eine Zahl/.test(te('hauptlauf', 'zaehlung')) && /verlangt eine Zahl/.test(te('vorpruefung', '11')), 'Technik für die Zählfunktion nur in der Vorprüfung');
   const d = path.join(neuerOrdner(), 'f.json'), gut = {datum: '2027-01-05', vorpruefungLauf: 1, vorpruefungCommit: 'a'.repeat(40), nachtrag: 'x', stand: P.STAND, index: P.SHA.index, harness: P.SHA.harness, zielProzent: 10, oberProzent: 15, fair: [0.99, 1.01]}, lies = h => { fs.writeFileSync(d, JSON.stringify({hauptlauf: h})); return P.hauptfestlegung(d); };
   pruefeGleich([lies(gut).oberProzent, lies(gut).zielProzent].join(), '15,10', 'engere Grenze gilt');
   for (const [n, f] of Object.entries({'weitere Zielgrenze': {zielProzent: 11}, 'weitere Obergrenze': {oberProzent: 21}, 'anderer Stand': {stand: 'b'.repeat(40)}, 'ohne Datum': {datum: 'x'}, 'ohne Fairness': {fair: null}, 'ohne Nachtrag': {nachtrag: ''}})) wirft(() => lies({...gut, ...f}), /gesperrt/, n);
-  pruefeGleich(JSON.parse(fs.readFileSync(path.join(WURZEL, 'auswertung/punkte-bewertung-stufe2/festlegung.json'), 'utf8')).hauptlauf, null, 'im Repo gesperrt');
+  wirft(() => lies(null), /gesperrt: der Nachtrag/, 'leerer Eintrag');
+  /* Der Eintrag im Repo: gültig, Grenzen wie vorab festgelegt, und er gehört zur bestandenen Vorprüfung in docs/daten */
+  const h = JSON.parse(fs.readFileSync(path.join(WURZEL, 'auswertung/punkte-bewertung-stufe2/festlegung.json'), 'utf8')).hauptlauf, v = JSON.parse(fs.readFileSync(path.join(WURZEL, 'docs/daten/punkte-bewertung-stufe2/vorpruefung-lauf1/ergebnis.json'), 'utf8'));
+  pruefeGleich(P.planSumme(P.hauptfestlegung()), P.planSumme(), 'Plan und Grenzen unverändert');
+  pruefeGleich([v.stand, v.lauf, v.commit, v.standEngine, v.sha.index, v.sha.harness, v.plan].join(), ['bestanden', h.vorpruefungLauf, h.vorpruefungCommit, h.stand, h.index, h.harness, P.planSumme()].join(), 'Eintrag und Vorprüfung passen zusammen');
 });
 test('Workflows: nur von Hand, nur von main, Sperrvariable, Jobnamen und Schritte passen zum Werkzeug', () => {
   for (const [phase, datei] of Object.entries(P.WORKFLOWS)) {

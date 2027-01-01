@@ -3,7 +3,7 @@
 # Punkte zählen in der Suche ab Zug 200 – Stufe 2 bei gleicher Suchzeit
 
 **Entwurf vom 30.12.2026, am 31.12.2026 auf eine Kalibrierung je Job umgestellt. Kalibrierregeln, Zählweise und Fehlstartregel am 01.01.2027 von Hazeberry bestätigt.** §9 fasst die Festlegungen und die noch ausstehenden Freigaben zusammen.
-**Die technische Vorprüfung ist am 01.01.2027 gelaufen und bestanden** (letzter Nachtrag). Der Hauptlauf ist gesperrt und hat kein Go.
+**Die technische Vorprüfung ist am 01.01.2027 gelaufen und bestanden** (letzter Nachtrag). Das Go für den Hauptlauf hat Hazeberry am selben Tag gegeben.
 `punkteBewertungAb` bleibt standardmäßig 0.
 
 ## 1. Frage und bisheriger Befund
@@ -585,13 +585,14 @@ Die Teile müssen nicht kleiner geschnitten werden. Ein deutlich langsamerer Rec
 
 **Kosten der Vorprüfung.** 1,9 Runner-Stunden über alle Jobs, davon 73,6 Minuten Suchzeit für Kalibrierung und Bestätigung und 24,5 Minuten für den Vergleich.
 
-**Vorschlag für die endgültigen Grenzen, noch nicht bestätigt.**
+**Endgültige Grenzen für den Hauptlauf.** Sie bleiben so, wie sie vor der Vorprüfung standen.
 
-| Grenze | Vorschlag | Grund |
+| Grenze | Wert | Grund |
 |---|---|---|
-| Zielgrenze der Kalibrierung | bei 10 % bleiben | Die Abweichungen liegen klar darunter. Enger bringt keine Fairness, weil beide Seiten dasselbe T haben, und könnte bei einem unruhigen Runner unnötige Neustarts auslösen. |
-| Obergrenze der Kalibrierung | bei 20 % bleiben | Aus demselben Grund. Kein Wert kam in ihre Nähe. |
-| Fairnessquotient | 0,99 bis 1,01 festschreiben | Gemessen ist 1,00000. Die Grenze fängt Überziehungen durch eine gestörte Seite ab und lässt Luft für einzelne Ausreißer. |
+| Zielgrenze der Kalibrierung | 10 % | Die Abweichungen liegen klar darunter. Enger bringt keine Fairness, weil beide Seiten dasselbe T haben, und könnte bei einem unruhigen Runner unnötige Neustarts auslösen. |
+| Obergrenze der Kalibrierung | 20 % | Aus demselben Grund. Kein Wert kam in ihre Nähe. |
+| Fairnessquotient | 0,99 bis 1,01 | Gemessen ist 1,00000. Die Grenze fängt Überziehungen durch eine gestörte Seite ab und lässt Luft für einzelne Ausreißer. |
 | Runnerklasse | `ubuntu-24.04` | schon bestätigt (§9) |
 
-**Was noch fehlt.** Hazeberrys Bestätigung dieser Grenzen. Erst danach kommen sie in `auswertung/punkte-bewertung-stufe2/festlegung.json`. Dort steht weiter `null`, das Werkzeug verweigert den Hauptlauf. Der Hauptlauf braucht außerdem ein eigenes Go.
+**Freigabe.** Hazeberry hat am 01.01.2027 das Go für den Hauptlauf gegeben. Die Grenzen stehen in `auswertung/punkte-bewertung-stufe2/festlegung.json`. Mit dem Merge dieses Nachtrags sind sie festgeschrieben und der Hauptlauf ist entsperrt.
+Er startet danach einmal auf dem dann aktuellen `main`. Am Werkzeug ändert sich gegenüber der Vorprüfung nur dieser Eintrag, Messstand, Plan und Planprüfsumme (`bfddbb59…`) bleiben gleich. Bis zum Bericht sieht niemand in den Protokollbranch des Laufs (§6).
