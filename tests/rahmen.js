@@ -77,6 +77,7 @@ function ladeKI({htmlPfad = STANDARD_HTML, mitNetz = true, speicher = null} = {}
       setzeKrisenDauer(null);
     };
     globalThis.__test.lesePunkteSims = () => _punkteSims;
+    globalThis.__test.leseZeitmarken = () => ({..._zeit});
     globalThis.__test.leseSuchbaum = () => _mctsSavedRoot;`;
   (0, eval)(quelle);
 
