@@ -21,7 +21,6 @@ Geprüft auf [`main` bei `112d709`](https://github.com/Hazeberry/Go-html-Game-Mo
 | PR | Stand und nächster Prüfschritt |
 |---|---|
 | [#614](https://github.com/Hazeberry/Go-html-Game-MoE/pull/614) | Entwurf für Stufe 2 bei gleicher Suchzeit. `main` ist nachgezogen, der Konflikt gelöst, die Kalibrierung je Job eingearbeitet und bestätigt (siehe unten). Ein Go für den Merge gibt es nicht. |
-| [#615](https://github.com/Hazeberry/Go-html-Game-MoE/pull/615) | Entwurf zu den Handpartien nach schwarzem Pass. Von Hazeberry am 01.01.2027 als fachlich geprüft gemeldet, ein Go für den Merge gibt es nicht. Die [Nachrechnung auf dem M5](docs/daten/m5-testlauf/lauf1/bericht.md) ist bereits in `main`. |
 | [#631](https://github.com/Hazeberry/Go-html-Game-MoE/pull/631) | Entwurf, nur `CLAUDE.md`: Merge ausschließlich mit Hazeberrys ausdrücklicher Freigabe. Von Hazeberry zu lesen. |
 
 ### Kalibrierung in #614: je Job
@@ -162,7 +161,7 @@ Die einzelnen Dokumente nennen Werkzeug, Workflow und Rohdaten. Die Rohdaten lie
 | GTP-Adapter `gtp-ki.js` | GTP-1 bis GTP-3, Schreibfehler, Komi und Ko nach fehlendem Pass behoben; eigene Züge geprüft | `docs/korrektur-gtp-vorabfestlegung.md` (§11, §12), `docs/gnugo-superko-vorabfestlegung.md` (§8), `docs/korrektur-werkzeuge.md` (§3, §5) |
 | Fehlerdokumentation | Nr. 1 bis 58; das Werkzeug zu Nr. 53 ist berichtigt, den Eintrag selbst pflegt Hazeberry | `PEBBLE_KICK.md` |
 | CI, Testlauf und Lizenztest | Node-Job seit #619 mit 30 Minuten Frist | `tests/README.md` |
-| Testlauf auf Apple M5 und Nachrechnung zu #615 | gelaufen (30.12.2026), Bericht in `main` | `docs/daten/m5-testlauf/lauf1/bericht.md` |
+| Testlauf auf Apple M5 und Nachrechnung zu #615 | gelaufen (30.12.2026), Bericht in `main`. Das Doc zu den Handpartien (`docs/passregel-handpartie-400.md`) ist mit #615 am 01.01.2027 gemergt | `docs/daten/m5-testlauf/lauf1/bericht.md` |
 | Umgebungsprobe Apple Silicon | vorbereitet und gelaufen, Urteil offen | `docs/apple-silicon-probe.md` |
 
 ### In `Hazeberry/codex` (am 30.12.2026 geprüft, Inhalt unverändert seit dem 11.12.2026)
