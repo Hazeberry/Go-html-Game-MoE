@@ -90,6 +90,8 @@
                        Wer dieses Format ändert, ändert zuerst dort.
                        Nur im Standardmodus; mit --paired bricht der
                        Harness ab.
+     --zeitprotokoll   Zeitmarken, Budget und Abbruchgrund je Zug im Rohdump
+                       (docs/punkte-bewertung-stufe2-vorabfestlegung.md §3)
      --fortsetzen      Einen abgebrochenen Lauf fortsetzen: liest die
                        fertigen Partien aus der --roh-Datei, prüft Seed
                        und params_hash, setzt den Zufallsstrom auf den
@@ -814,6 +816,9 @@ function parseArgs(argv) {
       /* Messmittel (docs/netz-zugkontext-messung-vorabfestlegung.md §8): Protokoll der Netzaufrufe je Partie
          in --json (partien[].netzProtokoll); ohne die Option bleibt die Ausgabe wie bisher. */
       case '--netz-protokoll': a.netzProtokoll = true; break;
+      /* Messmittel (docs/punkte-bewertung-stufe2-vorabfestlegung.md §3): Zeitmarken, Budget und Abbruchgrund je Zug
+         im Rohdump (ereignisse[].zeit); ohne die Option bleibt der Rohdump wie bisher. */
+      case '--zeitprotokoll': a.zeitprotokoll = true; break;
       case '--games': a.games = parseInt(v, 10); i++; break;
       case '--paired': a.paired = parseInt(v, 10); i++; break;
       case '--opening': a.opening = parseInt(v, 10); i++; break;
@@ -1108,6 +1113,16 @@ const driver = `
     };
   }
 
+  /* Zeitprotokoll (docs/punkte-bewertung-stufe2-vorabfestlegung.md §3): start und ende des Zuges, die Zeitmarken der Suche unverändert, das
+     wirksame Budget und die wirksamen Parameter, ob die Farbe gerade umgeschaltet hat und ob ein Baum übernommen wurde. Die Suchschleife hat
+     genau zwei Ausgänge, Simulationszahl und Uhr: Ist das Limit erreicht, war es das Limit, sonst die Uhr. */
+  function _zeitAngaben(t0, dt, sims, wechsel) {
+    const fest = PARAMS.mctsFixedSims | 0, gesucht = _zeit.simStart > 0 && _zeit.simEnd >= _zeit.simStart;
+    return {start: t0, ende: t0 + dt, simStart: gesucht ? _zeit.simStart : null, simEnd: gesucht ? _zeit.simEnd : null,
+      budget: PARAMS.aiTimeBudget, fest, ab: PARAMS.punkteBewertungAb, wechsel, baum: gesucht ? leseWurzelWaechter(true).wieder > 0 : null,
+      abbruch: !gesucht ? null : sims >= (fest > 0 ? fest : 20000) ? (fest > 0 ? 'fest' : 'limit') : 'zeit'};
+  }
+
   /* ═══ K3-Wurzeldiagnose (docs/k3-wurzeldiagnose-vorabfestlegung.md §3) ═══════════════════════════════
      Vor einem Zug des höheren Budgets wird der Engine-Zustand gesichert (__k3Sonde aus
      auswertung/k3-wurzeldiagnose-sonde.js, dazu beide Zufallsströme). Jede Sonde startet aus genau
@@ -1261,7 +1276,8 @@ const driver = `
          und zwar nicht nur im Übergangszug, sondern so lange der Teilbaum
          weiterlebt. */
       const sig = JSON.stringify(cfg);
-      if (ms.sig !== null && ms.sig !== sig) { ms.root = null; ms.phaseSwitches++; }
+      const wechsel = ms.sig !== null && ms.sig !== sig;
+      if (wechsel) { ms.root = null; ms.phaseSwitches++; }
       ms.sig = sig;
       _mctsSavedRoot = ms.root; _hopelessStreak = ms.hope; _allDeadStreak = ms.dead;
       /* _lastMsPerSim gehoert in dieselbe Liste wie die drei darueber: es ist
@@ -1304,6 +1320,7 @@ const driver = `
       const sondeHier = AB.k3Sonde && cfg.mctsFixedSims === AB.k3Sonde.hoch;
       if (sondeHier) _sondeVorZug(board, color, hist, caps, mc, ko, lastIdx, zk,
         passes >= 1 || (startState?.gegnerPasste === true && mc === startState.mc));
+      if (AB.zeitprotokoll) leseWurzelWaechter(true);
       const t0 = Date.now();
       netFrisch = false;
       const gegnerPasste = passes >= 1 || (startState?.gegnerPasste === true && mc === startState.mc);
@@ -1371,6 +1388,7 @@ const driver = `
         /* Simulationen, die nach Punkten bewertet wurden, und die Zugzeit: nur, wenn ein Arm punkteBewertungAb nennt (docs/punkte-bewertung-vorabfestlegung.md
            §6 Nr. 4). Sonst bleibt der Rohdump Zeichen für Zeichen wie bisher. */
         if (PUNKTE_GENANNT) { ereignis.punkte = _punkteSims; ereignis.ms = dt; }
+        if (AB.zeitprotokoll) ereignis.zeit = _zeitAngaben(t0, dt, zugSims, wechsel);
         ereignisse.push(ereignis);
       }
 
@@ -2169,7 +2187,7 @@ const AB_CONFIG = {
   komi: args.komi, seed: args.seed, json: args.json, roh: args.roh,
   fortsetzen: args.fortsetzen,
   net: args.net, netGames: args.netGames, netTrain: args.netTrain,
-  netzProtokoll: !!args.netzProtokoll
+  netzProtokoll: !!args.netzProtokoll, zeitprotokoll: !!args.zeitprotokoll
 };
 
 if (args.k3Rollen && !args.k3Praefix)
@@ -2227,6 +2245,11 @@ if (args.roh && args.paired > 0) {
   console.error('--roh und --paired schließen sich aus: der Rohdump ist nur im '
     + 'Standardmodus (--games) verdrahtet, ein Paarlauf schriebe nichts. '
     + 'Siehe docs/pilot-benson-defense.md, §5.');
+  process.exit(2);
+}
+
+if (args.zeitprotokoll && !args.roh) {
+  console.error('--zeitprotokoll braucht --roh: die Angaben stehen nur im Rohdump.');
   process.exit(2);
 }
 
