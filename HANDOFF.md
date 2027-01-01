@@ -11,7 +11,7 @@ Geprüft auf [`main` bei `112d709`](https://github.com/Hazeberry/Go-html-Game-Mo
 |---|---|
 | Tests | [Lauf 53006278452](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/53006278452) auf `112d709` grün: 121 Node-, 12 Browser- und 10 GNU-Go-Testdateien. |
 | MCTS | [#627](https://github.com/Hazeberry/Go-html-Game-MoE/pull/627) bündelt die Untersuchungen aus #622, #623, #625 und #626. Die vier Einzel-PRs wurden ohne eigenen Merge geschlossen. Die Rohdaten der Mechanismusdiagnose sind mit #628 vollständig in `main`. |
-| Apple Silicon | Rohdaten (#620) und Ergebnis (#618) der [Umgebungsprobe](docs/apple-silicon-probe.md) liegen in `main`. Das Urteil zu `macos-15` ist offen. Für Stufe 2 ist `ubuntu-24.04` bestätigt. |
+| Apple Silicon | Rohdaten (#620) und Ergebnis (#618) der [Umgebungsprobe](docs/apple-silicon-probe.md) liegen in `main`. Das Urteil zu `macos-15` ist offen. Für Stufe 2 ist `ubuntu-24.04` bestätigt. Die Testsuite ist seit [#621](https://github.com/Hazeberry/Go-html-Game-MoE/pull/621) (gemergt am 01.01.2027) auch für macOS ausgelegt. |
 | Spiel | `index.html` blieb bei allen Merges vom 30. und 31.12.2026 unverändert. |
 | Stufe 1 der Punktebewertung | Seit #613 prüft der Test, ob die Zahlen in §12 bei der richtigen Farbe, Seite und Abstandsklasse stehen. |
 | Schalter | Standard 1 für `resignKomi`, `netzTopSchutz`, `netzZugKontext`. Standard 0 für `resignVorschau`, `passNachGegnerpass`, `musterAnkerPass`, `diagonalAugeEnde`, `diagonalAugeSchluss`, `punkteBewertungAb`. |
@@ -20,16 +20,9 @@ Geprüft auf [`main` bei `112d709`](https://github.com/Hazeberry/Go-html-Game-Mo
 
 | PR | Stand und nächster Prüfschritt |
 |---|---|
-| [#621](https://github.com/Hazeberry/Go-html-Game-MoE/pull/621) | Testsuite auf macOS, Kopf `ab25e87`. Der Fehler in `sonde-lauf.js` ist auf dem Branch behoben, siehe unten. CI auf diesem Kopf grün. Im PR-Text steht „Nicht mergen.“, darüber entscheidet Hazeberry getrennt. |
 | [#614](https://github.com/Hazeberry/Go-html-Game-MoE/pull/614) | Entwurf für Stufe 2 bei gleicher Suchzeit. `main` ist nachgezogen, der Konflikt gelöst, die Kalibrierung je Job eingearbeitet und bestätigt (siehe unten). Ein Go für den Merge gibt es nicht. |
-| [#615](https://github.com/Hazeberry/Go-html-Game-MoE/pull/615) | Entwurf zu den Handpartien nach schwarzem Pass. `main` ist nachgezogen (Kopf `5e0234d`), CI auf diesem Kopf grün. Die [Nachrechnung auf dem M5](docs/daten/m5-testlauf/lauf1/bericht.md) ist bereits in `main`. |
+| [#615](https://github.com/Hazeberry/Go-html-Game-MoE/pull/615) | Entwurf zu den Handpartien nach schwarzem Pass. Von Hazeberry am 01.01.2027 als fachlich geprüft gemeldet, ein Go für den Merge gibt es nicht. Die [Nachrechnung auf dem M5](docs/daten/m5-testlauf/lauf1/bericht.md) ist bereits in `main`. |
 | [#631](https://github.com/Hazeberry/Go-html-Game-MoE/pull/631) | Entwurf, nur `CLAUDE.md`: Merge ausschließlich mit Hazeberrys ausdrücklicher Freigabe. Von Hazeberry zu lesen. |
-
-### Fehler in #621: auf dem Branch behoben, noch nicht in `main`
-
-`gnugo-duell.js` lädt dort `auswertung/gnugo-pfad.js`, die Kopie aus `auswertung/sonde-lauf.js` enthielt die Datei nicht. `pass-sonde.js` und `treppe-sonde.js` brachen deshalb mit „Cannot find module“ ab. Das Spiel war nicht betroffen.
-Commit [`ab25e87`](https://github.com/Hazeberry/Go-html-Game-MoE/commit/ab25e8761a02691e20f59b898e5f6599d3c7196f) kopiert die Datei mit, startet die Kopie in einem Test und nimmt `gnugo-pfad.js` und `gnugo-pfad.sh` in den Herkunftsnachweis von `paket.js` auf.
-In `main` gibt es den Fehler nicht, weil `gnugo-pfad.js` erst mit #621 kommt.
 
 ### Kalibrierung in #614: je Job
 
