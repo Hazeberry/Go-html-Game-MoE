@@ -18,7 +18,7 @@ Geprüft auf [`main` bei `112d709`](https://github.com/Hazeberry/Go-html-Game-Mo
 
 ### Offene PRs, aktualisiert am 01.01.2027 (MEZ)
 
-Keine. Die Vorabfestlegung für Stufe 2 ist mit [#614](https://github.com/Hazeberry/Go-html-Game-MoE/pull/614) gemergt. #633 wurde ohne Merge geschlossen, der Inhalt steht in #614.
+Der PR zur schnelleren Zählung (`punkteStand`, Branch `claude/laughing-pascal-2cdok5`) ist ein Entwurf und wartet auf die Merge-Freigabe. Sonst keine. Die Vorabfestlegung für Stufe 2 ist mit [#614](https://github.com/Hazeberry/Go-html-Game-MoE/pull/614) gemergt. #633 wurde ohne Merge geschlossen, der Inhalt steht in #614.
 
 ### Kalibrierung in Stufe 2: je Job
 
@@ -40,8 +40,8 @@ Hazeberry hat am 31.12.2026 entschieden: Jeder Job bestimmt sein Zeitbudget selb
 2. **Länger abwarten vor der Aufgabe (`resignStreak`)?** Das ist eine Wertung. W(11) verhindert 88 von 251 Fehlaufgaben und kostet im Mittel rund 27 Halbzüge je berechtigter Aufgabe, `resignVorschau` (dort B(0)) verhindert 60 und kostet 1,5
    (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 4).
 3. **Rohfläche je Farbe bei gleichem Aufwand?** Hängt am vorigen Punkt: Die Frage, welche Regel einen hohen Aufwand besser nutzt, lohnt neue Partien nur, wenn dieser Aufwand überhaupt in Frage kommt (ebenda, Nachtrag 2, „Je Farbe“).
-4. **Stufe 2 von „Punkte zählen in der Suche ab Zug 200“?** Die [Vorabfestlegung](docs/punkte-bewertung-stufe2-vorabfestlegung.md) liegt vor, §9 fasst die Regeln zusammen. Die Kalibrierregeln sind bestätigt (siehe oben). Umbau, Vorprüfung und Hauptlauf brauchen je ein eigenes Go, keines ist erteilt. Runnerklasse ist `ubuntu-24.04`. Das Urteil der Umgebungsprobe auf `macos-15` bleibt offen (#618, `docs/apple-silicon-probe.md`).
-   Der Schätzwert der Stufe 1 liegt unter 2 Punkten, das Intervall reicht darüber (`docs/punkte-bewertung-vorabfestlegung.md` §5 und §12). Umbau und Lauf sind nicht begonnen.
+4. **Stufe 2 von „Punkte zählen in der Suche ab Zug 200“?** Die [Vorabfestlegung](docs/punkte-bewertung-stufe2-vorabfestlegung.md) liegt vor, §9 fasst die Regeln zusammen. Die Kalibrierregeln sind bestätigt (siehe oben). Für die schnellere Zählung als eigenen PR hat Hazeberry am 01.01.2027 das Go gegeben (Nachtrag im Doc). Der restliche Umbau, Vorprüfung und Hauptlauf brauchen je ein eigenes Go, keines ist erteilt. Runnerklasse ist `ubuntu-24.04`. Das Urteil der Umgebungsprobe auf `macos-15` bleibt offen (#618, `docs/apple-silicon-probe.md`).
+   Der Schätzwert der Stufe 1 liegt unter 2 Punkten, das Intervall reicht darüber (`docs/punkte-bewertung-vorabfestlegung.md` §5 und §12). Der restliche Umbau und der Lauf sind nicht begonnen.
 
 ### Hinweise zur Weiterarbeit
 
@@ -66,7 +66,7 @@ Hazeberry entscheidet über Löschungen. Die [frühere Liste der Löschkandidate
 beruht auf älteren Vergleichen. Vor einer Löschung den aktuellen Inhalt mit voller Historie prüfen. Die Rohdateien der vier
 MCTS-Einzelbranches (#622, #623, #625, #626), die #627 zunächst weggelassen hatte, liegen seit #628 alle in `main`. Die Branches sind gelöscht.
 
-- **Löschbar, alle Commits in `main`:** `codex/handoff-stand-20261231`, `codex/punkte-bewertung-nachtrag-pruefen`, `claude/brave-dijkstra-qkdzgd`, `cursor/m5-kompatibilitaet-f7b0`, `codex/befund-pass-territory-400`, `claude/laughing-pascal-2cdok5`, `cursor/browser-pid-nacharbeit-f7b0`, `codex/punkte-bewertung-stufe2-vorabfestlegung`
+- **Löschbar, alle Commits in `main`:** `codex/handoff-stand-20261231`, `codex/punkte-bewertung-nachtrag-pruefen`, `claude/brave-dijkstra-qkdzgd`, `cursor/m5-kompatibilitaet-f7b0`, `codex/befund-pass-territory-400`, `cursor/browser-pid-nacharbeit-f7b0`, `codex/punkte-bewertung-stufe2-vorabfestlegung`
 - **Löschbar, Inhalt über #614 in `main`:** `cursor/stufe2-fehlstarts-f7b0` (#633)
 
 - **Soll bleiben:** `claude/skalierung-stand`

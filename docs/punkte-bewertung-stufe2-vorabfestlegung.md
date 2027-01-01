@@ -428,3 +428,30 @@ Ebenfalls am 01.01.2027 hat er drei Einzelheiten dazu bestätigt: Es hält nur d
 **Die Bestätigung gilt ausschließlich für diese Vorabfestlegung.** Sie ist keine Freigabe für Umbau, technische Vorprüfung, Hauptlauf oder Merge.
 Umbau, technische Vorprüfung und Hauptlauf brauchen jeweils eine eigene Freigabe. Der Hauptlauf setzt den vollständigen Nachtrag aus §§2, 7 und 8 voraus.
 Spätere Änderungen und Gründe gehören in datierte Nachträge.
+
+## Nachtrag 01.01.2027: die schnellere Zählung
+
+Hazeberry hat am 01.01.2027 das Go für die schnellere Zählung als eigenen PR gegeben. Restlicher Umbau, Vorprüfung und Hauptlauf sind damit nicht freigegeben.
+
+**Was sich ändert.** Nur `punkteStand` in `index.html`. `toteSteineAmEnde` und `zaehlVorschau`, also Anzeige und Schlusszählung, rechnen wie bisher.
+`punkteBewertungAb` bleibt 0. Bei Schalter aus wird `punkteStand` im Spiel nicht aufgerufen.
+Die Totsteinregel steht jetzt an zwei Stellen. Wer sie ändert, muss beide ändern. Ein Kommentar an beiden Stellen sagt das, und der Test vergleicht sie.
+
+**Gleichheit (geprüft, `tests/punkte-bewertung.js`).** Die Referenz `261884be` läuft in einem eigenen Prozess.
+- 2 282 Bretter ergeben dieselbe Punktzahl: künstliche Bretter von dünn bis dicht, tote Gruppen, Gleichstände und 240 Partiestellungen, jedes dazu gedreht oder gespiegelt. Das Brett bleibt unverändert.
+- 56 Züge aus vier Strecken mit eingeschaltetem Schalter und fester Simulationszahl sind gleich in Zug, Text samt Q, Besuchen und Summen an der Wurzel.
+- Einmalig lokal: 92 404 weitere Zufallsbretter gegen die Zählvorschau desselben Stands, keine Abweichung.
+- Gegenprobe mit 13 eingebauten Fehlern: Elf findet der Test. Zwei ändern auch an rund 40 000 zusätzlichen Brettern je Fehler nichts: Benson-tote Ketten nicht vorab entfernen und Benson-lebendige nicht eigens als lebend zählen.
+  Vermutlich deckt der Rest der Regel beide Fälle mit ab. Bewiesen ist das nicht. Die zwei Schritte bleiben, weil sie zur Regel gehören.
+
+**Zeit (orientierend).** Kurze Probe im Container, kein Ersatz für die Zeitmessung der Vorprüfung nach §2.
+
+| | bisher | neu |
+|---|---:|---:|
+| `punkteStand`, 160 Partiestellungen ab Zug 210 | 0,40 ms | 0,10 ms |
+| Ganzer Zug je Simulation, Zählung an | 1,65 und 1,70 ms | 0,82 und 0,83 ms |
+| Zum Vergleich: heutiger Bewerter | 0,68 und 0,73 ms | – |
+
+Die unteren Zeilen stammen aus zwölf Stellungen mit 600 Simulationen, zwei Durchgänge, je Messung ein eigener Prozess.
+Die Zählung bleibt also teurer als der heutige Bewerter, in dieser Probe um etwa 15 bis 20 % je Simulation.
+Ob sie bei gleicher Suchzeit Punkte bringt, ist damit nicht gemessen.

@@ -3,6 +3,7 @@
 /* Punkte zählen in der Suche ab Zug 200 (docs/punkte-bewertung-vorabfestlegung.md §2 und §7): der Schalter punkteBewertungAb im heutigen Spiel.
 
      Engine:    aus bitgleich mit a5d1cb05 (je Stand ein eigener Prozess), schlanke Zählung = Zählvorschau, Farbtausch, Umschalten mit leerem Baum.
+                Schnellere Zählung: an über 2 000 Brettern und in Suchen mit eingeschaltetem Schalter genau wie 261884be.
      Harness:   Rohdump und Kennung ohne den Schalter unverändert.
    Das Messwerkzeug prüft tests/punkte-bewertung-messung.js, an der Engine des Messstands und deshalb in einem eigenen Prozess.
 
@@ -13,6 +14,8 @@ const {ladeKI, test, pruefe, pruefeGleich, laufeTests, engineOderSkip} = require
 const M = require('../auswertung/bewertung-messlatte/material.js'), {mulberry32} = require('../auswertung/endspiel/passregel-lib.js');
 
 const WURZEL = path.join(__dirname, '..'), VORHER = 'a5d1cb055ba1132ae93470c41b67453cbb42932b', N = 361;
+/* Stand vor der schnelleren Zählung: Referenz der Stufe 2 (docs/punkte-bewertung-stufe2-vorabfestlegung.md §2) */
+const REFERENZ = '261884be53f901dfe4de25016cf4b7a6e6b792a6';
 const ARCHIV = zlib.gunzipSync(fs.readFileSync(path.join(WURZEL, 'docs/daten/eigene-freiheiten/messung-lauf1/partien.jsonl.gz'))).toString('utf8').split('\n').slice(0, 40).map(z => JSON.parse(z));
 const zuegeVon = p => p.zuege.map(M.vonGtp);
 /* Die KI als Spieler auf einem Brett, das sie selbst weiterführt */
@@ -47,7 +50,50 @@ function zweiZuege(E, nr, mc, werte) {
 const merke = E => { let punkte = null; try { punkte = E.lesePunkteSims(); } catch (e) { /* vor dem Schalter gibt es den Zähler nicht */ } return punkte; };
 const hash = x => crypto.createHash('sha256').update(typeof x === 'string' ? x : JSON.stringify(x)).digest('hex');
 
-if (process.argv[2] === '--strecken') { console.log(JSON.stringify(strecken(ladeKI({htmlPfad: process.argv[3], mitNetz: false})))); process.exit(0); }
+/* Bretter für den Vergleich mit der Referenz: Zufall von dünn bis dicht, zusammenhängende Ketten, Partiestellungen, Gleichstände.
+   Dazu jedes Brett gedreht oder gespiegelt. Nur aus Startwerten und Archiv, also in beiden Prozessen gleich. */
+function vergleichsbretter(E) {
+  const r = mulberry32(61884), aus = [];
+  for (let k = 0; k < 900; k++) {
+    const b = new Uint8Array(N), d = 0.05 + 0.94 * r(), haften = k % 2 ? 0.6 : 0;
+    for (let i = 0; i < N; i++) if (r() < d) {
+      b[i] = r() < 0.5 ? 1 : 2;
+      if (i % 19 && b[i - 1] && r() < haften) b[i] = b[i - 1];
+      if (i > 18 && b[i - 19] && r() < haften) b[i] = b[i - 19];
+    }
+    if (k % 5) for (let i = 0; i < N; i++) if (b[i] && !E.floodFill(b, i).liberties.length) b[i] = 0;
+    if (k % 9 === 0) for (let i = 0; i < 180; i++) b[360 - i] = b[i] ? 3 - b[i] : 0;   /* punktsymmetrisch mit getauschten Farben: viele Gleichstände */
+    aus.push(b);
+  }
+  /* Ein Auge, dessen Randketten nur über das Auge zusammengehören: ohne diese Regel käme ein anderer Stand heraus. In den Zufallsbrettern fehlt der Fall. */
+  aus.push(Uint8Array.from('1200210011111101111000121011011101111100222111111101011102021011111101111110221001111101111110122022111101110110110000011101111110111022201101111110011120222101111010111112202011111110111111111111111010011111011101111110111111010100111010011110011101111110111111011101111100111111010111011110110111011111111110111110011111101110111111011111101110101111011111001', Number));
+  for (const p of ARCHIV) { const z = zuegeVon(p); for (const n of [150, 201, 230, 260, 290, z.length]) aus.push(M.nachspielen(z.slice(0, n)).brett); }
+  return aus.flatMap((b, k) => {
+    const g = new Uint8Array(N), t = 1 + k % 7;
+    for (let i = 0; i < N; i++) { let x = i % 19, y = (i - x) / 19; if (t & 1) x = 18 - x; if (t & 2) y = 18 - y; if (t & 4) [x, y] = [y, x]; g[y * 19 + x] = b[i]; }
+    return [b, g];
+  });
+}
+/* Suchen mit eingeschaltetem Schalter. Ausgabe: Zug, Text samt Q und der ganze Wurzelbaum mit Besuchen und Summen. */
+function mitPunkten(E) {
+  const aus = [];
+  for (const [nr, ab] of [[6, 196], [7, 230], [8, 260], [9, 300]]) {
+    const z = zuegeVon(ARCHIV[nr]), s = M.nachspielen(z.slice(0, ab)), sp = sitz(E, s.brett, s.gefangen, {mctsFixedSims: 30, punkteBewertungAb: 200});
+    Math.random = mulberry32(200 + nr);
+    for (let mc = ab; mc < ab + 14; mc++) {
+      const r = sp.suche(1 + mc % 2, mc), w = E.leseSuchbaum(); sp.setze(r.i, 1 + mc % 2);
+      aus.push([r.i, r.info, E.lesePunkteSims(), w && w.node ? [w.node.N, w.node.W, (w.node.kids || []).map(k => [k.idx, k.N, k.W])] : null]);
+    }
+  }
+  return aus;
+}
+const TEILE = {'--strecken': strecken, '--punkte': mitPunkten, '--staende': E => vergleichsbretter(E).map(b => E.punkteStand(b))};
+if (TEILE[process.argv[2]]) { console.log(JSON.stringify(TEILE[process.argv[2]](ladeKI({htmlPfad: process.argv[3], mitNetz: false})))); process.exit(0); }
+/* Dasselbe an mehreren Ständen, je Stand ein eigener Prozess */
+const jeStand = (teil, dateien) => Promise.all(dateien.map(html => new Promise((ok, fehler) => {
+  const k = spawn(process.execPath, [__filename, teil, html]); let aus = '', err = '';
+  k.stdout.on('data', d => { aus += d; }); k.stderr.on('data', d => { err += d; }); k.on('close', c => c === 0 ? ok(JSON.parse(aus)) : fehler(new Error(err.slice(0, 400))));
+})));
 
 const HTML = process.argv[2] || path.join(WURZEL, 'index.html'), E = ladeKI({htmlPfad: HTML, mitNetz: false});
 const ordner = []; process.on('exit', () => { for (const d of ordner) fs.rmSync(d, {recursive: true, force: true}); });
@@ -57,10 +103,7 @@ const neuerOrdner = name => { const d = fs.mkdtempSync(path.join(os.tmpdir(), `p
 test('aus: Zug für Zug bitgleich mit a5d1cb05, vom ersten Zug bis ins Endspiel (je Stand ein eigener Prozess)', async () => {
   const e = engineOderSkip(VORHER);
   if (e.skip) return {skip: e.skip};
-  const [alt, neu] = await Promise.all([e.datei, HTML].map(html => new Promise((ok, fehler) => {
-    const k = spawn(process.execPath, [__filename, '--strecken', html]); let aus = '', err = '';
-    k.stdout.on('data', d => { aus += d; }); k.stderr.on('data', d => { err += d; }); k.on('close', c => c === 0 ? ok(JSON.parse(aus)) : fehler(new Error(err.slice(0, 400))));
-  })));
+  const [alt, neu] = await jeStand('--strecken', [e.datei, HTML]);
   pruefeGleich(alt.length, 4 * 24 + 8, 'verglichene Einträge');
   pruefeGleich(JSON.stringify(neu), JSON.stringify(alt), 'Züge und Texte samt Q');
 });
@@ -89,6 +132,34 @@ test('Schlanke Zählung: an allen Stellungen genau der Stand der Zählvorschau, 
   pruefe(werte.size > 100, `${werte.size} verschiedene Stände`);
   const leer = new Uint8Array(N), ein = Uint8Array.from(leer); ein[180] = 1;
   pruefeGleich([E.punkteStand(leer), E.punkteStand(ein)].join(), '0,361', 'leeres Brett und ein Stein');
+});
+
+test('Schnellere Zählung: an künstlichen Brettern und Partiestellungen genau punkteStand aus 261884be, das Brett bleibt unverändert', async () => {
+  const e = engineOderSkip(REFERENZ);
+  if (e.skip) return {skip: e.skip};
+  const [alt, neu] = await jeStand('--staende', [e.datei, HTML]), bretter = vergleichsbretter(E);
+  pruefeGleich([alt.length, neu.length].join(), '2282,2282', 'Bretter je Stand');
+  pruefeGleich(alt.filter((s, k) => s !== neu[k]).length, 0, 'abweichende Stände');
+  pruefe(new Set(alt).size > 200, `${new Set(alt).size} verschiedene Stände`);
+  /* Der Vergleich muss die heiklen Fälle enthalten: entfernte Gruppen und Gleichstände, bei denen die Reihenfolge entscheidet */
+  let tote = 0, gleichstand = 0, veraendert = 0;
+  for (const b of bretter) {
+    const kopie = b.slice(), t = E.toteSteineAmEnde(b); E.punkteStand(b);
+    if (t.some(x => x)) tote++;
+    if (E.toteSteineAmEnde(b, undefined, undefined, false, true).some((x, i) => x !== t[i])) gleichstand++;
+    if (b.some((x, i) => x !== kopie[i])) veraendert++;
+  }
+  pruefeGleich(veraendert, 0, 'veränderte Bretter');
+  pruefe(tote > 1000 && gleichstand > 100, `${tote} Bretter mit toten Steinen, ${gleichstand} mit entscheidendem Gleichstand`);
+});
+
+test('Schnellere Zählung: Suchen mit eingeschaltetem Schalter bitgleich mit 261884be, Zug, Q, Besuche und Summen', async () => {
+  const e = engineOderSkip(REFERENZ);
+  if (e.skip) return {skip: e.skip};
+  const [alt, neu] = await jeStand('--punkte', [e.datei, HTML]);
+  pruefeGleich(alt.length, 4 * 14, 'verglichene Züge');
+  pruefe(alt.filter(z => z[2] === 30).length > 30 && alt.filter(z => z[3]).length > 30, 'die meisten Suchen zählen Punkte und haben einen Baum');
+  pruefeGleich(JSON.stringify(neu), JSON.stringify(alt), 'Züge, Texte und Bäume');
 });
 
 test('Umschalten: nach 199 gespielten Zügen gilt der heutige Bewerter, nach 200 zählt jede Simulation Punkte, mit leerem Baum', () => {
