@@ -1,0 +1,601 @@
+{
+ "lauf": "53174174405",
+ "commit": "bf3d0576cda943988ca67849d23519d42a6a8d93",
+ "standEngine": "640d80f4edefe5974ae33dfdc227f6ccafc0e947",
+ "referenz": "261884be53f901dfe4de25016cf4b7a6e6b792a6",
+ "sha": {
+  "index": "490729d13428a7ca38205ee7fe8402f1d60be5df8bb23e79d2760f5c997bd7dc",
+  "harness": "1d71e8a7a2783b73d533d842d0c157e2c76038ac6c9a252d1ab807b658dea51f",
+  "referenz": "8ea3486d00ca2fc7bb3f21603de534e5a12efb8429b50399ed1974d89f62eeee",
+  "archiv": "74cb3ce1f693cb06e70f87420a41e65c4b2eac1948f25e0e351b71ab714b5eeb"
+ },
+ "plan": "bfddbb59c67d2db66b045e0ff6342600dc08f9f71697dcbda301bc7e0d579dbf",
+ "stand": "bestanden",
+ "gruende": [],
+ "offen": [],
+ "zaehlung": {
+  "gruende": [],
+  "bretter": 2200,
+  "kuenstlich": 1000,
+  "enden": 1200,
+  "quotienten": [
+   0.24704974404178473,
+   0.24730217711597363,
+   0.24617839248394557,
+   0.2486572295711718,
+   0.24779628621137492,
+   0.24816244495452636,
+   0.248782290395868,
+   0.2458574338731945,
+   0.24760549854941757,
+   0.2449494263162676
+  ],
+  "median": 0.2474538378326956,
+  "ersparnis": 75.25461621673044,
+  "usAlt": 497.13769568181823,
+  "usNeu": 122.93791068181818
+ },
+ "kalibrierungen": [
+  {
+   "job": 1,
+   "id": "kal-job-01-1-1",
+   "nummer": 1,
+   "versuch": 1,
+   "status": "bestätigt",
+   "beginn": "2027-01-01T17:35:48.254Z",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000014097",
+   "paare": 0,
+   "M": 3760,
+   "T": 1519,
+   "M2": 2558.5,
+   "abweichung": 0.00019538882375924604,
+   "stufe": "ziel",
+   "daten": {
+    "name": "kal-job-01-1-1.json.gz",
+    "sha256": "629cbf15d9bcde4747e4f6b1eabc1a78d8f59a90b2178d66cff47e108cda0c7e"
+   },
+   "ende": "2027-01-01T17:43:59.889Z"
+  },
+  {
+   "job": 2,
+   "id": "kal-job-02-1-1",
+   "nummer": 1,
+   "versuch": 1,
+   "status": "bestätigt",
+   "beginn": "2027-01-01T17:35:49.256Z",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000014100",
+   "paare": 0,
+   "M": 5922,
+   "T": 964,
+   "M2": 2637.5,
+   "abweichung": 0.03067604533020707,
+   "stufe": "ziel",
+   "daten": {
+    "name": "kal-job-02-1-1.json.gz",
+    "sha256": "2f162f3dba444da55ba1a06cbb7145a0d5a461151ecfb3c188bacb0db069a2e1"
+   },
+   "ende": "2027-01-01T17:42:51.653Z"
+  },
+  {
+   "job": 3,
+   "id": "kal-job-03-1-1",
+   "nummer": 1,
+   "versuch": 1,
+   "status": "bestätigt",
+   "beginn": "2027-01-01T17:35:50.661Z",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000014095",
+   "paare": 0,
+   "M": 3560,
+   "T": 1604,
+   "M2": 2554.5,
+   "abweichung": 0.0017584994138335475,
+   "stufe": "ziel",
+   "daten": {
+    "name": "kal-job-03-1-1.json.gz",
+    "sha256": "73759b0d4f54a391c700aceef7f900c2b9fb4992062b1fe34999901995961376"
+   },
+   "ende": "2027-01-01T17:44:33.452Z"
+  },
+  {
+   "job": 4,
+   "id": "kal-job-04-1-1",
+   "nummer": 1,
+   "versuch": 1,
+   "status": "bestätigt",
+   "beginn": "2027-01-01T17:35:57.162Z",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000014101",
+   "paare": 0,
+   "M": 3067,
+   "T": 1862,
+   "M2": 2526.5,
+   "abweichung": 0.012700273544353213,
+   "stufe": "ziel",
+   "daten": {
+    "name": "kal-job-04-1-1.json.gz",
+    "sha256": "fe8bcae96fb3458b036089889dd5a44752c1acafbc030acd161a01fb50d44156"
+   },
+   "ende": "2027-01-01T17:44:50.346Z"
+  },
+  {
+   "job": 5,
+   "id": "kal-job-05-1-1",
+   "nummer": 1,
+   "versuch": 1,
+   "status": "bestätigt",
+   "beginn": "2027-01-01T17:35:46.809Z",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000014096",
+   "paare": 0,
+   "M": 3772.5,
+   "T": 1514,
+   "M2": 2556,
+   "abweichung": 0.0011723329425556983,
+   "stufe": "ziel",
+   "daten": {
+    "name": "kal-job-05-1-1.json.gz",
+    "sha256": "f1eb29f6ee64a53778cdb389543aa29bfe2982f065ffc9f8feecdb3e46f588d8"
+   },
+   "ende": "2027-01-01T17:43:57.796Z"
+  },
+  {
+   "job": 6,
+   "id": "kal-job-06-1-1",
+   "nummer": 1,
+   "versuch": 1,
+   "status": "bestätigt",
+   "beginn": "2027-01-01T17:35:44.124Z",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000014094",
+   "paare": 0,
+   "M": 6335.5,
+   "T": 902,
+   "M2": 2609.5,
+   "abweichung": 0.019734271199687292,
+   "stufe": "ziel",
+   "daten": {
+    "name": "kal-job-06-1-1.json.gz",
+    "sha256": "43dc105e4e52656fdd1197c70a5c9243db5c25694012032a0b29c880f43302e7"
+   },
+   "ende": "2027-01-01T17:42:35.787Z"
+  },
+  {
+   "job": 7,
+   "id": "kal-job-07-1-1",
+   "nummer": 1,
+   "versuch": 1,
+   "status": "bestätigt",
+   "beginn": "2027-01-01T17:35:47.595Z",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000014099",
+   "paare": 0,
+   "M": 4773,
+   "T": 1197,
+   "M2": 2562,
+   "abweichung": 0.0011723329425556983,
+   "stufe": "ziel",
+   "daten": {
+    "name": "kal-job-07-1-1.json.gz",
+    "sha256": "cffc85244d80fa80c96827f5c50d2b7cac233d83907386204ddbee32cd39f0e5"
+   },
+   "ende": "2027-01-01T17:43:23.211Z"
+  },
+  {
+   "job": 8,
+   "id": "kal-job-08-1-1",
+   "nummer": 1,
+   "versuch": 1,
+   "status": "bestätigt",
+   "beginn": "2027-01-01T17:35:47.507Z",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000014098",
+   "paare": 0,
+   "M": 3215,
+   "T": 1777,
+   "M2": 2557.5,
+   "abweichung": 0.0005861664712778492,
+   "stufe": "ziel",
+   "daten": {
+    "name": "kal-job-08-1-1.json.gz",
+    "sha256": "e5a42ac3b53337c433fa7fe5ea59d3eeedb91043553e181c1bbd026a6ce0cc32"
+   },
+   "ende": "2027-01-01T17:44:36.821Z"
+  },
+  {
+   "job": 9,
+   "id": "kal-job-09-1-1",
+   "nummer": 1,
+   "versuch": 1,
+   "status": "bestätigt",
+   "beginn": "2027-01-01T17:35:46.986Z",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000014102",
+   "paare": 0,
+   "M": 3102.5,
+   "T": 1841,
+   "M2": 2586.5,
+   "abweichung": 0.01074638530676042,
+   "stufe": "ziel",
+   "daten": {
+    "name": "kal-job-09-1-1.json.gz",
+    "sha256": "edf6bd98f9532eff085f8166339a9d8c374a5978a073f4d0b9164e0d02cd473a"
+   },
+   "ende": "2027-01-01T17:44:39.842Z"
+  },
+  {
+   "job": 10,
+   "id": "kal-job-10-1-1",
+   "nummer": 1,
+   "versuch": 1,
+   "status": "bestätigt",
+   "beginn": "2027-01-01T17:35:57.182Z",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000014092",
+   "paare": 0,
+   "M": 4328.5,
+   "T": 1320,
+   "M2": 2576,
+   "abweichung": 0.006643220007815476,
+   "stufe": "ziel",
+   "daten": {
+    "name": "kal-job-10-1-1.json.gz",
+    "sha256": "dfd71f26fbacdf265611ca076ab891831387c00e5a067a67b94b28fefb6a68eb"
+   },
+   "ende": "2027-01-01T17:43:49.181Z"
+  }
+ ],
+ "verfehlt": 0,
+ "ueber": 0,
+ "fairness": {
+  "wert": 1,
+  "ok": true,
+  "grenze": [
+   0.99,
+   1.01
+  ],
+  "jeJob": [
+   {
+    "job": 1,
+    "wert": 1
+   },
+   {
+    "job": 2,
+    "wert": 1
+   },
+   {
+    "job": 3,
+    "wert": 1
+   }
+  ],
+  "median": 1,
+  "min": 1,
+  "max": 1,
+  "ausserhalb": [],
+  "ohneWert": 0
+ },
+ "ausfaelle": [
+  {
+   "name": "Zählfunktion",
+   "abbrueche": 0,
+   "fehlstarts": 0,
+   "imHalt": 0,
+   "abgebrocheneStarts": 0,
+   "angehalten": false
+  },
+  {
+   "name": "Job 1",
+   "abbrueche": 0,
+   "fehlstarts": 0,
+   "imHalt": 0,
+   "abgebrocheneStarts": 0,
+   "angehalten": false
+  },
+  {
+   "name": "Job 2",
+   "abbrueche": 0,
+   "fehlstarts": 0,
+   "imHalt": 0,
+   "abgebrocheneStarts": 0,
+   "angehalten": false
+  },
+  {
+   "name": "Job 3",
+   "abbrueche": 0,
+   "fehlstarts": 0,
+   "imHalt": 0,
+   "abgebrocheneStarts": 0,
+   "angehalten": false
+  },
+  {
+   "name": "Job 4",
+   "abbrueche": 0,
+   "fehlstarts": 0,
+   "imHalt": 0,
+   "abgebrocheneStarts": 0,
+   "angehalten": false
+  },
+  {
+   "name": "Job 5",
+   "abbrueche": 0,
+   "fehlstarts": 0,
+   "imHalt": 0,
+   "abgebrocheneStarts": 0,
+   "angehalten": false
+  },
+  {
+   "name": "Job 6",
+   "abbrueche": 0,
+   "fehlstarts": 0,
+   "imHalt": 0,
+   "abgebrocheneStarts": 0,
+   "angehalten": false
+  },
+  {
+   "name": "Job 7",
+   "abbrueche": 0,
+   "fehlstarts": 0,
+   "imHalt": 0,
+   "abgebrocheneStarts": 0,
+   "angehalten": false
+  },
+  {
+   "name": "Job 8",
+   "abbrueche": 0,
+   "fehlstarts": 0,
+   "imHalt": 0,
+   "abgebrocheneStarts": 0,
+   "angehalten": false
+  },
+  {
+   "name": "Job 9",
+   "abbrueche": 0,
+   "fehlstarts": 0,
+   "imHalt": 0,
+   "abgebrocheneStarts": 0,
+   "angehalten": false
+  },
+  {
+   "name": "Job 10",
+   "abbrueche": 0,
+   "fehlstarts": 0,
+   "imHalt": 0,
+   "abgebrocheneStarts": 0,
+   "angehalten": false
+  }
+ ],
+ "alle": [
+  {
+   "job": 1,
+   "id": "kal-job-01-1-1",
+   "nummer": 1,
+   "versuch": 1,
+   "status": "bestätigt",
+   "beginn": "2027-01-01T17:35:48.254Z",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000014097",
+   "paare": 0,
+   "M": 3760,
+   "T": 1519,
+   "M2": 2558.5,
+   "abweichung": 0.00019538882375924604,
+   "stufe": "ziel",
+   "daten": {
+    "name": "kal-job-01-1-1.json.gz",
+    "sha256": "629cbf15d9bcde4747e4f6b1eabc1a78d8f59a90b2178d66cff47e108cda0c7e"
+   },
+   "ende": "2027-01-01T17:43:59.889Z"
+  },
+  {
+   "job": 2,
+   "id": "kal-job-02-1-1",
+   "nummer": 1,
+   "versuch": 1,
+   "status": "bestätigt",
+   "beginn": "2027-01-01T17:35:49.256Z",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000014100",
+   "paare": 0,
+   "M": 5922,
+   "T": 964,
+   "M2": 2637.5,
+   "abweichung": 0.03067604533020707,
+   "stufe": "ziel",
+   "daten": {
+    "name": "kal-job-02-1-1.json.gz",
+    "sha256": "2f162f3dba444da55ba1a06cbb7145a0d5a461151ecfb3c188bacb0db069a2e1"
+   },
+   "ende": "2027-01-01T17:42:51.653Z"
+  },
+  {
+   "job": 3,
+   "id": "kal-job-03-1-1",
+   "nummer": 1,
+   "versuch": 1,
+   "status": "bestätigt",
+   "beginn": "2027-01-01T17:35:50.661Z",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000014095",
+   "paare": 0,
+   "M": 3560,
+   "T": 1604,
+   "M2": 2554.5,
+   "abweichung": 0.0017584994138335475,
+   "stufe": "ziel",
+   "daten": {
+    "name": "kal-job-03-1-1.json.gz",
+    "sha256": "73759b0d4f54a391c700aceef7f900c2b9fb4992062b1fe34999901995961376"
+   },
+   "ende": "2027-01-01T17:44:33.452Z"
+  },
+  {
+   "job": 4,
+   "id": "kal-job-04-1-1",
+   "nummer": 1,
+   "versuch": 1,
+   "status": "bestätigt",
+   "beginn": "2027-01-01T17:35:57.162Z",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000014101",
+   "paare": 0,
+   "M": 3067,
+   "T": 1862,
+   "M2": 2526.5,
+   "abweichung": 0.012700273544353213,
+   "stufe": "ziel",
+   "daten": {
+    "name": "kal-job-04-1-1.json.gz",
+    "sha256": "fe8bcae96fb3458b036089889dd5a44752c1acafbc030acd161a01fb50d44156"
+   },
+   "ende": "2027-01-01T17:44:50.346Z"
+  },
+  {
+   "job": 5,
+   "id": "kal-job-05-1-1",
+   "nummer": 1,
+   "versuch": 1,
+   "status": "bestätigt",
+   "beginn": "2027-01-01T17:35:46.809Z",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000014096",
+   "paare": 0,
+   "M": 3772.5,
+   "T": 1514,
+   "M2": 2556,
+   "abweichung": 0.0011723329425556983,
+   "stufe": "ziel",
+   "daten": {
+    "name": "kal-job-05-1-1.json.gz",
+    "sha256": "f1eb29f6ee64a53778cdb389543aa29bfe2982f065ffc9f8feecdb3e46f588d8"
+   },
+   "ende": "2027-01-01T17:43:57.796Z"
+  },
+  {
+   "job": 6,
+   "id": "kal-job-06-1-1",
+   "nummer": 1,
+   "versuch": 1,
+   "status": "bestätigt",
+   "beginn": "2027-01-01T17:35:44.124Z",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000014094",
+   "paare": 0,
+   "M": 6335.5,
+   "T": 902,
+   "M2": 2609.5,
+   "abweichung": 0.019734271199687292,
+   "stufe": "ziel",
+   "daten": {
+    "name": "kal-job-06-1-1.json.gz",
+    "sha256": "43dc105e4e52656fdd1197c70a5c9243db5c25694012032a0b29c880f43302e7"
+   },
+   "ende": "2027-01-01T17:42:35.787Z"
+  },
+  {
+   "job": 7,
+   "id": "kal-job-07-1-1",
+   "nummer": 1,
+   "versuch": 1,
+   "status": "bestätigt",
+   "beginn": "2027-01-01T17:35:47.595Z",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000014099",
+   "paare": 0,
+   "M": 4773,
+   "T": 1197,
+   "M2": 2562,
+   "abweichung": 0.0011723329425556983,
+   "stufe": "ziel",
+   "daten": {
+    "name": "kal-job-07-1-1.json.gz",
+    "sha256": "cffc85244d80fa80c96827f5c50d2b7cac233d83907386204ddbee32cd39f0e5"
+   },
+   "ende": "2027-01-01T17:43:23.211Z"
+  },
+  {
+   "job": 8,
+   "id": "kal-job-08-1-1",
+   "nummer": 1,
+   "versuch": 1,
+   "status": "bestätigt",
+   "beginn": "2027-01-01T17:35:47.507Z",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000014098",
+   "paare": 0,
+   "M": 3215,
+   "T": 1777,
+   "M2": 2557.5,
+   "abweichung": 0.0005861664712778492,
+   "stufe": "ziel",
+   "daten": {
+    "name": "kal-job-08-1-1.json.gz",
+    "sha256": "e5a42ac3b53337c433fa7fe5ea59d3eeedb91043553e181c1bbd026a6ce0cc32"
+   },
+   "ende": "2027-01-01T17:44:36.821Z"
+  },
+  {
+   "job": 9,
+   "id": "kal-job-09-1-1",
+   "nummer": 1,
+   "versuch": 1,
+   "status": "bestätigt",
+   "beginn": "2027-01-01T17:35:46.986Z",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000014102",
+   "paare": 0,
+   "M": 3102.5,
+   "T": 1841,
+   "M2": 2586.5,
+   "abweichung": 0.01074638530676042,
+   "stufe": "ziel",
+   "daten": {
+    "name": "kal-job-09-1-1.json.gz",
+    "sha256": "edf6bd98f9532eff085f8166339a9d8c374a5978a073f4d0b9164e0d02cd473a"
+   },
+   "ende": "2027-01-01T17:44:39.842Z"
+  },
+  {
+   "job": 10,
+   "id": "kal-job-10-1-1",
+   "nummer": 1,
+   "versuch": 1,
+   "status": "bestätigt",
+   "beginn": "2027-01-01T17:35:57.182Z",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "node": "v22.23.5",
+   "runner": "GitHub Actions 1000014092",
+   "paare": 0,
+   "M": 4328.5,
+   "T": 1320,
+   "M2": 2576,
+   "abweichung": 0.006643220007815476,
+   "stufe": "ziel",
+   "daten": {
+    "name": "kal-job-10-1-1.json.gz",
+    "sha256": "dfd71f26fbacdf265611ca076ab891831387c00e5a067a67b94b28fefb6a68eb"
+   },
+   "ende": "2027-01-01T17:43:49.181Z"
+  }
+ ]
+}
