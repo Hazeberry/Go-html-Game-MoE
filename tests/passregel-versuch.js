@@ -286,6 +286,8 @@ const BESTAND = {
   'auswertung/diagnose/prior-seeds.js':           'feste-literale',
   /* Neu am 30.12.2026 (docs/apple-silicon-probe.md): aus Argumenten kommt nur der Wert von aiTimeBudget */
   'auswertung/apple-silicon/probe.js':            'feste-literale',
+  /* Neu am 01.01.2027 (docs/punkte-bewertung-stufe2-vorabfestlegung.md): aus Aufträgen kommen nur Budget, feste Simulationszahl und punkteBewertungAb */
+  'auswertung/punkte-bewertung-stufe2/suche.js':  'feste-literale',
   /* Neu am 31.12.2026 (docs/mcts-skalierung-diagnose.md): gibt extra mit gegnerPasste weiter */
   'auswertung/mcts-skalierung/lauf.js':           'versorgt',
   /* Neu am 31.12.2026 (docs/mcts-mechanismus-diagnose.md): gibt extra mit gegnerPasste weiter */
@@ -319,7 +321,7 @@ test('T-PR1: der Bestand der Engine-Aufrufer ist geschlossen, jede Klasse haelt 
   pruefe(verschwunden.length === 0, verschwunden.length
     ? `verzeichnete Datei ruft die Engine nicht mehr an: ${verschwunden.join(', ')} -- BESTAND kuerzen`
     : 'keine verzeichnete Datei ist verschwunden');
-  pruefeGleich(ruft.length, 31, '31 Engine-Aufrufer einschließlich MCTS-Diagnosen');
+  pruefeGleich(ruft.length, 32, '32 Engine-Aufrufer einschließlich MCTS-Diagnosen');
 
   /* 2. Geschlossene Welt der Schalterstellen: auch eine Datei, die den
         Schalter anfasst, ohne die Engine zu rufen, soll auffallen. */
@@ -349,8 +351,8 @@ test('T-PR1: der Bestand der Engine-Aufrufer ist geschlossen, jede Klasse haelt 
              `${rel}: nennt den Schalter nicht (feste Literale, §1.4)`);
   }
   pruefeGleich(JSON.stringify(gezaehlt), JSON.stringify(
-    {versorgt: 7, 'versorgt-direkt': 2, waechter: 8, 'feste-literale': 14}),
-    'die vier Klassen sind 7 + 2 + 8 + 14');
+    {versorgt: 7, 'versorgt-direkt': 2, waechter: 8, 'feste-literale': 15}),
+    'die vier Klassen sind 7 + 2 + 8 + 15');
 });
 
 laufeTests('Versuchsregel Pass nach Gegnerpass').then(ok => process.exit(ok ? 0 : 1));
