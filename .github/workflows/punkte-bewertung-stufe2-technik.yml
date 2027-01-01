@@ -1,0 +1,81 @@
+# Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+name: Punkte zählen in der Suche, Stufe 2, Technik
+
+# Hilfe für einen angehaltenen Job der Stufe 2 (docs/punkte-bewertung-stufe2-vorabfestlegung.md §2 und §6). Misst nichts und zeigt nur technische Angaben, keine Ergebnisse.
+#   status     was der Job zuletzt getan hat und was noch ungeklärt ist
+#   freigabe   Hazeberrys Freigabe nach drei Fehlstarts in Folge, danach im Messlauf „Re-run failed jobs“
+#   beleg      Hazeberry bestätigt einen Infrastrukturausfall, den das Werkzeug nicht erkannt hat, mit Grund und Link
+# Nur der Eigentümer des Repos, nur von main, nur für einen beendeten Lauf.
+on:
+  workflow_dispatch:
+    inputs:
+      aktion:
+        description: Was tun?
+        type: choice
+        options: [status, freigabe, beleg]
+        default: status
+      phase:
+        description: Welcher Workflow?
+        type: choice
+        options: [vorpruefung, hauptlauf]
+      lauf:
+        description: Lauf-ID (Zahl hinter /actions/runs/)
+        required: true
+      ordner:
+        description: Nummer des Jobs (Vorprüfung 1 bis 10) oder Teils (Hauptlauf 0 bis 149)
+        required: true
+      versuch:
+        description: Nur bei beleg, welcher Versuch des Laufs?
+      grund:
+        description: Bei beleg der Ausfall in Worten, bei freigabe freiwillig
+      quelle:
+        description: Nur bei beleg, Link auf den Nachweis
+
+concurrency:
+  group: punkte-bewertung-stufe2
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  MESSUNG_PUNKTE_STUFE2: technik
+
+jobs:
+  technik:
+    name: Technik
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write   # nur für den Protokollbranch
+      actions: read
+      checks: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Ausführen
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          AKTION: ${{ inputs.aktion }}
+          PHASE: ${{ inputs.phase }}
+          LAUF: ${{ inputs.lauf }}
+          ORDNER: ${{ inputs.ordner }}
+          VERSUCH: ${{ inputs.versuch }}
+          GRUND: ${{ inputs.grund }}
+          QUELLE: ${{ inputs.quelle }}
+        run: |
+          set -euo pipefail
+          zusatz=()
+          if [ -n "$VERSUCH" ]; then zusatz+=(--versuch "$VERSUCH"); fi
+          if [ -n "$GRUND" ]; then zusatz+=(--grund "$GRUND"); fi
+          if [ -n "$QUELLE" ]; then zusatz+=(--quelle "$QUELLE"); fi
+          node auswertung/punkte-bewertung-stufe2/lauf.js technik --aktion "$AKTION" --phase "$PHASE" --lauf "$LAUF" --ordner "$ORDNER" "${zusatz[@]}"

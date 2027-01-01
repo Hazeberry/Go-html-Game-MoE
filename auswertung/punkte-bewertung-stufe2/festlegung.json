@@ -1,0 +1,4 @@
+{
+ "hinweis": "Bleibt null, bis die technische Vorprüfung ausgewertet ist und der datierte Nachtrag in docs/punkte-bewertung-stufe2-vorabfestlegung.md steht. Ohne diesen Eintrag verweigert das Werkzeug den Hauptlauf.",
+ "hauptlauf": null
+}

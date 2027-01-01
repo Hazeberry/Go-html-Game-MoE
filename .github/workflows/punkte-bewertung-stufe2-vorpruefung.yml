@@ -1,0 +1,134 @@
+# Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+name: Punkte zählen in der Suche, Stufe 2, technische Vorprüfung
+
+# Manueller Lauf aus docs/punkte-bewertung-stufe2-vorabfestlegung.md §2. Keine Partien, keine Aussage zur Spielstärke, am Spiel ändert sich nichts.
+#
+# Start nur nach Hazeberrys Go und nur von main. Ein einziger Lauf; der Job „Vorbedingungen“ verweigert einen zweiten.
+#   zaehlung   Zeitbedarf der Zählfunktion, bisher gegen neu
+#   jobs       zehn Runner: Kalibrierung und Bestätigung, auf den Jobs 1 bis 3 danach der Vergleich A/B/C
+#   ergebnis   Prüfung, Bericht, Ergebnisbranch
+#
+# Nach einem belegten Ausfall: „Re-run failed jobs“. Was gesichert ist, wird nicht neu gemessen. Jede Registrierung und jede Messung liegt auf dem Branch
+# protokoll/punkte-bewertung-stufe2-vorpruefung-<Lauf-ID>. Hält ein Job an, hilft der Workflow „Stufe 2, Technik“.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: punkte-bewertung-stufe2
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  # Ohne diese Variable verweigert das Werkzeug jede Arbeit
+  MESSUNG_PUNKTE_STUFE2: vorpruefung
+
+jobs:
+  vorbedingungen:
+    name: Vorbedingungen
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # Spiel, Harness und Referenz kommen aus festen Commits
+      - name: Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Nur ein Lauf
+        run: node auswertung/punkte-bewertung-stufe2/lauf.js einmalig --phase vorpruefung
+
+  zaehlung:
+    name: Zählfunktion
+    needs: vorbedingungen
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write   # nur für den Protokollbranch
+      actions: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Messstand
+        run: node auswertung/punkte-bewertung-stufe2/lauf.js vorbereiten --aus alt
+      - name: Bisherige und neue Zählung messen
+        run: node auswertung/punkte-bewertung-stufe2/lauf.js vorpruefung-zaehlung --alt alt
+
+  jobs:
+    name: Vorprüfung, Job ${{ matrix.job }}
+    needs: vorbedingungen
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: write   # nur für den Protokollbranch
+      actions: read     # frühere Starts dieses Jobs
+      checks: read      # Meldungen von Actions als Beleg eines Ausfalls
+    strategy:
+      fail-fast: false
+      matrix:
+        job: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Messstand
+        run: node auswertung/punkte-bewertung-stufe2/lauf.js vorbereiten --aus alt
+      - name: Kalibrieren, auf den Jobs 1 bis 3 vergleichen
+        env:
+          JOB: ${{ matrix.job }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node auswertung/punkte-bewertung-stufe2/lauf.js vorpruefung --job "$JOB" --alt alt
+
+  ergebnis:
+    name: Bericht und Ergebnisbranch
+    needs: [vorbedingungen, zaehlung, jobs]
+    # Auch wenn ein Job scheitert: Der Bericht nennt, was fehlt
+    if: always() && needs.vorbedingungen.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Bericht
+        id: bericht
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          status=0
+          node auswertung/punkte-bewertung-stufe2/lauf.js vorbereiten --aus alt || status=$?
+          node auswertung/punkte-bewertung-stufe2/lauf.js bericht --phase vorpruefung --alt alt --aus ergebnisse || status=$?
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+      - name: Zusammenfassung und Ergebnisbranch
+        env:
+          STATUS: ${{ steps.bericht.outputs.status }}
+          PHASE: vorpruefung
+        run: bash auswertung/punkte-bewertung-stufe2/ergebnisbranch.sh

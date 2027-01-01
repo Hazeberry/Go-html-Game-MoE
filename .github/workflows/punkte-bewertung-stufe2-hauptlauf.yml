@@ -1,0 +1,121 @@
+# Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+name: Punkte zählen in der Suche, Stufe 2, Hauptlauf
+
+# Manueller Lauf aus docs/punkte-bewertung-stufe2-vorabfestlegung.md: Holt die KI ab Zug 200 mehr Punkte, wenn ihre Suche dort Punkte zählt, bei gleicher Suchzeit?
+# 1 500 Startwerte mit je zwei Partien, dazu 20 Kontrollpaare, 150 Teile. Am Spiel ändert der Lauf nichts.
+#
+# GESPERRT, bis der datierte Nachtrag nach der Vorprüfung in auswertung/punkte-bewertung-stufe2/festlegung.json steht: „Vorbedingungen“ scheitert vorher.
+# Start danach nur mit Hazeberrys eigenem Go und nur von main. Ein einziger Lauf, keine Zwischenauswertung, kein Nachlegen.
+#
+# Lehnt ein Teil seine Kalibrierung ab oder fällt ein Runner belegt aus, endet der Job rot. „Re-run failed jobs“ setzt ihn auf einem neuen Runner fort, fertige Paare
+# bleiben. Jede Registrierung und jedes Paar liegt auf dem Branch protokoll/punkte-bewertung-stufe2-hauptlauf-<Lauf-ID>. Dort stehen Partien: Bis zum Bericht
+# nicht hineinsehen (§6). Die Protokolle der Jobs zeigen nur technische Angaben. Hält ein Teil an, hilft der Workflow „Stufe 2, Technik“.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: punkte-bewertung-stufe2
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  MESSUNG_PUNKTE_STUFE2: hauptlauf
+
+jobs:
+  vorbedingungen:
+    name: Vorbedingungen
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      teile: ${{ steps.teile.outputs.teile }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # Spiel, Harness und Referenz kommen aus festen Commits
+      - name: Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Nachtrag vorhanden, nur ein Lauf
+        run: node auswertung/punkte-bewertung-stufe2/lauf.js einmalig --phase hauptlauf
+      - name: Teile
+        id: teile
+        run: echo "teile=$(node -p 'JSON.stringify([...Array(require("./auswertung/punkte-bewertung-stufe2/plan.js").KONFIG.teile).keys()])')" >> "$GITHUB_OUTPUT"
+
+  partien:
+    name: Teil ${{ matrix.teil }}
+    needs: vorbedingungen
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    permissions:
+      contents: write   # nur für den Protokollbranch
+      actions: read     # frühere Starts dieses Teils
+      checks: read      # Meldungen von Actions als Beleg eines Ausfalls
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        teil: ${{ fromJSON(needs.vorbedingungen.outputs.teile) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: GNU Go installieren
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gnugo
+      - name: Messstand
+        run: node auswertung/punkte-bewertung-stufe2/lauf.js vorbereiten --aus alt
+      - name: Kalibrieren, spielen, zählen lassen
+        env:
+          TEIL: ${{ matrix.teil }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node auswertung/punkte-bewertung-stufe2/lauf.js teil --teil "$TEIL" --alt alt
+
+  ergebnis:
+    name: Bericht und Ergebnisbranch
+    needs: [vorbedingungen, partien]
+    # Auch wenn ein Teil scheitert: Solange Arbeit offen ist, nennt der Bericht nur den technischen Stand
+    if: always() && needs.vorbedingungen.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Bericht
+        id: bericht
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          status=0
+          node auswertung/punkte-bewertung-stufe2/lauf.js vorbereiten --aus alt || status=$?
+          node auswertung/punkte-bewertung-stufe2/lauf.js bericht --phase hauptlauf --alt alt --aus ergebnisse || status=$?
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+      - name: Zusammenfassung und Ergebnisbranch
+        env:
+          STATUS: ${{ steps.bericht.outputs.status }}
+          PHASE: hauptlauf
+        run: bash auswertung/punkte-bewertung-stufe2/ergebnisbranch.sh

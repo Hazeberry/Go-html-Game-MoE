@@ -458,3 +458,44 @@ Die Totsteinregel steht jetzt an zwei Stellen. Wer sie ändert, muss beide ände
 Die unteren Zeilen stammen aus zwölf Stellungen mit 600 Simulationen, zwei Durchgänge, je Messung ein eigener Prozess.
 Die Zählung bleibt also teurer als der heutige Bewerter, in dieser Probe um etwa 15 bis 20 % je Simulation.
 Ob sie bei gleicher Suchzeit Punkte bringt, ist damit nicht gemessen.
+
+## Nachtrag 01.01.2027: Umbau für Vorprüfung und Hauptlauf
+
+Hazeberry hat am 01.01.2027 das Go für den restlichen Umbau als Entwurfs-PR gegeben. Vorprüfung, Hauptlauf und Merge sind damit nicht freigegeben. Gemessen wurde nichts.
+
+**Was sich ändert.** `index.html` bleibt unverändert. `ab-harness.js` bekommt die Option `--zeitprotokoll`. Sie schreibt je Zug Beginn und Ende, die unveränderten Zeitmarken der Suche, das wirksame Budget, die wirksamen Parameter,
+den Phasenwechsel, die Baumübernahme und den Abbruchgrund in den Rohdump. Ohne die Option bleibt der Rohdump gleich. Alles Übrige ist neu und liegt in `auswertung/punkte-bewertung-stufe2/`.
+
+| Festgelegt | Wert |
+|---|---|
+| Spiel und Harness beider Seiten, A und C | `640d80f4edefe5974ae33dfdc227f6ccafc0e947`, Prüfsummen in `plan.js` |
+| Referenz B | `261884be53f901dfe4de25016cf4b7a6e6b792a6` |
+| 120 Suchstellungen | aus den Hauptpartien der Stufe 1, je Startwert höchstens eine, per SHA-256 gelost (Prüfsumme `9f921bcd…`). Auch die Reihenfolge ist gelost |
+| Zufallszustände der Suchen | Startwert 33 200 001 plus Nummer der Stellung, für A, B und C gleich |
+| Testbretter der Zählfunktion | 1 000 künstliche und 1 200 Rollout-Enden aus Suchen an den 120 Stellungen (Prüfsumme `e217435f…`), Startwert 33 210 001 |
+| Aufwärmen | die ersten zwölf Suchstellungen vor jeder Kalibrierung und vor dem Vergleich in jedem der drei Prozesse. Zählfunktion wie in §2 |
+| Reihenfolge A/B/C | reihum ABC, ACB, BAC, BCA, CAB, CBA über die gelosten Stellungen, also je 20-mal |
+
+**Drei Workflows, alle nur von Hand und nur von `main`.**
+- `punkte-bewertung-stufe2-vorpruefung.yml`: Zählfunktion, zehn Kalibrierjobs, Vergleich auf den Jobs 1 bis 3, Bericht.
+- `punkte-bewertung-stufe2-hauptlauf.yml`: 150 Teile, höchstens 20 gleichzeitig, Bericht. Gesperrt, solange in `festlegung.json` der Eintrag aus dem Nachtrag nach der Vorprüfung fehlt. Weitere Grenzen als in §2 lehnt das Werkzeug ab.
+- `punkte-bewertung-stufe2-technik.yml`: technischer Stand eines Jobs, Hazeberrys Freigabe nach drei Fehlstarts, Beleg von Hand. Nur der Eigentümer des Repos kann ihn ausführen.
+
+Beide Messworkflows verweigern einen zweiten Lauf mit denselben Startwerten.
+
+**Sicherung.** Jeder Lauf schreibt auf einen eigenen Branch `protokoll/punkte-bewertung-stufe2-<Phase>-<Lauf-ID>`. Jedes Ereignis trägt die Prüfsumme seines Vorgängers, ein Datensatz und seine Abschlussmarke stehen im selben Commit.
+Auf diesem Branch liegen die Partien. Das Werkzeug zeigt vor dem Abschluss kein Ergebnis, verhindern kann es einen Blick in den Branch aber nicht. §6 verlangt, dass bis zum Bericht niemand hineinsieht.
+
+**Neustart.** Eine abgelehnte Kalibrierung oder ein Ausfall lässt den Job rot enden. Weiter geht es mit „Re-run failed jobs“, also erst, wenn die übrigen Jobs des Laufs fertig sind. Automatisch startet nichts neu.
+Der neue Start klärt zuerst das Ende des vorigen und arbeitet nur weiter, wenn der Ausfall belegt ist.
+
+**Auslegungen, die der Text oben offen ließ.** Bitte vor der Vorprüfung bestätigen oder ändern.
+1. **Beleg.** Als belegt gilt ein Ausfall nur, wenn Actions eine Meldung von einer festen Liste zeigt (`beleg.js`), etwa den Verlust des Runners. Zeitüberschreitung und Abbruch von Hand schließen das aus. Alles andere hält den Job an, bis Hazeberry im Technik-Workflow einen Beleg mit Link einträgt.
+2. **Einrichtung.** Scheitert vor jeder Registrierung das Auschecken, die Installation von Node oder die von GNU Go, zählt das als belegter Fehlstart.
+3. **Vierter Start.** Nach drei Fehlstarts kann Actions den Job technisch noch einmal starten. Er liest dann das Protokoll, hält an und rechnet nichts. Erst nach der Freigabe arbeitet er weiter.
+4. **Erster Zug.** Als erster Zug eines Jobs gilt die Registrierung seines ersten Paars. Ein Ausfall danach zählt als Paarversuch.
+
+**Geprüft.** `tests/punkte-bewertung-stufe2.js` und `tests/punkte-bewertung-stufe2-auswertung.js` decken die Fälle aus §8 ab, `tests/punkte-bewertung-stufe2-gnugo.js` spielt ein ganzes Testpaar mit echtem GNU Go.
+Gegenprobe mit 30 eingebauten Fehlern: 29 finden die Tests, einen davon erst nach einer ergänzten Prüfung. Der letzte ist wirkungslos, weil Kontrollpaare ohnehin kein T bekommen.
+
+**Nicht geprüft.** Die Workflows sind noch nie in Actions gelaufen. Runnerverluste sind nur nachgestellt, und ob Actions bei einem echten Ausfall genau die Meldungen der Liste zeigt, ist offen. Im Zweifel hält der Job an, statt neu zu spielen.
