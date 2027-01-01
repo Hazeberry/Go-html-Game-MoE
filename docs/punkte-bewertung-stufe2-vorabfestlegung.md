@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # Punkte zählen in der Suche ab Zug 200 – Stufe 2 bei gleicher Suchzeit
 
-**Entwurf vom 30.12.2026, am 31.12.2026 auf eine Kalibrierung je Job umgestellt. Kalibrierregeln am 01.01.2027 von Hazeberry bestätigt.** §9 fasst die Festlegungen und die noch ausstehenden Freigaben zusammen.
+**Entwurf vom 30.12.2026, am 31.12.2026 auf eine Kalibrierung je Job umgestellt. Kalibrierregeln, Zählweise und Fehlstartregel am 01.01.2027 von Hazeberry bestätigt.** §9 fasst die Festlegungen und die noch ausstehenden Freigaben zusammen.
 `punkteBewertungAb` bleibt standardmäßig 0.
 
 ## 1. Frage und bisheriger Befund
@@ -309,7 +309,7 @@ Bis alle Wiederanläufe abgeschlossen sind, zeigen Logs und Statusberichte nur t
    Es gibt keine Auswahl zwischen vollständigen Paarversuchen. Die separate Wiederholung der Schlusszählung in §4 bleibt unberührt.
 6. **Paarversuche und Kalibrierungsversuche werden getrennt gezählt.** Ein Runnerverlust während eines Paars verbraucht einen Paarversuch dieses Paars und keinen Kalibrierungsversuch.
    Ein Runnerverlust während der Kalibrierung verbraucht keinen Paarversuch, weil noch kein Paar begonnen hat, und erhöht nach §2 auch die Nummer des Kalibrierungsversuchs nicht. Eine Ablehnung nach §2 verbraucht nie einen Paarversuch.
-   Ein Fehlstart vor der Registrierung verbraucht keins von beiden und zählt nicht zu den zwei Neustarts der Vorprüfung. Nach drei Fehlstarts desselben Jobs in Folge hält nur dieser Job an, die übrigen laufen weiter, und es gilt die Rücksprache aus §2. Mit der nächsten Registrierung beginnt die Zählung wieder bei null.
+   Ein Fehlstart vor der Registrierung verbraucht keins von beiden und zählt nicht zu den zwei Neustarts der Vorprüfung. Nach drei Fehlstarts desselben Jobs in Folge hält nur dieser Job an, die übrigen laufen weiter, und es gilt die Rücksprache aus §2. Mit der nächsten Registrierung beginnt die Zählung wieder bei null, ebenso nach Hazeberrys Freigabe zum Weitermachen.
 
 ### Prüfung des vollständigen Laufs
 
@@ -318,7 +318,7 @@ Das Werkzeug prüft in dieser Reihenfolge und meldet Verstöße mit Teil, Startw
 1. Wertgleichheit der Zählung, Laufzeitbericht, Kalibrierung, Prüfung der vollständigen Suche und datierte Festlegung von Kalibriergrenzen und Fairnessgrenze aus §2 sind dokumentiert.
    Für jede abgeschlossene Kalibrierung lassen sich M, T, M₂ und die Entscheidung aus den gesicherten Einzelmessungen nachrechnen. Jede registrierte Kalibrierung hat genau einen Status aus §2, jeder Abbruch einen Beleg.
    Je Teil beginnen die Nummern bei 1, steigen nur nach einer Ablehnung um 1 und bleiben bei höchstens 5. Unter keiner Nummer gibt es mehr als zwei Abbrüche vor dem ersten Zug.
-   Jeder Fehlstart hat einen Beleg. Auf drei Fehlstarts desselben Jobs in Folge hält nur dieser Job an, die übrigen laufen weiter, und ein weiterer Start folgt nur mit dokumentierter Freigabe von Hazeberry. Mit der nächsten Registrierung beginnt die Zählung wieder bei null.
+   Jeder Fehlstart hat einen Beleg. Nach drei Fehlstarts desselben Jobs in Folge hält nur dieser Job an, die übrigen laufen weiter, und der nächste Start folgt nur mit dokumentierter Freigabe von Hazeberry. Mit der nächsten Registrierung beginnt die Zählung wieder bei null, ebenso nach dieser Freigabe.
    Jede Hauptpartie gehört zu einer freigegebenen Kalibrierung. Beide Partien eines Hauptpaars stammen aus demselben Job und tragen dessen T.
    Versionen, Prüfsummen, Parameter, Teile, Startwerte und Reihenfolge entsprechen dem festgeschriebenen Plan.
    Das Protokoll der Paarversuche und Kalibrierungen ist lückenlos. Für jede Paar-ID liegt genau ein vollständiger Abschluss vor, insgesamt 3 000 Hauptpartien und 40 Kontrollpartien.
@@ -387,7 +387,7 @@ Falls Umfang, Kosten oder Zeitlimit nicht tragbar sind, vor dem ersten Hauptstar
   eine durch neue Messung ersetzte Ablehnung, ein aus den Einzelmessungen nicht nachrechenbares T und zwei Partien eines Hauptpaars mit verschiedenem T.
 - Für die Vorprüfung null, eine und zwei Zielverfehlungen, ein Runner über 20 % sowie zwei und drei Infrastrukturabbrüche desselben Jobs prüfen.
   Bricht ein Job nach abgeschlossener Kalibrierung ab, müssen beide Kalibrierungen in die Bedingungen eingehen.
-  Drei Fehlstarts eines Vorprüfungsjobs halten nur diesen Job an, die übrigen laufen weiter, und die Fehlstarts zählen nicht zu den zwei Neustarts. Eine Registrierung setzt die Zählung dieses Jobs auf null zurück. Der dritte Infrastrukturabbruch bleibt davon getrennt und macht die Vorprüfung ungültig.
+  Drei Fehlstarts eines Vorprüfungsjobs halten nur diesen Job an, die übrigen laufen weiter, und die Fehlstarts zählen nicht zu den zwei Neustarts. Eine Registrierung setzt die Zählung dieses Jobs auf null zurück, ebenso Hazeberrys Freigabe zum Weitermachen. Der dritte Infrastrukturabbruch bleibt davon getrennt und macht die Vorprüfung ungültig.
 - Für den Fairnessquotienten zwei Jobs mit verschiedenem T und ungleich vielen Suchen je Seite: Bei gleichem Anteil am Budget muss 1 herauskommen.
   Zwei Jobs mit gegenläufigen Quotienten und einem Gesamtwert von 1 müssen im Bericht als Jobs außerhalb von 0,99 bis 1,01 erscheinen.
 - Beide Grenzen des Fairnessquotienten und Werte knapp außerhalb prüfen. Auch ohne Zeitgewinn muss die wertgleiche Zählung die Funktionsprüfung bestehen.
@@ -406,12 +406,12 @@ Falls Umfang, Kosten oder Zeitlimit nicht tragbar sind, vor dem ersten Hauptstar
 
 ## 9. Festlegungen und offene Freigaben
 
-| Bereich | Festlegung für den Entwurf |
+| Bereich | Festlegung |
 |---|---|
 | Vergleich | 120 Simulationen je Stein bis einschließlich Zug 200, danach dasselbe T auf beiden Seiten (§§1–3) |
 | Kalibrierung | In jedem Job neu, mit A auf 2 559 Simulationen im Median, danach Bestätigung. Zielgrenze 10 %, Obergrenze 20 %, jeweils einschließlich (§2) |
 | Kalibrierungsversuche | Höchstens fünf je Teil. Versuch 1 und 2 nur bis 10 % freigegeben, ab Versuch 3 bis 20 %. Versuch 5 über 20 % ergibt „KEIN URTEIL“ (§2) |
-| Zählweise | Nur eine Ablehnung erhöht die Nummer, ein Infrastrukturabbruch nie. Höchstens zwei Abbrüche je Nummer vor dem ersten Zug. Nach drei Fehlstarts desselben Jobs in Folge hält nur der betroffene Job an, die übrigen laufen weiter. Mit der nächsten Registrierung beginnt die Zählung wieder bei null. Dieselbe Regel gilt in der Vorprüfung und zählt dort nicht zu den zwei Neustarts. Paarversuche werden getrennt gezählt (§§2 und 6) |
+| Zählweise | Nur eine Ablehnung erhöht die Nummer, ein Infrastrukturabbruch nie. Höchstens zwei Abbrüche je Nummer vor dem ersten Zug. Nach drei Fehlstarts desselben Jobs in Folge hält nur der betroffene Job an, die übrigen laufen weiter. Mit der nächsten Registrierung beginnt die Zählung wieder bei null, ebenso nach Hazeberrys Freigabe zum Weitermachen. Dieselbe Regel gilt in der Vorprüfung, Fehlstarts zählen dort nicht zu den zwei Neustarts. Paarversuche werden getrennt gezählt (§§2 und 6) |
 | Vorprüfung | Exakte Wertgleichheit. Zeitersparnis nur berichten. 120 Stellungen. Kalibrierung und Bestätigung wie im Hauptlauf auf zehn Runnern, höchstens eine Zielverfehlung, keine über 20 %. Danach getrennt der Vergleich A/B/C auf den Jobs 1 bis 3 (§2) |
 | Runnerklasse | `ubuntu-24.04` in Vorprüfung und Hauptlauf (§2) |
 | Zeitkontrolle | Fenster von T bis T + 90 ms und 99 % als Diagnose. Fairnessquotient aus Suchzeit geteilt durch T des Jobs, 0,99 bis 1,01 einschließlich, vorab prüfen und Grenze festschreiben. Verteilung über die Jobs berichten (§§2–3) |
@@ -422,7 +422,7 @@ Falls Umfang, Kosten oder Zeitlimit nicht tragbar sind, vor dem ersten Hauptstar
 **Bestätigt.** Hazeberry hat am 31.12.2026 die Kalibrierung je Job entschieden und am 01.01.2027 die Zielgrenze von 10 %, die Obergrenze von 20 %, zehn Runner in der Vorprüfung mit höchstens einer Zielverfehlung und keiner über 20 %,
 höchstens fünf Kalibrierungsversuche je Teil und die Runnerklasse `ubuntu-24.04` bestätigt. Am selben Tag hat er die getrennte Zählweise der Kalibrierungs- und Paarversuche und drei ergänzende Regeln bestätigt: höchstens zwei Neustarts je Job der Vorprüfung nach belegtem Ausfall,
 keine Kalibrierung, wenn nur noch das Kontrollpaar offen ist, und engere Kalibriergrenzen nach der Vorprüfung nur mit seiner Bestätigung. Die Grenze von drei Fehlstarts in Folge kommt von ihm.
-Am 01.01.2027 im Entwurf nachgezogen, noch ohne eigene Bestätigung: Nach drei Fehlstarts hält nur der betroffene Job an, die Zählung beginnt mit der nächsten Registrierung wieder bei null, und dieselbe Regel gilt in der Vorprüfung, ohne zu den zwei Neustarts zu zählen.
+Ebenfalls am 01.01.2027 hat er drei Einzelheiten dazu bestätigt: Es hält nur der betroffene Job an. Die Zählung beginnt mit der nächsten Registrierung wieder bei null, ebenso nach seiner Freigabe zum Weitermachen. Dieselbe Regel gilt in der Vorprüfung, Fehlstarts zählen dort nicht zu den zwei Neustarts.
 **Noch vorläufig** ist die Toleranz des Fairnessquotienten von 0,99 bis 1,01. Sie wird nach der Vorprüfung festgeschrieben (§§2–3).
 
 **Die Bestätigung gilt ausschließlich für diese Vorabfestlegung.** Sie ist keine Freigabe für Umbau, technische Vorprüfung, Hauptlauf oder Merge.

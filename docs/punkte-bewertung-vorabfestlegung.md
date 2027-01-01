@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # Punkte zählen in der Suche ab Zug 200 (Vorabfestlegung)
 
-**Stand: 29.12.2026. Status: Stufe 1 gemessen, Lauf gültig, Lesart „hilft“ (§12), Schalter aus.** Die drei Entscheidungen aus §9 und der Umbau stehen in §11. Für [Stufe 2](punkte-bewertung-stufe2-vorabfestlegung.md) liegt ein Entwurf vor. Umbau und Läufe sind nicht freigegeben. §1 bis §8 sind seit der Festlegung
+**Stand: 29.12.2026. Status: Stufe 1 gemessen, Lauf gültig, Lesart „hilft“ (§12), Schalter aus.** Die drei Entscheidungen aus §9 und der Umbau stehen in §11. Für [Stufe 2](punkte-bewertung-stufe2-vorabfestlegung.md) liegt die Vorabfestlegung vor. Umbau und Läufe sind nicht freigegeben. §1 bis §8 sind seit der Festlegung
 unverändert.
 
 ## 1. Anlass und Frage

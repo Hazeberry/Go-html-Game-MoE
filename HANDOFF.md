@@ -18,20 +18,18 @@ Geprüft auf [`main` bei `112d709`](https://github.com/Hazeberry/Go-html-Game-Mo
 
 ### Offene PRs, aktualisiert am 01.01.2027 (MEZ)
 
-| PR | Stand und nächster Prüfschritt |
-|---|---|
-| [#614](https://github.com/Hazeberry/Go-html-Game-MoE/pull/614) | Entwurf für Stufe 2 bei gleicher Suchzeit. `main` ist nachgezogen, der Konflikt gelöst, die Kalibrierung je Job eingearbeitet und bestätigt (siehe unten). Ein Go für den Merge gibt es nicht. |
+Keine. Die Vorabfestlegung für Stufe 2 (#614) ist mit [#633](https://github.com/Hazeberry/Go-html-Game-MoE/pull/633) gemergt.
 
-### Kalibrierung in #614: je Job
+### Kalibrierung in Stufe 2: je Job
 
-Hazeberry hat am 31.12.2026 entschieden: Jeder Job bestimmt sein Zeitbudget selbst, statt eines gemeinsamen Budgets für alle. Regeln und Begründung stehen im [Entwurf](docs/punkte-bewertung-stufe2-vorabfestlegung.md) (§§2, 3, 6 und 7).
+Hazeberry hat am 31.12.2026 entschieden: Jeder Job bestimmt sein Zeitbudget selbst, statt eines gemeinsamen Budgets für alle. Regeln und Begründung stehen in der [Vorabfestlegung](docs/punkte-bewertung-stufe2-vorabfestlegung.md) (§§2, 3, 6 und 7).
 
 - **Bestätigt an den Rohdaten der Stufe 1:** Das Tempo je Stein unterschied sich zwischen den Teilen bis zum 1,72-Fachen, auch bei gleichem CPU-Typ (EPYC 9V74: 91,0 bis 116,3 ms).
 - **Explorativ:** Das Zeitverhältnis der Bewerter von rund 1,5 gilt für die ganze Zugzeit bei 120 Simulationen. In der Apple-Probe mit 2 232 ms Suchzeit kam das Punktezählen nur auf das 0,43- bis 0,50-Fache der Simulationen. Für Stufe 2 taugt die 1,5 also nicht als Planwert.
 - **Von Hazeberry am 01.01.2027 bestätigt:** Zielgrenze 10 % und Obergrenze 20 %, zehn Runner in der Vorprüfung mit höchstens einer Zielverfehlung und keiner über 20 %, höchstens fünf Kalibrierungsversuche je Teil, Runnerklasse `ubuntu-24.04` (§9).
-  Das gilt nur für die Vorabfestlegung. Umbau, Vorprüfung, Hauptlauf und Merge sind nicht freigegeben.
+  Das gilt nur für die Vorabfestlegung. Umbau, Vorprüfung und Hauptlauf sind nicht freigegeben.
 - **Zählweise:** Nur eine abgelehnte Kalibrierung erhöht die Versuchsnummer, ein Infrastrukturabbruch nie. Paarversuche zählen getrennt (§§2 und 6). Nach drei Fehlstarts desselben Jobs in Folge wird angehalten und Rücksprache gehalten. Ebenfalls am 01.01.2027 bestätigt.
-  Im Entwurf nachgezogen, noch ohne eigene Bestätigung: Es hält nur der betroffene Job an, die Zählung beginnt mit der nächsten Registrierung wieder bei null, und dieselbe Regel gilt in der Vorprüfung, ohne zu den zwei Neustarts zu zählen.
+  Dazu ebenfalls bestätigt: Es hält nur der betroffene Job an. Die Zählung beginnt mit der nächsten Registrierung wieder bei null, ebenso nach Hazeberrys Freigabe. Dieselbe Regel gilt in der Vorprüfung, Fehlstarts zählen dort nicht zu den zwei Neustarts.
 - **Vorläufig:** Die Fairnessgrenze von 0,99 bis 1,01 wird erst nach der Vorprüfung festgeschrieben.
 - **Offen:** Wie stark zwei Durchgänge auf demselben Runner schwanken. Davon hängt ab, wie oft die Grenzen greifen. Das müsste die Vorprüfung zeigen, für die es kein Go gibt.
 
@@ -42,7 +40,7 @@ Hazeberry hat am 31.12.2026 entschieden: Jeder Job bestimmt sein Zeitbudget selb
 2. **Länger abwarten vor der Aufgabe (`resignStreak`)?** Das ist eine Wertung. W(11) verhindert 88 von 251 Fehlaufgaben und kostet im Mittel rund 27 Halbzüge je berechtigter Aufgabe, `resignVorschau` (dort B(0)) verhindert 60 und kostet 1,5
    (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 4).
 3. **Rohfläche je Farbe bei gleichem Aufwand?** Hängt am vorigen Punkt: Die Frage, welche Regel einen hohen Aufwand besser nutzt, lohnt neue Partien nur, wenn dieser Aufwand überhaupt in Frage kommt (ebenda, Nachtrag 2, „Je Farbe“).
-4. **Stufe 2 von „Punkte zählen in der Suche ab Zug 200“?** Die Vorabfestlegung liegt als [Entwurf](docs/punkte-bewertung-stufe2-vorabfestlegung.md) vor, §9 fasst die Regeln zusammen. Die Kalibrierregeln sind bestätigt (siehe oben). Umbau, Vorprüfung und Hauptlauf brauchen je ein eigenes Go, keines ist erteilt. Runnerklasse ist `ubuntu-24.04`. Das Urteil der Umgebungsprobe auf `macos-15` bleibt offen (#618, `docs/apple-silicon-probe.md`).
+4. **Stufe 2 von „Punkte zählen in der Suche ab Zug 200“?** Die [Vorabfestlegung](docs/punkte-bewertung-stufe2-vorabfestlegung.md) liegt vor, §9 fasst die Regeln zusammen. Die Kalibrierregeln sind bestätigt (siehe oben). Umbau, Vorprüfung und Hauptlauf brauchen je ein eigenes Go, keines ist erteilt. Runnerklasse ist `ubuntu-24.04`. Das Urteil der Umgebungsprobe auf `macos-15` bleibt offen (#618, `docs/apple-silicon-probe.md`).
    Der Schätzwert der Stufe 1 liegt unter 2 Punkten, das Intervall reicht darüber (`docs/punkte-bewertung-vorabfestlegung.md` §5 und §12). Umbau und Lauf sind nicht begonnen.
 
 ### Hinweise zur Weiterarbeit
@@ -68,7 +66,7 @@ Hazeberry entscheidet über Löschungen. Die [frühere Liste der Löschkandidate
 beruht auf älteren Vergleichen. Vor einer Löschung den aktuellen Inhalt mit voller Historie prüfen. Die Rohdateien der vier
 MCTS-Einzelbranches (#622, #623, #625, #626), die #627 zunächst weggelassen hatte, liegen seit #628 alle in `main`. Die Branches sind gelöscht.
 
-- **Löschbar, alle Commits in `main`:** `codex/handoff-stand-20261231`, `codex/punkte-bewertung-nachtrag-pruefen`, `claude/brave-dijkstra-qkdzgd`, `cursor/m5-kompatibilitaet-f7b0`, `codex/befund-pass-territory-400`, `claude/laughing-pascal-2cdok5`
+- **Löschbar, alle Commits in `main`:** `codex/handoff-stand-20261231`, `codex/punkte-bewertung-nachtrag-pruefen`, `claude/brave-dijkstra-qkdzgd`, `cursor/m5-kompatibilitaet-f7b0`, `codex/befund-pass-territory-400`, `claude/laughing-pascal-2cdok5`, `cursor/browser-pid-nacharbeit-f7b0`, `codex/punkte-bewertung-stufe2-vorabfestlegung`, `cursor/stufe2-fehlstarts-f7b0`
 
 - **Soll bleiben:** `claude/skalierung-stand`
 - **Messbranches, Commits in `main`, in den Docs mit Namen genannt:** `claude/k3-a-gegen-b-messung`, `claude/k3-wurzeldiagnose-messung`, `claude/k3-wiederholung-messung`
