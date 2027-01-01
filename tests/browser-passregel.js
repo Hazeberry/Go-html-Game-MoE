@@ -13,7 +13,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const {test, pruefe, pruefeGleich, laufeTests, STANDARD_HTML} = require('./rahmen');
-const {ladePlaywright, sucheChromium, starteServer} = require('./browser-rahmen');
+const {ladePlaywright, sucheChromium, starteServer, starteBrowser, schliesseBrowser} = require('./browser-rahmen');
 
 const HTML_PFAD = process.argv[2] || STANDARD_HTML;
 const playwright = ladePlaywright();
@@ -27,7 +27,7 @@ async function vorbereiten() {
     if (PFLICHT) throw new Error(`REQUIRE_BROWSER=1, aber ${!playwright ? 'Playwright' : 'Chromium'} ist nicht auffindbar.`);
     return false;
   }
-  browser = await playwright.chromium.launch({executablePath: chromePfad});
+  browser = await starteBrowser(playwright, chromePfad);
   ({server, port} = await starteServer(HTML_PFAD));
   return true;
 }
@@ -90,7 +90,7 @@ test('Schalter an, aber der Mensch hat nicht gepasst: die Regel greift nicht', a
 });
 
 laufeTests('Versuchsregel im Browser').then(async ok => {
-  if (browser) await browser.close();
+  if (browser) await schliesseBrowser(browser);
   if (server) server.close();
   process.exit(ok ? 0 : 1);
 });

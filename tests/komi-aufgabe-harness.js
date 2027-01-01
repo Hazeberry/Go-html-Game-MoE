@@ -13,7 +13,7 @@ const {execFileSync} = require('node:child_process');
 const {test, pruefe, pruefeGleich, laufeTests, braucht, ladeKI, STANDARD_HTML} = require('./rahmen');
 const K = require('../auswertung/komi-aufgabe/lauf.js');
 
-const ECHT = '/usr/games/gnugo', HARNESS = path.join(__dirname, '..', 'ab-harness.js');
+const ECHT = require('../auswertung/gnugo-pfad.js').gnugoPfad(), HARNESS = path.join(__dirname, '..', 'ab-harness.js');
 const COMMIT = 'd'.repeat(40), HTMLSHA = 'b'.repeat(64);
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'komi-aufgabe-harness-'));
 const E = ladeKI({mitNetz: false});

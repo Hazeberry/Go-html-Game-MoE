@@ -10,7 +10,7 @@ const {test, pruefe, pruefeGleich, laufeTests, braucht} = require('./rahmen');
 const A = require('./bewertung-messlatte-attrappe.js');
 const M = require('../auswertung/bewertung-messlatte/material.js'), L = require('../auswertung/bewertung-messlatte/lauf.js');
 const {gnuSitzung} = require('../auswertung/aufgabe-q/lauf.js');
-const ECHT = '/usr/games/gnugo';
+const ECHT = require('../auswertung/gnugo-pfad.js').gnugoPfad();
 
 test('GNU Go wertet zwei Partien der Auswahl wie im Archiv, eine gescheiterte Sitzung läuft genau einmal neu', async () => {
   if (!braucht('GNUGO', fs.existsSync(ECHT), `${ECHT} fehlt`)) return {skip: `GNU Go nicht installiert (${ECHT})`};

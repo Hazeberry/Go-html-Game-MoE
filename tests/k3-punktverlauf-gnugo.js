@@ -10,7 +10,7 @@ const fs = require('node:fs');
 const {test, pruefe, pruefeGleich, laufeTests, braucht} = require('./rahmen');
 const P = require('../auswertung/k3-punktverlauf');
 
-const ECHT = '/usr/games/gnugo';
+const ECHT = require('../auswertung/gnugo-pfad.js').gnugoPfad();
 
 test('Echtes GNU Go: Version wie festgelegt, eine Partie nachgespielt, Brett und Schätzung an jedem Messpunkt', async () => {
   if (!braucht('GNUGO', fs.existsSync(ECHT), `${ECHT} fehlt`)) return {skip: `GNU Go nicht installiert (${ECHT})`};

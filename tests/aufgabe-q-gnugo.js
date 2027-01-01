@@ -10,7 +10,7 @@ const fs = require('fs'), os = require('os'), path = require('path');
 const {spawnSync} = require('child_process');
 const {test, pruefe, pruefeGleich, laufeTests, braucht} = require('./rahmen');
 
-const ECHT = '/usr/games/gnugo';
+const ECHT = require('../auswertung/gnugo-pfad.js').gnugoPfad();
 const wurzel = path.join(__dirname, '..');
 const ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'aufgabe-q-gnugo-'));
 const lauf = (...a) => spawnSync(process.execPath, [path.join(wurzel, 'auswertung/aufgabe-q/lauf.js'), ...a], {encoding: 'utf8', timeout: 300000});

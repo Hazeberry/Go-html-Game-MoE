@@ -245,7 +245,7 @@ function katago(fall, aus, wdh, opt) {
   return erg;
 }
 function umgebung(opt) {
-  const cpu = (() => { try { const m = /model name\s*:\s*(.+)/.exec(fs.readFileSync('/proc/cpuinfo', 'utf8')); return m ? m[1].trim() : null; } catch (e) { return null; } })();
+  const cpu = (() => { try { const m = /model name\s*:\s*(.+)/.exec(fs.readFileSync('/proc/cpuinfo', 'utf8')); return m ? m[1].trim() : null; } catch (e) { if (process.platform !== 'darwin') return null; try { return require('child_process').execFileSync('sysctl', ['-n', 'machdep.cpu.brand_string'], {encoding: 'utf8'}).trim() || null; } catch (e2) { return null; } } })();
   const ver = opt.katago ? spawnSync(opt.katago, ['version'], {encoding: 'utf8', timeout: 60000}) : null;
   const shaDatei = f => { try { return f ? sha256(fs.readFileSync(f)) : null; } catch (e) { return null; } };
   return {cpu, logischeCpus: os.cpus().length, imageOS: process.env.ImageOS || null, imageVersion: process.env.ImageVersion || null,
