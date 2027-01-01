@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # Punkte zählen in der Suche ab Zug 200 – Stufe 2 bei gleicher Suchzeit
 
-**Entwurf vom 30.12.2026, am 31.12.2026 auf eine Kalibrierung je Job umgestellt. Kalibrierregeln am 01.01.2027 von Hazeberry bestätigt.** §9 fasst die Festlegungen und die noch ausstehenden Freigaben zusammen.
+**Entwurf vom 30.12.2026, am 31.12.2026 auf eine Kalibrierung je Job umgestellt. Kalibrierregeln, Zählweise und Fehlstartregel am 01.01.2027 von Hazeberry bestätigt.** §9 fasst die Festlegungen und die noch ausstehenden Freigaben zusammen.
 `punkteBewertungAb` bleibt standardmäßig 0.
 
 ## 1. Frage und bisheriger Befund
@@ -140,7 +140,7 @@ Ein Ausfall sagt nichts über die Kalibrierung. Würde er mitzählen, könnten z
 - **Fehlstarts.** Nach drei aufeinanderfolgenden belegten Fehlstarts desselben Jobs hält nur der betroffene Job an. Ein vierter Start erfolgt nur nach Rücksprache mit Hazeberry. Die übrigen Jobs laufen weiter. Das Anhalten ist noch kein „KEIN URTEIL“.
   „Derselbe Job“ meint im Hauptlauf denselben Teil, auch wenn Actions beim Neustart eine neue Job-ID vergibt. Belegt heißt wie in §6 durch Actions belegt. Jeder Fehlstart wird mit Zeitpunkt, Grund und Beleg protokolliert.
   Mit der nächsten Registrierung beginnt die Zählung der Fehlstarts dieses Jobs wieder bei null, ebenso nach Hazeberrys Freigabe zum Weitermachen. Ein Fehlstart danach zählt wieder als erster. Hat ein Job nur noch das Kontrollpaar, gilt hier dessen Registrierung (§6). Die Rücksprache stützt sich nur auf technische Angaben, Spielergebnisse bleiben gesperrt (§6).
-  Fehlstarts ändern weder die Nummer der Kalibrierung noch die Zahl der Abbrüche oder Paarversuche. Dieselbe Regel gilt in der Vorprüfung.
+  Fehlstarts ändern weder die Nummer der Kalibrierung noch die Zahl der Abbrüche oder Paarversuche. Dieselbe Regel gilt in der Vorprüfung (§2, Zielverfehlung).
 - **Höchstens fünf.** Kein Teil kommt über Versuch 5 hinaus. Durch Infrastrukturabbrüche kann ein Teil trotzdem öfter als fünfmal kalibrieren, dann tragen mehrere Kalibrierungen dieselbe Nummer. Jede hat eine eigene ID und bleibt im Protokoll und in der Kostenrechnung.
 
 Beispiel: Versuch 1 bricht mit dem Runner ab. Die Wiederholung ist wieder Versuch 1 und weicht um 14 % ab, also abgelehnt. Versuch 2 weicht um 8 % ab und spielt fünf Paare, dann geht der Runner verloren.
@@ -387,6 +387,7 @@ Falls Umfang, Kosten oder Zeitlimit nicht tragbar sind, vor dem ersten Hauptstar
   eine durch neue Messung ersetzte Ablehnung, ein aus den Einzelmessungen nicht nachrechenbares T und zwei Partien eines Hauptpaars mit verschiedenem T.
 - Für die Vorprüfung null, eine und zwei Zielverfehlungen, ein Runner über 20 % sowie zwei und drei Infrastrukturabbrüche desselben Jobs prüfen.
   Bricht ein Job nach abgeschlossener Kalibrierung ab, müssen beide Kalibrierungen in die Bedingungen eingehen.
+  Drei Fehlstarts eines Vorprüfungsjobs halten nur diesen Job an, die übrigen laufen weiter, und die Fehlstarts zählen nicht zu den zwei Neustarts. Eine Registrierung setzt die Zählung dieses Jobs auf null zurück, ebenso Hazeberrys Freigabe zum Weitermachen. Der dritte Infrastrukturabbruch bleibt davon getrennt und macht die Vorprüfung ungültig.
 - Für den Fairnessquotienten zwei Jobs mit verschiedenem T und ungleich vielen Suchen je Seite: Bei gleichem Anteil am Budget muss 1 herauskommen.
   Zwei Jobs mit gegenläufigen Quotienten und einem Gesamtwert von 1 müssen im Bericht als Jobs außerhalb von 0,99 bis 1,01 erscheinen.
 - Beide Grenzen des Fairnessquotienten und Werte knapp außerhalb prüfen. Auch ohne Zeitgewinn muss die wertgleiche Zählung die Funktionsprüfung bestehen.
@@ -405,7 +406,7 @@ Falls Umfang, Kosten oder Zeitlimit nicht tragbar sind, vor dem ersten Hauptstar
 
 ## 9. Festlegungen und offene Freigaben
 
-| Bereich | Festlegung für den Entwurf |
+| Bereich | Festlegung |
 |---|---|
 | Vergleich | 120 Simulationen je Stein bis einschließlich Zug 200, danach dasselbe T auf beiden Seiten (§§1–3) |
 | Kalibrierung | In jedem Job neu, mit A auf 2 559 Simulationen im Median, danach Bestätigung. Zielgrenze 10 %, Obergrenze 20 %, jeweils einschließlich (§2) |
@@ -421,7 +422,7 @@ Falls Umfang, Kosten oder Zeitlimit nicht tragbar sind, vor dem ersten Hauptstar
 **Bestätigt.** Hazeberry hat am 31.12.2026 die Kalibrierung je Job entschieden und am 01.01.2027 die Zielgrenze von 10 %, die Obergrenze von 20 %, zehn Runner in der Vorprüfung mit höchstens einer Zielverfehlung und keiner über 20 %,
 höchstens fünf Kalibrierungsversuche je Teil und die Runnerklasse `ubuntu-24.04` bestätigt. Am selben Tag hat er die getrennte Zählweise der Kalibrierungs- und Paarversuche und drei ergänzende Regeln bestätigt: höchstens zwei Neustarts je Job der Vorprüfung nach belegtem Ausfall,
 keine Kalibrierung, wenn nur noch das Kontrollpaar offen ist, und engere Kalibriergrenzen nach der Vorprüfung nur mit seiner Bestätigung. Die Grenze von drei Fehlstarts in Folge kommt von ihm.
-Nachgezogen: Nach drei Fehlstarts hält nur der betroffene Job an. Die Zählung beginnt mit der nächsten Registrierung wieder bei null, ebenso nach seiner Freigabe zum Weitermachen. Dieselbe Regel gilt in der Vorprüfung, Fehlstarts zählen dort nicht zu den zwei Neustarts.
+Ebenfalls am 01.01.2027 hat er drei Einzelheiten dazu bestätigt: Es hält nur der betroffene Job an. Die Zählung beginnt mit der nächsten Registrierung wieder bei null, ebenso nach seiner Freigabe zum Weitermachen. Dieselbe Regel gilt in der Vorprüfung, Fehlstarts zählen dort nicht zu den zwei Neustarts.
 **Noch vorläufig** ist die Toleranz des Fairnessquotienten von 0,99 bis 1,01. Sie wird nach der Vorprüfung festgeschrieben (§§2–3).
 
 **Die Bestätigung gilt ausschließlich für diese Vorabfestlegung.** Sie ist keine Freigabe für Umbau, technische Vorprüfung, Hauptlauf oder Merge.
