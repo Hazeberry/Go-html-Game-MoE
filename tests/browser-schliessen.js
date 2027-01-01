@@ -128,6 +128,52 @@ test('neu vergebene PID: andere Startzeit, also kein Prozess dieser Instanz', ()
   pruefe(lebt(fremd), 'der Prozess mit der gemerkten PID, aber anderer Startzeit läuft weiter');
 }));
 
+/* macOS zeigt lstart nur sekundengenau. Die Zuordnung darf deshalb nicht an dieser
+   sichtbaren Sekunde hängen. Die Prozessliste ist gestellt, jedes Signal wird abgefangen. */
+test('neu vergebene PID in derselben sichtbaren Startsekunde bleibt unberührt', async () => {
+  const vm = require('vm');
+  const fs = require('fs');
+  const path = require('path');
+  const code = fs.readFileSync(path.join(__dirname, 'browser-rahmen.js'), 'utf8');
+  const sekunde = 'Fri Jan  1 08:00:00 2027';
+  const kennung = '--go-test-instanz=probe';
+
+  async function lauf(zeilen, gemerkt, startzeiten) {
+    const ziele = [];
+    const mod = {exports: {}};
+    const spawnSync = (bin, args) => {
+      if (bin === 'ps') return {status: 0, stdout: ziele.length ? '' : zeilen.join('\n') + '\n'};
+      if (bin === 'python3') {
+        const aus = [];
+        for (const pid of args.slice(3)) if (startzeiten[pid]) aus.push(pid + ' ' + startzeiten[pid]);
+        return {status: 0, stdout: aus.join('\n') + (aus.length ? '\n' : '')};
+      }
+      return {status: 1, stdout: ''};
+    };
+    vm.runInNewContext(code, {
+      module: mod,
+      require: id => id === 'fs' ? {readFileSync() { throw new Error('kein /proc'); }}
+        : id === 'child_process' ? {spawnSync}
+        : require(id),
+      setTimeout,
+      process: {pid: 10, env: {}, kill: (pid, sig) => ziele.push([pid, sig])}
+    });
+    await mod.exports.beendeInstanz({kennung, prozesse: new Map(gemerkt)}, 400);
+    return ziele.map(z => z[0]).sort((a, b) => a - b).join(',');
+  }
+
+  const fremd = [
+    '42 1 S ' + sekunde + ' fremd',
+    '43 42 S ' + sekunde + ' fremdes-kind'
+  ];
+  pruefeGleich(await lauf(fremd, [[42, '100.1']], {42: '200 9', 43: '200 10'}), '',
+    'gleiche sichtbare Sekunde, andere Startzeit: weder der fremde Prozess noch sein Kind');
+  pruefeGleich(await lauf(['42 1 S ' + sekunde + ' helper'], [[42, '100.1']], {42: '100 1'}), '42',
+    'verwaister eigener Prozess mit unveränderter Startzeit wird beendet');
+  pruefeGleich(await lauf(['42 1 S ' + sekunde + ' helper'], [[42, '100.1']], {}), '',
+    'ohne lesbare Startzeit kein Signal an den gemerkten Prozess');
+});
+
 test('Kennung in einer Befehlszeile außerhalb des eigenen Prozessbaums zählt nicht', async () => {
   /* sh startet den Prozess im Hintergrund und endet; danach ist er kein Nachkomme dieses Tests mehr */
   const kennung = '--go-test-instanz=' + crypto.randomUUID();

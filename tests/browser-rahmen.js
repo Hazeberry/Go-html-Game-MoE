@@ -77,18 +77,66 @@ function starteServer(datei) {
    Deshalb bekommt jeder Start eine zufällige Kennung als Schalter. Chromium
    ignoriert ihn, er steht aber in der Befehlszeile des Browserprozesses. Zur
    Instanz gehören dieser Prozess und seine Nachkommen. Gemerkt wird zu jeder PID
-   die Startzeit: Eine PID allein kann inzwischen einem fremden Prozess gehören. */
+   eine Startzeit, die den Prozess von einer später neu vergebenen PID unterscheidet.
+   lstart aus ps reicht dafür nicht: Unter macOS ist es nur sekundengenau. */
 const SCHALTER = '--go-test-instanz=';
 const instanzen = new WeakMap();
 
 /* Startzeit in Ticks seit dem Rechnerstart. lstart aus ps ist unter Linux aus der
-   Uhrzeit zurückgerechnet und kann um eine Sekunde springen. macOS hat kein /proc
-   und speichert die Startzeit fest, dort gilt lstart. */
-function startzeit(pid, lstart) {
+   Uhrzeit zurückgerechnet und kann um eine Sekunde springen. macOS hat kein /proc;
+   dort kommt die Startzeit mit Mikrosekunden aus proc_pidinfo. Fehlt sie, bleibt
+   die Identität unklar, und der gemerkte Prozess wird nicht erneut zugeordnet. */
+function startzeitLinux(pid) {
   try {
     const t = fs.readFileSync(`/proc/${pid}/stat`, 'utf8');
     return t.slice(t.lastIndexOf(')') + 2).split(' ')[19];
-  } catch (e) { return lstart; }
+  } catch (e) { return null; }
+}
+
+const MACOS_START = `
+import ctypes, sys
+lib = ctypes.CDLL('/usr/lib/libproc.dylib')
+class Info(ctypes.Structure):
+    _fields_ = [
+        ('pbi_flags', ctypes.c_uint32), ('pbi_status', ctypes.c_uint32), ('pbi_xstatus', ctypes.c_uint32),
+        ('pbi_pid', ctypes.c_uint32), ('pbi_ppid', ctypes.c_uint32), ('pbi_uid', ctypes.c_uint32),
+        ('pbi_gid', ctypes.c_uint32), ('pbi_ruid', ctypes.c_uint32), ('pbi_rgid', ctypes.c_uint32),
+        ('pbi_svuid', ctypes.c_uint32), ('pbi_svgid', ctypes.c_uint32), ('rfu_1', ctypes.c_uint32),
+        ('pbi_comm', ctypes.c_char * 16), ('pbi_name', ctypes.c_char * 32),
+        ('pbi_nfiles', ctypes.c_uint32), ('pbi_pgid', ctypes.c_uint32), ('pbi_pjobc', ctypes.c_uint32),
+        ('e_tdev', ctypes.c_uint32), ('e_tpgid', ctypes.c_uint32), ('pbi_nice', ctypes.c_int32),
+        ('pbi_start_tvsec', ctypes.c_uint64), ('pbi_start_tvusec', ctypes.c_uint64),
+    ]
+for arg in sys.argv[1:]:
+    pid = int(arg)
+    info = Info()
+    n = lib.proc_pidinfo(pid, 3, 0, ctypes.byref(info), ctypes.sizeof(info))
+    if n == ctypes.sizeof(info) and info.pbi_pid == pid:
+        print(pid, info.pbi_start_tvsec, info.pbi_start_tvusec)
+`;
+
+function startzeitenMac(pids) {
+  const aus = new Map();
+  if (!pids.length) return aus;
+  const r = spawnSync('python3', ['-S', '-c', MACOS_START, ...pids.map(String)], {encoding: 'utf8'});
+  if (r.error || r.status !== 0 || !r.stdout) return aus;
+  for (const zeile of r.stdout.split('\n')) {
+    const m = /^(\d+) (\d+) (\d+)$/.exec(zeile.trim());
+    if (m) aus.set(+m[1], m[2] + '.' + m[3]);
+  }
+  return aus;
+}
+
+/* pid -> Startzeit. Ohne lesbare Startzeit fehlt der Eintrag. */
+function startzeiten(pids) {
+  const aus = new Map(), offen = [];
+  for (const pid of pids) {
+    const linux = startzeitLinux(pid);
+    if (linux != null) aus.set(pid, linux);
+    else offen.push(pid);
+  }
+  if (offen.length) for (const [pid, zeit] of startzeitenMac(offen)) aus.set(pid, zeit);
+  return aus;
 }
 
 /* Alle laufenden Prozesse, ohne schon beendete, die nur noch auf ihren Elternprozess
@@ -127,11 +175,54 @@ function instanzPids(instanz) {
     }
     return [...drin.values()];
   };
+  const zeiten = startzeiten(liste.map(p => p.pid));
   const gekennzeichnet = mitNachkommen(kinder.get(process.pid) || []).filter(p => p.command.includes(instanz.kennung));
-  const gemerkt = liste.filter(p => instanz.prozesse.has(p.pid) && instanz.prozesse.get(p.pid) === startzeit(p.pid, p.lstart));
+  const gemerkt = liste.filter(p => {
+    const jetzt = zeiten.get(p.pid);
+    return jetzt != null && instanz.prozesse.get(p.pid) === jetzt;
+  });
   const eigene = mitNachkommen([...gekennzeichnet, ...gemerkt]);
-  for (const p of eigene) instanz.prozesse.set(p.pid, startzeit(p.pid, p.lstart));
+  for (const p of eigene) {
+    const jetzt = zeiten.get(p.pid);
+    if (jetzt != null) instanz.prozesse.set(p.pid, jetzt);
+  }
   return eigene.map(p => p.pid);
+}
+
+/* Unmittelbar vor dem Signal noch einmal: dieselbe Startzeit, oder der Prozess
+   hängt noch im eigenen Baum unter der Kennung. Sonst kein SIGKILL. */
+function darfBeenden(instanz, pid) {
+  const jetzt = startzeiten([pid]).get(pid);
+  const soll = instanz.prozesse.get(pid);
+  if (jetzt != null && soll === jetzt) return true;
+  if (jetzt != null) return false;
+  const liste = prozessListe(), kinder = new Map(), nachPid = new Map();
+  for (const p of liste) {
+    nachPid.set(p.pid, p);
+    if (!kinder.has(p.ppid)) kinder.set(p.ppid, []);
+    kinder.get(p.ppid).push(p);
+  }
+  const offen = [...(kinder.get(process.pid) || [])];
+  const imBaum = new Set();
+  while (offen.length) {
+    const p = offen.pop();
+    if (imBaum.has(p.pid)) continue;
+    imBaum.add(p.pid);
+    offen.push(...(kinder.get(p.pid) || []));
+  }
+  if (!imBaum.has(pid)) return false;
+  for (const start of imBaum) {
+    if (!nachPid.get(start).command.includes(instanz.kennung)) continue;
+    const rest = [start], teil = new Set();
+    while (rest.length) {
+      const id = rest.pop();
+      if (teil.has(id)) continue;
+      teil.add(id);
+      for (const k of kinder.get(id) || []) rest.push(k.pid);
+    }
+    if (teil.has(pid)) return true;
+  }
+  return false;
 }
 
 function browserPids(browser) {
@@ -147,6 +238,7 @@ async function beendeInstanz(instanz, fristMs = 2000) {
   const bis = Date.now() + fristMs;
   for (let pids = instanzPids(instanz); pids.length && Date.now() < bis; pids = instanzPids(instanz)) {
     for (const pid of pids) {
+      if (!darfBeenden(instanz, pid)) continue;
       try { process.kill(pid, 'SIGKILL'); } catch (e) { /* schon beendet */ }
     }
     await warte(25);
