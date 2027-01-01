@@ -15,6 +15,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os');
 const {ghApi} = require('./gh.js');
+const {cpuinfoErsatz} = require('../cpu-modell.js');
 
 const NR = 4, SEED = 'zaehlung-katago-29300018', SOLL_JOBS = 24, MERKMALE = ['fma', 'avx2', 'avx512f'];
 /* Zugfolgen aus Lauf 3, Versuch 1 (Actions-Lauf 47793883745, Ergebnisbranch ergebnisse/zaehlung-katago-lauf3):
@@ -32,7 +33,11 @@ function leseDmi() {
   for (const k of DMI) { try { d[k] = fs.readFileSync('/sys/class/dmi/id/' + k, 'utf8').trim(); } catch (e) { d[k] = null; } }
   return d;
 }
-function maschine(cpuinfo = fs.readFileSync('/proc/cpuinfo', 'utf8'), umg = process.env, dmi = leseDmi()) {
+function leseCpuinfo() {
+  try { return fs.readFileSync('/proc/cpuinfo', 'utf8'); }
+  catch (e) { return cpuinfoErsatz(); }
+}
+function maschine(cpuinfo = leseCpuinfo(), umg = process.env, dmi = leseDmi()) {
   const modell = (/^model name\s*:\s*(.+)$/m.exec(cpuinfo) || [])[1] || null;
   const flags = new Set(((/^flags\s*:\s*(.+)$/m.exec(cpuinfo) || [])[1] || '').split(/\s+/));
   const merkmale = Object.fromEntries(MERKMALE.map(m => [m, flags.has(m)]));

@@ -91,7 +91,7 @@
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path');
 const {test, pruefe, pruefeGleich, laufeTests, STANDARD_HTML} = require('./rahmen');
-const {ladePlaywright, sucheChromium, starteServer} = require('./browser-rahmen');
+const {ladePlaywright, sucheChromium, starteServer, starteBrowser, schliesseBrowser} = require('./browser-rahmen');
 
 const HTML_PFAD = process.argv[2] || STANDARD_HTML;
 const playwright = ladePlaywright();
@@ -105,7 +105,7 @@ async function vorbereiten() {
     if (PFLICHT) throw new Error(`REQUIRE_BROWSER=1, aber ${!playwright ? 'Playwright' : 'Chromium'} ist nicht auffindbar.`);
     return false;
   }
-  browser = await playwright.chromium.launch({executablePath: chromePfad});
+  browser = await starteBrowser(playwright, chromePfad);
   ({server, port} = await starteServer(HTML_PFAD));
   return true;
 }
@@ -2064,10 +2064,10 @@ test('T-B3-2: der Browser fragt /favicon.ico nicht mehr an; ohne den Verweis tut
   pruefeGleich(mit.anfragen.join(' '), '/spiel.html', 'das Spiel fragt nur die Seite selbst an');
 });
 
-laufeTests('Review-Korrekturen im echten Browser').then(ok => {
+laufeTests('Review-Korrekturen im echten Browser').then(async ok => {
   if (!playwright || !chromePfad)
     console.log(`\n  ${PFLICHT ? 'FEHLT' : 'Übersprungen'}: ${!playwright ? 'Playwright' : 'Chromium'} nicht gefunden.`);
-  if (browser) browser.close();
+  if (browser) await schliesseBrowser(browser);
   if (server) server.close();
   process.exit(ok ? 0 : 1);
 });

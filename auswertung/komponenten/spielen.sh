@@ -15,7 +15,7 @@
 # Vorgabesteine (0 ohne Vorgabe, Farben wechseln, Komi 7,5; sonst 2 bis 9;
 # docs/leeres-brett.md: 0). FUEGO_SPIELE ändert die 100 Spiele je Zug von
 # Fuego (docs/muster-fuego-siege.md). GNUGO nennt GNU Go
-# (Standard /usr/games/gnugo). Die Arme stehen in arme.sh (Stufe A); ARME
+# (sonst /usr/games/gnugo, sonst gnugo im PATH). Die Arme stehen in arme.sh (Stufe A); ARME
 # nennt eine andere Datei mit demselben Aufbau (arme-b.sh für Stufe B,
 # docs/komponenten-b.md).
 #
@@ -23,6 +23,8 @@
 #         bash auswertung/komponenten/spielen.sh --ki <arm>   (nur die --ki-Angabe ausgeben)
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
+# shellcheck source=../gnugo-pfad.sh
+source "$here/../gnugo-pfad.sh"
 arme=${ARME:-$here/arme.sh}
 [ -f "$arme" ] || { echo "Datei der Arme fehlt: $arme" >&2; exit 2; }
 # shellcheck source=arme.sh
@@ -64,7 +66,7 @@ rm -f "$roh"
 # docs/kandidaten-orakel.md: --kandidaten-orakel S)
 # shellcheck disable=SC2206
 zusatz=(${DUELL_ZUSATZ:-})
-node "$here/../../gnugo-duell.js" "${wer[@]}" "${zusatz[@]}" --gnugo "${GNUGO:-/usr/games/gnugo}" \
+node "$here/../../gnugo-duell.js" "${wer[@]}" "${zusatz[@]}" --gnugo "$GNUGO_PFAD" \
   --partien "$anzahl" --von "$von" --seed "$seed" --stufe 1 --vorgabe "$vorgabe" \
   --maxzuege 600 --schaetzung "$schaetzung" --gnugo-aufgabe 0 \
   --ki "$ki" --roh "$roh"

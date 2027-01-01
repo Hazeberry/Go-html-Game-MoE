@@ -11,7 +11,7 @@ const {spawn} = require('child_process');
 const {test, pruefe, pruefeGleich, laufeTests, braucht} = require('./rahmen');
 const L = require('../auswertung/aufgabe-rohflaeche/lauf.js');
 
-const ECHT = '/usr/games/gnugo', COMMIT = 'a'.repeat(40), WERKZEUG = path.join(__dirname, '..', 'auswertung', 'aufgabe-rohflaeche', 'lauf.js');
+const ECHT = require('../auswertung/gnugo-pfad.js').gnugoPfad(), COMMIT = 'a'.repeat(40), WERKZEUG = path.join(__dirname, '..', 'auswertung', 'aufgabe-rohflaeche', 'lauf.js');
 const ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'aufgabe-rohflaeche-gnugo-')), alt = path.join(ordner, 'alt'), stand = path.join(ordner, 'stand');
 const PLAN = {start: 13, n: 1, teile: 1, wdh: 1, spiel: 1}, KONFIG = {...L.KONFIG, spec: 'mctsFixedSims=6,resignMinMoves=6,resignQ=0.6', hash: null};
 

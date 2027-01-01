@@ -49,7 +49,7 @@ function vonGtp(s) {
   if (x < 0 || !(r >= 1 && r <= 19)) throw new Error('Koordinate unlesbar: ' + s);
   return (19 - r) * 19 + x;
 }
-const STERNE = {2: ['D4', 'Q16'], 6: ['D4', 'Q16', 'Q4', 'D16', 'D10', 'Q10']};
+const STERNE = {2: ['D4', 'Q16'], 6: ['D4', 'Q16', 'Q4', 'D16', 'D10', 'Q10'], 9: ['D4', 'Q16', 'Q4', 'D16', 'D10', 'Q10', 'K4', 'K16', 'K10']};
 
 let board = new Uint8Array(N), genmoves = 0, zuege = 0;
 let zufall = seed;

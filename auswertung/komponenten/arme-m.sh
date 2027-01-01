@@ -1,6 +1,8 @@
 #!/bin/bash
 # Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# Bash 4 oder neuer, sonst Abbruch mit Grund (auswertung/bash-fassung.sh).
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../bash-fassung.sh"
 # Die Arme der Muster-Eröffnung (docs/muster-eroeffnung.md §2). Aufbau wie
 # arme.sh, auch für auswertung/dagger/selbstspiel-spielen.sh (ARME_DATEI).
 # A40 und A80 schalten die Muster erst ab Zug 40 bzw. 80 ein. D und M0

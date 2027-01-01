@@ -31,6 +31,8 @@
         festgelegten Regel und prüft die Negativkontrolle; 16 Teile je Arm
         (N: 2) werden zu einem Bericht, unvollständige Teile abgelehnt. Die
         Pass-Sonde (pass-sonde.js) findet ihre Stelle in index.html.
+        Die Kopie, die sonde-lauf.js für beide Sonden anlegt, startet. Beide
+        laufen auch, wenn GNU Go nur über GNUGO oder nur im PATH steht.
      9. Die Messung zu bensonAliveExempt (docs/benson-lebend-treppe.md):
         Workflow, Arme in Skript, Workflow und Dokument stimmen überein,
         der Schalter steht in index.html mit Default 0; der Bericht urteilt
@@ -51,7 +53,7 @@
    Aufruf:  node tests/dagger.js */
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path');
-const {spawnSync} = require('child_process');
+const {spawn, spawnSync} = require('child_process');
 const {test, pruefe, pruefeGleich, pruefeNah, laufeTests} = require('./rahmen');
 const T = require('../auswertung/muster-endspiel-tabelle.js');
 const B = require('../auswertung/endspiel-pilot-bericht.js');
@@ -61,6 +63,8 @@ const N = require('../auswertung/orakel-nachspiel.js');
 const P = require('../auswertung/parameter-bericht.js');
 const PS = require('../auswertung/pass-sonde.js');
 const TS = require('../auswertung/treppe-sonde.js');
+const {sondeSpielen, optionen: sondenOptionen} = require('../auswertung/sonde-lauf.js');
+const {STANDARD: GNUGO_UBUNTU, gnugoPfad, ausfuehrbar} = require('../auswertung/gnugo-pfad.js');
 const SB = require('../auswertung/selbstspiel-bericht.js');
 const LB = require('../auswertung/lerner-bericht.js');
 const LM = require('../auswertung/lerner-merkmale.js');
@@ -602,6 +606,63 @@ test('Bericht der Parameter-Reihe: 16 Teile je Arm zu einem Bericht, Kontrolle, 
   const y = spawnSync('bash', [path.join(wurzel, 'auswertung', 'dagger', 'parameter-ergebnis.sh'), '206'], {cwd: f, encoding: 'utf8'});
   pruefeGleich(y.status, 0, 'Bericht läuft auch bei abweichender Negativkontrolle');
   pruefe(/Negativkontrolle N: 29 von 30 Partien/.test(fs.readFileSync(path.join(f, 'ergebnisse', 'parameter.md'), 'utf8')), 'abweichende Partie in N wird gezählt');
+});
+
+/* Startet die Kopie wirklich: Fehlt ihr eine Datei, die gnugo-duell.js lädt, scheitert schon das Laden. */
+test('Sonden: die Kopie in einem eigenen Ordner startet und spielt (Attrappe statt GNU Go)', async () => {
+  const d = temp(), gnugo = path.join(d, 'gtp');
+  try {
+    fs.writeFileSync(gnugo, `#!/bin/sh\nexec "${process.execPath}" "${path.join(__dirname, 'gtp-attrappe.js')}" "$@"\n`, {mode: 0o755});
+    const spiele = patch => sondeSpielen({partien: 1, von: 1, seed: 3, gnugo, ki: 'mctsFixedSims=2', maxZuege: 44, patch});
+    const pass = await spiele(PS.gepatcht);
+    pruefe(PS.lies(pass.fehler[0]).length > 0, 'Pass-Sonde: die Kopie meldet Werte nach Zug 40');
+    const treppe = await spiele(TS.gepatcht);
+    pruefe(TS.zaehler(treppe.fehler[0]).calls > 0, 'Treppen-Sonde: die Kopie meldet ihren Zähler');
+  } finally { fs.rmSync(d, {recursive: true, force: true}); }
+});
+
+/* Beide Sonden als Programm starten, mit der Attrappe als GNU Go; die Attrappe protokolliert, dass sie es war */
+function starteSonden(umgebungFuer, args = []) {
+  const d = temp(), bin = path.join(d, 'bin');
+  fs.mkdirSync(bin);
+  const gnugo = path.join(bin, 'gnugo');
+  fs.writeFileSync(gnugo, `#!/bin/sh\nexec "${process.execPath}" "${path.join(__dirname, 'gtp-attrappe.js')}" "$@"\n`, {mode: 0o755});
+  const ohne = {...process.env};
+  delete ohne.GNUGO;
+  return Promise.all(['pass-sonde', 'treppe-sonde'].map(name => new Promise((ok, fehler) => {
+    const log = path.join(d, name), env = {...ohne, ATTRAPPE_LOG: log, ATTRAPPE_PASS_AB: '40', ...umgebungFuer(gnugo, bin)};
+    const p = spawn(process.execPath, [path.join(wurzel, 'auswertung', name + '.js'), '--partien', '1', '--ki', 'mctsFixedSims=2', ...args], {env, stdio: ['ignore', 'pipe', 'pipe']});
+    let aus = '', err = '';
+    p.stdout.on('data', x => { aus += x; }); p.stderr.on('data', x => { err += x; });
+    p.on('error', fehler);
+    p.on('close', status => ok({name, status, aus, err, gespielt: fs.existsSync(log + '.gnugo') && /genmove/.test(fs.readFileSync(log + '.gnugo', 'utf8'))}));
+  }))).finally(() => fs.rmSync(d, {recursive: true, force: true}));
+}
+function pruefeSonden(ergebnis, wie) {
+  for (const {name, status, aus, err, gespielt} of ergebnis) {
+    pruefeGleich(status, 0, `${name}, ${wie}: Exit 0 ${err}`);
+    pruefe(gespielt, `${name}, ${wie}: gespielt hat das angegebene GNU Go`);
+    pruefe(name === 'pass-sonde' ? /best bei Zug > 80, \d+ Züge/.test(aus) : /Zusammen: Aufrufe \d+/.test(aus), `${name}, ${wie}: Auswertung da`);
+  }
+}
+
+test('Sonden: --gnugo vor GNUGO, sonst die gemeinsame Pfadermittlung', async () => {
+  pruefeGleich(sondenOptionen(['--gnugo', '/eigen/gnugo'], {GNUGO: '/umg/gnugo', PATH: ''}).gnugo, '/eigen/gnugo', '--gnugo hat Vorrang');
+  pruefeGleich(sondenOptionen([], {GNUGO: '/umg/gnugo', PATH: ''}).gnugo, '/umg/gnugo', 'sonst GNUGO');
+  pruefeGleich(sondenOptionen([], {PATH: process.env.PATH}).gnugo, gnugoPfad({PATH: process.env.PATH}), 'sonst wie gnugo-pfad.js');
+  for (const {name, status, err, gespielt} of await starteSonden(gnugo => ({GNUGO: gnugo}), ['--gnugo', '/gibt/es/nicht'])) {
+    pruefeGleich(status, 1, `${name}: falsches --gnugo ist ein Fehler, auch wenn GNUGO stimmt`);
+    pruefe(/GNU Go nicht gefunden: \/gibt\/es\/nicht/.test(err) && !gespielt, `${name} nennt den Pfad aus --gnugo: ${err}`);
+  }
+});
+
+test('Sonden: laufen, wenn nur GNUGO gesetzt ist', async () => {
+  pruefeSonden(await starteSonden(gnugo => ({GNUGO: gnugo, PATH: '/usr/bin:/bin'})), 'nur GNUGO');
+});
+
+test('Sonden: laufen, wenn gnugo nur im PATH liegt', async () => {
+  if (ausfuehrbar(GNUGO_UBUNTU)) return {skip: `${GNUGO_UBUNTU} ist installiert und geht dem PATH vor`};
+  pruefeSonden(await starteSonden((gnugo, bin) => ({PATH: `${bin}:/usr/bin:/bin`})), 'nur PATH');
 });
 
 test('Pass-Sonde: Protokollzeile an der Pass-Prüfung, Zählung der Werte', () => {

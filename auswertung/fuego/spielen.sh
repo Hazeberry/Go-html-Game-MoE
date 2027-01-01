@@ -6,11 +6,13 @@
 # Bedingungen sonst wie in den Messungen gegen GNU Go: 120 Simulationen,
 # Aufgabe der KI aus, bis 600 Züge, Schätzung nach Zug 60, 120 und 200.
 # FUEGO nennt das Programm (Standard fuego-bin/fuego), GNUGO den Schiedsrichter
-# (Standard /usr/games/gnugo).
+# (sonst /usr/games/gnugo, sonst gnugo im PATH).
 #
 # Aufruf: bash auswertung/fuego/spielen.sh <von> <anzahl> <seed> <spiele-je-zug> <vorgabe> <roh.jsonl>
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
+# shellcheck source=../gnugo-pfad.sh
+source "$here/../gnugo-pfad.sh"
 von=${1:?Beginn fehlt}; anzahl=${2:?Anzahl fehlt}; seed=${3:?Seed fehlt}; spiele=${4:?Spiele je Zug fehlen}
 vorgabe=${5:?Vorgabe fehlt}; roh=${6:?Ausgabedatei fehlt}
 for v in "$von" "$anzahl" "$seed" "$spiele" "$vorgabe"; do case "$v" in ''|*[!0-9]*) echo "keine Zahl: '$v'" >&2; exit 2;; esac; done
@@ -18,7 +20,7 @@ for v in "$von" "$anzahl" "$seed" "$spiele" "$vorgabe"; do case "$v" in ''|*[!0-
 fuego=${FUEGO:-$here/../../fuego-bin/fuego}
 mkdir -p "$(dirname "$roh")"
 rm -f "$roh"
-node "$here/../../gnugo-duell.js" --gegner fuego --fuego "$fuego" --fuego-spiele "$spiele" --gnugo "${GNUGO:-/usr/games/gnugo}" \
+node "$here/../../gnugo-duell.js" --gegner fuego --fuego "$fuego" --fuego-spiele "$spiele" --gnugo "$GNUGO_PFAD" \
   --partien "$anzahl" --von "$von" --seed "$seed" --stufe 1 --vorgabe "$vorgabe" \
   --maxzuege 600 --schaetzung 60,120,200 --gnugo-aufgabe 0 \
   --ki mctsFixedSims=120,resignEnabled=0 --roh "$roh"

@@ -18,7 +18,7 @@
    Aufruf:  node tests/browser-korrektur-gruppe2.js [pfad/zur/index.html] */
 'use strict';
 const {test, pruefe, pruefeGleich, laufeTests, STANDARD_HTML} = require('./rahmen');
-const {ladePlaywright, sucheChromium, starteServer} = require('./browser-rahmen');
+const {ladePlaywright, sucheChromium, starteServer, starteBrowser, schliesseBrowser} = require('./browser-rahmen');
 
 const HTML_PFAD = process.argv[2] || STANDARD_HTML;
 const playwright = ladePlaywright();
@@ -32,7 +32,7 @@ async function vorbereiten() {
     if (PFLICHT) throw new Error(`REQUIRE_BROWSER=1, aber ${!playwright ? 'Playwright' : 'Chromium'} ist nicht auffindbar.`);
     return false;
   }
-  browser = await playwright.chromium.launch({executablePath: chromePfad});
+  browser = await starteBrowser(playwright, chromePfad);
   ({server, port} = await starteServer(HTML_PFAD));
   return true;
 }
@@ -174,7 +174,7 @@ test('Fehlerbericht: aus dem Export dieselben legalen Züge wie aus der Worker-A
 });
 
 laufeTests('Korrektur Gruppe 2 im Browser').then(async ok => {
-  if (browser) await browser.close();
+  if (browser) await schliesseBrowser(browser);
   if (server) server.close();
   process.exit(ok ? 0 : 1);
 });

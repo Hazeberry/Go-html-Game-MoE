@@ -65,9 +65,20 @@ def blockdaten(p, art, partien):
     return dict(**meta(), block=p, art=art, auswahl=partien)
 
 
+def cpu_modell():
+    cpuinfo = Path('/proc/cpuinfo')
+    if cpuinfo.exists():
+        return next(l.split(':', 1)[1].strip() for l in cpuinfo.read_text().splitlines()
+                    if l.startswith('model name'))
+    if sys.platform == 'darwin':
+        return subprocess.check_output(['sysctl', '-n', 'machdep.cpu.brand_string'], text=True).strip()
+    modell = platform.processor()
+    pruefe(modell, 'CPU-Modell weder in /proc/cpuinfo noch über sysctl lesbar')
+    return modell
+
+
 def umgebung():
-    cpu = next(l.split(':', 1)[1].strip() for l in Path('/proc/cpuinfo').read_text().splitlines()
-               if l.startswith('model name'))
+    cpu = cpu_modell()
     return dict(cpu=cpu, python=platform.python_version(),
                 node=subprocess.check_output(['node', '--version'], text=True).strip(),
                 katago='1.18.1', versuch=os.environ['GITHUB_RUN_ATTEMPT'], job=os.environ['GITHUB_JOB'],

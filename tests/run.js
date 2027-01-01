@@ -35,7 +35,7 @@ const {spawn} = require('child_process');
 const ALLE = ['regeln.js', 'nan-guards.js', 'resign-criterion.js', 'transfer-telemetry.js',
               'benson-transfer.js', 'benson-lebend-treppe.js', 'endspiel-netz.js', 'feste-sims.js', 'roh-dump.js',
               'influence.js', 'endspiel-gleichstand.js', 'eval-streuung.js', 'eval-streuung-bericht.js', 'eval-streuung-vielfalt.js', 'skalierung-bericht.js', 'k3-uebergabe.js', 'k3-diagnose.js', 'k3-diagnose-gnugo.js', 'endspiel-zerlegung.js', 'k3-zug100.js', 'k3-a-gegen-b.js', 'k3-wurzeldiagnose.js', 'k3-wiederholung.js', 'k3-punktverlauf.js', 'k3-punktverlauf-gnugo.js', 'korrektur-gruppe1.js', 'korrektur-gruppe2.js', 'gtp-genmove-legal.js', 'netz-zugkontext-gelegenheiten.js', 'netz-zugkontext.js', 'netz-top-schutz.js', 'muster-anker-pass.js', 'muster-anker-stufe2.js', 'testlauf.js', 'arbeitspunkt.js', 'epochen.js', 'raumrisiko.js', 'gebiet.js', 'endspiel-augen.js', 'gegnerwert.js', 'lesen.js', 'wurzel.js', 'quick-rettung.js', 'atari-verzicht.js', 'muster.js', 'gebiet-sicher.js', 'zaehlung.js', 'zaehlung-gleichstand.js', 'zaehlvorschau-spaet.js', 'extern.js', 'lizenz.js', 'ko-suche.js', 'muster-endspiel.js', 'dagger.js', 'gnugo-bruecke.js', 'gnugo-superko.js', 'fuego-gegner.js', 'komponenten.js', 'pwa.js', 'komi.js', 'endspiel-abraeumen.js', 'zaehlvorschau.js', 'zeit-zerlegung.js', 'passregel-versuch.js', 'passregel-vergleich.js', 'passregel-zaehldiagnose.js', 'passregel-vorsprung.js', 'zaehlung-mechanismus.js', 'zaehlung-punkte.js', 'zaehlung-punkte-gnugo.js', 'zaehlung-regelurteil.js', 'zaehlung-regelurteil-nachrechnung.js', 'zaehlung-katago.js', 'zaehlung-katago-diagnose.js', 'zaehlung-katago-sichern.js', 'zaehlung-katago-gh.js', 'zaehlvorschau-todeserkennung.js', 'todeserkennung-untersuchung.js', 'todeserkennung-ausweitung.js', 'zugrecht-sensitivitaet.js', 'zaehlvorschau-kettenwirkung.js', 'katago-gebiet.js', 'katago-zugdiagnose.js', 'katago-rangdiagnose.js', 'katago-gruppenstaerke.js', 'aufgabe-q.js', 'aufgabe-q-gnugo.js', 'aufgabe-q-ursache.js', 'aufgabebremse.js', 'aufgabe-rohflaeche.js', 'aufgabe-rohflaeche-gnugo.js', 'aufgabe-rohflaeche-paare.js', 'bewertung-messlatte.js', 'bewertung-messlatte-gnugo.js', 'zugpaare.js', 'zugpaare-gegenproben.js', 'eigene-freiheiten-vorzaehlung.js', 'eigene-freiheiten-messung.js', 'eigene-freiheiten-gnugo.js', 'punkte-bewertung.js', 'punkte-bewertung-messung.js', 'punkte-bewertung-gnugo.js', 'apple-silicon-probe.js', 'katago-zugzerlegung.js', 'katago-bouzy.js', 'komi-aufgabe.js', 'resign-komi.js', 'resign-vorschau.js', 'benson-komi.js', 'endspiel-nachbewertung.js', 'netz-symmetrie.js', 'browser-resign-komi.js', 'browser-resign-vorschau.js', 'browser-undo-aufgabe.js', 'komi-aufgabe-harness.js', 'diagonalauge.js', 'diagonal-pruefung.js', 'diagonal-pruefung-stufe2.js', 'diagonal-pruefung-stufe3.js', 'diagnose-p1p2.js', 'diagnose-p2-rang.js', 'kandidaten-orakel.js', 'kandidaten-orakel-spiel.js', 'kandidaten-orakel-haupt.js', 'engine-vergleich.js', 'engine-bloecke.js', 'kandidaten-orakel-vierarm.js',
-              'training-stability.js', 'harness-smoke.js', 'korrektur-werkzeuge.js', 'browser-nan.js', 'browser-ui.js', 'browser-zaehlvorschau.js', 'browser-passregel.js', 'browser-diagonalauge.js', 'browser-zeiten.js', 'browser-undo-farbwechsel.js', 'browser-korrektur-gruppe2.js', 'browser-korrektur-gruppe4.js'];
+              'training-stability.js', 'harness-smoke.js', 'korrektur-werkzeuge.js', 'm5-umgebung.js', 'browser-schliessen.js', 'browser-nan.js', 'browser-ui.js', 'browser-zaehlvorschau.js', 'browser-passregel.js', 'browser-diagonalauge.js', 'browser-zeiten.js', 'browser-undo-farbwechsel.js', 'browser-korrektur-gruppe2.js', 'browser-korrektur-gruppe4.js'];
 
 /* Gruppen, die ein eigener CI-Job übernimmt, weil sie ein Programm brauchen oder lange laufen. */
 const BROWSER = f => f.startsWith('browser-');
@@ -130,6 +130,38 @@ function fasseZusammen(anzahlSuiten, ergebnis) {
   return z.join('\n');
 }
 
+/* Die Arm-Skripte brauchen Bash 4. Unter macOS ist /bin/bash 3.2; liegt eine
+   neuere Bash im PATH oder unter Homebrew, stellt der Runner sie den Suiten voran. */
+function bashFassung(bin, env = process.env) {
+  const r = require('child_process').spawnSync(bin, ['-c', 'printf %s "${BASH_VERSINFO[0]:-0}"'], {encoding: 'utf8', env});
+  return r.status === 0 ? +r.stdout : 0;
+}
+/* Der Ort der gefundenen Bash, nicht der von `bash` im alten PATH. Sonst
+   bleibt unter macOS /bin/bash 3.2 vorn, obwohl Homebrew-Bash 4 da ist. */
+function bashOrt(bin, env = process.env) {
+  if (bin.startsWith('/')) return bin;
+  const r = require('child_process').spawnSync('/bin/sh', ['-c', 'command -v -- "$1"', 'sh', bin], {encoding: 'utf8', env});
+  const pfad = String(r.stdout || '').trim();
+  return pfad.startsWith('/') ? pfad : null;
+}
+function mitBash4(env = process.env) {
+  const kandidaten = [env.BASH_MINDEST, 'bash', '/opt/homebrew/bin/bash', '/usr/local/bin/bash'].filter(Boolean);
+  for (const bin of kandidaten) {
+    if (bashFassung(bin, env) < 4) continue;
+    const pfad = bashOrt(bin, env);
+    if (!pfad) continue;
+    const dir = path.dirname(pfad);
+    const teile = String(env.PATH || '').split(path.delimiter).filter(t => t && t !== dir);
+    return {...env, PATH: [dir, ...teile].join(path.delimiter)};
+  }
+  return env;
+}
+/* Bash 4 brauchen die Arm-Skripte der Node-Suiten. Browser- und GNU-Go-Suiten
+   rufen sie nicht auf. */
+function brauchtBash4(suiten) {
+  return suiten.some(f => !BROWSER(f) && !GNUGO_SUITEN.has(f));
+}
+
 async function main() {
   let wahl;
   try { wahl = waehle(process.argv.slice(2)); }
@@ -137,7 +169,15 @@ async function main() {
     if (e instanceof Bedienfehler) { console.error(`Bedienfehler: ${e.message}`); process.exit(2); }
     throw e;
   }
-  const ergebnis = await fuehreAus(wahl.suiten, __dirname, wahl.pfad);
+  let env = process.env;
+  if (brauchtBash4(wahl.suiten)) {
+    env = mitBash4(process.env);
+    if (bashFassung('bash', env) < 4) {
+      console.error('Bash 4 oder neuer nötig. Gefunden: ' + (env.BASH_VERSION || 'bash im PATH ist älter oder fehlt') + '. Unter macOS Homebrew-Bash vor /bin/bash in PATH legen.');
+      process.exit(1);
+    }
+  }
+  const ergebnis = await fuehreAus(wahl.suiten, __dirname, wahl.pfad, env);
   const text = fasseZusammen(wahl.suiten.length, ergebnis);
   console.log(`\n${'═'.repeat(52)}\n${text}`);
   const u = ergebnis.uebersprungen;
@@ -154,4 +194,4 @@ async function main() {
 }
 
 if (require.main === module) main();
-module.exports = {ALLE, GRUPPEN, GNUGO_SUITEN, Bedienfehler, waehle, fuehreAus, fasseZusammen, gruppiere, listenzeile};
+module.exports = {ALLE, GRUPPEN, GNUGO_SUITEN, Bedienfehler, waehle, fuehreAus, fasseZusammen, gruppiere, listenzeile, bashFassung, bashOrt, mitBash4, brauchtBash4};

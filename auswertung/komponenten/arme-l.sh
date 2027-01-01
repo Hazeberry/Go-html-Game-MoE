@@ -1,6 +1,8 @@
 #!/bin/bash
 # Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# Bash 4 oder neuer, sonst Abbruch mit Grund (auswertung/bash-fassung.sh).
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../bash-fassung.sh"
 # Die Arme der Messung auf dem leeren Brett (docs/leeres-brett.md §2). Aufbau
 # wie arme.sh. M0 und N0 wie in Stufe A, A80 wie in der Muster-Eröffnung; alle
 # vier werden ohne Vorgabe neu gespielt (VORGABE=0 in spielen.sh).
