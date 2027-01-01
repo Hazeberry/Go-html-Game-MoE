@@ -31,6 +31,7 @@ Hazeberry hat am 31.12.2026 entschieden: Jeder Job bestimmt sein Zeitbudget selb
 - **Von Hazeberry am 01.01.2027 bestätigt:** Zielgrenze 10 % und Obergrenze 20 %, zehn Runner in der Vorprüfung mit höchstens einer Zielverfehlung und keiner über 20 %, höchstens fünf Kalibrierungsversuche je Teil, Runnerklasse `ubuntu-24.04` (§9).
   Das gilt nur für die Vorabfestlegung. Umbau, Vorprüfung, Hauptlauf und Merge sind nicht freigegeben.
 - **Zählweise:** Nur eine abgelehnte Kalibrierung erhöht die Versuchsnummer, ein Infrastrukturabbruch nie. Paarversuche zählen getrennt (§§2 und 6). Nach drei Fehlstarts desselben Jobs in Folge wird angehalten und Rücksprache gehalten. Ebenfalls am 01.01.2027 bestätigt.
+  Im Entwurf nachgezogen, noch ohne eigene Bestätigung: Es hält nur der betroffene Job an, die Zählung beginnt mit der nächsten Registrierung wieder bei null, und dieselbe Regel gilt in der Vorprüfung, ohne zu den zwei Neustarts zu zählen.
 - **Vorläufig:** Die Fairnessgrenze von 0,99 bis 1,01 wird erst nach der Vorprüfung festgeschrieben.
 - **Offen:** Wie stark zwei Durchgänge auf demselben Runner schwanken. Davon hängt ab, wie oft die Grenzen greifen. Das müsste die Vorprüfung zeigen, für die es kein Go gibt.
 
