@@ -159,6 +159,14 @@ test('Vorprüfung: die Messung der Zählfunktion kommt mit ihrem Protokoll in de
   pruefeGleich(await lies((p, k) => ok(p, {...k, plan: 'x'})), 'ungültig,1,', 'andere Planprüfsumme'); pruefeGleich(await lies(p => p.schreibe('zaehlung-gesichert', {versuch: 1}, {name: 'zaehlung.json.gz', wert: zaehlung()})), 'ungültig,1,', 'ohne Registrierung');
   pruefeGleich(await lies(async (p, k) => { await p.schreibe('zaehlung-registriert', k); await p.schreibe('ausgeschlossen', {versuch: 2, fuer: 1, beleg: {lage: 'ausgeschlossen', grund: 'x', zeit: 'z'}}); }), 'ungültig,1,', 'Abbruch von Hand'); pruefe(/^ungültig/.test(await lies(async (p, k, sp) => { await ok(p, k); sp.da.zaehlung['zaehlung.json.gz'] = Buffer.from('x'); })), 'veränderter Datensatz');
 });
+test('Vorprüfung: der Bericht nennt Abbrüche, Fehlstarts auch nach dem Anhalten und abgebrochene Starts je Job', () => {
+  const b = lage => ({lage, grund: 'x', zeit: 'z'}), e = (...l) => l.map((x, i) => ({nr: i + 1, ...x})), fs_ = v => ({art: 'fehlstart', versuch: 9, fuer: v, beleg: b('belegt')}), sa = {art: 'start-abgebrochen', versuch: 9, fuer: 1, beleg: b('ausgeschlossen')}, lies = (l, job) => Z.spieleNach(l, {k: KV, job});
+  const text = (o, z = lies([], 'zaehlung'), zl = zaehlung()) => { const a = W.werteAus(vorJobs({}, undefined, o), zl, KV, [], z); return [a.stand, W.bericht(a, 'Kopf')]; };
+  const [s0, t0] = text({}); pruefe(s0 === 'bestanden' && /## Ausfälle und Fehlstarts\n\nKeine protokolliert\./.test(t0), 'ohne Ausfall');
+  const [s1, t1] = text({4: {zustand: lies(e(fs_(1), fs_(2), fs_(3), fs_(4), fs_(5)), 4)}}, lies(e(sa), 'zaehlung'), null); pruefeGleich(s1, 'offen', 'angehalten ist noch offen');
+  pruefe(t1.includes('| Zählfunktion | 0 | 0 | 0 | 1 | angehalten |') && t1.includes('| Job 4 | 0 | 5 | 2 | 0 | angehalten |') && !/\| Job 5 \| 0/.test(t1), t1);
+  const [s2, t2] = text({}, lies(e(fs_(1), {art: 'zaehlung-registriert', versuch: 2, jobId: 1, runner: 'r', cpu: 'c', node: 'v'}, {art: 'abbruch', versuch: 3, fuer: 2, beleg: b('belegt')}), 'zaehlung')); pruefe(s2 === 'bestanden' && t2.includes('| Zählfunktion | 1 | 1 | 0 | 0 | – |'), 'ändert das Urteil nicht');
+});
 test('Vorprüfung: null, eine und zwei Zielverfehlungen, über 20 %, Neustart nach fertiger Kalibrierung, offene Jobs', () => {
   const st = (...a) => W.werteAus(vorJobs(...a), zaehlung(), KV); const gut = st(); pruefeGleich([gut.stand, gut.gruende.join(' | '), gut.kalibrierungen.length, gut.verfehlt].join(), 'bestanden,,10,0', 'ohne Verfehlung');
   pruefeGleich([st({5: [2900]}).stand, st({5: [2900], 7: [2250]}).stand, st({5: [3100]}).stand, st({2: [3100]}).stand].join(), 'bestanden,nicht bestanden,nicht bestanden,nicht bestanden', 'eine, zwei, über der Grenze');

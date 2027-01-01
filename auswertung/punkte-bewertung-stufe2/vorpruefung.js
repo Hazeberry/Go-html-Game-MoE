@@ -64,9 +64,11 @@ function simsUebersicht(suchen) {
   const nach = new Map(suchen.map(s => [`${s.job}|${s.nr}|${s.wer}`, s.sims])), q = (a, b) => suchen.filter(s => s.wer === a).map(s => s.sims / nach.get(`${s.job}|${s.nr}|${b}`));
   return {...Object.fromEntries([...'ABC'].map(w => [w, Zeit.lage(suchen.filter(s => s.wer === w).map(s => s.sims))])), 'C/B': Zeit.lage(q('C', 'B')), 'C/A': Zeit.lage(q('C', 'A'))};
 }
+/* Ausfälle je Job, damit auch der lesbare Bericht sie nennt. Auf das Urteil wirken sie nur über zustand.js. */
+const ausfaelle = (name, z) => ({name, abbrueche: z.abbruecheGesamt, fehlstarts: z.fehlstartsGesamt, imHalt: z.fehlstartsImHalt, abgebrocheneStarts: z.startAbgebrochenGesamt, angehalten: !z.verstoesse.length && Z.naechstes(z, Infinity).tun === 'angehalten'});
 /* jobs: [{job, zustand, pruefung: Gründe aus dem Nachrechnen, vergleich: Liste | null}]. Rückgabe {stand: 'bestanden' | 'nicht bestanden' | 'ungültig' | 'offen', gruende, …}.
    'nicht bestanden' und 'ungültig' heißen beide: kein Hauptlauf in dieser Fassung. */
-function werteAus(jobs, zaehlung, k = P.KONFIG, zaehlungFehler = []) {
+function werteAus(jobs, zaehlung, k = P.KONFIG, zaehlungFehler = [], zaehlungZustand = null) {
   const ungueltig = [], durchgefallen = [], offen = [], kal = [], suchen = [], z = werteZaehlungAus(zaehlung);
   ungueltig.push(...zaehlungFehler.map(v => `Zählfunktion: ${v}`));
   if (zaehlung) ungueltig.push(...z.gruende); else if (!zaehlungFehler.length) offen.push('Messung der Zählfunktion');
@@ -85,7 +87,7 @@ function werteAus(jobs, zaehlung, k = P.KONFIG, zaehlungFehler = []) {
   if (fairness && !fairness.ok) durchgefallen.push(`Fairnessquotient ${fairness.wert === null ? 'nicht berechenbar' : fairness.wert.toFixed(5)} außerhalb von ${k.fair.join(' bis ')}`);
   if (!ungueltig.length && !offen.length && !ueber && !(fairness && new Set(suchen.map(s => s.job)).size === P.VOR.vergleich)) ungueltig.push(`Vergleich A/B/C fehlt auf einem der Jobs 1 bis ${P.VOR.vergleich}`);
   const gruende = [...ungueltig, ...durchgefallen];
-  return {stand: ungueltig.length ? 'ungültig' : offen.length ? 'offen' : durchgefallen.length ? 'nicht bestanden' : 'bestanden', gruende, offen, zaehlung: z, kalibrierungen: kal, verfehlt, ueber, fairness, suchen, alle: jobs.flatMap(x => x.zustand.kalibrierungen.map(y => ({job: x.job, ...y})))};
+  return {stand: ungueltig.length ? 'ungültig' : offen.length ? 'offen' : durchgefallen.length ? 'nicht bestanden' : 'bestanden', gruende, offen, zaehlung: z, kalibrierungen: kal, verfehlt, ueber, fairness, suchen, ausfaelle: [...(zaehlungZustand ? [ausfaelle('Zählfunktion', zaehlungZustand)] : []), ...jobs.map(x => ausfaelle(`Job ${x.job}`, x.zustand))], alle: jobs.flatMap(x => x.zustand.kalibrierungen.map(y => ({job: x.job, ...y})))};
 }
 /* §7 mit den gemessenen T: Stunden für die späten Suchen, Minuten je Teil im ungünstigen Fall mit 400 späten Suchen in jeder der 20 Partien */
 function kosten(kal) {
@@ -98,6 +100,8 @@ function kosten(kal) {
 function bericht(e, kopf) {
   const {zahl, tabelle} = B, t = ['# Punkte zählen in der Suche, Stufe 2: technische Vorprüfung', '', kopf, ''], z = e.zaehlung, cp = A.clopperPearson(e.verfehlt, e.kalibrierungen.length), ko = kosten(e.kalibrierungen);
   t.push({bestanden: '**Bestanden.** Der Hauptlauf braucht trotzdem den datierten Nachtrag und ein eigenes Go.', offen: `**Noch nicht abgeschlossen:** ${e.offen.join(', ')}.`, 'nicht bestanden': '**Nicht bestanden.** Kein Hauptlauf in dieser Fassung.', 'ungültig': '**Ungültig.** Kein Hauptlauf in dieser Fassung.'}[e.stand], '', ...e.gruende.slice(0, 40).map(g => `- ${g}`), ...(e.gruende.length ? [''] : []));
+  const weg = e.ausfaelle.filter(x => x.abbrueche || x.fehlstarts || x.abgebrocheneStarts);
+  t.push('## Ausfälle und Fehlstarts', '', ...(weg.length ? tabelle(['Job', 'Abbrüche', 'Fehlstarts', 'davon nach dem Anhalten', 'vor der Registrierung abgebrochene Starts', 'Stand'], weg.map(x => [x.name, x.abbrueche, x.fehlstarts, x.imHalt, x.abgebrocheneStarts, x.angehalten ? 'angehalten' : '–'])) : ['Keine protokolliert.']), '');
   if (z.quotienten) t.push('## Zählfunktion', '', `${z.bretter} Bretter (${z.kuenstlich} künstliche, ${z.enden} Rollout-Enden). Median der Quotienten neu durch bisher ${zahl(z.median, 4)}, Zeitersparnis ${zahl(z.ersparnis, 1)} %. Je Brett bisher ${zahl(z.usAlt, 1)} µs, neu ${zahl(z.usNeu, 1)} µs.`, '', `Einzelne Quotienten: ${z.quotienten.map(q => zahl(q, 4)).join(' / ')}. Eine Mindestersparnis gibt es nicht.`, '');
   t.push('## Kalibrierung', '', `${e.kalibrierungen.length} abgeschlossen, ${e.verfehlt} verfehlen das Ziel${cp ? ` (95-%-Intervall für den Anteil ${zahl(100 * cp.unten)} bis ${zahl(100 * cp.oben)} %)` : ''}, ${e.ueber} über der Obergrenze.`, '',
     ...tabelle(['Job', 'ID', 'Status', 'CPU', 'Node', 'M', 'T ms', 'M₂', 'Abweichung %'], e.alle.map(y => [y.job, y.id, y.status, y.cpu, y.node, zahl(y.M, 1), zahl(y.T), zahl(y.M2, 1), y.abweichung === undefined ? '–' : zahl(100 * y.abweichung, 1)])), '');
@@ -122,10 +126,10 @@ async function lade(speicher, k = P.KONFIG) {
   }
   const p = new Protokoll(speicher, 'zaehlung'), {bruch} = await p.lade(), z = Z.spieleNach(p.ereignisse, {k, job: 'zaehlung', planSumme: summe}), zaehlungFehler = [...(bruch ? [bruch] : []), ...z.verstoesse];
   try { if (z.zaehlung) zaehlung = p.datensatz(z.zaehlung); } catch (e) { zaehlungFehler.push(e.message); }
-  return {jobs, zaehlung, zaehlungFehler, zaehlungEreignisse: p.ereignisse};
+  return {jobs, zaehlung, zaehlungFehler, zaehlungZustand: z, zaehlungEreignisse: p.ereignisse};
 }
 async function schreibe(o, k = P.KONFIG) {
-  const {jobs, zaehlung, zaehlungFehler, zaehlungEreignisse} = await lade(o.speicher, k), e = werteAus(jobs, zaehlung, k, zaehlungFehler), f = n => path.join(o.aus, n);
+  const {jobs, zaehlung, zaehlungFehler, zaehlungZustand, zaehlungEreignisse} = await lade(o.speicher, k), e = werteAus(jobs, zaehlung, k, zaehlungFehler, zaehlungZustand), f = n => path.join(o.aus, n);
   fs.mkdirSync(o.aus, {recursive: true});
   fs.writeFileSync(f('bericht.md'), bericht(e, `Lauf ${o.lauf}, Werkzeug bei \`${o.commit}\`, Engine bei \`${P.STAND}\`, Referenz \`${P.REFERENZ}\`, Runner \`ubuntu-24.04\`.`));
   if (e.stand !== 'offen') {
