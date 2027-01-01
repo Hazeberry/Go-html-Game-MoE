@@ -85,7 +85,8 @@ const instanzen = new WeakMap();
 /* Startzeit in Ticks seit dem Rechnerstart. lstart aus ps ist unter Linux aus der
    Uhrzeit zurückgerechnet und kann um eine Sekunde springen. macOS hat kein /proc;
    dort kommt die Startzeit mit Mikrosekunden aus proc_pidinfo. Fehlt sie, bleibt
-   die Identität unklar, und der gemerkte Prozess wird nicht erneut zugeordnet. */
+   die gemerkte Zuordnung aus. Ein Signal ist dann nur noch erlaubt, wenn der
+   Prozess gerade im eigenen Baum unter der Instanzkennung hängt. */
 function startzeitLinux(pid) {
   try {
     const t = fs.readFileSync(`/proc/${pid}/stat`, 'utf8');
@@ -176,24 +177,38 @@ function instanzPids(instanz) {
     return [...drin.values()];
   };
   const zeiten = startzeiten(liste.map(p => p.pid));
-  const gekennzeichnet = mitNachkommen(kinder.get(process.pid) || []).filter(p => p.command.includes(instanz.kennung));
+  /* Eine schon gemerkte Startzeit gilt weiter. Weicht die aktuelle Zeit ab, ist
+     die PID neu vergeben: dann zählt auch die Kennung in der Befehlszeile nicht,
+     und die alte Zeit wird nicht überschrieben. */
+  const zeitWiderspricht = p => {
+    const soll = instanz.prozesse.get(p.pid);
+    const jetzt = zeiten.get(p.pid);
+    return soll != null && jetzt != null && soll !== jetzt;
+  };
+  const gekennzeichnet = mitNachkommen(kinder.get(process.pid) || [])
+    .filter(p => p.command.includes(instanz.kennung) && !zeitWiderspricht(p));
   const gemerkt = liste.filter(p => {
     const jetzt = zeiten.get(p.pid);
     return jetzt != null && instanz.prozesse.get(p.pid) === jetzt;
   });
   const eigene = mitNachkommen([...gekennzeichnet, ...gemerkt]);
+  if (!instanz.gesehen) instanz.gesehen = new Set();
   for (const p of eigene) {
+    instanz.gesehen.add(p.pid);
     const jetzt = zeiten.get(p.pid);
-    if (jetzt != null) instanz.prozesse.set(p.pid, jetzt);
+    const soll = instanz.prozesse.get(p.pid);
+    if (jetzt != null && (soll == null || soll === jetzt)) instanz.prozesse.set(p.pid, jetzt);
   }
   return eigene.map(p => p.pid);
 }
 
-/* Unmittelbar vor dem Signal noch einmal: dieselbe Startzeit, oder der Prozess
-   hängt noch im eigenen Baum unter der Kennung. Sonst kein SIGKILL. */
+/* Unmittelbar vor dem Signal noch einmal: dieselbe Startzeit, oder die Startzeit
+   fehlt und der Prozess hängt noch im eigenen Baum unter der Kennung. Eine
+   lesbare, abweichende Startzeit schließt das Signal aus. */
 function darfBeenden(instanz, pid) {
   const jetzt = startzeiten([pid]).get(pid);
   const soll = instanz.prozesse.get(pid);
+  if (jetzt != null && soll != null && soll !== jetzt) return false;
   if (jetzt != null && soll === jetzt) return true;
   if (jetzt != null) return false;
   const liste = prozessListe(), kinder = new Map(), nachPid = new Map();
@@ -233,7 +248,9 @@ function browserPids(browser) {
 const warte = ms => new Promise(r => setTimeout(r, ms));
 
 /* Beendet nur, was instanzPids unmittelbar vorher bestätigt. Jede Runde prüft neu,
-   auch wegen Prozessen, die der Browser gerade noch gestartet hat. */
+   auch wegen Prozessen, die der Browser gerade noch gestartet hat. Bleibt danach
+   ein zuvor erkannter Prozess übrig, ohne dass seine Startzeit ihn als fremd
+   ausweist, ist die Bereinigung unvollständig und der Aufruf scheitert. */
 async function beendeInstanz(instanz, fristMs = 2000) {
   const bis = Date.now() + fristMs;
   for (let pids = instanzPids(instanz); pids.length && Date.now() < bis; pids = instanzPids(instanz)) {
@@ -243,6 +260,29 @@ async function beendeInstanz(instanz, fristMs = 2000) {
     }
     await warte(25);
   }
+  /* Ein gerade beendeter Prozess kann noch kurz in der Liste stehen, bevor er
+     verschwindet oder zum Zombie wird. Deshalb erst nach kurzem Nachsehen melden. */
+  let offen = [];
+  for (let i = 0; i < 8; i++) {
+    const rest = instanzPids(instanz);
+    const liste = prozessListe();
+    const lebend = new Set(liste.map(p => p.pid));
+    const zeiten = startzeiten([...lebend]);
+    const jetztOffen = new Set(rest);
+    const kandidaten = new Set([...(instanz.gesehen || []), ...instanz.prozesse.keys()]);
+    for (const pid of kandidaten) {
+      if (!lebend.has(pid) || jetztOffen.has(pid)) continue;
+      const soll = instanz.prozesse.get(pid);
+      const jetzt = zeiten.get(pid);
+      if (soll != null && jetzt != null && soll !== jetzt) continue;
+      jetztOffen.add(pid);
+    }
+    offen = [...jetztOffen].sort((a, b) => a - b);
+    if (!offen.length) break;
+    await warte(50);
+  }
+  if (offen.length)
+    throw new Error('Browser-Prozesse nach der Bereinigung noch da: ' + offen.join(','));
 }
 
 /* true, wenn close() innerhalb der Frist gelingt */
