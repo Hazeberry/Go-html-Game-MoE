@@ -21,7 +21,6 @@ Geprüft auf [`main` bei `112d709`](https://github.com/Hazeberry/Go-html-Game-Mo
 | PR | Stand und nächster Prüfschritt |
 |---|---|
 | [#614](https://github.com/Hazeberry/Go-html-Game-MoE/pull/614) | Entwurf für Stufe 2 bei gleicher Suchzeit. `main` ist nachgezogen, der Konflikt gelöst, die Kalibrierung je Job eingearbeitet und bestätigt (siehe unten). Ein Go für den Merge gibt es nicht. |
-| [#631](https://github.com/Hazeberry/Go-html-Game-MoE/pull/631) | Entwurf, nur `CLAUDE.md`: Merge ausschließlich mit Hazeberrys ausdrücklicher Freigabe. Von Hazeberry zu lesen. |
 
 ### Kalibrierung in #614: je Job
 
@@ -68,7 +67,7 @@ Hazeberry entscheidet über Löschungen. Die [frühere Liste der Löschkandidate
 beruht auf älteren Vergleichen. Vor einer Löschung den aktuellen Inhalt mit voller Historie prüfen. Die Rohdateien der vier
 MCTS-Einzelbranches (#622, #623, #625, #626), die #627 zunächst weggelassen hatte, liegen seit #628 alle in `main`. Die Branches sind gelöscht.
 
-- **Löschbar, alle Commits in `main`:** `codex/handoff-stand-20261231`, `codex/punkte-bewertung-nachtrag-pruefen`
+- **Löschbar, alle Commits in `main`:** `codex/handoff-stand-20261231`, `codex/punkte-bewertung-nachtrag-pruefen`, `claude/brave-dijkstra-qkdzgd`, `cursor/m5-kompatibilitaet-f7b0`, `codex/befund-pass-territory-400`, `claude/laughing-pascal-2cdok5`
 
 - **Soll bleiben:** `claude/skalierung-stand`
 - **Messbranches, Commits in `main`, in den Docs mit Namen genannt:** `claude/k3-a-gegen-b-messung`, `claude/k3-wurzeldiagnose-messung`, `claude/k3-wiederholung-messung`
