@@ -9,7 +9,7 @@ Geprüft auf [`main` bei `366ace6`](https://github.com/Hazeberry/Go-html-Game-Mo
 
 | Thema | Stand |
 |---|---|
-| Tests | [Lauf 53006278452](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/53006278452) auf `112d709` grün: 121 Node-, 12 Browser- und 10 GNU-Go-Testdateien. |
+| Tests | [Lauf 53168352055](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/53168352055) auf `28ffcc8` grün, inhaltlich gleich `366ace6`: 124 Node-, 13 Browser- und 11 GNU-Go-Testdateien. |
 | MCTS | [#627](https://github.com/Hazeberry/Go-html-Game-MoE/pull/627) bündelt die Untersuchungen aus #622, #623, #625 und #626. Die vier Einzel-PRs wurden ohne eigenen Merge geschlossen. Die Rohdaten der Mechanismusdiagnose sind mit #628 vollständig in `main`. |
 | Apple Silicon | Rohdaten (#620) und Ergebnis (#618) der [Umgebungsprobe](docs/apple-silicon-probe.md) liegen in `main`. Das Urteil zu `macos-15` ist offen. Für Stufe 2 ist `ubuntu-24.04` bestätigt. Die Testsuite ist seit [#621](https://github.com/Hazeberry/Go-html-Game-MoE/pull/621) (gemergt am 01.01.2027) auch für macOS ausgelegt. |
 | Spiel | `index.html` blieb bei allen Merges vom 30. und 31.12.2026 unverändert. |
