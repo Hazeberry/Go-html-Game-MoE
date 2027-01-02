@@ -48,8 +48,8 @@ function kind(html, schutz, protokoll) {
   return aus;
 }
 if (process.argv[2] === '--kind') {
-  process.stdout.write(JSON.stringify(kind(process.argv[3], +process.argv[4], process.argv[5] === '1')));
-  process.exit(0);
+  require('./rahmen').gibAusUndEnde(JSON.stringify(kind(process.argv[3], +process.argv[4], process.argv[5] === '1')));
+  return;
 }
 
 const {test, pruefe, pruefeGleich, laufeTests, ladeKI, STANDARD_HTML, engineOderSkip} = require('./rahmen');

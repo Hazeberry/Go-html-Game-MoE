@@ -250,5 +250,11 @@ function engineOderSkip(commit) {
   return {skip: `Engine-Datei von ${commit.slice(0, 12)} nicht verfügbar (Git-Objekt fehlt, flacher Klon)`};
 }
 
-module.exports = {ladeKI, schneide, STANDARD_HTML, MESSSTAND, engineDatei, engineOderSkip,
+/* Ausgabe eines Kindprozesses: erst beenden, wenn alles übergeben ist (T-1, docs/korrektur-t1-g08-g09-vorabfestlegung.md §3).
+   process.exit() direkt nach dem Schreiben verwirft, was die Pipe noch nicht angenommen hat, und meldet trotzdem Erfolg.
+   Hat der Leser die Pipe geschlossen, ist die Ausgabe unvollständig: Exit 1. Nach dem Aufruf mit return aufhören, er kehrt
+   sofort zurück und der Prozess endet erst danach. */
+const gibAusUndEnde = text => process.stdout.write(text, fehler => process.exit(fehler ? 1 : 0));
+
+module.exports = {gibAusUndEnde, ladeKI, schneide, STANDARD_HTML, MESSSTAND, engineDatei, engineOderSkip,
                  test, pruefe, pruefeGleich, pruefeNah, pruefeFinit, laufeTests, braucht, meldeUebersprungen, istSkip};
