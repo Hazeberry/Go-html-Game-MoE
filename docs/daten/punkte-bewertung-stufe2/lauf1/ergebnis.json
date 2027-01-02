@@ -1,0 +1,2955 @@
+{
+ "lauf": "53181782730",
+ "commit": "8788e52e2c27a21e01af94ea9b53ca2f5192d678",
+ "standEngine": "640d80f4edefe5974ae33dfdc227f6ccafc0e947",
+ "sha": {
+  "index": "490729d13428a7ca38205ee7fe8402f1d60be5df8bb23e79d2760f5c997bd7dc",
+  "harness": "1d71e8a7a2783b73d533d842d0c157e2c76038ac6c9a252d1ab807b658dea51f",
+  "referenz": "8ea3486d00ca2fc7bb3f21603de534e5a12efb8429b50399ed1974d89f62eeee",
+  "archiv": "74cb3ce1f693cb06e70f87420a41e65c4b2eac1948f25e0e351b71ab714b5eeb"
+ },
+ "plan": "bfddbb59c67d2db66b045e0ff6342600dc08f9f71697dcbda301bc7e0d579dbf",
+ "node": "v22.23.5",
+ "stand": "gueltig",
+ "ausfaelle": [],
+ "fairness": {
+  "wert": 1.0005486368692484,
+  "ok": true,
+  "grenze": [
+   0.99,
+   1.01
+  ],
+  "jeJob": [
+   {
+    "job": "kal-teil-000-1-1",
+    "wert": 0.9994815153719679
+   },
+   {
+    "job": "kal-teil-001-1-1",
+    "wert": 1.000894654865185
+   },
+   {
+    "job": "kal-teil-002-1-1",
+    "wert": 0.9998601242702725
+   },
+   {
+    "job": "kal-teil-003-1-1",
+    "wert": 1.000033195171448
+   },
+   {
+    "job": "kal-teil-004-1-1",
+    "wert": 1.0006178978576266
+   },
+   {
+    "job": "kal-teil-005-1-1",
+    "wert": 0.9998208204688531
+   },
+   {
+    "job": "kal-teil-006-1-1",
+    "wert": 0.9990447641278278
+   },
+   {
+    "job": "kal-teil-007-1-1",
+    "wert": 1.0006128525146132
+   },
+   {
+    "job": "kal-teil-008-1-1",
+    "wert": 1.0002074626107158
+   },
+   {
+    "job": "kal-teil-009-1-1",
+    "wert": 0.9996020689795918
+   },
+   {
+    "job": "kal-teil-010-1-1",
+    "wert": 0.9994082130783308
+   },
+   {
+    "job": "kal-teil-011-1-1",
+    "wert": 0.9987564084288966
+   },
+   {
+    "job": "kal-teil-012-1-1",
+    "wert": 1.0019386562652122
+   },
+   {
+    "job": "kal-teil-013-1-1",
+    "wert": 1.0031248363762115
+   },
+   {
+    "job": "kal-teil-014-1-1",
+    "wert": 1.0016600060879375
+   },
+   {
+    "job": "kal-teil-015-1-1",
+    "wert": 1.0001041117215785
+   },
+   {
+    "job": "kal-teil-016-1-1",
+    "wert": 0.9999993973053523
+   },
+   {
+    "job": "kal-teil-017-1-1",
+    "wert": 0.9989098840614284
+   },
+   {
+    "job": "kal-teil-018-1-1",
+    "wert": 1.000681115690053
+   },
+   {
+    "job": "kal-teil-019-1-1",
+    "wert": 1.0004076819701806
+   },
+   {
+    "job": "kal-teil-020-1-1",
+    "wert": 1.0007436072402203
+   },
+   {
+    "job": "kal-teil-021-1-1",
+    "wert": 1.0018379349623543
+   },
+   {
+    "job": "kal-teil-022-1-1",
+    "wert": 1.000808818557436
+   },
+   {
+    "job": "kal-teil-023-1-1",
+    "wert": 1.0015639548357944
+   },
+   {
+    "job": "kal-teil-024-1-1",
+    "wert": 1.0008193576819153
+   },
+   {
+    "job": "kal-teil-025-1-1",
+    "wert": 1.0003363044040372
+   },
+   {
+    "job": "kal-teil-026-1-1",
+    "wert": 1.0007603018785451
+   },
+   {
+    "job": "kal-teil-027-1-1",
+    "wert": 1.0000012590700258
+   },
+   {
+    "job": "kal-teil-028-1-1",
+    "wert": 0.9996913925191528
+   },
+   {
+    "job": "kal-teil-029-1-1",
+    "wert": 0.9992157610545157
+   },
+   {
+    "job": "kal-teil-030-1-1",
+    "wert": 0.9989173817298577
+   },
+   {
+    "job": "kal-teil-031-1-1",
+    "wert": 1.0000014104929391
+   },
+   {
+    "job": "kal-teil-032-1-1",
+    "wert": 1.0002958720342077
+   },
+   {
+    "job": "kal-teil-033-1-1",
+    "wert": 0.998755010219291
+   },
+   {
+    "job": "kal-teil-034-1-1",
+    "wert": 1.0004309869212247
+   },
+   {
+    "job": "kal-teil-035-1-1",
+    "wert": 1.0003943915854205
+   },
+   {
+    "job": "kal-teil-036-1-1",
+    "wert": 1.0018235166655067
+   },
+   {
+    "job": "kal-teil-037-1-1",
+    "wert": 1.0011708561298382
+   },
+   {
+    "job": "kal-teil-038-1-1",
+    "wert": 0.9991408478494553
+   },
+   {
+    "job": "kal-teil-039-1-1",
+    "wert": 0.9991643434306371
+   },
+   {
+    "job": "kal-teil-040-1-1",
+    "wert": 1
+   },
+   {
+    "job": "kal-teil-041-1-1",
+    "wert": 0.9981837580576892
+   },
+   {
+    "job": "kal-teil-042-1-1",
+    "wert": 1.0005025996120849
+   },
+   {
+    "job": "kal-teil-043-1-1",
+    "wert": 0.9990634509906274
+   },
+   {
+    "job": "kal-teil-044-1-1",
+    "wert": 0.9997502367547427
+   },
+   {
+    "job": "kal-teil-045-1-1",
+    "wert": 0.9994796379569574
+   },
+   {
+    "job": "kal-teil-046-1-1",
+    "wert": 1.000630476143957
+   },
+   {
+    "job": "kal-teil-047-1-1",
+    "wert": 0.998637989042155
+   },
+   {
+    "job": "kal-teil-048-1-1",
+    "wert": 0.9983290635706317
+   },
+   {
+    "job": "kal-teil-049-1-1",
+    "wert": 1.001392141820215
+   },
+   {
+    "job": "kal-teil-050-1-1",
+    "wert": 1.000372773064373
+   },
+   {
+    "job": "kal-teil-051-1-1",
+    "wert": 1.003117272881708
+   },
+   {
+    "job": "kal-teil-052-1-1",
+    "wert": 1.0015027309053315
+   },
+   {
+    "job": "kal-teil-053-1-1",
+    "wert": 1.000348180034368
+   },
+   {
+    "job": "kal-teil-054-1-1",
+    "wert": 0.9999993385518603
+   },
+   {
+    "job": "kal-teil-055-1-1",
+    "wert": 1.0043918891464652
+   },
+   {
+    "job": "kal-teil-056-1-1",
+    "wert": 1.0011735523371825
+   },
+   {
+    "job": "kal-teil-057-1-1",
+    "wert": 1.0017195099883365
+   },
+   {
+    "job": "kal-teil-058-1-1",
+    "wert": 1.0021787825164648
+   },
+   {
+    "job": "kal-teil-059-1-1",
+    "wert": 1.0013729807647254
+   },
+   {
+    "job": "kal-teil-060-1-1",
+    "wert": 1.000502274729877
+   },
+   {
+    "job": "kal-teil-061-1-1",
+    "wert": 1.000119485779069
+   },
+   {
+    "job": "kal-teil-062-1-1",
+    "wert": 1.0015444888284348
+   },
+   {
+    "job": "kal-teil-063-1-1",
+    "wert": 1.0000997608621525
+   },
+   {
+    "job": "kal-teil-064-1-1",
+    "wert": 0.9999233222447128
+   },
+   {
+    "job": "kal-teil-065-1-1",
+    "wert": 1.0006917149966224
+   },
+   {
+    "job": "kal-teil-066-1-1",
+    "wert": 1.0014349873015973
+   },
+   {
+    "job": "kal-teil-067-1-1",
+    "wert": 0.9999283716967857
+   },
+   {
+    "job": "kal-teil-068-1-1",
+    "wert": 0.9984394769933559
+   },
+   {
+    "job": "kal-teil-069-1-1",
+    "wert": 0.9999999885513754
+   },
+   {
+    "job": "kal-teil-070-1-1",
+    "wert": 1.0003687186220251
+   },
+   {
+    "job": "kal-teil-071-1-1",
+    "wert": 1.0009364065855995
+   },
+   {
+    "job": "kal-teil-072-1-1",
+    "wert": 1.0027066985066224
+   },
+   {
+    "job": "kal-teil-073-1-1",
+    "wert": 1.0012015030117738
+   },
+   {
+    "job": "kal-teil-074-1-1",
+    "wert": 1.0005580303045
+   },
+   {
+    "job": "kal-teil-075-1-1",
+    "wert": 0.9999994326056517
+   },
+   {
+    "job": "kal-teil-076-1-1",
+    "wert": 0.9990987434219765
+   },
+   {
+    "job": "kal-teil-077-1-1",
+    "wert": 1.0010692731518243
+   },
+   {
+    "job": "kal-teil-078-1-1",
+    "wert": 1.0001585431440696
+   },
+   {
+    "job": "kal-teil-079-1-1",
+    "wert": 1.0014489048954767
+   },
+   {
+    "job": "kal-teil-080-1-1",
+    "wert": 1.0008997803204644
+   },
+   {
+    "job": "kal-teil-081-1-1",
+    "wert": 1.0003289860890194
+   },
+   {
+    "job": "kal-teil-082-1-1",
+    "wert": 1.0015888128130588
+   },
+   {
+    "job": "kal-teil-083-1-1",
+    "wert": 1.0013770480043978
+   },
+   {
+    "job": "kal-teil-084-1-1",
+    "wert": 1.0024665138130018
+   },
+   {
+    "job": "kal-teil-085-1-1",
+    "wert": 1.00075699316191
+   },
+   {
+    "job": "kal-teil-086-1-1",
+    "wert": 0.9997682120623835
+   },
+   {
+    "job": "kal-teil-087-1-1",
+    "wert": 1.0005971067224921
+   },
+   {
+    "job": "kal-teil-088-1-1",
+    "wert": 1.0010048673543104
+   },
+   {
+    "job": "kal-teil-089-1-1",
+    "wert": 1.0020940294457643
+   },
+   {
+    "job": "kal-teil-090-1-1",
+    "wert": 1.0006629392314834
+   },
+   {
+    "job": "kal-teil-091-1-1",
+    "wert": 1.0005320392045138
+   },
+   {
+    "job": "kal-teil-092-1-1",
+    "wert": 1.0007917194703013
+   },
+   {
+    "job": "kal-teil-093-1-1",
+    "wert": 0.999999968164927
+   },
+   {
+    "job": "kal-teil-094-1-1",
+    "wert": 1.0001407194566208
+   },
+   {
+    "job": "kal-teil-095-1-1",
+    "wert": 1.0013513625458375
+   },
+   {
+    "job": "kal-teil-096-1-1",
+    "wert": 0.9995393923782011
+   },
+   {
+    "job": "kal-teil-097-1-1",
+    "wert": 1.0025475695666752
+   },
+   {
+    "job": "kal-teil-098-1-1",
+    "wert": 0.9997372754313675
+   },
+   {
+    "job": "kal-teil-099-1-1",
+    "wert": 1.000978079029272
+   },
+   {
+    "job": "kal-teil-100-1-1",
+    "wert": 1.0021418859930484
+   },
+   {
+    "job": "kal-teil-101-1-1",
+    "wert": 0.9989473498194642
+   },
+   {
+    "job": "kal-teil-102-1-1",
+    "wert": 1.000001601895729
+   },
+   {
+    "job": "kal-teil-103-1-1",
+    "wert": 0.9980646696856373
+   },
+   {
+    "job": "kal-teil-104-1-1",
+    "wert": 0.9991073019413349
+   },
+   {
+    "job": "kal-teil-105-1-1",
+    "wert": 0.9990516269411422
+   },
+   {
+    "job": "kal-teil-106-1-1",
+    "wert": 0.9996018519860095
+   },
+   {
+    "job": "kal-teil-107-1-1",
+    "wert": 1.0008968651078805
+   },
+   {
+    "job": "kal-teil-108-1-1",
+    "wert": 0.9983410627273063
+   },
+   {
+    "job": "kal-teil-109-1-1",
+    "wert": 1.000795083220312
+   },
+   {
+    "job": "kal-teil-110-1-1",
+    "wert": 1.0018625497285907
+   },
+   {
+    "job": "kal-teil-111-1-1",
+    "wert": 1.0008011448232648
+   },
+   {
+    "job": "kal-teil-112-1-1",
+    "wert": 0.9992159665364335
+   },
+   {
+    "job": "kal-teil-113-1-1",
+    "wert": 0.9998539329071698
+   },
+   {
+    "job": "kal-teil-114-1-1",
+    "wert": 1.000001952018529
+   },
+   {
+    "job": "kal-teil-115-1-1",
+    "wert": 1.0016719692597353
+   },
+   {
+    "job": "kal-teil-116-1-1",
+    "wert": 1.001701520110026
+   },
+   {
+    "job": "kal-teil-117-1-1",
+    "wert": 1.0014570312125108
+   },
+   {
+    "job": "kal-teil-118-1-1",
+    "wert": 1.0000024701227888
+   },
+   {
+    "job": "kal-teil-119-1-1",
+    "wert": 1.001339632120066
+   },
+   {
+    "job": "kal-teil-120-1-1",
+    "wert": 1.0005293479634103
+   },
+   {
+    "job": "kal-teil-121-1-1",
+    "wert": 1.0000004125423552
+   },
+   {
+    "job": "kal-teil-122-1-1",
+    "wert": 1.0037919814312468
+   },
+   {
+    "job": "kal-teil-123-1-1",
+    "wert": 1.002494733626297
+   },
+   {
+    "job": "kal-teil-124-1-1",
+    "wert": 1.0008156081409414
+   },
+   {
+    "job": "kal-teil-125-1-1",
+    "wert": 1.0001934597725048
+   },
+   {
+    "job": "kal-teil-126-1-1",
+    "wert": 1.0027510737550989
+   },
+   {
+    "job": "kal-teil-127-1-1",
+    "wert": 1.0012437150786597
+   },
+   {
+    "job": "kal-teil-128-1-1",
+    "wert": 1.0010336424589616
+   },
+   {
+    "job": "kal-teil-129-1-1",
+    "wert": 1.0018499059692303
+   },
+   {
+    "job": "kal-teil-130-1-1",
+    "wert": 0.9990361984509489
+   },
+   {
+    "job": "kal-teil-131-1-1",
+    "wert": 1
+   },
+   {
+    "job": "kal-teil-132-1-1",
+    "wert": 1.0002434707771226
+   },
+   {
+    "job": "kal-teil-133-1-1",
+    "wert": 1.000416342185554
+   },
+   {
+    "job": "kal-teil-134-1-1",
+    "wert": 0.9991048993023467
+   },
+   {
+    "job": "kal-teil-135-1-1",
+    "wert": 0.9996394000218716
+   },
+   {
+    "job": "kal-teil-136-1-1",
+    "wert": 1.0018835417366307
+   },
+   {
+    "job": "kal-teil-137-1-1",
+    "wert": 1.0006392912715039
+   },
+   {
+    "job": "kal-teil-138-1-1",
+    "wert": 0.9992192973471018
+   },
+   {
+    "job": "kal-teil-139-1-1",
+    "wert": 1.000179419165315
+   },
+   {
+    "job": "kal-teil-140-1-1",
+    "wert": 1.0012382627886993
+   },
+   {
+    "job": "kal-teil-141-1-1",
+    "wert": 1.001757491269677
+   },
+   {
+    "job": "kal-teil-142-1-1",
+    "wert": 1.0012976760739014
+   },
+   {
+    "job": "kal-teil-143-1-1",
+    "wert": 1.0037043579606961
+   },
+   {
+    "job": "kal-teil-144-1-1",
+    "wert": 1.000315546452572
+   },
+   {
+    "job": "kal-teil-145-1-1",
+    "wert": 0.9997812804267396
+   },
+   {
+    "job": "kal-teil-146-1-1",
+    "wert": 0.9985495167378293
+   },
+   {
+    "job": "kal-teil-147-1-1",
+    "wert": 1.0008243143770852
+   },
+   {
+    "job": "kal-teil-148-1-1",
+    "wert": 1.0007254341230967
+   },
+   {
+    "job": "kal-teil-149-1-1",
+    "wert": 1.0022644201323894
+   }
+  ],
+  "median": 1.0004666308255508,
+  "min": 0.9980646696856373,
+  "max": 1.0043918891464652,
+  "ausserhalb": [],
+  "ohneWert": 0
+ },
+ "startwerte": 1500,
+ "gruppen": 1150,
+ "punkte": {
+  "wert": 8.000333333333334,
+  "n": 1500,
+  "ci": [
+   6.990977624179943,
+   9.019127797758582
+  ]
+ },
+ "siege": {
+  "wert": 0.602,
+  "n": 1500,
+  "ci": [
+   0.5874664879356568,
+   0.6163110805230557
+  ]
+ },
+ "streuung": 19.001259566994765,
+ "urteil": {
+  "richtung": "hilft bei gleicher Suchzeit",
+  "marke": "mindestens +2 Punkte belegt",
+  "stufe3": true
+ },
+ "vorzeichen": {
+  "besser": 1020,
+  "schlechter": 444,
+  "gleich": 36
+ },
+ "farben": [
+  {
+   "name": "Schwarz",
+   "punkte": {
+    "wert": 10.648666666666667,
+    "n": 1500,
+    "ci": [
+     8.32945214484261,
+     12.859633374196616
+    ]
+   },
+   "siege": {
+    "wert": 0.6293333333333333,
+    "n": 1500,
+    "ci": [
+     0.6014783708381046,
+     0.6558793554068835
+    ]
+   }
+  },
+  {
+   "name": "Weiß",
+   "punkte": {
+    "wert": 5.352,
+    "n": 1500,
+    "ci": [
+     3.020874592581096,
+     7.715759382566584
+    ]
+   },
+   "siege": {
+    "wert": 0.5746666666666667,
+    "n": 1500,
+    "ci": [
+     0.5462518177294339,
+     0.6030698156747818
+    ]
+   }
+  }
+ ],
+ "abstaende": [
+  {
+   "name": "bis 10 Punkte",
+   "punkte": {
+    "wert": 8.67056074766355,
+    "n": 428,
+    "ci": [
+     6.764558319039451,
+     10.509550420168067
+    ]
+   },
+   "siege": {
+    "wert": 0.610981308411215,
+    "n": 428,
+    "ci": [
+     0.583674516647606,
+     0.6383254891331132
+    ]
+   }
+  },
+  {
+   "name": "über 10 bis 30 Punkte",
+   "punkte": {
+    "wert": 7.786476868327402,
+    "n": 562,
+    "ci": [
+     6.156813260417324,
+     9.452263986753845
+    ]
+   },
+   "siege": {
+    "wert": 0.6023131672597865,
+    "n": 562,
+    "ci": [
+     0.5787608998670946,
+     0.6263255632812796
+    ]
+   }
+  },
+  {
+   "name": "über 30 Punkte",
+   "punkte": {
+    "wert": 7.673529411764706,
+    "n": 510,
+    "ci": [
+     6.135331323999654,
+     9.304946628536277
+    ]
+   },
+   "siege": {
+    "wert": 0.5941176470588235,
+    "n": 510,
+    "ci": [
+     0.5717131474103586,
+     0.6170435403988268
+    ]
+   }
+  }
+ ],
+ "eigen": {
+  "punkte": {
+   "wert": 8.172,
+   "n": 1500,
+   "ci": [
+    7.15313621059964,
+    9.188919177050623
+   ]
+  },
+  "andererSieger": 5
+ },
+ "zuege": {
+  "neuSchwarz": 374.48133333333334,
+  "neuWeiss": 375.378
+ },
+ "ersterPass": {
+  "neu": 343.73266666666666,
+  "heute": 323.53
+ },
+ "zeit": {
+  "neu": {
+   "n": 233763,
+   "fenster": 233456,
+   "anteil": 0.9986867040549616,
+   "unter99": false,
+   "limit": 307,
+   "p99": 0,
+   "max": 5,
+   "budgetanteil": 0.9994968879808215,
+   "suchzeit": {
+    "n": 233763,
+    "mittel": 1366.3110201357786,
+    "median": 1355,
+    "p10": 929,
+    "p90": 1773
+   },
+   "zugzeit": {
+    "n": 233763,
+    "mittel": 1405.8084127941547,
+    "median": 1395,
+    "p10": 957,
+    "p90": 1821
+   },
+   "sims": {
+    "n": 233763,
+    "mittel": 2390.9429892669073,
+    "median": 2324,
+    "p10": 2175,
+    "p90": 2536
+   }
+  },
+  "heute": {
+   "n": 213315,
+   "fenster": 212734,
+   "anteil": 0.9972763284344749,
+   "unter99": false,
+   "limit": 581,
+   "p99": 0,
+   "max": 2,
+   "budgetanteil": 0.998948827823385,
+   "suchzeit": {
+    "n": 213315,
+    "mittel": 1365.627808639805,
+    "median": 1355,
+    "p10": 929,
+    "p90": 1764
+   },
+   "zugzeit": {
+    "n": 213315,
+    "mittel": 1405.4063849237043,
+    "median": 1395,
+    "p10": 957,
+    "p90": 1821
+   },
+   "sims": {
+    "n": 213315,
+    "mittel": 2735.300335185055,
+    "median": 2638,
+    "p10": 2323,
+    "p90": 3001
+   }
+  }
+ },
+ "jobs": [
+  {
+   "teil": 0,
+   "id": "kal-teil-000-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "M": 4788.5,
+   "T": 1193,
+   "M2": 2573,
+   "abweichung": 0.005470887065259777,
+   "paare": 10,
+   "simsHeute": 2581,
+   "fairness": 0.9994815153719679
+  },
+  {
+   "teil": 1,
+   "id": "kal-teil-001-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "M": 3794,
+   "T": 1505,
+   "M2": 2512.5,
+   "abweichung": 0.018171160609613102,
+   "paare": 10,
+   "simsHeute": 2611.5,
+   "fairness": 1.000894654865185
+  },
+  {
+   "teil": 2,
+   "id": "kal-teil-002-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "M": 4409,
+   "T": 1295,
+   "M2": 2594,
+   "abweichung": 0.013677217663149666,
+   "paare": 10,
+   "simsHeute": 2610,
+   "fairness": 0.9998601242702725
+  },
+  {
+   "teil": 3,
+   "id": "kal-teil-003-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "M": 4790.5,
+   "T": 1192,
+   "M2": 2587,
+   "abweichung": 0.010941774130519777,
+   "paare": 10,
+   "simsHeute": 2627.5,
+   "fairness": 1.000033195171448
+  },
+  {
+   "teil": 4,
+   "id": "kal-teil-004-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "M": 3759.5,
+   "T": 1519,
+   "M2": 2566,
+   "abweichung": 0.0027354435326298887,
+   "paare": 10,
+   "simsHeute": 2627,
+   "fairness": 1.0006178978576266
+  },
+  {
+   "teil": 5,
+   "id": "kal-teil-005-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "M": 4295.5,
+   "T": 1330,
+   "M2": 2563,
+   "abweichung": 0.0015631105900741904,
+   "paare": 10,
+   "simsHeute": 2634,
+   "fairness": 0.9998208204688531
+  },
+  {
+   "teil": 6,
+   "id": "kal-teil-006-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "M": 3830,
+   "T": 1491,
+   "M2": 2554,
+   "abweichung": 0.0019538882375927935,
+   "paare": 10,
+   "simsHeute": 2601,
+   "fairness": 0.9990447641278278
+  },
+  {
+   "teil": 7,
+   "id": "kal-teil-007-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "M": 3731.5,
+   "T": 1531,
+   "M2": 2566.5,
+   "abweichung": 0.0029308323563892458,
+   "paare": 10,
+   "simsHeute": 2664,
+   "fairness": 1.0006128525146132
+  },
+  {
+   "teil": 8,
+   "id": "kal-teil-008-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "M": 3742.5,
+   "T": 1526,
+   "M2": 2566.5,
+   "abweichung": 0.0029308323563892458,
+   "paare": 10,
+   "simsHeute": 2619,
+   "fairness": 1.0002074626107158
+  },
+  {
+   "teil": 9,
+   "id": "kal-teil-009-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "M": 4825,
+   "T": 1184,
+   "M2": 2567,
+   "abweichung": 0.003126221180148603,
+   "paare": 10,
+   "simsHeute": 2599,
+   "fairness": 0.9996020689795918
+  },
+  {
+   "teil": 10,
+   "id": "kal-teil-010-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "M": 6245.5,
+   "T": 915,
+   "M2": 2585,
+   "abweichung": 0.01016021883548257,
+   "paare": 10,
+   "simsHeute": 2519,
+   "fairness": 0.9994082130783308
+  },
+  {
+   "teil": 11,
+   "id": "kal-teil-011-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "M": 4844.5,
+   "T": 1179,
+   "M2": 2554,
+   "abweichung": 0.0019538882375927935,
+   "paare": 10,
+   "simsHeute": 2581,
+   "fairness": 0.9987564084288966
+  },
+  {
+   "teil": 12,
+   "id": "kal-teil-012-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "M": 3813,
+   "T": 1498,
+   "M2": 2567.5,
+   "abweichung": 0.003321610003907738,
+   "paare": 10,
+   "simsHeute": 2696,
+   "fairness": 1.0019386562652122
+  },
+  {
+   "teil": 13,
+   "id": "kal-teil-013-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "M": 6350,
+   "T": 899,
+   "M2": 2521,
+   "abweichung": 0.014849550605705364,
+   "paare": 10,
+   "simsHeute": 2648,
+   "fairness": 1.0031248363762115
+  },
+  {
+   "teil": 14,
+   "id": "kal-teil-014-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "M": 4254.5,
+   "T": 1343,
+   "M2": 2553,
+   "abweichung": 0.0023446658851113966,
+   "paare": 10,
+   "simsHeute": 2700.5,
+   "fairness": 1.0016600060879375
+  },
+  {
+   "teil": 15,
+   "id": "kal-teil-015-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "M": 4280,
+   "T": 1335,
+   "M2": 2585.5,
+   "abweichung": 0.010355607659241928,
+   "paare": 10,
+   "simsHeute": 2602,
+   "fairness": 1.0001041117215785
+  },
+  {
+   "teil": 16,
+   "id": "kal-teil-016-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "M": 4815,
+   "T": 1186,
+   "M2": 2569,
+   "abweichung": 0.003907776475185587,
+   "paare": 10,
+   "simsHeute": 2572,
+   "fairness": 0.9999993973053523
+  },
+  {
+   "teil": 17,
+   "id": "kal-teil-017-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+   "M": 3221,
+   "T": 1773,
+   "M2": 2551.5,
+   "abweichung": 0.0029308323563892458,
+   "paare": 10,
+   "simsHeute": 2593,
+   "fairness": 0.9989098840614284
+  },
+  {
+   "teil": 18,
+   "id": "kal-teil-018-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+   "M": 3259.5,
+   "T": 1752,
+   "M2": 2566,
+   "abweichung": 0.0027354435326298887,
+   "paare": 10,
+   "simsHeute": 2691,
+   "fairness": 1.000681115690053
+  },
+  {
+   "teil": 19,
+   "id": "kal-teil-019-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "M": 3766,
+   "T": 1517,
+   "M2": 2544,
+   "abweichung": 0.0058616647127783805,
+   "paare": 10,
+   "simsHeute": 2609,
+   "fairness": 1.0004076819701806
+  },
+  {
+   "teil": 20,
+   "id": "kal-teil-020-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "M": 6191,
+   "T": 923,
+   "M2": 2537,
+   "abweichung": 0.00859710824540838,
+   "paare": 10,
+   "simsHeute": 2736,
+   "fairness": 1.0007436072402203
+  },
+  {
+   "teil": 21,
+   "id": "kal-teil-021-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+   "M": 3255.5,
+   "T": 1754,
+   "M2": 2591.5,
+   "abweichung": 0.012700273544353324,
+   "paare": 10,
+   "simsHeute": 2695,
+   "fairness": 1.0018379349623543
+  },
+  {
+   "teil": 22,
+   "id": "kal-teil-022-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "M": 4195,
+   "T": 1362,
+   "M2": 2580,
+   "abweichung": 0.008206330597889888,
+   "paare": 10,
+   "simsHeute": 2632,
+   "fairness": 1.000808818557436
+  },
+  {
+   "teil": 23,
+   "id": "kal-teil-023-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "M": 4867.5,
+   "T": 1173,
+   "M2": 2552.5,
+   "abweichung": 0.0025400547088706427,
+   "paare": 10,
+   "simsHeute": 2585,
+   "fairness": 1.0015639548357944
+  },
+  {
+   "teil": 24,
+   "id": "kal-teil-024-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "M": 6044.5,
+   "T": 945,
+   "M2": 2531.5,
+   "abweichung": 0.01074638530676042,
+   "paare": 10,
+   "simsHeute": 2627,
+   "fairness": 1.0008193576819153
+  },
+  {
+   "teil": 25,
+   "id": "kal-teil-025-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "M": 4222.5,
+   "T": 1353,
+   "M2": 2559,
+   "abweichung": 0,
+   "paare": 10,
+   "simsHeute": 2676,
+   "fairness": 1.0003363044040372
+  },
+  {
+   "teil": 26,
+   "id": "kal-teil-026-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "M": 4256.5,
+   "T": 1342,
+   "M2": 2551.5,
+   "abweichung": 0.0029308323563892458,
+   "paare": 10,
+   "simsHeute": 2638,
+   "fairness": 1.0007603018785451
+  },
+  {
+   "teil": 27,
+   "id": "kal-teil-027-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "M": 3784,
+   "T": 1509,
+   "M2": 2573,
+   "abweichung": 0.005470887065259777,
+   "paare": 10,
+   "simsHeute": 2594,
+   "fairness": 1.0000012590700258
+  },
+  {
+   "teil": 28,
+   "id": "kal-teil-028-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "M": 6528.5,
+   "T": 875,
+   "M2": 2571.5,
+   "abweichung": 0.004884720593981928,
+   "paare": 10,
+   "simsHeute": 2645,
+   "fairness": 0.9996913925191528
+  },
+  {
+   "teil": 29,
+   "id": "kal-teil-029-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "M": 4866,
+   "T": 1174,
+   "M2": 2558.5,
+   "abweichung": 0.00019538882375924604,
+   "paare": 10,
+   "simsHeute": 2585,
+   "fairness": 0.9992157610545157
+  },
+  {
+   "teil": 30,
+   "id": "kal-teil-030-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "M": 3130.5,
+   "T": 1825,
+   "M2": 2553.5,
+   "abweichung": 0.0021492770613520396,
+   "paare": 10,
+   "simsHeute": 2688,
+   "fairness": 0.9989173817298577
+  },
+  {
+   "teil": 31,
+   "id": "kal-teil-031-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "M": 4223,
+   "T": 1353,
+   "M2": 2610.5,
+   "abweichung": 0.020125048847206006,
+   "paare": 10,
+   "simsHeute": 2721,
+   "fairness": 1.0000014104929391
+  },
+  {
+   "teil": 32,
+   "id": "kal-teil-032-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "M": 3763.5,
+   "T": 1518,
+   "M2": 2533,
+   "abweichung": 0.01016021883548257,
+   "paare": 10,
+   "simsHeute": 2661,
+   "fairness": 1.0002958720342077
+  },
+  {
+   "teil": 33,
+   "id": "kal-teil-033-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "M": 3788.5,
+   "T": 1508,
+   "M2": 2534.5,
+   "abweichung": 0.009574052364204721,
+   "paare": 10,
+   "simsHeute": 2639,
+   "fairness": 0.998755010219291
+  },
+  {
+   "teil": 34,
+   "id": "kal-teil-034-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "M": 6166,
+   "T": 926,
+   "M2": 2575,
+   "abweichung": 0.006252442360296984,
+   "paare": 10,
+   "simsHeute": 2646,
+   "fairness": 1.0004309869212247
+  },
+  {
+   "teil": 35,
+   "id": "kal-teil-035-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "M": 4730.5,
+   "T": 1207,
+   "M2": 2561,
+   "abweichung": 0.0007815552950372062,
+   "paare": 10,
+   "simsHeute": 2610,
+   "fairness": 1.0003943915854205
+  },
+  {
+   "teil": 36,
+   "id": "kal-teil-036-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "M": 5982.5,
+   "T": 955,
+   "M2": 2511.5,
+   "abweichung": 0.018561938257131705,
+   "paare": 10,
+   "simsHeute": 2660,
+   "fairness": 1.0018235166655067
+  },
+  {
+   "teil": 37,
+   "id": "kal-teil-037-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "M": 3166,
+   "T": 1804,
+   "M2": 2572,
+   "abweichung": 0.005080109417741285,
+   "paare": 10,
+   "simsHeute": 2740,
+   "fairness": 1.0011708561298382
+  },
+  {
+   "teil": 38,
+   "id": "kal-teil-038-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "M": 6172,
+   "T": 925,
+   "M2": 2571,
+   "abweichung": 0.004689331770222793,
+   "paare": 10,
+   "simsHeute": 2538.5,
+   "fairness": 0.9991408478494553
+  },
+  {
+   "teil": 39,
+   "id": "kal-teil-039-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+   "M": 3250.5,
+   "T": 1757,
+   "M2": 2552.5,
+   "abweichung": 0.0025400547088706427,
+   "paare": 10,
+   "simsHeute": 2669,
+   "fairness": 0.9991643434306371
+  },
+  {
+   "teil": 40,
+   "id": "kal-teil-040-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "M": 4781.5,
+   "T": 1195,
+   "M2": 2558,
+   "abweichung": 0.0003907776475186031,
+   "paare": 10,
+   "simsHeute": 2655,
+   "fairness": 1
+  },
+  {
+   "teil": 41,
+   "id": "kal-teil-041-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) 6973P-C",
+   "M": 4300.5,
+   "T": 1328,
+   "M2": 2512,
+   "abweichung": 0.01836654943337246,
+   "paare": 10,
+   "simsHeute": 2642,
+   "fairness": 0.9981837580576892
+  },
+  {
+   "teil": 42,
+   "id": "kal-teil-042-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "M": 3727.5,
+   "T": 1532,
+   "M2": 2549,
+   "abweichung": 0.003907776475185587,
+   "paare": 10,
+   "simsHeute": 2685,
+   "fairness": 1.0005025996120849
+  },
+  {
+   "teil": 43,
+   "id": "kal-teil-043-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "M": 3163.5,
+   "T": 1805,
+   "M2": 2563,
+   "abweichung": 0.0015631105900741904,
+   "paare": 10,
+   "simsHeute": 2583,
+   "fairness": 0.9990634509906274
+  },
+  {
+   "teil": 44,
+   "id": "kal-teil-044-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "M": 3721.5,
+   "T": 1535,
+   "M2": 2542.5,
+   "abweichung": 0.00644783118405623,
+   "paare": 10,
+   "simsHeute": 2695,
+   "fairness": 0.9997502367547427
+  },
+  {
+   "teil": 45,
+   "id": "kal-teil-045-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "M": 4851,
+   "T": 1177,
+   "M2": 2565,
+   "abweichung": 0.0023446658851113966,
+   "paare": 10,
+   "simsHeute": 2654,
+   "fairness": 0.9994796379569574
+  },
+  {
+   "teil": 46,
+   "id": "kal-teil-046-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "M": 3076,
+   "T": 1857,
+   "M2": 2578.5,
+   "abweichung": 0.007620164126612039,
+   "paare": 10,
+   "simsHeute": 2712,
+   "fairness": 1.000630476143957
+  },
+  {
+   "teil": 47,
+   "id": "kal-teil-047-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "M": 3245.5,
+   "T": 1760,
+   "M2": 2562,
+   "abweichung": 0.0011723329425556983,
+   "paare": 10,
+   "simsHeute": 2628,
+   "fairness": 0.998637989042155
+  },
+  {
+   "teil": 48,
+   "id": "kal-teil-048-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "M": 4824.5,
+   "T": 1184,
+   "M2": 2565.5,
+   "abweichung": 0.0025400547088707537,
+   "paare": 10,
+   "simsHeute": 2606,
+   "fairness": 0.9983290635706317
+  },
+  {
+   "teil": 49,
+   "id": "kal-teil-049-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "M": 6211,
+   "T": 920,
+   "M2": 2531.5,
+   "abweichung": 0.01074638530676042,
+   "paare": 10,
+   "simsHeute": 2567,
+   "fairness": 1.001392141820215
+  },
+  {
+   "teil": 50,
+   "id": "kal-teil-050-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "M": 4683,
+   "T": 1220,
+   "M2": 2582,
+   "abweichung": 0.008987885892926872,
+   "paare": 10,
+   "simsHeute": 2593,
+   "fairness": 1.000372773064373
+  },
+  {
+   "teil": 51,
+   "id": "kal-teil-051-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "M": 3791.5,
+   "T": 1506,
+   "M2": 2562,
+   "abweichung": 0.0011723329425556983,
+   "paare": 10,
+   "simsHeute": 2612,
+   "fairness": 1.003117272881708
+  },
+  {
+   "teil": 52,
+   "id": "kal-teil-052-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "M": 3788.5,
+   "T": 1508,
+   "M2": 2553,
+   "abweichung": 0.0023446658851113966,
+   "paare": 10,
+   "simsHeute": 2645.5,
+   "fairness": 1.0015027309053315
+  },
+  {
+   "teil": 53,
+   "id": "kal-teil-053-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "M": 3762,
+   "T": 1518,
+   "M2": 2569,
+   "abweichung": 0.003907776475185587,
+   "paare": 10,
+   "simsHeute": 2674,
+   "fairness": 1.000348180034368
+  },
+  {
+   "teil": 54,
+   "id": "kal-teil-054-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "M": 4701.5,
+   "T": 1215,
+   "M2": 2572,
+   "abweichung": 0.005080109417741285,
+   "paare": 10,
+   "simsHeute": 2643,
+   "fairness": 0.9999993385518603
+  },
+  {
+   "teil": 55,
+   "id": "kal-teil-055-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "M": 3241.5,
+   "T": 1762,
+   "M2": 2555,
+   "abweichung": 0.0015631105900743014,
+   "paare": 10,
+   "simsHeute": 2623,
+   "fairness": 1.0043918891464652
+  },
+  {
+   "teil": 56,
+   "id": "kal-teil-056-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "M": 4819,
+   "T": 1185,
+   "M2": 2528,
+   "abweichung": 0.012114107073075475,
+   "paare": 10,
+   "simsHeute": 2576,
+   "fairness": 1.0011735523371825
+  },
+  {
+   "teil": 57,
+   "id": "kal-teil-057-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "M": 3139,
+   "T": 1820,
+   "M2": 2552.5,
+   "abweichung": 0.0025400547088706427,
+   "paare": 10,
+   "simsHeute": 2714,
+   "fairness": 1.0017195099883365
+  },
+  {
+   "teil": 58,
+   "id": "kal-teil-058-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "M": 3741,
+   "T": 1527,
+   "M2": 2539.5,
+   "abweichung": 0.007620164126611928,
+   "paare": 10,
+   "simsHeute": 2644,
+   "fairness": 1.0021787825164648
+  },
+  {
+   "teil": 59,
+   "id": "kal-teil-059-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "M": 4015.5,
+   "T": 1422,
+   "M2": 2463.5,
+   "abweichung": 0.037319265338022656,
+   "paare": 10,
+   "simsHeute": 2723,
+   "fairness": 1.0013729807647254
+  },
+  {
+   "teil": 60,
+   "id": "kal-teil-060-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "M": 4781,
+   "T": 1195,
+   "M2": 2573,
+   "abweichung": 0.005470887065259777,
+   "paare": 10,
+   "simsHeute": 2570,
+   "fairness": 1.000502274729877
+  },
+  {
+   "teil": 61,
+   "id": "kal-teil-061-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "M": 3763.5,
+   "T": 1518,
+   "M2": 2549,
+   "abweichung": 0.003907776475185587,
+   "paare": 10,
+   "simsHeute": 2645,
+   "fairness": 1.000119485779069
+  },
+  {
+   "teil": 62,
+   "id": "kal-teil-062-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "M": 3581,
+   "T": 1595,
+   "M2": 2529,
+   "abweichung": 0.011723329425556872,
+   "paare": 10,
+   "simsHeute": 2686,
+   "fairness": 1.0015444888284348
+  },
+  {
+   "teil": 63,
+   "id": "kal-teil-063-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "M": 4167.5,
+   "T": 1371,
+   "M2": 2564.5,
+   "abweichung": 0.0021492770613520396,
+   "paare": 10,
+   "simsHeute": 2640.5,
+   "fairness": 1.0000997608621525
+  },
+  {
+   "teil": 64,
+   "id": "kal-teil-064-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "M": 3795,
+   "T": 1505,
+   "M2": 2560.5,
+   "abweichung": 0.0005861664712778492,
+   "paare": 10,
+   "simsHeute": 2591,
+   "fairness": 0.9999233222447128
+  },
+  {
+   "teil": 65,
+   "id": "kal-teil-065-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "M": 4230.5,
+   "T": 1350,
+   "M2": 2551,
+   "abweichung": 0.003126221180148492,
+   "paare": 10,
+   "simsHeute": 2648,
+   "fairness": 1.0006917149966224
+  },
+  {
+   "teil": 66,
+   "id": "kal-teil-066-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "M": 6231,
+   "T": 917,
+   "M2": 2556.5,
+   "abweichung": 0.0009769441187964523,
+   "paare": 10,
+   "simsHeute": 2583,
+   "fairness": 1.0014349873015973
+  },
+  {
+   "teil": 67,
+   "id": "kal-teil-067-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "M": 3724,
+   "T": 1534,
+   "M2": 2573.5,
+   "abweichung": 0.0056662758890191345,
+   "paare": 10,
+   "simsHeute": 2621.5,
+   "fairness": 0.9999283716967857
+  },
+  {
+   "teil": 68,
+   "id": "kal-teil-068-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "M": 6429.5,
+   "T": 888,
+   "M2": 2561,
+   "abweichung": 0.0007815552950372062,
+   "paare": 10,
+   "simsHeute": 2625.5,
+   "fairness": 0.9984394769933559
+  },
+  {
+   "teil": 69,
+   "id": "kal-teil-069-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "M": 3492,
+   "T": 1636,
+   "M2": 2564,
+   "abweichung": 0.0019538882375929045,
+   "paare": 10,
+   "simsHeute": 2562,
+   "fairness": 0.9999999885513754
+  },
+  {
+   "teil": 70,
+   "id": "kal-teil-070-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+   "M": 3251.5,
+   "T": 1757,
+   "M2": 2557,
+   "abweichung": 0.0007815552950370952,
+   "paare": 10,
+   "simsHeute": 2614,
+   "fairness": 1.0003687186220251
+  },
+  {
+   "teil": 71,
+   "id": "kal-teil-071-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "M": 3808.5,
+   "T": 1500,
+   "M2": 2560,
+   "abweichung": 0.0003907776475184921,
+   "paare": 10,
+   "simsHeute": 2660,
+   "fairness": 1.0009364065855995
+  },
+  {
+   "teil": 72,
+   "id": "kal-teil-072-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "M": 6162.5,
+   "T": 927,
+   "M2": 2597.5,
+   "abweichung": 0.015044939429464721,
+   "paare": 10,
+   "simsHeute": 2692,
+   "fairness": 1.0027066985066224
+  },
+  {
+   "teil": 73,
+   "id": "kal-teil-073-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "M": 4801,
+   "T": 1190,
+   "M2": 2575,
+   "abweichung": 0.006252442360296984,
+   "paare": 10,
+   "simsHeute": 2635,
+   "fairness": 1.0012015030117738
+  },
+  {
+   "teil": 74,
+   "id": "kal-teil-074-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "M": 4815.5,
+   "T": 1186,
+   "M2": 2562,
+   "abweichung": 0.0011723329425556983,
+   "paare": 10,
+   "simsHeute": 2550.5,
+   "fairness": 1.0005580303045
+  },
+  {
+   "teil": 75,
+   "id": "kal-teil-075-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "M": 3182,
+   "T": 1795,
+   "M2": 2573,
+   "abweichung": 0.005470887065259777,
+   "paare": 10,
+   "simsHeute": 2792,
+   "fairness": 0.9999994326056517
+  },
+  {
+   "teil": 76,
+   "id": "kal-teil-076-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "M": 6103.5,
+   "T": 936,
+   "M2": 2401,
+   "abweichung": 0.06174286830793274,
+   "paare": 10,
+   "simsHeute": 2579,
+   "fairness": 0.9990987434219765
+  },
+  {
+   "teil": 77,
+   "id": "kal-teil-077-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "M": 5947.5,
+   "T": 960,
+   "M2": 2516.5,
+   "abweichung": 0.01660805001953891,
+   "paare": 10,
+   "simsHeute": 2615,
+   "fairness": 1.0010692731518243
+  },
+  {
+   "teil": 78,
+   "id": "kal-teil-078-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "M": 6028.5,
+   "T": 947,
+   "M2": 2671.5,
+   "abweichung": 0.04396248534583824,
+   "paare": 10,
+   "simsHeute": 2835,
+   "fairness": 1.0001585431440696
+  },
+  {
+   "teil": 79,
+   "id": "kal-teil-079-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "M": 4742,
+   "T": 1204,
+   "M2": 2585.5,
+   "abweichung": 0.010355607659241928,
+   "paare": 10,
+   "simsHeute": 2626,
+   "fairness": 1.0014489048954767
+  },
+  {
+   "teil": 80,
+   "id": "kal-teil-080-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "M": 5986.5,
+   "T": 954,
+   "M2": 2565,
+   "abweichung": 0.0023446658851113966,
+   "paare": 10,
+   "simsHeute": 2682,
+   "fairness": 1.0008997803204644
+  },
+  {
+   "teil": 81,
+   "id": "kal-teil-081-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) 6973P-C",
+   "M": 4359.5,
+   "T": 1310,
+   "M2": 2526.5,
+   "abweichung": 0.012700273544353213,
+   "paare": 10,
+   "simsHeute": 2615,
+   "fairness": 1.0003289860890194
+  },
+  {
+   "teil": 82,
+   "id": "kal-teil-082-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "M": 3738,
+   "T": 1528,
+   "M2": 2581,
+   "abweichung": 0.00859710824540838,
+   "paare": 10,
+   "simsHeute": 2669,
+   "fairness": 1.0015888128130588
+  },
+  {
+   "teil": 83,
+   "id": "kal-teil-083-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "M": 5994,
+   "T": 953,
+   "M2": 2514,
+   "abweichung": 0.017584994138335253,
+   "paare": 10,
+   "simsHeute": 2696,
+   "fairness": 1.0013770480043978
+  },
+  {
+   "teil": 84,
+   "id": "kal-teil-084-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "M": 4209.5,
+   "T": 1357,
+   "M2": 2573,
+   "abweichung": 0.005470887065259777,
+   "paare": 10,
+   "simsHeute": 2626,
+   "fairness": 1.0024665138130018
+  },
+  {
+   "teil": 85,
+   "id": "kal-teil-085-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "M": 6302,
+   "T": 906,
+   "M2": 2492,
+   "abweichung": 0.026182102383743633,
+   "paare": 10,
+   "simsHeute": 2560,
+   "fairness": 1.00075699316191
+  },
+  {
+   "teil": 86,
+   "id": "kal-teil-086-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "M": 3206,
+   "T": 1782,
+   "M2": 2583,
+   "abweichung": 0.009378663540445586,
+   "paare": 10,
+   "simsHeute": 2658.5,
+   "fairness": 0.9997682120623835
+  },
+  {
+   "teil": 87,
+   "id": "kal-teil-087-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "M": 3814.5,
+   "T": 1497,
+   "M2": 2567,
+   "abweichung": 0.003126221180148603,
+   "paare": 10,
+   "simsHeute": 2639.5,
+   "fairness": 1.0005971067224921
+  },
+  {
+   "teil": 88,
+   "id": "kal-teil-088-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "M": 3647,
+   "T": 1566,
+   "M2": 2519,
+   "abweichung": 0.01563110590074246,
+   "paare": 10,
+   "simsHeute": 2678,
+   "fairness": 1.0010048673543104
+  },
+  {
+   "teil": 89,
+   "id": "kal-teil-089-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "M": 4266,
+   "T": 1339,
+   "M2": 2580,
+   "abweichung": 0.008206330597889888,
+   "paare": 10,
+   "simsHeute": 2668,
+   "fairness": 1.0020940294457643
+  },
+  {
+   "teil": 90,
+   "id": "kal-teil-090-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "M": 5842.5,
+   "T": 978,
+   "M2": 2585.5,
+   "abweichung": 0.010355607659241928,
+   "paare": 10,
+   "simsHeute": 2610,
+   "fairness": 1.0006629392314834
+  },
+  {
+   "teil": 91,
+   "id": "kal-teil-091-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "M": 4197.5,
+   "T": 1361,
+   "M2": 2575,
+   "abweichung": 0.006252442360296984,
+   "paare": 10,
+   "simsHeute": 2654,
+   "fairness": 1.0005320392045138
+  },
+  {
+   "teil": 92,
+   "id": "kal-teil-092-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "M": 3741.5,
+   "T": 1527,
+   "M2": 2548.5,
+   "abweichung": 0.004103165298944944,
+   "paare": 10,
+   "simsHeute": 2642,
+   "fairness": 1.0007917194703013
+  },
+  {
+   "teil": 93,
+   "id": "kal-teil-093-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "M": 4743,
+   "T": 1204,
+   "M2": 2565.5,
+   "abweichung": 0.0025400547088707537,
+   "paare": 10,
+   "simsHeute": 2647,
+   "fairness": 0.999999968164927
+  },
+  {
+   "teil": 94,
+   "id": "kal-teil-094-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "M": 4281,
+   "T": 1334,
+   "M2": 2544,
+   "abweichung": 0.0058616647127783805,
+   "paare": 10,
+   "simsHeute": 2650,
+   "fairness": 1.0001407194566208
+  },
+  {
+   "teil": 95,
+   "id": "kal-teil-095-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "M": 3751.5,
+   "T": 1523,
+   "M2": 2547,
+   "abweichung": 0.004689331770222793,
+   "paare": 10,
+   "simsHeute": 2684,
+   "fairness": 1.0013513625458375
+  },
+  {
+   "teil": 96,
+   "id": "kal-teil-096-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "M": 5214.5,
+   "T": 1095,
+   "M2": 2627,
+   "abweichung": 0.026572880031262125,
+   "paare": 10,
+   "simsHeute": 2642,
+   "fairness": 0.9995393923782011
+  },
+  {
+   "teil": 97,
+   "id": "kal-teil-097-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "M": 3758,
+   "T": 1520,
+   "M2": 2545,
+   "abweichung": 0.0054708870652598884,
+   "paare": 10,
+   "simsHeute": 2652,
+   "fairness": 1.0025475695666752
+  },
+  {
+   "teil": 98,
+   "id": "kal-teil-098-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "M": 3125,
+   "T": 1828,
+   "M2": 2574,
+   "abweichung": 0.0058616647127784915,
+   "paare": 10,
+   "simsHeute": 2657,
+   "fairness": 0.9997372754313675
+  },
+  {
+   "teil": 99,
+   "id": "kal-teil-099-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "M": 4764.5,
+   "T": 1199,
+   "M2": 2584,
+   "abweichung": 0.009769441187964079,
+   "paare": 10,
+   "simsHeute": 2651,
+   "fairness": 1.000978079029272
+  },
+  {
+   "teil": 100,
+   "id": "kal-teil-100-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "M": 3127,
+   "T": 1827,
+   "M2": 2560,
+   "abweichung": 0.0003907776475184921,
+   "paare": 10,
+   "simsHeute": 2630,
+   "fairness": 1.0021418859930484
+  },
+  {
+   "teil": 101,
+   "id": "kal-teil-101-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "M": 4293,
+   "T": 1330,
+   "M2": 2572,
+   "abweichung": 0.005080109417741285,
+   "paare": 10,
+   "simsHeute": 2585,
+   "fairness": 0.9989473498194642
+  },
+  {
+   "teil": 102,
+   "id": "kal-teil-102-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "M": 3751.5,
+   "T": 1523,
+   "M2": 2563,
+   "abweichung": 0.0015631105900741904,
+   "paare": 10,
+   "simsHeute": 2617,
+   "fairness": 1.000001601895729
+  },
+  {
+   "teil": 103,
+   "id": "kal-teil-103-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "M": 3763.5,
+   "T": 1518,
+   "M2": 2529,
+   "abweichung": 0.011723329425556872,
+   "paare": 10,
+   "simsHeute": 2667,
+   "fairness": 0.9980646696856373
+  },
+  {
+   "teil": 104,
+   "id": "kal-teil-104-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "M": 4226,
+   "T": 1352,
+   "M2": 2552.5,
+   "abweichung": 0.0025400547088706427,
+   "paare": 10,
+   "simsHeute": 2639,
+   "fairness": 0.9991073019413349
+  },
+  {
+   "teil": 105,
+   "id": "kal-teil-105-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+   "M": 3137,
+   "T": 1821,
+   "M2": 2546.5,
+   "abweichung": 0.004884720593982039,
+   "paare": 10,
+   "simsHeute": 2577.5,
+   "fairness": 0.9990516269411422
+  },
+  {
+   "teil": 106,
+   "id": "kal-teil-106-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "M": 3780,
+   "T": 1511,
+   "M2": 2553.5,
+   "abweichung": 0.0021492770613520396,
+   "paare": 10,
+   "simsHeute": 2605,
+   "fairness": 0.9996018519860095
+  },
+  {
+   "teil": 107,
+   "id": "kal-teil-107-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "M": 6203,
+   "T": 921,
+   "M2": 2641.5,
+   "abweichung": 0.03223915592028126,
+   "paare": 10,
+   "simsHeute": 2669,
+   "fairness": 1.0008968651078805
+  },
+  {
+   "teil": 108,
+   "id": "kal-teil-108-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "M": 4854.5,
+   "T": 1177,
+   "M2": 2563.5,
+   "abweichung": 0.0017584994138335475,
+   "paare": 10,
+   "simsHeute": 2572,
+   "fairness": 0.9983410627273063
+  },
+  {
+   "teil": 109,
+   "id": "kal-teil-109-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) 6973P-C",
+   "M": 4391,
+   "T": 1301,
+   "M2": 2572,
+   "abweichung": 0.005080109417741285,
+   "paare": 10,
+   "simsHeute": 2683.5,
+   "fairness": 1.000795083220312
+  },
+  {
+   "teil": 110,
+   "id": "kal-teil-110-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+   "M": 3239.5,
+   "T": 1763,
+   "M2": 2562.5,
+   "abweichung": 0.0013677217663150554,
+   "paare": 10,
+   "simsHeute": 2650,
+   "fairness": 1.0018625497285907
+  },
+  {
+   "teil": 111,
+   "id": "kal-teil-111-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "M": 4214,
+   "T": 1355,
+   "M2": 2548,
+   "abweichung": 0.00429855412270419,
+   "paare": 10,
+   "simsHeute": 2720,
+   "fairness": 1.0008011448232648
+  },
+  {
+   "teil": 112,
+   "id": "kal-teil-112-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "M": 3725,
+   "T": 1533,
+   "M2": 2543.5,
+   "abweichung": 0.006057053536537738,
+   "paare": 10,
+   "simsHeute": 2604,
+   "fairness": 0.9992159665364335
+  },
+  {
+   "teil": 113,
+   "id": "kal-teil-113-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "M": 3763.5,
+   "T": 1518,
+   "M2": 2572,
+   "abweichung": 0.005080109417741285,
+   "paare": 10,
+   "simsHeute": 2628.5,
+   "fairness": 0.9998539329071698
+  },
+  {
+   "teil": 114,
+   "id": "kal-teil-114-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "M": 4240,
+   "T": 1347,
+   "M2": 2556,
+   "abweichung": 0.0011723329425556983,
+   "paare": 10,
+   "simsHeute": 2587,
+   "fairness": 1.000001952018529
+  },
+  {
+   "teil": 115,
+   "id": "kal-teil-115-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "M": 4823.5,
+   "T": 1184,
+   "M2": 2532,
+   "abweichung": 0.010550996483001174,
+   "paare": 10,
+   "simsHeute": 2571,
+   "fairness": 1.0016719692597353
+  },
+  {
+   "teil": 116,
+   "id": "kal-teil-116-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "M": 3793.5,
+   "T": 1506,
+   "M2": 2573,
+   "abweichung": 0.005470887065259777,
+   "paare": 10,
+   "simsHeute": 2642,
+   "fairness": 1.001701520110026
+  },
+  {
+   "teil": 117,
+   "id": "kal-teil-117-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "M": 4253.5,
+   "T": 1343,
+   "M2": 2581.5,
+   "abweichung": 0.008792497069167737,
+   "paare": 10,
+   "simsHeute": 2665.5,
+   "fairness": 1.0014570312125108
+  },
+  {
+   "teil": 118,
+   "id": "kal-teil-118-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "M": 6274,
+   "T": 910,
+   "M2": 2505.5,
+   "abweichung": 0.0209066041422431,
+   "paare": 10,
+   "simsHeute": 2567,
+   "fairness": 1.0000024701227888
+  },
+  {
+   "teil": 119,
+   "id": "kal-teil-119-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "M": 4311,
+   "T": 1325,
+   "M2": 2575,
+   "abweichung": 0.006252442360296984,
+   "paare": 10,
+   "simsHeute": 2584,
+   "fairness": 1.001339632120066
+  },
+  {
+   "teil": 120,
+   "id": "kal-teil-120-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "M": 4216.5,
+   "T": 1355,
+   "M2": 2571.5,
+   "abweichung": 0.004884720593981928,
+   "paare": 10,
+   "simsHeute": 2670,
+   "fairness": 1.0005293479634103
+  },
+  {
+   "teil": 121,
+   "id": "kal-teil-121-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) 6973P-C",
+   "M": 3889.5,
+   "T": 1468,
+   "M2": 2563.5,
+   "abweichung": 0.0017584994138335475,
+   "paare": 10,
+   "simsHeute": 2741,
+   "fairness": 1.0000004125423552
+  },
+  {
+   "teil": 122,
+   "id": "kal-teil-122-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "M": 3082,
+   "T": 1853,
+   "M2": 2574,
+   "abweichung": 0.0058616647127784915,
+   "paare": 10,
+   "simsHeute": 2680,
+   "fairness": 1.0037919814312468
+  },
+  {
+   "teil": 123,
+   "id": "kal-teil-123-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "M": 4208,
+   "T": 1357,
+   "M2": 2562.5,
+   "abweichung": 0.0013677217663150554,
+   "paare": 10,
+   "simsHeute": 2663,
+   "fairness": 1.002494733626297
+  },
+  {
+   "teil": 124,
+   "id": "kal-teil-124-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "M": 4751,
+   "T": 1202,
+   "M2": 2552.5,
+   "abweichung": 0.0025400547088706427,
+   "paare": 10,
+   "simsHeute": 2598.5,
+   "fairness": 1.0008156081409414
+  },
+  {
+   "teil": 125,
+   "id": "kal-teil-125-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "M": 3104.5,
+   "T": 1840,
+   "M2": 2571.5,
+   "abweichung": 0.004884720593981928,
+   "paare": 10,
+   "simsHeute": 2670,
+   "fairness": 1.0001934597725048
+  },
+  {
+   "teil": 126,
+   "id": "kal-teil-126-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "M": 5900.5,
+   "T": 968,
+   "M2": 2621,
+   "abweichung": 0.02422821414615095,
+   "paare": 10,
+   "simsHeute": 2692.5,
+   "fairness": 1.0027510737550989
+  },
+  {
+   "teil": 127,
+   "id": "kal-teil-127-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "M": 3777,
+   "T": 1512,
+   "M2": 2558,
+   "abweichung": 0.0003907776475186031,
+   "paare": 10,
+   "simsHeute": 2599,
+   "fairness": 1.0012437150786597
+  },
+  {
+   "teil": 128,
+   "id": "kal-teil-128-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "M": 3333.5,
+   "T": 1713,
+   "M2": 2553,
+   "abweichung": 0.0023446658851113966,
+   "paare": 10,
+   "simsHeute": 2657,
+   "fairness": 1.0010336424589616
+  },
+  {
+   "teil": 129,
+   "id": "kal-teil-129-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "M": 3575.5,
+   "T": 1597,
+   "M2": 2540.5,
+   "abweichung": 0.007229386479093436,
+   "paare": 10,
+   "simsHeute": 2794,
+   "fairness": 1.0018499059692303
+  },
+  {
+   "teil": 130,
+   "id": "kal-teil-130-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "M": 3742,
+   "T": 1526,
+   "M2": 2571,
+   "abweichung": 0.004689331770222793,
+   "paare": 10,
+   "simsHeute": 2670.5,
+   "fairness": 0.9990361984509489
+  },
+  {
+   "teil": 131,
+   "id": "kal-teil-131-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "M": 4793.5,
+   "T": 1192,
+   "M2": 2552,
+   "abweichung": 0.0027354435326298887,
+   "paare": 10,
+   "simsHeute": 2656,
+   "fairness": 1
+  },
+  {
+   "teil": 132,
+   "id": "kal-teil-132-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "M": 4784.5,
+   "T": 1194,
+   "M2": 2566.5,
+   "abweichung": 0.0029308323563892458,
+   "paare": 10,
+   "simsHeute": 2661,
+   "fairness": 1.0002434707771226
+  },
+  {
+   "teil": 133,
+   "id": "kal-teil-133-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "M": 4289,
+   "T": 1332,
+   "M2": 2574,
+   "abweichung": 0.0058616647127784915,
+   "paare": 10,
+   "simsHeute": 2658.5,
+   "fairness": 1.000416342185554
+  },
+  {
+   "teil": 134,
+   "id": "kal-teil-134-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "M": 6146.5,
+   "T": 929,
+   "M2": 2559,
+   "abweichung": 0,
+   "paare": 10,
+   "simsHeute": 2693,
+   "fairness": 0.9991048993023467
+  },
+  {
+   "teil": 135,
+   "id": "kal-teil-135-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "M": 4192.5,
+   "T": 1362,
+   "M2": 2587.5,
+   "abweichung": 0.011137162954278912,
+   "paare": 10,
+   "simsHeute": 2713,
+   "fairness": 0.9996394000218716
+  },
+  {
+   "teil": 136,
+   "id": "kal-teil-136-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "M": 6266,
+   "T": 912,
+   "M2": 2559.5,
+   "abweichung": 0.00019538882375935707,
+   "paare": 10,
+   "simsHeute": 2650,
+   "fairness": 1.0018835417366307
+  },
+  {
+   "teil": 137,
+   "id": "kal-teil-137-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "M": 4245.5,
+   "T": 1345,
+   "M2": 2583.5,
+   "abweichung": 0.009574052364204721,
+   "paare": 10,
+   "simsHeute": 2687.5,
+   "fairness": 1.0006392912715039
+  },
+  {
+   "teil": 138,
+   "id": "kal-teil-138-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "M": 4797.5,
+   "T": 1191,
+   "M2": 2570,
+   "abweichung": 0.004298554122704079,
+   "paare": 10,
+   "simsHeute": 2620,
+   "fairness": 0.9992192973471018
+  },
+  {
+   "teil": 139,
+   "id": "kal-teil-139-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "M": 3795,
+   "T": 1505,
+   "M2": 2552,
+   "abweichung": 0.0027354435326298887,
+   "paare": 10,
+   "simsHeute": 2633,
+   "fairness": 1.000179419165315
+  },
+  {
+   "teil": 140,
+   "id": "kal-teil-140-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "M": 3172,
+   "T": 1801,
+   "M2": 2584.5,
+   "abweichung": 0.009964830011723436,
+   "paare": 10,
+   "simsHeute": 2645,
+   "fairness": 1.0012382627886993
+  },
+  {
+   "teil": 141,
+   "id": "kal-teil-141-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "M": 6059,
+   "T": 943,
+   "M2": 2586,
+   "abweichung": 0.010550996483001063,
+   "paare": 10,
+   "simsHeute": 2665,
+   "fairness": 1.001757491269677
+  },
+  {
+   "teil": 142,
+   "id": "kal-teil-142-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "M": 3743,
+   "T": 1526,
+   "M2": 2575,
+   "abweichung": 0.006252442360296984,
+   "paare": 10,
+   "simsHeute": 2626,
+   "fairness": 1.0012976760739014
+  },
+  {
+   "teil": 143,
+   "id": "kal-teil-143-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "M": 3182.5,
+   "T": 1795,
+   "M2": 2566,
+   "abweichung": 0.0027354435326298887,
+   "paare": 10,
+   "simsHeute": 2631.5,
+   "fairness": 1.0037043579606961
+  },
+  {
+   "teil": 144,
+   "id": "kal-teil-144-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "M": 4140.5,
+   "T": 1379,
+   "M2": 2578,
+   "abweichung": 0.007424775302852682,
+   "paare": 10,
+   "simsHeute": 2719,
+   "fairness": 1.000315546452572
+  },
+  {
+   "teil": 145,
+   "id": "kal-teil-145-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) 6973P-C",
+   "M": 4343,
+   "T": 1315,
+   "M2": 2514,
+   "abweichung": 0.017584994138335253,
+   "paare": 10,
+   "simsHeute": 2577.5,
+   "fairness": 0.9997812804267396
+  },
+  {
+   "teil": 146,
+   "id": "kal-teil-146-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+   "M": 3315,
+   "T": 1723,
+   "M2": 2538,
+   "abweichung": 0.008206330597889777,
+   "paare": 10,
+   "simsHeute": 2618,
+   "fairness": 0.9985495167378293
+  },
+  {
+   "teil": 147,
+   "id": "kal-teil-147-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "M": 4861,
+   "T": 1175,
+   "M2": 2570.5,
+   "abweichung": 0.004493942946463436,
+   "paare": 10,
+   "simsHeute": 2596,
+   "fairness": 1.0008243143770852
+  },
+  {
+   "teil": 148,
+   "id": "kal-teil-148-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "M": 3810,
+   "T": 1499,
+   "M2": 2557,
+   "abweichung": 0.0007815552950370952,
+   "paare": 10,
+   "simsHeute": 2618,
+   "fairness": 1.0007254341230967
+  },
+  {
+   "teil": 149,
+   "id": "kal-teil-149-1-1",
+   "nummer": 1,
+   "status": "freigegeben",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "M": 3757.5,
+   "T": 1520,
+   "M2": 2566,
+   "abweichung": 0.0027354435326298887,
+   "paare": 10,
+   "simsHeute": 2674,
+   "fairness": 1.0022644201323894
+  }
+ ],
+ "aufwand": {
+  "kalibrierungen": 19.77013388888888,
+  "paare": 188.40724333333355,
+  "verworfen": 0,
+  "kalibriert": 150,
+  "abbrueche": 0,
+  "fehlstarts": 0,
+  "imHalt": 0,
+  "abgebrocheneStarts": 0,
+  "verworfenePaare": 0,
+  "jobs": 211.89361111111114
+ }
+}
