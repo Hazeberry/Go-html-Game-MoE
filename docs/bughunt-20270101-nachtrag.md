@@ -130,6 +130,7 @@ Claude hatte geschrieben, der Fehler lasse sich unter Linux nicht auslösen. Das
 
 **M5-Paket** (`mac-t1/`, virtuelle Maschine auf einem Apple M5, macOS 26.6.2, Stand `bf3d057`, 02.01.2027, 09:01 bis 09:02 MEZ):
 
+- **Bedingungen:** Nach Hazeberrys Angabe hat Claude den Lauf gemacht, nicht Grok. Den Auftrag hat Hazeberry nachgereicht. Er verlangte den Apple M5 Pro (Virtual), einen sauberen Checkout, beide Node-Versionen getrennt, keine Änderung am Code, keine Actions und keine vollständige Testsuite. Die erwarteten Zahlen standen schon darin (107 981, 65 536 und 8 192 Byte). Der Lauf war also eine gezielte Wiederholung, keine blinde Prüfung.
 - Der Test bricht unter Node 24.22.1 und 22.14.0 ab, jeweils mit Exit 1 nach drei bestandenen Tests.
 - Je drei Läufe des Kindprozesses über eine Pipe lieferten 65 536 Byte (Node 24) und 8 192 Byte (Node 22), immer mit Exit 0. #638 kannte für Node 22 nur eine Probe mit 100 000 Zeichen.
 - Claude hat die Rohdaten nachgerechnet: Die Pipe-Ausgabe ist genau der Anfang der Dateiausgabe. Diese ist bytegleich mit der aus dem Container.
@@ -138,6 +139,8 @@ Claude hatte geschrieben, der Fehler lasse sich unter Linux nicht auslösen. Das
 **Zum Lösungsvorschlag in #638:** Nur den Rückruf zu ergänzen, reicht nicht. Ohne `return` läuft das Skript weiter und liest `--strecken` als Dateinamen, drei Tests scheitern. So steht es im M5-Paket, im Container kam dasselbe heraus (`container/belege/t1-ohne-return.txt`). Die Vorabfestlegung sieht das `return` vor.
 
 Bei größeren Ausgaben schneidet Linux auch über `spawn` ab. Von 1 MB kamen in 20 von 20 Läufen nur 146 176 Byte an.
+
+Ob über die Shell-Pipe etwas fehlt, hängt davon ab, wie schnell der Leser liest. Bei der Umsetzung kam am alten Stand in einem von sechs Läufen alles an. Mit einem langsamen Leser fehlte immer etwas (Vorabfestlegung §10).
 
 Die Korrektur lässt sich also auch in der CI prüfen. Der Mac bleibt nötig, weil nur dort der Testlauf selbst scheitert.
 
@@ -157,7 +160,8 @@ Die Korrektur lässt sich also auch in der CI prüfen. Der Mac bleibt nötig, we
 - G07 ist ein Ersatzfall, weil das Spiel keine Partien speichert. In G04 ist die Stellung eingesetzt, nicht gespielt.
 - In `linux/t1-und-erster-lauf/` folgt die Bezeichnung G08/G09 nicht Groks Plan. Maßgeblich ist `linux/original-lauf/`.
 - Nur Chromium mit Maus. Handy, Firefox und Safari sind nicht geprüft.
-- Das M5-Paket stammt aus einer virtuellen Maschine. #638 nennt nur „macOS auf Apple Silicon“. Ob es derselbe Rechner war, steht in keinem der beiden Berichte.
+- Das M5-Paket stammt aus einer virtuellen Maschine. #638 nennt nur „macOS auf Apple Silicon“. Für denselben Rechner spricht, dass beide Node-Versionen gleich sind und der Commit von #638 die Zeitzone der VM trägt (UTC−8). Ausdrücklich steht es nirgends.
+- In `container/skripte/t1-pipe.sh` sollte der Leser in drei Läufen eine Sekunde warten. Das blieb ohne Wirkung, weil der Kindprozess länger rechnet, bevor er schreibt. Die gezählten Byte stimmen.
 
 ## 8. Belege
 
@@ -171,6 +175,7 @@ Unter `docs/daten/bughunt-20270101/`, Prüfsummen in `SHA256SUMS`:
 | `container/original/` | Claudes Wiederholung der zehn Fälle |
 | `container/skripte/`, `container/belege/` | eigene Prüfungen zu §3 bis §6 |
 | `container/prototyp/` | Prüfung des Korrekturentwurfs, siehe Vorabfestlegung §6 |
+| `container/umsetzung-t1/` | Umsetzung von T-1: beide Tests mit alter und neuer Ausgabe, siehe Vorabfestlegung §10 |
 
 Gegenüber den drei eingereichten ZIP-Dateien ist geändert:
 

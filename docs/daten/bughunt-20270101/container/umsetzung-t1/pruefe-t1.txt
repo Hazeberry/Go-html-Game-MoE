@@ -1,0 +1,38 @@
+alt 1fa2a92889755cd7a035a41c58e2e2b46e699f13
+neu 6306075c772f4399796643cda09a797716c60ba2, Testdateien: d3bdc2ce232a56a4
+
+=== v22.24.0, Linux x86_64
+T-T1-1, alte Ausgabe:
+     10 ✗  Kindprozess: Die Ausgabe von --punkte kommt über eine Shell-Pipe vollständig an, Byte für Byte wie in einer Datei Byte über die Pipe: erwartet 107981, bekommen 65536
+T-T1-1, neue Ausgabe:
+     10 ✓  Kindprozess: Die Ausgabe von --punkte kommt über eine Shell-Pipe vollständig an, Byte für Byte wie in einer Datei
+T-T1-2, alte Ausgabe:
+      9 ✗  gibAusUndEnde: 1 MB kommt vollständig an, über spawn und über eine Shell-Pipe; schließt der Leser vorher, ist es Exit 1 spawn, Lauf 1: Byte: erwartet 1048576, bekommen 146176
+      1 ✗  gibAusUndEnde: 1 MB kommt vollständig an, über spawn und über eine Shell-Pipe; schließt der Leser vorher, ist es Exit 1 spawn, Lauf 1: Byte: erwartet 1048576, bekommen 292352
+T-T1-2, neue Ausgabe:
+     10 ✓  gibAusUndEnde: 1 MB kommt vollständig an, über spawn und über eine Shell-Pipe; schließt der Leser vorher, ist es Exit 1
+Ausgabe in eine Datei, alt gegen neu:
+  punkte-bewertung.js --strecken index.html: bytegleich, 4544 Byte, Exit 0 und 0, SHA-256 a5fa276f40644451
+  punkte-bewertung.js --punkte index.html: bytegleich, 107981 Byte, Exit 0 und 0, SHA-256 06ed163ec898d16c
+  punkte-bewertung.js --staende index.html: bytegleich, 7380 Byte, Exit 0 und 0, SHA-256 d274b41ff75e70ca
+  netz-top-schutz.js --kind index.html 0 1: bytegleich, 706 Byte, Exit 0 und 0, SHA-256 dce5fdc8e7e77842
+  netz-top-schutz.js --kind index.html 1 1: bytegleich, 706 Byte, Exit 0 und 0, SHA-256 d26f8b7065f99434
+  netz-top-schutz.js --kind index.html 0 0: bytegleich, 541 Byte, Exit 0 und 0, SHA-256 80bd704b61dd0396
+
+=== v24.24.0, Linux x86_64
+T-T1-1, alte Ausgabe:
+     10 ✗  Kindprozess: Die Ausgabe von --punkte kommt über eine Shell-Pipe vollständig an, Byte für Byte wie in einer Datei Byte über die Pipe: erwartet 107981, bekommen 65536
+T-T1-1, neue Ausgabe:
+     10 ✓  Kindprozess: Die Ausgabe von --punkte kommt über eine Shell-Pipe vollständig an, Byte für Byte wie in einer Datei
+T-T1-2, alte Ausgabe:
+      8 ✗  gibAusUndEnde: 1 MB kommt vollständig an, über spawn und über eine Shell-Pipe; schließt der Leser vorher, ist es Exit 1 spawn, Lauf 1: Byte: erwartet 1048576, bekommen 146176
+      2 ✗  gibAusUndEnde: 1 MB kommt vollständig an, über spawn und über eine Shell-Pipe; schließt der Leser vorher, ist es Exit 1 spawn, Lauf 1: Byte: erwartet 1048576, bekommen 292352
+T-T1-2, neue Ausgabe:
+     10 ✓  gibAusUndEnde: 1 MB kommt vollständig an, über spawn und über eine Shell-Pipe; schließt der Leser vorher, ist es Exit 1
+Ausgabe in eine Datei, alt gegen neu:
+  punkte-bewertung.js --strecken index.html: bytegleich, 4544 Byte, Exit 0 und 0, SHA-256 a5fa276f40644451
+  punkte-bewertung.js --punkte index.html: bytegleich, 107981 Byte, Exit 0 und 0, SHA-256 06ed163ec898d16c
+  punkte-bewertung.js --staende index.html: bytegleich, 7380 Byte, Exit 0 und 0, SHA-256 d274b41ff75e70ca
+  netz-top-schutz.js --kind index.html 0 1: bytegleich, 706 Byte, Exit 0 und 0, SHA-256 dce5fdc8e7e77842
+  netz-top-schutz.js --kind index.html 1 1: bytegleich, 706 Byte, Exit 0 und 0, SHA-256 d26f8b7065f99434
+  netz-top-schutz.js --kind index.html 0 0: bytegleich, 541 Byte, Exit 0 und 0, SHA-256 80bd704b61dd0396

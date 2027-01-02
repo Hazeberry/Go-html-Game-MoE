@@ -2,9 +2,9 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # Korrektur T-1, G08 und G09/G09b: Vorabfestlegung
 
-**Stand: 02.01.2027. Status: Entwurf, nichts davon ist umgesetzt.**
+**Stand: 02.01.2027. Status: T-1 umgesetzt, der Nachtest auf dem Mac steht aus (§10). G08 und G09/G09b festgelegt, nicht umgesetzt.**
 
-Go von Hazeberry am 02.01.2027 für diese Festlegung. **Die Umsetzung braucht ein eigenes Go.** Drei Fragen sind offen (§8).
+Hazeberrys Go vom 02.01.2027 galt zuerst nur für diese Festlegung, dann auch für die Umsetzung von T-1. **G08 und G09/G09b brauchen ein eigenes Go.** Die Fragen aus §8 sind entschieden.
 
 | Befund | Priorität | Ziel (von Hazeberry vorgegeben) | Quelle |
 |---|---|---|---|
@@ -136,7 +136,9 @@ Es gibt nur **gültig** oder **ungültig**. Ungültig heißt: kein Merge, Grund 
 2. jeder Test am alten Stand so ausfällt wie in §6 und am neuen grün ist.
 3. alle Browser-Suiten und die CI grün sind.
 
-## 8. Offene Fragen an Hazeberry
+## 8. Fragen an Hazeberry
+
+Entschieden am 02.01.2027, alle drei wie vorgeschlagen (§10).
 
 1. **Was heißt „Verlust“ bei G09?** Ich lese es als Verlust des Hinweises. Die alten Einstellungen selbst bleiben verworfen, das war seit #155 Absicht. Vorschlag: so lassen.
 2. **Hinweis auch in der Meldungszeile?** Vorschlag: ja, siehe §5. Ohne sie bleibt er in kleinen Fenstern unter dem sichtbaren Bereich.
@@ -149,3 +151,36 @@ Es gibt nur **gültig** oder **ungültig**. Ungültig heißt: kein Merge, Grund 
 - **Gebrochene Werte** in ganzzahligen Feldern beim Laden, etwa CAND 4.7. Sie liegen innerhalb der Grenzen und gelten wie bisher.
 - **Die Summe von `rolloutWeight` und `scoreWeight`** beim Laden. Jeder Wert wird für sich begrenzt.
 - **Die Engine selbst.** Wer ihr über den Harness einen Wert außerhalb der Grenzen gibt, bekommt ihn wie bisher.
+
+## 10. Nachtrag 1 (02.01.2027): Entscheidungen und Umsetzung von T-1
+
+**Entscheidungen.** Hazeberry zu §8: „Merge #640, Vorschläge gelten so“. Damit gilt:
+
+1. „Verlust“ bei G09 meint den Hinweis. Die alten Einstellungen bleiben verworfen.
+2. Der Hinweis erscheint auch in der Meldungszeile.
+3. T-1 wird auf dem Mac geprüft, auf dem der Fehler gefunden wurde. Ein Lauf auf `macos-15` ist nicht freigegeben.
+
+**Umsetzung.** Hazeberry: „Go für T-1 als Entwurfs-PR“. Umgesetzt wie in §3, Commit `6306075c772f4399796643cda09a797716c60ba2`. Er ändert nur Dateien unter `tests/`.
+
+**Zwei Abweichungen von der Festlegung:**
+
+- **Exit 1, wenn der Leser zu früh schließt** (§3). Nach §3 hätte der Kindprozess auch dann Exit 0 gemeldet, obwohl Ausgabe fehlt. Das wäre derselbe Fehler in anderer Form. `gtp-ki.js` macht es schon so. Liest der Leser alles, bleibt es bei Exit 0.
+- **Langsamer Leser in T-T1-1** (§6). Las der Leser sofort, war der Test am alten Stand in einem von sechs Läufen grün. Jetzt holt er ein Byte, wartet eine Sekunde und liest dann den Rest.
+
+**Prüfung im Container** an diesem Commit, zusammen für Node 22.24.0 und 24.24.0 mit je zehn Läufen:
+
+| Test | alte Ausgabe | neue Ausgabe |
+|---|---|---|
+| T-T1-1 | 20 von 20 rot, je 65 536 von 107 981 Byte | 20 von 20 grün |
+| T-T1-2 | 20 von 20 rot, 146 176 oder 292 352 von 1 048 576 Byte | 20 von 20 grün |
+
+In eine Datei geschrieben, sind die Ausgaben vorher und nachher bytegleich (sechs Aufrufe je Node-Version). `punkte-bewertung.js` besteht mit 8 Tests, `netz-top-schutz.js` mit 9, keiner übersprungen. Belege: `docs/daten/bughunt-20270101/container/umsetzung-t1/`.
+
+Von der Abnahme (§7) ist damit Punkt 1 erfüllt. Es fehlen der Mac und die CI.
+
+**Nachtest auf dem Mac.** Vorher `1fa2a92889755cd7a035a41c58e2e2b46e699f13`, nachher `6306075c772f4399796643cda09a797716c60ba2`, je ein eigener Checkout. Zur Liste in §3 kommen vier Punkte hinzu, festgelegt vor dem Lauf:
+
+- **Ausgabe:** Pipe und Datei sind bytegleich mit der ursprünglichen Dateiausgabe, 107 981 Byte, SHA-256 `06ed163ec898d16c8fa664220cfd0b1a3c52440e858415d6fad32687766f8b10`. Das verlangt schon der Auftrag zum ersten Lauf.
+- **1-MB-Test:** T-T1-2 läuft je Node-Version einmal mit und endet mit Exit 0.
+- **Bash:** `tests/netz-top-schutz.js` startet ein Skript, das Bash 4 braucht. Unter der macOS-Bash 3.2 scheitert es an `declare -A`, und das wäre nicht T-1. Die Homebrew-Bash muss deshalb im PATH vorn stehen.
+- **Git-Historie:** `REQUIRE_GIT_ENGINE=1`. Ein fehlender Vergleichsstand ist dann ein Fehler und wird nicht übersprungen.
