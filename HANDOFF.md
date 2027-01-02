@@ -18,8 +18,9 @@ Geprüft auf [`main` bei `8788e52`](https://github.com/Hazeberry/Go-html-Game-Mo
 
 ### Offene PRs, aktualisiert am 02.01.2027 (MEZ)
 
-- Ergebnis des Hauptlaufs der Stufe 2 (Branch `claude/laughing-pascal-2cdok5`): Entwurf, wartet auf die Merge-Freigabe. Dabei ist auch der Bericht zum Dreaming-Probezyklus.
+- [#639](https://github.com/Hazeberry/Go-html-Game-MoE/pull/639) (Branch `claude/laughing-pascal-2cdok5`), Ergebnis des Hauptlaufs der Stufe 2: Entwurf, wartet auf die Merge-Freigabe. Dabei ist auch der Bericht zum Dreaming-Probezyklus.
 - [#638](https://github.com/Hazeberry/Go-html-Game-MoE/pull/638) (Branch `cursor/bughunt-20270101-f7b0`): Bericht eines Bug Hunts, nur Dokumentation, nicht von Claude.
+- Noch ohne PR: Nachtrag zu Groks Bug Hunt und Vorabfestlegung für T-1, G08 und G09/G09b. Hazeberrys Go vom 02.01.2027 deckt nur Dokumentation und Belege, nicht die Umsetzung.
 
 ### Stufe 2 der Punktebewertung: gemessen
 

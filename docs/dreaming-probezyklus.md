@@ -66,16 +66,22 @@ Die Urteile bleiben, sie gelten aber nur für 120 Simulationen. Zu `gebietGewich
 | 22.12.2026 | `gtp-ki.js` | behoben mit #564 (`PEBBLE_KICK.md` Nr. 39) |
 | 29.12.2026 | `tests/punkte-bewertung.js`, Zeile 105 | von mir neu geschrieben, mit demselben Fehler. Am 01.01.2027 beim Bug Hunt auf einem Mac gefunden (T-1, #638), offen |
 
-Eine Regel dagegen steht bisher nirgends. Dieselbe Bauart hat `tests/netz-top-schutz.js`, Zeile 51. Dort sind es heute höchstens 706 Byte, also ungefährlich.
+Eine Regel dagegen steht weder in `CLAUDE.md` noch in `tests/README.md`.
+
+**Dieselbe Bauart gibt es noch oft.** Eine grobe Textsuche findet rund 90 Stellen, 77 davon in `auswertung/`, meist Werkzeuge, die am Ende einen Bericht ausgeben.
+
+- **Gefahr unter Linux:** erst über 65 536 Byte und nur an einer Pipe. Spuren davon habe ich nicht gefunden: Keine Datei im Repo ist genau so lang.
+- **Gefahr auf dem Mac:** größer. In #638 kamen unter Node 22 nur 8 192 Byte an. Ob dort weitere Tests scheitern, ist nicht geprüft.
+- **Kindprozesse in Tests, deren Ausgabe als Daten gelesen wird:** Neben T-1 ist mir nur `tests/netz-top-schutz.js`, Zeile 51, aufgefallen. Dort sind es heute höchstens 706 Byte.
 
 **Berichtigung zu T-1.** Ich hatte geschrieben, der Fehler lasse sich unter Linux nicht auslösen. Das gilt nur für den Testlauf selbst. Gemessen am echten Kindprozess (`--punkte`, Node v22.24.0, Linux):
 
 | Ausgabe geht an | angekommen |
 |---|---:|
 | eine Datei | 107 981 Byte, vollständig |
-| eine Shell-Pipe | 65 536 Byte, der Rest fehlt |
+| eine Shell-Pipe, sieben Läufe | sechsmal 65 536 Byte, einmal 81 920. Der Rest fehlt |
 
-Der Test liest über `spawn`. Dort nimmt Node einen Socket statt einer Pipe. In einem zweiten Versuch kamen darüber bis zu 146 176 Byte an, also mehr, als der Test braucht. Deshalb fällt der Fehler in der CI nicht auf. Die Korrektur lässt sich also auch unter Linux prüfen, mit einer Shell-Pipe. Der Mac bleibt nötig, weil nur dort der Testlauf selbst scheitert.
+Der Test liest über `spawn`. Dort nimmt Node einen Socket statt einer Pipe. In einem zweiten Versuch kamen darüber bis zu 146 176 Byte an, also mehr, als der Test braucht. Deshalb fällt der Fehler in der CI nicht auf. Die Korrektur lässt sich also auch unter Linux prüfen, mit einer Shell-Pipe oder mit einer größeren Ausgabe. Der Mac bleibt nötig, weil nur dort der Testlauf selbst scheitert.
 
 **Art B: Meldung steht im Protokoll, aber nicht auf dem Bildschirm.** Das Protokoll wird erst mit `updateUI()` gezeichnet.
 
@@ -86,7 +92,7 @@ Der Test liest über `spawn`. Dort nimmt Node einen Socket statt einer Pipe. In 
 
 ### 3.3 Ausgeklammertes gerät aus dem Blick
 
-Dass die Felder der Tabelle CAND/R/D keine Obergrenze haben, stand am 17.11.2026 unter „Nicht Teil“ in `docs/korrektur-b1-b3-vorabfestlegung.md` §3.1. In `HANDOFF.md` kam der Punkt nie an. Am 01.01.2027 hat Grok ihn als G08 neu gefunden.
+Dass die Felder der Tabelle CAND/R/D keine Obergrenze haben, stand am 17.11.2026 unter „Nicht Teil“ in `docs/korrektur-b1-b3-vorabfestlegung.md` §3.1. In `HANDOFF.md` kam der Punkt nie an. Am 01.01.2027 ist Grok unabhängig davon auf ihn gestoßen (G08).
 
 Ich habe deshalb die „Nicht Teil“-Absätze aller Korrektur-Docs durchgesehen. Das meiste ist inzwischen erledigt. Diese Punkte sind offen und standen bisher auf keiner Liste:
 
@@ -132,6 +138,7 @@ Ein Teil meiner eigenen Vermutungen war falsch oder zu stark:
 |---|---|
 | T-1 ist unter Linux nicht auslösbar. | Falsch, siehe 3.2. |
 | Hinter den Tests, die nur `state.log` lesen, stecken weitere unsichtbare Meldungen. | Nein, nur die eine. |
+| Die Bauart von T-1 steht sonst nur noch in `tests/netz-top-schutz.js`. | Falsch, es sind rund 90 Stellen. Meine erste Suche war zu eng. |
 | `deathTransfer` zeigt, dass auch 120 Simulationen große Wirkungen finden. | Kein Gegenbeispiel: Die 65,2 % sind mit rund 570 Simulationen je Zug gemessen (`DOKU.md`). |
 | Unter den ausgeklammerten Punkten sind weitere Fehler mit Folgen. | Keiner belegt. Vier der Punkte habe ich allerdings nicht nachgeprüft. |
 
@@ -151,7 +158,7 @@ Für `docs/skalierung.md` §6 und den Satz in `CLAUDE.md`, der die Bewertung als
 
 ## 6. Hat sich der Versuch gelohnt?
 
-**Ja, vor allem durch das Gegenprüfen.** Die falsche Aussage zu T-1 wäre sonst in die Vorabfestlegung der Korrektur gewandert. Auch dass dieselbe Fehlerart schon zweimal behoben war, hatte bei T-1 bis dahin niemand vermerkt. Beides kam beim Nachschlagen heraus, nicht beim Nachdenken.
+**Ja, vor allem durch das Gegenprüfen.** Die falsche Aussage zu T-1 wäre sonst in die Vorabfestlegung der Korrektur gewandert. Auch dass dieselbe Fehlerart schon zweimal behoben war, steht in #638 nicht. Beides kam beim Nachschlagen heraus, nicht beim Nachdenken.
 
 **Bewährt hat sich eine bestehende Regel:** Ein nachträglicher Hinweis braucht neue Daten. Der Vorteil der Zählvorschau bei Zug 200 war am 24.12.2026 nur ein Ausreißer in einer Untergruppe, der „Zufall sein“ konnte (`docs/bewertung-messlatte-vorabfestlegung.md`, Nachtrag 5). Er hat sich dann an neuen Stellungen, im Spiel und bei gleicher Suchzeit bestätigt.
 
