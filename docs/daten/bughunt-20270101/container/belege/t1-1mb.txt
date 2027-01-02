@@ -1,0 +1,5 @@
+v22.24.0, linux x64, ausgegeben werden 1048576 Byte
+alt, spawn: 0 von 20 vollständig, 146176 bis 146176 Byte
+alt, Shell-Pipe: 0 von 20 vollständig, 65536 bis 65536 Byte
+neu, spawn: 20 von 20 vollständig, 1048576 bis 1048576 Byte
+neu, Shell-Pipe: 20 von 20 vollständig, 1048576 bis 1048576 Byte

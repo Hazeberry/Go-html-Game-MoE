@@ -1,0 +1,16 @@
+Linux-Rohdaten der Prüfung auf Commit 8788e52e2c27a21e01af94ea9b53ca2f5192d678
+Stand 02.01.2027, 00:45 MEZ. Persönliche Pfade sind ersetzt:
+$REPO, $W, $ZUSATZ, $PRUEFUNG, $NODE_PATH, $HOME, $NODE22, $NODE24, $CHROME.
+
+original-lauf/
+  Maßgeblicher Lauf mit den Originalskripten G01–G09 und G09b.
+  vorpruefung.txt, belege/*.jsonl, belege/*.stderr.txt, belege/befehle.txt
+
+zusatz/
+  Getrennte Zusatzprüfung: sechs Stufenkombinationen, Laden, CAND-Lesen, Rollouts.
+
+t1-und-erster-lauf/
+  Erster Linux-Lauf vor dem Originalpaket, einschließlich T-1 unter Node 22 und 24.
+  Die erste Zuordnung von G08/G09 in jenem Lauf folgt nicht dem Originalplan.
+
+Das Repository blieb unverändert.

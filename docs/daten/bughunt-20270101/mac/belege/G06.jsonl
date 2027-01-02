@@ -1,0 +1,16 @@
+{"ms":332,"art":"browser","d":"141.0.7390.37"}
+{"ms":635,"art":"aktion","d":"frische Seite in isoliertem Profil"}
+{"ms":636,"art":"klick","d":"[data-diff=hard]"}
+{"ms":836,"art":"klick","d":"#btn-ai-toggle"}
+{"ms":870,"art":"klick-brett","d":[3,3]}
+{"ms":891,"art":"klick","d":"#btn-reset"}
+{"ms":6939,"art":"worker","d":[{"t":1798830930585,"art":"erzeugt","nr":1},{"t":1798830930585,"art":"anfrage","nr":1,"reqId":1,"mc":1},{"t":1798830930634,"art":"reset-klick","denkt":true,"reqId":1,"laeuft":1},{"t":1798830930634,"art":"beendet","nr":1}]}
+{"ms":6939,"art":"ok","d":{"was":"Reset während laufender Anfrage","soll":[true,true,true],"ist":[true,true,true]}}
+{"ms":6939,"art":"ok","d":{"was":"alte Antwort nicht eingetroffen","soll":false,"ist":false}}
+{"ms":6940,"art":"zustand:nach Wartezeit","d":{"brett":"0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","amZug":1,"cap":{"1":0,"2":0},"mc":0,"paesse":0,"ende":false,"ko":null,"hash":0,"hashes":1,"bretter":1,"stellungen":1,"sgf":"(;GM[1]FF[4]CA[UTF-8]AP[Go-Dashboard]SZ[19]KM[7.5]RU[Chinese]PB[Schwarz]PW[KI (hard)]DT[2027-01-01]\n)\n","undo":0,"msg":"–","endstand":"–","panel":"none","log":[]}}
+{"ms":6940,"art":"ok","d":{"was":"neue Partie leer","soll":[true,0,1,0],"ist":[true,0,1,0]}}
+{"ms":6941,"art":"klick-brett","d":[15,15]}
+{"ms":7517,"art":"worker","d":[{"t":1798830930585,"art":"erzeugt","nr":1},{"t":1798830930585,"art":"anfrage","nr":1,"reqId":1,"mc":1},{"t":1798830930634,"art":"reset-klick","denkt":true,"reqId":1,"laeuft":1},{"t":1798830930634,"art":"beendet","nr":1},{"t":1798830936651,"art":"erzeugt","nr":2},{"t":1798830936651,"art":"anfrage","nr":2,"reqId":3,"mc":1},{"t":1798830936702,"art":"antwort","nr":2,"reqId":3,"type":"stone","info":"MCTS 50 Sims · 40% R3 · Q -0.03"}]}
+{"ms":7518,"art":"zustand:nächster Zug","d":{"brett":"0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000020000000000000000000000000000000000000000","amZug":1,"cap":{"1":0,"2":0},"mc":2,"paesse":0,"ende":false,"ko":null,"hash":2617906739576262,"hashes":3,"bretter":3,"stellungen":3,"sgf":"(;GM[1]FF[4]CA[UTF-8]AP[Go-Dashboard]SZ[19]KM[7.5]RU[Chinese]PB[Schwarz]PW[KI (hard)]DT[2027-01-01]\n;B[pp];W[qq])\n","undo":2,"msg":"–","endstand":"–","panel":"none","log":["1. ● Q4","2. ○ R3","   ↳ MCTS 50 Sims · 40% R3 · Q -0.03"]}}
+{"ms":7518,"art":"ok","d":{"was":"genau ein KI-Zug","soll":[2,1,1],"ist":[2,1,1]}}
+{"ms":7707,"art":"summe","d":{"ID":"G06","pruefungen":4,"abweichungen":0}}

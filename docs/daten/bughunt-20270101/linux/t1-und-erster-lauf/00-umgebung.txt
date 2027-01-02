@@ -1,0 +1,17 @@
+=== Umgebung ===
+utc=2027-01-01T23:09:54Z
+mez=2027-01-02T00:09:54+0100
+cwd=$REPO
+HEAD=8788e52e2c27a21e01af94ea9b53ca2f5192d678
+origin/main=8788e52e2c27a21e01af94ea9b53ca2f5192d678
+branch=main
+index.html sha256=490729d13428a7ca38205ee7fe8402f1d60be5df8bb23e79d2760f5c997bd7dc  index.html
+ab-harness.js sha256=1d71e8a7a2783b73d533d842d0c157e2c76038ac6c9a252d1ab807b658dea51f  ab-harness.js
+uname=Linux cursor 6.12.120+ #1 SMP PREEMPT_DYNAMIC Thu Dec 31 16:04:33 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+os=Ubuntu 24.04.5 LTS
+node_default=v24.24.0 path=$NODE24
+node22=v22.24.0
+chrome=Google Chrome 159.0.8154.112 
+python=Python 3.12.3
+git=git version 2.43.0
+=== index.html vs bf3d057 ===

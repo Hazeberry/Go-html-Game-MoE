@@ -1,0 +1,451 @@
+{
+  "g08": [
+    {
+      "diff": "easy",
+      "useMCTS": 0,
+      "candOpen": 8,
+      "fehler": [],
+      "logDom": "1. ● D16\n2. ○ Q18",
+      "sichtbarMcts": false,
+      "moveCount": 2,
+      "lastInfo": {
+        "zug": 2,
+        "typ": "stone",
+        "info": null,
+        "dauerMs": 65,
+        "budgetMs": 0,
+        "msProSim": null,
+        "zeiten": {
+          "gesamtMs": 65,
+          "vorMs": null,
+          "netzMs": 0,
+          "sucheMs": null,
+          "nachMs": null
+        },
+        "nachrichtMs": null,
+        "anwendenMs": 0
+      }
+    },
+    {
+      "diff": "easy",
+      "useMCTS": 1,
+      "candOpen": 8,
+      "fehler": [],
+      "logDom": "1. ● D16\n2. ○ S5",
+      "sichtbarMcts": false,
+      "moveCount": 2,
+      "lastInfo": {
+        "zug": 2,
+        "typ": "stone",
+        "info": null,
+        "dauerMs": 51,
+        "budgetMs": 0,
+        "msProSim": null,
+        "zeiten": {
+          "gesamtMs": 49,
+          "vorMs": null,
+          "netzMs": 0,
+          "sucheMs": null,
+          "nachMs": null
+        },
+        "nachrichtMs": null,
+        "anwendenMs": 0
+      }
+    },
+    {
+      "diff": "medium",
+      "useMCTS": 0,
+      "candOpen": 8,
+      "fehler": [],
+      "logDom": "1. ● D16\n2. ○ D15",
+      "sichtbarMcts": false,
+      "moveCount": 2,
+      "lastInfo": {
+        "zug": 2,
+        "typ": "stone",
+        "info": null,
+        "dauerMs": 82,
+        "budgetMs": 0,
+        "msProSim": null,
+        "zeiten": {
+          "gesamtMs": 80,
+          "vorMs": null,
+          "netzMs": 0,
+          "sucheMs": null,
+          "nachMs": null
+        },
+        "nachrichtMs": null,
+        "anwendenMs": 0
+      }
+    },
+    {
+      "diff": "medium",
+      "useMCTS": 1,
+      "candOpen": 8,
+      "fehler": [],
+      "logDom": "1. ● D16\n2. ○ S2",
+      "sichtbarMcts": false,
+      "moveCount": 2,
+      "lastInfo": {
+        "zug": 2,
+        "typ": "stone",
+        "info": null,
+        "dauerMs": 69,
+        "budgetMs": 0,
+        "msProSim": null,
+        "zeiten": {
+          "gesamtMs": 65,
+          "vorMs": null,
+          "netzMs": 0,
+          "sucheMs": null,
+          "nachMs": null
+        },
+        "nachrichtMs": null,
+        "anwendenMs": 0
+      }
+    },
+    {
+      "diff": "hard",
+      "useMCTS": 0,
+      "candOpen": 8,
+      "fehler": [],
+      "logDom": "1. ● D16\n2. ○ C17",
+      "sichtbarMcts": false,
+      "moveCount": 2,
+      "lastInfo": {
+        "zug": 2,
+        "typ": "stone",
+        "info": null,
+        "dauerMs": 262,
+        "budgetMs": 500,
+        "msProSim": null,
+        "zeiten": {
+          "gesamtMs": 61,
+          "vorMs": null,
+          "netzMs": 0,
+          "sucheMs": null,
+          "nachMs": null
+        },
+        "nachrichtMs": 164,
+        "anwendenMs": 0
+      }
+    },
+    {
+      "diff": "hard",
+      "useMCTS": 1,
+      "candOpen": 8,
+      "fehler": [],
+      "logDom": "1. ● D16\n2. ○ C17\n↳ MCTS 8 ⚠ Sims · 25% C17 · Q -0.04",
+      "sichtbarMcts": true,
+      "moveCount": 2,
+      "lastInfo": {
+        "zug": 2,
+        "typ": "stone",
+        "info": "MCTS 8 ⚠ Sims · 25% C17 · Q -0.04",
+        "dauerMs": 241,
+        "budgetMs": 500,
+        "msProSim": 2.75,
+        "zeiten": {
+          "gesamtMs": 77,
+          "vorMs": 55,
+          "netzMs": 0,
+          "sucheMs": 22,
+          "nachMs": 0
+        },
+        "nachrichtMs": 132,
+        "anwendenMs": 0
+      }
+    },
+    {
+      "diff": "easy",
+      "useMCTS": 0,
+      "candOpen": 1,
+      "fehler": [],
+      "logDom": "1. ● D16\n2. ○ P18",
+      "sichtbarMcts": false,
+      "moveCount": 2
+    },
+    {
+      "diff": "easy",
+      "useMCTS": 1,
+      "candOpen": 1,
+      "fehler": [],
+      "logDom": "1. ● D16\n2. ○ R17",
+      "sichtbarMcts": false,
+      "moveCount": 2
+    },
+    {
+      "diff": "medium",
+      "useMCTS": 0,
+      "candOpen": 1,
+      "fehler": [],
+      "logDom": "1. ● D16\n2. ○ F16",
+      "sichtbarMcts": false,
+      "moveCount": 2
+    },
+    {
+      "diff": "medium",
+      "useMCTS": 1,
+      "candOpen": 1,
+      "fehler": [],
+      "logDom": "1. ● D16\n2. ○ F17",
+      "sichtbarMcts": false,
+      "moveCount": 2
+    },
+    {
+      "diff": "hard",
+      "useMCTS": 0,
+      "candOpen": 1,
+      "fehler": [],
+      "logDom": "1. ● D16\n2. ○ C17",
+      "sichtbarMcts": false,
+      "moveCount": 2
+    },
+    {
+      "diff": "hard",
+      "useMCTS": 1,
+      "candOpen": 1,
+      "fehler": [],
+      "logDom": "1. ● D16\n2. ○ C17\n↳ MCTS 8 ⚠ Sims · 25% C17 · Q -0.04",
+      "sichtbarMcts": true,
+      "moveCount": 2
+    }
+  ],
+  "g09": [
+    {
+      "fall": "G09-schwer-mcts1",
+      "useMCTS": 1,
+      "fehler": [],
+      "sichtbar": {
+        "text": "1. ● D16\n2. ○ C17\n↳ MCTS 8 ⚠ Sims · 25% C17 · Q -0.04",
+        "html": "<div>1. ● D16</div><div>2. ○ C17</div><div>   ↳ MCTS 8 ⚠ Sims · 25% C17 · Q -0.04</div>",
+        "childCount": 3,
+        "display": "block",
+        "visibility": "visible",
+        "hidden": false,
+        "offsetHeight": 67
+      },
+      "stateLog": [
+        "1. ● D16",
+        "2. ○ C17",
+        "   ↳ MCTS 8 ⚠ Sims · 25% C17 · Q -0.04"
+      ],
+      "sichtbarMcts": true
+    },
+    {
+      "fall": "G09b-schwer-mcts0",
+      "useMCTS": 0,
+      "fehler": [],
+      "sichtbar": {
+        "text": "1. ● D16\n2. ○ C17",
+        "html": "<div>1. ● D16</div><div>2. ○ C17</div>",
+        "childCount": 2,
+        "display": "block",
+        "visibility": "visible",
+        "hidden": false,
+        "offsetHeight": 34
+      },
+      "stateLog": [
+        "1. ● D16",
+        "2. ○ C17"
+      ],
+      "sichtbarMcts": false
+    }
+  ],
+  "laden": [
+    {
+      "id": "nan-als-null",
+      "store": "{\"version\":2,\"abweichungen\":{\"candOpen\":null,\"useMCTS\":0}}",
+      "stand": {
+        "candOpen": 8,
+        "rollOpen": 3,
+        "useMCTS": 0,
+        "defCand": 8,
+        "defMcts": 1,
+        "gespeichert": "{\"version\":2,\"abweichungen\":{\"candOpen\":null,\"useMCTS\":0}}",
+        "logDom": "",
+        "feldCand": "8",
+        "feldMcts": "0"
+      },
+      "fehler": [],
+      "konsole": [
+        {
+          "type": "log",
+          "text": "[Dashboard] 1 gespeicherte Parameter geladen"
+        }
+      ]
+    },
+    {
+      "id": "string",
+      "store": "{\"version\":2,\"abweichungen\":{\"candOpen\":\"1\",\"useMCTS\":\"0\"}}",
+      "stand": {
+        "candOpen": 8,
+        "rollOpen": 3,
+        "useMCTS": 1,
+        "defCand": 8,
+        "defMcts": 1,
+        "gespeichert": "{\"version\":2,\"abweichungen\":{\"candOpen\":\"1\",\"useMCTS\":\"0\"}}",
+        "logDom": "",
+        "feldCand": "8",
+        "feldMcts": "1"
+      },
+      "fehler": [],
+      "konsole": []
+    },
+    {
+      "id": "infinity-roh",
+      "store": "{\"version\":2,\"abweichungen\":{\"candOpen\":1e999,\"rollOpen\":3}}",
+      "stand": {
+        "candOpen": 8,
+        "rollOpen": 3,
+        "useMCTS": 1,
+        "defCand": 8,
+        "defMcts": 1,
+        "gespeichert": "{\"version\":2,\"abweichungen\":{\"candOpen\":1e999,\"rollOpen\":3}}",
+        "logDom": "",
+        "feldCand": "8",
+        "feldMcts": "1"
+      },
+      "fehler": [],
+      "konsole": [
+        {
+          "type": "log",
+          "text": "[Dashboard] 1 gespeicherte Parameter geladen"
+        }
+      ]
+    },
+    {
+      "id": "negativ",
+      "store": "{\"version\":2,\"abweichungen\":{\"candOpen\":-5,\"useMCTS\":0}}",
+      "stand": {
+        "candOpen": -5,
+        "rollOpen": 3,
+        "useMCTS": 0,
+        "defCand": 8,
+        "defMcts": 1,
+        "gespeichert": "{\"version\":2,\"abweichungen\":{\"candOpen\":-5,\"useMCTS\":0}}",
+        "logDom": "",
+        "feldCand": "-5",
+        "feldMcts": "0"
+      },
+      "fehler": [],
+      "konsole": [
+        {
+          "type": "log",
+          "text": "[Dashboard] 2 gespeicherte Parameter geladen"
+        }
+      ]
+    },
+    {
+      "id": "ueber-max",
+      "store": "{\"version\":2,\"abweichungen\":{\"candOpen\":999,\"useMCTS\":0}}",
+      "stand": {
+        "candOpen": 999,
+        "rollOpen": 3,
+        "useMCTS": 0,
+        "defCand": 8,
+        "defMcts": 1,
+        "gespeichert": "{\"version\":2,\"abweichungen\":{\"candOpen\":999,\"useMCTS\":0}}",
+        "logDom": "",
+        "feldCand": "999",
+        "feldMcts": "0"
+      },
+      "fehler": [],
+      "konsole": [
+        {
+          "type": "log",
+          "text": "[Dashboard] 2 gespeicherte Parameter geladen"
+        }
+      ]
+    },
+    {
+      "id": "unbekannt",
+      "store": "{\"version\":2,\"abweichungen\":{\"keinSchluessel\":7,\"candOpen\":4}}",
+      "stand": {
+        "candOpen": 4,
+        "rollOpen": 3,
+        "useMCTS": 1,
+        "defCand": 8,
+        "defMcts": 1,
+        "gespeichert": "{\"version\":2,\"abweichungen\":{\"keinSchluessel\":7,\"candOpen\":4}}",
+        "logDom": "",
+        "feldCand": "4",
+        "feldMcts": "1"
+      },
+      "fehler": [],
+      "konsole": [
+        {
+          "type": "log",
+          "text": "[Dashboard] 1 gespeicherte Parameter geladen"
+        }
+      ]
+    },
+    {
+      "id": "altes-format",
+      "store": "{\"candOpen\":1,\"useMCTS\":0,\"mctsValueScale\":350}",
+      "stand": {
+        "candOpen": 8,
+        "rollOpen": 3,
+        "useMCTS": 1,
+        "defCand": 8,
+        "defMcts": 1,
+        "gespeichert": null,
+        "logDom": "",
+        "feldCand": "8",
+        "feldMcts": "1"
+      },
+      "fehler": [],
+      "konsole": [
+        {
+          "type": "warning",
+          "text": "[Dashboard] Gespeicherte Einstellungen im alten Format verworfen (sie hielten alte Defaults fest). Eigene Änderungen bitte neu speichern."
+        }
+      ]
+    },
+    {
+      "id": "kaputt",
+      "store": "{nicht json",
+      "stand": {
+        "candOpen": 8,
+        "rollOpen": 3,
+        "useMCTS": 1,
+        "defCand": 8,
+        "defMcts": 1,
+        "gespeichert": "{nicht json",
+        "logDom": "",
+        "feldCand": "8",
+        "feldMcts": "1"
+      },
+      "fehler": [],
+      "konsole": [
+        {
+          "type": "warning",
+          "text": "[Dashboard] Gespeicherte Konfig unlesbar, ignoriert"
+        }
+      ]
+    },
+    {
+      "id": "gueltig-kontrolle",
+      "store": "{\"version\":2,\"abweichungen\":{\"candOpen\":4,\"useMCTS\":0}}",
+      "stand": {
+        "candOpen": 4,
+        "rollOpen": 3,
+        "useMCTS": 0,
+        "defCand": 8,
+        "defMcts": 1,
+        "gespeichert": "{\"version\":2,\"abweichungen\":{\"candOpen\":4,\"useMCTS\":0}}",
+        "logDom": "",
+        "feldCand": "4",
+        "feldMcts": "0"
+      },
+      "fehler": [],
+      "konsole": [
+        {
+          "type": "log",
+          "text": "[Dashboard] 2 gespeicherte Parameter geladen"
+        }
+      ]
+    }
+  ],
+  "chrome": "$CHROME"
+}

@@ -1,0 +1,37 @@
+Befehlsliste mit Exit-Codes, 02.01.2027 MEZ
+
+1) Umgebung
+   git fetch origin main && git rev-parse HEAD origin/main
+   Exit 0; HEAD=8788e52e2c27a21e01af94ea9b53ca2f5192d678
+
+2) Quellnachweis
+   rg ... index.html  (siehe 01-quellnachweis.txt)
+   Exit 0
+
+3) Engine G08/CAND
+   node $PRUEFUNG/engine-g08-cand.js
+   Exit 0
+
+4) Engine Rollout-Zaehlung
+   node $PRUEFUNG/engine-rollout-zaehlen.js
+   Exit 0
+
+5) Browser G08/G09/Laden
+   node $PRUEFUNG/browser-g08-g09-laden.js
+   Exit 0
+
+6) T-1 Node 24
+   node tests/punkte-bewertung.js
+   Exit 0
+
+7) T-1 Node 22
+   $NODE22 tests/punkte-bewertung.js
+   Exit 0
+
+8) T-1 Pipe Node 24
+   node $PRUEFUNG/t1-pipe.js
+   Exit 0
+
+9) T-1 Pipe Node 22
+   $NODE22 $PRUEFUNG/t1-pipe.js
+   Exit 0

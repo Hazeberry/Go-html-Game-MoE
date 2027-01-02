@@ -1,0 +1,20 @@
+{"ms":302,"art":"browser","d":"131.0.6778.33"}
+{"ms":510,"art":"aktion","d":"frische Seite in isoliertem Profil"}
+{"ms":511,"art":"eingabe","d":"go_params={\"openingMoves\":30}, Neuladen"}
+{"ms":567,"art":"konsole","d":"[Dashboard] Gespeicherte Einstellungen im alten Format verworfen (sie hielten alte Defaults fest). Eigene Änderungen bitte neu speichern."}
+{"ms":894,"art":"erst","d":{"speicher":null,"intern":["! Gespeicherte Einstellungen im alten Format verworfen (sie hielten alte Defaults fest). Eigene Änderungen bitte neu speichern."],"sichtbar":""}}
+{"ms":894,"art":"ok","d":{"was":"erst Eintrag gelöscht","soll":null,"ist":null}}
+{"ms":894,"art":"ABWEICHUNG","d":{"was":"erst Hinweis im sichtbaren Protokoll","soll":true,"ist":false}}
+{"ms":896,"art":"klick-brett","d":[3,3]}
+{"ms":905,"art":"gegenprobe nach Zug","d":{"speicher":null,"intern":["! Gespeicherte Einstellungen im alten Format verworfen (sie hielten alte Defaults fest). Eigene Änderungen bitte neu speichern.","1. ● D16"],"sichtbar":"! Gespeicherte Einstellungen im alten Format verworfen (sie hielten alte Defaults fest). Eigene Änderungen bitte neu speichern.1. ● D16"}}
+{"ms":905,"art":"ok","d":{"was":"erst Gegenprobe: nach einem Zug sichtbar","soll":true,"ist":true}}
+{"ms":1075,"art":"aktion","d":"frische Seite in isoliertem Profil"}
+{"ms":1077,"art":"eingabe","d":"go_params={\"openingMoves\":30}, Neuladen"}
+{"ms":1132,"art":"konsole","d":"[Dashboard] Gespeicherte Einstellungen im alten Format verworfen (sie hielten alte Defaults fest). Eigene Änderungen bitte neu speichern."}
+{"ms":1461,"art":"wiederholung","d":{"speicher":null,"intern":["! Gespeicherte Einstellungen im alten Format verworfen (sie hielten alte Defaults fest). Eigene Änderungen bitte neu speichern."],"sichtbar":""}}
+{"ms":1461,"art":"ok","d":{"was":"wiederholung Eintrag gelöscht","soll":null,"ist":null}}
+{"ms":1461,"art":"ABWEICHUNG","d":{"was":"wiederholung Hinweis im sichtbaren Protokoll","soll":true,"ist":false}}
+{"ms":1463,"art":"klick-brett","d":[3,3]}
+{"ms":1476,"art":"gegenprobe nach Zug","d":{"speicher":null,"intern":["! Gespeicherte Einstellungen im alten Format verworfen (sie hielten alte Defaults fest). Eigene Änderungen bitte neu speichern.","1. ● D16"],"sichtbar":"! Gespeicherte Einstellungen im alten Format verworfen (sie hielten alte Defaults fest). Eigene Änderungen bitte neu speichern.1. ● D16"}}
+{"ms":1476,"art":"ok","d":{"was":"wiederholung Gegenprobe: nach einem Zug sichtbar","soll":true,"ist":true}}
+{"ms":1559,"art":"summe","d":{"ID":"G09","pruefungen":6,"abweichungen":2}}

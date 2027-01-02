@@ -1,0 +1,8 @@
+v22.24.0, Linux x86_64, Commit 8788e52e
+Datei: 107981 Byte, Exit 0
+Pipe, Leser wartet 1 s: 65536 Byte, Exit 0
+Pipe, Leser wartet 1 s: 65536 Byte, Exit 0
+Pipe, Leser wartet 1 s: 65536 Byte, Exit 0
+Pipe, Leser sofort: 65536 Byte, Exit 0
+Pipe, Leser sofort: 65536 Byte, Exit 0
+Pipe, Leser sofort: 65536 Byte, Exit 0

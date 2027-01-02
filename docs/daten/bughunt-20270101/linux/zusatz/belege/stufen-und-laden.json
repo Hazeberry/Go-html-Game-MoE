@@ -1,0 +1,139 @@
+{
+  "browser": "131.0.6778.33",
+  "stufen": [
+    {
+      "diff": "easy",
+      "useMCTS": 0,
+      "fehler": [],
+      "log": "1. ● D16\n2. ○ Q18",
+      "sichtbarMcts": false,
+      "info": null
+    },
+    {
+      "diff": "easy",
+      "useMCTS": 1,
+      "fehler": [],
+      "log": "1. ● D16\n2. ○ F2",
+      "sichtbarMcts": false,
+      "info": null
+    },
+    {
+      "diff": "medium",
+      "useMCTS": 0,
+      "fehler": [],
+      "log": "1. ● D16\n2. ○ C2",
+      "sichtbarMcts": false,
+      "info": null
+    },
+    {
+      "diff": "medium",
+      "useMCTS": 1,
+      "fehler": [],
+      "log": "1. ● D16\n2. ○ R18",
+      "sichtbarMcts": false,
+      "info": null
+    },
+    {
+      "diff": "hard",
+      "useMCTS": 0,
+      "fehler": [],
+      "log": "1. ● D16\n2. ○ C17",
+      "sichtbarMcts": false,
+      "info": null
+    },
+    {
+      "diff": "hard",
+      "useMCTS": 1,
+      "fehler": [],
+      "log": "1. ● D16\n2. ○ C17\n↳ MCTS 8 ⚠ Sims · 25% C17 · Q -0.04",
+      "sichtbarMcts": true,
+      "info": "MCTS 8 ⚠ Sims · 25% C17 · Q -0.04"
+    }
+  ],
+  "laden": [
+    {
+      "id": "null",
+      "store": "{\"version\":2,\"abweichungen\":{\"candOpen\":null,\"useMCTS\":0}}",
+      "fehler": [],
+      "stand": {
+        "candOpen": 8,
+        "useMCTS": 0,
+        "feldCand": "8",
+        "feldMcts": "0",
+        "speicher": "{\"version\":2,\"abweichungen\":{\"candOpen\":null,\"useMCTS\":0}}"
+      }
+    },
+    {
+      "id": "string",
+      "store": "{\"version\":2,\"abweichungen\":{\"candOpen\":\"1\",\"useMCTS\":\"0\"}}",
+      "fehler": [],
+      "stand": {
+        "candOpen": 8,
+        "useMCTS": 1,
+        "feldCand": "8",
+        "feldMcts": "1",
+        "speicher": "{\"version\":2,\"abweichungen\":{\"candOpen\":\"1\",\"useMCTS\":\"0\"}}"
+      }
+    },
+    {
+      "id": "infinity",
+      "store": "{\"version\":2,\"abweichungen\":{\"candOpen\":1e999,\"rollOpen\":3}}",
+      "fehler": [],
+      "stand": {
+        "candOpen": 8,
+        "useMCTS": 1,
+        "feldCand": "8",
+        "feldMcts": "1",
+        "speicher": "{\"version\":2,\"abweichungen\":{\"candOpen\":1e999,\"rollOpen\":3}}"
+      }
+    },
+    {
+      "id": "negativ",
+      "store": "{\"version\":2,\"abweichungen\":{\"candOpen\":-5,\"useMCTS\":0}}",
+      "fehler": [],
+      "stand": {
+        "candOpen": -5,
+        "useMCTS": 0,
+        "feldCand": "-5",
+        "feldMcts": "0",
+        "speicher": "{\"version\":2,\"abweichungen\":{\"candOpen\":-5,\"useMCTS\":0}}"
+      }
+    },
+    {
+      "id": "ueber-max",
+      "store": "{\"version\":2,\"abweichungen\":{\"candOpen\":999,\"useMCTS\":0}}",
+      "fehler": [],
+      "stand": {
+        "candOpen": 999,
+        "useMCTS": 0,
+        "feldCand": "999",
+        "feldMcts": "0",
+        "speicher": "{\"version\":2,\"abweichungen\":{\"candOpen\":999,\"useMCTS\":0}}"
+      }
+    },
+    {
+      "id": "unbekannt",
+      "store": "{\"version\":2,\"abweichungen\":{\"keinSchluessel\":7,\"candOpen\":4}}",
+      "fehler": [],
+      "stand": {
+        "candOpen": 4,
+        "useMCTS": 1,
+        "feldCand": "4",
+        "feldMcts": "1",
+        "speicher": "{\"version\":2,\"abweichungen\":{\"keinSchluessel\":7,\"candOpen\":4}}"
+      }
+    },
+    {
+      "id": "gueltig",
+      "store": "{\"version\":2,\"abweichungen\":{\"candOpen\":4,\"useMCTS\":0}}",
+      "fehler": [],
+      "stand": {
+        "candOpen": 4,
+        "useMCTS": 0,
+        "feldCand": "4",
+        "feldMcts": "0",
+        "speicher": "{\"version\":2,\"abweichungen\":{\"candOpen\":4,\"useMCTS\":0}}"
+      }
+    }
+  ]
+}

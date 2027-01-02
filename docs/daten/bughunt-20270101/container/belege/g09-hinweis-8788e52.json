@@ -1,0 +1,47 @@
+{
+ "chromium": "159.0.8154.112",
+ "faelle": [
+  {
+   "fall": "nach dem Laden",
+   "sichtbar": false,
+   "stateLog": true,
+   "speicher": null
+  },
+  {
+   "fall": "3 Sekunden später",
+   "sichtbar": false,
+   "stateLog": true,
+   "speicher": null
+  },
+  {
+   "fall": "nach einem Neuzeichnen (updateUI)",
+   "sichtbar": true,
+   "stateLog": true,
+   "speicher": null
+  },
+  {
+   "fall": "nach einem Pass",
+   "sichtbar": true,
+   "stateLog": true,
+   "speicher": null
+  },
+  {
+   "fall": "nach „Neues Spiel“",
+   "sichtbar": false,
+   "stateLog": false,
+   "speicher": null
+  },
+  {
+   "fall": "nach „Neues Spiel“ und einem Pass",
+   "sichtbar": false,
+   "stateLog": false,
+   "speicher": null
+  },
+  {
+   "fall": "nach dem Neuladen",
+   "sichtbar": false,
+   "stateLog": false,
+   "speicher": null
+  }
+ ]
+}

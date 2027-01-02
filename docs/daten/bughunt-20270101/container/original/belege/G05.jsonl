@@ -1,0 +1,10 @@
+{"ms":11,"art":"eingabe","d":{"brett":"0120000000000000000101200000000000000001200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","farbe":2,"cap":{"1":1,"2":0},"mc":9,"stufe":"hard","ko":20,"lastMove":21,"params":{"mctsFixedSims":200,"resignEnabled":0},"seed":42}}
+{"ms":182,"art":"antwort","d":{"type":"stone","x":3,"y":0,"requestId":1,"info":"MCTS 200 Sims · 61% D19 · Q -0.17"}}
+{"ms":182,"art":"ok","d":{"was":"Suche lief","soll":true,"ist":true}}
+{"ms":182,"art":"ok","d":{"was":"Brett unverändert","soll":true,"ist":true}}
+{"ms":182,"art":"ok","d":{"was":"Gefangene unverändert","soll":{"1":1,"2":0},"ist":{"1":1,"2":0}}}
+{"ms":182,"art":"ok","d":{"was":"Historie unverändert","soll":10,"ist":10}}
+{"ms":183,"art":"ok","d":{"was":"Steinzug","soll":"stone","ist":"stone"}}
+{"ms":183,"art":"ok","d":{"was":"kein Ko-Rückschlag","soll":true,"ist":true}}
+{"ms":183,"art":"ok","d":{"was":"legal nach eigenem Prüfer","soll":true,"ist":true}}
+{"ms":183,"art":"summe","d":{"ID":"G05","pruefungen":7,"abweichungen":0}}

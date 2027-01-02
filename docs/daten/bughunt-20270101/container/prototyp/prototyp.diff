@@ -1,0 +1,122 @@
+diff --git a/index.html b/index.html
+index d1202f1d..ed644b90 100644
+--- a/index.html
++++ b/index.html
+@@ -6203,6 +6203,7 @@ function resetGame() {
+   if (globalThis.policyNet) { policyNet._trained=false; policyNet._gameBuffer=[]; }
+   state.aiRequestId++;
+   const eb = createBoard(), eh = computeZobrist(eb);
++  if (state.moveCount > 0) state.ladeHinweis = null;   /* Ein Hinweis vom Laden bleibt, bis nach dem ersten Zug neu begonnen wird (G09b) */
+   Object.assign(state, {
+     board: eb, currentPlayer: 1, captures: {1:0,2:0},
+     hashListe: [eh], currentHash: eh,
+@@ -6211,7 +6212,7 @@ function resetGame() {
+     koPoint: null,                         // Fix 7
+     sgfMoves: [],
+     resignedBy: null, finalMargin: null,
+-    log: [], aiThinking: false, deadStones: new Set(), deadFarben: new Map(), undoStack: [],
++    log: state.ladeHinweis ? ['! ' + state.ladeHinweis] : [], aiThinking: false, deadStones: new Set(), deadFarben: new Map(), undoStack: [],
+     aiDiag: [], lastAIRequest: null, aiReqT0: 0, aiReqBudget: 0,
+     serienZuruecksetzen: false
+   });
+@@ -8460,6 +8461,17 @@ console.info(`Go – 囲碁 · © 2026 Hazeberry · PolyForm Noncommercial 1.0.0
+ 
+   panel.innerHTML = html;
+   sidebar.appendChild(panel);
++  /* Die Grenzen stehen nur an den Feldern (min und max). Gespeicherte Werte außerhalb werden hier begrenzt, sobald es die
++     Felder gibt (G08, docs/korrektur-t1-g08-g09-vorabfestlegung.md). Parameter ohne Feld haben keine Grenze und bleiben. */
++  const inGrenzen = (wert, feld) => Math.min(feld.max ? +feld.max : Infinity, Math.max(feld.min ? +feld.min : -Infinity, wert));
++  for (const k of Object.keys(PARAMS_DEFAULT)) {
++    const feld = document.getElementById('pd-' + k);
++    if (!feld || typeof PARAMS[k] !== 'number') continue;
++    const wert = inGrenzen(PARAMS[k], feld);
++    if (wert === PARAMS[k]) continue;
++    console.warn(`[Dashboard] ${k}: gespeicherter Wert ${PARAMS[k]} liegt außerhalb der Grenzen, es gilt ${wert}`);
++    PARAMS[k] = wert; feld.value = wert;
++  }
+   /* Nach der Eingabe (change, nicht bei jedem Tastendruck) zeigt das Feld den
+      Wert, mit dem die Engine rechnet: begrenzt auf min/max, bei ganzzahligen
+      Feldern ganzzahlig (B-1, docs/korrektur-b1-b3-vorabfestlegung.md). */
+@@ -8572,9 +8584,9 @@ console.info(`Go – 囲碁 · © 2026 Hazeberry · PolyForm Noncommercial 1.0.0
+ 
+   window.dashCrdUpdate = function(key, input) {
+     const raw = parseInt(input.value.replace(',','.'), 10);
+-    if (isNaN(raw) || raw <= 0) return;
+-    PARAMS[key] = raw;
+-    input.classList.toggle('changed', raw !== PARAMS_DEFAULT[key]);
++    if (isNaN(raw)) return;
++    PARAMS[key] = inGrenzen(raw, input);
++    input.classList.toggle('changed', PARAMS[key] !== PARAMS_DEFAULT[key]);
+   };
+ 
+   window.dashTipToggle = function(tipId, btn) {
+@@ -8675,7 +8687,7 @@ console.info(`Go – 囲碁 · © 2026 Hazeberry · PolyForm Noncommercial 1.0.0
+       try { localStorage.removeItem(PD_STORE); } catch (e) {}
+       const hinweis = 'Gespeicherte Einstellungen im alten Format verworfen (sie hielten alte Defaults fest). Eigene Änderungen bitte neu speichern.';
+       console.warn('[Dashboard] ' + hinweis);
+-      if (typeof state !== 'undefined' && state.log) state.log.push('! ' + hinweis);
++      if (typeof state !== 'undefined' && state.log) { state.ladeHinweis = hinweis; state.log.push('! ' + hinweis); }
+       return 0;
+     }
+     let n = 0;
+@@ -8723,6 +8735,8 @@ console.info(`Go – 囲碁 · © 2026 Hazeberry · PolyForm Noncommercial 1.0.0
+   const origUpdateUI = window.updateUI;
+   if (typeof origUpdateUI === 'function') {
+     window.updateUI = function(...args) { origUpdateUI(...args); dashRefreshPhase(); };
++    /* Protokoll und Meldungszeile sind beim Laden schon gezeichnet, der Hinweis stünde sonst nur in state.log (G09). */
++    if (state.ladeHinweis) updateUI(state.ladeHinweis);
+   }
+ })();
+ </script>
+diff --git a/tests/netz-top-schutz.js b/tests/netz-top-schutz.js
+index 3e00599a..4aa0870b 100644
+--- a/tests/netz-top-schutz.js
++++ b/tests/netz-top-schutz.js
+@@ -48,8 +48,8 @@ function kind(html, schutz, protokoll) {
+   return aus;
+ }
+ if (process.argv[2] === '--kind') {
+-  process.stdout.write(JSON.stringify(kind(process.argv[3], +process.argv[4], process.argv[5] === '1')));
+-  process.exit(0);
++  require('./rahmen').gibAusUndEnde(JSON.stringify(kind(process.argv[3], +process.argv[4], process.argv[5] === '1')));
++  return;
+ }
+ 
+ const {test, pruefe, pruefeGleich, laufeTests, ladeKI, STANDARD_HTML, engineOderSkip} = require('./rahmen');
+diff --git a/tests/punkte-bewertung.js b/tests/punkte-bewertung.js
+index 9dd28162..b8e7505a 100644
+--- a/tests/punkte-bewertung.js
++++ b/tests/punkte-bewertung.js
+@@ -10,7 +10,7 @@
+    Aufruf:  node tests/punkte-bewertung.js [pfad/zur/index.html] */
+ 'use strict';
+ const fs = require('fs'), os = require('os'), path = require('path'), zlib = require('zlib'), crypto = require('crypto'), {spawnSync, spawn} = require('child_process');
+-const {ladeKI, test, pruefe, pruefeGleich, laufeTests, engineOderSkip} = require('./rahmen');
++const {ladeKI, test, pruefe, pruefeGleich, laufeTests, engineOderSkip, gibAusUndEnde} = require('./rahmen');
+ const M = require('../auswertung/bewertung-messlatte/material.js'), {mulberry32} = require('../auswertung/endspiel/passregel-lib.js');
+ 
+ const WURZEL = path.join(__dirname, '..'), VORHER = 'a5d1cb055ba1132ae93470c41b67453cbb42932b', N = 361;
+@@ -102,7 +102,7 @@ function mitPunkten(E) {
+   return aus;
+ }
+ const TEILE = {'--strecken': strecken, '--punkte': mitPunkten, '--staende': E => vergleichsbretter(E).map(b => E.punkteStand(b))};
+-if (TEILE[process.argv[2]]) { console.log(JSON.stringify(TEILE[process.argv[2]](process.argv[2] === '--punkte' ? ladeMitWurzel(process.argv[3]) : ladeKI({htmlPfad: process.argv[3], mitNetz: false})))); process.exit(0); }
++if (TEILE[process.argv[2]]) { gibAusUndEnde(JSON.stringify(TEILE[process.argv[2]](process.argv[2] === '--punkte' ? ladeMitWurzel(process.argv[3]) : ladeKI({htmlPfad: process.argv[3], mitNetz: false}))) + '\n'); return; }
+ /* Dasselbe an mehreren Ständen, je Stand ein eigener Prozess */
+ const jeStand = (teil, dateien) => Promise.all(dateien.map(html => new Promise((ok, fehler) => {
+   const k = spawn(process.execPath, [__filename, teil, html]); let aus = '', err = '';
+diff --git a/tests/rahmen.js b/tests/rahmen.js
+index f0b85014..6161882d 100644
+--- a/tests/rahmen.js
++++ b/tests/rahmen.js
+@@ -250,5 +250,9 @@ function engineOderSkip(commit) {
+   return {skip: `Engine-Datei von ${commit.slice(0, 12)} nicht verfügbar (Git-Objekt fehlt, flacher Klon)`};
+ }
+ 
+-module.exports = {ladeKI, schneide, STANDARD_HTML, MESSSTAND, engineDatei, engineOderSkip,
++/* Ausgabe eines Kindprozesses: erst beenden, wenn alles übergeben ist. process.exit() direkt nach dem Schreiben verwirft,
++   was Pipe oder Socket noch nicht angenommen haben, und meldet trotzdem Erfolg (T-1). */
++const gibAusUndEnde = text => process.stdout.write(text, () => process.exit(0));
++
++module.exports = {gibAusUndEnde, ladeKI, schneide, STANDARD_HTML, MESSSTAND, engineDatei, engineOderSkip,
+                  test, pruefe, pruefeGleich, pruefeNah, pruefeFinit, laufeTests, braucht, meldeUebersprungen, istSkip};

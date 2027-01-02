@@ -1,0 +1,78 @@
+// Required Notice: local verification helper, not part of the repository.
+// Zusatzprüfung, getrennt von den Originalfällen G01-G09/G09b.
+'use strict';
+const path = require('path');
+const REPO = '$REPO';
+const HTML = path.join(REPO, 'index.html');
+const B = require(path.join(REPO, 'tests/browser-rahmen.js'));
+
+async function seite(browser, url, init, arg) {
+  const ctx = await browser.newContext({viewport: {width: 1280, height: 1000}});
+  const p = await ctx.newPage();
+  const fehler = [];
+  p.on('pageerror', e => fehler.push(e.message));
+  if (init) await p.addInitScript(init, arg);
+  await p.goto(url);
+  await p.waitForFunction(() => typeof state !== 'undefined' && typeof dashSave === 'function');
+  return {ctx, p, fehler};
+}
+
+(async () => {
+  const pw = B.ladePlaywright();
+  const browser = await B.starteBrowser(pw, B.sucheChromium(pw));
+  const s = await B.starteServer(HTML);
+  const url = `http://127.0.0.1:${s.port}/spiel.html`;
+  const out = {browser: browser.version(), stufen: [], laden: []};
+  try {
+    for (const diff of ['easy', 'medium', 'hard']) {
+      for (const useMCTS of [0, 1]) {
+        const {ctx, p, fehler} = await seite(browser, url);
+        await p.evaluate(({diff, useMCTS}) => {
+          PARAMS.useMCTS = useMCTS;
+          PARAMS.mctsFixedSims = 8;
+          PARAMS.aiTimeBudget = 500;
+          PARAMS.adaptiveBudgetEnabled = 0;
+          PARAMS.resignEnabled = 0;
+          state.aiDifficulty = diff;
+          state.aiColor = 2;
+          state.aiEnabled = true;
+        }, {diff, useMCTS});
+        await p.evaluate(() => commitMove(3, 3));
+        await p.waitForFunction(() => state.moveCount >= 2 && !state.aiThinking, null, {timeout: 20000});
+        const stand = await p.evaluate(() => ({
+          log: document.getElementById('log').innerText,
+          sichtbarMcts: /MCTS\s+\d+/.test(document.getElementById('log').innerText),
+          info: (state.aiDiag && state.aiDiag.length) ? state.aiDiag[state.aiDiag.length - 1].info : null
+        }));
+        out.stufen.push({diff, useMCTS, fehler, ...stand});
+        await ctx.close();
+      }
+    }
+
+    const faelle = [
+      {id: 'null', store: JSON.stringify({version: 2, abweichungen: {candOpen: null, useMCTS: 0}})},
+      {id: 'string', store: JSON.stringify({version: 2, abweichungen: {candOpen: '1', useMCTS: '0'}})},
+      {id: 'infinity', store: '{"version":2,"abweichungen":{"candOpen":1e999,"rollOpen":3}}'},
+      {id: 'negativ', store: JSON.stringify({version: 2, abweichungen: {candOpen: -5, useMCTS: 0}})},
+      {id: 'ueber-max', store: JSON.stringify({version: 2, abweichungen: {candOpen: 999, useMCTS: 0}})},
+      {id: 'unbekannt', store: JSON.stringify({version: 2, abweichungen: {keinSchluessel: 7, candOpen: 4}})},
+      {id: 'gueltig', store: JSON.stringify({version: 2, abweichungen: {candOpen: 4, useMCTS: 0}})}
+    ];
+    for (const fall of faelle) {
+      const {ctx, p, fehler} = await seite(browser, url, store => { localStorage.setItem('go_params', store); }, fall.store);
+      const stand = await p.evaluate(() => ({
+        candOpen: PARAMS.candOpen,
+        useMCTS: PARAMS.useMCTS,
+        feldCand: (document.getElementById('pd-candOpen') || {}).value || null,
+        feldMcts: (document.getElementById('pd-useMCTS') || {}).value || null,
+        speicher: localStorage.getItem('go_params')
+      }));
+      out.laden.push({id: fall.id, store: fall.store, fehler, stand});
+      await ctx.close();
+    }
+  } finally {
+    await B.schliesseBrowser(browser);
+    s.server.close();
+  }
+  console.log(JSON.stringify(out, null, 2));
+})().catch(e => { console.error(e); process.exit(1); });

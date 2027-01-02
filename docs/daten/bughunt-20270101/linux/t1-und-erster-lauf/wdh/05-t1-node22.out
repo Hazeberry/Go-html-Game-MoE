@@ -1,0 +1,12 @@
+
+Punkte zählen in der Suche: Schalter
+────────────────────────────────────
+  ✓  aus: Zug für Zug bitgleich mit a5d1cb05, vom ersten Zug bis ins Endspiel (je Stand ein eigener Prozess) (2 Prüfungen, 7148 ms)
+  ✓  Schlanke Zählung: an allen Stellungen genau der Stand der Zählvorschau, mit getauschten Farben genau das Negative (3 Prüfungen, 805 ms)
+  ✓  Schnellere Zählung: an künstlichen Brettern und Partiestellungen genau punkteStand aus 261884be, das Brett bleibt unverändert (5 Prüfungen, 7051 ms)
+  ✓  Schnellere Zählung: 47 Suchen mit Punktebewertung bitgleich mit 261884be, alle Kandidaten der Wurzel und der Folgebaum (11 Prüfungen, 5075 ms)
+  ✓  Umschalten: nach 199 gespielten Zügen gilt der heutige Bewerter, nach 200 zählt jede Simulation Punkte, mit leerem Baum (6 Prüfungen, 998 ms)
+  ✓  Wert im Baum: an beiden Bewertungsstellen genau tanh(Stand / Teiler) aus Sicht der KI, für beide Farben (33 Prüfungen, 818 ms)
+  ✓  Harness: ohne den Schalter Rohdump wie bisher, mit Wert 0 dieselbe Partie und dieselbe Kennung (4 Prüfungen, 485 ms)
+
+  7 bestanden · 0 fehlgeschlagen

@@ -1,0 +1,75 @@
+// Required Notice: local verification helper, not part of the repository.
+'use strict';
+const path = require('path');
+const WURZEL = '$REPO';
+const {ladeKI} = require(path.join(WURZEL, 'tests/rahmen.js'));
+
+const KEYS = [
+  'useMCTS',
+  'candOpen','rollOpen','depthOpen',
+  'candMid','rollMid','depthMid','candMidMax','rollMidMin','depthMidMax',
+  'candEnd','rollEnd','depthEnd','rollEndMin','depthEndMax',
+  'crisisCand','crisisRoll','crisisDepth',
+  'mctsFixedSims','mctsRootChildren'
+];
+
+function wrapReads(PARAMS) {
+  const reads = Object.create(null);
+  for (const k of KEYS) {
+    let v = PARAMS[k];
+    Object.defineProperty(PARAMS, k, {
+      configurable: true,
+      enumerable: true,
+      get() { reads[k] = (reads[k] || 0) + 1; return v; },
+      set(x) { v = x; }
+    });
+  }
+  return reads;
+}
+
+function leeresBrett(E) {
+  return new Uint8Array(E.BOARD_SIZE);
+}
+
+function zug(E, diff, extraParams) {
+  E.neueSuchpartie();
+  Object.assign(E.PARAMS, E.PARAMS_DEFAULT, {adaptiveBudgetEnabled: 0, resignEnabled: 0, mctsFixedSims: 8, aiTimeBudget: 400}, extraParams);
+  const board = leeresBrett(E);
+  const hist = new E.Stellungsgeschichte();
+  hist.add(E.computeZobrist(board), board);
+  const t0 = Date.now();
+  const r = E.getAIMove(board, 2, hist, {1: 0, 2: 0}, 1, diff, 1, null, null, {zugKontext: {gegnerzug: -1, eigenerVorzug: -1}, gegnerPasste: false});
+  return {ms: Date.now() - t0, type: r.type, x: r.x, y: r.y, info: r.info || null};
+}
+
+function lauf(diff, useMCTS, candPatch) {
+  const E = ladeKI({htmlPfad: path.join(WURZEL, 'index.html'), mitNetz: false});
+  const reads = wrapReads(E.PARAMS);
+  const r = zug(E, diff, Object.assign({useMCTS}, candPatch || {}));
+  const gelesen = {};
+  for (const k of KEYS) if (reads[k]) gelesen[k] = reads[k];
+  return {diff, useMCTS, candPatch: candPatch || null, result: r, gelesen};
+}
+
+const faelle = [];
+for (const diff of ['easy', 'medium', 'hard']) {
+  for (const useMCTS of [0, 1]) {
+    faelle.push(lauf(diff, useMCTS, null));
+    faelle.push(lauf(diff, useMCTS, {candOpen: 1, rollOpen: 1, depthOpen: 2, candMid: 1, rollMid: 1, depthMid: 2, candEnd: 3, rollEnd: 1, depthEnd: 2, crisisCand: 1, crisisRoll: 1, crisisDepth: 2}));
+  }
+}
+
+const zusammen = faelle.map(f => ({
+  diff: f.diff,
+  useMCTS: f.useMCTS,
+  candGeaendert: !!f.candPatch,
+  type: f.result.type,
+  zug: f.result.type === 'stone' ? `${f.result.x},${f.result.y}` : f.result.type,
+  info: f.result.info,
+  ms: f.result.ms,
+  candReads: Object.keys(f.gelesen).filter(k => /cand|roll|depth|crisis/.test(k) && k !== 'mctsRootChildren'),
+  mctsReads: Object.keys(f.gelesen).filter(k => k === 'useMCTS' || k === 'mctsFixedSims' || k === 'mctsRootChildren'),
+  alleReads: f.gelesen
+}));
+
+console.log(JSON.stringify({commit: '8788e52e2c27a21e01af94ea9b53ca2f5192d678', faelle: zusammen}, null, 2));

@@ -1,0 +1,11 @@
+
+Regeln und Grundformen (Selbstmord, Ko, Superko, Snapback, Seki)
+────────────────────────────────────────────────────────────────
+  ✓  Selbstmord ist illegal, Schlagen ohne eigene Freiheit nicht (4 Prüfungen, 1 ms)
+  ✓  Ko: der sofortige Rückschlag ist verboten (3 Prüfungen, 0 ms)
+  ✓  Superko: Rückschlag verboten, nach einer Ko-Drohung wieder legal (4 Prüfungen, 31 ms)
+  ✓  Snapback: Einwurf, Schlag, Rückschlag von fünf Steinen (6 Prüfungen, 24 ms)
+  ✓  Seki: Benson nennt keine Kette lebend oder tot (47 Prüfungen, 1 ms)
+  ✓  Zwei echte Augen: lebend, ein Stein ins Auge wäre todgeboren (4 Prüfungen, 0 ms)
+
+  6 bestanden · 0 fehlgeschlagen

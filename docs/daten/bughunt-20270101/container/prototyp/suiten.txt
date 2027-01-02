@@ -1,0 +1,19 @@
+Prototyp: 8788e52e mit prototyp.diff, v22.24.0, Chromium 159.0.8154.112, Playwright 1.63.0, 02.01.2027
+
+browser-diagonalauge: Exit 0 · 7 bestanden · 0 fehlgeschlagen
+browser-korrektur-gruppe2: Exit 0 · 4 bestanden · 0 fehlgeschlagen
+browser-korrektur-gruppe4: Exit 0 · 12 bestanden · 0 fehlgeschlagen
+browser-nan: Exit 0 · 3 bestanden · 0 fehlgeschlagen
+browser-passregel: Exit 0 · 3 bestanden · 0 fehlgeschlagen
+browser-resign-komi: Exit 0 · 8 bestanden · 0 fehlgeschlagen
+browser-resign-vorschau: Exit 0 · 9 bestanden · 0 fehlgeschlagen
+browser-schliessen: Exit 0 · 13 bestanden · 0 fehlgeschlagen
+browser-ui: Exit 0 · 67 bestanden · 0 fehlgeschlagen
+browser-undo-aufgabe: Exit 0 · 9 bestanden · 0 fehlgeschlagen
+browser-undo-farbwechsel: Exit 0 · 4 bestanden · 0 fehlgeschlagen
+browser-zaehlvorschau: Exit 0 · 7 bestanden · 0 fehlgeschlagen
+browser-zeiten: Exit 0 · 3 bestanden · 0 fehlgeschlagen
+punkte-bewertung: Exit 0 · 7 bestanden · 0 fehlgeschlagen
+netz-top-schutz: Exit 0 · 9 bestanden · 0 fehlgeschlagen
+testlauf: Exit 0 · 14 bestanden · 0 fehlgeschlagen
+engine-bloecke: Exit 0 · 1 bestanden · 0 fehlgeschlagen

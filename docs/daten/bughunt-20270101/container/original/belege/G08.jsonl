@@ -1,0 +1,41 @@
+{"ms":279,"art":"browser","d":"159.0.8154.112"}
+{"ms":492,"art":"aktion","d":"frische Seite in isoliertem Profil"}
+{"ms":492,"art":"klick","d":"#pdash .panel-title"}
+{"ms":543,"art":"klick","d":"[onclick=\"dashSecToggle('compute')\"]"}
+{"ms":614,"art":"eingabe","d":["candOpen",500]}
+{"ms":621,"art":"ergebnis","d":{"key":"candOpen","min":1,"max":30,"std":8,"wert":500,"feld":"500"}}
+{"ms":621,"art":"ABWEICHUNG","d":{"was":"erst candOpen 500 → 30","soll":30,"ist":500}}
+{"ms":831,"art":"aktion","d":"frische Seite in isoliertem Profil"}
+{"ms":831,"art":"klick","d":"#pdash .panel-title"}
+{"ms":873,"art":"klick","d":"[onclick=\"dashSecToggle('compute')\"]"}
+{"ms":949,"art":"eingabe","d":["depthOpen",1]}
+{"ms":951,"art":"ergebnis","d":{"key":"depthOpen","min":2,"max":100,"std":10,"wert":1,"feld":"1"}}
+{"ms":951,"art":"ABWEICHUNG","d":{"was":"erst depthOpen 1 → 2","soll":2,"ist":1}}
+{"ms":1140,"art":"aktion","d":"frische Seite in isoliertem Profil"}
+{"ms":1140,"art":"klick","d":"#pdash .panel-title"}
+{"ms":1194,"art":"klick","d":"[onclick=\"dashSecToggle('compute')\"]"}
+{"ms":1281,"art":"eingabe","d":["candOpen",500]}
+{"ms":1283,"art":"ergebnis","d":{"key":"candOpen","min":1,"max":30,"std":8,"wert":500,"feld":"500"}}
+{"ms":1283,"art":"ABWEICHUNG","d":{"was":"wiederholung candOpen 500 → 30","soll":30,"ist":500}}
+{"ms":1505,"art":"aktion","d":"frische Seite in isoliertem Profil"}
+{"ms":1506,"art":"klick","d":"#pdash .panel-title"}
+{"ms":1562,"art":"klick","d":"[onclick=\"dashSecToggle('compute')\"]"}
+{"ms":1637,"art":"eingabe","d":["depthOpen",1]}
+{"ms":1644,"art":"ergebnis","d":{"key":"depthOpen","min":2,"max":100,"std":10,"wert":1,"feld":"1"}}
+{"ms":1644,"art":"ABWEICHUNG","d":{"was":"wiederholung depthOpen 1 → 2","soll":2,"ist":1}}
+{"ms":1644,"art":"gegenprobe","d":"gewöhnliches Feld"}
+{"ms":1849,"art":"aktion","d":"frische Seite in isoliertem Profil"}
+{"ms":1849,"art":"klick","d":"#pdash .panel-title"}
+{"ms":1922,"art":"klick","d":"[onclick=\"dashSecToggle('phase')\"]"}
+{"ms":2002,"art":"eingabe","d":["openingMoves",500]}
+{"ms":2005,"art":"ergebnis","d":{"key":"openingMoves","min":5,"max":60,"std":20,"wert":60,"feld":"60"}}
+{"ms":2006,"art":"ok","d":{"was":"Gegenprobe openingMoves 500 → 60","soll":60,"ist":60}}
+{"ms":2006,"art":"gegenprobe","d":"gültiger CRD-Wert"}
+{"ms":2201,"art":"aktion","d":"frische Seite in isoliertem Profil"}
+{"ms":2201,"art":"klick","d":"#pdash .panel-title"}
+{"ms":2255,"art":"klick","d":"[onclick=\"dashSecToggle('compute')\"]"}
+{"ms":2336,"art":"eingabe","d":["candOpen",12]}
+{"ms":2338,"art":"ergebnis","d":{"key":"candOpen","min":1,"max":30,"std":8,"wert":12,"feld":"12"}}
+{"ms":2338,"art":"ok","d":{"was":"Gegenprobe candOpen 12","soll":12,"ist":12}}
+{"ms":2343,"art":"info: Standardwerte außerhalb der Feldgrenzen","d":[]}
+{"ms":2472,"art":"summe","d":{"ID":"G08","pruefungen":6,"abweichungen":4}}

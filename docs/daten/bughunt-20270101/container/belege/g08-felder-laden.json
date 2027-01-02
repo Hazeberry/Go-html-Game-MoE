@@ -1,0 +1,435 @@
+{
+ "chromium": "159.0.8154.112",
+ "eingabe": {
+  "felder": 112,
+  "ohneFeld": [
+   "evalStreuung",
+   "openLineWeight",
+   "openNeighborBonus",
+   "openContactResponse",
+   "phaseNormalize",
+   "midLibCap",
+   "midLibSoft",
+   "midLineWeight",
+   "mid2LibPenalty",
+   "midRescue2Lib",
+   "midOpp3Lib",
+   "midEmptyNeighbor",
+   "midOwnNeighborBonus",
+   "midOwnGroup2",
+   "midOwnGroup3",
+   "midExtBonus",
+   "tsumego2Lib",
+   "tsumegoRescue1",
+   "tsumegoRescue2to3",
+   "tsumego2LibPenalty",
+   "tsumegoEyeBonus",
+   "tsumegoEyeMax",
+   "passMinMc120",
+   "passMinMc150",
+   "gegnerWert",
+   "gegnerGebiet",
+   "krisenKandidaten",
+   "mctsFixedSims",
+   "mctsMaxDepth",
+   "raveEnabled",
+   "raveK",
+   "mctsTreeReuse",
+   "mctsFPU",
+   "gebietSicher",
+   "musterAnkerPass",
+   "musterAb",
+   "musterOhneVorgabe",
+   "musterWeissOhneVorgabe",
+   "vorgabeSteine",
+   "endspielNetzTop",
+   "netzTopSchutz",
+   "netzZugKontext",
+   "bensonEval",
+   "bensonEvalMaxEmpty",
+   "bensonDeathTransfer",
+   "deathDiscount",
+   "deathDiscountSize",
+   "deathTransfer",
+   "transferTelemetrie",
+   "bensonAliveExempt",
+   "captureWeight",
+   "resignEnabled",
+   "resignAreaMargin",
+   "passSpanne",
+   "passGemischt",
+   "resignMinMoves",
+   "resignAllDeadStreak",
+   "punkteBewertungAb"
+  ],
+  "ohneWirksameGrenzen": [
+   {
+    "k": "candOpen",
+    "min": 1,
+    "max": 30,
+    "standard": 8,
+    "zuHoch": [
+     800,
+     800
+    ],
+    "zuTief": [
+     -4,
+     800
+    ]
+   },
+   {
+    "k": "rollOpen",
+    "min": 1,
+    "max": 20,
+    "standard": 3,
+    "zuHoch": [
+     700,
+     700
+    ],
+    "zuTief": [
+     -4,
+     700
+    ]
+   },
+   {
+    "k": "depthOpen",
+    "min": 2,
+    "max": 100,
+    "standard": 10,
+    "zuHoch": [
+     1500,
+     1500
+    ],
+    "zuTief": [
+     1,
+     1
+    ]
+   },
+   {
+    "k": "candMid",
+    "min": 1,
+    "max": 30,
+    "standard": 5,
+    "zuHoch": [
+     800,
+     800
+    ],
+    "zuTief": [
+     -4,
+     800
+    ]
+   },
+   {
+    "k": "rollMid",
+    "min": 1,
+    "max": 20,
+    "standard": 3,
+    "zuHoch": [
+     700,
+     700
+    ],
+    "zuTief": [
+     -4,
+     700
+    ]
+   },
+   {
+    "k": "depthMid",
+    "min": 2,
+    "max": 100,
+    "standard": 12,
+    "zuHoch": [
+     1500,
+     1500
+    ],
+    "zuTief": [
+     1,
+     1
+    ]
+   },
+   {
+    "k": "candMidMax",
+    "min": 1,
+    "max": 100,
+    "standard": 12,
+    "zuHoch": [
+     1500,
+     1500
+    ],
+    "zuTief": [
+     -4,
+     1500
+    ]
+   },
+   {
+    "k": "rollMidMin",
+    "min": 1,
+    "max": 100,
+    "standard": 2,
+    "zuHoch": [
+     1500,
+     1500
+    ],
+    "zuTief": [
+     -4,
+     1500
+    ]
+   },
+   {
+    "k": "depthMidMax",
+    "min": 1,
+    "max": 100,
+    "standard": 30,
+    "zuHoch": [
+     1500,
+     1500
+    ],
+    "zuTief": [
+     -4,
+     1500
+    ]
+   },
+   {
+    "k": "candEnd",
+    "min": 1,
+    "max": 30,
+    "standard": 8,
+    "zuHoch": [
+     800,
+     800
+    ],
+    "zuTief": [
+     -4,
+     800
+    ]
+   },
+   {
+    "k": "rollEndMin",
+    "min": 1,
+    "max": 100,
+    "standard": 4,
+    "zuHoch": [
+     1500,
+     1500
+    ],
+    "zuTief": [
+     -4,
+     1500
+    ]
+   },
+   {
+    "k": "rollEnd",
+    "min": 1,
+    "max": 20,
+    "standard": 6,
+    "zuHoch": [
+     700,
+     700
+    ],
+    "zuTief": [
+     -4,
+     700
+    ]
+   },
+   {
+    "k": "depthEnd",
+    "min": 2,
+    "max": 100,
+    "standard": 20,
+    "zuHoch": [
+     1500,
+     1500
+    ],
+    "zuTief": [
+     1,
+     1
+    ]
+   },
+   {
+    "k": "depthEndMax",
+    "min": 1,
+    "max": 100,
+    "standard": 50,
+    "zuHoch": [
+     1500,
+     1500
+    ],
+    "zuTief": [
+     -4,
+     1500
+    ]
+   },
+   {
+    "k": "crisisCand",
+    "min": 1,
+    "max": 30,
+    "standard": 4,
+    "zuHoch": [
+     800,
+     800
+    ],
+    "zuTief": [
+     -4,
+     800
+    ]
+   },
+   {
+    "k": "crisisRoll",
+    "min": 1,
+    "max": 20,
+    "standard": 5,
+    "zuHoch": [
+     700,
+     700
+    ],
+    "zuTief": [
+     -4,
+     700
+    ]
+   },
+   {
+    "k": "crisisDepth",
+    "min": 2,
+    "max": 100,
+    "standard": 20,
+    "zuHoch": [
+     1500,
+     1500
+    ],
+    "zuTief": [
+     1,
+     1
+    ]
+   }
+  ]
+ },
+ "ausserhalb": {
+  "ohneSpielstil": [],
+  "ausgeglichen": [],
+  "aggressiv": [],
+  "defensiv": [],
+  "standard": []
+ },
+ "laden": [
+  {
+   "fall": "gültig",
+   "gespeichert": "{\"candOpen\":4}",
+   "geladen": {
+    "wert": 4,
+    "feld": "4",
+    "standard": 8,
+    "fremd": false
+   },
+   "seitenfehler": 0
+  },
+  {
+   "fall": "über dem Maximum",
+   "gespeichert": "{\"candOpen\":999}",
+   "geladen": {
+    "wert": 999,
+    "feld": "999",
+    "standard": 8,
+    "fremd": false
+   },
+   "seitenfehler": 0
+  },
+  {
+   "fall": "anderes Feld über dem Maximum",
+   "gespeichert": "{\"aiTimeBudget\":99999999}",
+   "geladen": {
+    "wert": 99999999,
+    "feld": "99999999",
+    "standard": 1800,
+    "fremd": false
+   },
+   "seitenfehler": 0
+  },
+  {
+   "fall": "null",
+   "gespeichert": "{\"candOpen\":0}",
+   "geladen": {
+    "wert": 0,
+    "feld": "0",
+    "standard": 8,
+    "fremd": false
+   },
+   "seitenfehler": 0
+  },
+  {
+   "fall": "negativ",
+   "gespeichert": "{\"candOpen\":-5}",
+   "geladen": {
+    "wert": -5,
+    "feld": "-5",
+    "standard": 8,
+    "fremd": false
+   },
+   "seitenfehler": 0
+  },
+  {
+   "fall": "gebrochen",
+   "gespeichert": "{\"candOpen\":4.7}",
+   "geladen": {
+    "wert": 4.7,
+    "feld": "4.7",
+    "standard": 8,
+    "fremd": false
+   },
+   "seitenfehler": 0
+  },
+  {
+   "fall": "Text",
+   "gespeichert": "{\"candOpen\":\"4\"}",
+   "geladen": {
+    "wert": 8,
+    "feld": "8",
+    "standard": 8,
+    "fremd": false
+   },
+   "seitenfehler": 0
+  },
+  {
+   "fall": "JSON-null",
+   "gespeichert": "{\"candOpen\":null}",
+   "geladen": {
+    "wert": 8,
+    "feld": "8",
+    "standard": 8,
+    "fremd": false
+   },
+   "seitenfehler": 0
+  },
+  {
+   "fall": "unendlich",
+   "gespeichert": "{\"candOpen\":1e999}",
+   "geladen": {
+    "wert": 8,
+    "feld": "8",
+    "standard": 8,
+    "fremd": false
+   },
+   "seitenfehler": 0
+  },
+  {
+   "fall": "unbekannter Name",
+   "gespeichert": "{\"keinSchluessel\":7,\"candOpen\":4}",
+   "geladen": {
+    "wert": 4,
+    "feld": "4",
+    "standard": 8,
+    "fremd": false
+   },
+   "seitenfehler": 0
+  },
+  {
+   "fall": "Parameter ohne Feld",
+   "gespeichert": "{\"punkteBewertungAb\":-3}",
+   "geladen": {
+    "wert": -3,
+    "standard": 0,
+    "fremd": false
+   },
+   "seitenfehler": 0
+  }
+ ]
+}
