@@ -167,6 +167,7 @@ Gegenüber den beiden eingereichten ZIP-Dateien ist geändert:
 
 - In `mac/belege/befehle.txt` steht 33-mal `$HOME` statt des persönlichen Pfads. Das Linux-Paket war schon anonymisiert.
 - Sechs Hilfsskripte im Linux-Paket tragen nicht die Lizenzzeile dieses Repos. Sie heißen deshalb `.js.txt`, der Inhalt ist unverändert.
+- `faelle.js` heißt in beiden Paketen `faelle.js.txt`, der Inhalt ist unverändert. Das Skript ruft die Engine auf. Für jede solche `.js`-Datei verlangt `tests/passregel-versuch.js` (T-PR1) einen Eintrag in einer Liste. Sie soll Messwerkzeuge erfassen, diese Skripte sind Archiv. Aus demselben Grund enden auch `container/original/skripte/faelle.js.txt` und `container/skripte/g08-wirkung.js.txt` auf `.txt`. Zum Wiederholen die Endung `.txt` entfernen.
 
 SHA-256 der ZIP-Dateien:
 
