@@ -1,0 +1,10 @@
+cwd=$W | NODE_PATH=$NODE_PATH node skripte/faelle.js G01 $REPO | exit=0
+cwd=$W | NODE_PATH=$NODE_PATH node skripte/faelle.js G02 $REPO | exit=0
+cwd=$W | NODE_PATH=$NODE_PATH node skripte/faelle.js G03 $REPO | exit=0
+cwd=$W | NODE_PATH=$NODE_PATH node skripte/faelle.js G04 $REPO | exit=0
+cwd=$W | NODE_PATH=$NODE_PATH node skripte/faelle.js G05 $REPO | exit=0
+cwd=$W | NODE_PATH=$NODE_PATH node skripte/faelle.js G06 $REPO | exit=0
+cwd=$W | NODE_PATH=$NODE_PATH node skripte/faelle.js G07 $REPO | exit=0
+cwd=$W | NODE_PATH=$NODE_PATH node skripte/faelle.js G08 $REPO | exit=1
+cwd=$W | NODE_PATH=$NODE_PATH node skripte/faelle.js G09 $REPO | exit=1
+G09b exit=1

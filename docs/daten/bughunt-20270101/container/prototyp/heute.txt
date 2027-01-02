@@ -1,0 +1,17 @@
+✗ T-G08-1 Eingabe außerhalb wird auf min/max gesetzt  {"n":112,"falsch":17,"bsp":[["candOpen",800,30,800,"800"],["candOpen",-4,1,800,"800"]]}
+✗ T-G08-2 Laden zu hoch: begrenzt, Feld zeigt es, Konsole nennt es  {"falsch":112,"konsole":0,"seitenfehler":0}
+✗ T-G08-2 Laden zu tief: begrenzt, Feld zeigt es, Konsole nennt es  {"falsch":112,"konsole":0,"seitenfehler":0}
+✓ T-G08-3 ohne Speicher genau die Standardwerte
+✓ T-G08-3 gespeichertes Minimum bleibt
+✓ T-G08-3 gespeichertes Maximum bleibt
+✓ T-G08-3 vier Spielstile: speichern, neu laden, gleiche Werte  []
+✓ T-G08-3 Text, null, unendlich, unbekannt ignoriert; ohne Feld und gebrochen wie bisher  [8,3,10,false,250,4.7]
+✗ T-G09-1 altes Format: Hinweis nach dem Laden im Protokoll, genau einmal, und in der Meldungszeile  {"n":0,"zeilen":0,"zug":0,"meldung":false}
+✓ T-G09-1 nach einem Zug weiter genau einmal im Protokoll, Meldungszeile frei  {"n":1,"zeilen":2,"zug":1,"meldung":false}
+✓ T-G09-1 nach Rückgängig weiter genau einmal  {"n":1,"zeilen":1,"zug":0,"meldung":false}
+✓ T-G09-2 Kontrolle: nach einem Zug räumt Neues Spiel den Hinweis weg  {"n":0,"zeilen":0,"zug":0,"meldung":false}
+✓ T-G09-2 Kontrolle: und er kommt nicht wieder  {"n":0,"zeilen":0,"zug":0,"meldung":false}
+✗ T-G09-2 Neues Spiel vor dem ersten Zug: Hinweis bleibt  {"n":0,"zeilen":0,"zug":0,"meldung":false}
+✗ T-G09-2 auch beim zweiten Mal  {"n":0,"zeilen":0,"zug":0,"meldung":false}
+✓ T-G09-3 Kontrolle: ohne altes Format leeres Protokoll  {"n":0,"zeilen":0,"zug":0,"meldung":false}
+✓ T-G09-3 Kontrolle: auch nach Neues Spiel  {"n":0,"zeilen":0,"zug":0,"meldung":false}

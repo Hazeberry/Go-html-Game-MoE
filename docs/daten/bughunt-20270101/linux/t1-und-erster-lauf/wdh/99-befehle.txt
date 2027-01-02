@@ -1,0 +1,42 @@
+Wiederholung 02.01.2027, Start 00:14:22 MEZ. Commit 8788e52e2c27a21e01af94ea9b53ca2f5192d678.
+Arbeitsverzeichnis $REPO. Repo unverändert.
+
+1) Umgebung
+   git rev-parse HEAD origin/main; sha256sum index.html ab-harness.js; node -v; chrome --version
+   Exit 0. Protokoll: wdh/00-umgebung.txt
+
+2) Quellnachweis
+   rg -n "candOpen:|useMCTS:|if (diff === 'easy')|..." index.html
+   Exit 0. Protokoll: wdh/01-quellnachweis.txt
+
+3) Engine-Lesezugriffe
+   node $PRUEFUNG/engine-g08-cand.js
+   Exit 0. Protokoll: wdh/02-engine-g08-cand.json
+
+4) Rollout-Zählung
+   node $PRUEFUNG/engine-rollout-zaehlen.js
+   Exit 0. Protokoll: wdh/02b-engine-rollout.json
+
+5) Browser G08, G09, G09b, Laden
+   node $PRUEFUNG/browser-g08-g09-laden.js
+   Exit 0. Protokoll: wdh/03-browser.json
+
+6) Altes Format, sichtbares Protokoll
+   node $PRUEFUNG/browser-altes-format-log.js
+   Exit 0. Protokoll: wdh/04-altes-format-log.json
+
+7) T-1 Node 24
+   node tests/punkte-bewertung.js
+   Exit 0, 22 s. Protokoll: wdh/05-t1-node24.txt
+
+8) T-1 Node 22
+   $NODE22 tests/punkte-bewertung.js
+   Exit 0, 22 s. Protokoll: wdh/05-t1-node22.txt
+
+9) T-1 Pipe Node 24
+   node $PRUEFUNG/t1-pipe.js
+   Exit 0. Protokoll: wdh/06-t1-pipe-node24.txt
+
+10) T-1 Pipe Node 22
+    $NODE22 $PRUEFUNG/t1-pipe.js
+    Exit 0. Protokoll: wdh/06-t1-pipe-node22.txt

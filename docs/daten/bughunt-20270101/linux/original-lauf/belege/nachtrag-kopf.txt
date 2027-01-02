@@ -1,0 +1,9 @@
+Wiederholung Originalskripte, 02.01.2027 00:28–00:30 MEZ
+Commit 8788e52e2c27a21e01af94ea9b53ca2f5192d678
+Node v24.24.0, Playwright 1.49.1, Chromium 131.0.6778.33
+alle.sh Exit 0, sagt nichts über Einzelfälle
+G01–G07 Exit 0
+G08 Exit 1, 6 Prüfungen, 4 Abweichungen
+G09 Exit 1, 6 Prüfungen, 2 Abweichungen
+G09b Exit 1, 1 Prüfung, 1 Abweichung
+Repo danach unverändert

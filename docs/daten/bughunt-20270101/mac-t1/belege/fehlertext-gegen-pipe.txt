@@ -1,0 +1,2 @@
+v24.22.1: Fehlerzeile 65536 Byte, Pipe 65536 Byte, gleich: true
+v22.14.0: Fehlerzeile 8192 Byte, Pipe 8192 Byte, gleich: true

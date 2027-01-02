@@ -1,0 +1,13 @@
+=== Vorprüfung ===
+utc=2027-01-01T23:28:26Z
+mez=2027-01-02T00:28:26+0100
+W=$W
+8788e52e2c27a21e01af94ea9b53ca2f5192d678
+porcelain_lines=0
+v24.24.0
+1.49.1
+chromium $PLAYWRIGHT_BROWSERS/chromium-1148/chrome-linux/chrome true
+Chromium 131.0.6778.33 
+os=Ubuntu 24.04.5 LTS
+uname=Linux cursor 6.12.120+ #1 SMP PREEMPT_DYNAMIC Thu Dec 31 16:04:33 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+490729d13428a7ca38205ee7fe8402f1d60be5df8bb23e79d2760f5c997bd7dc  $REPO/index.html

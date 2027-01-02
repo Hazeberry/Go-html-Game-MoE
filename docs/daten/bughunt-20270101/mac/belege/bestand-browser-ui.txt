@@ -1,0 +1,6 @@
+
+Review-Korrekturen im echten Browser
+────────────────────────────────────
+  ✓  Dashboard: nur Abweichungen speichern, altes Format verwerfen (8 Prüfungen, 881 ms)
+
+  1 bestanden · 0 fehlgeschlagen

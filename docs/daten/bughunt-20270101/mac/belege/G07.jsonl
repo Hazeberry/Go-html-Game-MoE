@@ -1,0 +1,33 @@
+{"ms":312,"art":"browser","d":"141.0.7390.37"}
+{"ms":610,"art":"aktion","d":"frische Seite in isoliertem Profil"}
+{"ms":612,"art":"start","d":{"wert":20,"std":20,"feld":"20","fremd":false,"speicher":null,"schluessel":[]}}
+{"ms":612,"art":"klick","d":"#pdash .panel-title"}
+{"ms":869,"art":"klick","d":".pd-sec-title"}
+{"ms":904,"art":"eingabe","d":"openingMoves=33"}
+{"ms":904,"art":"klick","d":"#pd-btn-speichern"}
+{"ms":975,"art":"nach Neuladen","d":{"wert":33,"std":20,"feld":"33","fremd":false,"speicher":"{\"version\":2,\"abweichungen\":{\"openingMoves\":33}}","schluessel":["go_params"]}}
+{"ms":975,"art":"ok","d":{"was":"geladen","soll":[33,"33"],"ist":[33,"33"]}}
+{"ms":975,"art":"beschädigt","d":["go_params","{kaputt"]}
+{"ms":996,"art":"konsole","d":"[Dashboard] Gespeicherte Konfig unlesbar, ignoriert"}
+{"ms":1008,"art":"danach","d":{"wert":20,"std":20,"feld":"20","fremd":false,"speicher":"{kaputt","schluessel":["go_params"]}}
+{"ms":1008,"art":"ok","d":{"was":"{kaputt Standard","soll":[20,"20",false],"ist":[20,"20",false]}}
+{"ms":1009,"art":"klick-brett","d":[3,3]}
+{"ms":1012,"art":"ok","d":{"was":"{kaputt spielbar","soll":1,"ist":1}}
+{"ms":1012,"art":"beschädigt","d":["go_params","null"]}
+{"ms":1032,"art":"konsole","d":"[Dashboard] Gespeicherte Einstellungen im alten Format verworfen (sie hielten alte Defaults fest). Eigene Änderungen bitte neu speichern."}
+{"ms":1044,"art":"danach","d":{"wert":20,"std":20,"feld":"20","fremd":false,"speicher":null,"schluessel":[]}}
+{"ms":1044,"art":"ok","d":{"was":"null Standard","soll":[20,"20",false],"ist":[20,"20",false]}}
+{"ms":1045,"art":"klick-brett","d":[3,3]}
+{"ms":1047,"art":"ok","d":{"was":"null spielbar","soll":1,"ist":1}}
+{"ms":1047,"art":"beschädigt","d":["go_params","{\"version\":2,\"abweichungen\":{\"openingMoves\":\"x\",\"fremd\":1}}"]}
+{"ms":1075,"art":"danach","d":{"wert":20,"std":20,"feld":"20","fremd":false,"speicher":"{\"version\":2,\"abweichungen\":{\"openingMoves\":\"x\",\"fremd\":1}}","schluessel":["go_params"]}}
+{"ms":1075,"art":"ok","d":{"was":"{\"version\":2,\"abweichungen\":{\"openingMoves\":\"x\",\"fremd\":1}} Standard","soll":[20,"20",false],"ist":[20,"20",false]}}
+{"ms":1075,"art":"klick-brett","d":[3,3]}
+{"ms":1077,"art":"ok","d":{"was":"{\"version\":2,\"abweichungen\":{\"openingMoves\":\"x\",\"fremd\":1}} spielbar","soll":1,"ist":1}}
+{"ms":1077,"art":"beschädigt","d":["go_pnet","{kaputt"]}
+{"ms":1109,"art":"danach","d":{"wert":20,"std":20,"feld":"20","fremd":false,"speicher":null,"schluessel":["go_pnet"]}}
+{"ms":1109,"art":"ok","d":{"was":"{kaputt Standard","soll":[20,"20",false],"ist":[20,"20",false]}}
+{"ms":1110,"art":"klick-brett","d":[3,3]}
+{"ms":1114,"art":"ok","d":{"was":"{kaputt spielbar","soll":1,"ist":1}}
+{"ms":1114,"art":"ok","d":{"was":"keine Seitenfehler","soll":[],"ist":[]}}
+{"ms":1285,"art":"summe","d":{"ID":"G07","pruefungen":10,"abweichungen":0}}

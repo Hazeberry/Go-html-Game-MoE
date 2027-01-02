@@ -1,0 +1,113 @@
+{
+  "rolloutGlobal": "function",
+  "faelle": [
+    {
+      "diff": "easy",
+      "useMCTS": 0,
+      "candOpen": 8,
+      "rollouts": 0,
+      "type": "stone",
+      "info": null,
+      "zug": "16,8"
+    },
+    {
+      "diff": "easy",
+      "useMCTS": 0,
+      "candOpen": 1,
+      "rollouts": 0,
+      "type": "stone",
+      "info": null,
+      "zug": "3,2"
+    },
+    {
+      "diff": "easy",
+      "useMCTS": 1,
+      "candOpen": 8,
+      "rollouts": 0,
+      "type": "stone",
+      "info": null,
+      "zug": "15,1"
+    },
+    {
+      "diff": "easy",
+      "useMCTS": 1,
+      "candOpen": 1,
+      "rollouts": 0,
+      "type": "stone",
+      "info": null,
+      "zug": "2,1"
+    },
+    {
+      "diff": "medium",
+      "useMCTS": 0,
+      "candOpen": 8,
+      "rollouts": 0,
+      "type": "stone",
+      "info": null,
+      "zug": "3,16"
+    },
+    {
+      "diff": "medium",
+      "useMCTS": 0,
+      "candOpen": 1,
+      "rollouts": 0,
+      "type": "stone",
+      "info": null,
+      "zug": "1,1"
+    },
+    {
+      "diff": "medium",
+      "useMCTS": 1,
+      "candOpen": 8,
+      "rollouts": 0,
+      "type": "stone",
+      "info": null,
+      "zug": "17,3"
+    },
+    {
+      "diff": "medium",
+      "useMCTS": 1,
+      "candOpen": 1,
+      "rollouts": 0,
+      "type": "stone",
+      "info": null,
+      "zug": "3,16"
+    },
+    {
+      "diff": "hard",
+      "useMCTS": 0,
+      "candOpen": 8,
+      "rollouts": 8,
+      "type": "stone",
+      "info": null,
+      "zug": "2,2"
+    },
+    {
+      "diff": "hard",
+      "useMCTS": 0,
+      "candOpen": 1,
+      "rollouts": 1,
+      "type": "stone",
+      "info": null,
+      "zug": "16,16"
+    },
+    {
+      "diff": "hard",
+      "useMCTS": 1,
+      "candOpen": 8,
+      "rollouts": 8,
+      "type": "stone",
+      "info": "MCTS 8 ⚠ Sims · 13% C3 · Q 0.08",
+      "zug": "2,16"
+    },
+    {
+      "diff": "hard",
+      "useMCTS": 1,
+      "candOpen": 1,
+      "rollouts": 8,
+      "type": "stone",
+      "info": "MCTS 8 ⚠ Sims · 13% R3 · Q 0.08",
+      "zug": "16,16"
+    }
+  ]
+}

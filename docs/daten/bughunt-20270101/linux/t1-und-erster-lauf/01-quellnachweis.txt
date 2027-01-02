@@ -1,0 +1,57 @@
+=== PARAMS defaults ===
+2009:  candOpen: 8, rollOpen: 3, depthOpen: 10,
+2010:  candMid: 5, rollMid: 3, depthMid: 12,
+2011:  candMidMax: 12, rollMidMin: 2, depthMidMax: 30,
+2012:  candEnd: 8, rollEndMin: 4, rollEnd: 6, depthEnd: 20, depthEndMax: 50,
+2013:  crisisCand: 4, crisisRoll: 5, crisisDepth: 20,
+2019:  useMCTS:            1,
+
+=== getAIMove difficulty branches ===
+4629:/* ═══ MCTS mit PUCT — alternativer Such-Ansatz (PARAMS.useMCTS) ═══
+5930:  if (diff === 'easy') {
+5933:  } else if (diff === 'medium') {
+5937:    /* ── Schwer: MCTS-PUCT (neu) oder Kandidaten+Rollouts (alt, useMCTS=0) ── */
+5938:    if (PARAMS.useMCTS >= 1) {
+5983:    let CAND, R, D;
+5988:      CAND = PARAMS.crisisCand; R = PARAMS.crisisRoll; D = PARAMS.crisisDepth;
+5990:      CAND = PARAMS.candOpen; R = PARAMS.rollOpen; D = PARAMS.depthOpen;
+5994:      R    = Math.max(PARAMS.rollMidMin, Math.round(PARAMS.rollMid  * f));
+5995:      D    = Math.min(PARAMS.depthMidMax,Math.round(PARAMS.depthMid * f));
+5998:      R    = Math.max(PARAMS.rollEndMin, Math.round(PARAMS.rollEnd  * (empty < 30 ? 2.0 : 1.2)));
+5999:      D    = Math.min(PARAMS.depthEndMax,Math.round(PARAMS.depthEnd * (empty < 30 ? 2.0 : 1.3)));
+6001:    const cands = scored.slice(0, Math.min(CAND, scored.length));
+6017:      for (let r = 0; r < R; r++) tot += rollout(_simScratch, opp, histHashes, sc, D, aiColor, koDanach, hardDeadline);
+
+=== Dashboard CAND/R/D ===
+8300:      hint:'Nur relevant bei useMCTS=0 (alter Such-Ansatz). CAND = Breite, R = Rollouts pro Kandidat, D = Simulationstiefe. Crisis-Override: bei Atari auf dem Brett schlägt diese Zeile alle anderen.',
+8302:      custom:'crd'
+8346:  const CRD_ROWS = [
+8410:      for (const row of CRD_ROWS) {
+8415:          <td><input class="${ic}" type="number" id="pd-${row.cand}" min="1" max="30" step="1" value="${PARAMS[row.cand]}" onchange="dashCrdUpdate('${row.cand}',this)" oninput="dashCrdUpdate('${row.cand}',this)"></td>
+8416:          <td><input class="${ic}" type="number" id="pd-${row.roll}" min="1" max="20" step="1" value="${PARAMS[row.roll]}" onchange="dashCrdUpdate('${row.roll}',this)" oninput="dashCrdUpdate('${row.roll}',this)"></td>
+8417:          <td><input class="${ic}" type="number" id="pd-${row.depth}" min="2" max="100" step="2" value="${PARAMS[row.depth]}" onchange="dashCrdUpdate('${row.depth}',this)" oninput="dashCrdUpdate('${row.depth}',this)"></td>
+8423:            html += `<td><input class="pd-crd-input" type="number" id="pd-${cap.k}" min="1" max="100" step="1" value="${PARAMS[cap.k]}" title="${cap.tip}" onchange="dashCrdUpdate('${cap.k}',this)" oninput="dashCrdUpdate('${cap.k}',this)"></td>`;
+8573:  window.dashCrdUpdate = function(key, input) {
+
+=== dashLoadSaved ===
+4670:      if (!Number.isFinite(v)) continue;
+4678:        const v = Number.isFinite(list[r].score) ? list[r].score : lo;
+4683:      if (Number.isFinite(Z) && Z > 0) {
+4725:    if (!Number.isFinite(v)) continue;
+4734:    const v = Number.isFinite(e[r].score) ? e[r].score : lo;
+4737:  if (!(Number.isFinite(Z) && Z > 0)) return null;
+5012:        if (Number.isFinite(s) && s > bs) { bs = s; best = k; }
+5018:        for (const k of node.kids) if (Number.isFinite(k.P)) { best = k; break; }
+5585:  if (!extra || typeof extra.komi !== 'number' || !Number.isFinite(extra.komi)) return null;
+5791:          if (Number.isFinite(p)) s.score = (1-_bw)*s.score + _bw * p * PARAMS.netScoreScale;
+7481:    for (let i = 0; i < a.length; i++) if (!Number.isFinite(a[i])) return i;
+7517:        if (!Number.isFinite(v)) { nf++; continue; }
+7623:        for (const v of h) if (Number.isFinite(v) && v > hMax) hMax = v;
+7658:    if (!Number.isFinite(reward)) return false;
+7660:    if (!Number.isFinite(lr)) return false;
+8321:  const PD_VERSION = 2;   /* Format des Speichers, s. dashSave */
+8655:    try { localStorage.setItem(PD_STORE, JSON.stringify({version: PD_VERSION, abweichungen: dashAbweichungen()})); }
+8663:  function dashLoadSaved() {
+8674:    if (!obj || obj.version !== PD_VERSION || typeof obj.abweichungen !== 'object' || !obj.abweichungen) {
+8683:      const v = obj.abweichungen[k];
+8684:      if (typeof v === 'number' && Number.isFinite(v)) { PARAMS[k] = v; n++; }

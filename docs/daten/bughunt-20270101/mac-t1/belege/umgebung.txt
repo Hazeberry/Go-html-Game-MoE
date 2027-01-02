@@ -1,0 +1,14 @@
+Datum 2027-01-02 09:01:49 CET (+0100)
+Zeitzone der Systemuhr: PST (-0800)
+ProductName:		macOS
+ProductVersion:		26.6.2
+BuildVersion:		25G83
+Architektur arm64
+Kernel 25.6.0
+CPU Apple M5 Pro (Virtual)
+Modell VirtualMac2,1
+Kerne 6
+RAM 10737418240
+VM (kern.hv_vmm_present) 1
+Node v24.22.1 darwin arm64 V8 13.6.233.17-node.58 libuv 1.53.0 /opt/homebrew/bin/node 866c14a9a2b5e95db35ff3632d9d4508517465e81bc6b4448e463b7d0f61ba77
+Node v22.14.0 darwin arm64 V8 12.4.254.21-node.22 libuv 1.49.2 <ARBEIT>/node/node-v22.14.0-darwin-arm64/bin/node e2d4915d03eda6a2f00a09920e7eeb7a04ad123f9aaad61b1481179fe1bf50e0

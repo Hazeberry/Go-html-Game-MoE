@@ -1,0 +1,25 @@
+#!/bin/bash
+# T-1 auf dem Mac: alle Schritte für beide Node-Versionen. Nur lokal, der Checkout wird nicht verändert.
+# Aufruf: bash alle.sh <Checkout> <Belegordner> <node24> <node22>
+CO=$1; B=$2; N24=$3; N22=$4; S=$(cd "$(dirname "$0")" && pwd)
+mkdir -p "$B"; cd "$CO" || exit 2
+stand() {
+  echo "== $1: $(TZ=Europe/Berlin date '+%Y-%m-%d %H:%M:%S %Z')"
+  echo "HEAD $(git rev-parse HEAD)"; echo "git status --short:"; git status --short; echo "(Zeilen: $(git status --short | wc -l | tr -d ' '))"
+  for c in 261884be a5d1cb05; do echo "$c $(git rev-parse --verify "$c^{commit}")"; done
+  echo "index.html $(shasum -a 256 index.html | cut -d' ' -f1)"
+}
+{
+  TZ=Europe/Berlin date '+Datum %Y-%m-%d %H:%M:%S %Z (%z)'; date '+Zeitzone der Systemuhr: %Z (%z)'
+  sw_vers; echo "Architektur $(uname -m)"; echo "Kernel $(uname -r)"
+  echo "CPU $(sysctl -n machdep.cpu.brand_string)"; echo "Modell $(sysctl -n hw.model)"; echo "Kerne $(sysctl -n hw.ncpu)"; echo "RAM $(sysctl -n hw.memsize)"
+  echo "VM (kern.hv_vmm_present) $(sysctl -n kern.hv_vmm_present)"
+  for n in "$N24" "$N22"; do echo "Node $("$n" -p 'process.version+" "+process.platform+" "+process.arch+" V8 "+process.versions.v8+" libuv "+process.versions.uv') $n $(shasum -a 256 "$n" | cut -d' ' -f1)"; done
+} > "$B/umgebung.txt" 2>&1
+stand vorher > "$B/checkout-vorher.txt" 2>&1
+for n in "$N24" "$N22"; do
+  v=$("$n" -v)
+  REQUIRE_GIT_ENGINE=1 "$n" tests/punkte-bewertung.js > "$B/test-$v.stdout.txt" 2> "$B/test-$v.stderr.txt"; echo $? > "$B/test-$v.exit"
+  "$n" "$S/pipe-gegen-datei.js" "$CO" "$B" 3 > /dev/null 2> "$B/vergleich-$v.stderr.txt"; echo $? > "$B/vergleich-$v.exit"
+done
+stand nachher > "$B/checkout-nachher.txt" 2>&1

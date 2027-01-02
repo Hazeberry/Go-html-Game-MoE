@@ -1,0 +1,3 @@
+71 Fassungen, 99 Felddefinitionen heute
+mehr als eine Grenze: {}
+früher da, heute weg: []

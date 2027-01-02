@@ -1,0 +1,6 @@
+
+Punkte zählen in der Suche: Schalter
+────────────────────────────────────
+  ✓  aus: Zug für Zug bitgleich mit a5d1cb05, vom ersten Zug bis ins Endspiel (je Stand ein eigener Prozess) (2 Prüfungen, 2913 ms)
+  ✓  Schlanke Zählung: an allen Stellungen genau der Stand der Zählvorschau, mit getauschten Farben genau das Negative (3 Prüfungen, 273 ms)
+  ✓  Schnellere Zählung: an künstlichen Brettern und Partiestellungen genau punkteStand aus 261884be, das Brett bleibt unverändert (5 Prüfungen, 2611 ms)

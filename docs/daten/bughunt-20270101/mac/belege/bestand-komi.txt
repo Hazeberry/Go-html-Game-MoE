@@ -1,0 +1,13 @@
+
+Komi k-Schätzung
+────────────────
+  ✓  Regression: genaue Gerade, u = SD(E)/SD(d), Vorzeichen (7 Prüfungen, 1 ms)
+  ✓  Verdünnung: Rauschen in E macht 1/s_dE zu groß und s_Ed zu klein, u liegt dazwischen (1 Prüfungen, 1 ms)
+  ✓  Einfrieren: bei Zug 240, nur wenn 200 und 280 höchstens 25 % abweichen (5 Prüfungen, 0 ms)
+  ✓  Bootstrap: wiederholbar, Intervall um u; Tragfähigkeit: R², Intervall und k müssen stimmen (5 Prüfungen, 7 ms)
+  ✓  Nachspielen: Schlagen zählt Gefangene, passende Stellungen, Pass (4 Prüfungen, 5 ms)
+  ✓  Auswahl brauchbarer Partien und Gesamtlauf mit künstlichen Partien (11 Prüfungen, 6 ms)
+  ✓  Workflow komi-k.yml und Dokument: Zugzahlen, Daten, Regel (11 Prüfungen, 0 ms)
+  ✓  Quelle von d: eigene Zählung gegen GNU Gos final_score, gleiche Partien (10 Prüfungen, 22 ms)
+
+  8 bestanden · 0 fehlgeschlagen

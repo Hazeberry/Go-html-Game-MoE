@@ -1,0 +1,61 @@
+// Required Notice: local verification helper, not part of the repository.
+'use strict';
+const {spawn} = require('child_process');
+const path = require('path');
+const fs = require('fs');
+
+const WURZEL = '$REPO';
+const TEST = path.join(WURZEL, 'tests/punkte-bewertung.js');
+const HTML = path.join(WURZEL, 'index.html');
+const REF = path.join(WURZEL, 'index.html'); /* current file; child loads html path */
+
+function lauf(teil, htmlPfad) {
+  return new Promise((ok, fehler) => {
+    const k = spawn(process.execPath, [TEST, teil, htmlPfad]);
+    const chunks = [];
+    let err = '';
+    let bytes = 0;
+    k.stdout.on('data', d => { chunks.push(d); bytes += d.length; });
+    k.stderr.on('data', d => { err += d; });
+    k.on('close', code => {
+      const buf = Buffer.concat(chunks);
+      let parse = null, parseFehler = null;
+      try { parse = JSON.parse(buf.toString('utf8')); }
+      catch (e) { parseFehler = e.message; }
+      ok({
+        teil, htmlPfad, code, bytes, chunks: chunks.length,
+        chunkLens: chunks.map(c => c.length),
+        parseFehler,
+        jsonTyp: parse == null ? null : Array.isArray(parse) ? `array:${parse.length}` : typeof parse,
+        stderr: err.slice(0, 500),
+        kopf: buf.slice(0, 80).toString('utf8'),
+        ende: buf.slice(-80).toString('utf8')
+      });
+    });
+    k.on('error', fehler);
+  });
+}
+
+(async () => {
+  const datei = process.argv[2] || HTML;
+  const punkte = await lauf('--punkte', datei);
+  const staende = await lauf('--staende', datei);
+  const strecken = await lauf('--strecken', datei);
+  const tmp = `$PRUEFUNG/t1-punkte-${process.version}.json`;
+  /* Dateiausgabe desselben Kindprozesses */
+  const dateiLauf = await new Promise((ok, fehler) => {
+    const out = fs.openSync(tmp, 'w');
+    const k = spawn(process.execPath, [TEST, '--punkte', datei], {stdio: ['ignore', out, 'pipe']});
+    let err = '';
+    k.stderr.on('data', d => { err += d; });
+    k.on('close', code => {
+      fs.closeSync(out);
+      const buf = fs.readFileSync(tmp);
+      let parseFehler = null, n = null;
+      try { n = JSON.parse(buf.toString('utf8')).length; } catch (e) { parseFehler = e.message; }
+      ok({code, dateiBytes: buf.length, parseFehler, entscheidungen: n, stderr: err.slice(0, 300)});
+    });
+    k.on('error', fehler);
+  });
+  console.log(JSON.stringify({node: process.version, punkte, staende, strecken, dateiLauf}, null, 2));
+})().catch(e => { console.error(e); process.exit(1); });

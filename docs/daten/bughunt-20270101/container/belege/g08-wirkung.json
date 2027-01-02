@@ -1,0 +1,359 @@
+{
+ "node": "v22.24.0",
+ "lesen": [
+  {
+   "stufe": "easy",
+   "useMCTS": 1,
+   "lage": "eroeffnung",
+   "gelesen": [],
+   "rollouts": 0
+  },
+  {
+   "stufe": "easy",
+   "useMCTS": 1,
+   "lage": "mitte",
+   "gelesen": [],
+   "rollouts": 0
+  },
+  {
+   "stufe": "easy",
+   "useMCTS": 1,
+   "lage": "spaet",
+   "gelesen": [],
+   "rollouts": 0
+  },
+  {
+   "stufe": "easy",
+   "useMCTS": 1,
+   "lage": "krise",
+   "gelesen": [],
+   "rollouts": 0
+  },
+  {
+   "stufe": "easy",
+   "useMCTS": 0,
+   "lage": "eroeffnung",
+   "gelesen": [],
+   "rollouts": 0
+  },
+  {
+   "stufe": "easy",
+   "useMCTS": 0,
+   "lage": "mitte",
+   "gelesen": [],
+   "rollouts": 0
+  },
+  {
+   "stufe": "easy",
+   "useMCTS": 0,
+   "lage": "spaet",
+   "gelesen": [],
+   "rollouts": 0
+  },
+  {
+   "stufe": "easy",
+   "useMCTS": 0,
+   "lage": "krise",
+   "gelesen": [],
+   "rollouts": 0
+  },
+  {
+   "stufe": "medium",
+   "useMCTS": 1,
+   "lage": "eroeffnung",
+   "gelesen": [],
+   "rollouts": 0
+  },
+  {
+   "stufe": "medium",
+   "useMCTS": 1,
+   "lage": "mitte",
+   "gelesen": [],
+   "rollouts": 0
+  },
+  {
+   "stufe": "medium",
+   "useMCTS": 1,
+   "lage": "spaet",
+   "gelesen": [],
+   "rollouts": 0
+  },
+  {
+   "stufe": "medium",
+   "useMCTS": 1,
+   "lage": "krise",
+   "gelesen": [],
+   "rollouts": 0
+  },
+  {
+   "stufe": "medium",
+   "useMCTS": 0,
+   "lage": "eroeffnung",
+   "gelesen": [],
+   "rollouts": 0
+  },
+  {
+   "stufe": "medium",
+   "useMCTS": 0,
+   "lage": "mitte",
+   "gelesen": [],
+   "rollouts": 0
+  },
+  {
+   "stufe": "medium",
+   "useMCTS": 0,
+   "lage": "spaet",
+   "gelesen": [],
+   "rollouts": 0
+  },
+  {
+   "stufe": "medium",
+   "useMCTS": 0,
+   "lage": "krise",
+   "gelesen": [],
+   "rollouts": 0
+  },
+  {
+   "stufe": "hard",
+   "useMCTS": 1,
+   "lage": "eroeffnung",
+   "gelesen": [],
+   "rollouts": 30
+  },
+  {
+   "stufe": "hard",
+   "useMCTS": 1,
+   "lage": "mitte",
+   "gelesen": [],
+   "rollouts": 30
+  },
+  {
+   "stufe": "hard",
+   "useMCTS": 1,
+   "lage": "spaet",
+   "gelesen": [],
+   "rollouts": 30
+  },
+  {
+   "stufe": "hard",
+   "useMCTS": 1,
+   "lage": "krise",
+   "gelesen": [],
+   "rollouts": 30
+  },
+  {
+   "stufe": "hard",
+   "useMCTS": 0,
+   "lage": "eroeffnung",
+   "gelesen": [
+    "candOpen",
+    "rollOpen",
+    "depthOpen"
+   ],
+   "rollouts": 24
+  },
+  {
+   "stufe": "hard",
+   "useMCTS": 0,
+   "lage": "mitte",
+   "gelesen": [
+    "candMidMax",
+    "candMid",
+    "rollMidMin",
+    "rollMid",
+    "depthMidMax",
+    "depthMid"
+   ],
+   "rollouts": 15
+  },
+  {
+   "stufe": "hard",
+   "useMCTS": 0,
+   "lage": "spaet",
+   "gelesen": [
+    "candEnd",
+    "rollEndMin",
+    "rollEnd",
+    "depthEndMax",
+    "depthEnd"
+   ],
+   "rollouts": 56
+  },
+  {
+   "stufe": "hard",
+   "useMCTS": 0,
+   "lage": "krise",
+   "gelesen": [
+    "crisisCand",
+    "crisisRoll",
+    "crisisDepth"
+   ],
+   "rollouts": 20
+  }
+ ],
+ "candOpen": [
+  {
+   "useMCTS": 0,
+   "candOpen": 8,
+   "zug": "2,9",
+   "rollouts": 24,
+   "ms": 22
+  },
+  {
+   "useMCTS": 0,
+   "candOpen": 1,
+   "zug": "2,9",
+   "rollouts": 3,
+   "ms": 19
+  },
+  {
+   "useMCTS": 0,
+   "candOpen": 4.7,
+   "zug": "2,9",
+   "rollouts": 12,
+   "ms": 19
+  },
+  {
+   "useMCTS": 0,
+   "candOpen": 30,
+   "zug": "2,9",
+   "rollouts": 90,
+   "ms": 30
+  },
+  {
+   "useMCTS": 0,
+   "candOpen": 999,
+   "zug": "2,9",
+   "rollouts": 1059,
+   "ms": 165
+  },
+  {
+   "useMCTS": 0,
+   "candOpen": 0,
+   "zug": "pass",
+   "rollouts": 0,
+   "ms": 21
+  },
+  {
+   "useMCTS": 0,
+   "candOpen": -5,
+   "zug": "2,9",
+   "rollouts": 1044,
+   "ms": 164
+  },
+  {
+   "useMCTS": 0,
+   "candOpen": -1000,
+   "zug": "pass",
+   "rollouts": 0,
+   "ms": 18
+  },
+  {
+   "useMCTS": 1,
+   "candOpen": 8,
+   "zug": "2,9",
+   "rollouts": 30,
+   "ms": 31
+  },
+  {
+   "useMCTS": 1,
+   "candOpen": 1,
+   "zug": "2,9",
+   "rollouts": 30,
+   "ms": 29
+  },
+  {
+   "useMCTS": 1,
+   "candOpen": 4.7,
+   "zug": "2,9",
+   "rollouts": 30,
+   "ms": 29
+  },
+  {
+   "useMCTS": 1,
+   "candOpen": 30,
+   "zug": "2,9",
+   "rollouts": 30,
+   "ms": 29
+  },
+  {
+   "useMCTS": 1,
+   "candOpen": 999,
+   "zug": "2,9",
+   "rollouts": 30,
+   "ms": 29
+  },
+  {
+   "useMCTS": 1,
+   "candOpen": 0,
+   "zug": "2,9",
+   "rollouts": 30,
+   "ms": 29
+  },
+  {
+   "useMCTS": 1,
+   "candOpen": -5,
+   "zug": "2,9",
+   "rollouts": 30,
+   "ms": 29
+  },
+  {
+   "useMCTS": 1,
+   "candOpen": -1000,
+   "zug": "2,9",
+   "rollouts": 30,
+   "ms": 29
+  }
+ ],
+ "zeit": [
+  {
+   "name": "Standard",
+   "ms": [
+    22,
+    22,
+    22
+   ]
+  },
+  {
+   "name": "alle 17 auf 30",
+   "ms": [
+    400,
+    396,
+    392
+   ]
+  },
+  {
+   "name": "alle 17 auf ihrem Maximum",
+   "ms": [
+    1959,
+    1866,
+    1862
+   ]
+  },
+  {
+   "name": "alle 17 auf 100",
+   "ms": [
+    1953,
+    1968,
+    1832
+   ]
+  },
+  {
+   "name": "alle 17 auf 500",
+   "ms": [
+    3622,
+    3621,
+    3620
+   ]
+  },
+  {
+   "name": "nur candMid 500",
+   "ms": [
+    26,
+    25,
+    25
+   ]
+  }
+ ],
+ "aiTimeBudget": 1800
+}

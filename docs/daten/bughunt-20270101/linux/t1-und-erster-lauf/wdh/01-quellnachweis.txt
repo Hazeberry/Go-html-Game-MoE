@@ -1,0 +1,20 @@
+2009:  candOpen: 8, rollOpen: 3, depthOpen: 10,
+2019:  useMCTS:            1,
+4629:/* ═══ MCTS mit PUCT — alternativer Such-Ansatz (PARAMS.useMCTS) ═══
+5930:  if (diff === 'easy') {
+5933:  } else if (diff === 'medium') {
+5938:    if (PARAMS.useMCTS >= 1) {
+5983:    let CAND, R, D;
+5988:      CAND = PARAMS.crisisCand; R = PARAMS.crisisRoll; D = PARAMS.crisisDepth;
+5990:      CAND = PARAMS.candOpen; R = PARAMS.rollOpen; D = PARAMS.depthOpen;
+6368:    } else if (result.info) {
+6369:      state.log.push(`   ↳ ${result.info}`);
+6376:    if (result.info) state.log.push(`   ↳ ${result.info}`);
+6404:    if (result.info) state.log.push(`   ↳ ${result.info}`);
+6410:    zug: state.moveCount, typ: result.type, info: result.info || null,
+7161:  elLog.textContent = '';
+8348:    {id:'mid',    label:'⚔️ Mittel',    cand:'candMid',   roll:'rollMid',   depth:'depthMid',   scale:'×f', capRow:[
+8575:    if (isNaN(raw) || raw <= 0) return;
+8663:  function dashLoadSaved() {
+8678:      if (typeof state !== 'undefined' && state.log) state.log.push('! ' + hinweis);
+8684:      if (typeof v === 'number' && Number.isFinite(v)) { PARAMS[k] = v; n++; }

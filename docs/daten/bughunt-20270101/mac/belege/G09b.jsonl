@@ -1,0 +1,8 @@
+{"ms":378,"art":"browser","d":"141.0.7390.37"}
+{"ms":702,"art":"aktion","d":"frische Seite in isoliertem Profil"}
+{"ms":726,"art":"konsole","d":"[Dashboard] Gespeicherte Einstellungen im alten Format verworfen (sie hielten alte Defaults fest). Eigene Änderungen bitte neu speichern."}
+{"ms":733,"art":"klick","d":"#btn-reset"}
+{"ms":929,"art":"klick-brett","d":[3,3]}
+{"ms":932,"art":"nach Neues Spiel und Zug","d":{"intern":["1. ● D16"],"sichtbar":"1. ● D16"}}
+{"ms":932,"art":"ABWEICHUNG","d":{"was":"Hinweis noch erreichbar","soll":true,"ist":false}}
+{"ms":1122,"art":"summe","d":{"ID":"G09b","pruefungen":1,"abweichungen":1}}

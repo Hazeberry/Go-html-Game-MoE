@@ -1,0 +1,7 @@
+
+Ko in der Suche
+───────────────
+  ✓  koNachZug: nach dem Schlag auf (9,9) ist (8,9) Ko (3 Prüfungen, 0 ms)
+  ✓  Suche: Expansion und Rollout nach dem Ko-Schlag kennen den Ko-Punkt (4 Prüfungen, 14 ms)
+
+  2 bestanden · 0 fehlgeschlagen

@@ -1,0 +1,187 @@
+{
+  "commit": "8788e52e2c27a21e01af94ea9b53ca2f5192d678",
+  "faelle": [
+    {
+      "diff": "easy",
+      "useMCTS": 0,
+      "candGeaendert": false,
+      "type": "stone",
+      "zug": "17,8",
+      "info": null,
+      "ms": 29,
+      "candReads": [],
+      "mctsReads": [],
+      "alleReads": {}
+    },
+    {
+      "diff": "easy",
+      "useMCTS": 0,
+      "candGeaendert": true,
+      "type": "stone",
+      "zug": "9,17",
+      "info": null,
+      "ms": 25,
+      "candReads": [],
+      "mctsReads": [],
+      "alleReads": {}
+    },
+    {
+      "diff": "easy",
+      "useMCTS": 1,
+      "candGeaendert": false,
+      "type": "stone",
+      "zug": "2,16",
+      "info": null,
+      "ms": 21,
+      "candReads": [],
+      "mctsReads": [],
+      "alleReads": {}
+    },
+    {
+      "diff": "easy",
+      "useMCTS": 1,
+      "candGeaendert": true,
+      "type": "stone",
+      "zug": "4,17",
+      "info": null,
+      "ms": 20,
+      "candReads": [],
+      "mctsReads": [],
+      "alleReads": {}
+    },
+    {
+      "diff": "medium",
+      "useMCTS": 0,
+      "candGeaendert": false,
+      "type": "stone",
+      "zug": "16,1",
+      "info": null,
+      "ms": 21,
+      "candReads": [],
+      "mctsReads": [],
+      "alleReads": {}
+    },
+    {
+      "diff": "medium",
+      "useMCTS": 0,
+      "candGeaendert": true,
+      "type": "stone",
+      "zug": "2,15",
+      "info": null,
+      "ms": 23,
+      "candReads": [],
+      "mctsReads": [],
+      "alleReads": {}
+    },
+    {
+      "diff": "medium",
+      "useMCTS": 1,
+      "candGeaendert": false,
+      "type": "stone",
+      "zug": "16,3",
+      "info": null,
+      "ms": 16,
+      "candReads": [],
+      "mctsReads": [],
+      "alleReads": {}
+    },
+    {
+      "diff": "medium",
+      "useMCTS": 1,
+      "candGeaendert": true,
+      "type": "stone",
+      "zug": "17,2",
+      "info": null,
+      "ms": 17,
+      "candReads": [],
+      "mctsReads": [],
+      "alleReads": {}
+    },
+    {
+      "diff": "hard",
+      "useMCTS": 0,
+      "candGeaendert": false,
+      "type": "stone",
+      "zug": "16,16",
+      "info": null,
+      "ms": 21,
+      "candReads": [
+        "candOpen",
+        "rollOpen",
+        "depthOpen"
+      ],
+      "mctsReads": [
+        "useMCTS"
+      ],
+      "alleReads": {
+        "useMCTS": 1,
+        "candOpen": 1,
+        "rollOpen": 1,
+        "depthOpen": 1
+      }
+    },
+    {
+      "diff": "hard",
+      "useMCTS": 0,
+      "candGeaendert": true,
+      "type": "stone",
+      "zug": "2,2",
+      "info": null,
+      "ms": 13,
+      "candReads": [
+        "candOpen",
+        "rollOpen",
+        "depthOpen"
+      ],
+      "mctsReads": [
+        "useMCTS"
+      ],
+      "alleReads": {
+        "useMCTS": 1,
+        "candOpen": 1,
+        "rollOpen": 1,
+        "depthOpen": 1
+      }
+    },
+    {
+      "diff": "hard",
+      "useMCTS": 1,
+      "candGeaendert": false,
+      "type": "stone",
+      "zug": "16,2",
+      "info": "MCTS 8 ⚠ Sims · 13% R17 · Q 0.08",
+      "ms": 19,
+      "candReads": [],
+      "mctsReads": [
+        "useMCTS",
+        "mctsFixedSims",
+        "mctsRootChildren"
+      ],
+      "alleReads": {
+        "useMCTS": 1,
+        "mctsFixedSims": 1,
+        "mctsRootChildren": 1
+      }
+    },
+    {
+      "diff": "hard",
+      "useMCTS": 1,
+      "candGeaendert": true,
+      "type": "stone",
+      "zug": "16,2",
+      "info": "MCTS 8 ⚠ Sims · 13% R17 · Q 0.08",
+      "ms": 17,
+      "candReads": [],
+      "mctsReads": [
+        "useMCTS",
+        "mctsFixedSims",
+        "mctsRootChildren"
+      ],
+      "alleReads": {
+        "useMCTS": 1,
+        "mctsFixedSims": 1,
+        "mctsRootChildren": 1
+      }
+    }
+  ]
+}

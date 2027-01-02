@@ -1,0 +1,56 @@
+{
+  "node": "v22.24.0",
+  "punkte": {
+    "teil": "--punkte",
+    "htmlPfad": "$REPO/index.html",
+    "code": 0,
+    "bytes": 107981,
+    "chunks": 2,
+    "chunkLens": [
+      65536,
+      42445
+    ],
+    "parseFehler": null,
+    "jsonTyp": "array:56",
+    "stderr": "",
+    "kopf": "[{\"mc\":196,\"zug\":289,\"text\":\"MCTS 30 ⚠ Sims · 23% E4 · Q 0.23\",\"art\":\"vorher",
+    "ende": "[353,0,0,[]],[359,0,0,[]],[107,0,0,[]],[54,0,0,[]],[73,0,0,[]],[229,0,0,[]]]]}]\n"
+  },
+  "staende": {
+    "teil": "--staende",
+    "htmlPfad": "$REPO/index.html",
+    "code": 0,
+    "bytes": 7380,
+    "chunks": 1,
+    "chunkLens": [
+      7380
+    ],
+    "parseFehler": null,
+    "jsonTyp": "array:2282",
+    "stderr": "",
+    "kopf": "[0,0,39,39,-11,-11,2,2,94,94,7,7,53,53,-8,-8,-39,-39,1,1,18,18,4,4,15,15,361,361",
+    "ende": "65,-65,-75,-75,4,4,55,55,55,55,6,6,-163,-163,-161,-161,-71,-71,-71,-71,-71,-71]\n"
+  },
+  "strecken": {
+    "teil": "--strecken",
+    "htmlPfad": "$REPO/index.html",
+    "code": 0,
+    "bytes": 4544,
+    "chunks": 1,
+    "chunkLens": [
+      4544
+    ],
+    "parseFehler": null,
+    "jsonTyp": "array:104",
+    "stderr": "",
+    "kopf": "[[54,\"MCTS 12 ⚠ Sims · 17% R17 · Q 0.04\"],[73,\"MCTS 12 ⚠ Sims · 8% R16 ·",
+    "ende": "0 ⚠ Sims · 15% J16 · Q -0.65\",128,\"MCTS 40 ⚠ Sims · 15% P13 · Q -0.74\"]\n"
+  },
+  "dateiLauf": {
+    "code": 0,
+    "dateiBytes": 107981,
+    "parseFehler": null,
+    "entscheidungen": 56,
+    "stderr": ""
+  }
+}

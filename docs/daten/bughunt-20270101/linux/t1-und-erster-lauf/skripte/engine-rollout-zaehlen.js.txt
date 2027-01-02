@@ -1,0 +1,33 @@
+// Required Notice: local verification helper, not part of the repository.
+'use strict';
+const path = require('path');
+const WURZEL = '$REPO';
+const {ladeKI} = require(path.join(WURZEL, 'tests/rahmen.js'));
+
+function lauf(diff, useMCTS, cand) {
+  const E = ladeKI({htmlPfad: path.join(WURZEL, 'index.html'), mitNetz: false});
+  E.neueSuchpartie();
+  Object.assign(E.PARAMS, E.PARAMS_DEFAULT, {
+    adaptiveBudgetEnabled: 0, resignEnabled: 0, mctsFixedSims: 8, aiTimeBudget: 400,
+    useMCTS, candOpen: cand, rollOpen: 1, depthOpen: 2
+  });
+  let rollouts = 0;
+  const echt = globalThis.rollout;
+  if (typeof echt !== 'function') throw new Error('rollout nicht global');
+  globalThis.rollout = function () { rollouts++; return echt.apply(this, arguments); };
+  const board = new Uint8Array(E.BOARD_SIZE);
+  const hist = new E.Stellungsgeschichte();
+  hist.add(E.computeZobrist(board), board);
+  const r = E.getAIMove(board, 2, hist, {1: 0, 2: 0}, 1, diff, 1, null, null, {zugKontext: {gegnerzug: -1, eigenerVorzug: -1}, gegnerPasste: false});
+  globalThis.rollout = echt;
+  return {diff, useMCTS, candOpen: cand, rollouts, type: r.type, info: r.info || null, zug: r.type === 'stone' ? `${r.x},${r.y}` : r.type};
+}
+
+const aus = [];
+for (const diff of ['easy', 'medium', 'hard']) {
+  for (const useMCTS of [0, 1]) {
+    aus.push(lauf(diff, useMCTS, 8));
+    aus.push(lauf(diff, useMCTS, 1));
+  }
+}
+console.log(JSON.stringify({rolloutGlobal: typeof globalThis.rollout, faelle: aus}, null, 2));

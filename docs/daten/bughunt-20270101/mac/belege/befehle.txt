@@ -1,0 +1,14 @@
+cwd=$HOME/bughunt-grok | NODE_PATH=$HOME/agent/repos/Go-html-Game-MoE/node_modules node skripte/faelle.js G01 $HOME/bughunt-grok/checkout | exit=0
+cwd=$HOME/bughunt-grok | NODE_PATH=$HOME/agent/repos/Go-html-Game-MoE/node_modules node skripte/faelle.js G02 $HOME/bughunt-grok/checkout | exit=0
+cwd=$HOME/bughunt-grok | NODE_PATH=$HOME/agent/repos/Go-html-Game-MoE/node_modules node skripte/faelle.js G03 $HOME/bughunt-grok/checkout | exit=0
+cwd=$HOME/bughunt-grok | NODE_PATH=$HOME/agent/repos/Go-html-Game-MoE/node_modules node skripte/faelle.js G04 $HOME/bughunt-grok/checkout | exit=0
+cwd=$HOME/bughunt-grok | NODE_PATH=$HOME/agent/repos/Go-html-Game-MoE/node_modules node skripte/faelle.js G05 $HOME/bughunt-grok/checkout | exit=0
+cwd=$HOME/bughunt-grok | NODE_PATH=$HOME/agent/repos/Go-html-Game-MoE/node_modules node skripte/faelle.js G06 $HOME/bughunt-grok/checkout | exit=0
+cwd=$HOME/bughunt-grok | NODE_PATH=$HOME/agent/repos/Go-html-Game-MoE/node_modules node skripte/faelle.js G07 $HOME/bughunt-grok/checkout | exit=0
+cwd=$HOME/bughunt-grok | NODE_PATH=$HOME/agent/repos/Go-html-Game-MoE/node_modules node skripte/faelle.js G08 $HOME/bughunt-grok/checkout | exit=1
+cwd=$HOME/bughunt-grok | NODE_PATH=$HOME/agent/repos/Go-html-Game-MoE/node_modules node skripte/faelle.js G09 $HOME/bughunt-grok/checkout | exit=1
+cwd=$HOME/bughunt-grok | NODE_PATH=$HOME/agent/repos/Go-html-Game-MoE/node_modules node skripte/faelle.js G09b checkout | exit=1
+cwd=$HOME/bughunt-grok/checkout | node tests/regeln.js | exit=0
+cwd=$HOME/bughunt-grok/checkout | node tests/komi.js | exit=0
+cwd=$HOME/bughunt-grok/checkout | node tests/ko-suche.js | exit=0
+cwd=$HOME/bughunt-grok/checkout | env REQUIRE_BROWSER=1 TEST_FILTER=altes Format node tests/browser-ui.js | exit=0

@@ -1,0 +1,91 @@
+{
+  "node": "v22.14.0",
+  "binaer": "<ARBEIT>/node/node-v22.14.0-darwin-arm64/bin/node",
+  "args": [
+    "tests/punkte-bewertung.js",
+    "--punkte",
+    "index.html"
+  ],
+  "pipe": [
+    {
+      "lauf": 1,
+      "exit": 0,
+      "signal": null,
+      "bloecke": [
+        8192
+      ],
+      "bytes": 8192,
+      "sha256": "638b1bb5ba084cf7bb2bdfaa52784871dce8162601b40d04dfbbc4a782f7846e",
+      "stderrBytes": 0,
+      "json": {
+        "lesbar": false,
+        "fehler": "SyntaxError: Expected ',' or ']' after array element in JSON at position 8172 (line 1 column 8173)"
+      },
+      "vergleich": {
+        "bytegleich": false,
+        "ersteAbweichungBeiByte": 8192,
+        "pipeIstAnfangDerDatei": true,
+        "fehlendeBytes": 99789
+      }
+    },
+    {
+      "lauf": 2,
+      "exit": 0,
+      "signal": null,
+      "bloecke": [
+        8192
+      ],
+      "bytes": 8192,
+      "sha256": "638b1bb5ba084cf7bb2bdfaa52784871dce8162601b40d04dfbbc4a782f7846e",
+      "stderrBytes": 0,
+      "json": {
+        "lesbar": false,
+        "fehler": "SyntaxError: Expected ',' or ']' after array element in JSON at position 8172 (line 1 column 8173)"
+      },
+      "vergleich": {
+        "bytegleich": false,
+        "ersteAbweichungBeiByte": 8192,
+        "pipeIstAnfangDerDatei": true,
+        "fehlendeBytes": 99789
+      }
+    },
+    {
+      "lauf": 3,
+      "exit": 0,
+      "signal": null,
+      "bloecke": [
+        8192
+      ],
+      "bytes": 8192,
+      "sha256": "638b1bb5ba084cf7bb2bdfaa52784871dce8162601b40d04dfbbc4a782f7846e",
+      "stderrBytes": 0,
+      "json": {
+        "lesbar": false,
+        "fehler": "SyntaxError: Expected ',' or ']' after array element in JSON at position 8172 (line 1 column 8173)"
+      },
+      "vergleich": {
+        "bytegleich": false,
+        "ersteAbweichungBeiByte": 8192,
+        "pipeIstAnfangDerDatei": true,
+        "fehlendeBytes": 99789
+      }
+    }
+  ],
+  "datei": {
+    "exit": 0,
+    "signal": null,
+    "bytes": 107981,
+    "endetMitZeilenumbruch": true,
+    "sha256": "06ed163ec898d16c8fa664220cfd0b1a3c52440e858415d6fad32687766f8b10",
+    "stderrBytes": 0,
+    "json": {
+      "lesbar": true,
+      "entscheidungen": 56,
+      "art": {
+        "vorher": 4,
+        "punkte": 47,
+        "ohne": 5
+      }
+    }
+  }
+}

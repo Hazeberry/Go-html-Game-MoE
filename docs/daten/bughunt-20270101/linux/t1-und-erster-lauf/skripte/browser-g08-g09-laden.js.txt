@@ -1,0 +1,160 @@
+// Required Notice: local verification helper, not part of the repository.
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const http = require('http');
+const {chromium} = require('$NODE_PATH/playwright');
+
+const HTML = fs.readFileSync('$REPO/index.html');
+const CHROME = '$CHROME';
+
+function starteServer() {
+  return new Promise(fertig => {
+    const s = http.createServer((req, res) => {
+      if (req.url.startsWith('/spiel.html')) {
+        res.writeHead(200, {'Content-Type': 'text/html; charset=utf-8'});
+        res.end(HTML);
+      } else { res.writeHead(404); res.end(); }
+    });
+    s.listen(0, '127.0.0.1', () => fertig({server: s, port: s.address().port}));
+  });
+}
+
+async function neueSeite(browser, port, init, initArg) {
+  const ctx = await browser.newContext();
+  const s = await ctx.newPage();
+  const fehler = [];
+  const konsole = [];
+  s.on('pageerror', e => fehler.push(e.message));
+  s.on('console', m => konsole.push({type: m.type(), text: m.text()}));
+  if (init) await s.addInitScript(init, initArg);
+  await s.goto(`http://127.0.0.1:${port}/spiel.html`, {waitUntil: 'load'});
+  await s.waitForFunction(() => typeof state !== 'undefined' && typeof placeStone === 'function');
+  return {s, ctx, fehler, konsole};
+}
+
+async function kiZug(s, {diff, useMCTS, candOpen, mctsFixedSims}) {
+  await s.evaluate(({diff, useMCTS, candOpen, mctsFixedSims}) => {
+    if (typeof dashReset === 'function') dashReset();
+    PARAMS.useMCTS = useMCTS;
+    PARAMS.mctsFixedSims = mctsFixedSims;
+    PARAMS.aiTimeBudget = 500;
+    PARAMS.adaptiveBudgetEnabled = 0;
+    PARAMS.resignEnabled = 0;
+    if (candOpen != null) PARAMS.candOpen = candOpen;
+    state.aiEnabled = false;
+    document.querySelectorAll('.diff-btn').forEach(b => b.classList.toggle('active', b.dataset.diff === diff));
+    state.aiDifficulty = diff;
+    state.aiColor = 2;
+    document.getElementById('btn-reset').click();
+  }, {diff, useMCTS, candOpen, mctsFixedSims});
+  await s.waitForFunction(() => state.moveCount === 0 && !state.gameOver);
+  await s.evaluate(({diff, useMCTS, candOpen, mctsFixedSims}) => {
+    PARAMS.useMCTS = useMCTS;
+    PARAMS.mctsFixedSims = mctsFixedSims;
+    PARAMS.aiTimeBudget = 500;
+    PARAMS.adaptiveBudgetEnabled = 0;
+    PARAMS.resignEnabled = 0;
+    if (candOpen != null) PARAMS.candOpen = candOpen;
+    state.aiDifficulty = diff;
+    state.aiColor = 2;
+    state.aiEnabled = true;
+  }, {diff, useMCTS, candOpen, mctsFixedSims});
+  const vorher = await s.evaluate(() => ({logDom: document.getElementById('log').innerText, logState: state.log.slice(), params: {useMCTS: PARAMS.useMCTS, candOpen: PARAMS.candOpen, mctsFixedSims: PARAMS.mctsFixedSims}, diff: state.aiDifficulty}));
+  await s.evaluate(() => { commitMove(3, 3); });
+  await s.waitForFunction(() => state.moveCount >= 2 && !state.aiThinking, null, {timeout: 20000});
+  const nach = await s.evaluate(() => ({
+    logDom: document.getElementById('log').innerText,
+    logHtml: document.getElementById('log').innerHTML,
+    logState: state.log.slice(),
+    moveCount: state.moveCount,
+    thinking: state.aiThinking,
+    lastInfo: (state.aiDiag && state.aiDiag.length) ? state.aiDiag[state.aiDiag.length - 1] : null,
+    sichtbarMcts: /MCTS\s+\d+/.test(document.getElementById('log').innerText),
+    sichtbarSims: /Sims/.test(document.getElementById('log').innerText)
+  }));
+  return {vorher, nach};
+}
+
+(async () => {
+  const {server, port} = await starteServer();
+  const browser = await chromium.launch({executablePath: CHROME, headless: true, args: ['--no-sandbox']});
+  const out = {g08: [], g09: [], laden: [], chrome: CHROME};
+
+  try {
+    for (const diff of ['easy', 'medium', 'hard']) {
+      for (const useMCTS of [0, 1]) {
+        const {s, ctx, fehler} = await neueSeite(browser, port);
+        const r = await kiZug(s, {diff, useMCTS, candOpen: 8, mctsFixedSims: 8});
+        out.g08.push({diff, useMCTS, candOpen: 8, fehler, logDom: r.nach.logDom, sichtbarMcts: r.nach.sichtbarMcts, moveCount: r.nach.moveCount, lastInfo: r.nach.lastInfo});
+        await ctx.close();
+      }
+    }
+
+    /* G08 Zusatz: candOpen 1 vs 8 nur beobachten, ohne Stärkeurteil */
+    for (const diff of ['easy', 'medium', 'hard']) {
+      for (const useMCTS of [0, 1]) {
+        const {s, ctx, fehler} = await neueSeite(browser, port);
+        const r = await kiZug(s, {diff, useMCTS, candOpen: 1, mctsFixedSims: 8});
+        out.g08.push({diff, useMCTS, candOpen: 1, fehler, logDom: r.nach.logDom, sichtbarMcts: r.nach.sichtbarMcts, moveCount: r.nach.moveCount});
+        await ctx.close();
+      }
+    }
+
+    /* G09 / G09b: sichtbares DOM-Protokoll auf Schwer, MCTS an und aus */
+    for (const useMCTS of [1, 0]) {
+      const {s, ctx, fehler} = await neueSeite(browser, port);
+      const r = await kiZug(s, {diff: 'hard', useMCTS, candOpen: 8, mctsFixedSims: 8});
+      const sichtbar = await s.evaluate(() => {
+        const el = document.getElementById('log');
+        const style = getComputedStyle(el);
+        return {
+          text: el.innerText,
+          html: el.innerHTML,
+          childCount: el.childElementCount,
+          display: style.display,
+          visibility: style.visibility,
+          hidden: el.hidden,
+          offsetHeight: el.offsetHeight
+        };
+      });
+      out.g09.push({fall: useMCTS === 1 ? 'G09-schwer-mcts1' : 'G09b-schwer-mcts0', useMCTS, fehler, sichtbar, stateLog: r.nach.logState, sichtbarMcts: r.nach.sichtbarMcts});
+      await ctx.close();
+    }
+
+    /* Ungültige gespeicherte Parameter */
+    const ladeFaelle = [
+      {id: 'nan-als-null', store: JSON.stringify({version: 2, abweichungen: {candOpen: null, useMCTS: 0}})},
+      {id: 'string', store: JSON.stringify({version: 2, abweichungen: {candOpen: '1', useMCTS: '0'}})},
+      {id: 'infinity-roh', store: '{"version":2,"abweichungen":{"candOpen":1e999,"rollOpen":3}}'},
+      {id: 'negativ', store: JSON.stringify({version: 2, abweichungen: {candOpen: -5, useMCTS: 0}})},
+      {id: 'ueber-max', store: JSON.stringify({version: 2, abweichungen: {candOpen: 999, useMCTS: 0}})},
+      {id: 'unbekannt', store: JSON.stringify({version: 2, abweichungen: {keinSchluessel: 7, candOpen: 4}})},
+      {id: 'altes-format', store: JSON.stringify({candOpen: 1, useMCTS: 0, mctsValueScale: 350})},
+      {id: 'kaputt', store: '{nicht json'},
+      {id: 'gueltig-kontrolle', store: JSON.stringify({version: 2, abweichungen: {candOpen: 4, useMCTS: 0}})}
+    ];
+    for (const fall of ladeFaelle) {
+      const {s, ctx, fehler, konsole} = await neueSeite(browser, port, store => {
+        localStorage.setItem('go_params', store);
+      }, fall.store);
+      const stand = await s.evaluate(() => ({
+        candOpen: PARAMS.candOpen,
+        rollOpen: PARAMS.rollOpen,
+        useMCTS: PARAMS.useMCTS,
+        defCand: PARAMS_DEFAULT.candOpen,
+        defMcts: PARAMS_DEFAULT.useMCTS,
+        gespeichert: localStorage.getItem('go_params'),
+        logDom: document.getElementById('log').innerText,
+        feldCand: (document.getElementById('pd-candOpen') || {}).value || null,
+        feldMcts: (document.getElementById('pd-useMCTS') || {}).value || null
+      }));
+      out.laden.push({id: fall.id, store: fall.store, stand, fehler, konsole: konsole.filter(k => /Dashboard|Parameter|Konfig|Format/.test(k.text))});
+      await ctx.close();
+    }
+  } finally {
+    await browser.close();
+    server.close();
+  }
+  console.log(JSON.stringify(out, null, 2));
+})().catch(e => { console.error(e); process.exit(1); });
