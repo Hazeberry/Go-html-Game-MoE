@@ -91,6 +91,8 @@ Während des Tippens schreibt nichts ins Feld. Erst beim Verlassen zeigt es den 
 | Handy, 780 hoch | 962, erst nach Scrollen | 1 350, erst nach Scrollen |
 | Handy, 915 hoch | 1 002, erst nach Scrollen | 1 390, erst nach Scrollen |
 
+Ob etwas im Fenster liegt, folgt hier aus Abstand, Höhe und Fensterhöhe. `sichtbar: true` in `sicht.txt` heißt nur, dass das Element gezeichnet wird.
+
 **Bekannte Grenzen:**
 
 - Auf dem Handy muss man auch danach ein Stück scrollen.
@@ -114,7 +116,7 @@ Der Entwurf ist außerhalb des Repos gebaut und geprüft. Änderungssatz, Prüfs
 
 Die Tests zu G09 lesen den Bildschirm, nicht `state.log`. Der vorhandene Test liest nur `state.log` und konnte den Fehler deshalb nicht sehen.
 
-Dazu am Prototyp: alle 13 Browser-Suiten bestanden (149 Tests), ebenso `punkte-bewertung.js`, `netz-top-schutz.js`, `testlauf.js` und `engine-bloecke.js`. Die Engine-Prüfsummen sind gleich. Nicht geprüft sind macOS und die vollständige Testreihe. Beides gehört zur Umsetzung.
+Dazu am Prototyp: alle 13 Browser-Suiten bestanden (149 Tests), ebenso `punkte-bewertung.js`, `netz-top-schutz.js` und `testlauf.js`. Die drei Engine-Prüfsummen sind gleich (`engine-bloecke.txt` bei den Belegen). Nicht geprüft sind macOS und die vollständige Testreihe. Beides gehört zur Umsetzung.
 
 ## 7. Abnahme
 
@@ -128,7 +130,7 @@ Es gibt nur **gültig** oder **ungültig**. Ungültig heißt: kein Merge, Grund 
 
 **G08 mit G09/G09b ist gültig, wenn:**
 
-1. die drei Engine-Prüfsummen aus §1 unverändert sind.
+1. die drei Engine-Prüfsummen aus §1 unverändert sind, gerechnet mit `bloecke()` aus `auswertung/netz-zugkontext/meta.js`. Der Test `tests/engine-bloecke.js` reicht dafür nicht, er vergleicht nur feste Commits.
 2. jeder Test am alten Stand so ausfällt wie in §6 und am neuen grün ist.
 3. alle Browser-Suiten und die CI grün sind.
 

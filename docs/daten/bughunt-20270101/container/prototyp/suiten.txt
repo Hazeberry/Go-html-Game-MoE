@@ -1,4 +1,4 @@
-Prototyp: 8788e52e mit prototyp.diff, v22.24.0, Chromium 159.0.8154.112, Playwright 1.63.0, 02.01.2027
+Prototyp: 8788e52e mit prototyp.diff (SHA-256 e284275b117c89061e355aaeab6b2d7b5931acb6948b5e0bd0584e9aa888a383), v22.24.0, Chromium 159.0.8154.112, Playwright 1.63.0, 02.01.2027
 
 browser-diagonalauge: Exit 0 · 7 bestanden · 0 fehlgeschlagen
 browser-korrektur-gruppe2: Exit 0 · 4 bestanden · 0 fehlgeschlagen
@@ -16,4 +16,8 @@ browser-zeiten: Exit 0 · 3 bestanden · 0 fehlgeschlagen
 punkte-bewertung: Exit 0 · 7 bestanden · 0 fehlgeschlagen
 netz-top-schutz: Exit 0 · 9 bestanden · 0 fehlgeschlagen
 testlauf: Exit 0 · 14 bestanden · 0 fehlgeschlagen
-engine-bloecke: Exit 0 · 1 bestanden · 0 fehlgeschlagen
+
+Anmerkungen:
+- Die Browser-Suiten liefen um 08:00 bis 08:03 MEZ, nach der letzten Änderung am Prototyp.
+- punkte-bewertung, netz-top-schutz und testlauf liefen zuerst an einer früheren Fassung. Um 08:32 MEZ an genau diesem Diff wiederholt, gleiches Ergebnis.
+- tests/engine-bloecke.js steht nicht in der Liste: Der Test vergleicht nur feste Commits, nicht den Prototyp. Dessen Engine-Blöcke vergleicht engine-bloecke.txt.

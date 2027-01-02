@@ -19,7 +19,7 @@ Geprüft auf [`main` bei `6f64f3c`](https://github.com/Hazeberry/Go-html-Game-Mo
 ### Offene PRs, aktualisiert am 02.01.2027 (MEZ)
 
 - [#638](https://github.com/Hazeberry/Go-html-Game-MoE/pull/638) (Branch `cursor/bughunt-20270101-f7b0`): Bericht eines Bug Hunts mit dem Befund T-1, nur Dokumentation, nicht von Claude.
-- Branch `claude/bughunt-grok-20270101`, als Entwurf: Nachtrag zu Groks Bug Hunt, Vorabfestlegung für T-1, G08 und G09/G09b und diese Übergabe. Nur Dokumentation und Belege.
+- [#640](https://github.com/Hazeberry/Go-html-Game-MoE/pull/640) (Branch `claude/bughunt-grok-20270101`), Entwurf: Nachtrag zu Groks Bug Hunt, Vorabfestlegung für T-1, G08 und G09/G09b und diese Übergabe. Nur Dokumentation und Belege.
 
 ### Stufe 2 der Punktebewertung: gemessen
 
