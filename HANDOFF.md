@@ -3,13 +3,13 @@
 Diese Übergabe nennt offene Entscheidungen und verweist auf die zugehörigen Untersuchungen. Die Projektregeln stehen in `CLAUDE.md`.
 Die Übergabe erteilt keine Freigabe. Hazeberrys Go vom 29.12.2026 galt nur für die damalige Liste.
 
-## Stand am 02.01.2027, 08:30 MEZ
+## Stand am 02.01.2027, 09:52 MEZ
 
-Geprüft auf [`main` bei `6f64f3c`](https://github.com/Hazeberry/Go-html-Game-MoE/commit/6f64f3c56be3b2246f1bb5868fa8df4e31d227f9) vor dieser Übergabe. Es läuft keine Messung, und es gibt keine offenen Issues.
+Geprüft auf [`main` bei `1fa2a92`](https://github.com/Hazeberry/Go-html-Game-MoE/commit/1fa2a92889755cd7a035a41c58e2e2b46e699f13) vor dieser Übergabe. Es läuft keine Messung, und es gibt keine offenen Issues.
 
 | Thema | Stand |
 |---|---|
-| Tests | [Lauf 53263447246](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/53263447246) grün: 124 Node-, 13 Browser- und 11 GNU-Go-Testdateien. Er lief auf `a8edeb4`, dem letzten Commit von #639. Der Inhalt ist gleich `6f64f3c`. |
+| Tests | [Lauf 53272589108](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/53272589108) auf `1fa2a92` grün: 124 Node-, 13 Browser- und 11 GNU-Go-Testdateien. |
 | MCTS | [#627](https://github.com/Hazeberry/Go-html-Game-MoE/pull/627) bündelt die Untersuchungen aus #622, #623, #625 und #626. Die vier Einzel-PRs wurden ohne eigenen Merge geschlossen. Die Rohdaten der Mechanismusdiagnose sind mit #628 vollständig in `main`. |
 | Apple Silicon | Rohdaten (#620) und Ergebnis (#618) der [Umgebungsprobe](docs/apple-silicon-probe.md) liegen in `main`. Das Urteil zu `macos-15` ist offen. Für Stufe 2 ist `ubuntu-24.04` bestätigt. Die Testsuite ist seit [#621](https://github.com/Hazeberry/Go-html-Game-MoE/pull/621) (gemergt am 01.01.2027) auch für macOS ausgelegt. |
 | Spiel | `index.html` zuletzt am 01.01.2027 geändert ([#634](https://github.com/Hazeberry/Go-html-Game-MoE/pull/634)): schnellere Zählung `punkteStand`. Solange `punkteBewertungAb` aus ist, wird sie nicht aufgerufen. |
@@ -19,7 +19,7 @@ Geprüft auf [`main` bei `6f64f3c`](https://github.com/Hazeberry/Go-html-Game-Mo
 ### Offene PRs, aktualisiert am 02.01.2027 (MEZ)
 
 - [#638](https://github.com/Hazeberry/Go-html-Game-MoE/pull/638) (Branch `cursor/bughunt-20270101-f7b0`): Bericht eines Bug Hunts mit dem Befund T-1, nur Dokumentation, nicht von Claude.
-- [#640](https://github.com/Hazeberry/Go-html-Game-MoE/pull/640) (Branch `claude/bughunt-grok-20270101`), Entwurf: Nachtrag zu Groks Bug Hunt, Vorabfestlegung für T-1, G08 und G09/G09b und diese Übergabe. Nur Dokumentation und Belege.
+- [#641](https://github.com/Hazeberry/Go-html-Game-MoE/pull/641) (Branch `claude/laughing-pascal-2cdok5`), Entwurf: Korrektur von T-1, nur Dateien unter `tests/`, dazu Belege, die Entscheidungen zu G09 und diese Übergabe. Vor dem Merge fehlt der Nachtest auf dem Mac.
 
 ### Stufe 2 der Punktebewertung: gemessen
 
@@ -38,7 +38,8 @@ Geprüft auf [`main` bei `6f64f3c`](https://github.com/Hazeberry/Go-html-Game-Mo
 4. **Vorabfestlegung für Stufe 3 von „Punkte zählen in der Suche ab Zug 200“?** Nach dem Ergebnis der Stufe 2 ist sie vorgeschlagen. Sie soll klären, ob der Bewerter auch gegen GNU Go und Fuego hilft und ob die Aufgabe noch passt
    (`docs/punkte-bewertung-vorabfestlegung.md` §3). Vorher gibt es keinen Standard „an“ und keinen Eintrag im Dashboard. Offen bleibt außerdem das Urteil der Umgebungsprobe auf `macos-15` (`docs/apple-silicon-probe.md`).
 5. **Vorschläge aus der Rückschau?** Fünf Sätze für `CLAUDE.md` und ein Zusatz zur Bewertung in `docs/skalierung.md` §6, beides in `docs/dreaming-probezyklus.md` §5. Nichts davon ist eingetragen.
-6. **Korrektur von T-1, G08 und G09/G09b?** Festgelegt in `docs/korrektur-t1-g08-g09-vorabfestlegung.md`, am Prototyp geprüft, im Repo nicht umgesetzt. Drei Fragen stehen dort in §8. Die Umsetzung braucht ein eigenes Go, T-1 außerdem einen Lauf auf dem Mac.
+6. **Korrektur von T-1, G08 und G09/G09b.** Die drei Fragen aus `docs/korrektur-t1-g08-g09-vorabfestlegung.md` §8 sind entschieden (§10). T-1 ist in #641 umgesetzt, es fehlen der Nachtest auf dem Mac und die Merge-Freigabe. G08 mit G09/G09b ist nur am Prototyp geprüft, die Umsetzung
+   ändert das Spiel und braucht ein eigenes Go.
 
 ### Hinweise zur Weiterarbeit
 
@@ -63,7 +64,7 @@ Hazeberry entscheidet über Löschungen. Die [frühere Liste der Löschkandidate
 beruht auf älteren Vergleichen. Vor einer Löschung den aktuellen Inhalt mit voller Historie prüfen. Die Rohdateien der vier
 MCTS-Einzelbranches (#622, #623, #625, #626), die #627 zunächst weggelassen hatte, liegen seit #628 alle in `main`. Die Branches sind gelöscht.
 
-- **Löschbar, alle Commits in `main`:** `codex/handoff-stand-20261231`, `codex/punkte-bewertung-nachtrag-pruefen`, `claude/brave-dijkstra-qkdzgd`, `cursor/m5-kompatibilitaet-f7b0`, `codex/befund-pass-territory-400`, `cursor/browser-pid-nacharbeit-f7b0`, `codex/punkte-bewertung-stufe2-vorabfestlegung`, `claude/laughing-pascal-2cdok5`
+- **Löschbar, alle Commits in `main`:** `codex/handoff-stand-20261231`, `codex/punkte-bewertung-nachtrag-pruefen`, `claude/brave-dijkstra-qkdzgd`, `cursor/m5-kompatibilitaet-f7b0`, `codex/befund-pass-territory-400`, `cursor/browser-pid-nacharbeit-f7b0`, `codex/punkte-bewertung-stufe2-vorabfestlegung`, `claude/bughunt-grok-20270101`
 - **Löschbar, Inhalt über #614 in `main`:** `cursor/stufe2-fehlstarts-f7b0` (#633)
 - **Löschbar, Dateien bytegleich in `main`** (geprüft am 02.01.2027): `ergebnisse/punkte-bewertung-stufe2-vorpruefung-lauf1`, `ergebnisse/punkte-bewertung-stufe2-hauptlauf-lauf1`
 
@@ -151,7 +152,7 @@ Die einzelnen Dokumente nennen Werkzeug, Workflow und Rohdaten. Die Rohdaten lie
 | Engine-Vergleich codex `0ab23b9` gegen dieses Repo (28.11.2026) | gleich bei Standardwerten | `docs/engine-vergleich-codex.md` |
 | **Fehler und Korrekturen** | | |
 | Befunde vom 25.12.2026, Nr. 3, 4, 8 (Spiel) und 6, 7, 9, 10 (Werkzeuge) | behoben | `docs/korrektur-gruppe4-vorabfestlegung.md`, `docs/korrektur-werkzeuge.md` |
-| Bug Hunt 01.01.2027 (T-1, G08, G09/G09b) | G08 und G09/G09b auf drei Systemen nachgestellt, T-1 auf dem Mac; Korrektur festgelegt, nicht umgesetzt | `docs/bughunt-20270101-nachtrag.md`, `docs/korrektur-t1-g08-g09-vorabfestlegung.md` |
+| Bug Hunt 01.01.2027 (T-1, G08, G09/G09b) | T-1 in #641 umgesetzt, Nachtest auf dem Mac offen. G08 und G09/G09b auf drei Systemen nachgestellt, Korrektur festgelegt, nicht umgesetzt | `docs/bughunt-20270101-nachtrag.md`, `docs/korrektur-t1-g08-g09-vorabfestlegung.md` |
 | Bug Hunt 19.12.2026 | alle sieben Befunde behoben | `docs/bughunt-20261219.md` (§2), `docs/korrektur-b1-vorabfestlegung.md`, `docs/korrektur-b2-vorabfestlegung.md` |
 | Prüfbefunde an `main` bei `685357d` (30.11.2026): Wortlaut, Nachprüfung und die elf Auswertungsskripte mit Hash-Menge | alle sieben behoben | `docs/pruefbefunde-20261130.md`, `docs/korrektur-gruppe2-vorabfestlegung.md`, `docs/korrektur-gruppe3-vorabfestlegung.md` |
 | Bug Hunt 16.11.2026 | behoben; D-1, W-1, K-1, K-2, L-1 und R-1 später im Code als behoben gesehen | `docs/bughunt-20261116.md` (§3), `docs/bughunt-20261219.md` (§3) |

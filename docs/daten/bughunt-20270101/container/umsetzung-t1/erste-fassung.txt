@@ -1,0 +1,9 @@
+T-T1-1 in der ersten Fassung: Der Leser war cat und las sofort. Geprüft am 02.01.2027 im Container am alten Stand 1fa2a928.
+Drei Durchgänge mit je einem Lauf unter Node 22.24.0 und 24.24.0 gleichzeitig. Jeder Lauf hätte rot sein müssen. Aus der Konsole übernommen.
+
+Durchgang  Node 22.24.0                        Node 24.24.0
+1          rot, 65536 von 107981 Byte          rot, 65536 von 107981 Byte
+2          rot, 65536 von 107981 Byte          grün, alle Byte angekommen
+3          rot, 65536 von 107981 Byte          rot, 65536 von 107981 Byte
+
+Deshalb holt der Leser jetzt ein Byte, wartet eine Sekunde und liest dann den Rest. Ergebnis damit: pruefe-t1.txt.

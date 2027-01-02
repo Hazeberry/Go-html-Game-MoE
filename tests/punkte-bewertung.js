@@ -5,12 +5,13 @@
      Engine:    aus bitgleich mit a5d1cb05 (je Stand ein eigener Prozess), schlanke Zählung = Zählvorschau, Farbtausch, Umschalten mit leerem Baum.
                 Schnellere Zählung: an über 2 000 Brettern und in Suchen mit eingeschaltetem Schalter genau wie 261884be.
      Harness:   Rohdump und Kennung ohne den Schalter unverändert.
+     Ausgabe:   Der Kindprozess --punkte liefert über eine Shell-Pipe dieselben Byte wie in eine Datei (T-1).
    Das Messwerkzeug prüft tests/punkte-bewertung-messung.js, an der Engine des Messstands und deshalb in einem eigenen Prozess.
 
    Aufruf:  node tests/punkte-bewertung.js [pfad/zur/index.html] */
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path'), zlib = require('zlib'), crypto = require('crypto'), {spawnSync, spawn} = require('child_process');
-const {ladeKI, test, pruefe, pruefeGleich, laufeTests, engineOderSkip} = require('./rahmen');
+const {ladeKI, test, pruefe, pruefeGleich, laufeTests, engineOderSkip, gibAusUndEnde} = require('./rahmen');
 const M = require('../auswertung/bewertung-messlatte/material.js'), {mulberry32} = require('../auswertung/endspiel/passregel-lib.js');
 
 const WURZEL = path.join(__dirname, '..'), VORHER = 'a5d1cb055ba1132ae93470c41b67453cbb42932b', N = 361;
@@ -102,7 +103,7 @@ function mitPunkten(E) {
   return aus;
 }
 const TEILE = {'--strecken': strecken, '--punkte': mitPunkten, '--staende': E => vergleichsbretter(E).map(b => E.punkteStand(b))};
-if (TEILE[process.argv[2]]) { console.log(JSON.stringify(TEILE[process.argv[2]](process.argv[2] === '--punkte' ? ladeMitWurzel(process.argv[3]) : ladeKI({htmlPfad: process.argv[3], mitNetz: false})))); process.exit(0); }
+if (TEILE[process.argv[2]]) { gibAusUndEnde(JSON.stringify(TEILE[process.argv[2]](process.argv[2] === '--punkte' ? ladeMitWurzel(process.argv[3]) : ladeKI({htmlPfad: process.argv[3], mitNetz: false}))) + '\n'); return; }
 /* Dasselbe an mehreren Ständen, je Stand ein eigener Prozess */
 const jeStand = (teil, dateien) => Promise.all(dateien.map(html => new Promise((ok, fehler) => {
   const k = spawn(process.execPath, [__filename, teil, html]); let aus = '', err = '';
@@ -226,6 +227,22 @@ test('Harness: ohne den Schalter Rohdump wie bisher, mit Wert 0 dieselbe Partie 
   pruefe(null_.ereignisse.every(e => e.punkte === 0 && Number.isFinite(e.ms)), 'mit Nennung beide Felder');
   pruefeGleich(null_.params_hash, ohne.params_hash, 'Kennung');
   pruefeGleich(JSON.stringify(null_.ereignisse.map(({punkte, ms, ...e}) => e)), JSON.stringify(ohne.ereignisse), 'alles andere gleich');
+});
+
+/* ── Ausgabe der Kindprozesse (docs/korrektur-t1-g08-g09-vorabfestlegung.md, T-T1-1) ── */
+test('Kindprozess: Die Ausgabe von --punkte kommt über eine Shell-Pipe vollständig an, Byte für Byte wie in einer Datei', async () => {
+  const dir = neuerOrdner('ausgabe'), ziel = name => path.join(dir, name);
+  /* Der Leser holt ein Byte, wartet eine Sekunde und liest erst dann den Rest. Ein Leser, der sofort alles abholt, ist manchmal
+     schnell genug und verdeckt den Fehler. stderr trägt den Exit-Code des Kindprozesses, denn die Shell meldete nur den von cat. */
+  const lauf = (befehl, name) => new Promise((ok, fehler) => {
+    const k = spawn('sh', ['-c', befehl, 'sh', process.execPath, __filename, HTML, ziel(name)], {stdio: ['ignore', 'ignore', 'pipe']}); let err = '';
+    k.stderr.on('data', d => { err += d; }); k.on('error', fehler); k.on('close', () => ok(err.trim()));
+  });
+  const [exitDatei, exitPipe] = await Promise.all([lauf('"$1" "$2" --punkte "$3" > "$4"; echo "Exit $?" >&2', 'datei'), lauf('{ "$1" "$2" --punkte "$3"; echo "Exit $?" >&2; } | { dd bs=1 count=1 2>/dev/null; sleep 1; cat; } > "$4"', 'pipe')]);
+  pruefeGleich(exitDatei, 'Exit 0', 'Kindprozess in die Datei'); pruefeGleich(exitPipe, 'Exit 0', 'Kindprozess über die Pipe');
+  const datei = fs.readFileSync(ziel('datei')), pipe = fs.readFileSync(ziel('pipe'));
+  pruefe(datei.length > 65536, `Die Ausgabe passt in einen Pipe-Puffer (${datei.length} Byte), der Vergleich bewiese nichts`);
+  pruefeGleich(pipe.length, datei.length, 'Byte über die Pipe'); pruefe(pipe.equals(datei), 'gleiche Länge, aber anderer Inhalt');
 });
 
 laufeTests('Punkte zählen in der Suche: Schalter').then(ok => process.exit(ok ? 0 : 1));

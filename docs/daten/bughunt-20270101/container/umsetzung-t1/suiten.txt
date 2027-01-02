@@ -1,0 +1,135 @@
+Vollständige Testdateien am Stand 6306075c772f4399796643cda09a797716c60ba2, Linux x86_64, REQUIRE_GIT_ENGINE=1
+
+=== v22.24.0, tests/punkte-bewertung.js, Exit 0
+  ✓  aus: Zug für Zug bitgleich mit a5d1cb05, vom ersten Zug bis ins Endspiel (je Stand ein eigener Prozess) (2 Prüfungen, 6094 ms)
+  ✓  Schlanke Zählung: an allen Stellungen genau der Stand der Zählvorschau, mit getauschten Farben genau das Negative (3 Prüfungen, 496 ms)
+  ✓  Schnellere Zählung: an künstlichen Brettern und Partiestellungen genau punkteStand aus 261884be, das Brett bleibt unverändert (5 Prüfungen, 5817 ms)
+  ✓  Schnellere Zählung: 47 Suchen mit Punktebewertung bitgleich mit 261884be, alle Kandidaten der Wurzel und der Folgebaum (11 Prüfungen, 5548 ms)
+  ✓  Umschalten: nach 199 gespielten Zügen gilt der heutige Bewerter, nach 200 zählt jede Simulation Punkte, mit leerem Baum (6 Prüfungen, 1109 ms)
+  ✓  Wert im Baum: an beiden Bewertungsstellen genau tanh(Stand / Teiler) aus Sicht der KI, für beide Farben (33 Prüfungen, 1015 ms)
+  ✓  Harness: ohne den Schalter Rohdump wie bisher, mit Wert 0 dieselbe Partie und dieselbe Kennung (4 Prüfungen, 457 ms)
+  ✓  Kindprozess: Die Ausgabe von --punkte kommt über eine Shell-Pipe vollständig an, Byte für Byte wie in einer Datei (5 Prüfungen, 5543 ms)
+  8 bestanden · 0 fehlgeschlagen
+
+=== v22.24.0, tests/netz-top-schutz.js, Exit 0
+  ✓  Bitgleich bei 0: Züge, Netzeingaben und Protokoll wie der Stand vor der Umsetzung (21 Prüfungen, 1138 ms)
+  ✓  Protokoll: s bei 0 und 1 gleich, an den Schutzfällen > 0; mit und ohne Protokoll gleiche Züge (32 Prüfungen, 1986 ms)
+  ✓  _enNachruecken: Beispiel aus §1, f = 0, s = 1, 2 und 3, ohne Schutzfall, top = K und top > K (14 Prüfungen, 2 ms)
+  ✓  Zufällige Listen: Garantie bei 1, bei 0 die bisherige Regel, Abweichung genau bei s > 0; lerner-pruefung gleich (1 Prüfungen, 408 ms)
+  ✓  lerner-pruefung.js: --top-schutz im Kopf beschrieben, ohne die Option wie bisher (3 Prüfungen, 0 ms)
+  ✓  Bericht, gültig: 16 zu 4 ergibt „Schutz ist stärker“, 10 zu 10 keine Wirkung, 4 zu 16 „Schutz kostet“ (12 Prüfungen, 251 ms)
+  ✓  Bericht, ungültig: Teile, Commit, Kennung, Probe, Protokoll, Ergebnisfelder, Ausfall, Selbstspiel, Kontrolle (36 Prüfungen, 1634 ms)
+  ✓  Kontrolle: Vergleich mit dem Archiv, Abweichung mit Grund (4 Prüfungen, 76 ms)
+  ✓  Arme und Workflow wie festgelegt (15 Prüfungen, 19 ms)
+  9 bestanden · 0 fehlgeschlagen
+
+=== v22.24.0, tests/testlauf.js, Exit 0
+  ✓  Die drei CI-Auswahlen teilen ALLE ohne Rest und ohne Überschneidung (155 Prüfungen, 0 ms)
+  ✓  Pfad zur index.html wird durchgereicht, Schalter und Pfad lassen sich mischen (2 Prüfungen, 0 ms)
+  ✓  Bedienfehler: nur und ohne derselben Gruppe, unbekannte Gruppe, unbekannter Schalter, zweiter Pfad (8 Prüfungen, 35 ms)
+  ✓  ALLE: jede Datei gibt es, keine doppelt, jede Suite in tests/ steht darin (452 Prüfungen, 18 ms)
+  ✓  tests/README.md: Die Tabelle nennt jede Suite aus ALLE genau einmal und keine andere (3 Prüfungen, 1 ms)
+  ✓  Workflow: keine einzelne Testdatei, je Job der Runner mit dem richtigen Schalter (43 Prüfungen, 0 ms)
+  ✓  Workflow: die Zusammenfassung wartet auf alle drei Jobs und weist Übersprungenes aus (10 Prüfungen, 1 ms)
+  ✓  fuehreAus: skip mit Grund, skip ohne Grund, Browser-Standardgrund, Fehlschlag, bestanden (9 Prüfungen, 136 ms)
+  ✓  braucht(): da → true; fehlt → false; fehlt mit REQUIRE_<NAME>=1 → Fehler (4 Prüfungen, 0 ms)
+  ✓  fuehreAus: fehlendes Programm → übersprungen mit Grund; mit REQUIRE_…=1 → Datei kaputt (5 Prüfungen, 58 ms)
+  ✓  Exit 0 ohne bestandene Tests: im Runner kaputt mit Grund, beim Einzelaufruf Exit 1, soweit der Rahmen es sehen kann (48 Prüfungen, 1098 ms)
+  ✓  Der Runner verlässt sich nicht auf den Exit-Code: Meldet der Rahmen einen Fehlschlag, zählt die Suite trotz Exit 0 als kaputt (3 Prüfungen, 76 ms)
+  ✓  TEST_FILTER: kein Treffer in einer Suite ist erlaubt, in keiner einzigen ein Fehlschlag, eine leere Auswahl ein Bedienfehler (9 Prüfungen, 638 ms)
+  ✓  Ein Filter von außen trifft nur die eigenen Tests, nicht die der gebauten Suiten (2 Prüfungen, 218 ms)
+  ✓  gibAusUndEnde: 1 MB kommt vollständig an, über spawn und über eine Shell-Pipe; schließt der Leser vorher, ist es Exit 1 (13 Prüfungen, 212 ms)
+  15 bestanden · 0 fehlgeschlagen
+
+=== v22.24.0, tests/passregel-versuch.js, Exit 0
+  ✓  Schalter aus (Standard): keine Prüfung, kein Eintrag, Standardwerte (5 Prüfungen, 1 ms)
+  ✓  Schalter an: ausgespielte, geklärte Stellung mit großem Vorsprung → Pass (Partie 427, Schwarz führt) (5 Prüfungen, 5 ms)
+  ✓  Jede Bedingung einzeln: Marge, Spanne, offene Stellung, kein Gegnerpass, falsche Seite, andere Stufe (9 Prüfungen, 22 ms)
+  ✓  Wertung zählt: Area gegen Territory (Partie vom 31.10.), mit Gefangenen (6 Prüfungen, 6 ms)
+  ✓  Verdrahtung: Hauptthread, Worker-Nachricht und Rückfall reichen gegnerPasste, Wertung und Komi weiter (4 Prüfungen, 2 ms)
+  ✓  T-PW1: gnugo-duell.js gibt extra mit gegnerPasste, Wertung und Komi weiter (Quelltext) (5 Prüfungen, 0 ms)
+  ✓  T-PW2: in gnugo-duell.js zaehlt paesse nur echte Paesse (Quelltext) (5 Prüfungen, 1 ms)
+  ✓  T-PW3: KOMI ist 0,5 mit Vorgabe und 7,5 ohne (ausgefuehrt) (3 Prüfungen, 0 ms)
+  ✓  T-PW4: der Waechter von ab-harness.js bricht ab und nennt den Grund (ausgefuehrt) (4 Prüfungen, 56 ms)
+  ✓  T-PW4b: die drei Auswertungsskripte tragen denselben Waechter (Quelltext) (7 Prüfungen, 1 ms)
+  ✓  T-PW5: mit Schalter 0 spielt gnugo-duell.js dieselben Partien wie vorher (ausgefuehrt) (5 Prüfungen, 2097 ms)
+  ✓  T-PR1: der Bestand der Engine-Aufrufer ist geschlossen, jede Klasse haelt ihre Eigenschaft (37 Prüfungen, 22 ms)
+  12 bestanden · 0 fehlgeschlagen
+
+=== v22.24.0, tests/lizenz.js, Exit 0
+  ✓  LICENSE enthält die Zeile „Required Notice:“ (1 Prüfungen, 0 ms)
+  ✓  Auswahl der Quelldateien: auch .cjs und .mjs, keine Daten (12 Prüfungen, 0 ms)
+  ✓  jede Quelldatei trägt Required Notice und SPDX-Kennung (999 Prüfungen, 24 ms)
+  ✓  index.html: Lizenz-URL, Herkunftsangaben, Kennung (5 Prüfungen, 2 ms)
+  4 bestanden · 0 fehlgeschlagen
+
+=== v22.24.0, tests/engine-bloecke.js, Exit 0
+  ✓  Undo-Korrektur (#538): shared-go-logic, worker-ai, policy-net gleich (6ac7fd01 gegen 8341d48a) (6 Prüfungen, 36 ms)
+  1 bestanden · 0 fehlgeschlagen
+
+=== v24.24.0, tests/punkte-bewertung.js, Exit 0
+  ✓  aus: Zug für Zug bitgleich mit a5d1cb05, vom ersten Zug bis ins Endspiel (je Stand ein eigener Prozess) (2 Prüfungen, 5871 ms)
+  ✓  Schlanke Zählung: an allen Stellungen genau der Stand der Zählvorschau, mit getauschten Farben genau das Negative (3 Prüfungen, 526 ms)
+  ✓  Schnellere Zählung: an künstlichen Brettern und Partiestellungen genau punkteStand aus 261884be, das Brett bleibt unverändert (5 Prüfungen, 5818 ms)
+  ✓  Schnellere Zählung: 47 Suchen mit Punktebewertung bitgleich mit 261884be, alle Kandidaten der Wurzel und der Folgebaum (11 Prüfungen, 5193 ms)
+  ✓  Umschalten: nach 199 gespielten Zügen gilt der heutige Bewerter, nach 200 zählt jede Simulation Punkte, mit leerem Baum (6 Prüfungen, 1039 ms)
+  ✓  Wert im Baum: an beiden Bewertungsstellen genau tanh(Stand / Teiler) aus Sicht der KI, für beide Farben (33 Prüfungen, 916 ms)
+  ✓  Harness: ohne den Schalter Rohdump wie bisher, mit Wert 0 dieselbe Partie und dieselbe Kennung (4 Prüfungen, 451 ms)
+  ✓  Kindprozess: Die Ausgabe von --punkte kommt über eine Shell-Pipe vollständig an, Byte für Byte wie in einer Datei (5 Prüfungen, 5244 ms)
+  8 bestanden · 0 fehlgeschlagen
+
+=== v24.24.0, tests/netz-top-schutz.js, Exit 0
+  ✓  Bitgleich bei 0: Züge, Netzeingaben und Protokoll wie der Stand vor der Umsetzung (21 Prüfungen, 1083 ms)
+  ✓  Protokoll: s bei 0 und 1 gleich, an den Schutzfällen > 0; mit und ohne Protokoll gleiche Züge (32 Prüfungen, 1586 ms)
+  ✓  _enNachruecken: Beispiel aus §1, f = 0, s = 1, 2 und 3, ohne Schutzfall, top = K und top > K (14 Prüfungen, 1 ms)
+  ✓  Zufällige Listen: Garantie bei 1, bei 0 die bisherige Regel, Abweichung genau bei s > 0; lerner-pruefung gleich (1 Prüfungen, 400 ms)
+  ✓  lerner-pruefung.js: --top-schutz im Kopf beschrieben, ohne die Option wie bisher (3 Prüfungen, 0 ms)
+  ✓  Bericht, gültig: 16 zu 4 ergibt „Schutz ist stärker“, 10 zu 10 keine Wirkung, 4 zu 16 „Schutz kostet“ (12 Prüfungen, 291 ms)
+  ✓  Bericht, ungültig: Teile, Commit, Kennung, Probe, Protokoll, Ergebnisfelder, Ausfall, Selbstspiel, Kontrolle (36 Prüfungen, 1889 ms)
+  ✓  Kontrolle: Vergleich mit dem Archiv, Abweichung mit Grund (4 Prüfungen, 86 ms)
+  ✓  Arme und Workflow wie festgelegt (15 Prüfungen, 20 ms)
+  9 bestanden · 0 fehlgeschlagen
+
+=== v24.24.0, tests/testlauf.js, Exit 0
+  ✓  Die drei CI-Auswahlen teilen ALLE ohne Rest und ohne Überschneidung (155 Prüfungen, 1 ms)
+  ✓  Pfad zur index.html wird durchgereicht, Schalter und Pfad lassen sich mischen (2 Prüfungen, 0 ms)
+  ✓  Bedienfehler: nur und ohne derselben Gruppe, unbekannte Gruppe, unbekannter Schalter, zweiter Pfad (8 Prüfungen, 30 ms)
+  ✓  ALLE: jede Datei gibt es, keine doppelt, jede Suite in tests/ steht darin (452 Prüfungen, 29 ms)
+  ✓  tests/README.md: Die Tabelle nennt jede Suite aus ALLE genau einmal und keine andere (3 Prüfungen, 2 ms)
+  ✓  Workflow: keine einzelne Testdatei, je Job der Runner mit dem richtigen Schalter (43 Prüfungen, 0 ms)
+  ✓  Workflow: die Zusammenfassung wartet auf alle drei Jobs und weist Übersprungenes aus (10 Prüfungen, 1 ms)
+  ✓  fuehreAus: skip mit Grund, skip ohne Grund, Browser-Standardgrund, Fehlschlag, bestanden (9 Prüfungen, 144 ms)
+  ✓  braucht(): da → true; fehlt → false; fehlt mit REQUIRE_<NAME>=1 → Fehler (4 Prüfungen, 1 ms)
+  ✓  fuehreAus: fehlendes Programm → übersprungen mit Grund; mit REQUIRE_…=1 → Datei kaputt (5 Prüfungen, 61 ms)
+  ✓  Exit 0 ohne bestandene Tests: im Runner kaputt mit Grund, beim Einzelaufruf Exit 1, soweit der Rahmen es sehen kann (48 Prüfungen, 1137 ms)
+  ✓  Der Runner verlässt sich nicht auf den Exit-Code: Meldet der Rahmen einen Fehlschlag, zählt die Suite trotz Exit 0 als kaputt (3 Prüfungen, 77 ms)
+  ✓  TEST_FILTER: kein Treffer in einer Suite ist erlaubt, in keiner einzigen ein Fehlschlag, eine leere Auswahl ein Bedienfehler (9 Prüfungen, 672 ms)
+  ✓  Ein Filter von außen trifft nur die eigenen Tests, nicht die der gebauten Suiten (2 Prüfungen, 236 ms)
+  ✓  gibAusUndEnde: 1 MB kommt vollständig an, über spawn und über eine Shell-Pipe; schließt der Leser vorher, ist es Exit 1 (13 Prüfungen, 215 ms)
+  15 bestanden · 0 fehlgeschlagen
+
+=== v24.24.0, tests/passregel-versuch.js, Exit 0
+  ✓  Schalter aus (Standard): keine Prüfung, kein Eintrag, Standardwerte (5 Prüfungen, 1 ms)
+  ✓  Schalter an: ausgespielte, geklärte Stellung mit großem Vorsprung → Pass (Partie 427, Schwarz führt) (5 Prüfungen, 6 ms)
+  ✓  Jede Bedingung einzeln: Marge, Spanne, offene Stellung, kein Gegnerpass, falsche Seite, andere Stufe (9 Prüfungen, 17 ms)
+  ✓  Wertung zählt: Area gegen Territory (Partie vom 31.10.), mit Gefangenen (6 Prüfungen, 6 ms)
+  ✓  Verdrahtung: Hauptthread, Worker-Nachricht und Rückfall reichen gegnerPasste, Wertung und Komi weiter (4 Prüfungen, 2 ms)
+  ✓  T-PW1: gnugo-duell.js gibt extra mit gegnerPasste, Wertung und Komi weiter (Quelltext) (5 Prüfungen, 0 ms)
+  ✓  T-PW2: in gnugo-duell.js zaehlt paesse nur echte Paesse (Quelltext) (5 Prüfungen, 1 ms)
+  ✓  T-PW3: KOMI ist 0,5 mit Vorgabe und 7,5 ohne (ausgefuehrt) (3 Prüfungen, 0 ms)
+  ✓  T-PW4: der Waechter von ab-harness.js bricht ab und nennt den Grund (ausgefuehrt) (4 Prüfungen, 59 ms)
+  ✓  T-PW4b: die drei Auswertungsskripte tragen denselben Waechter (Quelltext) (7 Prüfungen, 1 ms)
+  ✓  T-PW5: mit Schalter 0 spielt gnugo-duell.js dieselben Partien wie vorher (ausgefuehrt) (5 Prüfungen, 2079 ms)
+  ✓  T-PR1: der Bestand der Engine-Aufrufer ist geschlossen, jede Klasse haelt ihre Eigenschaft (37 Prüfungen, 33 ms)
+  12 bestanden · 0 fehlgeschlagen
+
+=== v24.24.0, tests/lizenz.js, Exit 0
+  ✓  LICENSE enthält die Zeile „Required Notice:“ (1 Prüfungen, 0 ms)
+  ✓  Auswahl der Quelldateien: auch .cjs und .mjs, keine Daten (12 Prüfungen, 0 ms)
+  ✓  jede Quelldatei trägt Required Notice und SPDX-Kennung (999 Prüfungen, 36 ms)
+  ✓  index.html: Lizenz-URL, Herkunftsangaben, Kennung (5 Prüfungen, 3 ms)
+  4 bestanden · 0 fehlgeschlagen
+
+=== v24.24.0, tests/engine-bloecke.js, Exit 0
+  ✓  Undo-Korrektur (#538): shared-go-logic, worker-ai, policy-net gleich (6ac7fd01 gegen 8341d48a) (6 Prüfungen, 33 ms)
+  1 bestanden · 0 fehlgeschlagen

@@ -26,6 +26,8 @@
         weitergegeben, Abbruch mitten im Test, Warten ohne Ende, kein Test, laufeTests vergessen, Ende vor dem ersten Test,
         ein Test oder ein zweiter Lauf nach dem ersten guten Abschluss.
         Passt TEST_FILTER in keiner einzigen Suite, ist der ganze Lauf fehlgeschlagen.
+     8. gibAusUndEnde: Ein Kindprozess endet erst, wenn seine Ausgabe übergeben ist (1 MB über spawn und Shell-Pipe); schließt
+        der Leser vorher, endet er mit Exit 1 statt mit Erfolg.
 
    Aufruf:  node tests/testlauf.js */
 'use strict';
@@ -287,6 +289,20 @@ test('Ein Filter von außen trifft nur die eigenen Tests, nicht die der gebauten
   /* Diese Datei selbst, gefiltert auf die zwei Tests mit „fuehreAus“ im Namen. Der Name dieses Tests passt nicht dazu, sonst riefe er sich endlos auf. */
   const r = spawnSync(process.execPath, [__filename], {encoding: 'utf8', env: umgebung({TEST_FILTER: 'fuehreAus:'})});
   pruefe(/\n {2}2 bestanden · 0 fehlgeschlagen/.test(r.stdout), r.stdout.slice(-600)); pruefeGleich(r.status, 0, 'Exit');
+});
+
+/* ── 8. Ausgabe eines Kindprozesses (docs/korrektur-t1-g08-g09-vorabfestlegung.md, T-T1-2) ── */
+test('gibAusUndEnde: 1 MB kommt vollständig an, über spawn und über eine Shell-Pipe; schließt der Leser vorher, ist es Exit 1', () => {
+  const N = 1 << 20, kind = path.join(tmpdir(), 'ausgabe.js'), env = umgebung();
+  fs.writeFileSync(kind, `require(${JSON.stringify(RAHMEN)}).gibAusUndEnde('x'.repeat(${N}));\n`);
+  /* stderr trägt den Exit-Code des Kindprozesses, denn die Shell selbst meldete nur den des Lesers. */
+  const pipe = leser => { const r = spawnSync('sh', ['-c', `{ "$1" "$2"; echo "Exit $?" >&2; } | ${leser}`, 'sh', process.execPath, kind], {encoding: 'utf8', env}); return [r.stdout.trim(), r.stderr.trim()]; };
+  for (let i = 1; i <= 3; i++) {
+    const r = spawnSync(process.execPath, [kind], {encoding: 'utf8', env, maxBuffer: 1 << 24});
+    pruefeGleich(r.stdout.length, N, `spawn, Lauf ${i}: Byte`); pruefeGleich(r.status, 0, `spawn, Lauf ${i}: Exit`);
+    const [byte, exit] = pipe('wc -c'); pruefeGleich(+byte, N, `Shell-Pipe, Lauf ${i}: Byte`); pruefeGleich(exit, 'Exit 0', `Shell-Pipe, Lauf ${i}`);
+  }
+  pruefeGleich(pipe('head -c 1').join(), 'x,Exit 1', 'Leser schließt nach einem Byte');
 });
 
 laufeTests('Test-Runner und CI-Workflow').then(ok => process.exit(ok ? 0 : 1));
