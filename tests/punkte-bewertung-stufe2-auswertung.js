@@ -1,14 +1,15 @@
 // Required Notice: Copyright (c) 2026 Hazeberry (https://github.com/Hazeberry/Go-html-Game-MoE)
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 /* Punkte zählen in der Suche, Stufe 2 (docs/punkte-bewertung-stufe2-vorabfestlegung.md §8), Teil 2: Partien, Zeitkontrolle, Gültigkeit aus §6 mit eingebauten Fehlern, Auswertung
-   aus §5, Bericht, Vorprüfung.
+   aus §5, Bericht, Vorprüfung, Lauf 1 im Repo.
 
    Kein Messlauf: Alle Startwerte sind fremd, die Partien der Auswertung erfunden. Echt sind nur sehr kleine Partien und Suchen mit winzigem Budget, sie prüfen das Werkzeug.
+   Der letzte Test rechnet den gesicherten Hauptlauf aus seinen Rohdaten nach und spielt nichts.
    Spiel, Harness und Referenz kommen aus den festen Commits. Zählweise, Wiederanläufe und Sicherung prüft tests/punkte-bewertung-stufe2.js.
 
    Aufruf:  node tests/punkte-bewertung-stufe2-auswertung.js */
 'use strict';
-const fs = require('fs'), os = require('os'), path = require('path');
+const fs = require('fs'), os = require('os'), path = require('path'), zlib = require('zlib');
 const {ladeKI, test, pruefe, pruefeGleich, laufeTests, engineOderSkip} = require('./rahmen');
 const R = '../auswertung/punkte-bewertung-stufe2/', P = require(`${R}plan.js`), K = require(`${R}kalibrierung.js`), Z = require(`${R}zustand.js`), V = require(`${R}pruefung.js`), S = require(`${R}partien.js`), B = require(`${R}bericht.js`), W = require(`${R}vorpruefung.js`), Zeit = require(`${R}zeit.js`), {Protokoll} = require(`${R}protokoll.js`);
 const M = require('../auswertung/bewertung-messlatte/material.js'), {mulberry32} = require('../auswertung/endspiel/passregel-lib.js');
@@ -191,4 +192,53 @@ amStand('Echte Suchprozesse: Kalibrierung und Vergleich mit winzigem Budget, Tes
   await Promise.all([kal(), vgl(), bretter()]);
   const p = new Prozess(path.join(alt(), 'index.html')); let f = null; try { await p.frage({was: 'unsinn'}); } catch (e) { f = e; } p.ende(); pruefe(f, 'ein Fehler im Prozess kommt an');
 });
-laufeTests('Punkte zählen in der Suche, Stufe 2: Partien, Gültigkeit, Auswertung, Vorprüfung').then(ok => process.exit(ok ? 0 : 1));
+/* ── Lauf 1 im Repo ─────────────────────────────────────────────────────── */
+/* Jede Zahl im Nachtrag gehört zu einer bestimmten Bezeichnung (§8). Tabellenzeilen stehen wörtlich so im Bericht, alles andere wird hier aus den Werten gebildet. */
+function fehlerImNachtrag(doc, e, bericht, st, stufe1) {
+  const fehler = [], zeilen = doc.split('\n'), r = Math.round, tsd = n => String(n).replace(/\B(?=(\d{3})+$)/g, ' '), z = B.zahl, pkt = x => z(x, 2, true), proz = x => z(100 * x, 1), elo = p => r(400 * Math.log10(p / (1 - p)));
+  const ci = (m, f = pkt) => `[${m.ci.map(f).join('; ')}]`, je = new Map(), laengen = e.einheiten.flatMap(x => x.zuege), f = e.fairness, T = e.jobs.map(j => j.T), halb = (e.punkte.ci[1] - e.punkte.ci[0]) / 2;
+  const zeile = (anfang, wert) => { const t = zeilen.filter(x => x.startsWith(anfang)); if (t.length !== 1 || !t[0].startsWith(anfang + wert)) fehler.push(anfang + wert); };
+  for (const x of e.einheiten) je.set(x.gruppe, (je.get(x.gruppe) || 0) + 1);
+  const ausBericht = bericht.split('\n').filter(x => /^\| (Punkte je Partie|Siegquote|Vergleich mit|Zählvorschau|heute|Abstand nach) /.test(x) && !/ \/ /.test(x));
+  if (ausBericht.length !== 10) fehler.push(`${ausBericht.length} Tabellenzeilen im Bericht`);
+  for (const x of ausBericht) zeile(x.slice(0, x.indexOf(' | ') + 3), x.slice(x.indexOf(' | ') + 3));
+  zeile('**Status: ', `gültig.** Alle ${tsd(P.KONFIG.n + P.KONFIG.kontrolle)} Paare sind da, die ${P.KONFIG.kontrolle} Kontrollpaare sind vollständig gleich, ${e.ausfaelle.length} Startwerte fielen weg.`);
+  zeile('**Stufe 3 vorschlagen: ', `${e.urteil.stufe3 ? 'ja' : 'nein'}.**`);
+  zeile('- **Je Startwert:** ', `${tsd(e.vorzeichen.besser)} mit mehr Punkten für die Zählvorschau, ${e.vorzeichen.schlechter} mit weniger, ${e.vorzeichen.gleich} gleich. Streuung ${z(e.streuung, 1)} Punkte.`);
+  zeile('- **Simulationen:** ', `im Median ${tsd(e.zeit.neu.sims.median)} mit Zählvorschau, ${tsd(e.zeit.heute.sims.median)} mit dem heutigen Bewerter, also das ${z(e.zeit.neu.sims.median / e.zeit.heute.sims.median, 2)}-Fache.`);
+  zeile('- **Schlusszählung des Spiels** statt GNU Go: ', `${pkt(e.eigen.punkte.wert)} ${ci(e.eigen.punkte)}. In ${e.eigen.andererSieger} Startwerten `);
+  zeile('- **Länge:** ', `im Mittel ${r(laengen.reduce((a, b) => a + b, 0) / laengen.length)} Züge, höchstens ${Math.max(...laengen)}.`);
+  zeile('- **Erster Pass ab Zug 201:** ', `mit Zählvorschau im Mittel bei Zug ${r(e.ersterPass.neu)}, mit dem heutigen Bewerter bei Zug ${r(e.ersterPass.heute)}. In Stufe 1 lagen beide fast gleichauf (${r(stufe1.ersterPass.neu)} und ${r(stufe1.ersterPass.heute)}).`);
+  zeile('- **In Elo umgerechnet** ', `sind ${proz(e.siege.wert)} % Siege rund ${elo(e.siege.wert)} Elo (${e.siege.ci.map(elo).join(' bis ')}).`);
+  zeile('- **Gleiche Eröffnungen:** ', `Die ${tsd(e.startwerte)} Startwerte führen nach 80 Zügen zu ${tsd(e.gruppen)} verschiedenen Stellungen, die häufigste kommt ${Math.max(...je.values())}-mal vor.`);
+  zeile('- **Mehr Suche verstärkt den Unterschied der Bewerter.** ', `In Stufe 1 waren es mit 120 Simulationen ${pkt(stufe1.punkte.wert)} Punkte ${ci(stufe1.punkte)}, hier rund ${['', '', '', '', 'vier', 'fünf', 'sechs'][r(e.punkte.wert / stufe1.punkte.wert)]}mal so viel.`);
+  zeile('- **Fairnessquotient:** ', `${z(f.wert, 5)}, zulässig ${f.grenze.map(x => z(x, 2)).join(' bis ')}. Je Job ${z(f.min, 4)} bis ${z(f.max, 4)}, ${f.ausserhalb.length} von ${f.jeJob.length} außerhalb.`);
+  zeile('- **Kalibrierungen:** ', `${e.jobs.length}, ${e.jobs.every(j => j.nummer === 1 && j.status === 'freigegeben') ? 'alle im ersten Versuch freigegeben' : 'nicht alle im ersten Versuch'}. T von ${tsd(Math.min(...T))} bis ${tsd(Math.max(...T))} ms, größte Abweichung vom Zielwert ${proz(Math.max(...e.jobs.map(j => j.abweichung)))} %.`);
+  zeile('| Runner-Stunden, alle Jobs | 210 bis 230 | ', `${z(st.jobs, 1)} |`); zeile('| Streuung je Startwert | ', `${z(stufe1.streuung, 1)} Punkte | ${z(e.streuung, 1)} Punkte |`); zeile('| Halbe Breite des Punkteintervalls | 0,80 Punkte | ', `${z(halb, 2)} Punkte |`);
+  zeile('Von den ', `${z(st.jobs, 1)} Stunden entfielen ${z(st.kalibrierungen, 1)} auf Kalibrierungen und ${z(st.paare, 1)} auf Partien. ${st.verworfen === 0 ? 'Verworfene Arbeit gab es nicht.' : ''}`);
+  const n = [...doc.matchAll(/[+−]?\d+,\d+ \[[^\]]+\]/g)].length; if (n !== 14) fehler.push(`${n} statt 14 Werte mit Intervall`);
+  return fehler;
+}
+amStand('Lauf 1 im Repo: Aus den Rohdaten entsteht Zeichen für Zeichen derselbe Bericht, der Nachtrag nennt jede Zahl bei der richtigen Bezeichnung', () => {
+  const lies = (d, o = 'punkte-bewertung-stufe2') => fs.readFileSync(path.join(__dirname, '../docs/daten', o, 'lauf1', d)), zeilen = d => zlib.gunzipSync(lies(d)).toString('utf8').split('\n').filter(Boolean).map(x => JSON.parse(x));
+  const k = P.hauptfestlegung(), summe = P.planSumme(k), plan = P.spielplan(k), jeId = new Map(plan.map(x => [x.id, x])), text = lies('bericht.md').toString('utf8'), fertig = JSON.parse(lies('ergebnis.json')), daten = {gruende: [], offen: [], teile: [], paare: [], kalibrierungen: []};
+  for (const {teil, ereignisse} of zeilen('protokoll.jsonl.gz')) { const z = Z.spieleNach(ereignisse, {plan: plan.filter(x => x.teil === teil), k, planSumme: summe}); daten.gruende.push(...z.verstoesse); daten.teile.push({teil, zustand: z, ereignisse}); for (const y of z.kalibrierungen) daten.kalibrierungen.push({teil, ...y}); }
+  /* M, T und M₂ jeder Kalibrierung aus ihren Einzelmessungen */
+  const roh = new Map(zeilen('kalibrierungen.jsonl.gz').map(x => [x.id, x])); pruefeGleich([roh.size, daten.kalibrierungen.length, daten.teile.length].join(), '150,150,150', 'Kalibrierungen und Teile');
+  for (const y of daten.kalibrierungen) daten.gruende.push(...V.pruefeKalibrierung(() => roh.get(y.id), y, k.stellungen, k));
+  const kal = new Map(daten.kalibrierungen.map(y => [y.id, y])); for (const x of zeilen('partien.jsonl.gz')) daten.paare.push({plan: jeId.get(x.id), kal: x.kalId && kal.get(x.kalId), partien: x.partien, urteile: x.urteile});
+  const e = B.werteAus(daten, E.PARAMS_DEFAULT, zaehle, k); pruefeGleich([e.stand, ...(e.gruende || []).slice(0, 5)].join(' | '), 'gueltig', 'Urteil');
+  const {einheiten, ...rest} = e, st = {...B.aufwand(daten.teile), jobs: fertig.aufwand.jobs};
+  pruefeGleich(B.bericht(e, `Lauf ${fertig.lauf}, Werkzeug bei \`${fertig.commit}\`, Engine und Harness bei \`${P.STAND}\`, Node ${fertig.node}.`, st), text, 'Bericht');
+  pruefe(JSON.stringify({lauf: fertig.lauf, commit: fertig.commit, standEngine: P.STAND, sha: P.SHA, plan: summe, node: fertig.node, ...rest, aufwand: st}) === JSON.stringify(fertig), 'ergebnis.json weicht ab');
+  const tabelle = lies('startwerte.csv').toString('utf8').trim().split('\n').slice(1), anders = einheiten.filter((x, i) => [x.seed, x.gruppe, x.standS, x.standW, x.w.punkte, x.w.siege, x.merk.abstand, ...x.zuege].join() !== tabelle[i]); pruefe(tabelle.length === einheiten.length && !anders.length, `Tabelle je Startwert: ${tabelle.length} Zeilen, ${anders.length} anders`);
+  const doc = fs.readFileSync(path.join(__dirname, '../docs/punkte-bewertung-stufe2-vorabfestlegung.md'), 'utf8').split('\n## Nachtrag 02.01.2027: Ergebnis des Hauptlaufs\n')[1].split('\n## ')[0], stufe1 = JSON.parse(lies('ergebnis.json', 'punkte-bewertung')), fehler = d => fehlerImNachtrag(d, e, text, st, stufe1);
+  pruefe(doc.includes(`Lauf-ID ${fertig.lauf}, `) && doc.includes(`\`${fertig.commit}\``) && doc.includes(`\`${P.STAND}\``) && doc.includes(`\`${summe.slice(0, 8)}…\``), 'Lauf-ID, Commits und Planprüfsumme'); pruefeGleich(fehler(doc).join('\n'), '', 'Nachtrag weicht ab, erwartet');
+  /* Gegenproben: Dieselben Zahlen an der falschen Stelle müssen auffallen. */
+  for (const [feld, muster, ersatz] of [
+    ['| Zählvorschau spielt Schwarz', /(spielt Schwarz \| 1500 )(.+)(\n\| Zählvorschau spielt Weiß \| 1500 )(.+)/, '$1$4$3$2'], ['| Siegquote', /(Siegquote in Prozent \| )60,2 \[58,7; 61,6\]/, '$159,4 [57,2; 61,7]'], ['| Punkte je Partie', /hilft bei gleicher Suchzeit/, 'Richtung offen'], ['| Vergleich mit', /mindestens \+2 Punkte belegt/, 'praktische Relevanz offen'],
+    ['**Stufe 3', /vorschlagen: ja/, 'vorschlagen: nein'], ['- **Simulationen', /2 324 mit Zählvorschau, 2 638/, '2 638 mit Zählvorschau, 2 324'], ['- **Erster Pass', /Zug 344, mit dem heutigen Bewerter bei Zug 324/, 'Zug 324, mit dem heutigen Bewerter bei Zug 344'], ['- **Je Startwert', /1 020 mit mehr (.+), 444 mit weniger/, '444 mit mehr $1, 1 020 mit weniger'],
+    ['| Streuung', /15,9 Punkte \| 19,0/, '19,0 Punkte | 15,9'], ['Von den', /19,8 auf Kalibrierungen und 188,4/, '188,4 auf Kalibrierungen und 19,8']
+  ]) { const falsch = doc.replace(muster, ersatz); pruefe(falsch !== doc && fehler(falsch).some(x => x.startsWith(feld)), `Nachtrag: Vertauschung übersehen bei ${feld}`); }
+});
+laufeTests('Punkte zählen in der Suche, Stufe 2: Partien, Gültigkeit, Auswertung, Vorprüfung, Lauf 1').then(ok => process.exit(ok ? 0 : 1));
