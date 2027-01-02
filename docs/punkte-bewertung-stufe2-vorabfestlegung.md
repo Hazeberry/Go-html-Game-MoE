@@ -2,9 +2,8 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # Punkte zählen in der Suche ab Zug 200 – Stufe 2 bei gleicher Suchzeit
 
-**Entwurf vom 30.12.2026, am 31.12.2026 auf eine Kalibrierung je Job umgestellt. Kalibrierregeln, Zählweise und Fehlstartregel am 01.01.2027 von Hazeberry bestätigt.** §9 fasst die Festlegungen und die noch ausstehenden Freigaben zusammen.
-**Die technische Vorprüfung ist am 01.01.2027 gelaufen und bestanden** (letzter Nachtrag). Die Grenzen für den Hauptlauf hat Hazeberry am selben Tag bestätigt. Der Hauptlauf selbst braucht eine gesonderte Freigabe.
-`punkteBewertungAb` bleibt standardmäßig 0.
+**Stand: 02.01.2027. Status: Hauptlauf gemessen, Lauf gültig, „hilft bei gleicher Suchzeit“, Stufe 3 vorgeschlagen, Schalter aus (letzter Nachtrag).** Ein Vorschlag ist keine Freigabe. Stufe 3 und eine Aktivierung brauchen jeweils Hazeberrys eigenes Go.
+Entwurf vom 30.12.2026, am 31.12.2026 auf eine Kalibrierung je Job umgestellt. Kalibrierregeln, Zählweise und Fehlstartregel hat Hazeberry am 01.01.2027 bestätigt (§9), die Vorprüfung ist am selben Tag bestanden. `punkteBewertungAb` bleibt standardmäßig 0.
 
 ## 1. Frage und bisheriger Befund
 
@@ -596,3 +595,92 @@ Die Teile müssen nicht kleiner geschnitten werden. Ein deutlich langsamerer Rec
 
 **Bestätigung und Freigabe.** Hazeberry hat diese Grenzen am 01.01.2027 bestätigt. Sie stehen in `auswertung/punkte-bewertung-stufe2/festlegung.json`. Die Toleranz der Vorprüfung, höchstens eine von zehn Kalibrierungen über 10 %, bleibt bestehen. Im Hauptlauf gilt je Teil die Tabelle der Kalibrierungsversuche aus §2.
 **Merge und Hauptlauf bleiben getrennt freigabepflichtig.** Der Merge hebt nur die technische Sperre auf. Der Hauptlauf startet erst auf Hazeberrys gesonderte Freigabe, einmal, auf dem dann aktuellen `main`. Am Werkzeug ändert sich gegenüber der Vorprüfung nur dieser Eintrag, Messstand, Plan und Planprüfsumme (`bfddbb59…`) bleiben gleich. Bis zum Bericht sieht niemand in den Protokollbranch des Laufs (§6).
+
+## Nachtrag 02.01.2027: Ergebnis des Hauptlaufs
+
+Hazeberry am 01.01.2027: „Ich habe es revidiert, dann wieder revidiert, jetzt hast du wieder mein Go“. Auf dieses Go wurde #637 gemergt und der Hauptlauf einmal gestartet.
+[Lauf 1](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/53181782730), Lauf-ID 53181782730, lief auf `main` bei `8788e52e2c27a21e01af94ea9b53ca2f5192d678`, vom 01.01.2027, 19:37 Uhr, bis zum 02.01.2027, 07:10 Uhr MEZ, erster Versuch.
+Messstand `640d80f4edefe5974ae33dfdc227f6ccafc0e947`, Planprüfsumme `bfddbb59…`, Runnerklasse `ubuntu-24.04`. Bericht, Prüfprotokoll und Rohdaten liegen unter [`docs/daten/punkte-bewertung-stufe2/lauf1/`](daten/punkte-bewertung-stufe2/lauf1/bericht.md).
+
+**Status: gültig.** Alle 1 520 Paare sind da, die 20 Kontrollpaare sind vollständig gleich, 0 Startwerte fielen weg. GNU Go brauchte keine Wiederholung. Es gab keine abgelehnte Kalibrierung, keinen Abbruch, keinen Fehlstart und keinen Neustart.
+
+### Ergebnis
+
+Aus Sicht der Seite mit Zählvorschau, 1 500 Startwerte mit je zwei Partien, 95-%-Intervalle. Entschieden ist vor dem Runden.
+
+| Frage | Ergebnis | Urteil nach §5 |
+|---|---:|---|
+| Punkte je Partie | +8,00 [+6,99; +9,02] | **hilft bei gleicher Suchzeit** |
+| Siegquote in Prozent | 60,2 [58,7; 61,6] | Untergrenze über 48 % |
+| Vergleich mit +2 Punkten (nur zur Einordnung) | +8,00 [+6,99; +9,02] | mindestens +2 Punkte belegt |
+
+**Stufe 3 vorschlagen: ja.** Beide Bedingungen aus §5 sind erfüllt. Ein Vorschlag ist keine Freigabe. Der Schalter bleibt aus.
+
+### Was es heißt
+
+**Belegt nach den vorab festgelegten Regeln:** Im Selbstspiel mit gleichem Zeitbudget holt die KI ab Zug 201 mehr Punkte, wenn ihre Suche die Zählvorschau statt des heutigen Bewerters benutzt.
+Auch die Siegquote liegt mit ihrem ganzen Intervall über 50 %, verlangt waren mehr als 48 %. Der Gewinn bleibt, obwohl die Zählvorschau in derselben Zeit weniger Simulationen schafft.
+
+**Nicht belegt:**
+
+- **Fremde Gegner und die Aufgabe.** Beides gehört zu Stufe 3. Beide Seiten sind hier dieselbe KI, und die Aufgabe war aus.
+- **Das Handy.** Gemessen wurde auf Servern mit einem festen Budget je Zug. Das Spiel verteilt seine Zeit anders. Angeglichen ist nur der Suchumfang der heutigen Seite: im Median 2 638 Simulationen, auf dem Handy waren es 2 559 (ab Zug 81).
+- **Warum es hilft.** Vielleicht sieht die Zählvorschau etwas Richtiges, vielleicht bewertet der heutige Bewerter etwas falsch. Der Vergleich trennt das nicht.
+- **Was die schnellere Zählung allein beiträgt** (§1). Ein Vergleich ohne sie lief nicht.
+- **GNU Go ist Maßstab, keine Wahrheit.**
+
+### Beschreibend, ohne Urteil
+
+| Aufschlüsselung | Startwerte | Punkte je Partie | Siegquote in Prozent |
+|---|---:|---:|---:|
+| Zählvorschau spielt Schwarz | 1500 | +10,65 [+8,33; +12,86] | 62,9 [60,1; 65,6] |
+| Zählvorschau spielt Weiß | 1500 | +5,35 [+3,02; +7,72] | 57,5 [54,6; 60,3] |
+| Abstand nach Zug 200: bis 10 Punkte | 428 | +8,67 [+6,76; +10,51] | 61,1 [58,4; 63,8] |
+| Abstand nach Zug 200: über 10 bis 30 Punkte | 562 | +7,79 [+6,16; +9,45] | 60,2 [57,9; 62,6] |
+| Abstand nach Zug 200: über 30 Punkte | 510 | +7,67 [+6,14; +9,30] | 59,4 [57,2; 61,7] |
+
+Bei den Farben sind Komi und Farbvorteil enthalten, erst das Mittel beider Partien hebt sie auf.
+
+- **Je Startwert:** 1 020 mit mehr Punkten für die Zählvorschau, 444 mit weniger, 36 gleich. Streuung 19,0 Punkte.
+- **Simulationen:** im Median 2 324 mit Zählvorschau, 2 638 mit dem heutigen Bewerter, also das 0,88-Fache. In der Vorprüfung lag der Median des Verhältnisses je Stellung bei 0,888.
+- **Schlusszählung des Spiels** statt GNU Go: +8,17 [+7,15; +9,19]. In 5 Startwerten nennt sie in mindestens einer Partie einen anderen Sieger.
+- **Länge:** im Mittel 375 Züge, höchstens 491.
+- **Erster Pass ab Zug 201:** mit Zählvorschau im Mittel bei Zug 344, mit dem heutigen Bewerter bei Zug 324. In Stufe 1 lagen beide fast gleichauf (332 und 329).
+- **In Elo umgerechnet** sind 60,2 % Siege rund 72 Elo (61 bis 82). Das ist nur eine andere Schreibweise derselben Zahl.
+- **Gleiche Eröffnungen:** Die 1 500 Startwerte führen nach 80 Zügen zu 1 150 verschiedenen Stellungen, die häufigste kommt 18-mal vor. Die Intervalle ziehen ganze Gruppen und berücksichtigen das.
+
+**Zwei Hypothesen daraus, ungeprüft:**
+
+- **Mehr Suche verstärkt den Unterschied der Bewerter.** In Stufe 1 waren es mit 120 Simulationen +1,62 Punkte [+0,80; +2,41], hier rund fünfmal so viel. Die beiden Läufe unterscheiden sich aber auch in Startwerten und Zeitregel, und ein direkter Vergleich war nicht festgelegt.
+- **Ein Teil des Gewinns kommt vom späteren Passen.** Wer länger weiterspielt, während der andere passt, kann noch Punkte holen. Wie viel das ausmacht, ist nicht gemessen.
+
+### Zeit und Aufwand
+
+| Bewerter | Suchen | T bis T + 90 ms in % | am Simulationslimit | P99 Überziehung ms | Maximum ms | Suchzeit / T |
+|---|---:|---:|---:|---:|---:|---:|
+| Zählvorschau | 233763 | 99,87 | 307 | 0 | 5 | 0,9995 |
+| heute | 213315 | 99,73 | 581 | 0 | 2 | 0,9989 |
+
+- **Fairnessquotient:** 1,00055, zulässig 0,99 bis 1,01. Je Job 0,9981 bis 1,0044, 0 von 150 außerhalb.
+- **Kalibrierungen:** 150, alle im ersten Versuch freigegeben. T von 875 bis 1 857 ms, größte Abweichung vom Zielwert 6,2 %.
+
+| Planung nach §7 und dem vorigen Nachtrag | geschätzt | tatsächlich |
+|---|---:|---:|
+| Runner-Stunden, alle Jobs | 210 bis 230 | 211,9 |
+| Laufzeit bei 20 freien Runnern | mindestens 10,5 bis 11,5 h | 11 h 33 min |
+| Streuung je Startwert | 15,9 Punkte | 19,0 Punkte |
+| Halbe Breite des Punkteintervalls | 0,80 Punkte | 1,01 Punkte |
+
+Von den 211,9 Stunden entfielen 19,8 auf Kalibrierungen und 188,4 auf Partien. Verworfene Arbeit gab es nicht. Der längste Teil dauerte 115 von 350 erlaubten Minuten.
+
+**Abweichung vom Ablauf.** Der Ergebnisbranch enthielt die Einzelmessungen der Kalibrierungen nicht, sie standen nur im Protokollbranch. Sie liegen jetzt als `kalibrierungen.jsonl.gz` bei den Daten, damit M, T und M₂ auch ohne den Branch nachrechenbar bleiben.
+Die übrigen fünf Dateien sind bytegleich mit dem Ergebnisbranch.
+
+**Nachgerechnet.** Ein getrennt geschriebenes Skript mit eigenen Spielregeln spielt alle 3 040 Partien nach. Zugfolgen, Endstellungen, Gefangene, Budgets, Zähler und die Gleichheit bis Zug 200 stimmen. Es kommt für jeden Startwert auf dieselben Punkte und Siege, auf dieselben 1 150 Gruppen,
+dieselben Mittelwerte und denselben Fairnessquotienten. Alle 150 Werte von M, T und M₂ ergeben sich aus den Einzelmessungen. Im Protokollbranch stimmen alle 3 170 Prüfsummen. Mit einer Formel statt der Ziehungen lauten die Intervalle [+6,98; +9,02] und [58,7; 61,7].
+Die Urteile von GNU Go sind übernommen, nicht wiederholt. Beide Rechnungen stammen von Claude, ein fremdes Review ersetzt das nicht. Dass aus den Rohdaten derselbe Bericht entsteht, prüft ein Test.
+
+### Weiter offen
+
+- **Stufe 3:** gegen GNU Go und Fuego, dazu die Frage, ob die Aufgabe noch passt ([Stufe 1, §3](punkte-bewertung-vorabfestlegung.md)). Sie braucht eine eigene Vorabfestlegung und ein eigenes Go. Ohne sie bleibt der Schalter aus.
+- **Zusammenhang mit K3, weiter nur eine Hypothese:** Dort verliert mehr Suche ab Zug 101 Punkte (`docs/skalierung.md` §6). Eine schwache späte Bewertung würde dazu passen. Gezeigt ist es nicht, denn hier wurden zwei Bewerter verglichen und nicht zwei Suchmengen.

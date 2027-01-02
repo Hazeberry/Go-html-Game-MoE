@@ -3,36 +3,31 @@
 Diese Übergabe nennt offene Entscheidungen und verweist auf die zugehörigen Untersuchungen. Die Projektregeln stehen in `CLAUDE.md`.
 Die Übergabe erteilt keine Freigabe. Hazeberrys Go vom 29.12.2026 galt nur für die damalige Liste.
 
-## Stand am 01.01.2027, 19:00 MEZ
+## Stand am 02.01.2027, 07:37 MEZ
 
-Geprüft auf [`main` bei `bf3d057`](https://github.com/Hazeberry/Go-html-Game-MoE/commit/bf3d0576cda943988ca67849d23519d42a6a8d93) vor dieser Übergabe. Es läuft keine Messung, und es gibt keine offenen Issues.
+Geprüft auf [`main` bei `8788e52`](https://github.com/Hazeberry/Go-html-Game-MoE/commit/8788e52e2c27a21e01af94ea9b53ca2f5192d678) vor dieser Übergabe. Es läuft keine Messung, und es gibt keine offenen Issues.
 
 | Thema | Stand |
 |---|---|
-| Tests | [Lauf 53173766561](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/53173766561) auf `bf3d057` grün: 124 Node-, 13 Browser- und 11 GNU-Go-Testdateien. |
+| Tests | [Lauf 53181758018](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/53181758018) auf `8788e52` grün: 124 Node-, 13 Browser- und 11 GNU-Go-Testdateien. |
 | MCTS | [#627](https://github.com/Hazeberry/Go-html-Game-MoE/pull/627) bündelt die Untersuchungen aus #622, #623, #625 und #626. Die vier Einzel-PRs wurden ohne eigenen Merge geschlossen. Die Rohdaten der Mechanismusdiagnose sind mit #628 vollständig in `main`. |
 | Apple Silicon | Rohdaten (#620) und Ergebnis (#618) der [Umgebungsprobe](docs/apple-silicon-probe.md) liegen in `main`. Das Urteil zu `macos-15` ist offen. Für Stufe 2 ist `ubuntu-24.04` bestätigt. Die Testsuite ist seit [#621](https://github.com/Hazeberry/Go-html-Game-MoE/pull/621) (gemergt am 01.01.2027) auch für macOS ausgelegt. |
-| Spiel | `index.html` blieb bei allen Merges vom 30. und 31.12.2026 unverändert. |
+| Spiel | `index.html` zuletzt am 01.01.2027 geändert ([#634](https://github.com/Hazeberry/Go-html-Game-MoE/pull/634)): schnellere Zählung `punkteStand`. Solange `punkteBewertungAb` aus ist, wird sie nicht aufgerufen. |
 | Stufe 1 der Punktebewertung | Seit #613 prüft der Test, ob die Zahlen in §12 bei der richtigen Farbe, Seite und Abstandsklasse stehen. |
 | Schalter | Standard 1 für `resignKomi`, `netzTopSchutz`, `netzZugKontext`. Standard 0 für `resignVorschau`, `passNachGegnerpass`, `musterAnkerPass`, `diagonalAugeEnde`, `diagonalAugeSchluss`, `punkteBewertungAb`. |
 
-### Offene PRs, aktualisiert am 01.01.2027 (MEZ)
+### Offene PRs, aktualisiert am 02.01.2027 (MEZ)
 
-Das Ergebnis der technischen Vorprüfung (Branch `claude/laughing-pascal-2cdok5`) ist ein Entwurf und wartet auf die Merge-Freigabe. Sonst keine. Der Bericht der Vorprüfung nennt seit [#636](https://github.com/Hazeberry/Go-html-Game-MoE/pull/636) auch Ausfälle und Fehlstarts. Der Umbau für Stufe 2 ist mit [#635](https://github.com/Hazeberry/Go-html-Game-MoE/pull/635) gemergt. Die schnellere Zählung (`punkteStand`) ist mit [#634](https://github.com/Hazeberry/Go-html-Game-MoE/pull/634) gemergt. Die Vorabfestlegung für Stufe 2 ist mit [#614](https://github.com/Hazeberry/Go-html-Game-MoE/pull/614) gemergt. #633 wurde ohne Merge geschlossen, der Inhalt steht in #614.
+- [#639](https://github.com/Hazeberry/Go-html-Game-MoE/pull/639) (Branch `claude/laughing-pascal-2cdok5`), Ergebnis des Hauptlaufs der Stufe 2: Entwurf, wartet auf die Merge-Freigabe. Dabei ist auch der Bericht zum Dreaming-Probezyklus.
+- [#638](https://github.com/Hazeberry/Go-html-Game-MoE/pull/638) (Branch `cursor/bughunt-20270101-f7b0`): Bericht eines Bug Hunts, nur Dokumentation, nicht von Claude.
+- Noch ohne PR: Nachtrag zu Groks Bug Hunt und Vorabfestlegung für T-1, G08 und G09/G09b. Hazeberrys Go vom 02.01.2027 deckt nur Dokumentation und Belege, nicht die Umsetzung.
 
-### Kalibrierung in Stufe 2: je Job
+### Stufe 2 der Punktebewertung: gemessen
 
-Hazeberry hat am 31.12.2026 entschieden: Jeder Job bestimmt sein Zeitbudget selbst, statt eines gemeinsamen Budgets für alle. Regeln und Begründung stehen in der [Vorabfestlegung](docs/punkte-bewertung-stufe2-vorabfestlegung.md) (§§2, 3, 6 und 7).
-
-- **Bestätigt an den Rohdaten der Stufe 1:** Das Tempo je Stein unterschied sich zwischen den Teilen bis zum 1,72-Fachen, auch bei gleichem CPU-Typ (EPYC 9V74: 91,0 bis 116,3 ms).
-- **Explorativ:** Das Zeitverhältnis der Bewerter von rund 1,5 gilt für die ganze Zugzeit bei 120 Simulationen. In der Apple-Probe mit 2 232 ms Suchzeit kam das Punktezählen nur auf das 0,43- bis 0,50-Fache der Simulationen. Für Stufe 2 taugt die 1,5 also nicht als Planwert.
-- **Von Hazeberry am 01.01.2027 bestätigt:** Zielgrenze 10 % und Obergrenze 20 %, zehn Runner in der Vorprüfung mit höchstens einer Zielverfehlung und keiner über 20 %, höchstens fünf Kalibrierungsversuche je Teil, Runnerklasse `ubuntu-24.04` (§9).
-  Das gilt nur für die Vorabfestlegung. Umbau und Vorprüfung hat er am selben Tag gesondert freigegeben, den Hauptlauf nicht.
-- **Zählweise:** Nur eine abgelehnte Kalibrierung erhöht die Versuchsnummer, ein Infrastrukturabbruch nie. Paarversuche zählen getrennt (§§2 und 6). Nach drei Fehlstarts desselben Jobs in Folge wird angehalten und Rücksprache gehalten. Ebenfalls am 01.01.2027 bestätigt.
-  Dazu ebenfalls bestätigt: Es hält nur der betroffene Job an. Die Zählung beginnt mit der nächsten Registrierung wieder bei null, ebenso nach Hazeberrys Freigabe. Dieselbe Regel gilt in der Vorprüfung, Fehlstarts zählen dort nicht zu den zwei Neustarts.
-- **Gemessen am 01.01.2027:** Die technische Vorprüfung ist bestanden ([Lauf 1](https://github.com/Hazeberry/Go-html-Game-MoE/actions/runs/53174174405), letzter Nachtrag im Doc). T lag je Runner zwischen 902 und 1 862 ms, die größte Abweichung vom Zielwert war 3,1 %.
-  Bei gleicher Suchzeit schafft die Zählvorschau im Median das 0,888-Fache der Simulationen des heutigen Bewerters. Über die Spielstärke sagt das nichts.
-- **Hauptlauf:** Hazeberry hat die Grenzen am 01.01.2027 bestätigt (10 %, 20 %, Fairness 0,99 bis 1,01), sie stehen in `festlegung.json`. Merge und Hauptlauf bleiben getrennt freigabepflichtig: Der Lauf startet erst auf gesonderte Freigabe, einmal, von `main`. Nicht ein zweites Mal starten, bis zum Bericht nicht in den Protokollbranch sehen.
+- **Ergebnis (02.01.2027):** Der Hauptlauf ist gültig. Bei gleicher Suchzeit holt die Zählvorschau +8,00 Punkte je Partie [+6,99; +9,02] und gewinnt 60,2 % der Partien [58,7; 61,6]. Beide Seiten sind dieselbe KI.
+  Zahlen, Grenzen und Aufwand stehen in der [Vorabfestlegung](docs/punkte-bewertung-stufe2-vorabfestlegung.md), letzter Nachtrag.
+- **Folge nach §5:** Stufe 3 ist vorgeschlagen, aber nicht freigegeben. Der Schalter `punkteBewertungAb` bleibt 0.
+- **Kein zweiter Lauf.** Ein Nachlegen ist ausgeschlossen (§5). Der Workflow verweigert einen zweiten Start, solange der Protokollbranch da ist.
 
 ### Entscheidungen bei Hazeberry
 
@@ -41,12 +36,13 @@ Hazeberry hat am 31.12.2026 entschieden: Jeder Job bestimmt sein Zeitbudget selb
 2. **Länger abwarten vor der Aufgabe (`resignStreak`)?** Das ist eine Wertung. W(11) verhindert 88 von 251 Fehlaufgaben und kostet im Mittel rund 27 Halbzüge je berechtigter Aufgabe, `resignVorschau` (dort B(0)) verhindert 60 und kostet 1,5
    (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 4).
 3. **Rohfläche je Farbe bei gleichem Aufwand?** Hängt am vorigen Punkt: Die Frage, welche Regel einen hohen Aufwand besser nutzt, lohnt neue Partien nur, wenn dieser Aufwand überhaupt in Frage kommt (ebenda, Nachtrag 2, „Je Farbe“).
-4. **Stufe 2 von „Punkte zählen in der Suche ab Zug 200“?** Die [Vorabfestlegung](docs/punkte-bewertung-stufe2-vorabfestlegung.md) liegt vor, §9 fasst die Regeln zusammen. Die Kalibrierregeln sind bestätigt (siehe oben). Die schnellere Zählung ist gemergt (#634), der restliche Umbau ebenso (#635, beide Nachträge im Doc). Die sechs Auslegungen im zweiten Nachtrag hat Hazeberry am 01.01.2027 bestätigt. Die technische Vorprüfung ist bestanden. Die Grenzen sind bestätigt. Der Hauptlauf (rund 210 bis 230 Runner-Stunden) braucht eine gesonderte Freigabe. Runnerklasse ist `ubuntu-24.04`. Das Urteil der Umgebungsprobe auf `macos-15` bleibt offen (#618, `docs/apple-silicon-probe.md`).
-   Der Schätzwert der Stufe 1 liegt unter 2 Punkten, das Intervall reicht darüber (`docs/punkte-bewertung-vorabfestlegung.md` §5 und §12). Zur Spielstärke ist für Stufe 2 noch nichts gemessen.
+4. **Vorabfestlegung für Stufe 3 von „Punkte zählen in der Suche ab Zug 200“?** Nach dem Ergebnis der Stufe 2 ist sie vorgeschlagen. Sie soll klären, ob der Bewerter auch gegen GNU Go und Fuego hilft und ob die Aufgabe noch passt
+   (`docs/punkte-bewertung-vorabfestlegung.md` §3). Vorher gibt es keinen Standard „an“ und keinen Eintrag im Dashboard. Offen bleibt außerdem das Urteil der Umgebungsprobe auf `macos-15` (`docs/apple-silicon-probe.md`).
+5. **Vorschläge aus der Rückschau?** Fünf Sätze für `CLAUDE.md` und ein Zusatz zur Bewertung in `docs/skalierung.md` §6, beides in `docs/dreaming-probezyklus.md` §5. Nichts davon ist eingetragen.
 
 ### Hinweise zur Weiterarbeit
 
-- **Punkte zählen ab Zug 200:** Stufe 1 gilt nur für das Selbstspiel mit 120 Simulationen. Über gleiche Rechenzeit, das Handy und fremde Gegner sagt sie nichts (§8 und §12 des Docs).
+- **Punkte zählen ab Zug 200:** Beide Stufen gelten nur für das Selbstspiel. Über fremde Gegner, die Aufgabe und das Handy sagen sie nichts.
 - **Eigene Freiheiten:** Einmal gemessen, ein Nachlegen ist nicht vorgesehen (§12 des Docs). Dass lose Steine zu viel bekommen, ist nur eine Vermutung aus diesen Daten. An ihnen lässt sie sich nicht bestätigen (§17).
 - **Rohfläche:** Der Hauptlauf ist gültig und wird nicht wiederholt. An seinen 3 500 Partien werden keine weiteren Aufgabegrenzen gerechnet (§3 und §8 des Docs). Die Messlatte darf dieselben Partien für ihre andere Frage
   benutzen, das hat Hazeberry am 24.12.2026 klargestellt (`docs/bewertung-messlatte-vorabfestlegung.md`, Nachtrag 1).
@@ -69,8 +65,9 @@ MCTS-Einzelbranches (#622, #623, #625, #626), die #627 zunächst weggelassen hat
 
 - **Löschbar, alle Commits in `main`:** `codex/handoff-stand-20261231`, `codex/punkte-bewertung-nachtrag-pruefen`, `claude/brave-dijkstra-qkdzgd`, `cursor/m5-kompatibilitaet-f7b0`, `codex/befund-pass-territory-400`, `cursor/browser-pid-nacharbeit-f7b0`, `codex/punkte-bewertung-stufe2-vorabfestlegung`
 - **Löschbar, Inhalt über #614 in `main`:** `cursor/stufe2-fehlstarts-f7b0` (#633)
+- **Löschbar, Dateien bytegleich in `main`:** `ergebnisse/punkte-bewertung-stufe2-vorpruefung-lauf1`, nach dem Merge dieser Übergabe auch `ergebnisse/punkte-bewertung-stufe2-hauptlauf-lauf1`
 
-- **Soll bleiben:** `claude/skalierung-stand`
+- **Soll bleiben:** `claude/skalierung-stand`. Ebenso die beiden `protokoll/punkte-bewertung-stufe2-…`: Sie sperren einen zweiten Lauf mit denselben Startwerten.
 - **Messbranches, Commits in `main`, in den Docs mit Namen genannt:** `claude/k3-a-gegen-b-messung`, `claude/k3-wurzeldiagnose-messung`, `claude/k3-wiederholung-messung`
 - **Gesondert prüfen.** Beim früheren Abgleich lagen die folgenden Inhalte nur auf diesen Branches.
 
@@ -118,7 +115,7 @@ Die einzelnen Dokumente nennen Werkzeug, Workflow und Rohdaten. Die Rohdaten lie
 | Eigene Freiheiten: Benachteiligt ihre Zählung späte Verbindungszüge? | gültig (28.12.2026): Wirkung bei Zug 200, aber nicht über Verbindungszüge; keine Folge für das Spiel | `docs/eigene-freiheiten-vorabfestlegung.md` (§17 Ergebnis, §16 Werkzeug, §15 Vorzählung) |
 | Zugpaar-Diagnose: Warum ordnet der heutige Bewerter Zugpaare kaum besser als geraten? | gültig, explorativ, Hauptfrage 5a offen | `docs/zugpaare-diagnose-vorabfestlegung.md` (§13) |
 | Zählvorschau an späten Zügen, Archivrechnung | gültig, alle drei Fragen treffen zu, keine Folge für das Spiel | `docs/zaehlvorschau-spaet-vorabfestlegung.md` (§9) |
-| Punkte zählen in der Suche ab Zug 200 (`punkteBewertungAb`), Spielvergleich | Stufe 1 gültig (29.12.2026): hilft bei 120 Simulationen. Standard bleibt 0. Stufe 2: technische Vorprüfung bestanden (01.01.2027), Hauptlauf braucht eine gesonderte Freigabe | `docs/punkte-bewertung-vorabfestlegung.md` (§12 Ergebnis, §11 Umbau), `docs/punkte-bewertung-stufe2-vorabfestlegung.md` (§9), `docs/apple-silicon-probe.md` |
+| Punkte zählen in der Suche ab Zug 200 (`punkteBewertungAb`), Spielvergleich | Stufe 1 gültig (29.12.2026): hilft bei 120 Simulationen. Stufe 2 gültig (02.01.2027): hilft auch bei gleicher Suchzeit. Stufe 3 vorgeschlagen, nicht freigegeben. Standard bleibt 0 | `docs/punkte-bewertung-vorabfestlegung.md` (§12), `docs/punkte-bewertung-stufe2-vorabfestlegung.md` (letzter Nachtrag), `docs/apple-silicon-probe.md` |
 | Messlatte für die Stellungsbewertung | gültig, kein Kandidat erfüllte alle Anforderungen | `docs/bewertung-messlatte-vorabfestlegung.md` (Nachträge 4 und 5) |
 | Endspiel-Nachbewertung der 16 Wurzelkinder | abgeschlossen, keine Folge für das Spiel | `docs/endspiel-nachbewertung-vorabfestlegung.md` (§14) |
 | Netz-Spitze unter den Wurzelkindern (`netzTopSchutz`) | seit #535 Standard 1 | `docs/netz-top-schutz-vorabfestlegung.md` (Nachträge 1 bis 4) |
@@ -160,6 +157,7 @@ Die einzelnen Dokumente nennen Werkzeug, Workflow und Rohdaten. Die Rohdaten lie
 | Wiederholung der Bughunt-Prüfung aus codex | gelaufen | `docs/bughunt-wiederholung.md` |
 | GTP-Adapter `gtp-ki.js` | GTP-1 bis GTP-3, Schreibfehler, Komi und Ko nach fehlendem Pass behoben; eigene Züge geprüft | `docs/korrektur-gtp-vorabfestlegung.md` (§11, §12), `docs/gnugo-superko-vorabfestlegung.md` (§8), `docs/korrektur-werkzeuge.md` (§3, §5) |
 | Fehlerdokumentation | Nr. 1 bis 58; das Werkzeug zu Nr. 53 ist berichtigt, den Eintrag selbst pflegt Hazeberry | `PEBBLE_KICK.md` |
+| Rückschau nach Stufe 2 („Dreaming“) | einmal erprobt (02.01.2027), Vorschläge offen | `docs/dreaming-probezyklus.md` |
 | CI, Testlauf und Lizenztest | Node-Job seit #619 mit 30 Minuten Frist | `tests/README.md` |
 | Testlauf auf Apple M5 und Nachrechnung zu #615 | gelaufen (30.12.2026), Bericht in `main`. Das Doc zu den Handpartien (`docs/passregel-handpartie-400.md`) ist mit #615 am 01.01.2027 gemergt | `docs/daten/m5-testlauf/lauf1/bericht.md` |
 | Umgebungsprobe Apple Silicon | vorbereitet und gelaufen, Urteil offen | `docs/apple-silicon-probe.md` |
@@ -191,8 +189,8 @@ Die Regel `passNachGegnerpass` bleibt **ausgeschaltet** (Standard 0). Aus keinem
 - **Fehlaufgaben nach Q:** 91 von 622 Q-Aufgaben hätte der Aufgebende nach GNU Go noch gewonnen (`docs/aufgabe-q-vorabfestlegung.md`, Nachtrag 4), auf dem Stand `67744ad1` waren es 251 von 2 137
   (`docs/aufgabe-rohflaeche-vorabfestlegung.md`, Nachtrag 2). Im normalen Spiel ist daran nichts geändert: `resignKomi` wirkt nur, wenn alle legalen Züge todgeboren sind, und `resignVorschau` steht auf 0.
 - **Ursache der Fehlaufgaben:** kein Kandidat für die Korrektur eines einzelnen Bewertungsterms. Die Neuentscheidung mit Schalter je Term ist zurückgestellt (`docs/aufgabe-q-ursache-vorabfestlegung.md` §10 Nr. 3).
-- **Qualität der Bewertung:** Dass ein besserer Bewerter Fehlaufgaben senkt, ist eine Hypothese, weder belegt noch widerlegt (`docs/bewertung-messlatte-vorabfestlegung.md` §1). Dass er im Spiel mehr Punkte holt, ist seit dem 29.12.2026 für einen Fall
-  belegt: Zählvorschau ab Zug 200, Selbstspiel, 120 Simulationen (`docs/punkte-bewertung-vorabfestlegung.md` §12). Warum der heutige Bewerter
+- **Qualität der Bewertung:** Dass ein besserer Bewerter Fehlaufgaben senkt, ist eine Hypothese, weder belegt noch widerlegt (`docs/bewertung-messlatte-vorabfestlegung.md` §1). Dass er im Spiel mehr Punkte holt, ist für einen Fall belegt:
+  Zählvorschau ab Zug 200 im Selbstspiel, mit je 120 Simulationen und bei gleicher Suchzeit mit 2 324 gegen 2 638 im Median (`docs/punkte-bewertung-stufe2-vorabfestlegung.md`, letzter Nachtrag). Warum der heutige Bewerter
   Zugpaare kaum besser als geraten ordnet, ist offen. Auch nach dem rechnerischen Ersetzen des eigenen Freiheitsteils bleibt er bei Zug 200 nahe am Zufallsniveau (`docs/eigene-freiheiten-vorabfestlegung.md` §17). Ein Teil der
   Antwort liegt seit dem 29.12.2026 vor: Die Zählvorschau ordnet bei Zug 200 55,9 % richtig statt 50,2 % (`docs/zaehlvorschau-spaet-vorabfestlegung.md` §9). Gut ist auch das nicht, und bei Zug 80 und 120 ist sie schlechter. Offen ist auch, ob ein Zug besser wird, wenn die Suche vom Favoriten abweicht (`docs/zugpaare-diagnose-vorabfestlegung.md` §13).
 - **`netzTopSchutz`:** Der beschreibende Punktverlust gegen GNU Go bleibt ein offener Befund (`docs/netz-top-schutz-vorabfestlegung.md`, Nachträge 3 und 4).
@@ -205,6 +203,7 @@ GNU Go als näher daran (23 gegen 11 Partien) und bleibt deshalb aus (`docs/zaeh
 
 ### Kleinere Reste
 
+- **Ausgeklammertes aus den Korrekturen:** zehn Punkte, die als „Nicht Teil“ liegen geblieben sind, stehen in `docs/dreaming-probezyklus.md` §3.3. Ein Merkzettel, kein Auftrag.
 - **`diagonalAugeSchluss`:** Die Beurteilung ist ohne Urteil abgebrochen. Eine Wiederaufnahme braucht eine eigene Festlegung (`docs/diagonal-schluss-vorabfestlegung.md` §8).
 
 ## 5. Pflege
