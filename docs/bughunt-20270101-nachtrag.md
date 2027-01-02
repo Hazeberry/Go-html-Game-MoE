@@ -4,7 +4,7 @@
 
 **Stand: 02.01.2027. Status: abgeschlossen, nur Dokumentation und Belege.**
 
-Der ursprüngliche Befundbericht mit T-1 steht im offenen PR #638 und bleibt unverändert. Dieser Nachtrag ergänzt Groks eigenständigen Bug Hunt vom selben Tag, die Wiederholungen unter Linux und Claudes Nachprüfungen. Hazeberry hat ihn am 02.01.2027 freigegeben: „Ausschließlich Dokumentation und Belege.“
+Der ursprüngliche Befundbericht mit T-1 steht im offenen PR #638 und bleibt unverändert. Dieser Nachtrag ergänzt Groks eigenständigen Bug Hunt vom selben Tag, die Wiederholungen unter Linux, Claudes Nachprüfungen und eine Bestandsaufnahme von T-1 auf einem Apple M5 vom 02.01.2027. Hazeberry hat ihn am 02.01.2027 freigegeben: „Ausschließlich Dokumentation und Belege.“
 
 Ein Go für Korrekturen ist das nicht. Was geändert werden soll, steht in `docs/korrektur-t1-g08-g09-vorabfestlegung.md`.
 
@@ -122,13 +122,20 @@ Bei 500 greift die Notbremse beim Doppelten des Zeitbudgets von 1 800 ms. Grenze
 
 Claude hatte geschrieben, der Fehler lasse sich unter Linux nicht auslösen. Das gilt nur für den Testlauf selbst. Von den 107 981 Byte des Kindprozesses `--punkte` kommen an:
 
-| Ziel | Mac (#638) | Linux-Paket | Container |
+| Ziel | Mac (#638 und M5-Paket) | Linux-Paket | Container |
 |---|---|---|---|
 | Datei | alle | alle | alle |
-| Testlauf (`spawn`) | 65 536 Byte (Node 24), Test bricht ab | alle, 7 Tests bestanden | 7 Tests bestanden |
+| Testlauf (`spawn`) | 65 536 Byte unter Node 24, 8 192 unter Node 22, Test bricht ab | alle, 7 Tests bestanden | 7 Tests bestanden |
 | Shell-Pipe | nicht gemessen | nicht gemessen | 65 536 Byte in 11 von 12 Läufen, einmal 81 920 |
 
-Unter Node 22 bricht der Test auf dem Mac ebenfalls ab. Gemessen ist dort nur eine Probe mit 100 000 Zeichen: 8 192 kamen an.
+**M5-Paket** (`mac-t1/`, virtuelle Maschine auf einem Apple M5, macOS 26.6.2, Stand `bf3d057`, 02.01.2027, 09:01 bis 09:02 MEZ):
+
+- Der Test bricht unter Node 24.22.1 und 22.14.0 ab, jeweils mit Exit 1 nach drei bestandenen Tests.
+- Je drei Läufe des Kindprozesses über eine Pipe lieferten 65 536 Byte (Node 24) und 8 192 Byte (Node 22), immer mit Exit 0. #638 kannte für Node 22 nur eine Probe mit 100 000 Zeichen.
+- Claude hat die Rohdaten nachgerechnet: Die Pipe-Ausgabe ist genau der Anfang der Dateiausgabe. Diese ist bytegleich mit der aus dem Container.
+- `index.html`, `tests/rahmen.js` und `tests/punkte-bewertung.js` sind auf `main` (`6f64f3c`) unverändert. Der Befund gilt dort also auch.
+
+**Zum Lösungsvorschlag in #638:** Nur den Rückruf zu ergänzen, reicht nicht. Ohne `return` läuft das Skript weiter und liest `--strecken` als Dateinamen, drei Tests scheitern. So steht es im M5-Paket, im Container kam dasselbe heraus (`container/belege/t1-ohne-return.txt`). Die Vorabfestlegung sieht das `return` vor.
 
 Bei größeren Ausgaben schneidet Linux auch über `spawn` ab. Von 1 MB kamen in 20 von 20 Läufen nur 146 176 Byte an.
 
@@ -150,6 +157,7 @@ Die Korrektur lässt sich also auch in der CI prüfen. Der Mac bleibt nötig, we
 - G07 ist ein Ersatzfall, weil das Spiel keine Partien speichert. In G04 ist die Stellung eingesetzt, nicht gespielt.
 - In `linux/t1-und-erster-lauf/` folgt die Bezeichnung G08/G09 nicht Groks Plan. Maßgeblich ist `linux/original-lauf/`.
 - Nur Chromium mit Maus. Handy, Firefox und Safari sind nicht geprüft.
+- Das M5-Paket stammt aus einer virtuellen Maschine. #638 nennt nur „macOS auf Apple Silicon“. Ob es derselbe Rechner war, steht in keinem der beiden Berichte.
 
 ## 8. Belege
 
@@ -158,18 +166,21 @@ Unter `docs/daten/bughunt-20270101/`, Prüfsummen in `SHA256SUMS`:
 | Ordner | Inhalt |
 |---|---|
 | `mac/` | Groks Paket: Bericht, Plan, Skripte, Rohdaten |
+| `mac-t1/` | M5-Paket: T-1 auf macOS unter Node 22 und 24, Stand vor der Korrektur |
 | `linux/` | Linux-Paket: Wiederholung, Zusatzprüfungen, T-1 unter Node 22 und 24 |
 | `container/original/` | Claudes Wiederholung der zehn Fälle |
 | `container/skripte/`, `container/belege/` | eigene Prüfungen zu §3 bis §6 |
 | `container/prototyp/` | Prüfung des Korrekturentwurfs, siehe Vorabfestlegung §6 |
 
-Gegenüber den beiden eingereichten ZIP-Dateien ist geändert:
+Gegenüber den drei eingereichten ZIP-Dateien ist geändert:
 
 - In `mac/belege/befehle.txt` steht 33-mal `$HOME` statt des persönlichen Pfads. Das Linux-Paket war schon anonymisiert.
 - Sechs Hilfsskripte im Linux-Paket tragen nicht die Lizenzzeile dieses Repos. Sie heißen deshalb `.js.txt`, der Inhalt ist unverändert.
-- `faelle.js` heißt in beiden Paketen `faelle.js.txt`, der Inhalt ist unverändert. Das Skript ruft die Engine auf. Für jede solche `.js`-Datei verlangt `tests/passregel-versuch.js` (T-PR1) einen Eintrag in einer Liste. Sie soll Messwerkzeuge erfassen, diese Skripte sind Archiv. Aus demselben Grund enden auch `container/original/skripte/faelle.js.txt` und `container/skripte/g08-wirkung.js.txt` auf `.txt`. Zum Wiederholen die Endung `.txt` entfernen.
+- Auch die drei Skripte im M5-Paket haben keine solche Zeile. Sie enden auf `.js.txt` und `.sh.txt`. Das `SHA256SUMS` des Pakets nennt noch die alten Namen.
+- `faelle.js` heißt im Mac- und im Linux-Paket `faelle.js.txt`, der Inhalt ist unverändert. Das Skript ruft die Engine auf. Für jede solche `.js`-Datei verlangt `tests/passregel-versuch.js` (T-PR1) einen Eintrag in einer Liste. Sie soll Messwerkzeuge erfassen, diese Skripte sind Archiv. Aus demselben Grund enden auch `container/original/skripte/faelle.js.txt` und `container/skripte/g08-wirkung.js.txt` auf `.txt`. Zum Wiederholen die Endung `.txt` entfernen.
 
 SHA-256 der ZIP-Dateien:
 
 - Mac: `c4cf0dff0d23c12fedd5e3f1879dfe456bb1391f3c15dbcb982039b2676b2ba1`
 - Linux: `b35ecb6ea55db4b00cf8aea034e7c5d907a3c93baa81afd1951dd507e6682666`
+- M5: `5f779efcc58a749c6950690305d6a9c5a82cce4b0c9fee87040d2360a39777f8`

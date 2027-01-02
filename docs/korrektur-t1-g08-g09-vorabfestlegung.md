@@ -42,7 +42,7 @@ Eine gemeinsame Funktion in `tests/rahmen.js`:
 const gibAusUndEnde = text => process.stdout.write(text, () => process.exit(0));
 ```
 
-Der Prozess endet erst, wenn die Ausgabe übergeben ist. Beide Testdateien benutzen sie und verlassen danach mit `return` den Rest der Datei. Der Text bleibt Byte für Byte gleich. In `gtp-ki.js` und `tests/gtp-attrappe.js` steht diese Lösung schon.
+Der Prozess endet erst, wenn die Ausgabe übergeben ist. Beide Testdateien benutzen sie und verlassen danach mit `return` den Rest der Datei. Ohne `return` liefe das Skript weiter, und drei Tests würden scheitern (Nachtrag §6). Der Text bleibt Byte für Byte gleich. In `gtp-ki.js` und `tests/gtp-attrappe.js` steht diese Lösung schon.
 
 **Prüfung auf macOS, vor dem Merge:**
 
@@ -51,6 +51,8 @@ Der Prozess endet erst, wenn die Ausgabe übergeben ist. Beide Testdateien benut
 3. Am Stand nach der Korrektur: je Node-Version fünfmal Exit 0, alle Tests bestanden, keiner übersprungen.
 4. `node tests/netz-top-schutz.js` nach der Korrektur: je Node-Version einmal Exit 0.
 5. Ausgabe und Exit-Codes kommen als Beleg in den PR, ohne persönliche Pfade.
+
+Der Stand vor der Korrektur ist am 02.01.2027 auf einem Apple M5 (virtuelle Maschine) mit beiden Node-Versionen belegt, je Exit 1 (Nachtrag §6). Der Rechner ist für die Prüfung also geeignet. Schritt 2 ersetzt das nicht, er läuft bei der Umsetzung noch einmal mit.
 
 ## 4. G08: Grenzen durchsetzen
 
@@ -142,7 +144,7 @@ Es gibt nur **gültig** oder **ungültig**. Ungültig heißt: kein Merge, Grund 
 
 ## 9. Nicht Teil dieser Korrektur
 
-- **Rund 90 weitere Stellen**, die erst ausgeben und dann sofort `process.exit()` aufrufen (grobe Textsuche), meist Berichte in `auswertung/`. In sieben Skripten davon schickt ein Workflow die Ausgabe durch eine Pipe. Gefährdet sind sie unter Linux erst ab 65 536 Byte. Im Repo habe ich keine abgeschnittene Textdatei gefunden.
+- **Rund 90 weitere Stellen**, die erst ausgeben und dann sofort `process.exit()` aufrufen (grobe Textsuche), meist Berichte in `auswertung/`. In sieben Skripten davon schickt ein Workflow die Ausgabe durch eine Pipe. Gefährdet sind sie unter Linux erst ab 65 536 Byte, auf dem Mac unter Node 22 schon ab 8 192. Im Repo habe ich keine abgeschnittene Textdatei gefunden.
 - **58 Parameter ohne Feld**, darunter `punkteBewertungAb`. Für sie gibt es keine Grenze, auf die man sie setzen könnte.
 - **Gebrochene Werte** in ganzzahligen Feldern beim Laden, etwa CAND 4.7. Sie liegen innerhalb der Grenzen und gelten wie bisher.
 - **Die Summe von `rolloutWeight` und `scoreWeight`** beim Laden. Jeder Wert wird für sich begrenzt.

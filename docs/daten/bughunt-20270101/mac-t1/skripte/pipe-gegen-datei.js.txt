@@ -1,0 +1,54 @@
+'use strict';
+/* T-1: dieselbe Ausgabe einmal über eine Pipe und einmal direkt in eine Datei.
+   Aufruf: <node> pipe-gegen-datei.js <Checkout> <Belegordner> [Wiederholungen der Pipe, Standard 3]
+   Der Kindprozess nutzt dieselbe Node-Binärdatei wie dieses Skript. Der Checkout wird nur gelesen. */
+const {spawn} = require('child_process');
+const fs = require('fs'), path = require('path'), crypto = require('crypto');
+const [checkout, belege, mal = '3'] = process.argv.slice(2);
+const ARGS = ['tests/punkte-bewertung.js', '--punkte', 'index.html'];
+const v = process.version, sha = b => crypto.createHash('sha256').update(b).digest('hex');
+
+function starte(stdout) {
+  return new Promise((ok, fehler) => {
+    const k = spawn(process.execPath, ARGS, {cwd: checkout, stdio: ['ignore', stdout, 'pipe']});
+    const bloecke = [], err = [];
+    if (k.stdout) k.stdout.on('data', d => bloecke.push(d));
+    k.stderr.on('data', d => err.push(d));
+    k.on('error', fehler);
+    k.on('close', (code, signal) => ok({code, signal, bloecke, stderr: Buffer.concat(err)}));
+  });
+}
+
+function jsonPruefen(buf) {
+  try {
+    const j = JSON.parse(buf.toString('utf8')), art = {};
+    for (const e of j) art[e.art] = (art[e.art] || 0) + 1;
+    return {lesbar: true, entscheidungen: j.length, art};
+  } catch (e) { return {lesbar: false, fehler: `${e.name}: ${e.message}`}; }
+}
+
+function vergleiche(datei, pipe) {
+  const n = Math.min(datei.length, pipe.length);
+  let i = 0; while (i < n && datei[i] === pipe[i]) i++;
+  return {bytegleich: datei.equals(pipe), ersteAbweichungBeiByte: datei.equals(pipe) ? null : i,
+    pipeIstAnfangDerDatei: i === pipe.length, fehlendeBytes: datei.length - pipe.length};
+}
+
+(async () => {
+  const bericht = {node: v, binaer: process.execPath, args: ARGS, pipe: []};
+  const dateipfad = path.join(belege, `punkte-${v}-datei.json`);
+  const fd = fs.openSync(dateipfad, 'w');
+  const d = await starte(fd); fs.closeSync(fd);
+  const datei = fs.readFileSync(dateipfad);
+  bericht.datei = {exit: d.code, signal: d.signal, bytes: datei.length, endetMitZeilenumbruch: datei[datei.length - 1] === 10,
+    sha256: sha(datei), stderrBytes: d.stderr.length, json: jsonPruefen(datei)};
+  for (let n = 1; n <= +mal; n++) {
+    const p = await starte('pipe'), buf = Buffer.concat(p.bloecke);
+    fs.writeFileSync(path.join(belege, `punkte-${v}-pipe-${n}.roh`), buf);
+    bericht.pipe.push({lauf: n, exit: p.code, signal: p.signal, bloecke: p.bloecke.map(b => b.length), bytes: buf.length,
+      sha256: sha(buf), stderrBytes: p.stderr.length, json: jsonPruefen(buf), vergleich: vergleiche(datei, buf)});
+  }
+  const text = JSON.stringify(bericht, null, 2) + '\n';
+  fs.writeFileSync(path.join(belege, `vergleich-${v}.json`), text);
+  process.stdout.write(text);
+})().catch(e => { console.error(e); process.exitCode = 2; });

@@ -1,0 +1,91 @@
+{
+  "node": "v24.22.1",
+  "binaer": "/opt/homebrew/Cellar/node@24/24.22.1/bin/node",
+  "args": [
+    "tests/punkte-bewertung.js",
+    "--punkte",
+    "index.html"
+  ],
+  "pipe": [
+    {
+      "lauf": 1,
+      "exit": 0,
+      "signal": null,
+      "bloecke": [
+        65536
+      ],
+      "bytes": 65536,
+      "sha256": "09cf055adcad493173b9c121905931fada2c41bb5136bfc1af520aef3ec4ddd4",
+      "stderrBytes": 0,
+      "json": {
+        "lesbar": false,
+        "fehler": "SyntaxError: Unexpected end of JSON input"
+      },
+      "vergleich": {
+        "bytegleich": false,
+        "ersteAbweichungBeiByte": 65536,
+        "pipeIstAnfangDerDatei": true,
+        "fehlendeBytes": 42445
+      }
+    },
+    {
+      "lauf": 2,
+      "exit": 0,
+      "signal": null,
+      "bloecke": [
+        65536
+      ],
+      "bytes": 65536,
+      "sha256": "09cf055adcad493173b9c121905931fada2c41bb5136bfc1af520aef3ec4ddd4",
+      "stderrBytes": 0,
+      "json": {
+        "lesbar": false,
+        "fehler": "SyntaxError: Unexpected end of JSON input"
+      },
+      "vergleich": {
+        "bytegleich": false,
+        "ersteAbweichungBeiByte": 65536,
+        "pipeIstAnfangDerDatei": true,
+        "fehlendeBytes": 42445
+      }
+    },
+    {
+      "lauf": 3,
+      "exit": 0,
+      "signal": null,
+      "bloecke": [
+        65536
+      ],
+      "bytes": 65536,
+      "sha256": "09cf055adcad493173b9c121905931fada2c41bb5136bfc1af520aef3ec4ddd4",
+      "stderrBytes": 0,
+      "json": {
+        "lesbar": false,
+        "fehler": "SyntaxError: Unexpected end of JSON input"
+      },
+      "vergleich": {
+        "bytegleich": false,
+        "ersteAbweichungBeiByte": 65536,
+        "pipeIstAnfangDerDatei": true,
+        "fehlendeBytes": 42445
+      }
+    }
+  ],
+  "datei": {
+    "exit": 0,
+    "signal": null,
+    "bytes": 107981,
+    "endetMitZeilenumbruch": true,
+    "sha256": "06ed163ec898d16c8fa664220cfd0b1a3c52440e858415d6fad32687766f8b10",
+    "stderrBytes": 0,
+    "json": {
+      "lesbar": true,
+      "entscheidungen": 56,
+      "art": {
+        "vorher": 4,
+        "punkte": 47,
+        "ohne": 5
+      }
+    }
+  }
+}

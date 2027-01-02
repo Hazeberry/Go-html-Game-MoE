@@ -1,0 +1,27 @@
+Probe im Container, 02.01.2027, v22.24.0, Linux x86_64, main bei 6f64f3c5. Geändert nur tests/punkte-bewertung.js Zeile 105:
+statt  console.log(<Text>); process.exit(0);
+jetzt  process.stdout.write(<Text> + '\n', () => process.exit(0));   ohne return danach
+Aufruf: node tests/punkte-bewertung.js, Exit 1. Stapelzeilen der Fehlermeldungen sind weggelassen.
+
+Punkte zählen in der Suche: Schalter
+────────────────────────────────────
+  ✗  aus: Zug für Zug bitgleich mit a5d1cb05, vom ersten Zug bis ins Endspiel (je Stand ein eigener Prozess)
+     node:fs:440
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+Error: ENOENT: no such file or directory, open '--strecken'
+         return binding.readFileUtf8(path, stringToFlags(options.flag));
+  ✓  Schlanke Zählung: an allen Stellungen genau der Stand der Zählvorschau, mit getauschten Farben genau das Negative (3 Prüfungen, 641 ms)
+  ✗  Schnellere Zählung: an künstlichen Brettern und Partiestellungen genau punkteStand aus 261884be, das Brett bleibt unverändert
+     node:fs:440
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+Error: ENOENT: no such file or directory, open '--staende'
+         return binding.readFileUtf8(path, stringToFlags(options.flag));
+  ✗  Schnellere Zählung: 47 Suchen mit Punktebewertung bitgleich mit 261884be, alle Kandidaten der Wurzel und der Folgebaum
+     node:fs:440
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+Error: ENOENT: no such file or directory, open '--punkte'
+         return binding.readFileUtf8(path, stringToFlags(options.flag));
+  ✓  Umschalten: nach 199 gespielten Zügen gilt der heutige Bewerter, nach 200 zählt jede Simulation Punkte, mit leerem Baum (6 Prüfungen, 1414 ms)
+  ✓  Wert im Baum: an beiden Bewertungsstellen genau tanh(Stand / Teiler) aus Sicht der KI, für beide Farben (33 Prüfungen, 1111 ms)
+  ✓  Harness: ohne den Schalter Rohdump wie bisher, mit Wert 0 dieselbe Partie und dieselbe Kennung (4 Prüfungen, 563 ms)
+  4 bestanden · 3 fehlgeschlagen

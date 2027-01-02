@@ -1,0 +1,8 @@
+'use strict';
+/* Steckt in der Fehlermeldung des Tests genau die abgeschnittene Pipe-Ausgabe? Aufruf: node fehlertext-gegen-pipe.js <Belegordner> */
+const fs = require('fs'), path = require('path'), B = process.argv[2];
+for (const v of ['v24.22.1', 'v22.14.0']) {
+  const zeile = fs.readFileSync(path.join(B, `test-${v}.stderr.txt`), 'utf8').split('\n')[1];
+  const pipe = fs.readFileSync(path.join(B, `punkte-${v}-pipe-1.roh`), 'utf8');
+  console.log(`${v}: Fehlerzeile ${Buffer.byteLength(zeile)} Byte, Pipe ${Buffer.byteLength(pipe)} Byte, gleich: ${zeile === pipe}`);
+}

@@ -1,0 +1,4 @@
+--strecken v24.22.1 Datei-Exit 0 Byte     4544
+--strecken v22.14.0 Datei-Exit 0 Byte     4544
+--staende v24.22.1 Datei-Exit 0 Byte     7380
+--staende v22.14.0 Datei-Exit 0 Byte     7380
