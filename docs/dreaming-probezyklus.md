@@ -70,7 +70,7 @@ Eine Regel dagegen steht weder in `CLAUDE.md` noch in `tests/README.md`.
 
 **Dieselbe Bauart gibt es noch oft.** Eine grobe Textsuche findet rund 90 Stellen, 77 davon in `auswertung/`, meist Werkzeuge, die am Ende einen Bericht ausgeben.
 
-- **Gefahr unter Linux:** erst über 65 536 Byte und nur an einer Pipe. Spuren davon habe ich nicht gefunden: Keine Datei im Repo ist genau so lang.
+- **Gefahr unter Linux:** erst über 65 536 Byte und nur an einer Pipe. Spuren davon habe ich nicht gefunden: Über die Pipe kamen immer Vielfache von 4 096 Byte an, und keine Textdatei im Repo ab 8 192 Byte hat eine solche Länge.
 - **Gefahr auf dem Mac:** größer. In #638 kamen unter Node 22 nur 8 192 Byte an. Ob dort weitere Tests scheitern, ist nicht geprüft.
 - **Kindprozesse in Tests, deren Ausgabe als Daten gelesen wird:** Neben T-1 ist mir nur `tests/netz-top-schutz.js`, Zeile 51, aufgefallen. Dort sind es heute höchstens 706 Byte.
 
